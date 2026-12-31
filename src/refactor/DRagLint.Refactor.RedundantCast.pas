@@ -352,7 +352,7 @@ uses
   System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, System.Hash, System.Math, Winapi.Windows,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client, FireDAC.Phys.SQLiteWrapper,
-  DRagLint.Core.FileTime, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
+  DRagLint.Core.FileTime, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.UnreadText,
   DRagLint.Storage.SQLite;
 
 const
@@ -377,7 +377,7 @@ type
     Found: Boolean;
     Kind, QName, Signature, Heritage, GenericParams, Path: string;
     ParentId: Int64;
-    StartLine, ImplStart: Integer;
+    StartLine, EndLine, ImplStart: Integer;
   end;
 
   /// <summary>One planning run; owns the file and symbol caches.</summary>
@@ -400,6 +400,7 @@ type
     FNotIdentBy: TDictionary<string, TConversionClass>;
     FLibMemberTypes: TDictionary<string, string>;
     FDecided   : TDictionary<string, Boolean>;
+    FUnread    : TUnreadText;
     FSubProbe  : Integer; { v164: 0 not probed, 1 the index has ref_subscript_types, 2 it has not }
     function HasSubscriptTypes: Boolean;
     function FileOf(const pPath: string): TMaskedSource;
@@ -420,6 +421,7 @@ type
     function RoutineStartLine(pEnclosing: Int64): Integer;
     function CastColsOf(pFileId: Int64; pLine: Integer): TList<Integer>;
     function DeclIsConditional(const pSym: TSymRow): Boolean;
+    function UnreadDoubt(pFileId: Int64; const pPath: string; pLine: Integer; pEnclosing: Int64; const pType, pOperand: string): string;
     function IdentityByName(const pName: string; out pRefusal: string): Boolean;
     procedure Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;
       pTypeId, pEnclosing: Int64);
@@ -718,10 +720,12 @@ begin
   FNotIdentBy:= TDictionary<string, TConversionClass>.Create;
   FLibMemberTypes:= TDictionary<string, string>.Create;
   FDecided  := TDictionary<string, Boolean>.Create;
+  FUnread   := TUnreadText.Create(FConn);
 end;
 
 destructor TCastPlanner.Destroy;
 begin
+  FUnread.Free;
   FDecided.Free;
   FLibMemberTypes.Free;
   FNotIdentBy.Free;
@@ -811,7 +815,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT s.kind, s.qualified_name, s.signature, s.heritage, s.generic_params, s.parent_id, s.start_line, ' +
-                 's.impl_start_line, f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = :i';
+                 's.end_line, s.impl_start_line, f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = :i';
     Q.ParamByName('i').AsLargeInt:= pId;
     Q.Open;
     if not Q.Eof then
@@ -824,6 +828,7 @@ begin
       Result.GenericParams:= Q.FieldByName('generic_params').AsString;
       Result.ParentId     := Q.FieldByName('parent_id').AsLargeInt;
       Result.StartLine    := Q.FieldByName('start_line').AsInteger;
+      Result.EndLine      := Q.FieldByName('end_line').AsInteger;
       Result.ImplStart    := Q.FieldByName('impl_start_line').AsInteger;
       Result.Path         := Q.FieldByName('path').AsString;
     end;
@@ -1048,6 +1053,28 @@ begin
   if not pSym.Found or (pSym.Path = '') or not TFile.Exists(pSym.Path) then Exit;
   var F:= FileOf(pSym.Path);
   Result:= InRange(pSym.StartLine, 1, High(F.CondAt)) and F.CondAt[pSym.StartLine];
+  { 2.16: the conditional can stand around the directive that takes in the file of the declaration }
+  if not Result and SameText(ExtractFileExt(pSym.Path), INCLUDE_EXT) then Result:= FUnread.BranchThatTakes(pSym.Path) <> '';
+end;
+
+{ 2.16: a declaration in text that the index did not read and that would hide the type or the first name of the operand: in the unit in front of
+  the cast for the type, in the routine and in its class for the operand. '' when there is none. }
+function TCastPlanner.UnreadDoubt(pFileId: Int64; const pPath: string; pLine: Integer; pEnclosing: Int64; const pType, pOperand: string): string;
+begin
+  Result:= FUnread.InRange(FConn, pFileId, pPath, 1, pLine, pType, umDeclared);
+  var First: TMatch:= TRegEx.Match(pOperand, NamePattern('^\s*(\w+)'));
+  if (Result <> '') or not First.Success then Exit;
+  Result:= FUnread.InRange(FConn, pFileId, pPath, RoutineStartLine(pEnclosing), pLine, First.Groups[1].Value, umDeclared);
+  if Result <> '' then Exit;
+  var Owner: Int64:= pEnclosing;
+  for var Step: Integer:= 0 to CMaxChain do
+  begin
+    var Sym: TSymRow:= SymOf(Owner);
+    if not Sym.Found then Exit;
+    if MatchText(Sym.Kind, ['class', 'record']) then
+      Exit(FUnread.InRange(FConn, FStore.FindFileIdByPath(Sym.Path), Sym.Path, Sym.StartLine, Sym.EndLine, First.Groups[1].Value, umDeclared));
+    Owner:= Sym.ParentId;
+  end;
 end;
 
 procedure TCastPlanner.Refuse(const pSite: TCastSite; const pKind, pReason: string);
@@ -1317,6 +1344,12 @@ begin
     Exit;
   end;
   Site.OperandText:= Trim(Copy(F.Text, Open + 1, Close - Open - 1));
+  var Doubt: string:= UnreadDoubt(pFileId, pPath, pLine, pEnclosing, pName, Site.OperandText);
+  if Doubt <> '' then
+  begin
+    Refuse(Site, 'unread-code', Doubt + '; it could hide the declaration the cast was compared with');
+    Exit;
+  end;
   FFixes.Add(Site);
 end;
 

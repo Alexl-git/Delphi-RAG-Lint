@@ -995,6 +995,7 @@ uses
   DRagLint.Refactor.BuildOutputs in '..\refactor\DRagLint.Refactor.BuildOutputs.pas',
   DRagLint.Refactor.UnitDirectives in '..\refactor\DRagLint.Refactor.UnitDirectives.pas',
   DRagLint.Refactor.RedundantCast in '..\refactor\DRagLint.Refactor.RedundantCast.pas',
+  DRagLint.Refactor.UnreadText in '..\refactor\DRagLint.Refactor.UnreadText.pas',
   DRagLint.Refactor.NarrowParam in '..\refactor\DRagLint.Refactor.NarrowParam.pas',
   DRagLint.Refactor.ScratchGate in '..\refactor\DRagLint.Refactor.ScratchGate.pas',
   DRagLint.Refactor.GateBaselineCache in '..\refactor\DRagLint.Refactor.GateBaselineCache.pas',

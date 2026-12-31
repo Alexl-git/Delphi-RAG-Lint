@@ -16,6 +16,14 @@ type
   /// <remarks>twLimited: it waits with a time limit and goes on when the time is over.</remarks>
   TThreadWait = (twNone, twLimited, twFull);
 
+  /// <summary>A Boolean by which a thread says at its very end that it is done.</summary>
+  TDoneFlag = record
+    /// <summary>Lower-case name of the variable or field.</summary>
+    Name: string;
+    /// <summary>The value it has when the thread is done.</summary>
+    Value: Boolean;
+  end;
+
   /// <summary>The calls, dots, assignments and routines of one unit, and what they do with a thread.</summary>
   /// <remarks>Reads the unit once in Create. The unit must live longer. Not thread-safe.</remarks>
   TThreadWaits = class
@@ -25,6 +33,8 @@ type
     FDots: TArray<TTSNode>;
     FAssigns: TArray<TTSNode>;
     FRoutines: TArray<TTSNode>;
+    function FlagWait(const pLoop: TTSNode; const pFlag: TDoneFlag; pNeedsDot: Boolean): TThreadWait;
+    function NamesRead(const pName: string): TArray<string>;
     function LimitOf(const pArguments: TArray<TTSNode>; pIndex: Integer): TThreadWait;
     function CallWait(const pCall: TTSNode; const pName: string): TThreadWait;
     function DotWait(const pDot: TTSNode; const pName: string): TThreadWait;
@@ -71,6 +81,17 @@ type
     /// <param name="pLine">Line of a wait with a time limit when there is no better one; 0 otherwise.</param>
     /// <returns>twNone for no names.</returns>
     function WaitForSignals(const pNames: TArray<string>; out pLine: Integer): TThreadWait;
+    /// <summary>The flags a stretch of thread code sets as its last act.</summary>
+    /// <param name="pBody">The thread routine, or one method of the thread class.</param>
+    /// <returns>nil when there is none; a property that reads such a field stands beside it. A flag that is set before other work is none: whoever waits for it knows only that the thread has begun.</returns>
+    function DoneFlags(const pBody: TTSNode): TArray<TDoneFlag>;
+    /// <summary>How the unit waits in a loop for a flag: `while FBusy do Sleep(10)`, `repeat .. until FDone`.</summary>
+    /// <param name="pFlags">Flags that DoneFlags has given, of this unit or of another one.</param>
+    /// <param name="pBody">The code of the thread, whose own loops wait for nobody; may be null.</param>
+    /// <param name="pNeedsDot">True: only X.Done counts, for a flag of a class of another unit.</param>
+    /// <param name="pLine">Line of a loop that also ends without the flag, when there is no better one; 0 otherwise.</param>
+    /// <returns>twLimited for a loop that something else can end: a second condition, Break, Exit.</returns>
+    function WaitForFlags(const pFlags: TArray<TDoneFlag>; const pBody: TTSNode; pNeedsDot: Boolean; out pLine: Integer): TThreadWait;
     /// <summary>The class a method belongs to.</summary>
     /// <param name="pRoutine">A defProc node; may be null.</param>
     /// <returns>Lower case; '' for a plain routine.</returns>
@@ -125,6 +146,10 @@ const
   HANDLE_MEMBER = 'handle';
   FREE_ON_TERMINATE = 'freeonterminate';
   NO_LIMIT: array [0..3] of string = ('infinite', '$ffffffff', 'cardinal(-1)', 'dword(-1)');
+  { what may still come behind the flag: nothing in it touches the program }
+  LAST_CALLS: array [0..3] of string = ('endthread', 'exitthread', 'couninitialize', 'oleuninitialize');
+  LEAVES_LOOP: array [0..3] of string = ('break', 'exit', 'abort', 'raise');
+  FINISHED_MEMBER = 'finished';
   WAYS_OUT: array [0..3] of string = ('exit', 'abort', 'halt', 'raise');
   { members of a thread, a task or an event that wait; Value of a future waits too }
   WAIT_MEMBERS: array [0..3] of string = ('waitfor', 'wait', 'value', 'getvalue');
@@ -403,7 +428,21 @@ begin
     if LiesIn(Call, pScope) then Take(Call, CallWait(Call, pName));
   for var Dot: TTSNode in FDots do
     if LiesIn(Dot, pScope) then Take(Dot, DotWait(Dot, pName));
-  if pFreeWaits then Full:= Full + WithWaits(pName, pScope);
+  if pFreeWaits then
+  begin
+    Full:= Full + WithWaits(pName, pScope);
+    { while not FThread.Finished do Sleep(10) }
+    var Finished: TDoneFlag;
+    Finished.Name:= FINISHED_MEMBER;
+    Finished.Value:= True;
+    for var Kind: string in TArray<string>.Create(N_WHILE, N_REPEAT) do
+      for var Loop: TTSNode in NodesOf(pScope, Kind) do
+        if Mentions(Loop.ChildByField(V210_F_CONDITION), pName) then
+          case FlagWait(Loop, Finished, True) of
+            twFull: Full:= Full + [Loop];
+            twLimited: Limited:= Limited + [Loop];
+          end;
+  end;
   if Limited <> nil then pLine:= LineOf(Limited[High(Limited)]);
   for var Wait: TTSNode in Full do
     if not IsOnlyWhenEnded(Wait, Limited) then Exit(twFull);
@@ -494,6 +533,111 @@ begin
     Result:= Found;
     pLine:= Line;
   end;
+end;
+
+{ ---- a flag instead of a wait ---- }
+
+function TThreadWaits.DoneFlags(const pBody: TTSNode): TArray<TDoneFlag>;
+
+  function IsLast(const pAssign: TTSNode): Boolean;
+  begin
+    for var Call: TTSNode in FCalls do
+      if LiesIn(Call, pBody) and (Call.StartByte > pAssign.EndByte) and not MatchStr(FUnit.Low(V210Leaf(Call)), LAST_CALLS) then Exit(False);
+    { a call without brackets is a statement of its own }
+    for var Statement: TTSNode in NodesOf(pBody, V210_STATEMENT) do
+      if (Statement.StartByte > pAssign.EndByte) and (NodesOf(Statement, V210_CALL) = nil) and (NodesOf(Statement, V210_ASSIGN) = nil) and
+        not MatchStr(NameOf(Statement.NamedChild(0)), LAST_CALLS) then Exit(False);
+    { set in each round of a loop: the work goes on }
+    var Up: TTSNode:= pAssign.Parent;
+    while not Up.IsNull and LiesIn(Up, pBody) do
+    begin
+      if MatchStr(Up.NodeType, [N_WHILE, N_REPEAT, N_FOREACH, 'for']) then Exit(False);
+      Up:= Up.Parent;
+    end;
+    Result:= True;
+  end;
+
+begin
+  Result:= nil;
+  if pBody.IsNull then Exit;
+  for var Assign: TTSNode in FAssigns do
+  begin
+    if not LiesIn(Assign, pBody) then Continue;
+    var Value: string:= FUnit.Low(Assign.ChildByField(V210_F_RHS));
+    if not MatchStr(Value, ['true', 'false']) or not IsLast(Assign) then Continue;
+    var Flag: TDoneFlag;
+    Flag.Name:= NameOf(AssignedTo(Assign));
+    Flag.Value:= Value = 'true';
+    if MatchStr(Flag.Name, ['', 'result', FREE_ON_TERMINATE]) then Continue;
+    for var Name: string in NamesRead(Flag.Name) do
+    begin
+      Flag.Name:= Name;
+      Result:= Result + [Flag];
+    end;
+  end;
+end;
+
+{ The name itself and the properties that read it. }
+function TThreadWaits.NamesRead(const pName: string): TArray<string>;
+begin
+  Result:= [pName];
+  for var Prop: TTSNode in NodesOf(FUnit.Root, 'declProp') do
+  begin
+    var Getter: TTSNode:= Prop.ChildByField('getter');
+    if not Getter.IsNull and (FUnit.Low(Getter) = pName) then Result:= Result + [FUnit.Low(Prop.ChildByField(F_NAME))];
+  end;
+end;
+
+{ Does this loop go on until the flag has its last value? }
+function TThreadWaits.FlagWait(const pLoop: TTSNode; const pFlag: TDoneFlag; pNeedsDot: Boolean): TThreadWait;
+begin
+  var Condition: TTSNode:= V210Unwrap(pLoop.ChildByField(V210_F_CONDITION));
+  var Asked: TTSNode:= Default(TTSNode);
+  for var Ident: TTSNode in NodesOf(Condition, V210_IDENT) do
+    if (FUnit.Low(Ident) = pFlag.Name) and (not pNeedsDot or (Ident.Parent.NodeType = V210_DOT)) then Asked:= Ident;
+  if Asked.IsNull then Exit(twNone);
+  { what the flag is when the whole condition is True: turned round by "not" and by a comparison with False }
+  var IsWhile: Boolean:= pLoop.NodeType = N_WHILE;
+  var WhenTrue: Boolean:= True;
+  var IsLimited: Boolean:= False;
+  var Up: TTSNode:= Asked;
+  while not Up.IsNull and LiesIn(Up, Condition) do
+  begin
+    if (Up.NodeType = V210_UNARY) and (Up.ChildByField(F_OPERATOR).NodeType = N_NOT) then WhenTrue:= not WhenTrue
+    else if Up.NodeType = V210_BINARY then
+    begin
+      var Text: string:= FUnit.Low(Up);
+      var Sign: string:= FUnit.Low(Up.ChildByField(F_OPERATOR));
+      if (Sign = '=') or (Sign = '<>') then
+      begin
+        if Text.Contains('false') then WhenTrue:= not WhenTrue;
+        if Sign = '<>' then WhenTrue:= not WhenTrue;
+      end
+      else if (Sign = 'and') = IsWhile then IsLimited:= True; { while FBusy and InTime do; until FDone or Late }
+    end;
+    Up:= Up.Parent;
+  end;
+  { a while loop ends when its condition is False, a repeat loop when it is True }
+  var AtEnd: Boolean:= if IsWhile then not WhenTrue else WhenTrue;
+  if AtEnd <> pFlag.Value then Exit(twNone);
+  for var Ident: TTSNode in NodesOf(pLoop, V210_IDENT) do IsLimited:= IsLimited or MatchStr(FUnit.Low(Ident), LEAVES_LOOP);
+  Result:= if IsLimited then twLimited else twFull;
+end;
+
+function TThreadWaits.WaitForFlags(const pFlags: TArray<TDoneFlag>; const pBody: TTSNode; pNeedsDot: Boolean; out pLine: Integer): TThreadWait;
+begin
+  Result:= twNone;
+  pLine:= 0;
+  for var Flag: TDoneFlag in pFlags do
+    for var Kind: string in TArray<string>.Create(N_WHILE, N_REPEAT) do
+      for var Loop: TTSNode in NodesOf(FUnit.Root, Kind) do
+      begin
+        if LiesIn(Loop, pBody) then Continue;
+        var Found: TThreadWait:= FlagWait(Loop, Flag, pNeedsDot);
+        if Found <= Result then Continue;
+        Result:= Found;
+        pLine:= if Found = twLimited then LineOf(Loop) else 0;
+      end;
 end;
 
 end.

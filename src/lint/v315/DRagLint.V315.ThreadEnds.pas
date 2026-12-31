@@ -65,6 +65,7 @@ type
       FreesItself: Boolean;
       HandsItselfOut: Boolean;
       Awaited: TThreadWait;
+      Flags: TArray<TDoneFlag>;
     end;
   var
     FFacts: TDictionary<string, TFacts>;
@@ -94,6 +95,9 @@ type
     /// <param name="pClass">Lower-case name of a thread class.</param>
     /// <returns>How far the unit of the class waits for the counter or event that the thread changes at its end.</returns>
     function Awaited(const pClass: string): TThreadWait;
+    /// <param name="pClass">Lower-case name of a thread class.</param>
+    /// <returns>The flags its Execute, or that of an ancestor, sets as the last act.</returns>
+    function FlagsOf(const pClass: string): TArray<TDoneFlag>;
   end;
 
 /// <summary>The threads a unit starts and nobody waits for.</summary>
@@ -201,9 +205,11 @@ var
 
 begin
   Signals:= nil;
+  var Execute: TTSNode:= Default(TTSNode);
   for var Method: TTSNode in pWaits.Routines do
   begin
     if pWaits.ClassOf(Method) <> pClass then Continue;
+    if pUnit.Low(Method.ChildByField('header').ChildByField('name')).EndsWith('.execute') then Execute:= Method;
     for var Assign: TTSNode in pWaits.Assigns do
       if LiesIn(Assign, Method) and (pUnit.Low(Assign.ChildByField(V210_F_RHS)) = 'true') and
         MatchStr(pUnit.Low(Assign.ChildByField(V210_F_LHS)), [FREE_ON_TERMINATE, 'self.' + FREE_ON_TERMINATE]) then pFacts.FreesItself:= True;
@@ -212,6 +218,9 @@ begin
     Signals:= Signals + pWaits.Signals(Method);
   end;
   pFacts.Awaited:= pWaits.WaitForSignals(Signals, Line);
+  pFacts.Flags:= pWaits.DoneFlags(Execute);
+  var ByFlag: TThreadWait:= pWaits.WaitForFlags(pFacts.Flags, Execute, False, Line);
+  if ByFlag > pFacts.Awaited then pFacts.Awaited:= ByFlag;
 end;
 
 procedure TThreadClasses.Learn(const pUnit: TV210Unit);
@@ -314,6 +323,20 @@ begin
   begin
     if not Find(Name, Facts) then Break;
     if Facts.Awaited > Result then Result:= Facts.Awaited;
+    Name:= Facts.Ancestor;
+  end;
+end;
+
+function TThreadClasses.FlagsOf(const pClass: string): TArray<TDoneFlag>;
+var
+  Facts: TFacts;
+begin
+  Result:= nil;
+  var Name: string:= pClass;
+  for var I: Integer:= 0 to MOST_ANCESTORS do
+  begin
+    if not Find(Name, Facts) then Break;
+    if Facts.Flags <> nil then Exit(Facts.Flags);
     Name:= Facts.Ancestor;
   end;
 end;
@@ -461,7 +484,22 @@ end;
 function TLooseThreadScan.AwaitedElsewhere(pKind: TStartKind; const pStart: TTSNode; const pClass: string; out pLine: Integer): TThreadWait;
 begin
   pLine:= 0;
-  Result:= if pKind = skObject then FClasses.Awaited(LowerCase(pClass)) else FWaits.WaitForSignals(FWaits.Signals(BodyOf(pKind, pStart)), pLine);
+  var FlagLine: Integer;
+  var ByFlag: TThreadWait;
+  if pKind = skObject then
+  begin
+    Result:= FClasses.Awaited(LowerCase(pClass));
+    ByFlag:= FWaits.WaitForFlags(FClasses.FlagsOf(LowerCase(pClass)), Default(TTSNode), True, FlagLine);
+  end
+  else
+  begin
+    var Body: TTSNode:= BodyOf(pKind, pStart);
+    Result:= FWaits.WaitForSignals(FWaits.Signals(Body), pLine);
+    ByFlag:= FWaits.WaitForFlags(FWaits.DoneFlags(Body), Body, False, FlagLine);
+  end;
+  if ByFlag <= Result then Exit;
+  Result:= ByFlag;
+  pLine:= FlagLine;
 end;
 
 function TLooseThreadScan.FreesItselfInWith(const pStart: TTSNode): Boolean;

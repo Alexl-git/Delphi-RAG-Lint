@@ -588,17 +588,36 @@ end;
 type
   { One file, scanned once per rule family: routine ranges, the type names that count as a target (the
     given ones plus aliases / descendants declared in the file) and the declaration facts.
-    A name declared INSIDE a routine (parameter or local) is judged by that routine alone; any other name
-    (field, global) by the whole file. }
+    A name declared INSIDE a routine (parameter or local) is judged by that routine alone; a field by the class of the method and its
+    ancestors in the file (2.16: two classes can have a field of one name); any other name by the whole file. }
   TScan = class
   strict private
-    FLocal: TObjectDictionary<Integer, TDictionary<string, Boolean>>;
+    type
+      { A class or record declared in front of the first routine. }
+      TTypeDecl = record
+        Name, Parent: string;                   { lower case; Parent also for the type a helper extends }
+        First, Last: Integer;                   { 1-based span of the body, 0 = none }
+        Fields: TDictionary<string, Boolean>;   { as FGlobalDecl; owned by the scan }
+      end;
+    const
+      NO_OWNER = '';
+      NOT_HERE = '?'; { declared in other classes of the file only }
+    var
+    FTypes     : TArray<TTypeDecl>;
+    FUnitDecl  : TDictionary<string, Boolean>; // FGlobalDecl without the names of the classes
+    FCreatedIn : TDictionary<string, Boolean>; // owner|name of FCreated
+    FOwners    : TArray<string>;               // the class of each routine range
+    FLocal     : TObjectDictionary<Integer, TDictionary<string, Boolean>>;
     FMasked    : string;
     FRanges    : TArray<TRtlRange>;
     FTargets   : TList<string>;
     FGlobalDecl: TDictionary<string, Boolean>; // name -> every "name: Type" in the pre-routine text is a target
     FCreated   : TDictionary<string, Boolean>; // name -> assigned "Target.Create" / "Target<...>" anywhere in the file
     function DeclMap(const AText: string): TDictionary<string, Boolean>;
+    procedure ReadTypes;
+    procedure ReadOwners;
+    function OwnerOf(AIdx: Integer; const AName: string; out AFlag: Boolean): string;
+    function IsShared(const AName: string): Boolean;
   public
     constructor Create(const AMasked: string; const ATargets: array of string);
     property Masked: string read FMasked;
@@ -635,16 +654,116 @@ begin
          not FTargets.Contains(LowerCase(M.Groups[1].Value)) then
         FTargets.Add(LowerCase(M.Groups[1].Value));
   FGlobalDecl:= DeclMap(Slice(AMasked, FRanges[0]));
+  FCreatedIn:= TDictionary<string, Boolean>.Create;
+  ReadTypes;
+  ReadOwners;
   // creations "Name := Target<..>.Create" / "Name := Target.Create"
   for var M: TMatch in AnchoredMatches(AMasked,
       '(?<![\w.])(?:Self\s*\.\s*)?(' + IDENT + ')\s*:=\s*(' + IDENT + '(?:\.' + IDENT + ')*?)\s*(?:<|\.\s*Create\b)', ':=',
       SelfOrWordStartBefore) do
     if FTargets.Contains(LowerCase(BaseTypeName(M.Groups[2].Value))) then
+    begin
+      var Flag: Boolean;
       FCreated.AddOrSetValue(LowerCase(M.Groups[1].Value), True);
+      FCreatedIn.AddOrSetValue(OwnerOf(RangeIndex(M.Index - 1), M.Groups[1].Value, Flag) + '|' + LowerCase(M.Groups[1].Value), True);
+    end;
+end;
+
+{ The classes and records of the text in front of the first routine, and the names declared outside of them. }
+procedure TScan.ReadTypes;
+const
+  BODY_EDGES = '\bend\b|=\s*(?:packed\s+)?(?:class|record|object|interface)\b(?!\s*(?:;|of\b|\([^)]*\)\s*;))|:\s*(?:array\b[^;]*?\bof\s+)?(?:packed\s+)?record\b';
+begin
+  var Text: string:= Slice(FMasked, FRanges[0]);
+  var Outside: string:= Text;
+  var Edges: TRegEx:= TRegEx.Create(BODY_EDGES, [roIgnoreCase]);
+  for var M: TMatch in TRegEx.Matches(Text, '(?<![\w.])(' + IDENT + ')\s*(?:<[^>=;]*>)?\s*=\s*(?:packed\s+)?(?:class|record|object)\b(?!\s*of\b)' +
+    '(?:\s*(?:sealed|abstract|helper))?\s*(?:\(\s*([\w.]+)[^)]*\))?(?:\s*for\s+([\w.]+))?\s*(;)?', [roIgnoreCase]) do
+  begin
+    var Decl: TTypeDecl:= Default(TTypeDecl);
+    Decl.Name:= LowerCase(M.Groups[1].Value);
+    for var G: Integer:= 2 to Min(3, M.Groups.Count - 1) do
+      if M.Groups[G].Value <> '' then Decl.Parent:= LowerCase(BaseTypeName(M.Groups[G].Value));
+    if (M.Groups.Count > 4) and (M.Groups[4].Value <> '') then
+    begin
+      { a forward declaration says nothing; "class(TBase);" is a class without a body }
+      if Decl.Parent = '' then Continue;
+    end
+    else
+    begin
+      Decl.First:= M.Index + M.Length;
+      Decl.Last:= Length(Text);
+      var Depth: Integer:= 1;
+      var Edge: TMatch:= Edges.Match(Text, Decl.First);
+      while Edge.Success do
+      begin
+        if SameText(Edge.Value, 'end') then Dec(Depth) else Inc(Depth);
+        if Depth = 0 then
+        begin
+          Decl.Last:= Edge.Index - 1;
+          Break;
+        end;
+        Edge:= Edge.NextMatch;
+      end;
+      for var I: Integer:= Decl.First to Decl.Last do
+        if Outside[I] > ' ' then Outside[I]:= ' ';
+    end;
+    Decl.Fields:= DeclMap(Copy(Text, Decl.First, Decl.Last - Decl.First + 1));
+    FTypes:= FTypes + [Decl];
+  end;
+  FUnitDecl:= DeclMap(Outside);
+end;
+
+procedure TScan.ReadOwners;
+begin
+  var Header: TRegEx:= TRegEx.Create('^\s*(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+(?:\w+\s*(?:<[^>;(]*>)?\s*\.\s*)*?(\w+)\s*(?:<[^>;(]*>)?\s*\.\s*\w+\s*(?:<[^>;(]*>)?\s*(?:[(:;]|$)', [roIgnoreCase]);
+  SetLength(FOwners, Length(FRanges));
+  for var I: Integer:= 1 to High(FRanges) do
+  begin
+    var M: TMatch:= Header.Match(Body(I));
+    if M.Success then FOwners[I]:= LowerCase(M.Groups[1].Value);
+  end;
+end;
+
+{ The class whose field AName is in a routine, NO_OWNER for a name of the unit, NOT_HERE for one that only other classes of the file declare.
+  AFlag: every declaration of it there is a target. }
+function TScan.OwnerOf(AIdx: Integer; const AName: string; out AFlag: Boolean): string;
+const
+  MOST_ANCESTORS = 20;
+begin
+  var L: string:= LowerCase(AName);
+  AFlag:= False;
+  var Name: string:= FOwners[AIdx];
+  for var Step: Integer:= 1 to MOST_ANCESTORS do
+  begin
+    if Name = '' then Break;
+    var Parent: string:= '';
+    for var Decl: TTypeDecl in FTypes do
+      if Decl.Name = Name then
+      begin
+        if Decl.Fields.TryGetValue(L, AFlag) then Exit(Name);
+        Parent:= Decl.Parent;
+      end;
+    Name:= Parent;
+  end;
+  if FUnitDecl.TryGetValue(L, AFlag) or not FGlobalDecl.ContainsKey(L) then Exit(NO_OWNER);
+  Result:= NOT_HERE;
+end;
+
+{ Do two places of the file, classes or the unit, declare the name? }
+function TScan.IsShared(const AName: string): Boolean;
+begin
+  var L: string:= LowerCase(AName);
+  var Places: Integer:= Ord(FUnitDecl.ContainsKey(L));
+  for var Decl: TTypeDecl in FTypes do Inc(Places, Ord(Decl.Fields.ContainsKey(L)));
+  Result:= Places > 1;
 end;
 
 destructor TScan.Destroy;
 begin
+  for var Decl: TTypeDecl in FTypes do Decl.Fields.Free;
+  FUnitDecl.Free;
+  FCreatedIn.Free;
   FGlobalDecl.Free;
   FCreated.Free;
   FLocal.Free;
@@ -714,17 +833,28 @@ begin
     Result:= FLocal.TryGetValue(AIdx, Map) and Map.TryGetValue(L, Flag) and Flag;
     Exit;
   end;
-  if FGlobalDecl.TryGetValue(L, Flag) then Exit(Flag);
+  if OwnerOf(AIdx, AName, Flag) = NOT_HERE then Exit(False);
+  if FGlobalDecl.ContainsKey(L) then Exit(Flag);
   Result:= CreatedIn(AIdx, AName);
 end;
 
 function TScan.ScopeText(AIdx: Integer; const AName: string): string;
+var
+  Flag: Boolean;
 begin
-  Result:= if IsLocal(AIdx, AName) then Body(AIdx) else FMasked;
+  if IsLocal(AIdx, AName) then Exit(Body(AIdx));
+  if not IsShared(AName) then Exit(FMasked);
+  Result:= '';
+  var Owner: string:= OwnerOf(AIdx, AName, Flag);
+  for var I: Integer:= 1 to High(FRanges) do
+    if not IsLocal(I, AName) and (OwnerOf(I, AName, Flag) = Owner) then Result:= Result + Body(I) + #10;
 end;
+
 function TScan.CreatedIn(AIdx: Integer; const AName: string): Boolean;
+var
+  Flag: Boolean;
 begin
-  if (not IsLocal(AIdx, AName)) and FGlobalDecl.ContainsKey(LowerCase(AName)) then Exit(FCreated.ContainsKey(LowerCase(AName)));
+  if (not IsLocal(AIdx, AName)) and FGlobalDecl.ContainsKey(LowerCase(AName)) then Exit(FCreatedIn.ContainsKey(OwnerOf(AIdx, AName, Flag) + '|' + LowerCase(AName)));
   Result:= TRegEx.IsMatch(Body(AIdx), '(?<![\w.])(?:Self\s*\.\s*)?' + Esc(AName) + '\s*:=\s*(?:\w+\s*\.\s*)*(?:' + string.Join('|', FTargets.ToArray) + ')\b', [roIgnoreCase]);
 end;
 
@@ -892,7 +1022,7 @@ begin
         if TRegEx.IsMatch(Before, '(?<![\w.])(?:Self\s*\.\s*)?' + N + '\s*\.\s*(Add|AddOrSetValue)\s*\(', [roIgnoreCase]) then Continue;
         if TRegEx.IsMatch(Body, '\b(EKeyNotFoundException|EListError|EArgumentOutOfRangeException)\b', [roIgnoreCase]) then Continue;
         if TRegEx.IsMatch(Before, '\bproperty\s+' + N + '\b', [roIgnoreCase]) then Continue;
-        if KeyIsRegistered(Scan, AMasked, Before, Nm, Trim(Copy(AMasked, Open + 2, Close - Open - 2))) then Continue;
+        if KeyIsRegistered(Scan, Scan.ScopeText(Idx, Nm), Before, Nm, Trim(Copy(AMasked, Open + 2, Close - Open - 2))) then Continue;
         // 2.8: the routine is only a named read of the dictionary, so its caller knows the key or wants the exception
         if TRegEx.IsMatch(Body, '(?:\bbegin|^)\s*Result\s*:=\s*(?:Self\s*\.\s*)?' + N + '\s*(?:\.\s*Items\s*)?\[\s*[\w.]+\s*\]\s*;?\s*(?:end\b|$)', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@8857 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
         // one finding per routine and dictionary: the same unguarded pattern repeated adds noise, not information
