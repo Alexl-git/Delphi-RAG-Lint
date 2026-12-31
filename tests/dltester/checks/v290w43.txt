@@ -33,6 +33,7 @@ TDLTV290W43FormFilesTest.UnitIsStillMarked
 	.ProjectOnly
 	.Remark
 TDLTV290W43Test.FormNotMarkedStaysSilent
+TDLTV290W43Test.GeneratedProjectFile
 TDLTV290W43Test.KeptShapes
 @TDLTV290W43Test.MarkWithoutForm
 	.Automation

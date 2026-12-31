@@ -93,6 +93,8 @@ type
     procedure FormNotMarked(const pMark, pMember, pLines: string);
     /// <summary>A unit beside a form file that it does not link needs no mark; nor does a package.</summary>
     [Test] procedure FormNotMarkedStaysSilent;
+    /// <summary>A .dproj without any mark beside a program that marks several forms is generated and silent; one lost mark is reported (2.17).</summary>
+    [Test] procedure GeneratedProjectFile;
     /// <summary>form-mark-without-form-file: a mark in the .dpr or the .dproj, no form file beside the unit.</summary>
     /// <param name="pMark">What stands behind the file name.</param>
     /// <param name="pMember">What stands inside the DCCReference; '-' = the .dproj does not list the unit.</param>
@@ -274,6 +276,31 @@ begin
   Assert.AreEqual(NO_LINES, Lines(['lint', TPath.Combine(FWork, 'K.dpk'), '--library-db', 'none', '--rule', RULE_UNMARKED], RULE_UNMARKED), 'package');
   Put('Orders.pas', 'unit Orders;~interface~implementation~end.~');
   Assert.AreEqual(NO_LINES, InProgram('', NO_LINES, RULE_UNMARKED), 'the unit does not link the form file');
+end;
+
+// positive-control: with one mark in the .dproj the other missing one is reported, and a mark missing in the .dpr always
+procedure TDLTV290W43Test.GeneratedProjectFile;
+const
+  TWO_FORMS = 'program P;~uses~  Vcl.Forms,~  Orders in ''Orders.pas'' {OrderForm},~  Items in ''Items.pas''%s;~begin~end.~';
+  TWO_MEMBERS = '<Project xmlns="x"><ItemGroup>~<DCCReference Include="Orders.pas">%s</DCCReference>~<DCCReference Include="Items.pas"><x/></DCCReference>~</ItemGroup></Project>~';
+  MARK_OF_ITEMS = ' {ItemForm}';
+
+  function Reported(const pMark, pMember: string): string;
+  begin
+    Put('P.dpr', Format(TWO_FORMS, [pMark]));
+    Put('P.dproj', Format(TWO_MEMBERS, [pMember]));
+    Result:= Lines(['lint', TPath.Combine(FWork, 'P.dpr'), '--library-db', 'none', '--rule', RULE_UNMARKED], RULE_UNMARKED);
+  end;
+
+begin
+  for var Name: string in ['Orders', 'Items'] do
+  begin
+    Put(Name + '.pas', FORM_UNIT.Replace('Orders', Name));
+    Put(Name + '.dfm', FORM_FILE);
+  end;
+  Assert.AreEqual(NO_LINES, Reported(MARK_OF_ITEMS, '<x/>'), 'no mark at all in the .dproj');
+  Assert.AreEqual('5', Reported(MARK_OF_ITEMS, '<Form>OrderForm</Form>'), 'one of two marks lost');
+  Assert.AreEqual('5', Reported('', '<Form>OrderForm</Form>'), 'missing in both files');
 end;
 
 procedure TDLTV290W43Test.MarkWithoutForm(const pMark, pMember, pLines: string);

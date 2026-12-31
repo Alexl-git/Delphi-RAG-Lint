@@ -4,7 +4,8 @@ unit DRagLint.V290.DprForms;
   behind the file name in the uses clause, and with a Form element in the .dproj. A merge or an
   edit by hand loses the mark, or keeps it when the form is gone. The compiler ignores both places and says nothing.
     form-unit-not-marked        -- the unit has a form file and links it, and a mark is missing. Programs only: the lists of many
-                                   packages are written by generators that never set the marks
+                                   packages are written by generators that never set the marks, and so is a .dproj without a
+                                   single mark beside a program file that marks several forms
     form-mark-without-form-file -- there is a mark, and no form file stands beside the unit
   unit-not-in-dpr compares which units the two files list; form-autocreate-and-manual compares CreateForm with the code. Neither
   looks at the marks. Both rules report on the line of the unit in the program file. }
@@ -243,6 +244,22 @@ begin
     'no form file beside it', True));
 end;
 
+{ 2.17: a .dproj that marks no form at all, although the program file marks several of the units it lists, comes from a generator that never writes the
+  marks; one that lost a mark has the others left. A single form proves nothing. }
+function NeverMarksForms(const AUnits: TArray<TListedUnit>; const AMembers: TDictionary<string, Boolean>): Boolean;
+const
+  SEVERAL = 2;
+begin
+  if AMembers.ContainsValue(True) then Exit(False);
+  var LForms: Integer:= 0;
+  for var LUnit: TListedUnit in AUnits do
+  begin
+    var LFile: string:= ExpandFileName(LUnit.FilePath);
+    if (LUnit.Mark <> '') and AMembers.ContainsKey(LFile.ToLower) and (FormFileOf(LFile, LINKED_EXTS) <> '') then Inc(LForms);
+  end;
+  Result:= LForms >= SEVERAL;
+end;
+
 class function TV290DprForms.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
   function Asked(const ARule: string): Boolean;
@@ -277,7 +294,9 @@ begin
   var LLink: TRegEx:= TRegEx.Create(RX_LINK, [roIgnoreCase]);
   var LOther: TRegEx:= TRegEx.Create(RX_OTHER, [roIgnoreCase]);
   try
-    for var LUnit: TListedUnit in LReader.Units(ExtractFilePath(ACtx.Path)) do
+    var LUnits: TArray<TListedUnit>:= LReader.Units(ExtractFilePath(ACtx.Path));
+    var LGenerated: Boolean:= LUnmarked and NeverMarksForms(LUnits, LMembers);
+    for var LUnit: TListedUnit in LUnits do
     begin
       var LFile: string:= ExpandFileName(LUnit.FilePath);
       if not TFile.Exists(LFile) then Continue;
@@ -286,7 +305,7 @@ begin
       if LFormFile <> '' then
       begin
         var LInProgram: Boolean:= LUnit.Mark = '';
-        var LInProject: Boolean:= LListed and not LHasForm;
+        var LInProject: Boolean:= LListed and not LHasForm and not LGenerated;
         if LUnmarked and (LInProgram or LInProject) and LLink.IsMatch(ReadText(LFile)) then
           Result:= Result + [At(LUnit, RULE_FORM_NOT_MARKED, Format(MSG_NOT_MARKED, [LUnit.Name,
             PlacesText(ACtx.Path, LInProgram, LInProject, ' list', ' lists'), AdviceFor(LFormFile, LInProgram, LInProject)]))];
