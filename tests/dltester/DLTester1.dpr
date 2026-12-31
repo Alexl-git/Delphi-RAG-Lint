@@ -47,6 +47,8 @@ uses
   DLT.JsonSchema in 'common\DLT.JsonSchema.pas',
   DLT.Others in 'common\DLT.Others.pas',
   DLT.Process in 'common\DLT.Process.pas',
+  DLT.ProcessLog in 'common\DLT.ProcessLog.pas',
+  DLT.SharedFixture in 'common\DLT.SharedFixture.pas',
   DLT.EngineHost in 'common\DLT.EngineHost.pas',
   DLT.WorkDir in 'common\DLT.WorkDir.pas',
   DLT.Json in 'common\DLT.Json.pas',

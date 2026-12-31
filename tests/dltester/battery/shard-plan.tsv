@@ -3,6 +3,7 @@
 # Columns (TAB): category <TAB> parts <TAB> seconds of the whole category on a full machine (the long ones start first)
 #  parts  a number = that many processes, a fixture stays whole; "3 test" = its tests are dealt one by one; "alone" = nothing else of the run beside it
 #         With a plain number a fixture that carries [DealTests] (DLT.Parts) is still dealt test by test: for one long fixture beside others whose work is the set-up.
+# ps2508 stays whole: two of its fixtures read one inner run of the tester (THygChild.Shared), in two processes it runs twice
 v311guiconv	6	3000
 v300writers	5 test	836
 t4fs13	5	796
@@ -25,7 +26,7 @@ v171factspeed	1	304
 T4fs19	2	304
 t4fS10	2	289
 v280prec28a	1	288
-ps2508	3	265
+ps2508	1	620
 t5cs2	2	253
 t3s8	3	246
 t4fs3	2	245
