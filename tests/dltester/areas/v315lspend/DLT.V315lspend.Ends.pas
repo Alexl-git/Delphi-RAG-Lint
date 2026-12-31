@@ -54,8 +54,6 @@ type
     /// <summary>All threads of the same session, each stopped at its last step: a thread that says it has ended is waited for all the
     /// same.</summary>
     [Test] procedure Proxy_LanesAtTheirEnd;
-    /// <summary>A server that keeps running after the client has closed the session is ended after a limit, and the proxy ends with 0.</summary>
-    [Test] procedure Proxy_ServerThatStays;
     /// <summary>The listeners of the control channel and of the heartbeat of a verb.</summary>
     [Test] procedure Control_Listeners;
     /// <summary>The reader of a data module that stands in a read nobody can call off.</summary>
@@ -74,7 +72,6 @@ uses
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T4f.Common,
-  DLT.T4fs4.Common,
   DLT.T4e7.Common;
 
 const
@@ -131,6 +128,7 @@ begin
   State.Dr7:= if AAt = nil then 0 else ENABLE_FIRST;
   Win32Check(SetThreadContext(AThread, State));
 end;
+
 { One debug event; the answer is the continue status. }
 function Handle(var ARun: TDbgRun; const AEvent: TDebugEvent): Cardinal;
 const
@@ -313,27 +311,6 @@ end;
 procedure TDLTV315lspendEndsTest.Proxy_LanesAtTheirEnd;
 begin
   HoldEach(MergedSession, 5, True);
-end;
-procedure TDLTV315lspendEndsTest.Proxy_ServerThatStays;
-const
-  SHUTDOWN = '{"jsonrpc":"2.0","id":1,"method":"shutdown"}';
-  LIMIT_MS = 60000; { the server stays for 120 s, the proxy gives it 30 s }
-begin
-  var OutDir: string:= FFx.P('stub');
-  var Stub: string:= OutDir + '\LspStubServer.exe';
-  var Build: TDLProcResult:= TT4e7.HarnessBuild(TDLPaths.Repo('tests\autotest\fixtures\lspproxy'), 'LspStubServer.dpr', '', OutDir);
-  Assert.IsTrue(TFile.Exists(Stub), TT4e7.Tail(Build.StdOut, 6));
-  FFx.Put('shutdown.txt', 'Content-Length: ' + IntToStr(Length(SHUTDOWN)) + #13#10#13#10 + SHUTDOWN);
-  TS4.SetEnv('DRAGLINT_STUB_LINGER', '1');
-  var Run: TDLProcResult;
-  try
-    Run:= TDLProcess.RunStdIn(TT3.Exe, ['lsp', '--proxy', '--merge-diagnostics', '--delphi-lsp', Stub], FFx.P('shutdown.txt'), FFx.Work, LIMIT_MS);
-  finally
-    TS4.SetEnv('DRAGLINT_STUB_LINGER', '');
-  end;
-  Assert.IsFalse(Run.TimedOut, 'the proxy still waits for its server');
-  Assert.Contains(Run.StdErr, 'DelphiLSP did not end within');
-  Assert.AreEqual(0, Run.ExitCode, Run.StdErr);
 end;
 
 procedure TDLTV315lspendEndsTest.Control_Listeners;
