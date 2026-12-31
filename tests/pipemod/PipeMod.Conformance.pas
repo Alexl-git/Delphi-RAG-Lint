@@ -2139,6 +2139,7 @@ begin
     try
       VLocal := VClient;
       VReply := nil;
+      VRead := Default(TPmConfRead);
       for var VPause: Cardinal in CANCEL_PAUSE_MS do
       begin
         VCancelId := -1;
