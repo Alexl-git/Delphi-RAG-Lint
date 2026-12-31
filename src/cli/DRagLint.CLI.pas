@@ -106,6 +106,7 @@ uses
   , DRagLint.Index.PPUnitSource
   , DRagLint.Preprocess.Decls { 2.3 G1UNITSRC: IPPUnitSource, PPUnitSource / PPSetUnitSource (BuildPlanItem) }
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V154.SCHEMA.Support { 2.15: ResetSchemaFacts }
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
   , DRagLint.CLI.RuleWatch
   , DRagLint.CLI.WriteFlags { 2.10: IgnoredWriteFlag }
@@ -3502,6 +3503,7 @@ begin
     ResetSharedFactsRunState;
     ResetExistingDocMemo;
     ResetDfmaRunCaches;
+    ResetSchemaFacts;
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
     Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
