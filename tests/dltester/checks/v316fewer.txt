@@ -10,13 +10,18 @@ TDLTV316FewerRefactorTest.RedundantCast
 	.index
 	.no index
 @TDLTV316FewerRulesTest.MarkedLinesOnly
+	.closure
 	.fields
 	.head
 	.inherited
 	.kept
 	.outer
+	.rows
 	.table
 	.unseen
 TDLTV316FewerRulesTest.MarksOfRulesThatAskTheIndex
 TDLTV316FewerRulesTest.MissingIncludeFile
+TDLTV316FewerRulesTest.NamesInScope
 TDLTV316FewerRulesTest.OneFileAgrees
+TDLTV316FewerRulesTest.RefilledByALibraryMethod
+TDLTV316FewerRulesTest.UnitOfTheDesignPackage
