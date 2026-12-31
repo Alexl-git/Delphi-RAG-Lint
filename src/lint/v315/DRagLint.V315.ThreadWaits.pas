@@ -46,6 +46,9 @@ type
     function ResultOf(const pWait: TTSNode; out pMeansEnded: Boolean): string;
     function EndedWhen(const pCondition: TTSNode; const pLimited: TArray<TTSNode>; out pMeansEnded: Boolean): Boolean;
     function IsOnlyWhenEnded(const pWait: TTSNode; const pLimited: TArray<TTSNode>): Boolean;
+    function HasReader(const pList: TTSNode): Boolean;
+    function IsGiven(const pName: string; const pScope: TTSNode; pAsksLists: Boolean): Boolean;
+    function RunBy(const pExecute: TTSNode; const pClass: string): TArray<TTSNode>;
   public
     /// <param name="pUnit">The parsed unit.</param>
     constructor Create(const pUnit: TV210Unit);
@@ -67,7 +70,8 @@ type
     /// <summary>True when the thread is handed on, so that code elsewhere may wait for it.</summary>
     /// <param name="pName">Lower-case name of the variable.</param>
     /// <param name="pScope">The routine or the whole unit.</param>
-    /// <returns>True for an argument of a call that is not known to leave it alone, a copy into another variable, a result, a loop over it.</returns>
+    /// <returns>True for an argument of a call that is not known to leave it alone, a copy into another variable, a result, a loop over it. For
+    /// List := List + [Thread] the list must have a wait or be handed on itself.</returns>
     function IsHandedOn(const pName: string; const pScope: TTSNode): Boolean;
     /// <summary>True when somebody sets FreeOnTerminate of the object to True.</summary>
     /// <param name="pName">Lower-case name of the variable.</param>
@@ -100,6 +104,12 @@ type
     /// <param name="pRoutine">The routine it stands in; null = none.</param>
     /// <returns>False when the starter sets the flag again behind the start: it then says nothing about the thread.</returns>
     function HoldsFormOpen(const pStart, pRoutine: TTSNode): Boolean;
+    /// <summary>Does the thread wait without a limit for another program that nothing in the unit ends?</summary>
+    /// <param name="pExecute">The Execute of the thread class; may be null.</param>
+    /// <param name="pClass">Lower-case name of the class.</param>
+    /// <returns>True for WaitForSingleObject(X.hProcess, INFINITE) in Execute or in a routine of the unit that it runs. False when the unit has a
+    /// TerminateProcess for that handle or keeps it in a variable: then other code may end the program.</returns>
+    function WaitsForAProgram(const pExecute: TTSNode; const pClass: string): Boolean;
     /// <summary>The class a method belongs to.</summary>
     /// <param name="pRoutine">A defProc node; may be null.</param>
     /// <returns>Lower case; '' for a plain routine.</returns>
@@ -151,7 +161,10 @@ const
   F_HEADER = 'header';
   F_NAME = 'name';
   F_OPERATOR = 'operator';
+  N_BRACKETS = 'exprBrackets';
+  RESULT_NAME = 'result';
   HANDLE_MEMBER = 'handle';
+  PROCESS_MEMBER = 'hprocess'; { of TProcessInformation }
   FREE_ON_TERMINATE = 'freeonterminate';
   NO_LIMIT: array [0..3] of string = ('infinite', '$ffffffff', 'cardinal(-1)', 'dword(-1)');
   { what may still come behind the flag: nothing in it touches the program }
@@ -461,11 +474,31 @@ end;
 { ---- who else has the thread ---- }
 
 function TThreadWaits.IsHandedOn(const pName: string; const pScope: TTSNode): Boolean;
+begin
+  Result:= IsGiven(pName, pScope, True);
+end;
+
+{ Does the unit wait for what is in a list, or hand the list on? }
+function TThreadWaits.HasReader(const pList: TTSNode): Boolean;
+var
+  Line: Integer;
+begin
+  var Name: string:= NameOf(pList);
+  var Routine: TTSNode:= OuterRoutine(pList);
+  if (Name = '') or (Name = RESULT_NAME) or IsParameter(FUnit, Routine, Name) then Exit(True);
+  var IsLocal: Boolean:= (pList.Parent.NodeType = VARIABLE_DEF) or (DeclaredType(FUnit, Name, pList) <> '');
+  var Scope: TTSNode:= if IsLocal then Routine else FUnit.Root;
+  Result:= (WaitFor(Name, Scope, Line) <> twNone) or IsGiven(Name, Scope, False);
+end;
+
+{ pAsksLists: ask HasReader about a list that the thread is added to; False for the list itself, a list of lists counts as handed on. }
+function TThreadWaits.IsGiven(const pName: string; const pScope: TTSNode; pAsksLists: Boolean): Boolean;
 
   function Gives(const pIdent: TTSNode): Boolean;
   begin
     var Node: TTSNode:= pIdent;
     var Up: TTSNode:= Node.Parent;
+    var IsAdded: Boolean:= False; { List + [X] }
     { from the name to the whole expression: brackets, an index, Self.X, X.Handle, a cast, @X }
     while not Up.IsNull do
     begin
@@ -473,12 +506,16 @@ function TThreadWaits.IsHandedOn(const pName: string; const pScope: TTSNode): Bo
       var IsHandle: Boolean:= (Up.NodeType = V210_DOT) and (FUnit.Low(Up.ChildByField(V210_F_RHS)) = HANDLE_MEMBER);
       var IsIndexed: Boolean:= (Up.NodeType = N_SUBSCRIPT) and V210Same(Up.ChildByField(V210_F_ENTITY), Node);
       var IsAddress: Boolean:= (Up.NodeType = V210_UNARY) and (Up.ChildByField(F_OPERATOR).NodeType = N_ADDRESS);
-      if not (IsRight or IsHandle or IsIndexed or IsAddress or MatchStr(Up.NodeType, ['exprParens', 'exprAs', 'exprBrackets'])) then Break;
+      var IsSum: Boolean:= (Up.NodeType = V210_BINARY) and (IsAdded or (Node.NodeType = N_BRACKETS)) and (FUnit.Low(Up.ChildByField(F_OPERATOR)) = '+');
+      var IsWrapped: Boolean:= IsSum or MatchStr(Up.NodeType, ['exprParens', 'exprAs', N_BRACKETS]);
+      if not (IsRight or IsHandle or IsIndexed or IsAddress or IsWrapped) then Break;
+      IsAdded:= IsAdded or IsSum;
       Node:= Up;
       Up:= Node.Parent;
     end;
     if Up.IsNull then Exit(False);
-    if Up.NodeType = V210_ASSIGN then Exit(LiesIn(Node, Up.ChildByField(V210_F_RHS)));
+    if Up.NodeType = V210_ASSIGN then
+      Exit(LiesIn(Node, Up.ChildByField(V210_F_RHS)) and (not IsAdded or not pAsksLists or HasReader(AssignedTo(Up))));
     if Up.NodeType = N_FOREACH then Exit(not LiesIn(Node, Up.ChildByField(V210_F_BODY)));
     if Up.NodeType <> N_ARGS then Exit(False);
     var Called: string:= FUnit.Low(V210Leaf(Up.Parent));
@@ -501,6 +538,59 @@ begin
     if NameOf(Target.ChildByField(V210_F_LHS)) = pName then Exit(True);
   end;
   Result:= False;
+end;
+
+{ ---- the thread waits itself ---- }
+
+{ pExecute, and the methods of the class and plain routines of this unit that it calls, also through one another. }
+function TThreadWaits.RunBy(const pExecute: TTSNode; const pClass: string): TArray<TTSNode>;
+
+  function Holds(const pList: TArray<TTSNode>; const pRoutine: TTSNode): Boolean;
+  begin
+    for var Known: TTSNode in pList do
+      if V210Same(Known, pRoutine) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  Result:= [pExecute];
+  var I: Integer:= 0;
+  while I < Length(Result) do
+  begin
+    for var Routine: TTSNode in FRoutines do
+    begin
+      var Name: string:= FUnit.Low(Routine.ChildByField(F_HEADER).ChildByField(F_NAME));
+      if MatchStr(ClassOf(Routine), ['', pClass]) and not Holds(Result, Routine) and Mentions(Result[I], Name.Substring(Name.LastIndexOf('.') + 1)) then
+        Result:= Result + [Routine];
+    end;
+    Inc(I);
+  end;
+end;
+
+function TThreadWaits.WaitsForAProgram(const pExecute: TTSNode; const pClass: string): Boolean;
+
+  { by a call that ends it, or by a variable that other code may use }
+  function MayBeEnded(const pHandle: string): Boolean;
+  begin
+    for var Call: TTSNode in FCalls do
+      if (FUnit.Low(V210Leaf(Call)) = 'terminateprocess') and (V210Args(Call) <> nil) and (FUnit.Low(V210Args(Call)[0]) = pHandle) then Exit(True);
+    for var Assign: TTSNode in FAssigns do
+      if FUnit.Low(Assign.ChildByField(V210_F_RHS)) = pHandle then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  Result:= False;
+  if pExecute.IsNull then Exit;
+  var Bodies: TArray<TTSNode>:= RunBy(pExecute, pClass);
+  for var Call: TTSNode in FCalls do
+  begin
+    var Arguments: TArray<TTSNode>:= V210Args(Call);
+    if (FUnit.Low(V210Leaf(Call)) <> WAIT_CALLS[0].Name) or (Length(Arguments) <= WAIT_CALLS[0].Limit) or (NameOf(Arguments[0]) <> PROCESS_MEMBER) then Continue;
+    if (LimitOf(Arguments, WAIT_CALLS[0].Limit) <> twFull) or MayBeEnded(FUnit.Low(Arguments[0])) then Continue;
+    for var Body: TTSNode in Bodies do
+      if LiesIn(Call, Body) then Exit(True);
+  end;
 end;
 
 { ---- the thread says that it is done ---- }
@@ -577,7 +667,7 @@ begin
     var Flag: TDoneFlag;
     Flag.Name:= NameOf(AssignedTo(Assign));
     Flag.Value:= Value = 'true';
-    if MatchStr(Flag.Name, ['', 'result', FREE_ON_TERMINATE]) then Continue;
+    if MatchStr(Flag.Name, ['', RESULT_NAME, FREE_ON_TERMINATE]) then Continue;
     for var Name: string in NamesRead(Flag.Name) do
     begin
       Flag.Name:= Name;

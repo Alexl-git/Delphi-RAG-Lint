@@ -29,7 +29,9 @@ type
     /// <summary>TThread.CreateAnonymousThread: frees itself too.</summary>
     tgAnonymous,
     /// <summary>A task of the thread pool without a Wait.</summary>
-    tgTask);
+    tgTask,
+    /// <summary>The wait for it has no limit, and the thread waits without a limit for another program.</summary>
+    tgOutside);
 
   /// <summary>One start of a thread that nobody waits for.</summary>
   TLooseThread = record
@@ -64,6 +66,7 @@ type
       Ancestor: string;
       FreesItself: Boolean;
       HandsItselfOut: Boolean;
+      WaitsOutside: Boolean;
       Awaited: TThreadWait;
       Flags: TArray<TDoneFlag>;
     end;
@@ -92,6 +95,9 @@ type
     /// <param name="pClass">Lower-case name of a thread class.</param>
     /// <returns>True when the object gives itself to somebody, a list for example: whoever has it may wait.</returns>
     function HandsItselfOut(const pClass: string): Boolean;
+    /// <param name="pClass">Lower-case name of a thread class.</param>
+    /// <returns>True when its Execute, or that of an ancestor, waits without a limit for another program that its unit cannot end.</returns>
+    function WaitsOutside(const pClass: string): Boolean;
     /// <param name="pClass">Lower-case name of a thread class.</param>
     /// <returns>How far the unit of the class waits for the counter or event that the thread changes at its end.</returns>
     function Awaited(const pClass: string): TThreadWait;
@@ -150,6 +156,7 @@ begin
       else Format('the wait for it in line %d has a time limit, and then it is let go', [pThread.WaitLine]);
     tgFreesItself: Result:= 'it frees itself (FreeOnTerminate), and nothing counts it or waits for it';
     tgAnonymous: Result:= 'an anonymous thread frees itself, and nothing counts it or waits for it';
+    tgOutside: Result:= Format('the wait for %s has no time limit, and the thread itself waits for another program without one', [pThread.Kept]);
   else
     Result:= 'nothing waits for this task';
   end;
@@ -167,6 +174,7 @@ begin
     tgTimeLimit: Result:= 'End what the thread is blocked in (CancelSynchronousIo, an event, a closed pipe), then wait without a limit';
     tgFreesItself: Result:= 'Leave FreeOnTerminate False, keep the object and Free it before the program ends, ' + COUNT_THEM;
     tgAnonymous: Result:= 'Keep the object, set FreeOnTerminate to False before Start and Free it before the program ends, ' + COUNT_THEM;
+    tgOutside: Result:= 'Let the thread wait for the program and for an event that TerminatedSet sets (WaitForMultipleObjects)';
   else
     Result:= 'Keep the ITask and call Wait before the program ends';
   end;
@@ -218,6 +226,7 @@ begin
     Signals:= Signals + pWaits.Signals(Method);
   end;
   pFacts.Awaited:= pWaits.WaitForSignals(Signals, Line);
+  pFacts.WaitsOutside:= pWaits.WaitsForAProgram(Execute, pClass);
   pFacts.Flags:= pWaits.DoneFlags(Execute);
   var ByFlag: TThreadWait:= pWaits.WaitForFlags(pFacts.Flags, Execute, False, Line);
   if ByFlag > pFacts.Awaited then pFacts.Awaited:= ByFlag;
@@ -313,6 +322,20 @@ begin
   Result:= False;
 end;
 
+function TThreadClasses.WaitsOutside(const pClass: string): Boolean;
+var
+  Facts: TFacts;
+begin
+  var Name: string:= pClass;
+  for var I: Integer:= 0 to MOST_ANCESTORS do
+  begin
+    if not Find(Name, Facts) then Break;
+    if Facts.WaitsOutside then Exit(True);
+    Name:= Facts.Ancestor;
+  end;
+  Result:= False;
+end;
+
 function TThreadClasses.Awaited(const pClass: string): TThreadWait;
 var
   Facts: TFacts;
@@ -364,6 +387,7 @@ type
     function AwaitedElsewhere(pKind: TStartKind; const pStart: TTSNode; const pClass: string; out pLine: Integer): TThreadWait;
     function FreesItselfInWith(const pStart: TTSNode): Boolean;
     function IsHeldByItsClass(const pStart: TTSNode; const pClass: string): Boolean;
+    function HangsAtTheEnd(const pStart, pScope: TTSNode; const pName, pClass: string): Boolean;
     function TakeKept(const pStart, pTarget: TTSNode; pKind: TStartKind; pFreesItself: Boolean; var pThread: TLooseThread): Boolean;
     procedure Check(const pStart: TTSNode);
   public
@@ -518,6 +542,15 @@ begin
   Result:= (pClass <> '') and ((FWaits.ClassOf(OuterRoutine(pStart)) = pClass) or FClasses.HandsItselfOut(pClass));
 end;
 
+{ Does the full wait hold up the end of the program? One in the routine that starts the thread does not: its caller wants the result. }
+function TLooseThreadScan.HangsAtTheEnd(const pStart, pScope: TTSNode; const pName, pClass: string): Boolean;
+var
+  Line: Integer;
+begin
+  Result:= (pClass <> '') and V210Same(pScope, FUnit.Root) and FClasses.WaitsOutside(LowerCase(pClass)) and
+    (FWaits.WaitFor(pName, OuterRoutine(pStart), Line) <> twFull);
+end;
+
 { The thread is kept in pTarget. False: something waits for it, or other code may. }
 function TLooseThreadScan.TakeKept(const pStart, pTarget: TTSNode; pKind: TStartKind; pFreesItself: Boolean; var pThread: TLooseThread): Boolean;
 const
@@ -530,9 +563,10 @@ begin
   var Scope: TTSNode:= ScopeOf(pTarget, pStart);
   if (Name = '') or (Name = 'result') or Scope.IsNull or IsParameter(FUnit, OuterRoutine(pStart), Name) or FWaits.IsHandedOn(Name, Scope) then Exit(False);
   var Wait: TThreadWait:= FWaits.WaitFor(Name, Scope, Line);
-  if Wait = twFull then Exit(False);
-  var FreesItself: Boolean:= pFreesItself or ((pKind = skObject) and FWaits.IsSelfFreeing(Name, Scope));
   pThread.Kept:= FUnit.Text(pTarget);
+  pThread.Gap:= tgOutside;
+  if Wait = twFull then Exit(HangsAtTheEnd(pStart, Scope, Name, pThread.ThreadClass));
+  var FreesItself: Boolean:= pFreesItself or ((pKind = skObject) and FWaits.IsSelfFreeing(Name, Scope));
   pThread.WaitLine:= if Wait = twLimited then Line else 0;
   pThread.Gap:= if Wait = twLimited then tgTimeLimit else if FreesItself then tgFreesItself else KEPT[pKind];
   Result:= True;
@@ -567,7 +601,7 @@ begin
   case AwaitedElsewhere(Kind, pStart, Thread.ThreadClass, Line) of
     twFull: Exit;
     twLimited:
-      if Thread.Gap <> tgTimeLimit then
+      if not (Thread.Gap in [tgTimeLimit, tgOutside]) then
       begin
         Thread.Gap:= tgTimeLimit;
         Thread.WaitLine:= Line;

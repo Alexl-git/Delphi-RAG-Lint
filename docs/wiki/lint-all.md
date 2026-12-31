@@ -46,7 +46,7 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 A cause that one change repairs is reported once, with the number or the names of the places:
 - `used-before-assignment`, `maybe-used-before-assignment`, `not-assigned-interface`: once per variable and routine.
 - `foreign-form-control-access`: once per unit and form. `component-palette-icon`: once per unit. `legacy-tlist`: once per list and unit.
-- `used-unit-not-resolvable`: once per missing unit; the other files that use it stand in the message.
+- `used-unit-not-resolvable`: once per missing unit; the other files that use it stand in the message. A unit of the IDE that exists only in `designide.dcp` (`DockForm`, `DeskUtil`) counts as known when Delphi is installed (2.17).
 - `duplicate-unit-on-search-path`: once per name. In the index of a folder, copies that each lie beside a program of their own
   (the `Unit1` of every demo) are no conflict.
 - `unused-global`: five or more unused interface constants of one unit are one finding.

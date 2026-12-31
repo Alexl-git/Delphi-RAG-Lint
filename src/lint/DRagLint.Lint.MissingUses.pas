@@ -610,6 +610,20 @@ begin
     end;
   end;
 end;
+{ 2.17: True when a `with` stands above a line of the initialization or finalization part, which belongs to no routine; False when no such part begins
+  above the line. }
+function PartHasWith(const ALines: TArray<string>; ALine: Integer): Boolean;
+begin
+  Result:= False;
+  for var L: Integer:= Min(ALine, Length(ALines)) downto 1 do
+  begin
+    var Word: string:= (CodeOfLine(ALines[L - 1]).Trim + ';').Split([' ', ';'])[0];
+    if MatchText(Word, ['initialization', 'finalization']) then Exit;
+    if SameText(Word, 'with') then Result:= True;
+  end;
+  Result:= False;
+end;
+
 class function TMissingUsesChecker.CyclePath(const AStore: ISymbolStore; AFromFid: Int64;
   const AFromUnit, AToUnit: string; AInterfaceOnly: Boolean): string;
 var
@@ -681,7 +695,7 @@ begin
   end;
 end;
 
-class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@d92c -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 57, more branches of the same kind, the reason stands; REVIEWED 2026-11-29 (39 with the AfterDot guard): the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
+class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@2403 -- REVIEWED 2026-12-31 FALSE317: now 60, two more guards; REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 57, more branches of the same kind, the reason stands; REVIEWED 2026-11-29 (39 with the AfterDot guard): the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
   const AFileStore: ISymbolStore; AFileId: Int64;
   const ALookup: TArray<ISymbolStore>; AMemo: TMissingUsesMemo): TArray<TMissingUsesFinding>;
 var
@@ -766,6 +780,21 @@ var
     Result:= False;
   end;
 
+  { 2.17: a value of an enumeration that is declared inside a class (TButton.TStyle) is known by its bare name wherever the unit of the class is used,
+    unless the unit says SCOPEDENUMS. }
+  function InScopeThroughAClass(AStoreIdx: Integer; const S: TSymbol): Boolean;
+  begin
+    if S.Kind <> skEnumValue then Exit(False);
+    var P: TSymbol:= ParentOf(AStoreIdx, S.ParentId);
+    if ContainsText(P.Directives, 'scopedenums') then Exit(False);
+    while (P.Id > 0) and (P.Kind <> skUnit) do
+    begin
+      if IsTypeKind(P.Kind) and not SameText(P.Section, 'interface') then Exit(False);
+      P:= ParentOf(AStoreIdx, P.ParentId);
+    end;
+    Result:= (P.Kind = skUnit) and IsUsed(P.Name);
+  end;
+
   { Where AName is declared, in ANY letter case: the exact-case lookup answers the
     other spellings only when nothing has this one, so ApfPdEng.DWord hid
     Winapi.Windows.DWORD and a file using Winapi.Windows was reported. }
@@ -784,6 +813,11 @@ var
           Continue;
         end;
         var U: string:= DeclaringUnit(Si, S);
+        if (U = '') and InScopeThroughAClass(Si, S) then
+        begin
+          Result.InScope:= True;
+          Continue;
+        end;
         { 2.9: a type inside a class is known by its bare name in that class and its descendants, nowhere else }
         if (U = '') and (ParentOf(Si, S.ParentId).Kind = skClass) then Result.NestedIn:= Result.NestedIn + [ParentOf(Si, S.ParentId).Name];
         if U = '' then Continue;
@@ -919,6 +953,7 @@ var
       end;
     WithCache.Add(ARoutine.Id, Result);
   end;
+
 
   { A used unit of the project declares AKey under $IF DECLARED. Asked for the few names that are about to be reported. }
   function IsHiddenInUsedUnit(const AKey: string): Boolean;
@@ -1109,7 +1144,7 @@ begin
         var IsMethod: Boolean;
         var Outer: TSymbol:= OuterRoutine(R.EnclosingSymbolId, IsMethod);
         if IsMethod and (Info.HasClassMember or ((Info.NestedIn <> nil) and InheritsFromAny(Outer, Info.NestedIn))) then Continue;
-        if Info.HasAnyMember and RoutineHasWith(Outer) then Continue;
+        if Info.HasAnyMember and (RoutineHasWith(Outer) or (Outer.Id <= 0) and PartHasWith(Lines, R.StartLine)) then Continue;
       end;
       var O: TOccurrence;
       O.Ref       := R;

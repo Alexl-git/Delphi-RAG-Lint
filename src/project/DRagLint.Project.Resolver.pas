@@ -38,6 +38,11 @@ function IsBdsStudioInstalled(const AStudio: string): Boolean;
 /// <returns>False only for a key with no RootDir at all.</returns>
 function IsBdsStudioRegistered(const AStudio: string): Boolean;
 
+/// <summary>The folder a Studio is installed in: RootDir of its key in the registry (or in the DRAGLINT_TEST_BDS_REGISTRY fixture) (2.17).</summary>
+/// <param name="AStudio">A BDS key, e.g. '37.0'.</param>
+/// <returns>The folder as the key names it; '' for a key without RootDir. Not tested for existence.</returns>
+function BdsStudioRoot(const AStudio: string): string;
+
 type
   // Resolves the set of folders that should be scanned for a Delphi project.
   // Inputs: a .dproj path. Outputs: deduplicated folder list combining:
@@ -774,6 +779,11 @@ function ActiveBdsRegistry: IBdsRegistry;
 begin
   if BdsRegistryFixturePath = '' then Exit(TRealBdsRegistry.Create);
   Result:= TFixtureBdsRegistry.Create(BdsRegistryFixturePath);
+end;
+
+function BdsStudioRoot(const AStudio: string): string;
+begin
+  Result:= Trim(ActiveBdsRegistry.RootDir(AStudio));
 end;
 
 function IsBdsStudioInstalled(const AStudio: string): Boolean;
