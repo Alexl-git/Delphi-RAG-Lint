@@ -1550,6 +1550,7 @@ begin
     begin
       Inc(i);
       Result.TimeoutMs:= StrToIntDef(ParamStr(i), 0);
+      if Result.TimeoutMs < 1 then Result.TimeoutMs:= -1; // given and no time; 0 = not given
     end
     else if (A = '--term') and (i < ParamCount) then
     begin

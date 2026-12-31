@@ -271,6 +271,11 @@ var
   end;
 
 begin
+  if AArgs.TimeoutMs < 0 then
+  begin
+    Writeln(ErrOutput, 'ERROR: --timeout-ms must be a whole number of milliseconds, 1 or more.');
+    Exit(2);
+  end;
   if not ExplicitDbsExist(AArgs, 'sql') then Exit(2);
   { ---- the statement: exactly one source ---------------------------------- }
   SqlText:= AArgs.SqlQuery;

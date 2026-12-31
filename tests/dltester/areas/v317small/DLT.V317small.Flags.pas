@@ -39,6 +39,13 @@ type
     [TestCase('verify-index', 'verify-index')]
     [TestCase('typefacts', 'typefacts')]
     procedure Timeout_Zero_IsRefused(const pVerb: string);
+    /// <summary>sql refuses a time cap that is no whole number from 1 as every other bad argument. Control: a good one reaches the database.</summary>
+    /// <param name="pValue">What --timeout-ms gets.</param>
+    [Test]
+    [TestCase('zero', '0')]
+    [TestCase('negative', '-5')]
+    [TestCase('word', 'soon')]
+    procedure Sql_Timeout_IsRefused(const pValue: string);
   end;
 
 implementation
@@ -97,6 +104,19 @@ begin
   Assert.AreEqual(EXIT_NOT_CHECKED, Run.ExitCode, Run.Both);
   Assert.Contains(Run.Both, REFUSED_TIMEOUT);
   Run:= TDLEngine.Run(Words + ['--timeout-ms', '5000'], FWork);
+  Assert.DoesNotContain(Run.Both, REFUSED_TIMEOUT, 'control');
+end;
+
+procedure TDLTV317FlagsTest.Sql_Timeout_IsRefused(const pValue: string);
+const
+  WORDS: array[0..5] of string = ('sql', '--query', 'select 1', '--db', 'none.sqlite', '--timeout-ms');
+begin
+  var Args: TArray<string>:= nil;
+  for var W: string in WORDS do Args:= Args + [W];
+  var Run:= TDLEngine.Run(Args + [pValue], FWork);
+  Assert.AreEqual(EXIT_NOT_CHECKED, Run.ExitCode, Run.Both);
+  Assert.Contains(Run.Both, REFUSED_TIMEOUT);
+  Run:= TDLEngine.Run(Args + ['5000'], FWork);
   Assert.DoesNotContain(Run.Both, REFUSED_TIMEOUT, 'control');
 end;
 
