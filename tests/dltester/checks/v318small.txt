@@ -9,3 +9,4 @@
 	.negative
 	.word
 	.zero
+TDLTV318FreshChildTest.EndedRun_LeavesNoChild

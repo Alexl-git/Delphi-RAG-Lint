@@ -119,6 +119,7 @@ const
   SEC_PER_MIN  = 60;
   SEC_PER_HOUR = 3600;
   CONNECT_MS   = 2000;
+  HELD_MS      = 120000; { how long the test seam DRAGLINT_TEST_FRESH_HELD holds the run }
   EXIT_FAILED  = 1;
   EXIT_REFUSED = 2;
   READ_CHUNK   = 65536;
@@ -379,8 +380,9 @@ begin
   if AOpt.Rebuild then Result:= Result + ' --rebuild';
 end;
 
-{ Starts one child with stdout and stderr appended to its log. }
-function SpawnChild(const ALib: TFreshLibrary; const AOpt: TFreshOptions; var ARun: TFreshRun): Boolean;
+{ Starts one child with stdout and stderr appended to its log. The child belongs to AJob (0 = none) from its first moment, so a
+  run that is ended during the start leaves none behind. }
+function SpawnChild(const ALib: TFreshLibrary; const AOpt: TFreshOptions; var ARun: TFreshRun; AJob: THandle): Boolean;
 var
   SA: TSecurityAttributes;
   SI: TStartupInfoW;
@@ -408,7 +410,7 @@ begin
     SI.hStdError:= HLog;
     var Cmd: string:= ChildCommand(ALib, AOpt);
     UniqueString(Cmd);
-    Result:= CreateProcessOwnHandles(nil, PChar(Cmd), CREATE_NO_WINDOW, SI, PI);
+    Result:= CreateProcessOwnHandles(nil, PChar(Cmd), CREATE_NO_WINDOW, SI, PI, AJob);
     if not Result then
     begin
       ARun.Outcome:= Format('cannot start the child engine: %s', [SysErrorMessage(GetLastError)]);
@@ -569,9 +571,11 @@ begin
   for var R in ARuns do if (R.Proc <> 0) and not R.Done then Inc(Result);
   while (Result < AJobs) and (ANext <= High(ALibs)) do
   begin
-    if SpawnChild(ALibs[ANext], AOpt, ARuns[ANext]) then
+    if SpawnChild(ALibs[ANext], AOpt, ARuns[ANext], AJob) then
     begin
-      if AJob <> 0 then AssignProcessToJobObject(AJob, ARuns[ANext].Proc);
+      if GetEnvironmentVariable('DRAGLINT_TEST_FRESH_HELD') = '1' then Sleep(HELD_MS); { a test ends this process now }
+      { a Windows that cannot start it in the job: tied afterwards }
+      if (AJob <> 0) and not IsInJob(ARuns[ANext].Proc, AJob) then AssignProcessToJobObject(AJob, ARuns[ANext].Proc);
       Writeln(Format('fresh %s started pid=%d', [LibLabel(ALibs[ANext]), ARuns[ANext].Pid]));
       Inc(Result);
     end
