@@ -1836,7 +1836,7 @@ Register it with Claude Code / VS Code / Cursor instead of editing their config 
 `drag-lint mcp-config --all [--db <index>] [--dry-run]` (merged, backed up, idempotent; see the
 Servers table in section 2), or `drag-lint init --project <X.dproj>` to register + index + wire in one go.
 It speaks **JSON-RPC 2.0 over stdio**. The MCP surface is a **curated subset**
-of the CLI -- exactly **57 tools**:
+of the CLI -- exactly **58 tools**:
 
 > **Three tools do more than read.** `rename_symbol` changes source files unless
 > `dry_run` is true (the default is false; it then needs `project` and passes the
