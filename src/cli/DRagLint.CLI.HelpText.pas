@@ -4013,12 +4013,12 @@ begin
       '--max-rows', '--verify', '--to-bytetag', '--map', '--skip', '--other-connection',
       '--event', '--from-column', '--to-column', '--list', '--keep', '--set',
       '--derive', '--mode', '--impl', '--tables', '--field', '--server-unit',
-      '--explain', '--fail-on', '--charset', '--change', '--max-places', '--html', '--size', '--source', '--seed-dir',
-      '--plan-dir', '--target', '--for-swap', '--backup-manifest', '--discard', '--via-modules',
-      '--phase', '--constraints-late', '--none-record', '--to-dataset', '--to-view', '--undo',
-      '--offers-only', '--to-server', '--targets', '--server-project', '--before', '--after',
-      '--run', '--names', '--columns', '--property', '--only-status', '--include-agree',
-      '--absent-votes', '--per-field'];
+      '--explain', '--fail-on', '--change', '--max-places', '--html', '--charset',
+      '--size', '--source', '--seed-dir', '--plan-dir', '--target', '--for-swap',
+      '--backup-manifest', '--discard', '--via-modules', '--phase', '--constraints-late', '--none-record',
+      '--to-dataset', '--to-view', '--undo', '--offers-only', '--to-server', '--targets',
+      '--server-project', '--before', '--after', '--run', '--names', '--columns',
+      '--property', '--only-status', '--include-agree', '--absent-votes', '--per-field'];
   if pName = 'report' then
     Result := ['--db', '--limit', '--format', '--json', '--output', '--render'];
   if pName = 'resolve-dbs' then

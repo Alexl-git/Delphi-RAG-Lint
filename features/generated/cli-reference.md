@@ -3224,6 +3224,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--change` | `<kind>=<value>` | `caption=<text>`, `width=<number>`, `format=<text>`, `type=<SQL type>`, `not-null=yes\|no`, `check=<condition>` (empty = the CHECK goes) or `rename=<new name>`; one per run. |  |
 | `--max-places` | `<n>` | places per kind in the text answer (20); 0 = all. The page and the JSON have all of them. |  |
 | `--html` |  | a page with links to the places instead of text; needs --output. |  |
+| `--charset` | `<name\|none>` | character set of the FireDAC connection (UTF8, WIN1252, none ...), which decides between TStringField and TWideStringField; default: the CharacterSet the DFM states for the connection. |  |
 | `--size` | `<TABLE.FIELD>=<n>[,<scale>]` | length of a string or byte array, precision and scale of a TBCD; repeatable. |  |
 | `--source` | `"<connection>"` | the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot) |  |
 | `--seed-dir` | `<folder of TABLE.csv>` | folder of TABLE.csv files for the plan's seed tables, loaded instead of the source |  |

@@ -952,7 +952,7 @@
     "version": "2.10.0"
   },
   "features/mcp-server.md": {
-    "hash": "1e83d03c2a2b2d85e7fb1f3d7933616f763e653a7d94ed9ca651108293cbf99e",
+    "hash": "4f5d33841a8562bb516ee0557c229379668445d97034126ea328f2c799bfae86",
     "version": "2.14.0"
   },
   "features/mcp-shortest-path.md": {
@@ -1260,11 +1260,11 @@
     "version": "2.14.0"
   },
   "features/repo-read-dfm-ancestor.md": {
-    "hash": "0634997e69e7eab716e2c5be19a6d3b27d1bebc8e1bd6c8e3a81714e1ca54d4b",
+    "hash": "a15e48ac962af4367db0b749d6831467aadedb434906cc9ec2fca614051d6489",
     "version": "2.14.0"
   },
   "features/repo-read-dfm.md": {
-    "hash": "1455c3603abba956e411653f517f522f88226b2c5aaa3d5b7bd247a1e2b5e9f0",
+    "hash": "58edce14497361e32693a9b9e25d5a3c8e8fe9437a73f62f457cbb7db7f11fb3",
     "version": "2.14.0"
   },
   "features/repo-read-grid.md": {
@@ -1300,7 +1300,7 @@
     "version": "2.14.0"
   },
   "features/repo-write-dfm.md": {
-    "hash": "fcfe76f942a7495db700b7690e6312c9cc5de54467f2b025d9f272e65918bd81",
+    "hash": "1c75dd3da7e66338de558993c4d41506d7d6a7bd979fb3dd520a49572fdc028c",
     "version": "2.14.0"
   },
   "features/repo-write-grid.md": {
@@ -1520,7 +1520,7 @@
     "version": "2.14.0"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "e2bf389588e6856347ddbba6119cf815aa7c25cc6bb422bd5df5c8bf6b822108",
+    "hash": "db68c21eb456c7cc6d4787054785e4d549bc7e62ce2e1eba8d675582d0bdf636",
     "version": "2.14.0"
   },
   "features/type-at-cursor.md": {
@@ -1660,7 +1660,7 @@
     "version": "2.14.0"
   },
   "features/v1511-cli-fixes.md": {
-    "hash": "a0e7abb339b25c516925620e73c1b9f4a17c6524891fdc30cac2d4af00f9863b",
+    "hash": "9ac62dae49e0e26b2d07e3b7cc12279b46deca42d1a804e506ed2e358b41d89a",
     "version": "2.14.0"
   },
   "features/v1511-cyc-fixes.md": {
