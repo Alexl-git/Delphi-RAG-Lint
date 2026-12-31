@@ -32,10 +32,12 @@ uses
   System.StrUtils,
   System.SysUtils,
   DRagLint.Core.JobObject,
+  DRagLint.Core.ThreadEnd,
   DRagLint.Lint.ScanPool;  // dl:unit DRagLint.Lint.ScanPool accepted -- the names of these constants belong to that unit
 
 const
   LOOK_MS = 1000;
+  WATCHER_END_MS = 10000;
   VERBS: array[0..2] of string = ('lint', 'lint-all', 'lint-project');
 
 type
@@ -159,9 +161,18 @@ begin
   FWatcher:= TWatcher.Create;
 end;
 
+{ The watcher ends as soon as it runs. One that gets no processor time, or that another program holds, must not hold the answer of the run. }
 destructor TWatch.Destroy;
 begin
-  FWatcher.Free;
+  FWatcher.Terminate;
+  if WaitForThread(FWatcher.Handle, WATCHER_END_MS) then FWatcher.Free
+  else
+  begin
+    RuleWatchDisarm; { when it goes on after all, it finds nothing to end }
+    ThreadLeftBehind; { its object and its handles stay: the thread uses them }
+    Writeln(ErrOutput, Format('drag-lint: note: the thread that looks for rules that never end did not stop within %d s; the run ends without it, its result is complete',
+      [WATCHER_END_MS div MSecsPerSec]));
+  end;
   inherited Destroy;
 end;
 

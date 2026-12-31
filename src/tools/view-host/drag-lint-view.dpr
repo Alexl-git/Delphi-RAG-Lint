@@ -15,6 +15,7 @@ uses
   DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
   DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.ThreadEnd in '..\..\core\DRagLint.Core.ThreadEnd.pas',
   {$IFDEF DL_EUREKALOG}
   EMemLeaks,
   EResLeaks,

@@ -1355,6 +1355,7 @@ end;
 
 destructor TIndexesFrame.Destroy;
 begin
+  TEngineRunner.StopAll; { its callbacks write into this frame }
   FCoverageItems.Free;
   inherited;
 end;

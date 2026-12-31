@@ -99,6 +99,7 @@ uses
   , DRagLint.CLI.Bookmarks { bookmarks-strip / bookmarks-restore (E-BOOKMARKS phase 2) }
   , DRagLint.MCP.Server
   , DRagLint.LSP.Server
+  , DRagLint.Core.ThreadEnd // ThreadLeftBehind
   , DRagLint.LSP.Proxy // v1.7 Task 1: `lsp --proxy` relay in front of DelphiLSP  // dl:unit DRagLint.LSP.Proxy accepted -- lsp_bits_32, lsp_bits_64, lsp_merge_budget_default_ms belong to the interface of that unit; this unit only reads or sets them there
   , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Doc.Facts
@@ -3256,6 +3257,8 @@ begin
             ProxyCtl.StandDownComplete;
             ProxyCtl.Free;
           end;
+          { an error of the relay goes past the line below: the program then ends by the exit procedure }
+          if DRagLint.LSP.Proxy.LspProxyJobStillRuns and not IsInProcessHost then ThreadLeftBehind;
         end;
         if DRagLint.LSP.Proxy.LspProxyJobStillRuns and not IsInProcessHost then
           TerminateProcess(GetCurrentProcess, Cardinal(Result));  // dl:ok halt-in-library@1a95 -- REVIEWED 2026-12-27 R2: a merge job still runs on its thread; Halt would finalize the units beside it

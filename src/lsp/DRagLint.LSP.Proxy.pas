@@ -1346,14 +1346,15 @@ begin
       stdout, which is the only reliable signal that the session is over: a
       language server that has exited is not coming back, and waiting on the
       client's stdin instead would hang until the IDE happened to type. }
-    PumpFramed(ChildOutRd, GetStdHandle(STD_OUTPUT_HANDLE), 'S>C');
-    if GFacts <> nil then StdErrLine(GFacts.Summary);   { counted, on stderr only: never in the JSON-RPC stream }
-    { A5: a request the proxy took is owed exactly one reply; let the worker
-      write the ones still being computed before the session ends. }
-    if MergeEngine <> nil then
-    begin
-      MergeEngine.WaitForAnswers(CHILD_REAP_TIMEOUT_MS);
-      GJobStillRuns:= not MergeEngine.Stop(LANES_STOP_TIMEOUT_MS);
+    try
+      PumpFramed(ChildOutRd, GetStdHandle(STD_OUTPUT_HANDLE), 'S>C');
+      if GFacts <> nil then StdErrLine(GFacts.Summary);   { counted, on stderr only: never in the JSON-RPC stream }
+      { A5: a request the proxy took is owed exactly one reply; let the worker
+        write the ones still being computed before the session ends. }
+      if MergeEngine <> nil then MergeEngine.WaitForAnswers(CHILD_REAP_TIMEOUT_MS);
+    finally
+      { also when the relay ends with an error: its threads must not outlive the program }
+      if MergeEngine <> nil then GJobStillRuns:= not MergeEngine.Stop(LANES_STOP_TIMEOUT_MS);
     end;
 
     WaitForSingleObject(PI.hProcess, CHILD_REAP_TIMEOUT_MS);

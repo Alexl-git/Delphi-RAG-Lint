@@ -1388,8 +1388,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FinishServerFrame: TBytes;
-    /// <summary>Ends both lanes and the full check: no further job is taken, the job that runs and its thread are waited for.</summary>
-    /// <param name="ATimeoutMs">How long to wait for all together.</param>
+    /// <summary>Ends both lanes, the full check and the watchers of the re-index runs: no further job is taken, the job that runs and the threads are waited for.</summary>
+    /// <param name="ATimeoutMs">How long to wait for the lanes and the full check together, and then for the watchers of each server.</param>
     /// <returns>False when a thread was still there then; the program must end without its finalization.</returns>
     /// <remarks>For the end of the process: afterwards queued work is never run. The engine stays valid for the relay
     /// pumps, which nobody joins.</remarks>
@@ -2468,6 +2468,10 @@ begin
     var Spent: UInt64:= GetTickCount64 - Start;
     if WaitForSingleObject(Thread.Handle, if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> WAIT_OBJECT_0 then Result:= False;
   end;
+  if not Result then Exit;
+  { no lane works any more, so no re-index starts; its watcher waits for a run that can take minutes }
+  for var Lane: TLane in Lanes do
+    if (Lane.FServer <> nil) and not Lane.FServer.StopWatchers(ATimeoutMs) then Result:= False;
 end;
 
 procedure TProxyMergeEngine.SendUnreadFiles;
