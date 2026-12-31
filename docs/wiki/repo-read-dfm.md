@@ -28,8 +28,8 @@ never written. The direction is required, there is no default. The repository mu
 with a `TFDQuery`, `TFDTable` or `TFDStoredProc` states another class than the one FireDAC gives the column by default (say, a
 `TFloatField` because `FormatOptions` maps the type), the class is stored as the line `ClassName = TFloatField` of `FIELD_PROPS`, and
 `repo write-dfm` uses it for new fields of FireDAC datasets. The usual class is not stored. `FIELD_AS_TYPE` and `VAR_TYPE` stay as the
-schema has them, because the ORM generator takes its types from them. BDE and other datasets, and a
-class of your own that descends from `TFDQuery`, say nothing here. One class is named and offered unchecked instead: the one `write-dfm` wrote before 2.14 and FireDAC refuses by default,
+schema has them, because the ORM generator takes its types from them. BDE and other datasets say nothing here.
+A class of your own that descends from one of the three counts too (2.15), when the project folder of the form has an index (`_D-RAG`) that knows it. One class is named and offered unchecked instead: the one `write-dfm` wrote before 2.14 and FireDAC refuses by default,
 for example `TBCDField` for `NUMERIC(15,2)`. Select that change only if the form opens; which class FireDAC gives which column is
 in [Write into a form](repo-write-dfm).
 
