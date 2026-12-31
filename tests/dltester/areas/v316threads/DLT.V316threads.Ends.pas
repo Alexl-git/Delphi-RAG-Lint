@@ -253,6 +253,12 @@ begin
   TGuiStage.Project(Result + '\prj', FIX_PAS, FIX_DFM);
 end;
 
+{ These watch the engine itself through the debugger of DLT.HeldThread, which writes into a 64-bit process only (kernel32 of a 32-bit one is elsewhere). }
+procedure SkipOn32Bit;
+begin
+  if TDLCompanions.EngineIs32Bit then Assert.Pass('SKIP: this debugger stops a 64-bit engine only, kernel32 of a 32-bit process is at another address');
+end;
+
 { A real index of one unit. }
 function LintArgs(AFx: TC4Fx): string;
 begin
@@ -267,6 +273,7 @@ end;
   right. The thread that looks for endless rules is known by the line about it. }
 procedure TDLTV316threadsEndsTest.LintAll_Held;
 begin
+  SkipOn32Bit;
   var Args: string:= LintArgs(FFx);
   var Plain: TDLHeldRun:= RunHeld(TT3.Exe, Args, FFx.Work, 0);
   var Red: string:= '';
@@ -290,6 +297,7 @@ end;
 
 procedure TDLTV316threadsEndsTest.LintAll_Often;
 begin
+  SkipOn32Bit;
   Often(TT3.Exe, LintArgs(FFx), FFx.Work, function(ARun: Integer): TDLHeldStep begin Result:= nil; end);
 end;
 
@@ -499,6 +507,7 @@ end;
 
 procedure TDLTV316threadsEndsTest.Proxy_ReindexWatcher;
 begin
+  SkipOn32Bit;
   var Stub: string:= FFx.P('stub') + '\LspStubServer.exe';
   var Build: TDLProcResult:= TT4e7.HarnessBuild(TDLPaths.Repo('tests\autotest\fixtures\lspproxy'), 'LspStubServer.dpr', '', FFx.P('stub'));
   Assert.IsTrue(TFile.Exists(Stub), TT4e7.Tail(Build.StdOut, 6));
@@ -539,6 +548,7 @@ end;
 
 procedure TDLTV316threadsEndsTest.Proxy_RelayError;
 begin
+  SkipOn32Bit;
   var Mark: string:= FFx.P('flood.done');
   var Args: string:= 'lsp --proxy --merge-diagnostics --delphi-lsp "' + TC4Fx.CheckerExe('FloodServer', 'System;Winapi') + '"';
   SetEnvironmentVariable('FLOOD_DONE', PChar(Mark));
