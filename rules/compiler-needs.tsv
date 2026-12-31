@@ -159,6 +159,7 @@ dfm-conflicting-accelerator	0	any
 dfm-conflicting-shortcut	0	any
 dfm-control-field-type-mismatch	0	any
 dfm-control-never-on	0	any
+dfm-control-cut-at-open	0	any
 dfm-control-outside-parent	0	any
 dfm-control-overlap	0	any
 dfm-controls-same-place	0	any

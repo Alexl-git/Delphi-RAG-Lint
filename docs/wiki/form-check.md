@@ -137,7 +137,7 @@ own way. Since 2.11 they are named with the reason, in the text (`not judged:`),
   not judged: NoFont: font No Such Font 77 is not installed on this machine
 ```
 
-The text and the page name the first five controls of a reason, the JSON all of them. This covers the rules for cut texts, for overlaps and for controls outside their parent. Kinds of
+The text and the page name the first five controls of a reason, the JSON all of them. This covers the rules for cut texts, for overlaps and for controls outside their parent ([which ones](visual-outside#not-judged)). Kinds of
 controls that no rule looks at are not listed.
 
 A line with the totals says how much of the forms was looked at (in the JSON: `texts`, with all reasons):
