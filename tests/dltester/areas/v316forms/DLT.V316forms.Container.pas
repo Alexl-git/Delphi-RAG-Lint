@@ -92,6 +92,9 @@ type
     /// <summary>A Raize panel: its frames, border and padding are calculated. The numbers were measured on a loaded form with Raize 8.0.3.</summary>
     [Test]
     procedure RaizePanelGoes;
+    /// <summary>A number the file does not have is one reason, not two.</summary>
+    [Test]
+    procedure MissingNumberIsSaidOnce;
     /// <summary>A group box of DevExpress takes its background from a skin, and the answer says so.</summary>
     [Test]
     procedure SkinnedPanelIsRefused;
@@ -204,7 +207,7 @@ begin
     Inside:= Inside + '  ' + Line + #10;
   Write(FORM_FILE, Format('object MainForm: TMainForm'#10'  Left = 0'#10'  Top = 0'#10'  ClientHeight = %d'#10'  ClientWidth = %d'#10'  Color = clBtnFace'#10 +
     '  PixelsPerInch = 96'#10'  TextHeight = 13'#10'%send'#10, [HIGH_, WIDE, Inside]));
-  Write(UNIT_FILE, 'unit uForm;'#10#10'interface'#10#10'uses'#10'  System.Classes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls;'#10#10'type'#10 +
+  Write(UNIT_FILE, 'unit uForm;'#10#10'interface'#10#10'uses'#10'  System.Classes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls, RzPanel, cxGroupBox;'#10#10'type'#10 +
     '  TMainForm = class(TForm)'#10 + FieldsOf(pObjects) + '    Extra: TPanel;'#10'    ExtraBox: TGroupBox;'#10'    procedure Work;'#10'  end;'#10#10'var'#10'  MainForm: TMainForm;'#10#10 +
     'implementation'#10#10'{$R *.dfm}'#10#10'procedure TMainForm.Work;'#10'begin'#10'  Caption:= ''x'';'#10'  ' + pCode + #10'end;'#10#10'end.'#10);
   Write(OTHER_FILE, 'unit uUser;'#10#10'interface'#10#10'procedure Use;'#10#10'implementation'#10#10'uses'#10'  uForm;'#10#10'procedure Use;'#10'begin'#10'  MainForm.Work;'#10'  ' +
@@ -442,6 +445,15 @@ begin
   var Text:= TFile.ReadAllText(Path(FORM_FILE)).Replace(CRLF, #10);
   Assert.Contains(Text, 'object Upper: TPanel'#10'    Left = 51'#10'    Top = 54'#10'    Width = 283'#10'    Height = 30'#10'    TabOrder');
   Assert.Contains(Text, 'object Filler: TMemo'#10'    Left = 51'#10'    Top = 84'#10'    Width = 283'#10'    Height = 158'#10'    TabOrder');
+end;
+
+procedure TDLTV316ContainerTest.MissingNumberIsSaidOnce;
+begin
+  Make('object Box: TPanel'#10'  Left = 40'#10'  Top = 48'#10'  Width = 300'#10'  Height = 200'#10'  TabOrder = 0'#10'  object Head: TLabel'#10'    Left = 8'#10'    Top = 8'#10 +
+    '    Height = 13'#10'  end'#10'end'#10, '', '');
+  var Said:= Run(['--apply', '--no-compile-gate'], 2);
+  Assert.Contains(Said, 'Width of Head is not in the file');
+  Assert.DoesNotContain(Said, 'the place of Head is not known');
 end;
 
 procedure TDLTV316ContainerTest.SkinnedPanelIsRefused;

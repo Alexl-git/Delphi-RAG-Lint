@@ -198,6 +198,7 @@ type
     procedure FontChanges(pObject, pChild: Integer; var pPlan: TContainerPlan);
     function DockOf(pObject: Integer): string;
     function IsDockedIn(pParent: Integer): Boolean;
+    function HasPlace(pObject: Integer): Boolean;
     function TryPlaced(pObject: Integer; out pPlaced: TPlacedControl): Boolean;
     function MarginsOf(pObject: Integer): TRect;
     function TryRaizeInset(pObject: Integer; out pInset: TRect): Boolean;
@@ -776,6 +777,15 @@ begin
     Result.Bottom:= Side;
 end;
 
+{ False when a number is not in the file; ContainerObstacles and ChildObstacles say which. }
+function TPlanner.HasPlace(pObject: Integer): Boolean;
+begin
+  Result:= True;
+  var Number: Integer;
+  for var Name in PLACE_PROPS do
+    Result:= Result and FFacts.Number(pObject, Name, Number);
+end;
+
 { The control as numbers; False with an obstacle when the file does not say enough. }
 function TPlanner.TryPlaced(pObject: Integer; out pPlaced: TPlacedControl): Boolean;
 begin
@@ -883,11 +893,11 @@ begin
   var Around:= FFacts.VisualOf(Parent);
   if (Around = nil) or not Around.Client.Known or not MatchText(FFacts.Doc.Objects[pObject].ObjClass, CONTAINER_CLASSES) then
     Exit(False); { ParentObstacles and ContainerObstacles say why }
-  Result:= TryPlaced(pObject, pRoom.Box);
+  Result:= HasPlace(pObject) and TryPlaced(pObject, pRoom.Box);
   for var Child in FFacts.ChildrenOf(pObject) do
   begin
     var Placed: TPlacedControl;
-    Result:= TryPlaced(Child, Placed) and Result;
+    Result:= HasPlace(Child) and TryPlaced(Child, Placed) and Result;
     pRoom.Inside:= pRoom.Inside + [Placed];
   end;
   if not Result then
