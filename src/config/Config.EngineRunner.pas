@@ -224,7 +224,8 @@ begin
     else
       Alive := Alive + [Old];
   var T: TRunnerThread := TRunnerThread.Create(AExe, AArgs, AOnLine, AOnDone);
-  FRuns := Alive + [T];
+  FRuns := Alive;
+  Insert(T, FRuns, Length(FRuns));
   T.Start;
 end;
 

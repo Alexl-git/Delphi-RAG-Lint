@@ -58,6 +58,7 @@ uses
   Winapi.CommCtrl,
   Winapi.Messages,
   System.IOUtils,
+  DLT.Companions,
   DLT.GuiDriver,
   DLT.Paths,
   DLT.Process,
@@ -245,13 +246,14 @@ end;
 function TDLTV316threadsEndsTest.StageConfig: string;
 begin
   Result:= FFx.P('config');
+  if TDirectory.Exists(Result) then Exit; { a stand-in of the test before can still run }
   TDirectory.CreateDirectory(Result);
   var Built: string:= TDLPaths.Repo('src\config\Win64\Debug\drag-lint-config.exe');
   Assert.IsTrue(TFile.Exists(Built), 'not built: ' + Built);
   var Engine: string:= TC4Fx.CheckerExe('SlowEngine', 'System;Winapi');
   Assert.AreNotEqual('', Engine, 'SlowEngine did not compile');
-  TFile.Copy(Built, Result + '\drag-lint-config.exe', True);
-  TFile.Copy(Engine, Result + '\drag-lint.exe', True);
+  TDLCompanions.CopyShared(Built, Result + '\drag-lint-config.exe');
+  TDLCompanions.CopyShared(Engine, Result + '\drag-lint.exe'); { just compiled: a virus scanner can have it open }
   TDLWorkDir.WriteAsciiCrlf(Result + '\drag-lint.json', Format('{"isolated": true, "settings": {"defaultPlatform": "Win64"}, "indexes": {"outDir": "%s", "sections": []}}',
     [Result.Replace('\', '\\')]));
 end;
@@ -272,11 +274,12 @@ end;
 function TDLTV316threadsEndsTest.StageViewer: string;
 begin
   Result:= FFx.P('viewer');
-  TDirectory.CreateDirectory(Result);
-  TFile.Copy(ViewHostExe, Result + '\drag-lint-view.exe', True);
-  TFile.Copy(TDLPaths.Repo(LOADER), Result + '\WebView2Loader.dll', True);
-  TDLWorkDir.WriteAsciiCrlf(Result + '\page.html', '<html><body>v316threads</body></html>');
   SetEnvironmentVariable(USER_DATA, PChar(Result + '\data'));
+  if TDirectory.Exists(Result) then Exit;
+  TDirectory.CreateDirectory(Result);
+  TDLCompanions.CopyShared(ViewHostExe, Result + '\drag-lint-view.exe');
+  TDLCompanions.CopyShared(TDLPaths.Repo(LOADER), Result + '\WebView2Loader.dll');
+  TDLWorkDir.WriteAsciiCrlf(Result + '\page.html', '<html><body>v316threads</body></html>');
 end;
 
 procedure TDLTV316threadsEndsTest.Viewer_Held;
