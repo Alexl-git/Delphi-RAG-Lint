@@ -677,6 +677,7 @@ uses
   DRagLint.CLI.RunOrder in 'DRagLint.CLI.RunOrder.pas', { v314 STARTEND314 }
   DRagLint.Core.UnitOrder in '..\core\DRagLint.Core.UnitOrder.pas',
   DRagLint.Report.RunOrder.Code in '..\report\DRagLint.Report.RunOrder.Code.pas',
+  DRagLint.Report.RunOrder.Variants in '..\report\DRagLint.Report.RunOrder.Variants.pas',
   DRagLint.Report.RunOrder.Units in '..\report\DRagLint.Report.RunOrder.Units.pas',
   DRagLint.Report.RunOrder in '..\report\DRagLint.Report.RunOrder.pas',
   DRagLint.Report.RunOrder.Hooks in '..\report\DRagLint.Report.RunOrder.Hooks.pas',

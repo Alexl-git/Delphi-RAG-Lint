@@ -1,5 +1,36 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV314startendMapTest.DragLint
+	.win32
+	.win64@TDLTV314startendMapTest.PlaceOfVariants
+	.address_taken
+	.argument_by_place
+	.argument_converted
+	.argument_out
+	.argument_pointer
+	.array_element_written
+	.array_of_variant
+	.field_only
+	.field_written
+	.global
+	.global_interface
+	.local
+	.local_unused
+	.named
+	.parameter_only
+	.parameter_passed_on
+	.parameter_read
+	.pointer_cast_read
+	.pointer_read
+	.pointer_type_only
+	.result
+	.same_name_elsewhere
+@TDLTV314startendMapTest.RuntimeTable
+	.win32
+	.win64
+@TDLTV314startendMapTest.SmallProgram
+	.win32
+	.win64
 TDLTV314startendMarksTest.ExitProceduresLastOneFirst
 TDLTV314startendMarksTest.HookTakenBackElsewhere
 TDLTV314startendMarksTest.HookThatStays

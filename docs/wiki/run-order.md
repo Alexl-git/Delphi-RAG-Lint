@@ -88,6 +88,12 @@ The destructor that a `Free` runs is not followed.
 A step with `?` is not certain. The compiler puts a class constructor or destructor into the program
 only when the program uses the class.
 
+`SysInit` starts before `System` and ends after it, on Win32 and Win64. A map file names `System` first: that
+is the order of the code in the file, not the order of the run.
+
+The compiler links `System.Variants` without a word in a uses clause. It starts before the first unit
+that works with a variant. When the units only name the type, for a parameter or a field that nobody
+touches, it starts last.
 ## The marks
 
 A mark is a **warning** or a **note**, and the report lists and counts them apart.
@@ -119,6 +125,8 @@ when another unit only sets the hook to `nil`, whoever has set it.
 - A unit without source keeps its place in the order. Its content is not known, and the report says so.
 - The marks look at unit variables, as deep as `--depth` says. A class variable, a variable reached
   through another object and a deeper call are not seen.
+- A unit that gets a variant from another unit and never names the type itself is not known to need
+  `System.Variants` before it.
 - Packages and DLLs that the program loads at run time are not followed.
 - `Halt` in the middle of the program goes straight to the exit procedures.
 - An exception in an initialization ends the start there. Only the units that were initialized are
