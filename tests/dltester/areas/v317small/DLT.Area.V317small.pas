@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V317small.BdsLib,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V317small.Flags,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V317small.Callees;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
