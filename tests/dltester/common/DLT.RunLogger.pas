@@ -129,7 +129,7 @@ begin
   inherited Create;
   var Run: TDLTempRun:= TDLTemp.BeginRun;
   var Exe: string:= ExtractFileName(ParamStr(0));
-  FResults:= TDLResultsWriter.Create(TDLResultsWriter.DefaultPath(Run.Base), Run.RunId, Exe);
+  FResults:= TDLResultsWriter.Create(TDLResultsWriter.TakePath(Run.Base), Run.RunId, Exe);
   FProgress:= TDLProgress.Create(Run.RunId, Exe);
   FProgressPath:= TPath.Combine(Run.Root, 'progress.json');
   FRunWatch:= TStopwatch.StartNew;

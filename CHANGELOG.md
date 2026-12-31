@@ -22,6 +22,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
   newer save, or closing the unit, now also ends a check of the older text that was still running.
 - The engine no longer leaves a thread behind when it ends. The proxy, the control channel and the data modules wait for their threads, each with a time
   limit; in the rare case that one does not end in time, the program ends without the clean-up that crashed such a thread.
+- `lint-all --json` that is asked to stop part way (`stop-now`, `shutdown`, the IDE) says so in its answer: a row `run-stopped` with `"kind": "notice"`
+  and `"incomplete": true`, in SARIF and in `--notices-file` too. Without a finding so far the answer was `[ ]`, as after a clean run. The exit code
+  stays 4, and the line on stderr no longer says `exiting 0`.
+
+### Rules
+- **32-bit engine: a stack overflow inside one rule no longer costs the report of `lint-all`.** The run ended with `FATAL: EStackOverflow` and wrote nothing. Now the rule and the file are named, all other findings are written, and the exit code is never 0. When Windows cannot repair the stack, either engine starts the run again without that group of rules on that file, and says so.
+
+### Charts
+- **32-bit engine: Graphviz is found in `C:\Program Files`,** as by the 64-bit engine; both also look into `C:\Program Files (x86)`.
 
 ## v2.14.0 -- 2026-12-31
 

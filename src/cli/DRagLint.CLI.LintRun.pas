@@ -8418,11 +8418,12 @@ begin
 end;
 
 /// <summary>The findings of a lint-all run stopped by a maintenance stand-down, as the JSON array a whole run prints
-/// (rule, severity, file_path, start/end line and column, message).</summary>
+/// (rule, severity, file_path, start/end line and column, message), then the notices that say what is missing.</summary>
 /// <param name="AFindings">The per-file findings gathered before the stand-down.</param>
+/// <param name="ANotices">The notice rows; copied.</param>
 /// <returns>The array, formatted with an indent of 2.</returns>
-/// <remarks>Project-wide rules and the suppression pass did not run, which the stderr PARTIAL line says.</remarks>
-function PartialFindingsJson(const AFindings: TArray<TLintFinding>): string;
+/// <remarks>Project-wide rules and the suppression pass did not run, which the run-stopped row and the stderr PARTIAL line say.</remarks>
+function PartialFindingsJson(const AFindings: TArray<TLintFinding>; const ANotices: TObjectList<TJSONObject>): string;
 begin
   var JArr: TJSONArray:= TJSONArray.Create;
   try
@@ -8439,9 +8440,28 @@ begin
       JObj.AddPair('end_col', TJSONNumber.Create(F.EndCol));
       JObj.AddPair('message', F.Message);
     end;
+    for var Row: TJSONObject in ANotices do JArr.AddElement(TJSONObject(Row.Clone));
     Result:= JsonDocText(JArr);
   finally
     JArr.Free;
+  end;
+end;
+
+{ The notices of a lint-all that a stand-down stopped with AMessage; the caller owns the list. }
+function StoppedRunNotices(const AMessage: string): TObjectList<TJSONObject>;
+begin
+  var Stop: TLintFinding:= Default(TLintFinding);
+  Stop.RuleId  := NOTICE_RUN_STOPPED;
+  Stop.Severity:= 'warning';
+  Stop.Message := AMessage;
+  var Row: TJSONObject:= NoticeRowOfFinding(Stop);
+  Row.AddPair(NOTICE_INCOMPLETE_MEMBER, TJSONBool.Create(True));
+  Result:= TObjectList<TJSONObject>.Create({AOwnsObjects=}True);
+  Result.Add(Row);
+  for var Skipped: TJSONObject in UnreadableNoteRows + RuleSkipRows do
+  begin
+    MarkNoticeRow(Skipped);
+    Result.Add(Skipped);
   end;
 end;
 
@@ -9475,14 +9495,22 @@ begin
   for var Slot: Integer:= 0 to SCAN_SLOTS - 1 do Timer.AddCheck(SCAN_LABELS[Slot], GScanT[Slot] / TStopwatch.Frequency, GScanRan[Slot]);
   if LintStoodAt >= 0 then
   begin
-    Writeln(ErrOutput, Format('lint-all: stopped by a maintenance stand-down after %d of %d file(s) -- PARTIAL result (project-wide rules not run); re-run to complete.', [LintStoodAt, Length(FilePaths)]));
-    { v210 TAILS21B: --json / --format json|sarif kept printing the partial findings as TEXT lines here }
-    if SameText(AArgs.Format, 'sarif') then
-      EmitFindingsDoc(AArgs, DRagLint.Output.Sarif.TSarifWriter.ToJson(Findings, VERSION, SarifMetaLookup(AArgs.RulesDir)))
-    else if IsMachineReadableOutput(AArgs) then
-      EmitFindingsDoc(AArgs, PartialFindingsJson(Findings))
-    else
-      for F in Findings do Writeln(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
+    var Stopped: string:= Format('stopped by a maintenance stand-down after %d of %d file(s) -- PARTIAL result (project-wide rules not run); re-run to complete.', [LintStoodAt, Length(FilePaths)]);
+    Writeln(ErrOutput, 'lint-all: ' + Stopped);
+    { 2.15: no finding so far was [ ], the same document as that of a clean run }
+    var StopRows: TObjectList<TJSONObject>:= StoppedRunNotices(Stopped);
+    try
+      if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, PartialFindingsJson(nil, StopRows) + sLineBreak);
+      { v210 TAILS21B: --json / --format json|sarif kept printing the partial findings as TEXT lines here }
+      if SameText(AArgs.Format, 'sarif') then
+        EmitFindingsDoc(AArgs, SarifWithNotifications(DRagLint.Output.Sarif.TSarifWriter.ToJson(Findings, VERSION, SarifMetaLookup(AArgs.RulesDir)), StopRows))
+      else if IsMachineReadableOutput(AArgs) then
+        EmitFindingsDoc(AArgs, PartialFindingsJson(Findings, StopRows))
+      else
+        for F in Findings do Writeln(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
+    finally
+      StopRows.Free;
+    end;
     Exit(CONTROL_EXIT_STOOD_DOWN);
   end;  { SESSION 25 B2 attribution -- see ScanAdd. Slots are listed in execution
     order and named for the routine that owns them, so a hot slot names the code

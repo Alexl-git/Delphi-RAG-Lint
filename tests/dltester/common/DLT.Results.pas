@@ -34,6 +34,7 @@ type
     FExe: string;
     FRotateBytes: Int64;
     FKeepRotated: Integer;
+    class var FTaken: string; { DLTESTER_RESULTS as TakePath found it }
     procedure AppendRaw(const pPath, pText: string);
     procedure RotateIfDue;
     procedure WriteDetail(const pName, pMessage: string);
@@ -47,6 +48,11 @@ type
     /// <param name="pBase">The DLT.Temp base folder.</param>
     /// <returns>Absolute path.</returns>
     class function DefaultPath(const pBase: string): string;
+    /// <summary>DefaultPath, and DLTESTER_RESULTS leaves the environment of this process.</summary>
+    /// <param name="pBase">The DLT.Temp base folder.</param>
+    /// <returns>Absolute path; DefaultPath answers the same from now on.</returns>
+    /// <remarks>For the logger of the run. A tester or a battery that a test starts would otherwise write its rows into the evidence of this run.</remarks>
+    class function TakePath(const pBase: string): string;
     /// <summary>Formats one results line (no line end).</summary>
     /// <param name="pWhen">Timestamp (written ISO8601, local time with offset).</param>
     /// <param name="pRunId">Run id.</param>
@@ -141,6 +147,7 @@ uses
   DLT.Temp;
 
 const
+  PATH_ENV = 'DLTESTER_RESULTS';
   LOCK_TRIES = 300;
   LOCK_RETRY_MS = 20;
   TAB = #9;
@@ -160,9 +167,17 @@ end;
 
 class function TDLResultsWriter.DefaultPath(const pBase: string): string;
 begin
-  Result:= GetEnvironmentVariable('DLTESTER_RESULTS');
+  Result:= GetEnvironmentVariable(PATH_ENV);
+  if Result = '' then Result:= FTaken;
   if Result = '' then Result:= TPath.Combine(pBase, 'results.tsv');
   Result:= TPath.GetFullPath(Result);
+end;
+
+class function TDLResultsWriter.TakePath(const pBase: string): string;
+begin
+  FTaken:= GetEnvironmentVariable(PATH_ENV);
+  Result:= DefaultPath(pBase);
+  SetEnvironmentVariable(PATH_ENV, nil);
 end;
 
 class function TDLResultsWriter.OneLine(const pMessage: string): string;
