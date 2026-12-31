@@ -2,7 +2,7 @@ unit DLT.D2b2.DocApplyRefusesUnseenCalls;
 
 /// <summary>document --apply refuses to drop an outbound Calls entry whose unit the DB cannot see (run_doc_apply_refuses_unseen_calls.ps1 twin).</summary>
 /// <remarks>Twin of tests\autotest\run_doc_apply_refuses_unseen_calls.ps1 (11 checks -> 11 tests). Category d2b2.
-/// REFUSE (narrow DB): byte-identical, says REFUSED, names uB.Q, exit 0. CONTROL: the wide DB is not refused.
+/// REFUSE (narrow DB): byte-identical, says REFUSED, names uB.Q, exit 1 (0 before 2.16). CONTROL: the wide DB is not refused.
 /// DRIFT: a call that really went, unit indexed, is reaped (positive control: the writer still writes).
 /// The steps are order-dependent, so one fixture setup runs them all and each test reads a recorded result.</remarks>
 
@@ -44,8 +44,8 @@ type
     [Test] procedure RefuseSaysRefused;
     /// <summary>REFUSE the run names the entry.</summary>
     [Test] procedure RefuseNamesEntry;
-    /// <summary>REFUSE exit 0.</summary>
-    [Test] procedure RefuseExitZero;
+    /// <summary>REFUSE exit 1 (0 before 2.16).</summary>
+    [Test] procedure RefuseExitOne;
     /// <summary>CONTROL wide db is not refused.</summary>
     [Test] procedure ControlWideNotRefused;
     /// <summary>DRIFT reaped with the unit indexed (positive control).</summary>
@@ -130,9 +130,9 @@ begin
   Assert.IsTrue(TD1.M(FRefOut, 'uB\.Q'), FRefOut);
 end;
 
-procedure TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseExitZero;
+procedure TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseExitOne;
 begin
-  Assert.AreEqual(0, FRefExit, 'exit');
+  Assert.AreEqual(1, FRefExit, 'exit');
 end;
 
 procedure TDLD2b2DocApplyRefusesUnseenCallsTest.ControlWideNotRefused;

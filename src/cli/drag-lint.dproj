@@ -302,6 +302,7 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.HeldFindings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Completion.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.MakeSettings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Settings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Facts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.pas"/>
@@ -1105,6 +1106,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.ClassFacts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Merge.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.LoadScale.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.Stacks.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualRun.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualCut.pas"/>
@@ -1227,6 +1229,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmNames.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmStreamForm.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmFieldLabels.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.RuntimeSources.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPublicBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmHeaders.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DataServiceGen.pas"/>
@@ -1288,6 +1292,7 @@
         <DCCReference Include="DRagLint.CLI.RepoEventGlobals.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoOrmRead.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoEventSync.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoRuntimeSources.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoSetupLike.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoNameSuggest.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoPreview.pas"/>

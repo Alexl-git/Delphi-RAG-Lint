@@ -3,9 +3,38 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.16.0 -- unreleased
+## v2.16.0 -- 2026-12-31
 
 The index of every project and library is made again once after this update.
+
+### Command line
+- **Changed exit code, check your scripts:** `lint --fix --apply` and `lint-all --fix --apply` end with **1 instead of 0** when a change was refused or left out:
+  a refused rename, a repair that is not proved, a file left out by the build check. The texts are the same. A script that reads 0 as "ran to its end" must now
+  accept 1 too. A preview without `--apply` ends as before.
+- **Changed exit code, check your scripts:** `document --apply` and `document-all --apply` now end with **1 instead of 0** when at least one comment was refused
+  (`REFUSED ...`: the stored block names something this index cannot see). All other comments are written, as before. A script that stops at every code other than 0
+  now stops here: accept 1 as "written, with refusals". Without `--apply` the code stays 0. `document --project --apply --reindex` and "Auto-Document Whole Project" in RAD Studio read the
+  index again after such a run too; before, a partly refused run left the index with old line numbers.
+- **All files or none:** when a write fails in the middle of a change of several files (disk full, file held by another program), the files written before get their
+  old text back: `error[write-failed]`, exit code 2. If one cannot be put back, the message names it and the exit code is 3. Before, the first files stayed changed.
+- `lint --fix --apply` without a build names the backup after the write and with the name it really has; before, it named one also when the write was refused.
+- **A word that a command does not read is an error (exit code 3).** `lint-all C:\Src`, `rename Unit1.pas ...`, `document Unit1.pas` and about 40 more commands
+  ignored the first word without a flag and worked on something else than you meant. Remove the word, or give it with its flag.
+- **Write-protected files:** a change that has to write to a read-only file is refused before anything is written, and the message names the file:
+  `error[write-protected]`, exit code 2. With a build check it is `REFUSED (write-protected)`, exit code 1, and comes before the build. Until now it was
+  `FATAL` with exit code 3, sometimes after a whole build, and a copy of the file was left behind. With several files, none is changed.
+- **`undo-change` takes back more:** also `rename`, `document --apply` and `font-replace --apply`. These commands print the line to do it.
+- RAD Studio: the messages after a repair show what was written and what was refused; an engine error shows the line with the reason.
+
+### Language server
+- **Our language server in RAD Studio works for every project.** `lsp --proxy` gave DelphiLSP the settings of a project only when RAD Studio had
+  written `<Project>.delphilsp.json`, which it does not do while our server is selected: a new project had two entries as completion. Now
+  the settings are made from the `.dproj` when that file is missing, unusable or older than the project. No file is written and nothing is
+  compiled. Where it is not possible, a warning at the first line of the file says why.
+- Go to definition of a member (`List.Add`) leads to the member of the class of the value, in the project or the library, and no longer lists
+  every routine of that name.
+- Go to definition and Find references also answer when the caret stands directly behind the name.
+- Findings of a form that the full check of its unit reports stand at the form file, no longer at the same line number of the unit.
 
 ### Index
 - **Fields behind `var` in a class or record** (`private var FOne: Integer;`) are fields. They were unit variables, so nothing found their class. A `class var` stays a variable.
@@ -22,8 +51,17 @@ The index of every project and library is made again once after this update.
 - **form-remove-container** takes away containers with `Align` and `Anchors`, and containers whose controls have them: the controls get the values that keep them at the same pixels at every size of the form. When a place cannot be calculated, the answer says why. `TRzPanel` of Raize is new.
 - **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.
 - The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
+- **`dfm-control-outside-parent` counts stacks.** Controls with `alTop`, `alBottom`, `alLeft` or `alRight` are added up with their margins; what no longer fits into the parent is reported. Code that sets the text, colour or `Visible` of a control or its parent no longer silences the rule.
+- There are 901 rules, 434 on by default, 168 with a fix.
+- **New rule `dfm-control-cut-at-open`** (on): a control or stack ends outside its parent at the size the window opens with, although a larger window shows it.
+- `form-check` names every control that ends outside its parent by the numbers of the form file and has no finding, with the reason.
 
 ### Field repository
+- `repo setup-like` takes the character set of the target connection from the form or data module that has the connection; `--charset <name|none>` states it. New text fields then have the class that connection asks for.
+- A Firebird database that cannot be opened: one message says which database, why, and what Firebird said. `repo compare-db` names both databases also then.
+- `repo gen-orm` / `repo update-orm --field-labels on` write the short and long label as an attribute of the property; `update-orm` and `check-all` name labels that no longer match.
+- `repo sync-events --from-repository` writes the field events of the repository into a form, handler and code in one step; a second run changes nothing. `--undo` takes the last run back. In RAD Studio: Field Repository > Write Field Events into Dataset..., Undo Field Events of This Form.
+- New: `repo runtime-sources` lists the data sources a program connects in code, for example through view models, and those nobody connects.
 - The demo with three tiers (`demos\OrderDesk\tiers`) compiles again with units that `repo gen-orm` and `repo gen-dataservice` write into empty folders. Since 2.15.0 `IThreadStorage` stands in `uMicThreadStorage`, and the demo did not know that. A test now writes the units anew and compares them.
 
 ### Editor and engine
@@ -46,6 +84,10 @@ The index of every project and library is made again once after this update.
 
 ### Refactoring
 - `lazy-init --defer`, `narrow-param` and the fix of `redundant-cast` refuse (`unread-code`) when a name they depend on also stands in an include file or in a left-out branch, which the index has not read. Before, the edit could break another build. The rules `parameter-type-too-wide` and `redundant-cast`, which use the same plan, are silent there.
+
+### Known issues
+- `lsp`: a hover takes about 10 % more processor time than with 2.13.1. 2.15.0 has the same.
+- `check-init --max-seconds N` can run about a second longer than N on a large index. 2.15.0 has the same.
 
 ## v2.15.0 -- 2026-12-31
 

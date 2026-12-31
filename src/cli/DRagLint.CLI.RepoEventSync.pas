@@ -51,6 +51,8 @@ const
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
   LIST_SEPARATOR = ';';
   WORD_SERVER_PROJECT = 'server-project';
+  FLAG_FROM_REPO = '--from-repository';
+  FLAG_UNDO = '--undo';
 
 type
   { A command line that cannot be run. }
@@ -164,10 +166,10 @@ var
   VPart: string;
 begin
   Result := Default(TRunOptions);
-  if CommandLineValue('--from') = '' then
-    raise EUsage.Create('give the source form: --from <form.dfm>');
-  Result.Sync.Source := TPath.GetFullPath(CommandLineValue('--from'));
-  if not TFile.Exists(Result.Sync.Source) then
+  if (CommandLineValue('--from') <> '') = CommandLineFlag(FLAG_FROM_REPO) then
+    raise EUsage.CreateFmt('give the source form: --from <form.dfm>, or %s for the code the repository holds; one of the two', [FLAG_FROM_REPO]);
+  Result.Sync.Source := if CommandLineFlag(FLAG_FROM_REPO) then '' else TPath.GetFullPath(CommandLineValue('--from'));
+  if (Result.Sync.Source <> '') and not TFile.Exists(Result.Sync.Source) then
     raise EUsage.Create('the source form does not exist: ' + Result.Sync.Source);
   Result.Sync.Dataset := CommandLineValue('--dataset');
   SetServerProject(Result, CommandLineValue('--server-project'));
@@ -226,6 +228,11 @@ end;
 
 { ---- output ---- }
 
+function MissingText(const pRow: TFesRow): string;
+begin
+  Result := if pRow.Missing = nil then '' else 'it does not compile there: the target does not declare ' + string.Join(', ', pRow.Missing);
+end;
+
 procedure PrintRow(const pRow: TFesRow);
 var
   VSet: TFrChangeSet;
@@ -238,7 +245,7 @@ begin
   for VLine in Copy(RenderChangeSetText(VSet), 1) do // without the count line
     Writeln(VLine);
   if pRow.Missing <> nil then
-    Writeln('  it does not compile there: the target does not declare ', string.Join(', ', pRow.Missing));
+    Writeln('  ', MissingText(pRow));
   for VEvent in pRow.Events do
     Writeln('  ', EventSideLine(VEvent));
   for VId in pRow.Requires do
@@ -252,7 +259,7 @@ var
   VRow: TFesRow;
   VWrite: TFrEventWrite;
 begin
-  Writeln('source ', ExtractFileName(pOptions.Sync.Source), ': ', EventSideCountsText(CountEventSides(pSync.Events)));
+  Writeln('source ', if pOptions.Sync.Source = '' then 'repository' else ExtractFileName(pOptions.Sync.Source), ': ', EventSideCountsText(CountEventSides(pSync.Events)));
   for VTarget in pOptions.Sync.Targets do
     Writeln('target ', VTarget.Side, ' ', ExtractFileName(VTarget.FileName));
   for VLine in pRun.BdeLines do
@@ -296,6 +303,7 @@ begin
     VItem.AddPair('file', if VRow.Target < 0 then '' else pOptions.Sync.Targets[VRow.Target].FileName);
     VItem.AddPair('events', EventSidesJson(VRow.Events));
     VItem.AddPair('missing', StringsJson(VRow.Missing));
+    VItem.AddPair('note', MissingText(VRow));
     VNeeds := TJSONArray.Create;
     VItem.AddPair('needs', VNeeds);
     for VId in VRow.Requires do
@@ -405,11 +413,52 @@ begin
   end;
 end;
 
+{ Takes the last sync into each named form back. }
+procedure RunUndo(pJson: Boolean);
+var
+  VPart, VLine: string;
+  VFiles: TArray<string>;
+  VRoot: TJSONObject;
+begin
+  if CommandLineFlag('--apply') or CommandLineFlag('--select') or CommandLineFlag('--from') or CommandLineFlag(FLAG_FROM_REPO) then
+    raise EUsage.CreateFmt('%s goes with --to or --to-server only', [FLAG_UNDO]);
+  VFiles := nil;
+  for VPart in (CommandLineValue('--to') + LIST_SEPARATOR + CommandLineValue('--to-server')).Split([LIST_SEPARATOR]) do
+    if Trim(VPart) <> '' then
+      if not CommandLineFlag('--dry-run') then
+        VFiles := VFiles + UndoEventSync(TPath.GetFullPath(Trim(VPart)))
+      else if TFile.Exists(EventSyncJournal(TPath.GetFullPath(Trim(VPart)))) then
+        VFiles := VFiles + [EventSyncJournal(TPath.GetFullPath(Trim(VPart)))]
+      else
+        raise EFesError.Create('there is no run to take back: ' + EventSyncJournal(TPath.GetFullPath(Trim(VPart))) + ' does not exist');
+  if VFiles = nil then
+    raise EUsage.CreateFmt('give the form to take back: %s --to <form.dfm>', [FLAG_UNDO]);
+  if pJson then
+  begin
+    VRoot := TJSONObject.Create;
+    try
+      VRoot.AddPair('verb', SUB_NAME);
+      VRoot.AddPair(if CommandLineFlag('--dry-run') then 'journals' else 'undone', StringsJson(VFiles));
+      Writeln(VRoot.ToJSON);
+    finally
+      VRoot.Free;
+    end;
+    Exit;
+  end;
+  for VLine in VFiles do
+    Writeln(if CommandLineFlag('--dry-run') then 'dry run, nothing written: it would use ' else 'restored: ', VLine);
+end;
+
 function RunRepoEventSyncVerb(const pPath: string; pJson: Boolean): Integer;
 var
   VOptions: TRunOptions;
 begin
   try
+    if CommandLineFlag(FLAG_UNDO) then
+    begin
+      RunUndo(pJson);
+      Exit(EXIT_OK);
+    end;
     VOptions := ReadOptions;
     if not TFile.Exists(pPath) then
       raise ERepoError.Create('the repository does not exist (run repo init first): ' + pPath);

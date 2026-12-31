@@ -64,12 +64,30 @@ The command is **refused** (exit code 1, nothing written) when it is not clear w
 Write the `# plan` line and the ids to a file and give `--select <file>`. A change that `needs` another one is refused without it.
 When a form or a unit changed since the dry run, the ids are refused.
 
-## In RAD Studio
+## Text fields and the character set
 
+FireDAC reads a `CHAR` or `VARCHAR` column as `TStringField` or `TWideStringField`, and which one it is depends on the character
+set of the connection ([[repo-write-dfm]]). A form with the other class stops with `Type mismatch for field` when the dataset
+opens. Since 2.16 the character set of the target connection is taken from
+
+1. `--charset <name|none>`, else
+2. the `CharacterSet` line of the `TFDConnection`, in the form or in a data module, also one in another folder.
+
+```
+drag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick --repo app.dlrepo --charset UTF8
+[6] insert OrderPick.dfm qPickNOTE:  -> TWideStringField; DisplayLabel = 'Remark'; Size = 60; FieldName = 'NOTE'
+warning: qPickNOTE is a TWideStringField where the source has a TStringField: the connection has the character set UTF8
+```
+
+With a connection in `UTF8` or without a character set the one of the column counts too, and only a repository filled from the
+database or its script knows it: give `--repo` or `--project`. When it is not known, the new field gets the class of the source and
+a warning says so.
+
+## In RAD Studio
 Open the form to set up and choose **drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...**. Choose the
 finished dataset and its grid, on this form or with **Browse...** on another one, and the dataset to set up; a dataset you
 selected in the designer is chosen already. **Show Plan...** lists the changes; only the checked ones are written, and the form is
-loaded again. **Undo Last Run** in the same dialog takes the last run on this form back. Both forms must be saved.
+loaded again. **Character set** is for a connection whose character set the forms do not state. **Undo Last Run** in the same dialog takes the last run on this form back. Both forms must be saved.
 
 ## Take it back
 

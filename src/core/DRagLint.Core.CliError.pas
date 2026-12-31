@@ -29,6 +29,11 @@ const
   CLI_ERR_UNREADABLE_FILE = 'unreadable-file';
   /// <summary>Reason: a settings file of the run could not be read; nothing was done (exit 2). Key: file.</summary>
   CLI_ERR_UNREADABLE_SETTINGS = 'unreadable-settings';
+  /// <summary>Reason: a file the command must write is write-protected or held by another program (exit 2). Key: file.</summary>
+  CLI_ERR_WRITE_PROTECTED = 'write-protected';
+  /// <summary>Reason: a write failed after the change had begun (exit 2: every file has its old text again; 3: a file has not, the
+  /// message names it). Key: file.</summary>
+  CLI_ERR_WRITE_FAILED = 'write-failed';
 
 /// <summary>Formats the reason line: one JSON object when pAsJson, else a line starting error[reason]:.</summary>
 /// <param name="pReason">One of the CLI_ERR_ constants.</param>

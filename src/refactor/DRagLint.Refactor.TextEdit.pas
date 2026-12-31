@@ -811,6 +811,17 @@ function RaiseBytesToUtf8Bom(const ABytes: TBytes; ACodePage: Integer = 0; const
 /// </remarks>
 procedure FailWriteForTests(AWriteNo: Integer; const APath: string);
 
+/// <summary>Writes several files, all of them or none: when a write fails, the files written before it get their old bytes back.</summary>
+/// <param name="APaths">The files; each one exists.</param>
+/// <param name="AOlds">Their bytes now, in the same order.</param>
+/// <param name="ANews">The bytes to write.</param>
+/// <param name="AWriteBackups">Keep the old bytes beside each file (KeepBackup). After a failed write that could be taken back, the
+/// backups made here are deleted again.</param>
+/// <exception cref="EWriteProtected">A file cannot be written; no byte was written.</exception>
+/// <exception cref="EWriteStopped">A write failed. Restored says whether every file has its old bytes; if not, the message names the
+/// files that do not.</exception>
+procedure WriteFilesWhole(const APaths: TArray<string>; const AOlds, ANews: TArray<TBytes>; AWriteBackups: Boolean);  // dl:ok doc-drift@d2e6 -- the body raises it through a variable: Exception.RaiseOuterException(Stopped)
+
 /// <summary>The key that ties edits into one all-or-nothing fix.</summary>
 /// <param name="AEdit">An edit.</param>
 /// <returns>AEdit.AtomGroup when set, else AEdit.Owner; '' = not tied to any
@@ -1573,6 +1584,61 @@ begin
     raise EInOutError.CreateFmt('%s=%d: simulated write failure on %s', [TEST_FAIL_WRITE_AT, AWriteNo, APath]);
 end;
 
+{ Gives the files 0..ALast their old bytes; the answer names the ones that do not have them now.
+  TEST SEAM: DRAGLINT_TEST_FAIL_ROLLBACK=1 fails each one that has to be written. }
+function PutBack(const APaths: TArray<string>; const AOlds: TArray<TBytes>; ALast: Integer): TArray<string>;
+begin
+  Result:= nil;
+  for var I: Integer:= 0 to ALast do
+    try
+      if SameBytes(TSourceFile.ReadAllBytes(APaths[I]), AOlds[I]) then Continue; { not reached by the change }
+      if GetEnvironmentVariable('DRAGLINT_TEST_FAIL_ROLLBACK') = '1' then Result:= Result + [APaths[I]]
+      else TFile.WriteAllBytes(APaths[I], AOlds[I]);
+    except
+      on Exception do Result:= Result + [APaths[I]];
+    end;
+end;
+
+procedure WriteFilesWhole(const APaths: TArray<string>; const AOlds, ANews: TArray<TBytes>; AWriteBackups: Boolean);
+begin
+  RequireWritable(APaths);
+  var Made: TArray<string>:= nil;
+  var At: Integer:= 0;
+  try
+    while At < Length(APaths) do
+    begin
+      if AWriteBackups then
+      begin
+        var IsNew: Boolean;
+        var Backup: string:= KeepBackup(APaths[At], AOlds[At], IsNew);
+        if IsNew then Made:= Made + [Backup];
+      end;
+      FailWriteForTests(At + 1, APaths[At]);
+      TFile.WriteAllBytes(APaths[At], ANews[At]);
+      Inc(At);
+    end;
+  except
+    on E: Exception do
+    begin
+      var Text: string:= Format('cannot write %s: %s. ', [APaths[At], E.Message.Split([#13, #10])[0].TrimRight(['.'])]);
+      var Lost: TArray<string>:= PutBack(APaths, AOlds, At);
+      if Lost = nil then
+      begin
+        for var Backup: string in Made do System.SysUtils.DeleteFile(Backup);
+        Text:= Text + 'Every file of this change has its old text again.';
+      end
+      else
+      begin
+        Text:= Text + 'These files could not be put back and have a new or an incomplete text: ' + string.Join(', ', Lost) + '.';
+        if AWriteBackups then Text:= Text + ' Their old text is in the backup beside each of them.';
+      end;
+      var Stopped: EWriteStopped:= EWriteStopped.Create(Text, APaths[At]);
+      Stopped.Restored:= Lost = nil;
+      Exception.RaiseOuterException(Stopped);
+    end;
+  end;
+end;
+
 class function TTextEditApplier.RefusalOf(const AEdits: TArray<TTextEdit>): string;
 var
   FileMap: TObjectDictionary<string, TList<TTextEdit>>;
@@ -2016,24 +2082,24 @@ end;
 
 class function TTextEditApplier.Apply(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean;
   out ASkippedEdits: Integer): Integer;
-var
-  Touched: Integer;
 begin
-  Touched:= 0;
   { 2.1 F01: the edits are applied in memory by ApplyInMemory -- the very routine
     --preview-json reports from -- and only written here. }
+  var Paths: TArray<string>:= nil;
+  var Olds: TArray<TBytes>:= nil;
+  var News: TArray<TBytes>:= nil;
   for var R: TTextEditFileResult in ApplyInMemory(AEdits, False, ASkippedEdits) do
   begin
     { Nothing survived validation for this file: leave it exactly as found --
       no backup, no rewrite, not counted. }
     if (not R.Exists) or (R.Applied = 0) then Continue;
-    { The .bak waits until something changed; OldBytes holds the original. }
-    if AWriteBackups then KeepBackup(R.Path, R.OldBytes);
-    FailWriteForTests(Touched + 1, R.Path);
-    TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText, R.Path));
-    Inc(Touched);
+    Paths:= Paths + [R.Path];
+    Olds := Olds + [R.OldBytes];
+    News := News + [R.Fmt.Encode(R.NewText, R.Path)];
   end;
-  Result:= Touched;
+  { 2.16: a text that a file cannot hold (Encode) refuses the change before its first byte }
+  WriteFilesWhole(Paths, Olds, News, AWriteBackups);
+  Result:= Length(Paths);
 end;
 
 class function TTextEditApplier.ApplyInMemory(const AEdits: TArray<TTextEdit>; AQuiet: Boolean;

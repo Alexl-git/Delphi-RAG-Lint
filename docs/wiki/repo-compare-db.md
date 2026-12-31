@@ -55,8 +55,29 @@ result: DIFFERENCES
 
 `first` is `--connection`, `second` is `--other-connection`. Passwords are never printed.
 
-## Good to know
+## When a database cannot be read
 
+The message names the database and the reason in plain words; what Firebird said follows (2.16):
+
+```
+repo compare-db: C:\data\dev.fdb and srv:C:\data\customer.fdb
+PROBLEM the first database cannot be read: C:\data\dev.fdb cannot be opened: there is no such file. Firebird: I/O error during ...
+```
+
+| Reason | What to do |
+|---|---|
+| there is no such file; the folder does not exist | correct `Database=` |
+| the file is open in another program | a Firebird server has it: add `Server=localhost` |
+| you have no right to read the file | ask for the right, or read through the server |
+| the server does not answer | check `Server=`, `Port=` and that Firebird runs there |
+| the server cannot open the file | with `Server=` the path is one of the server |
+| the user name or the password is wrong | correct `User_Name=` and `Password=` |
+| the file is no Firebird database, or of another version | read it with the Firebird that made it, version 4 or later |
+
+The other commands with `--connection` (`import-fb`, `seed-fb`, `check-all`, `preview-change`, `db-backup`, `regen-plan`,
+`regen-verify`, ...) say it with the same words.
+
+## Good to know
 * A key without a name gets one from Firebird (`INTEG_17`), another one in each database. Such keys are compared by what
   they say. When a key has a name on one side only, or another name, that is one difference `name`.
 * A column that has a domain is compared by the name of the domain. A domain that differs is listed once, under

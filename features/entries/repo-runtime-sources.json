@@ -1,0 +1,63 @@
+{
+  "id": "repo-runtime-sources",
+  "title": "Data sources that the program connects at run time",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.16.0",
+  "summary": "repo runtime-sources: lists where code gives a data source, grid view or control its dataset, and whose dataset it is; a report, it changes nothing",
+  "intro": "Read this when a form shows data, but its data sources have no dataset in the form designer, as in programs with view models. repo runtime-sources lists every statement that connects a data source, a grid view or a control in code, with the class that owns the dataset, and the data sources that nobody connects. The commands of the field repository read the form file, so these are the datasets they cannot see.",
+  "help": {
+    "what": "`drag-lint repo runtime-sources --project <project file>` prints one line per statement that sets `DataSet` of a data source or grid view, or `DataSource` of a control, with the right side and whose it is: a view model (a class, interface or record without a form), another form or data module, the class itself, a parameter or local variable, `nil`, or not clear. Then come the data sources of forms that get no dataset at all, and the counts. It reads the project index and writes nothing.",
+    "when": "Use it before you set up field components for a project with view models: it shows which grids and controls depend on datasets that `repo read-dfm` and `repo write-dfm` do not see in the form.",
+    "example": "```text\ndrag-lint repo runtime-sources --project App.dproj\nfrmOrders, line 41: dsrOrders.DataSet := FViewModel.OrdersMT  [view model TOrdersViewModel]\n1 places connect a dataset or data source in code:\n  1 from view models\n0 data sources without a dataset in the form or in code\n```\n\nshows that the grid of the form reads the memory table OrdersMT of the view model.",
+    "flags": "`--project <project file>` finds the index of the project, `--db <file>` names it; `--json` prints one object `repo-runtime-sources/1`."
+  },
+  "wikiPage": "repo-runtime-sources",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "runtime-sources",
+      "example": "drag-lint repo runtime-sources --project App.dproj",
+      "usage": "drag-lint repo runtime-sources (--project <project file> | --db <project index>) [--json]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "the project whose index is read; give this or --db."
+        },
+        {
+          "name": "--db",
+          "arg": "<project index>",
+          "summary": "the index to read; it is not written."
+        },
+        {
+          "name": "--json",
+          "summary": "one JSON object repo-runtime-sources/1: counts, places, open."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo runtime-sources (--project <project file> | --db <project index>) [--json]   (2.16; the data sources a program connects in code, read-only: every statement that sets DataSet of a data source or grid view, or DataSource of a control, with the right side and whose it is: a view model = a type without a form, another form or data module, the class itself, a parameter or local variable, nil, or not clear; then the data sources of forms that get no dataset in the form or in code; the commands that read a DFM do not see these datasets; exit 0 answered, 1 the index cannot be read, 2 no index)"]
+    }
+  ],
+  "audience": "both",
+  "related": ["repo-read-origins", "repo-sync-events"],
+  "questions": [
+    {
+      "ask": "Which data sources get their dataset from a view model at run time?",
+      "command": "drag-lint repo runtime-sources --project <project file>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-31",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-31",
+    "by": "ENGINE",
+    "build": "2.16.0",
+    "surfaceHash": "fb7849b1003c617bd39e9e134e8db686e45fa331a255ed256abdfcd604482000"
+  }
+}

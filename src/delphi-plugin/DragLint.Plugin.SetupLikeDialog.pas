@@ -48,6 +48,7 @@ type
     FSourceDfm: string;
     FSource, FTarget: TSideControls;
     FFile: TEdit;
+    FCharsetBox: TComboBox;
     FStatus: TLabel;
     FPlanButton, FUndoButton: TButton;
     FLoadError: string;
@@ -90,6 +91,8 @@ type
     property TargetBox: TComboBox read FTarget.DatasetBox;
     /// <summary>The grid of the target.</summary>
     property TargetViewBox: TComboBox read FTarget.ViewBox;
+    /// <summary>The character set of the connection; the first line leaves it to the form.</summary>
+    property CharsetBox: TComboBox read FCharsetBox;
     /// <summary>Makes the plan; enabled when everything is chosen.</summary>
     property PlanButton: TButton read FPlanButton;
     /// <summary>Takes the last run back.</summary>
@@ -121,7 +124,7 @@ uses
 
 const
   FORM_WIDTH = 560;
-  FORM_HEIGHT = 320;
+  FORM_HEIGHT = 352;
   STATUS_HEIGHT = 34; // two lines
   MARGIN = 12;
   ROW_HEIGHT = 32;
@@ -132,13 +135,15 @@ const
   ROW_TARGET_HEAD = 4;
   ROW_TARGET = 5;
   ROW_TARGET_VIEW = 6;
-  ROW_STATUS = 7;
+  ROW_CHARSET = 7;
+  ROW_STATUS = 8;
   LABEL_WIDTH = 90;
   LABEL_DROP = 4;
   BUTTON_WIDTH = 100;
   BUTTON_HEIGHT = 26;
   UNDO_WIDTH = 130;
   TEXT_NO_GRID = '(leave the grid alone)';
+  TEXT_CHARSET_OF_FORM = '(as the form states it)';
 
 constructor TSetupLikeForm.CreateFor(const pTargetDfm: string; const pSelected: TArray<string>; pCanUndo: Boolean; const pLister: TSlLister;
   pPpi: Integer);
@@ -227,6 +232,12 @@ begin
   FTarget.DatasetBox.OnChange := DatasetChanged;
   FTarget.ViewBox := AddBox(ROW_TARGET_VIEW, 'Grid:');
   FTarget.ViewBox.OnChange := ViewChanged;
+  FCharsetBox := AddBox(ROW_CHARSET, 'Character set:');
+  FCharsetBox.Hint := 'The character set of the connection. It decides between TStringField and TWideStringField.';
+  FCharsetBox.ShowHint := True;
+  FCharsetBox.Items.Add(TEXT_CHARSET_OF_FORM);
+  FCharsetBox.Items.AddStrings(SL_CHARSETS);
+  FCharsetBox.ItemIndex := 0;
 end;
 
 procedure TSetupLikeForm.BuildButtons(pCanUndo: Boolean);
@@ -314,6 +325,7 @@ function TSetupLikeForm.Request: TSlRequest;
 begin
   Result.Source := SideOf(FSourceDfm, FSource.Datasets, FSource.DatasetBox, FSource.ViewBox);
   Result.Target := SideOf(FTargetDfm, FTarget.Datasets, FTarget.DatasetBox, FTarget.ViewBox);
+  Result.Charset := if FCharsetBox.ItemIndex > 0 then FCharsetBox.Text else '';
 end;
 
 procedure TSetupLikeForm.ShowState;

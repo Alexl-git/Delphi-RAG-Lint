@@ -76,8 +76,8 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   check names it. At most 20 cases (the oldest goes), 3 per tester process, 50 MB of work files per case; `run.txt` names
   what was left out. Unit `DLT.CrashKeep`.
 * **An engine that ends with exit code 0 and writes nothing** (no text on either stream, no `--output` file) has given no
-  result: every healthy verb writes something. The test is red with `ENGINE WITHOUT OUTPUT` (`TDLCrashGuard.SilentReason`;
-  2.16). Servers (`lsp`, `serve`, `mcp`) are left out.
+  result. The test is red with `ENGINE WITHOUT OUTPUT` (`TDLCrashGuard.SilentReason`; 2.16). Asked of `index`, `lint`, `lint-all`,
+  `query` and `sql`, which always write; other verbs print rows only and can have none (`migrate-dbs` with nothing to do).
 * **A window test that stands still ends after three minutes** (2.16): no processor time and no program that came or went.
   The red text has the texts of its windows and the folder `stuck\stuck-<time>-<pid>-<tag>\` beside `crashes\`, with
   `windows.txt` and one picture per window (20 cases stay). `DLTESTER_STUCK_SEC` = the limit. Unit `DLT.GuiWatch`.

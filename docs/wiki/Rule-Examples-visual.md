@@ -1370,6 +1370,78 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-control-cut-at-open
+
+A control ends outside its parent at the size the window opens with, so the user sees all of it only after making the window larger; lint-all only
+
+The form was made narrower after the button was placed. The window opens with 320 pixels inside, and the button ends at 333: its right border is cut off. The user sees it only after making the window wider.
+
+Default: ON, hint. The code uses `Vcl.Forms, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+type
+  TNarrowForm = class(TForm)
+    StartImportButton: TButton;
+    procedure StartImportButtonClick(Sender: TObject);
+  end;
+
+{$R *.dfm}
+
+procedure TNarrowForm.StartImportButtonClick(Sender: TObject);
+begin
+  StartImportButton.Enabled := False;
+end;
+```
+
+```dfm
+object NarrowForm: TNarrowForm
+  ClientHeight = 72
+  ClientWidth = 320
+  object StartImportButton: TButton
+    Left = 220
+    Top = 32
+    Width = 113
+    Height = 25
+    Caption = 'Start import'
+    OnClick = StartImportButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+type
+  TNarrowForm = class(TForm)
+    StartImportButton: TButton;
+    procedure StartImportButtonClick(Sender: TObject);
+  end;
+
+{$R *.dfm}
+
+procedure TNarrowForm.StartImportButtonClick(Sender: TObject);
+begin
+  StartImportButton.Enabled := False;
+end;
+```
+
+```dfm
+object NarrowForm: TNarrowForm
+  ClientHeight = 72
+  ClientWidth = 320
+  object StartImportButton: TButton
+    Left = 220
+    Top = 32
+    Width = 92
+    Height = 25
+    Caption = 'Start import'
+    OnClick = StartImportButtonClick
+  end
+end
+```
+
 ## dfm-control-never-on
 
 A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only

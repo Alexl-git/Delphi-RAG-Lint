@@ -25,6 +25,8 @@ Mercurial	user	as Git, only for a Mercurial project
 PowerShell 7	user	only the chart scripts of a source checkout; drag-lint ask draws charts without it
 pwsh.exe	user	PowerShell 7, see above
 RAD Studio	user	the user's licensed IDE
+dcc32370.dll	user	the compiler of RAD Studio 13; only its name is written into the project settings for DelphiLSP
+dcc64370.dll	user	as dcc32370.dll, for Win64
 bds.exe	user	part of RAD Studio
 dcc.exe	user	part of RAD Studio
 msbuild.exe	user	part of RAD Studio / .NET

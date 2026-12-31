@@ -118,6 +118,14 @@ begin
     for VEntry in pChange.FormChanges do
       VForm.Add(VEntry);
   end;
+  { 2.16: only a unit whose labels change has it }
+  if pChange.LabelChanges <> nil then
+  begin
+    var VLabels: TJSONArray := TJSONArray.Create;
+    Result.AddPair('labels', VLabels);
+    for VEntry in pChange.LabelChanges do
+      VLabels.Add(VEntry);
+  end;
   { 2.12: only a unit update-orm repairs has it }
   if pChange.NumberFixes <> nil then
   begin

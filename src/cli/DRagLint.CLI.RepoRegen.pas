@@ -558,6 +558,8 @@ begin
       Exit(Refuse(SUB_VERIFY, E.Message));
     on E: EFbConnStringError do
       Exit(Refuse(SUB_VERIFY, E.Message));
+    on E: EFbOpenError do
+      Exit(Refuse(SUB_VERIFY, E.Message));
     { FIX165 item 1: a missing or unreachable database and a source the verifier cannot read (an ARRAY column) escaped to the
       top-level handler as "FATAL", exit 3. The documented contract is exit 2 with the reason. }
     on E: Exception do

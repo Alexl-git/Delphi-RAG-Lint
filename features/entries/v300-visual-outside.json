@@ -1,14 +1,14 @@
 {
   "id": "v300-visual-outside",
-  "title": "Controls that reach outside their parent (rule)",
+  "title": "Controls that reach outside their parent (rules)",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.10.0",
-  "summary": "Reports a control that reaches past the edge of its parent, or lies wholly outside it, where a larger window cannot show the rest",
+  "summary": "Reports controls, alone or stacked by Align, that end outside their parent: for good, or until the user makes the window larger",
   "intro": "Read this to see when a control counts as outside its parent, when the rule is silent, and what it found in real forms.",
   "help": {
-    "what": "One lint rule, on, in the category visual: dfm-control-outside-parent. It compares the place of each control with the client area of its parent (form, panel, group box, tab sheet, one panel of a TDBCtrlGrid). A side counts only when a larger window cannot show the rest.",
+    "what": "Two lint rules, both on, in the category visual. dfm-control-outside-parent compares the place of each control with the client area of its parent (form, panel, group box, tab sheet, one panel of a TDBCtrlGrid). A side counts only when a larger window cannot show the rest. Controls with alTop, alBottom, alLeft or alRight are added up. dfm-control-cut-at-open (since 2.16) reports what is cut at the size the window opens with, although a larger window shows it.",
     "when": "Use it after a panel or form was made smaller, after a font or scaling change, and before a release. No form has to be opened.",
     "example": "drag-lint lint-all --db App.sqlite --rule dfm-control-outside-parent",
     "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a parent is unknown and the rule is silent there. --json prints the findings as JSON."
@@ -18,7 +18,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <db> --rule dfm-control-outside-parent"
+      "example": "drag-lint lint-all --db <db> --rule dfm-control-outside-parent,dfm-control-cut-at-open"
     }
   ],
   "audience": "both",
@@ -26,12 +26,16 @@
     {
       "ask": "Which controls does the user never see, or only in part, because they lie outside their panel or form?",
       "command": "drag-lint lint-all --db <db> --rule dfm-control-outside-parent"
+    },
+    {
+      "ask": "Which controls are cut off when a window opens, until the user makes it larger?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-control-cut-at-open"
     }
   ],
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.11.0",
+    "build": "2.16.0",
     "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
   }
 }

@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 899. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 900. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -927,6 +927,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 899. A 
 * [`dfm-colour-pair-mixed`](Rule-Examples-visual#dfm-colour-pair-mixed) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
 * [`dfm-command-no-ellipsis`](Rule-Examples-visual#dfm-command-no-ellipsis) - A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
 * [`dfm-command-text-twice`](Rule-Examples-visual#dfm-command-text-twice) - Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
+* [`dfm-control-cut-at-open`](Rule-Examples-visual#dfm-control-cut-at-open) - A control ends outside its parent at the size the window opens with, so the user sees all of it only after making the window larger; lint-all only
 * [`dfm-control-never-on`](Rule-Examples-visual#dfm-control-never-on) - A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
 * [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part, or a button does since the window frame of Windows 10 takes more room; lint-all only
 * [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only

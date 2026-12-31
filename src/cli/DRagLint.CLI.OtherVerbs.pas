@@ -495,6 +495,9 @@ uses
   , DRagLint.Sql.FbSnapshot
   , DRagLint.Sql.OrmLinker
   , DRagLint.Core.UsageLog { RecordUsage + BuildGainReport behind `gain` }
+  , DRagLint.Core.BackupFile { RequireWritable }
+  , DRagLint.FieldRepo.DfmWrite { TDfmwOutput }
+  , DRagLint.Refactor.LastChange { undo-change }
   , DRagLint.Core.DirWalk { CreateFolderIfMissing }
   , DRagLint.Core.ControlChannel // dl:unit DRagLint.Core.ControlChannel accepted -- the wire constants travel with the pipe: the channel behind `stop-now`, and the lsp-only gate
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
@@ -2271,7 +2274,10 @@ begin
     end;
   end;
   if WasAdded and AArgs.Apply then
+  begin
+    RequireWritable([UnitPath]);
     TFile.WriteAllBytes(UnitPath, Fmt.Encode(NewText, UnitPath));
+  end;
 
   { Report the state as it now stands: after a write that is the new list, after
     a dry run it is the list the write WOULD produce. }
@@ -3599,6 +3605,7 @@ end;
 function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@e482, cyclomatic-complexity@16cb -- v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
 const
   CRefused = 'ERROR: cannot rename -- ';
+  UNDO_LINE = 'Undo: drag-lint undo-change --in ';
 begin
   for var N in pReach.Notes do Writeln(ErrOutput, 'drag-lint: note: ' + N);
   { --json alone lists the edits, also for --qname, which writes without --apply; --apply --json writes }
@@ -3714,9 +3721,14 @@ begin
   end;
   if Ungated then
   begin
+    var Files: TArray<string>:= nil;
+    for var Ed in pProof.Edits do Files:= Files + [Ed.FilePath];
+    var Before: TArray<TDfmwOutput>:= FilesBefore(Files);
     var Touched: Integer:= TRenameRefactoring.Apply(pProof.Edits, not AArgs.NoBackup);
+    KeepForUndo(Before);
     if AArgs.AsJson then Exit(PrintRenameDone(pProof, pQName));
     Writeln(Format('Applied: %d edit(s), %d file(s).', [Length(pProof.Edits), Touched]));
+    Writeln(UNDO_LINE + '"' + pProof.Edits[0].FilePath + '"');
     Exit(0);
   end;
   var Opts:= Default(TRenameGateOptions);
@@ -3741,6 +3753,7 @@ begin
     Writeln(Format('Applied: %d edit(s), %d file(s); the compile gate built the project before and after (%d after-build(s)).',
       [Length(pProof.Edits), CountDistinctFiles(pProof.Edits), Gate.After.Builds]));
   for var B in Gate.Tx.Backups do Writeln('  ' + B);
+  Writeln(UNDO_LINE + '"' + pProof.Edits[0].FilePath + '"');
   Result:= 0;
 end;
 

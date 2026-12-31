@@ -105,8 +105,8 @@ type
     /// </remarks>
     TraceFile: string;
     /// <summary>1.70: give DelphiLSP the settings of the open file's project (its
-    /// `.delphilsp.json`) while the client sends none, as RAD Studio does not for a
-    /// registered server. The CLI sets it unless --no-project-settings is given; a
+    /// `.delphilsp.json`, or made from its .dproj when that file is missing or older) while the client
+    /// sends none, as RAD Studio does not for a registered server. The CLI sets it unless --no-project-settings is given; a
     /// zeroed record relays only.</summary>
     /// <remarks>The message is traced as `P&gt;S`, every decision as a `NOTE` line and on
     /// stderr. DelphiLSP's replies are relayed unchanged either way. See TProxySettingsFeed.</remarks>
@@ -270,6 +270,7 @@ uses
   , DRagLint.Core.ThreadEnd { CallOffAndWait }
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
   , DRagLint.LSP.TypeFacts { TextHash: the settings key of a stored fact }
+  , DRagLint.LSP.Proxy.MakeSettings { MakeProjectSettings }
   , DRagLint.LSP.Proxy.Settings { TProxySettingsFeed: the project settings DelphiLSP gets from us }
   , DRagLint.LSP.Proxy.Merge { TFrameInterceptor, TProxyMergeEngine -- implementation-only: Merge's interface uses this unit }  // dl:ok circular-uses@5b36 -- implementation-only cycle forced by the P0 contract: Merge's interface takes TLspProxyOptions from this unit, this unit installs TProxyMergeEngine from Merge's implementation uses; it compiles
   ;
@@ -281,6 +282,8 @@ var
     pre-P0 path. Assigned once by RunLspProxy before any pump starts, never
     cleared, so the pumps read it without a lock. }
   GInterceptor: TFrameInterceptor = nil;
+  { 2.16: with a merge on, the proxy's own findings go through the engine, which attaches drag-lint's; True = sent }
+  GPublisher  : TFunc<string, Boolean> = nil;
   { Merge plan A5: the C>S answerer. nil unless --merge-definition or --merge-navigation. A frame it
     takes (True) is answered by the merge engine and NOT forwarded. Assigned
     with GInterceptor, never cleared. }
@@ -314,7 +317,7 @@ var
     lock, so EVERY access goes through TInterlocked (Exchange to write / reset, CompareExchange(x, 0, 0)
     to read -- a full-barrier atomic read); never read or assign it plainly. 0 = not seen, 1 = seen. }
   GShutdownSeen: Integer = 0;
-  GClientEnded: Boolean = False;    { the client closed its end; set and read by the pump that reads it }
+  GClientEnded: Integer = 0;        { 1 = the client closed its end; set and read by the pump that reads it, atomic as GShutdownSeen }
   GJobStillRuns: Boolean = False;   { LspProxyJobStillRuns }
   { Serialises whole-frame writes to the client while an interceptor is set:
     the S>C pump and the merge worker (a proxy-answered request) both write
@@ -759,6 +762,9 @@ begin
   except
     on E: Exception do Note:= 'drag-lint lsp --proxy: project settings not sent (' + E.ClassName + ': ' + E.Message + ').';
   end;
+  { the user sees no stderr }
+  for var Told in GSettingsFeed.ForClient do
+    if not (Assigned(GPublisher) and GPublisher(Told)) then WriteToClient(BuildFrame(TEncoding.UTF8.GetBytes(Told)));
   if Note <> '' then
   begin
     StdErrLine(Note);
@@ -932,7 +938,7 @@ begin
     anyway. It is the client's data, and a silently swallowed tail is
     indistinguishable from a server that stopped talking. }
   if Len > 0 then WritePassThrough(ADst, Acc, Len, ADir);
-  if ADir = 'C>S' then GClientEnded:= True;
+  if ADir = 'C>S' then TInterlocked.Exchange(GClientEnded, 1);
 end;
 
 constructor TPumpThread.Create(ASrc, ADst: THandle; ACloseSrc, ACloseDst, AFramed: Boolean;
@@ -983,7 +989,7 @@ begin
       if FCloseDst and (FDst <> 0) then CloseHandle(FDst);
       if FCloseSrc and (FSrc <> 0) then CloseHandle(FSrc);
     end;
-    if (FServer <> 0) and GClientEnded then WaitForServerEnd;
+    if (FServer <> 0) and (TInterlocked.CompareExchange(GClientEnded, 0, 0) <> 0) then WaitForServerEnd;
   except
     { a TThread swallows what escapes Execute: say it, or the pump just goes quiet }
     on E: Exception do StdErrLine('drag-lint proxy: pump stopped: ' + E.ClassName + ': ' + E.Message);
@@ -1151,11 +1157,12 @@ begin
   { A second in-process call with merge OFF must not inherit the first call's
     interceptor. }
   GInterceptor:= nil;
+  GPublisher  := nil;
   GAnswerer   := nil;
   GFinisher   := nil;
   GSettingsFeed:= nil;
   TInterlocked.Exchange(GShutdownSeen, 0);
-  GClientEnded:= False;
+  TInterlocked.Exchange(GClientEnded, 0);
   GFacts:= nil;
   GChildOpen:= True;
   MergeEngine := nil;
@@ -1174,7 +1181,12 @@ begin
     Exit(EXIT_SPAWN_FAILED);
   end;
 
-  if AOptions.ProjectSettings then GSettingsFeed:= TProxySettingsFeed.Create;  // never freed, like MergeEngine below: the unjoined C>S pump may still be inside it at return; lives until process exit
+  if AOptions.ProjectSettings then
+  begin
+    GSettingsFeed:= TProxySettingsFeed.Create;  // never freed, like MergeEngine below: the unjoined C>S pump may still be inside it at return; lives until process exit
+    GSettingsFeed.Maker:= MakeProjectSettings;
+    GLockClientWrites:= True;                   { its warning goes to the client from the C>S pump }
+  end;
 
   { Merge plan P0, criterion 19: with every merge flag off NOTHING is
     constructed and GInterceptor stays nil. The engine is deliberately never
@@ -1189,6 +1201,11 @@ begin
         out AReplacement: TBytes): Boolean
       begin
         Result:= MergeEngine.Intercept(ADir, AFrame, ALen, AReplacement);
+      end;
+    GPublisher:=
+      function(ABody: string): Boolean
+      begin
+        Result:= MergeEngine.PublishForServer(ABody);
       end;
     MergeEngine.ClientWriter:= WriteToClient;
     MergeEngine.ClientLocker:=

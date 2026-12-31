@@ -182,6 +182,10 @@ Each file keeps its encoding, byte order mark and line ends. A UTF-16 unit is ch
 that names the font stops the change with that reason: save the form as UTF-8 first. A binary `.dfm` stays binary: only the font value (and size) and the length
 in its header change, so forms of old Delphi versions work too. A damaged form is named and left out.
 
+## Take it back
+
+Since 2.16 `drag-lint undo-change --in <file>` gives every file of the change its old bytes, see [undo-change](undo-change).
+
 ## Exit codes
 
 0: shown, or applied. 1: writing failed; the files have their old content again. 2: wrong arguments, or the plan cannot be applied and

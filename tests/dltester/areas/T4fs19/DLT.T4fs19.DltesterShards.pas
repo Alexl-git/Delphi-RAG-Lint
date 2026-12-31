@@ -72,7 +72,7 @@ const
   OwnStationArg = ' --own-station';
   { an area known to open windows, and one known not to }
   GuiArea = 'v170console';
-  PlainArea = 'selftest';
+  PlainArea = 'lintperf'; { selftest drives windows since 2.16 (DLT.SelfTest.GuiWatch) }
   PassPrefix = '[PASS]';
   PartsId = '(a) an area that is split runs every part from 1 to N, each once';
   PartsControlId = 'control: a part planned twice and one left out are found';

@@ -179,7 +179,7 @@
 	.TRec.V1
 	.TRec.V2
 	.TRec.W1
-	.exactly 21 field rows (no duplicates)
+	.exactly 23 field rows (no duplicates)
 	.index exits 0
 	.params X1,X2,S1,S2 = 4 rows
 	.symbol rows were read
@@ -274,7 +274,7 @@
 	.CASE3: type decl renamed to TMyclass
 	.COLLISION: body use of xv unchanged
 	.COLLISION: existing local pXv untouched
-	.COLLISION: exit code still 0
+	.COLLISION: exit code 1, a rename is refused (0 before 2.16)
 	.COLLISION: index exits 0
 	.COLLISION: param decl UNCHANGED
 	.DETERMINISM: both runs applied the fix
@@ -287,6 +287,7 @@
 	.GATE: file is byte-identical to the fixture
 	.GATE: index exits 0
 	.GATE: type decl UNCHANGED
+	.SAMELINE: a rename planned twice is not called skipped
 	.SAMELINE: decl line shows pLo, pHi
 	.SAMELINE: exit code 0
 	.SAMELINE: first body use renamed
