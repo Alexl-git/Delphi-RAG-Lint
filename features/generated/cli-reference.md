@@ -3672,7 +3672,7 @@ Described in [Symbol Slice](../../docs/wiki/Symbol-Slice.md).
 Table-by-table reference of the SQLite index file: every table, column, key, writer pass and schema version 23 to 27.
 
 ```text
-drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)
+drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)
 ```
 
 | Flag | Argument | Meaning | Default |

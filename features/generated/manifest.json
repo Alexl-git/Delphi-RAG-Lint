@@ -862,7 +862,7 @@
         {
           "type": "cli",
           "verb": "sql",
-          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)",
+          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)",
           "flags": [
             {
               "name": "--query",
@@ -48965,8 +48965,8 @@
       "verified": {
         "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.15.0",
-        "surfaceHash": "df113354e7e96df0498b147ab9a9af9c0932b557498379ffc7bd7d18b566bca7"
+        "build": "2.17.0",
+        "surfaceHash": "2f4f69c9ca63e0db74553dcad4578014824bb5c4e387dd880dbfec01f88cdadf"
       }
     },
     {
@@ -49043,7 +49043,7 @@
       "verified": {
         "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.15.0",
+        "build": "2.17.0",
         "surfaceHash": "7f75f0823cbb164c471fffc6349b129a7c1c6c13a98b5d809f5a37854d4a210a"
       }
     },
