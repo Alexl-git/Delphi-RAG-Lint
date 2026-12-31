@@ -203,7 +203,7 @@ begin
   var Child: string:= TC4Fx.CheckerExe('FbStandsChild', 'Winapi;System;System.Win', 'dcc64');
   var Count: string:= TPath.ChangeExtension(FReady, '.count');
   if pHasTurn then TDLFbTurn.Take;
-  var R: TDLProcResult:= TDLProcess.Run(Child, [Count, pFaults.ToString, if pIsTimeout then TIME_OUT else OTHER]);
+  var R: TDLProcResult:= TDLProcess.Run(Child, [Count, pFaults.ToString, if pIsTimeout then TIME_OUT else OTHER, TPath.ChangeExtension(FReady, '.fdb')]);
   Assert.AreEqual(pStarts, Integer(TFile.GetSize(Count)), 'starts');
   Assert.Contains(R.StdOut, pSaid);
 end;

@@ -451,11 +451,25 @@ begin
   Result:= RunStdIn(pExe, pArgs, '', pWorkDir, pTimeoutMs, pAllowCrash);
 end;
 
+{ The database files that a program with these arguments can make: named in an argument, also inside a connection string, or standing in a folder
+  that is an argument. Only files that exist. }
+function DatabasesOf(const pArgs: array of string): TArray<string>;
+begin
+  Result:= [];
+  for var A: string in pArgs do
+    if TDirectory.Exists(A) then Result:= Result + TDirectory.GetFiles(A, '*.fdb')
+    else
+      for var M: TMatch in TRegEx.Matches(A, '[a-z]:\\[^;"|<>*?]+?\.fdb', [roIgnoreCase]) do
+        if TFile.Exists(M.Value) then Result:= Result + [M.Value];
+end;
+
 class function TDLProcess.RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
   const pWorkDir: string; pTimeoutMs: Cardinal; pAllowCrash: Boolean): TDLProcResult;
 const
   MOST_REPEATS = 3;
 begin
+  var Before: TArray<string>:= [];
+  if TDLFbTurn.IsMine then Before:= DatabasesOf(pArgs);
   Result:= RunOnce(pExe, pArgs, pStdInPath, pWorkDir, pTimeoutMs, pAllowCrash);
   { a tester prints the messages of its own children }
   if not TDLFbTurn.IsMine or StartsText('dltester', ExtractFileName(pExe)) or StartsText('dlbattery', ExtractFileName(pExe)) then Exit;
@@ -463,6 +477,8 @@ begin
   begin
     if not TDLFbTurn.StoodStill(Result.StdOut + Result.StdErr) then Exit;
     TDLTemp.Say(Format('FIREBIRD-STOOD-STILL %s failed after %d ms with a time-out of another process; repeat %d of %d', [ExtractFileName(pExe), Result.ElapsedMs, Again, MOST_REPEATS]));
+    for var Part: string in DatabasesOf(pArgs) do  { a create that failed leaves a file, and Firebird makes none that is there }
+      if not MatchText(Part, Before) then TFile.Delete(Part);
     Result:= RunOnce(pExe, pArgs, pStdInPath, pWorkDir, pTimeoutMs, pAllowCrash);
   end;
 end;
