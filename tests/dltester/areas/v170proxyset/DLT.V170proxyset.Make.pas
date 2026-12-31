@@ -44,6 +44,9 @@ type
     [Test] procedure M6_NoGuessAmongSeveral;
     /// <summary>A time-out is no judgement: the same project is tried again after a while.</summary>
     [Test] procedure M8_TimeOutIsTriedAgain;
+    /// <summary>RAD Studio shows no window/showMessage: the reason stands on every file concerned as a finding, the message
+    /// comes once, and the finding goes when the file is closed or settings arrive.</summary>
+    [Test] procedure M9_TheReasonStandsAtTheFile;
     /// <summary>An unusable file (another RAD Studio) gives way to the .dproj.</summary>
     [Test] procedure M7_UnusableFileGivesWay;
   end;
@@ -106,7 +109,7 @@ type
     [TearDown] procedure TearDown;
     /// <summary>The members of a class and the definition of a library routine as with the file; no file appears.</summary>
     [Test] procedure N1_AnswersAsWithTheFile;
-    /// <summary>Settings that cannot be made: one warning for the editor, and DelphiLSP still runs.</summary>
+    /// <summary>Settings that cannot be made: one message and a finding at the file, and DelphiLSP still runs.</summary>
     [Test] procedure N2_TheUserIsTold;
   end;
 
@@ -211,7 +214,6 @@ begin
   FDemo.RealProject('Alpha');
   Assert.AreEqual('', Doc('didOpen', 'Alpha\AlphaMain.pas'));
   Assert.Contains(FFeed.Trouble, 'because of the test');
-  Assert.Contains(FFeed.Trouble, 'AlphaMain.pas');
   Doc('didChange', 'Alpha\AlphaMain.pas');
   Assert.AreEqual<Integer>(1, Length(FAsked), 'not tried again for every keystroke');
   SetAge(FDemo.ConfigFile('Beta'), HOUR);
@@ -282,6 +284,44 @@ begin
   Assert.AreEqual('', Doc('didOpen', 'Alpha\AlphaMain.pas'));
   FFeed.Maker:= Good;
   Assert.Contains(Doc('didOpen', 'Alpha\AlphaMain.pas'), '"made":"Alpha.dproj');
+end;
+
+procedure TDLV316MadeFeedTest.M9_TheReasonStandsAtTheFile;
+const
+  MESSAGE_ = 'window/showMessage';
+  FINDINGS = 'textDocument/publishDiagnostics';
+  NO_FINDINGS = '"diagnostics":[]';
+begin
+  FRefusal:= 'because of the "test"';
+  FDemo.RealProject('Alpha');
+  Doc('didOpen', 'Alpha\AlphaMain.pas');
+  var Said:= FFeed.ForClient;
+  Assert.AreEqual<Integer>(2, Length(Said));
+  Assert.Contains(Said[0], MESSAGE_);
+  Assert.Contains(Said[1], FINDINGS);
+  Assert.Contains(Said[1], 'AlphaMain.pas');
+  Assert.Contains(Said[1], 'because of the \"test\"');
+
+  Doc('didOpen', 'Alpha\lib\LibAlpha.pas');
+  Said:= FFeed.ForClient;
+  Assert.AreEqual<Integer>(1, Length(Said), 'the same reason is no second message');
+  Assert.Contains(Said[0], 'LibAlpha.pas');
+
+  Doc('didClose', 'Alpha\lib\LibAlpha.pas');
+  Said:= FFeed.ForClient;
+  Assert.AreEqual<Integer>(1, Length(Said));
+  Assert.Contains(Said[0], 'LibAlpha.pas');
+  Assert.Contains(Said[0], NO_FINDINGS);
+  Doc('didClose', 'Alpha\lib\LibAlpha.pas');
+  Assert.AreEqual<Integer>(0, Length(FFeed.ForClient), 'nothing left to take away');
+
+  FRefusal:= '';
+  SetAge(FDemo.P('Alpha\Alpha.dproj'), -1);
+  Assert.Contains(Doc('didOpen', 'Alpha\lib\LibAlpha.pas'), '"made":"Alpha.dproj', 'control: settings are sent now');
+  Said:= FFeed.ForClient;
+  Assert.AreEqual<Integer>(1, Length(Said));
+  Assert.Contains(Said[0], 'AlphaMain.pas');
+  Assert.Contains(Said[0], NO_FINDINGS);
 end;
 
 { TDLV316MakeTest }
@@ -425,6 +465,10 @@ begin
     var Said:= S.Trace.Split(['window/showMessage']);
     Assert.AreEqual<Integer>(2, Length(Said), 'one warning');
     Assert.Contains(Said[1], 'runs with ResolveFiles');
+    var Shown:= S.Trace.Split(['"method":"textDocument/publishDiagnostics"']);
+    Assert.IsTrue(Length(Shown) > 1, 'a finding, because RAD Studio shows no message');
+    Assert.Contains(Shown[1], 'AlphaMain.pas');
+    Assert.Contains(Shown[1], 'runs with ResolveFiles');
   finally
     S.Free;
   end;

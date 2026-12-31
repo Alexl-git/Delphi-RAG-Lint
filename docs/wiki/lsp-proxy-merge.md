@@ -212,7 +212,7 @@ settings it makes from the `.dproj` when that file is missing, unusable or older
 * **The client wins:** once the client sends settings with `dccOptions` or `settingsFile` (as the VS Code extension does),
   the proxy sends none for the rest of the session.
 * **No settings possible:** nothing is sent and the proxy is a plain relay. One line on stderr, and in the trace as `NOTE`, says why,
-  and the editor gets the reason once as a warning (`window/showMessage`), because completion is then almost empty.
+  and the reason stands as a warning (`project-settings`) at the first line of each open file of the project, because completion is then almost empty. It goes away when settings are there. An editor that shows messages of a server also gets it once as `window/showMessage`; RAD Studio shows none of those.
 * **A file older than the `.dproj`** is used only when settings cannot be made from the `.dproj`, and the line says that it is older.
 
 ### Settings made from the .dproj (2.16)

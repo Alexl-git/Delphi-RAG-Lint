@@ -294,7 +294,6 @@ var
   { 1.70: nil without AOptions.ProjectSettings. Assigned once by RunLspProxy before the pumps
     start; used on the C>S pump only. Not freed while a pump may be inside it, like the merge engine. }
   GSettingsFeed: TProxySettingsFeed = nil;
-  GTroubleSaid : string = '';  { the last window/showMessage about missing settings; C>S pump only }
   { 2.2 LSPS8: nil unless AOptions.TypeFacts is set. Assigned once by RunLspProxy before the pumps start, never freed
     (the pumps are unjoined daemons). }
   GFacts: TProxyFactsCollector = nil;
@@ -737,18 +736,6 @@ end;
 
 procedure StdErrLine(const AText: string); forward;
 
-{ A complete window/showMessage notification, type warning. }
-function WarningFrame(const AText: string): TBytes;
-begin
-  var Text:= TJSONString.Create(AText);
-  try
-    var Body:= TEncoding.UTF8.GetBytes('{"jsonrpc":"2.0","method":"window/showMessage","params":{"type":2,"message":' + Text.ToJSON + '}}');
-    Result:= TEncoding.ASCII.GetBytes('Content-Length: ' + IntToStr(Length(Body)) + #13#10#13#10) + Body;
-  finally
-    Text.Free;
-  end;
-end;
-
 { 1.70: writes the project settings DelphiLSP needs for this client message, before it. FAIL OPEN:
   an exception costs the settings, never the message. Runs on the C>S pump, the only writer to
   DelphiLSP. Returns False only when DelphiLSP closed its end. }
@@ -766,12 +753,8 @@ begin
   except
     on E: Exception do Note:= 'drag-lint lsp --proxy: project settings not sent (' + E.ClassName + ': ' + E.Message + ').';
   end;
-  { the user sees no stderr: said once in his editor for each reason }
-  if (GSettingsFeed.Trouble <> '') and (GSettingsFeed.Trouble <> GTroubleSaid) then
-  begin
-    GTroubleSaid:= GSettingsFeed.Trouble;
-    WriteToClient(WarningFrame(GTroubleSaid));
-  end;
+  { the user sees no stderr }
+  for var Told in GSettingsFeed.ForClient do WriteToClient(BuildFrame(TEncoding.UTF8.GetBytes(Told)));
   if Note <> '' then
   begin
     StdErrLine(Note);
@@ -1155,7 +1138,6 @@ begin
   GAnswerer   := nil;
   GFinisher   := nil;
   GSettingsFeed:= nil;
-  GTroubleSaid := '';
   TInterlocked.Exchange(GShutdownSeen, 0);
   GFacts:= nil;
   GChildOpen:= True;

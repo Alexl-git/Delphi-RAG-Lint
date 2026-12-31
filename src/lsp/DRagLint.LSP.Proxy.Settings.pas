@@ -89,6 +89,12 @@ type
     FSentDproj : TDateTime; { write time of the .dproj the settings in force belong to }
     FMaker     : TSettingsMaker;
     FTrouble   : string;
+    FToldReason: string;           { the last reason the client got as a message }
+    FWarned    : TList<string>;    { the documents (URI as the client writes it) that carry the reason as a finding }
+    FForClient : TArray<string>;
+    procedure Tell(const AUri: string);
+    procedure TakeBack(const AUri: string);
+    procedure TakeBackAll;
     function Made(AConfig: TProxyProjectConfig): TProxyProjectConfig;
     function Load(const APath: string): TProxyProjectConfig;
     function Pick(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
@@ -146,6 +152,13 @@ type
     /// <summary>After Observe: what the user should be told, because the file he is in has no settings and DelphiLSP
     /// will answer next to nothing. '' when there is nothing to tell.</summary>
     property Trouble: string read FTrouble;
+    /// <summary>After Observe: the notifications to write to the client, as JSON bodies without a header; empty when there is
+    /// nothing new.</summary>
+    /// <remarks>A Trouble goes out as window/showMessage, once for each reason, and as a finding at the first line of every
+    /// document concerned, because RAD Studio shows findings but no messages of a server. The finding is taken back when
+    /// the document is closed or DelphiLSP gets settings. DelphiLSP publishes nothing for a document without settings, so
+    /// nothing replaces it before.</remarks>
+    property ForClient: TArray<string> read FForClient;
   end;
 
 implementation
@@ -180,6 +193,9 @@ const
     'textDocument/didOpen', 'textDocument/didChange', 'textDocument/completion', 'textDocument/hover',
     'textDocument/definition', 'textDocument/declaration', 'textDocument/implementation', 'textDocument/signatureHelp');
   M_OPEN = 0; { index of didOpen }
+  METHOD_CLOSE = 'textDocument/didClose';
+  NOTIFY = '{"jsonrpc":"2.0","method":"%s","params":{%s}}';
+  FINDING = '{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":4}},"severity":2,"source":"drag-lint","code":"project-settings","message":%s}';
 
 { The offset just after the colon of the first member AKey, or -1. A document's text cannot match:
   inside a JSON string the quotes of "uri" are escaped. }
@@ -324,11 +340,13 @@ constructor TProxySettingsFeed.Create;
 begin
   inherited Create;
   FConfigs:= TObjectDictionary<string, TProxyProjectConfig>.Create([doOwnsValues]);
+  FWarned:= TList<string>.Create;
   FRetryMs:= RETRY_DEFAULT_MS;
 end;
 
 destructor TProxySettingsFeed.Destroy;
 begin
+  FWarned.Free;
   FConfigs.Free;
   inherited;
 end;
@@ -502,7 +520,7 @@ begin
              else 'It keeps the settings of ' + FSentPath) +
             '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on AND its own server is the one selected for Pascal, not this one.';
     if FSentPath = '' then
-      FTrouble:= 'drag-lint: no code completion from Delphi in ' + ExtractFileName(AFile) + ', because its project settings are not known: ' + WhyNot +
+      FTrouble:= 'drag-lint: no code completion from Delphi here, because the settings of the project are not known: ' + WhyNot +
                  '. Save the unit in a project, or let RAD Studio write the settings file once (wiki page lsp-proxy-merge).';
     Exit;
   end;
@@ -517,28 +535,78 @@ begin
   Result:= TEncoding.ASCII.GetBytes('Content-Length: ' + IntToStr(Length(Body)) + #13#10#13#10) + Body;
 end;
 
+{ A string as JSON, quotes included. }
+function Quoted(const AText: string): string;
+begin
+  var Json:= TJSONString.Create(AText);
+  try
+    Result:= Json.ToJSON;
+  finally
+    Json.Free;
+  end;
+end;
+
+{ The findings of one document; '' = none. }
+function FindingsBody(const AUri, AFindings: string): string;
+begin
+  Result:= Format(NOTIFY, ['textDocument/publishDiagnostics', '"uri":' + Quoted(AUri) + ',"diagnostics":[' + AFindings + ']']);
+end;
+
+procedure TProxySettingsFeed.Tell(const AUri: string);
+begin
+  if FTrouble <> FToldReason then
+    FForClient:= FForClient + [Format(NOTIFY, ['window/showMessage', '"type":2,"message":' + Quoted(FTrouble)])];
+  FToldReason:= FTrouble;
+  if not FWarned.Contains(AUri) then FWarned.Add(AUri);
+  FForClient:= FForClient + [FindingsBody(AUri, Format(FINDING, [Quoted(FTrouble)]))];
+end;
+
+procedure TProxySettingsFeed.TakeBack(const AUri: string);
+begin
+  if FWarned.Remove(AUri) >= 0 then FForClient:= FForClient + [FindingsBody(AUri, '')];
+end;
+
+procedure TProxySettingsFeed.TakeBackAll;
+begin
+  for var Uri in FWarned.ToArray do TakeBack(Uri);
+end;
+
 function TProxySettingsFeed.Observe(const AFrame: TBytes; ALen: Integer; out ANote: string): TBytes;
 var
   Method  : string;
   Kind    : Integer;
   FileName: string;
+  Uri     : string;
 begin
   ANote := '';
   Result:= nil;
   FTrouble:= '';
+  FForClient:= nil;
   if FClientOwns then Exit;
   Method:= StringValue(AFrame, ALen, 'method');
   if (Method = 'initialize') or (Method = 'workspace/didChangeConfiguration') then
   begin
     FClientOwns:= (ValueStart(AFrame, ALen, 'dccOptions') >= 0) or (ValueStart(AFrame, ALen, 'settingsFile') >= 0);
-    if FClientOwns then ANote:= PREFIX + 'the client sends DelphiLSP the project settings itself; the proxy sends none.';
+    if FClientOwns then
+    begin
+      ANote:= PREFIX + 'the client sends DelphiLSP the project settings itself; the proxy sends none.';
+      TakeBackAll;
+    end;
     Exit;
   end;
   Kind:= IndexStr(Method, ACTIVE_METHODS);
-  if Kind < 0 then Exit;
-  FileName:= LocalPath(StringValue(AFrame, ALen, 'uri'));
+  if (Kind < 0) and (Method <> METHOD_CLOSE) then Exit;
+  Uri:= StringValue(AFrame, ALen, 'uri');
+  if Kind < 0 then
+  begin
+    TakeBack(Uri);
+    Exit;
+  end;
+  FileName:= LocalPath(Uri);
   if FileName = '' then Exit;
   Result:= FrameForFile(FileName, Kind = M_OPEN, ANote);
+  if FTrouble <> '' then Tell(Uri)
+  else if Length(Result) > 0 then TakeBackAll;
   { said once, not on every keystroke }
   if ANote = FLastNote then ANote:= ''
   else if ANote <> '' then FLastNote:= ANote;
