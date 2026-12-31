@@ -5223,6 +5223,10 @@ type
       /// <param name="AFileId">files.id.</param>
       /// <returns>True for a marked file.</returns>
       function IsNonUnitFile(AFileId: Int64): Boolean;
+      /// <summary>Implements ISymbolStore.UnreadableUnitFile.</summary>
+      /// <param name="AUnitName">The unit.</param>
+      /// <returns>The path, or ''.</returns>
+      function UnreadableUnitFile(const AUnitName: string): string;
       /// <summary>Implements ISymbolStore.MarkNonUnit (a schema_meta row, FILE_NON_UNIT_META_KEY).</summary>
       /// <param name="AToken">The file's open tx.</param>
       /// <param name="AKind">The kind text.</param>
@@ -10156,6 +10160,29 @@ function TSQLiteSymbolStore.IsNonUnitFile(AFileId: Int64): Boolean;
 begin
   Result:= Integer(ScalarWide(FConn, 'SELECT COUNT(*) FROM schema_meta m JOIN files f ON m.key = ''' + FILE_NON_UNIT_META_KEY +
     ''' || f.path WHERE f.id = ?', [AFileId])) > 0;
+end;
+
+function TSQLiteSymbolStore.UnreadableUnitFile(const AUnitName: string): string;
+begin
+  Result:= '';
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT f.path, EXISTS (SELECT 1 FROM symbols s WHERE s.file_id = f.id) AS known FROM files f WHERE f.path LIKE ''%'' || :u || ''.pas''';
+    BindText(Q.ParamByName('u'), AUnitName);
+    Q.Open;
+    while not Q.Eof do
+    begin
+      if SameText(ChangeFileExt(ExtractFileName(Q.Fields[0].AsString), ''), AUnitName) then
+      begin
+        if Q.Fields[1].AsInteger <> 0 then Exit('');
+        Result:= Q.Fields[0].AsString;
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
 end;
 
 { The per-file tables are read from the schema, so a table added later is cleared too. Left out: symbols and refs (OpenFileTx

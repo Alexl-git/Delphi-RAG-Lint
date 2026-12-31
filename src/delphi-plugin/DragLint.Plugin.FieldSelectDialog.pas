@@ -167,6 +167,7 @@ const
   COL_OLD = 100;
   COL_TARGET = 180;
   COL_WIDE = 220;
+  COL_NOTE = 420; // the reason of a suggestion with its tables
   HINT_DATASETS = 'Choose the dataset.';
   HINT_FIELDS = 'Checked fields become persistent fields of the dataset. A calculated field or a lookup adds the fields it needs.' +
     sLineBreak + 'Preview shows every change; nothing is written before you apply it.';
@@ -426,6 +427,16 @@ end;
 
 { ---- changes ---- }
 
+function HasNotes(const pPlan: TFsPlan): Boolean;
+var
+  VChange: TFsChange;
+begin
+  Result := False;
+  for VChange in pPlan.Changes do
+    if VChange.Note <> '' then
+      Exit(True);
+end;
+
 constructor TFsChangesForm.CreateFor(const pTitle: string; const pPlan: TFsPlan; pPpi: Integer);
 var
   VChange: TFsChange;
@@ -438,12 +449,12 @@ begin
   AddColumn('Property', COL_KIND);
   AddColumn('Old', COL_OLD);
   AddColumn('New', COL_NAME);
-  AddColumn('Note', COL_NAME);
+  AddColumn('Note', if HasNotes(FPlan) then COL_NOTE else COL_NAME);
   FUpdating := True;
   try
     for VChange in FPlan.Changes do
       AddRow([VChange.Op, VChange.Target, VChange.Prop, VChange.OldText, VChange.NewText,
-        if VChange.Blocked = '' then '' else NOTE_BLOCKED + VChange.Blocked]);
+        if VChange.Blocked = '' then VChange.Note else NOTE_BLOCKED + VChange.Blocked]);
   finally
     FUpdating := False;
   end;
@@ -481,7 +492,7 @@ begin
   if FUpdating or (pItem.Checked = FPlan.Changes[pItem.Index].Checked) then
     Exit;
   VBlocked := FPlan.Changes[pItem.Index].Blocked;
-  FPlan.Changes[pItem.Index].Checked := pItem.Checked and (VBlocked = '');
+  FPlan.SetChecked(pItem.Index, pItem.Checked);
   ShowState(if VBlocked = '' then '' else NOTE_BLOCKED + VBlocked);
 end;
 

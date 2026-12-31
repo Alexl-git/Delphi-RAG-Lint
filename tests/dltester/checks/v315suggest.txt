@@ -1,0 +1,33 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV315SuggestCommandTest.A1_ApplyNeedsAChoice
+TDLV315SuggestCommandTest.A2_Select
+TDLV315SuggestCommandTest.A3_OwnValue
+TDLV315SuggestCommandTest.A4_DryRunAndConflict
+TDLV315SuggestCommandTest.H1_NewColumn
+TDLV315SuggestCommandTest.O1_OldRepository
+TDLV315SuggestCommandTest.P1_Plan
+TDLV315SuggestCommandTest.P2_Json
+TDLV315SuggestCommandTest.U1_UndoTwice
+TDLV315SuggestCommandTest.U2_ChangedSince
+TDLV315SuggestCommandTest.U3_ForeignProperty
+TDLV315SuggestDialogTest.D1_Parsed
+TDLV315SuggestDialogTest.D2_OneValuePerColumn
+TDLV315SuggestDialogTest.D3_CheckAll
+@TDLV315SuggestDialogTest.D4_Form
+	.144
+	.192
+	.96
+TDLV315SuggestRuleTest.F1_Filters
+TDLV315SuggestRuleTest.F2_PlanId
+TDLV315SuggestRuleTest.R1_TwoAgree
+TDLV315SuggestRuleTest.R2_OneTable
+TDLV315SuggestRuleTest.R3_OneDiffers
+TDLV315SuggestRuleTest.R4_AnotherType
+TDLV315SuggestRuleTest.R5_UnknownType
+TDLV315SuggestRuleTest.R6_NoEvidence
+TDLV315SuggestRuleTest.R7_ShortAndForeignCaptions
+TDLV315SuggestRuleTest.R8_WhoGetsARow
+TDLV315SuggestRuleTest.R9_Decided
+TDLV315SuggestRuleTest.S1_All
+TDLV315SuggestRuleTest.S2_Refused

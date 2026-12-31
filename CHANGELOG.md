@@ -37,14 +37,22 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `"applied": false`.
 
 ### Field Repository
+- **A first caption and width by column name:** `repo suggest-by-name` looks at columns of the same name in other tables. When two or more tables of the same type agree and none differs, it offers their value; otherwise it only shows the values with their tables. Nothing is chosen for you, formats are never suggested, and an accepted value belongs to that one column. `--select` writes with a backup and stores the source, `--undo` takes the run back. In RAD Studio: Field Repository > Suggest Captions and Widths by Column Name. `repo refresh-schema --apply` says when there is something to offer for a new column. [Wiki](docs/wiki/repo-suggest-by-name.md)
 - **One command sets up a dataset and its grid like another one:** `repo setup-like --from <form> --dataset <name> --to <form> --to-dataset <name>`. Fields in the order of the source with captions, formats and `Visible`, grid columns in the order of the source grid with captions and widths, event code, and `OnCalcFields` in the right order: one plan, one `--apply`, and `--undo` takes it back. No repository is needed. What the other query does not return is blocked with the reason. In RAD Studio: Field Repository > Set Up Dataset and Grid Like Another One. [Wiki](docs/wiki/repo-setup-like.md)
 
 ### Index and links
+- A unit with a plain text under a condition in its head (`{$IFNDEF USE_X} !!! define USE_X !!! {$ENDIF}`), before or right behind `interface`, keeps its symbols. Up to 2.13 the whole unit was missing without a word. Programs and libraries too.
+- `index <folder> --define NAME` or `--define NAME=3` reads a library with its own conditional symbols, and `"defines"` in a library or folder section of the manifest does it for every run. The index remembers them. With `--project` and `--all` the option is an error with an explanation; before, `index` took it without a word and did nothing.
+- A unit that was found but gave no symbol is counted (`no-symbols=`) and named after the run. "Not found" and "found, but nothing could be read from it" are two messages, also in `query --name <Unit> --exact`.
+- Files for Delphi for .NET are left out of a folder index and counted apart (`other-platform=`).
+- An include file that is only a part of a unit is no parse error any more (`include-parts=`).
+- The parse errors in library files are counted apart (`errors-in-library=`). The manual says what a parse error is: a place that drag-lint could not read, not a mistake in your code. The old fields of the summary line stay as they were.
+- A line of a list in a form with a tab or another `#nn` in it is one text again; before, it was cut into pieces.
+- The extractor version is 2.14.0: every index is built again once.
 - **An engine that is done answers no more:** `document --apply --reindex` left the listener of its control pipe open while the
   program ended, so `status` and `shutdown` could still reach a run whose work was over. It is closed first now.
 - **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters
-  of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
-  In a newer project with a declared page, an index of 2.13 gets the page of its binary forms with letters at the next run.
+  of a binary form are the letters the author typed: search finds them and reports show them.
 
 ### Field Repository: generated units
 - **List and Delete in the data services:** `repo gen-dataservice --list-delete` writes server units with `List('WHERE CITY = :CITY ORDER BY NAME',
