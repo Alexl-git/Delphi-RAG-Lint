@@ -35,6 +35,8 @@ type
     [Test] procedure TextsOfForms;
     /// <summary>The number of rows is the number of strings in the forms: nothing twice, nothing missing.</summary>
     [Test] procedure EveryStringOnce;
+    /// <summary>The texts in the code stand in the same table: a resourcestring, a message, a statement of SQL.</summary>
+    [Test] procedure TextsOfCode;
     /// <summary>A form and a frame on a form list only what they write themselves, and the text says whom it replaces and who shows it.</summary>
     [Test] procedure InheritedFormsAndFrames;
     /// <summary>Lines of lists and items of collections; an item is named by its field.</summary>
@@ -239,10 +241,26 @@ begin
     Assert.AreEqual(5, Counts['form:uTextBase'], 'uTextBase');
     Assert.AreEqual(2, Counts['form:uTextFrame'], 'uTextFrame');
     Assert.AreEqual(30, Counts['form:uTextMain'], 'uTextMain' + sLineBreak + string.Join(sLineBreak, FKeys.ToArray));
-    Assert.AreEqual(3, Integer(Counts.Count));
+    Assert.AreEqual(1, Counts['res:uTextMain'], 'resourcestrings');
+    Assert.AreEqual(2, Counts['code:uTextMain'], 'literals');
+    Assert.AreEqual(3, Counts['code:Texts'], 'the files the program names');
+    Assert.AreEqual(6, Integer(Counts.Count));
   finally
     Counts.Free;
   end;
+end;
+
+procedure TDLV317TextsTest.TextsOfCode;
+const
+  CLICK = 'code:uTextMain/TTextMainForm.btnOkClick/#';
+begin
+  Read;
+  Same('res:uTextMain/SNoOrder', 'There is no order');
+  Assert.AreEqual('resourcestring', Cell('res:uTextMain/SNoOrder', 'kind'));
+  Same(CLICK + TextHash('The order was saved'), 'The order was saved');
+  Assert.AreEqual('literal', Cell(CLICK + TextHash('The order was saved'), 'kind'));
+  Assert.AreEqual('uTextMain.pas', Cell(CLICK + TextHash('The order was saved'), 'file'));
+  Same(CLICK + TextHash('SELECT PRICE FROM ORDERS'), 'SELECT PRICE FROM ORDERS', 'SQL');
 end;
 
 procedure TDLV317TextsTest.InheritedFormsAndFrames;
@@ -417,8 +435,10 @@ begin
   Run(['--project', P('src\Texts.dpr'), '--output', P(TABLE_FILE), '--separator', 'semicolon']);
   ReadTable(TFile.ReadAllText(P(TABLE_FILE), TEncoding.UTF8), ';');
   Assert.AreEqual(Keys, string.Join('|', FKeys.ToArray));
+  var Count: Integer:= FKeys.Count;
   ReadTable(Run(['--root', P('src'), '--separator', 'tab']).StdOut, #9);
-  Assert.AreEqual(Keys, string.Join('|', FKeys.ToArray), 'a folder gives what the project gives');
+  Assert.AreEqual(Count, Integer(FKeys.Count), 'a folder gives what the project gives');
+  for var Key: string in FKeys do Assert.Contains('|' + Keys + '|', '|' + Key + '|');
 end;
 
 procedure TDLV317TextsTest.DamagedForm;

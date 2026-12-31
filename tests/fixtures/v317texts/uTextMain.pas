@@ -20,10 +20,20 @@ type
     qryOrdersQTY: TIntegerField;
     conMain: TFDConnection;
     dlgOpen: TOpenDialog;
+    procedure btnOkClick(Sender: TObject);
   end;
+
+resourcestring
+  SNoOrder = 'There is no order';
 
 implementation
 
 {$R *.dfm}
+
+procedure TTextMainForm.btnOkClick(Sender: TObject);
+begin
+  ShowMessage('The order was saved');
+  qryOrders.SQL.Text:= 'SELECT PRICE FROM ORDERS';
+end;
 
 end.

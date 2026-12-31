@@ -715,6 +715,8 @@ uses
   DRagLint.Report.Texts in '..\report\DRagLint.Report.Texts.pas',
   DRagLint.Report.TextsForm in '..\report\DRagLint.Report.TextsForm.pas',
   DRagLint.Report.TextsRepo in '..\report\DRagLint.Report.TextsRepo.pas',
+  DRagLint.Report.TextsCode in '..\report\DRagLint.Report.TextsCode.pas',
+  DRagLint.Report.TextsCode.Ends in '..\report\DRagLint.Report.TextsCode.Ends.pas',
   DRagLint.Report.RepairOrder in '..\report\DRagLint.Report.RepairOrder.pas',
   DRagLint.Report.RepairOrderText in '..\report\DRagLint.Report.RepairOrderText.pas',
   DRagLint.Report.RepairOrderHtml in '..\report\DRagLint.Report.RepairOrderHtml.pas',
