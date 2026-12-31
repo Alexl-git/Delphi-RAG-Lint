@@ -135,8 +135,8 @@ TDLV311StressTest.Extract_InlineVariableGoesAlong
 	.of a unit the interface uses
 	.of the implementation section
 	.of the interface section
-TDLV311StressTest.Extract_RefusesAfterALintLeftPreprocessingOn
 TDLV311StressTest.Extract_RefusesATypeWithoutAName
+TDLV311StressTest.Extract_RefusesAfterALintLeftPreprocessingOn
 @TDLV311StressTest.Extract_RefusesCallsOfThePlace
 	.a constructor
 	.inherited
