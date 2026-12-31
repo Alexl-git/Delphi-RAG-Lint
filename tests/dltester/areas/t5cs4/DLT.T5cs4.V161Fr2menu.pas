@@ -1,6 +1,6 @@
 unit DLT.T5cs4.V161Fr2menu;
 
-/// <summary>Twin of tests\plugin\run_v161_FR2MENU.ps1 (FR2-MENU, 1.61): the Field Repository rows of slice 2 (17 TTIDE rows,
+/// <summary>Twin of tests\plugin\run_v161_FR2MENU.ps1 (FR2-MENU, 1.61): the Field Repository rows of slice 2 (19 TTIDE rows,
 /// gen-calc / gen-events visible under Field Repository), their argument builders, the in-process apply verdict, and the source
 /// anchors (package lists FormApply + FormApplyOta, ApplySelection calls ApplyPlanInProcess for write-dfm only, before RunCliAsync).</summary>
 /// <remarks>16 tests: the 10 checks of the runner's generated Fr2MenuCheck.dpr (linked in-process: FormApply + Cmd152 +
@@ -46,7 +46,7 @@ uses
 
 const
   CHECKS = 16;
-  TTIDE_ROWS = 17;
+  TTIDE_ROWS = 19;
   PLUG = 'src\delphi-plugin\';
 
 procedure Check(pCond: Boolean; const pWhat: string);
@@ -71,7 +71,7 @@ begin
         if lCmd.Caption = 'Generate Calculated-Field Handlers...' then lHasCalc:= lCmd.Visible and (lCmd.ParentPath = 'Field Repository');
         if lCmd.Caption = 'Generate Grid Column Events...' then lHasEvents:= lCmd.Visible and (lCmd.ParentPath = 'Field Repository');
       end;
-    Check(lCount = TTIDE_ROWS, 'seventeen TTIDE rows, got ' + IntToStr(lCount));
+    Check(lCount = TTIDE_ROWS, 'nineteen TTIDE rows, got ' + IntToStr(lCount));
     Check(lHasCalc, 'gen-calc row visible under Field Repository');
     Check(lHasEvents, 'gen-events row visible under Field Repository');
     Check(FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False) = '--dfm "C:\a b\f.dfm" --unit "C:\a b\f.pas" --dataset "qry1"', 'calc dry: ' + FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False));  // dl:ok hardcoded-absolute-path@1c20 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts

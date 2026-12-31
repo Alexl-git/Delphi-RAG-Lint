@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV315ThreadEndDepthTest.CutIsStated
+TDLTV315ThreadEndDepthTest.DepthIsAsAsked
+TDLTV315ThreadEndDepthTest.JsonCountsWhatIsNotFollowed
+TDLTV315ThreadEndDepthTest.MarksLookAsDeep
+TDLTV315ThreadEndDepthTest.McpToolGivesTheSameDocument
+TDLTV315ThreadEndDepthTest.MethodOfTheSameClass
+TDLTV315ThreadEndDepthTest.PageListsDeeperCalls
+TDLTV315ThreadEndDepthTest.ParametersAreNoUnitVariables
+TDLTV315ThreadEndDepthTest.RecursionEnds
+TDLTV315ThreadEndDepthTest.ThreadUsesFreedVariableDeeper
+TDLTV315ThreadEndDepthTest.ThreeCallsDeep
+TDLTV315ThreadEndDepthTest.WrongDepthIsRefused
+@TDLTV315ThreadEndRuleTest.MarkedLinesOnly
+	.channel
+	.handles
+	.objects
+	.pumps
+	.session
+	.tasks
+TDLTV315ThreadEndRuleTest.MessagesSayWhatAndHow
+TDLTV315ThreadEndRuleTest.OffByDefault
+TDLTV315ThreadEndRuleTest.ReportMarksTheSameLines
+TDLTV315ThreadEndRuleTest.WithoutIndex

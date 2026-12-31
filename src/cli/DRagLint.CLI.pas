@@ -139,6 +139,7 @@ uses
   , DRagLint.CLI.MigrateDbs { migrate-dbs verb + the manifest pair rule (v1511 SPLIT) }
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
+  , DRagLint.CLI.IndexDefines { 2.14: DefineRefusal }
   , DRagLint.CLI.IndexRules { 2.9 QRULE29: rule-check, the rules on the index }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
@@ -2211,6 +2212,7 @@ begin
     else if (A = '--to-dataset') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--to-view') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--undo') and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--offers-only') and (Result.Command = 'repo') then { 2.14 SUGGEST315: switch of repo suggest-by-name, read from ParamStr }
     { 2.9 FEV29-C: repo sync-events; read from ParamStr }
     else if (A = '--to-server') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--targets') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
@@ -2446,7 +2448,12 @@ begin
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') then begin if i < ParamCount then Inc(i); end { 1.55 UPDORM: update-orm; without a value CLI.Repo says what it wants }
     else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--project-dfms') then { 1.67 TT-1: read-dfm switch, read by CLI.RepoDfm with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--charset') then begin if i < ParamCount then Inc(i); end { 2.14 FIELDCLASS314: read-dfm and write-dfm, read by their units with ParamStr; without a value they say what they want }
     else if (Result.Command = 'repo') and (A = '--skip') and (i < ParamCount) then Inc(i) { 2.14 REPOCHECK314: repo check-all and compare-db, read by their units with ParamStr }
+    { 2.14 PREVIEW315: repo preview-change, read by CLI.RepoPreview with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--change') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--max-places') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--html') then { switch }
     else if (Result.Command = 'repo') and (A = '--other-connection') and (i < ParamCount) then Inc(i) { 2.14 REPOCHECK314: repo compare-db, read by CLI.RepoCompareDb with ParamStr }
     { 1.69 TT-RECON-ENG: repo reconcile; DRagLint.CLI.RepoReconcile reads them with ParamStr }
     else if (Result.Command = 'repo') and (A = '--property') and (i < ParamCount) then Inc(i)
@@ -2976,6 +2983,13 @@ begin
       begin
         Writeln(ErrOutput, 'ERROR: --rebuild and --recompile are mutually exclusive ' +
           '(--rebuild clears every indexed file from the DB first; --recompile updates it in place).');
+        Exit(2);
+      end;
+      { 2.14: --define was read for other verbs and had no effect here }
+      var NoDefine: string:= DefineRefusal(Args.PpDefines, Args.IndexAll, if Args.ProjectPath <> '' then Args.ProjectPath else Args.Path);
+      if NoDefine <> '' then
+      begin
+        Writeln(ErrOutput, 'ERROR: index: ' + NoDefine);
         Exit(2);
       end;
       var WarmMode: string:= Args.RuleCacheWarm;

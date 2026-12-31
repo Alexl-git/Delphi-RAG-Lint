@@ -7,6 +7,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Search and answers
 - **What runs before and after your program:** `run-order start` lists every step before `Application.Run`, `run-order end` every step after it returns: units, class constructors and destructors, exit procedures, the memory manager, in the true order for the platform and configuration you name. It marks threads nobody waits for, units used after their finalization and hooks that nothing in the program takes back: as a warning when the source shows the use of something freed, otherwise as a note. As text, JSON, or two linked pages with graph and chart; in RAD Studio under **Reports > Program start** and **Program end**.
+- `run-order end` (Program end) marks threads that nobody waits for at the step that stops them, and warns when such a thread uses something that is freed before.
+- `run-order --depth N` (1 to 10, default 3): both reports follow calls deeper than one level. Each call that is not followed says why (too deep, listed before, part of Delphi, not found), and the end of the report counts them. JSON: `depth`, `not_followed`, `left_out`.
+- New MCP tool `run_order`: the program start or program end of a project as JSON.
 - **`flow` starts at a program:** `flow --from MyApp` follows the main block of the .dpr: `CreateForm` to `OnCreate`, `Application.Run` to the handlers of `Application.OnMessage`. `call-path --run-time --from MyApp` does the same.
 - **`flow` says when a call goes to an object of unknown class** and how many routines of the project have the name. This line was missing for methods.
 - **Calls that change their meaning:** `diff --db <old> --db <new> --meaning` names the calls that lead to another declaration although nobody changed them. The reasons: a new name hides the old one, a new overload takes the call, a unit was added to a uses list, or the order of the list changed. Another order alone is only a note. The exit code is 1 when there is at least one.
@@ -25,11 +28,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`side-effect-in-short-circuit` and `assert-with-side-effect` see virtual methods and methods of an interface**, when every implementation in the index changes something. `query-name-with-effect` also sees a change made that way through an object that the routine holds. Cache fills stay excused.
 - **Three new rules for values that the database refuses, off by default.** They need a field repository. `schema-value-not-in-check`: a literal, or an item of a combo box, that the CHECK of its column does not allow. `schema-computed-column-written`: an `INSERT`, an `UPDATE` or a field assignment that sets a `COMPUTED BY` column. `schema-required-set-null`: `Clear`, `:= Null` or `NULL` for a NOT NULL column that nothing in the database fills. Three real projects gave no finding, so there is no figure for how often they are right.
 - **Four new rules that compare a program with its field repository, off by default.** `schema-join-not-on-key`: SQL joins two tables on other columns than their foreign key, or on a part of it. `schema-search-without-index`: `WHERE` or `ORDER BY` on columns that no index starts with; needs a repository with indexes (`repo seed-fb`). `repo-handler-drift`: the handler of a field event is not the code the repository stores. `repo-orm-unit-drift`: a generated unit lacks a column, or has one of another type.
-- 897 rules in 23 categories, 433 on by default (2.13.0: 890 rules, 433 on). No rule was removed.
+- New rule `thread-not-waited-for` (off by default): a thread or task is started and nobody waits for it before the program ends. It knows `BeginThread` / `CreateThread` with a handle that is closed or dropped, a wait with a time limit after which the thread is let go, `FreeOnTerminate` without a counter, `TThread.CreateAnonymousThread` and `TTask.Run` without `Wait`. The message says what can happen (often an access violation after the last window is closed) and what to do. Of 108 findings read in 27 code bases, 92 were worth acting on.
+- 898 rules in 23 categories, 433 on by default (2.13.0: 890 rules, 433 on). No rule was removed.
 
 ### Refactorings
 - **`change-signature` says what an argument would lose:** the refusal names the call and what it changes, or that this is not known. An argument whose calls are proved to change nothing can now be dropped or moved, also when it is a property with a getter or a call without brackets.
 - **`lazy-init --defer` asks what the start-up code changes.** It refuses when a statement is known to change something outside of the section, and names each call whose effect is not known.
+  Making an object is no such change: a section with only `Words := TStringList.Create;` is planned. A constructor that writes a global or class
+  variable, puts the object into the list of another one or gives `Self` away is refused, also through `inherited Create`, an overridden method or
+  `AfterConstruction`.
 - **Changes are written in the code page of the project.** Repairs, `rename`, the other refactorings, documentation comments, fonts and the field
   repository write a source or form file in its declared page, byte for byte the same outside the change. 2.13 left such files alone. A letter that
   the page does not have is refused with the file, the line and the letter, and nothing is written.
@@ -37,14 +44,25 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `"applied": false`.
 
 ### Field Repository
+- **`repo preview-change`: what does a change of one field touch, before you make it?** Give it a field and the change: caption, width, format, type, NOT NULL, CHECK or a new name. It names the persistent fields, controls, grid columns, lookups, events, code, SQL texts, generated ORM and data-service units and database objects that use the field, and with `--connection` the rows that stand in the way. Each place is breaking, check, not clear, harmless or not touched, with the reason. The count per kind comes first. A dataset whose table is not known is never called harmless, and the last part of the answer says what cannot be seen, for example fields made at run time. Read-only; text, `--json`, or a page with links (`--html --output`). In RAD Studio: Field Repository > Preview a Change of a Field.
+- **A first caption and width by column name:** `repo suggest-by-name` looks at columns of the same name in other tables. When two or more tables of the same type agree and none differs, it offers their value; otherwise it only shows the values with their tables. Nothing is chosen for you, formats are never suggested, and an accepted value belongs to that one column. `--select` writes with a backup and stores the source, `--undo` takes the run back. In RAD Studio: Field Repository > Suggest Captions and Widths by Column Name. `repo refresh-schema --apply` says when there is something to offer for a new column. [Wiki](docs/wiki/repo-suggest-by-name.md)
 - **One command sets up a dataset and its grid like another one:** `repo setup-like --from <form> --dataset <name> --to <form> --to-dataset <name>`. Fields in the order of the source with captions, formats and `Visible`, grid columns in the order of the source grid with captions and widths, event code, and `OnCalcFields` in the right order: one plan, one `--apply`, and `--undo` takes it back. No repository is needed. What the other query does not return is blocked with the reason. In RAD Studio: Field Repository > Set Up Dataset and Grid Like Another One. [Wiki](docs/wiki/repo-setup-like.md)
 
 ### Index and links
+- Manifest: `"libraryResolve"` also takes a section name or the path of a library index (for a Delphi without an installed RAD Studio library); an unknown name is an error that lists the section names.
+- `index`: a listed unit that the library of the run holds is no longer reported missing; a unit that is there with 0 symbols reads "found in the library, but nothing could be read from it".
+- A unit with a plain text under a condition in its head (`{$IFNDEF USE_X} !!! define USE_X !!! {$ENDIF}`), before or right behind `interface`, keeps its symbols. Up to 2.13 the whole unit was missing without a word. Programs and libraries too.
+- `index <folder> --define NAME` or `--define NAME=3` reads a library with its own conditional symbols, and `"defines"` in a library or folder section of the manifest does it for every run. The index remembers them. With `--project` and `--all` the option is an error with an explanation; before, `index` took it without a word and did nothing.
+- A unit that was found but gave no symbol is counted (`no-symbols=`) and named after the run. "Not found" and "found, but nothing could be read from it" are two messages, also in `query --name <Unit> --exact`.
+- Files for Delphi for .NET are left out of a folder index and counted apart (`other-platform=`).
+- An include file that is only a part of a unit is no parse error any more (`include-parts=`).
+- The parse errors in library files are counted apart (`errors-in-library=`). The manual says what a parse error is: a place that drag-lint could not read, not a mistake in your code. The old fields of the summary line stay as they were.
+- A line of a list in a form with a tab or another `#nn` in it is one text again; before, it was cut into pieces.
+- The extractor version is 2.14.0: every index is built again once.
 - **An engine that is done answers no more:** `document --apply --reindex` left the listener of its control pipe open while the
   program ended, so `status` and `shutdown` could still reach a run whose work was over. It is closed first now.
 - **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters
-  of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
-  In a newer project with a declared page, an index of 2.13 gets the page of its binary forms with letters at the next run.
+  of a binary form are the letters the author typed: search finds them and reports show them.
 
 ### Field Repository: generated units
 - **List and Delete in the data services:** `repo gen-dataservice --list-delete` writes server units with `List('WHERE CITY = :CITY ORDER BY NAME',
@@ -73,7 +91,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`repo write-dfm` gives new fields of FireDAC datasets the class FireDAC opens them with.** Since 1.54 every column with 1 to 4 decimals got a
   `TBCDField`; the program compiled and stopped at `Open` with "Type mismatch for field". Now `NUMERIC(15,2)` gets a `TFMTBCDField` and `NUMERIC(5,2)`
   a `TCurrencyField`. The classes are measured with Firebird 4.0 for all sizes of `NUMERIC` and `DECIMAL` and the other types; `TIME WITH TIME ZONE`,
-  `CHAR` / `VARCHAR` in `OCTETS` and in `UTF8` were wrong too. BDE datasets keep their classes.
+  `CHAR` / `VARCHAR` in `OCTETS` were wrong too. BDE datasets keep their classes.
+- **`TStringField` or `TWideStringField`: write-dfm now asks the connection.** FireDAC decides by the character set of the column and of the
+  connection. `repo write-dfm` takes the second one from the `TFDConnection` of the form or data module, or from the new option
+  `--charset <name|none>`, and gives the measured class; a text field FireDAC would refuse is named and offered, unchecked. `repo read-dfm` names
+  the same fields. When the character set is not known, text fields are written as before and one warning says how to state it.
 - **A class that a FireDAC form states is kept.** `repo read-dfm` stores it when it is not the usual one, and `repo write-dfm` uses it in other forms.
 - **Check the forms you have:** `repo write-dfm --dfm <form.dfm> --direction repo-to-dfm` names the fields that an older version wrote with a class
   FireDAC refuses, and offers the right one, unchecked. A class that was right in a form was never changed.

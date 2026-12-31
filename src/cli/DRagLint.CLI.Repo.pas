@@ -106,7 +106,9 @@ uses
   DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
   DRagLint.CLI.RepoFieldUsage, { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
+  DRagLint.CLI.RepoPreview, { 2.14 PREVIEW315: preview-change }
   DRagLint.CLI.RepoSetupLike, { 2.14 LIKETHAT314: setup-like }
+  DRagLint.CLI.RepoNameSuggest, { 2.14 SUGGEST315: suggest-by-name }
   DRagLint.CLI.RepoEventSync, { 2.9 FEV29-C: sync-events } // dl:unit DRagLint.CLI.RepoEventSync accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSync implements
   DRagLint.CLI.RepoFieldMarks, { 2.15 SCHEMA315: long-label, sensitive } // dl:unit DRagLint.CLI.RepoFieldMarks accepted -- the sub-verb list is the dispatch table of the repo verb
   DRagLint.CLI.RepoEventSide, { 2.9 FEV29-A: event-side } // dl:unit DRagLint.CLI.RepoEventSide accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSide implements
@@ -139,7 +141,7 @@ const
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS + REPO_FIELDMARK_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS + REPO_NAMESUGGEST_SUBS + REPO_PREVIEW_SUBS + REPO_FIELDMARK_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -657,8 +659,8 @@ end;
 const
   EXIT_UNKNOWN_FLAG = 3; { the code of the global "Unknown argument" refusal }
   OVERWRITE_FLAG    = '--overwrite-edited';
-  OTHER_VERB_FLAGS: array[0..14] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
-    '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after');
+  OTHER_VERB_FLAGS: array[0..15] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
+    '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after', '--charset');
 
 { The first flag on the command line that pSub does not take, or ''. gen-orm reads none of --overwrite-edited (update-orm),
   --include-edited (adopt-regions), --fix-callers (upgrade-orm-headers), --tests-dir (gen-orm-tests). }
@@ -840,6 +842,7 @@ begin
   if IsRepoImportFieldsSub(pSub) then Exit(RunRepoImportFieldsVerb(Path, pJson)); // 2.4 FIELDIMP24: import-fields
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
   if IsRepoReconcileSub(pSub) then Exit(RunRepoReconcileVerb(Path, pJson)); // 1.69 TT-RECON-ENG: reconcile
+  if IsRepoNameSuggestSub(pSub) then Exit(RunRepoNameSuggestVerb(Path, pJson)); // 2.14 SUGGEST315: suggest-by-name
   if IsRepoEventSideSub(pSub) then Exit(RunRepoEventSideVerb(Path, pJson)); // 2.9 FEV29-A: event-side
   if IsRepoFieldMarkSub(pSub) then Exit(RunRepoFieldMarkVerb(pSub, Path, pJson)); // 2.15 SCHEMA315: long-label, sensitive
   if IsRepoOrmReadSub(pSub) then Exit(RunRepoOrmReadVerb(Path, pJson)); // 2.9 FEV29-D: read-orm
@@ -892,7 +895,7 @@ begin
     or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub) or IsRepoEventSideSub(pSub) or IsRepoOrmReadSub(pSub) or IsRepoEventSyncSub(pSub) or IsRepoFieldMarkSub(pSub); { 2.2 LSPSORIG; 2.9 FEV29-A, FEV29-D, FEV29-C; 2.15 SCHEMA315 }
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
   Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoDdlSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
-  Result:= Result or IsRepoImportFieldsSub(pSub) or IsRepoCheckAllSub(pSub) or IsRepoCompareDbSub(pSub); { 2.4 FIELDIMP24; 2.14 REPOCHECK314 }
+  Result:= Result or IsRepoImportFieldsSub(pSub) or IsRepoCheckAllSub(pSub) or IsRepoCompareDbSub(pSub) or IsRepoNameSuggestSub(pSub); { 2.4 FIELDIMP24; 2.14 REPOCHECK314; 2.14 SUGGEST315 }
 end;
 
 { 2.14 LIKETHAT314: without --repo and --project the source form alone is read. }
@@ -929,6 +932,12 @@ begin
   if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
   if IsRepoRegenBuildSub(pSub) then Exit(RunRepoRegenBuildVerb); { v165 RG-B: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
+  if IsRepoPreviewSub(pSub) then { 2.14 PREVIEW315 }
+  begin
+    var RepoFile: string;
+    if not ResolveRepoPath(pRepo, pProject, RepoFile) then Exit(EXIT_FORMAT);
+    Exit(RunRepoPreviewVerb(RepoFile, pProject, pConnection, pOutFile, pJson));
+  end;
   if IsRepoSetupLikeSub(pSub) then Exit(RunSetupLike(pRepo, pProject, pJson)); { 2.14 LIKETHAT314: the repository is optional }
   if IsRepoFibSub(pSub) then Exit(RunRepoFibVerb(pSub, pProject, pOutFile, pJson)); // 1.54 TT-FIB: reads no repository either
   if IsRepoDbBackup(pSub, pConnection) then Exit(RunRepoDbBackup(pRepo, pConnection, pJson)); // 1.54 ALTERBK: a database backup needs no repository

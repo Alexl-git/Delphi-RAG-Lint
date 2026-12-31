@@ -1,9 +1,9 @@
 unit DLT.T5cs4.V152TtideMenu;
 
-/// <summary>Twin of tests\plugin\run_v152_TTIDE_menu.ps1: the Field Repository submenu -- 17 TTIDE rows under "Field
+/// <summary>Twin of tests\plugin\run_v152_TTIDE_menu.ps1: the Field Repository submenu -- 19 TTIDE rows under "Field
 /// Repository", the six 1.52 items visible, every row off shows none, the generator / dry-run / command-line helpers, and the six
 /// FULL ide-menu paths of features\entries\field-repository.json.</summary>
-/// <remarks>63 tests: the 50 checks of the runner's generated FieldRepoMenuCheck.dpr and 7 of 2.14 (linked in-process: Cmd152 + Cmd.FieldRepo,
+/// <remarks>67 tests: the 54 checks of the runner's generated FieldRepoMenuCheck.dpr and 7 of 2.14 (linked in-process: Cmd152 + Cmd.FieldRepo,
 /// whose ToolsAPI half sits behind {$IFNDEF CONSOLE}; DLTester builds with -CC; the TTIDE rows are filtered from the process-global
 /// table, as the program does) and the runner's 6 entry-path checks. Category t5cs4.</remarks>
 
@@ -43,8 +43,8 @@ uses
   DragLint.Plugin.Cmd.FieldRepo;
 
 const
-  CHECKS = 63;
-  TTIDE_ROWS = 17;
+  CHECKS = 67;
+  TTIDE_ROWS = 19;
   SUMMARY_CAP = 10;
   SUMMARY_SMALL_CAP = 2;
   ENTRY = 'features\entries\field-repository.json';
@@ -75,7 +75,7 @@ begin
     SetLength(lMine, 0);
     for lCmd in lTable do
       if lCmd.OwnerLane = 'TTIDE' then lMine:= lMine + [lCmd];
-    Check(Length(lMine) = TTIDE_ROWS, 'seventeen rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows, two 1.61 gen rows, one 1.62 lookup-source row, one 2.14 setup-like row), got ' + IntToStr(Length(lMine)));
+    Check(Length(lMine) = TTIDE_ROWS, 'nineteen rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows, two 1.61 gen rows, one 1.62 lookup-source row, one 2.14 setup-like row, one 2.14 suggest-by-name row, one 2.14 preview-change row), got ' + IntToStr(Length(lMine)));
     for lCmd in lMine do Check(lCmd.ParentPath = 'Field Repository', lCmd.Id + ' parent path');
     lRoot:= Fixture;
     try

@@ -580,6 +580,37 @@ begin
   end;
 end;
 
+{ 2.14: the rows of a list. Delphi reads strings and #nn codes that touch ('CODE'#9'10') as ONE string; the grammar
+  gives a node for each part. So string nodes with nothing between them are one element. }
+procedure EmitDfmListItems(const AState: TDfmState; const AList: TTSNode; AObjOrd, AParent, ADepth: Integer);
+var
+  I    : Integer;
+  First: TTSNode;
+  Last : TTSNode;
+begin
+  I:= 0;
+  while I < AList.NamedChildCount do
+  begin
+    First:= AList.NamedChild(I);
+    Inc(I);
+    if First.NodeType = 'comment' then Continue;
+    if DfmPropValueKind(First) <> 'string' then
+    begin
+      EmitDfmPropValue(AState, First, '', First, AObjOrd, AParent, ADepth);
+      Continue;
+    end;
+    Last:= First;
+    var Parts: TArray<string>:= [DfmPropDecodeString(First, AState.Source)];
+    while (I < AList.NamedChildCount) and (AList.NamedChild(I).StartByte = Last.EndByte) and (AList.NamedChild(I).NodeType = 'string') do
+    begin
+      Last:= AList.NamedChild(I);
+      Parts:= Parts + [DfmPropDecodeString(Last, AState.Source)];
+      Inc(I);
+    end;
+    AddDfmPropRow(AState, First, Last, DfmPropRow(AObjOrd, AParent, ADepth, '', 'string', string.Join('', Parts)));
+  end;
+end;
+
 { 151 Y2: one row for the value AValue (a property when ARange is the property
   node, a list element when ARange = AValue), then its children: list elements
   (Name '') or collection items. Comments inside a list are not elements. }
@@ -589,8 +620,6 @@ var
   Kind: string ;
   Txt : string ;
   Idx : Integer;
-  i   : Integer;
-  El  : TTSNode;
 begin
   Kind:= DfmPropValueKind(AValue);
   Txt := if Kind = 'string' then DfmPropDecodeString(AValue, AState.Source)
@@ -598,11 +627,7 @@ begin
          else StringReplace(StringReplace(NodeText(AValue, AState.Source), #13#10, #10, [rfReplaceAll]), #13, #10, [rfReplaceAll]);
   Idx:= AddDfmPropRow(AState, ARange, ARange, DfmPropRow(AObjOrd, AParent, ADepth, AName, Kind, Txt));
   if Kind = 'list' then
-    for i:= 0 to AValue.NamedChildCount - 1 do
-    begin
-      El:= AValue.NamedChild(i);
-      if El.NodeType <> 'comment' then EmitDfmPropValue(AState, El, '', El, AObjOrd, Idx, ADepth + 1);
-    end
+    EmitDfmListItems(AState, AValue, AObjOrd, Idx, ADepth + 1)
   else if Kind = 'collection' then
     EmitDfmItems(AState, AValue, AObjOrd, Idx, ADepth + 1);
 end;

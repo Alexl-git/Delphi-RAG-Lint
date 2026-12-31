@@ -205,6 +205,10 @@ type
     /// unless the manifest opts in. Ignored for library sections (a library never resolves
     /// against itself).</summary>
     LibraryResolve: Boolean;
+    /// <summary>"libraryResolve" given as a string: the name of the manifest section whose index is the library, or the path of that
+    /// index; '' when the key is true, false or absent. LibraryResolve is True whenever the key is a string.</summary>
+    /// <remarks>Turned into a file by NamedLibraryDb.</remarks>
+    LibraryResolveName: string;
     /// <summary>Manifest key "studio" (COND-LIBVER): the BDS key ('23.0') of the RAD Studio
     /// a library section targets; '' = the default Studio. Names the {compiler} label of
     /// the section's db template (23.0 -> D12). Ignored by non-library sections.</summary>
@@ -214,6 +218,10 @@ type
     /// <remarks>Such an index is built by hand (index &lt;source folder&gt; --target-compiler 5): `index --all` leaves it alone,
     /// because the registry names no library path for it.</remarks>
     TargetCompiler: string;
+    /// <summary>Manifest key "defines" (2.14): conditional symbols the files of a library or folder section are read with, as NAME or
+    /// NAME=number, beside those of the compiler. Example: a library that is compiled only with its own symbol.</summary>
+    /// <remarks>Not for a project section: its project file names the symbols (a run says so). Another list reads every file of the section again.</remarks>
+    Defines: TArray<string>;
   end; // record
 
   /// <summary>A named set of sections that one question can be asked over: a client, its server and their tools.</summary>
@@ -1099,6 +1107,15 @@ function ResolveProjectDb(const AManifest: TIndexManifest; const AProjectFile: s
 /// </remarks>
 function ExpandSectionDb(const AManifest: TIndexManifest; const ASection: TIndexSection): string;
 
+/// <summary>The index file that "libraryResolve": "name or path" means.</summary>
+/// <param name="pManifest">The manifest the section is in.</param>
+/// <param name="pName">The value of the key: a section name (case is ignored), or a path. A value with a folder separator, a drive or
+/// the extension .sqlite is a path; a relative one starts at the folder of the manifest.</param>
+/// <param name="pDb">The full path; '' when the answer is False. The file need not exist: a library not built yet is "not ready".</param>
+/// <param name="pError">Why not, with the section names there are; '' when the answer is True.</param>
+/// <returns>False for a value that is neither a section name nor a path.</returns>
+function NamedLibraryDb(const pManifest: TIndexManifest; const pName: string; out pDb, pError: string): Boolean;
+
 /// <summary>The project file a section is anchored to, expanded to an absolute
 /// path, or '' when the section scans a folder tree instead.</summary>
 /// <param name="AManifest">Parsed manifest; RootDir anchors a relative include.</param>
@@ -1594,14 +1611,28 @@ begin
   B:= GetManifestBool(AObj, 'sqlOnlyMS', APath);
   if B <> nil then Result.SqlOnlyMS:= B.AsBoolean;
 
-  B:= GetManifestBool(AObj, 'libraryResolve', APath);
-  if B <> nil then Result.LibraryResolve:= B.AsBoolean;
+  { a string names the library; TJSONNumber is a TJSONString too and stays a type error }
+  V:= AObj.GetValue('libraryResolve');
+  if (V is TJSONString) and (V is not TJSONNumber) then
+  begin
+    Result.LibraryResolve:= True;
+    Result.LibraryResolveName:= Trim(TJSONString(V).Value);
+    if Result.LibraryResolveName = '' then Result.LibraryResolveName:= '""'; { named, but with nothing: the error comes where it is used }
+  end
+  else
+  begin
+    B:= GetManifestBool(AObj, 'libraryResolve', APath);
+    if B <> nil then Result.LibraryResolve:= B.AsBoolean;
+  end;
 
   V:= AObj.GetValue('studio');
   if V <> nil then Result.Studio:= V.Value;
 
   V:= AObj.GetValue('targetCompiler');
   if V <> nil then Result.TargetCompiler:= Trim(V.Value);
+
+  V:= AObj.GetValue('defines');
+  if V <> nil then Result.Defines:= ParseStringOrArray(V);
 end; // function
 
 { ---------------------------------------------------------------------- }
@@ -2612,9 +2643,16 @@ begin
     end;
 
     JSecObj.AddPair('sqlOnlyMS', TJSONBool.Create(Sec.SqlOnlyMS));
-    if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
+    if Sec.LibraryResolveName <> '' then JSecObj.AddPair('libraryResolve', Sec.LibraryResolveName)
+    else if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
     if Sec.Studio <> '' then JSecObj.AddPair('studio', Sec.Studio);
     if Sec.TargetCompiler <> '' then JSecObj.AddPair('targetCompiler', Sec.TargetCompiler);
+    if Length(Sec.Defines) > 0 then
+    begin
+      var JDefines: TJSONArray:= TJSONArray.Create;
+      JSecObj.AddPair('defines', JDefines);
+      for S in Sec.Defines do JDefines.AddElement(TJSONString.Create(S));
+    end;
   end; // for
 
   if AManifest.Groups <> nil then
@@ -2894,6 +2932,32 @@ begin
   if OutBase = '' then OutBase:= AManifest.RootDir
   else if TPath.IsRelativePath(OutBase) then OutBase:= TPath.Combine(AManifest.RootDir, OutBase);
   Result:= ExpandFileName(TPath.Combine(OutBase, Result));
+end;
+
+function NamedLibraryDb(const pManifest: TIndexManifest; const pName: string; out pDb, pError: string): Boolean;
+begin
+  pDb:= '';
+  pError:= '';
+  var Names: TArray<string>:= nil;
+  for var Section: TIndexSection in pManifest.Sections do
+  begin
+    if SameText(Section.Name, pName) then
+    begin
+      pDb:= ExpandSectionDb(pManifest, Section);
+      Exit(True);
+    end;
+    Names:= Names + [Section.Name];
+  end;
+  if (pName.IndexOfAny(['\', '/', ':']) >= 0) or SameText(ExtractFileExt(pName), '.sqlite') then
+  begin
+    pDb:= pName.Replace('/', '\');
+    if TPath.IsRelativePath(pDb) and (pManifest.RootDir <> '') then pDb:= TPath.Combine(pManifest.RootDir, pDb);
+    pDb:= ExpandFileName(pDb);
+    Exit(True);
+  end;
+  pError:= Format('"libraryResolve": "%s" names no section of drag-lint.json and is no path; the sections are: %s',
+    [pName, string.Join(', ', Names)]);
+  Result:= False;
 end;
 
 function ResolveProjectDb(const AManifest: TIndexManifest; const AProjectFile: string;
