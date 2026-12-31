@@ -52,6 +52,7 @@ The index of every project and library is made again once after this update.
 - **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.
 - The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
 - **`dfm-control-outside-parent` counts stacks.** Controls with `alTop`, `alBottom`, `alLeft` or `alRight` are added up with their margins; what no longer fits into the parent is reported. Code that sets the text, colour or `Visible` of a control or its parent no longer silences the rule.
+- There are 901 rules, 434 on by default, 168 with a fix.
 - **New rule `dfm-control-cut-at-open`** (on): a control or stack ends outside its parent at the size the window opens with, although a larger window shows it.
 - `form-check` names every control that ends outside its parent by the numbers of the form file and has no finding, with the reason.
 
