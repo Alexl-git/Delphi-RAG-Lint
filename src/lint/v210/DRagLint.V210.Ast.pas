@@ -276,9 +276,7 @@ end;
 
 procedure V210Collect(const ANode: TTSNode; const AType: string; const AOut: TList<TTSNode>);
 begin
-  if ANode.IsNull then Exit;
-  if ANode.NodeType = AType then AOut.Add(ANode);
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do V210Collect(ANode.NamedChild(I), AType, AOut);
+  ANode.AddNamedOfType(AType, AOut);
 end;
 
 { The parameter groups of `(A, B: T; var C: T): R`, split at the `;` of the outermost list. }

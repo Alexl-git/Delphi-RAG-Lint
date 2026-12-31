@@ -482,10 +482,7 @@ end;
 
 class procedure TSonarRun.Collect(const N: TTSNode; const AType: string; AOut: TList<TTSNode>);
 begin
-  if N.IsNull then Exit;
-  if N.NodeType = AType then AOut.Add(N);
-  for var I: Integer:= 0 to N.NamedChildCount - 1 do
-    Collect(N.NamedChild(I), AType, AOut);
+  N.AddNamedOfType(AType, AOut);
 end;
 
 class function TSonarRun.FormatCallInjectable(const AText: string): Boolean;

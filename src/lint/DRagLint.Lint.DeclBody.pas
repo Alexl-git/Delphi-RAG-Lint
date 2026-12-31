@@ -236,6 +236,14 @@ begin
     I:= 1;
     while I <= Length(ASource) do
     begin
+      Stop:= I;
+      while (Stop <= Length(ASource)) and not CharInSet(ASource[Stop], ['''', '{', '(', '/']) do Inc(Stop); { code up to the next place that can start something }
+      if Stop > I then
+      begin
+        SB.Append(ASource, I - 1, Stop - I);
+        I:= Stop;
+        Continue;
+      end;
       var Two: string:= Copy(ASource, I, 2);
       var Keep: Boolean:= True;
       Stop:= I + 1;

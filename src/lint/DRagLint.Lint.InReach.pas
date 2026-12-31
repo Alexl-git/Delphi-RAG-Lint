@@ -121,6 +121,12 @@ const
   MEMBER_KINDS = [skMethod, skConstructor, skDestructor, skField, skProperty, skComponent];
 
 type
+  { An answer of CalleesInReach. }
+  TCalleesSeen = record
+    Symbols: TArray<TSymbol>;
+    Sight  : string;
+  end;
+
   { What a run has read from one index. }
   TStoreMemo = class
   public
@@ -131,6 +137,8 @@ type
     UsedFiles: TDictionary<Int64, Boolean>;  { 2.10: is that file a unit UsedBy uses? }
     UsedBy   : Int64;                        { the file UsedFiles is about: rules ask for one file after the other }
     Callees  : TDictionary<string, TArray<TSymbol>>;  { by the name as written: another spelling may answer other rows }
+    CalleesSeen: TDictionary<string, TCalleesSeen>; { 2.16: the answers for the file CalleesBy; the flow checker asks for a name at each call }
+    CalleesBy  : Int64;
     constructor Create;
     destructor Destroy; override;
   end;
@@ -156,10 +164,12 @@ begin
   Types    := TDictionary<string, TArray<TSymbol>>.Create;
   Callees  := TDictionary<string, TArray<TSymbol>>.Create;
   UsedFiles:= TDictionary<Int64, Boolean>.Create;
+  CalleesSeen:= TDictionary<string, TCalleesSeen>.Create;
 end;
 
 destructor TStoreMemo.Destroy;
 begin
+  CalleesSeen.Free;
   UsedFiles.Free;
   Callees.Free;
   Types.Free;
@@ -320,6 +330,17 @@ const
 begin
   ASight:= '';
   var LMemo: TStoreMemo:= MemoOf(AStore);
+  var LAnswer: TCalleesSeen;
+  if LMemo <> nil then
+  begin
+    if LMemo.CalleesBy <> AFileId then LMemo.CalleesSeen.Clear;
+    LMemo.CalleesBy:= AFileId;
+    if LMemo.CalleesSeen.TryGetValue(AName, LAnswer) then
+    begin
+      ASight:= LAnswer.Sight;
+      Exit(LAnswer.Symbols);
+    end;
+  end;
   var LNamed: TArray<TSymbol>;
   if (LMemo = nil) or not LMemo.Callees.TryGetValue(AName, LNamed) then
   begin
@@ -327,14 +348,20 @@ begin
     if LMemo <> nil then LMemo.Callees.Add(AName, LNamed);
   end;
   Result:= InReach(AStore, AFileId, LNamed);
-  if Length(Result) = Length(LNamed) then Exit;
-  var LIds: TStringBuilder:= TStringBuilder.Create('@');
-  try
-    for var LSymbol: TSymbol in Result do LIds.Append(LSymbol.Id).Append(',');
-    ASight:= LIds.ToString;
-  finally
-    LIds.Free;
+  if Length(Result) <> Length(LNamed) then
+  begin
+    var LIds: TStringBuilder:= TStringBuilder.Create('@');
+    try
+      for var LSymbol: TSymbol in Result do LIds.Append(LSymbol.Id).Append(',');
+      ASight:= LIds.ToString;
+    finally
+      LIds.Free;
+    end;
   end;
+  if LMemo = nil then Exit;
+  LAnswer.Symbols:= Result;
+  LAnswer.Sight  := ASight;
+  LMemo.CalleesSeen.Add(AName, LAnswer);
 end;
 
 function TypesMeant(const AStore: ISymbolStore; AFileId: Int64; const ATypeName: string): TArray<TSymbol>;

@@ -233,12 +233,8 @@ begin
 end;
 
 procedure TBugShapeUnit.Collect(const ANode: TTSNode);
-var
-  LList: TList<TTSNode>;
 begin
-  if ANode.IsNull then Exit;
-  if FNodes.TryGetValue(ANode.NodeType, LList) then LList.Add(ANode);
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Collect(ANode.NamedChild(I));
+  for var Asked in FNodes do ANode.AddNamedOfType(Asked.Key, Asked.Value);
 end;
 
 function TBugShapeUnit.Nodes(const AType: string): TArray<TTSNode>;

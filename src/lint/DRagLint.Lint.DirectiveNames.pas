@@ -156,8 +156,8 @@ end;
 
 function THiddenNameReader.IsLeftOut(ALine: Integer): Boolean;
 begin
-  for var Region: TPpRegionRow in FLeftOut do
-    if not Region.Active and (Region.StartLine < ALine) and (ALine < Region.EndLine) then Exit(True);
+  for var I: Integer:= 0 to High(FLeftOut) do { by index: asked for every word of the file, and a copy of a row copies its texts }
+    if not FLeftOut[I].Active and (FLeftOut[I].StartLine < ALine) and (ALine < FLeftOut[I].EndLine) then Exit(True);
   Result:= False;
 end;
 
