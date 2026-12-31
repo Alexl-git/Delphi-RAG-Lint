@@ -14,6 +14,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Explorer
 - The start page names the main window again when the program file opens it with `TMainForm.Create(nil).ShowModal`. 2.16.0 left it out.
 
+### Fewer wrong findings
+- `form-unit-not-marked`: a `.dproj` that marks no form at all, beside a `.dpr` that marks them, is a generated file and is passed over. A mark that is missing in the `.dpr` is always
+  reported. A program with a single form whose `.dproj` lost that mark is no longer reported: it looks the same as a generated file.
+- `nested-try-depth` is silent for resources in a row (create, `try .. finally`, create, `try .. finally`).
+- `used-unit-not-resolvable` knows the units of `designide.dcp`, for example `DockForm`.
+- `unit-missing-from-uses` knows the values of an enumeration inside a class, and a `with` statement in the initialization part.
+- `stat-gated-destructive` no longer joins a file check with a deletion in another anonymous method. `double-free`: `TryGetValue` of a library class refills the variable.
+- `thread-not-waited-for` (off by default) knows a list of threads that is waited for. It now also reports a thread that waits without a limit for another program.
 ### Field repository
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
 
