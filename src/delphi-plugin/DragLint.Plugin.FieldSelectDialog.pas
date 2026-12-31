@@ -173,7 +173,6 @@ const
     sLineBreak + 'Preview shows every change; nothing is written before you apply it.';
   HINT_CHANGES = 'Only the checked changes are written. A blocked change cannot be written.';
   CAPTION_CANCEL = 'Cancel';
-  NOTE_BLOCKED = 'BLOCKED: ';
 
 { ---- base ---- }
 
@@ -433,7 +432,7 @@ var
 begin
   Result := False;
   for VChange in pPlan.Changes do
-    if VChange.Note <> '' then
+    if VChange.NoteText <> '' then
       Exit(True);
 end;
 
@@ -454,7 +453,7 @@ begin
   try
     for VChange in FPlan.Changes do
       AddRow([VChange.Op, VChange.Target, VChange.Prop, VChange.OldText, VChange.NewText,
-        if VChange.Blocked = '' then VChange.Note else NOTE_BLOCKED + VChange.Blocked]);
+        VChange.NoteText]);
   finally
     FUpdating := False;
   end;

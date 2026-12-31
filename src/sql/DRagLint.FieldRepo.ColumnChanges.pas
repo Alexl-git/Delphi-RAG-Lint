@@ -258,7 +258,9 @@ end;
 
 function TChangeLines.TextOf(const pType: TFrTypeFacts): string;
 begin
-  Result:= FDialect.TypeClause(pType, True);
+  Result:= FirebirdBinaryType(pType);
+  if Result = '' then
+    Result:= FDialect.TypeClause(pType, True);
   if Result = '' then
     Result:= Format('type %d', [pType.FieldType]);
 end;
