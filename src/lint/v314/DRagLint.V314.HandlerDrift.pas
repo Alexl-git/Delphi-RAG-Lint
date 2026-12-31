@@ -28,9 +28,9 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
-  , System.IOUtils
   , System.RegularExpressions
   , FireDAC.Comp.Client
+  , DRagLint.Core.Encoding
   , DRagLint.Core.NameRegEx
   , DRagLint.FieldRepo.DfmRead
   , DRagLint.FieldRepo.Handlers
@@ -58,7 +58,7 @@ type
 { Is there a handler in the form this rule can compare? A binary form holds the names of its events as plain text too. }
 function HasEvents(const ADfm: string): Boolean;
 begin
-  var LText: string:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(ADfm));
+  var LText: string:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ADfm));
   Result:= False;
   for var LEvent: string in FIELD_EVENTS do Result:= Result or ContainsText(LText, LEvent);
 end;
