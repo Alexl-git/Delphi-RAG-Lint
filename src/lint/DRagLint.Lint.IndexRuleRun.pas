@@ -367,6 +367,7 @@ begin
         else Result:= Ended(irsFailed, 'the query is wrong: ' + E.Message);
       end;
     end;
+    TRuleGuard.MendStack;
     Result.ElapsedMs:= Guard.ElapsedMs;
   finally
     FExpired:= nil;

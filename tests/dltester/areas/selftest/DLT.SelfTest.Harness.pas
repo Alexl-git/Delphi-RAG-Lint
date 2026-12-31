@@ -34,12 +34,16 @@ type
     [Test] procedure ProcessCapturesExitAndStreams;
     /// <summary>Process route: a child past its timeout is killed with its tree.</summary>
     [Test] procedure ProcessTimeoutKills;
+    /// <summary>Process route: a job closed during the run ends a healthy child with exit code 0 and without output; that is no clean result.</summary>
+    [Test] procedure ProcessLostJobIsNoCleanEnd;
   end;
 
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
+  System.Classes,
   System.IOUtils,
   DRagLint.Core.Model,
   DLT.Engine,
@@ -127,6 +131,51 @@ begin
   Assert.IsTrue(R.TimedOut, 'timeout flag');
   Assert.AreEqual(-1, R.ExitCode, 'exit code of a killed child');
   Assert.IsTrue(R.ElapsedMs < LONG_CHILD_MS div 2, Format('killed early (%d ms)', [R.ElapsedMs]));
+end;
+
+{ Closes the one job of this process that ends its programs when it is closed; what a stray CloseHandle of other code would do. }
+procedure CloseTheJob;
+const
+  HANDLE_STEP = 4;
+  LAST_HANDLE = $4000;
+  LOOKS = 100;
+  LOOK_MS = 20;
+var
+  Limit: TJobObjectExtendedLimitInformation;
+begin
+  for var Look: Integer:= 1 to LOOKS do
+  begin
+    for var I: Integer:= 1 to LAST_HANDLE div HANDLE_STEP do
+      if QueryInformationJobObject(THandle(I * HANDLE_STEP), JobObjectExtendedLimitInformation, @Limit, SizeOf(Limit), nil) and
+        (Limit.BasicLimitInformation.LimitFlags and JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE <> 0) then
+      begin
+        Sleep(LOOK_MS * HANDLE_STEP); { the child is in the job and works }
+        CloseHandle(THandle(I * HANDLE_STEP));
+        Exit;
+      end;
+    Sleep(LOOK_MS);
+  end;
+end;
+
+procedure TDLHarnessSelfTest.ProcessLostJobIsNoCleanEnd;
+const
+  HEALTHY: array[0..1] of string = ('/c', 'ping -n 3 127.0.0.1 >NUL & echo []');
+begin
+  Assert.AreEqual('[]', TDLProcess.Run('cmd.exe', HEALTHY).StdOut.Trim, 'control: the child is healthy');
+  var Closer: TThread:= TThread.CreateAnonymousThread(CloseTheJob);
+  Closer.FreeOnTerminate:= False;
+  Closer.Start;
+  try
+    try
+      var R: TDLProcResult:= TDLProcess.Run('cmd.exe', HEALTHY);
+      Assert.Fail(Format('taken for a result: exit code %d, %d characters of output, %d ms', [R.ExitCode, Length(R.StdOut), R.ElapsedMs]));
+    except
+      on E: EDLLostChild do Assert.Contains(E.Message, 'was closed during the run');
+    end;
+  finally
+    Closer.WaitFor;
+    Closer.Free;
+  end;
 end;
 
 initialization

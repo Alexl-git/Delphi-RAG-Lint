@@ -52,7 +52,7 @@ var
   GHugeRows, GBigRows: Int64;
   GSummary: string;
 
-procedure Usage(const pWhy: string);  // dl:ok noreturn-contract@4923 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: Usage is the console runner's bad-arguments exit (Halt 2); callers rely on it not returning
+procedure Usage(const pWhy: string);
 begin
   Writeln(ErrOutput, 'PipeModConformance: ' + pWhy);
   Writeln(ErrOutput, 'usage: PipeModConformance --kind fake|csv|paradox|excel (--exe <module exe> | --inproc) [--scratch <dir>] ' +

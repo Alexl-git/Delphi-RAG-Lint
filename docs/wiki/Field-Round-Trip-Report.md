@@ -141,7 +141,7 @@ IDE plugin. To produce this report you need:
 1. **The engine** (`drag-lint.exe` with its `.dll` files and `rules\`).
 2. **Graphviz 16.1** for the pictures. The engine uses the `dot.exe` named by
    the `DRAGLINT_DOT` environment variable, else the one in its settings, else
-   `dot.exe` on PATH, else `%ProgramFiles%\Graphviz\bin\dot.exe`. The text trace (`round-trip`) needs no
+   `dot.exe` on PATH, else `%ProgramFiles%\Graphviz\bin\dot.exe`, else the same in `%ProgramFiles(x86)%`. The text trace (`round-trip`) needs no
    Graphviz.
 3. **The three indexes**, built with the engine: the client project, the server
    project and the SQL scripts. Find each with

@@ -2412,6 +2412,7 @@ begin
         if not MatchStr(Id, FFailedRules) then FFailedRules:= FFailedRules + [Id];
     end;
   end;
+  TRuleGuard.MendStack;
 end;
 
 { One row for the unit: which rules failed, and for which lines only. }
