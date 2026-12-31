@@ -36,6 +36,7 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.Hash,
+  DLT.Companions,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
@@ -111,7 +112,9 @@ begin
   try
     var Eng: string:= TPath.Combine(Dir, 'bad');
     CopyEngine(Eng);
-    TFile.Copy(TDLPaths.Repo(DLL32_REL), TPath.Combine(Eng, 'sqlite3.dll'), True);
+    { the DLL of the other bitness: for a 32-bit engine the 64-bit one of the tester }
+    var Other: string:= if TDLCompanions.EngineIs32Bit then TPath.Combine(TDLPaths.ExeDir, 'sqlite3.dll') else TDLPaths.Repo(DLL32_REL);
+    TFile.Copy(Other, TPath.Combine(Eng, 'sqlite3.dll'), True);
     var R: TDLProcResult:= Smoke('''' + Eng + '''');
     Assert.AreEqual(1, R.ExitCode, R.Both);
     Assert.IsTrue(ContainsStr(R.Both, 'SMOKE FAIL ' + Eng + ' index:'), R.Both);
