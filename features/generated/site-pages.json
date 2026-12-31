@@ -1468,7 +1468,7 @@
     "version": "2.12.0"
   },
   "features/target-compiler.md": {
-    "hash": "cceebd9f4297ca95b5039c78a4dd3a830d9df6f15afe39dcde800cde66d0f0c3",
+    "hash": "c5ab3125018ca8e8c2617b21e242533f52ede480ef97c345433b6ee2829a04b3",
     "version": "2.14.0"
   },
   "features/team-export.md": {
@@ -2064,7 +2064,7 @@
     "version": "2.14.0"
   },
   "features/v315-visual-scaled-at-load.md": {
-    "hash": "86df16b24cc8c7c08c16691c4325d5d555749cf1fd4cc1fb643693c435f2a6f5",
+    "hash": "8bc118ce2260b9ad7862f47eed9bebcb6e8c358c53c1158f75b8e7e731c3202c",
     "version": "2.14.0"
   },
   "features/verify-before-write.md": {

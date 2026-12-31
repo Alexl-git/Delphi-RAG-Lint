@@ -43,6 +43,8 @@ type
     [Test] procedure SampleLeavesTheWindow;
     /// <summary>A control tied to the right edge of a docked panel stays, one in a panel inside of that follows.</summary>
     [Test] procedure AnchorsInADockedPanel;
+    /// <summary>The same at another scale, against a form that Delphi 13 loads.</summary>
+    [Test] procedure AnchorsAtAnotherScale;
     /// <summary>The same with a stored client area: the window grows with the button.</summary>
     [Test] procedure ClientAreaGrows;
     /// <summary>Nothing happens with Scaled = False, with the right TextHeight, without one, and for another Delphi.</summary>
@@ -386,6 +388,37 @@ begin
             Wrong:= Wrong + Format('%s: the VCL %s, the model %s'#10, [Name, Real, Mine]);
         end;
         Wrong:= Wrong + (if (Live.Width = FForm.Root.Bounds.Rect.Width) and (Live.Height = FForm.Root.Bounds.Rect.Height) then '' else 'the window');
+      end);
+    Assert.AreEqual('', Wrong);
+  finally
+    Live.Free;
+  end;
+end;
+
+procedure TDLTV315LoadTest.AnchorsAtAnotherScale;
+const
+  TIED = 'TButton;Left = 300;Top = 6;Width = 60;Height = 24;Anchors = [akTop, akRight];end;';
+begin
+  if TDLOwnStation.Delegated(TESTS + 'AnchorsAtAnotherScale') then
+    Exit;
+  var Text:= FormText('BorderStyle = bsNone;Width = 400;Height = 222;Font.Height = -26;Font.Name = ''Segoe UI'';PixelsPerInch = 120;TextHeight = 35',
+    'object Top: TPanel;Left = 0;Top = 0;Width = 400;Height = 100;Align = alTop;BevelOuter = bvNone;object One: ' + TIED +
+    'object Bar: TPanel;Left = 0;Top = 50;Width = 400;Height = 50;Align = alBottom;object Two: ' + TIED + 'end;end');
+  FForm:= TVisualForm.Read(Write('uTied13.dfm', Text), TDLVLiveClasses.Create);
+  var Live:= LoadForm(Text);
+  try
+    Live.Show;
+    var Wrong:= '';
+    WhileChanged(FForm, [TVisualChange.Scale(96), TVisualChange.Load(DELPHI_13)],
+      procedure
+      begin
+        for var Name in ['Top', 'One', 'Bar', 'Two'] do
+        begin
+          var Real:= PlaceText((Live.FindComponent(Name) as TControl).BoundsRect);
+          var Mine:= PlaceText(FForm.Find(Name).Bounds.Rect);
+          if Real <> Mine then
+            Wrong:= Wrong + Format('%s: the VCL %s, the model %s'#10, [Name, Real, Mine]);
+        end;
       end);
     Assert.AreEqual('', Wrong);
   finally

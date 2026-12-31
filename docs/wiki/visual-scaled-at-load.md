@@ -58,7 +58,7 @@ of `lint-all`, or the environment variable `DRAGLINT_FONT_AS`. So both cases can
 
 ## Limits
 
-- When the window keeps its size, a control tied to the right edge of a docked panel stays where the multiplication put it, because Delphi 5 docks the panel before its controls remember the size of it.
+- When the window keeps its size, a control tied to the right edge of a docked panel stays where the multiplication put it, because Delphi docks the panel before its controls remember the size of it.
 - One pixel can differ from Delphi 5: a control with a font of its own gets that font multiplied in points.
 - A control of an unknown class counts as one whose height is multiplied.
 - What code does with the form after loading is not known. A control whose place code sets is not named as one that leaves the window.

@@ -53,8 +53,7 @@ function FixedRoomOf(const pForm: TVisualForm): TPoint;
 /// <param name="pRoom">From FixedRoomOf.</param>
 /// <param name="pTo">Multiplied by this.</param>
 /// <param name="pFrom">Divided by this.</param>
-/// <param name="pLevels">As in DockAgain.</param>
-procedure FitIntoWindow(const pChild: TVisualObject; const pRoom: TPoint; pTo, pFrom, pLevels: Integer);
+procedure FitIntoWindow(const pChild: TVisualObject; const pRoom: TPoint; pTo, pFrom: Integer);
 
 /// <summary>What loading does to the form, for the user.</summary>
 /// <param name="pForm">The form; TVisualForm.Load is read.</param>
@@ -89,7 +88,7 @@ const
   FONT_HEIGHT = 'Font.Height';
   FONT_SIZE = 'Font.Size';
   KIND_INLINE = 'inline';
-  { Controls.pas of Delphi 5: the form docks its aligned controls before their children remember the size of the parent, so an anchor acts one level deeper }
+  { The form docks its aligned controls before their children remember the size of the parent, so an anchor acts one level deeper. Read in Controls.pas of Delphi 5, measured with Delphi 13 }
   ANCHOR_LEVELS = 2;
   { csFixedHeight: the control takes its height from its font }
   FIXED_HEIGHT: array[0..10] of string = ('TEdit', 'TMaskEdit', 'TDBEdit', 'TLabeledEdit', 'TComboBox', 'TDBComboBox', 'TComboBoxEx', 'TDriveComboBox', 'TFilterComboBox',
@@ -143,9 +142,9 @@ begin
     Result.Y:= Room.Y;
 end;
 
-procedure FitIntoWindow(const pChild: TVisualObject; const pRoom: TPoint; pTo, pFrom, pLevels: Integer);
+procedure FitIntoWindow(const pChild: TVisualObject; const pRoom: TPoint; pTo, pFrom: Integer);
 begin
-  DockAgain(pChild, Point(pRoom.X - MulDiv(pRoom.X, pTo, pFrom), pRoom.Y - MulDiv(pRoom.Y, pTo, pFrom)), pLevels, '');
+  DockAgain(pChild, Point(pRoom.X - MulDiv(pRoom.X, pTo, pFrom), pRoom.Y - MulDiv(pRoom.Y, pTo, pFrom)), ANCHOR_LEVELS, '');
 end;
 
 constructor TLoader.Create(const pForm: TVisualForm; pCompilerVersion, pPixelsPerInch: Integer);
@@ -341,7 +340,7 @@ begin
     Exit;
   var Level:= LevelFor(pChild, Prop);
   if Level >= 0 then
-    FitIntoWindow(pChild, FRoom, FLoad.Levels[Level].Real, FLoad.Levels[Level].Stored, ANCHOR_LEVELS);
+    FitIntoWindow(pChild, FRoom, FLoad.Levels[Level].Real, FLoad.Levels[Level].Stored);
 end;
 
 function TLoader.Run: Boolean;

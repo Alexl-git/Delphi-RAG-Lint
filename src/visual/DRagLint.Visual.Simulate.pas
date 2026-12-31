@@ -690,7 +690,7 @@ begin
   for var Item in FSaved do
     ScaleObject(Item.Obj, pPixels, Before.Value);
   for var Child in FForm.Root.Children do
-    FitIntoWindow(Child, Room, pPixels, Before.Value, 1);
+    FitIntoWindow(Child, Room, pPixels, Before.Value);
   var Prop: TVisualProp;
   if not FForm.Root.Find(PIXELS_PROP, Prop) then
   begin
