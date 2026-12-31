@@ -106,6 +106,7 @@ uses
   DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
   DRagLint.CLI.RepoFieldUsage, { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
+  DRagLint.CLI.RepoPreview, { 2.14 PREVIEW315: preview-change }
   DRagLint.CLI.RepoSetupLike, { 2.14 LIKETHAT314: setup-like }
   DRagLint.CLI.RepoNameSuggest, { 2.14 SUGGEST315: suggest-by-name }
   DRagLint.CLI.RepoEventSync, { 2.9 FEV29-C: sync-events } // dl:unit DRagLint.CLI.RepoEventSync accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSync implements
@@ -139,7 +140,7 @@ const
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS + REPO_NAMESUGGEST_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS + REPO_NAMESUGGEST_SUBS + REPO_PREVIEW_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -924,6 +925,12 @@ begin
   if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
   if IsRepoRegenBuildSub(pSub) then Exit(RunRepoRegenBuildVerb); { v165 RG-B: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
+  if IsRepoPreviewSub(pSub) then { 2.14 PREVIEW315 }
+  begin
+    var RepoFile: string;
+    if not ResolveRepoPath(pRepo, pProject, RepoFile) then Exit(EXIT_FORMAT);
+    Exit(RunRepoPreviewVerb(RepoFile, pProject, pConnection, pOutFile, pJson));
+  end;
   if IsRepoSetupLikeSub(pSub) then Exit(RunSetupLike(pRepo, pProject, pJson)); { 2.14 LIKETHAT314: the repository is optional }
   if IsRepoFibSub(pSub) then Exit(RunRepoFibVerb(pSub, pProject, pOutFile, pJson)); // 1.54 TT-FIB: reads no repository either
   if IsRepoDbBackup(pSub, pConnection) then Exit(RunRepoDbBackup(pRepo, pConnection, pJson)); // 1.54 ALTERBK: a database backup needs no repository

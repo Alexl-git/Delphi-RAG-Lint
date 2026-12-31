@@ -1,0 +1,110 @@
+{
+  "id": "repo-preview-change",
+  "title": "Field repository: preview a change of a field",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.14.0",
+  "summary": "repo preview-change: what a change of one field touches in forms, code, SQL and the database, each place marked breaking, check, not clear or harmless",
+  "intro": "Read this before you change a field in the field repository or in the database. repo preview-change names every form field, control, grid column, event, SQL text, generated unit and database object that uses the field, says for each one whether the change breaks it, and says what it cannot see.",
+  "help": {
+    "what": "`drag-lint repo preview-change --project <project file> --field <TABLE.FIELD> --change <kind>=<value>` answers what one change touches before you make it. A count per kind of place comes first, then the places with file and line. Every place is `breaking`, `check` (a person has to look), `not clear` (it may be this field), `harmless` or `not touched`, and says why. The facts come from the field repository, the index of the project and, with `--connection`, the live database: what depends on the field there, what Firebird does with the change, and the rows in the way. A dataset whose table is not known is listed as not clear, never as harmless. The last part of the answer names what cannot be seen, for example fields made at run time. Nothing is written. In RAD Studio the menu item Field Repository > Preview a Change of a Field shows the page.",
+    "when": "Use it before you make a field shorter, rename it, give it another type, NOT NULL or a CHECK, and before you change a caption that forms may have copied.",
+    "example": "```text\ndrag-lint repo preview-change --project Shop.dproj --field ORDERS.TITLE --change type=VARCHAR(10)\npreview of a change: ORDERS.TITLE  type VARCHAR(20) -> VARCHAR(10)\nBREAKING: the new type holds less than the old one\n\n                          breaking       check   not clear    harmless not touched\n  fields in forms                1           -           -           -           -\n  SQL texts                      3           -           -           2           1\n```\n\nshows that one persistent field and three SQL texts break; the places follow below the counts.",
+    "flags": "`--field <TABLE.FIELD>` and `--change <kind>=<value>` are the question; the kinds are `caption`, `width`, `format`, `type`, `not-null` (yes or no), `check` (empty = the CHECK goes) and `rename`. `--project <project file>` finds the repository and the index, or name them with `--repo <file>` and `--db <project index>`. `--connection \"<connection string>\"` asks the live database too, read-only. `--max-places <n>` limits the places per kind in the text (20; 0 = all), `--max-rows <n>` the rows per rule. `--html --output <file>` writes a page with links; `--json`."
+  },
+  "wikiPage": "repo-preview-change",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "preview-change",
+      "example": "drag-lint repo preview-change --project Shop.dproj --field ORDERS.TITLE --change type=VARCHAR(10)",
+      "usage": "drag-lint repo preview-change (--repo <file> | --project <project file>) --field <TABLE.FIELD> --change <kind>=<value> [--db <project index>] [--connection \"<Firebird connection string>\"] [--max-rows <n>] [--max-places <n>] [--json | --html] [--output <file>]",
+      "flags": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "summary": "the field repository; only read."
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "finds the repository and the index of the project instead of --repo and --db."
+        },
+        {
+          "name": "--field",
+          "arg": "<TABLE.FIELD>",
+          "summary": "the field that changes, as the database names it; any case."
+        },
+        {
+          "name": "--change",
+          "arg": "<kind>=<value>",
+          "summary": "`caption=<text>`, `width=<number>`, `format=<text>`, `type=<SQL type>`, `not-null=yes|no`, `check=<condition>` (empty = the CHECK goes) or `rename=<new name>`; one per run."
+        },
+        {
+          "name": "--db",
+          "arg": "<project index>",
+          "summary": "the index with the forms, code and SQL texts; without one these parts say not looked at."
+        },
+        {
+          "name": "--connection",
+          "arg": "\"<Firebird connection string>\"",
+          "summary": "asks the live database too, in read-only transactions: dependent objects, what Firebird does with the change, rows in the way."
+        },
+        {
+          "name": "--max-rows",
+          "arg": "<n>",
+          "summary": "rows to name per rule; 0 = only their number."
+        },
+        {
+          "name": "--max-places",
+          "arg": "<n>",
+          "summary": "places per kind in the text answer (20); 0 = all. The page and the JSON have all of them."
+        },
+        {
+          "name": "--html",
+          "summary": "a page with links to the places instead of text; needs --output."
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "summary": "write the answer to this file."
+        },
+        {
+          "name": "--json",
+          "summary": "one JSON document, schema repo-preview-change/1: the change, the counts, the places, what is not seen."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo preview-change (--repo <file> | --project <project file>) --field <TABLE.FIELD> --change <kind>=<value> [--db <project index>] [--connection \"<Firebird connection string>\"] [--max-rows <n>] [--max-places <n>] [--json | --html] [--output <file>]   (2.14; what a change of one field touches, before it is made, read-only: persistent fields, controls, grid columns, lookups, events, code, SQL texts, ORM units, data services, database objects, rows in the way. <kind>=<value> is caption=<text>, width=<number>, format=<text>, type=<SQL type>, not-null=yes|no, check=<condition> (empty = the CHECK goes) or rename=<new name>. A count per kind comes first; every place is breaking, check, not clear, harmless or not touched, with the reason, and a dataset whose table is not known is never harmless; at the end the answer says what it cannot see, as fields made at run time. Without an index or a connection the parts that need it say not looked at. --project finds repository and index. --html --output writes a page with links to the places. Exit 0 answered, whatever the verdict; 1 failed; 2 refused: bad arguments, no such field, nothing changes. --json is one object repo-preview-change/1)"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Preview a Change of a Field...",
+      "steps": ["Open the project; it needs a field repository and an index", "Choose drag-lint > Field Repository > Preview a Change of a Field...", "Enter the field as TABLE.FIELD, choose what changes and enter the new value; a connection string is optional and adds the database", "Press Show: the page opens with a count per kind and the places below; a link opens the file at the line"]
+    }
+  ],
+  "audience": "both",
+  "related": ["repo-alter-table", "repo-check-all", "repo-field-usage"],
+  "questions": [
+    {
+      "ask": "What breaks when I make a database field shorter?",
+      "command": "drag-lint repo preview-change --project <project file> --field <TABLE.FIELD> --change type=<SQL type>"
+    },
+    {
+      "ask": "Which forms, SQL texts and units name a field that I want to rename?",
+      "command": "drag-lint repo preview-change --project <project file> --field <TABLE.FIELD> --change rename=<new name>"
+    },
+    {
+      "ask": "Which rows stand in the way of a new NOT NULL?",
+      "command": "drag-lint repo preview-change --project <project file> --field <TABLE.FIELD> --change not-null=yes --connection \"<Firebird connection string>\""
+    }
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "by": "ENGINE",
+    "build": "2.14.0",
+    "surfaceHash": "858e0a1b0eb3f91f9a7f7d7ec462a50bd54942a41ee22e77aa5bc733f54f746e"
+  }
+}
