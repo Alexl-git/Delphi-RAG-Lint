@@ -11,7 +11,7 @@
     "what": "`drag-lint form-check` runs all rules of the category `visual` on the forms of an indexed project and reports them form by form. `--html` writes a page with a picture of each form: a number in the list leads to the frame around the control and back. A page that is not open at the start has a picture of its own. Text and binary form files work alike.",
     "when": "Use it after a change of a font or of texts, before a release, or when you take over old forms. For the same findings in a build script use `lint-all` with the rules of the category.",
     "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```\n\nIn RAD Studio, **drag-lint > Form Check > This form** and **All forms of the project** show the same pages.",
-    "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries. `--font-change`, `--scale` and `--text-growth` show what a change would do, without writing it; `--pages <folder>` writes a page for each form."
+    "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries. `--font-change`, `--scale` and `--text-growth` show what a change would do, without writing it. `--target-compiler 5` shows the forms as Delphi 5 has them after loading, and `--font-as` names a font that stands in for a missing one. `--pages <folder>` writes a page for each form."
   },
   "wikiPage": "form-check",
   "surfaces": [
@@ -28,7 +28,7 @@
     {
       "type": "cli",
       "verb": "form-check",
-      "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]",
+      "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--font-as \"<Old=New>\"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]",
       "flags": [
         {
           "name": "--project",
@@ -76,12 +76,22 @@
           "summary": "what if: longer texts, as in a translation, 1 to 300."
         },
         {
+          "name": "--font-as",
+          "arg": "<Old=New>",
+          "summary": "an installed font that stands in for one that is not on this PC; several with a semicolon between them."
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>",
+          "summary": "the Delphi that loads the forms; Delphi 5 multiplies a form whose TextHeight does not fit its font."
+        },
+        {
           "name": "--json",
           "summary": "print the findings as JSON, with the rectangle of each control."
         }
       ],
       "helpOrder": 142,
-      "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; possible: places that look wrong but that code can change, with the reason (no findings, look yourself); not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+      "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--font-as \"<Old=New>\"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               --target-compiler 5: the forms are drawn and judged as Delphi 5 has them after loading, multiplied when TextHeight does not fit the font; without it the index says which Delphi. --font-as \"Missing=Installed\": a font that stands in for one that is not on this PC.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; possible: places that look wrong but that code can change, with the reason (no findings, look yourself); not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
     }
   ],
   "audience": "both",
@@ -100,9 +110,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.11.0",
-    "surfaceHash": "f26d921e679eac8cab7b3bd2797013823d262c65f5fb01b8e8147a2407b8eade"
+    "build": "2.14.0",
+    "surfaceHash": "a2bae2f2ff1630d5d3b24276449ae829bea7a4ba67005c802db969c18b064942"
   }
 }

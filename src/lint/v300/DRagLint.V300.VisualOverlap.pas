@@ -502,7 +502,7 @@ end;
 function TCheck.Run: TArray<TLintFinding>;
 begin
   Result:= nil;
-  FRun.ForEach(CheckForm);
+  FRun.ForEachLoaded(CheckForm);
   var Made:= TDictionary<string, Boolean>.Create;
   try
     for var Found in FFound do

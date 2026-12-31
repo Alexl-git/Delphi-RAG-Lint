@@ -10,7 +10,7 @@ Done. Files: 231, Symbols: 69120, Refs: 391044, 104.32s, parse-errors=4, skipped
 | `skipped-non-unit` | files that are no source of this build: templates, script samples, include files that are a fragment |
 | `errors-in-library` | the part of `parse-errors` that lies in library files, not in your code |
 | `other-platform` | files for Delphi for .NET, left out of a folder index |
-| `include-parts` | include files that make no sense alone |
+| `include-parts` | include files with a syntax error when they are read alone; not judged |
 | `no-symbols` | units that were found, but nothing could be read from them; they are named below the line |
 
 The first two fields are always there. The others are new in 2.14 and stand there only when they are not 0. A line of `index --all` has the same fields, without commas.
@@ -25,7 +25,7 @@ Your compiler decides what is right. A parse error says that drag-lint did not u
 An error in a library file is seldom yours to repair, and it changes nothing for your own units. That is why it is counted apart.
 
 ## Include files
-An include file is read where a unit includes it, with the text around it. Read alone, a piece of a routine or of a list is no complete source. Since 2.14 this is not an error: the log says `INCLUDE: part of 3 unit(s)` or `INCLUDE: fragment, not used by any unit`. It stays an error when every unit that includes the file has an error too, because then the mistake can be in the include file.
+An include file is read where a unit includes it, with the text around it. Read alone, a piece of a routine or of a list is no complete source. Since 2.14 it is not counted in `parse-errors`. The log says `INCLUDE: part of 3 unit(s)` or `INCLUDE: not used by any unit`, with the place that could not be read. Whether that place is right inside the unit is not known: the index reads the unit without the text of the include file, so a unit without errors proves nothing about it. `lint` and `lint-all` report the place (rule `parser-error`), so look there when you want to know. It stays an error of the index run when every unit that includes the file has an error too, because then the mistake can be in the include file.
 
 ## Files for Delphi for .NET
 Libraries that once supported .NET still have those files. They are left out when at least two different signs are in the text that this build reads: a unit or namespace that only .NET has (`System.Drawing`, `System.Runtime.InteropServices`, `Borland.Vcl` ...) or an attribute such as `[assembly: AssemblyTitle(...)]`. The log line is `OTHER PLATFORM: written for Delphi for .NET, no symbols stored`. One sign alone is not enough, and names under `{$IFDEF CLR}` do not count. To read them, name the symbol: `--define CLR`. A unit that a project lists is always read.

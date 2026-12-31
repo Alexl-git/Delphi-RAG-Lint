@@ -5113,7 +5113,9 @@ begin
 end;
 
 { 2.14: is an include with a syntax error of its own no source of its own? AText says why: units read it, at least one of them without
-  an error, or no unit reads it. An include that only units with an error read keeps its error: it may be the cause. }
+  an error, or no unit reads it. An include that only units with an error read keeps its error: it may be the cause.
+  2.15: that a unit has no error proves nothing about code in the include, since the unit is parsed without that text. So the line says
+  that it is not known. }
 function TIndexer.IsIncludePart(const AFilePath: string; out AText: string): Boolean;
 begin
   var Units  : Integer:= 0;
@@ -5124,7 +5126,7 @@ begin
     Inc(Units);
     if FErrorFiles.Contains(LowerCase(TPath.GetFullPath(Host.HostPath))) then Inc(Failing);
   end;
-  AText := if Units = 0 then 'fragment, not used by any unit' else Format('part of %d unit(s)', [Units]);
+  AText := if Units = 0 then 'not used by any unit' else Format('part of %d unit(s)', [Units]);
   Result:= (Units = 0) or (Failing < Units);
 end;
 
@@ -5146,7 +5148,7 @@ begin
     Inc(FLeftOut.IncludeParts);
   end;
   ReportProgress(AFilePath, ASymbols, ARefs, Length(Shown));
-  if Why <> '' then Writeln('    INCLUDE: ' + Why + '; read alone it gives, which is no error: ' + FirstError);
+  if Why <> '' then Writeln('    INCLUDE: ' + Why + '; not counted as a parse error, whether it is one is not known. Read alone it gives: ' + FirstError);
   for var Diag in Shown do Writeln('    DIAG: ' + Diag);
   if not HasParseError(Shown) then Exit;
   Inc(FParseErrorFiles);

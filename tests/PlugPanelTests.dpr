@@ -33,7 +33,8 @@ uses
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DRagLint.Core.StallJudge in '..\src\core\DRagLint.Core.StallJudge.pas',
-  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas';
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.ThreadEnd in '..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 var
   GPass, GFail: Integer;

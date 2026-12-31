@@ -86,12 +86,22 @@ begin
   var Old: TVisualForm:= nil;
   var New: TVisualForm:= nil;
   try
+    var Added: TArray<TDfmValueEdit>:= nil;
     for var Edit in pEdits do
-      Planned.Add(PlaceOf(Edit.Line, Edit.Prop), Edit.NewValue);
+      if Edit.Before <> '' then
+        Added:= Added + [Edit]
+      else
+        Planned.Add(PlaceOf(Edit.Line, Edit.Prop), Edit.NewValue);
     Old:= TVisualForm.Read(pBackup, nil);
     New:= TVisualForm.Read(pPath, nil);
     if Old.Objects.Count <> New.Objects.Count then
       Exit('the number of controls changed');
+    for var Edit in Added do { a new property is one of the form itself }
+    begin
+      if Old.Root.Has(Edit.Prop) or not SameText(New.Root.Text(Edit.Prop), Edit.NewValue) then
+        Exit(Format('%s of the form is not %s', [Edit.Prop, Edit.NewValue]));
+      New.Root.RemoveProp(Edit.Prop);
+    end;
     for var I:= 0 to Old.Objects.Count - 1 do
     begin
       var A:= Old.Objects[I];

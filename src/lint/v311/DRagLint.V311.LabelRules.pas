@@ -35,6 +35,7 @@ type
     function IsNamed(const pForm: TVisualForm; const pObj: TVisualObject; pDepth: Integer): Boolean;
     function ActionIsSet(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
     function SaysSomething(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+    function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
   public
     /// <summary>Makes the checks.</summary>
     /// <param name="pCode">The code of the project; not owned.</param>
@@ -55,7 +56,8 @@ uses
   System.Character,
   System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.V154.DFM.Support,
-  DRagLint.V311.FormButtons;
+  DRagLint.V311.FormButtons,
+  DRagLint.Visual.TextPlace;
 
 const
   { how far a text can be from the control it names }
@@ -70,6 +72,8 @@ const
   LEAST_WITH_KEY = 4;
   LEAST_SHARE = 0.75;
   NAMED_CONTROLS = 5;
+  { a control that can take its size from its text }
+  TEXT_ROLES: array[0..2] of TVisualRole = (vrLabel, vrStaticText, vrCheck);
   PLACE: array[0..6] of string = ('left', 'top', 'setbounds', 'boundsrect', 'align', 'parent', 'texthint');
 
 function HasRole(const pObj: TVisualObject; const pRoles: array of TVisualRole): Boolean;
@@ -162,7 +166,19 @@ begin
     ((pObj.Text('Caption').Trim <> '') or (pObj.Text('Action') <> '') or FCode.Sets(pForm, pObj, ['caption', 'action']) or (pObj.Facts.Role = vrButton));
 end;
 
-{ Left of the control, above it, or a unit behind it. A field behind or below another field shares its name: from - to, a column under one head. }
+{ The stored place, else the one a text gives the control: a DevExpress label with AutoSize stores neither Width nor Height. }
+function TLabelRules.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
+begin
+  Result:= pObj.Bounds;
+  if Result.Known or not HasRole(pObj, TEXT_ROLES) or not pForm.PixelsPerInch.Known then
+    Exit;
+  var Place:= PlaceText(FCode.Run.Meter, pObj, pForm.PixelsPerInch.Value, DefaultFormFont(0), True);
+  if Place.Known then
+    Result:= TVisualRect.Make(Place.Bounds);
+end;
+
+{ Left of the control, above it, or a unit behind it. A field behind or below another field shares its name: from - to, a column under one head.
+  A text that is there but whose place is not known can be the one of the field: then nothing is said. }
 function TLabelRules.IsNamed(const pForm: TVisualForm; const pObj: TVisualObject; pDepth: Integer): Boolean;
 begin
   Result:= True;
@@ -171,14 +187,20 @@ begin
   var Mine:= pObj.Bounds.Rect;
   for var Other in pObj.Parent.Children do
   begin
-    if (Other = pObj) or not Other.Bounds.Known or (Other.Shown = vsNoControl) then
+    if (Other = pObj) or (Other.Shown = vsNoControl) then
       Continue;
-    var His:= Other.Bounds.Rect;
-    var Row:= InOneRow(pObj, Other) or ((His.Top < Mine.Bottom) and (His.Bottom > Mine.Top) and (Other.Facts.Role in [vrLabel, vrStaticText]));
+    var Place:= PlaceOf(pForm, Other);
+    var Says:= SaysSomething(pForm, Other);
+    if not Place.Known then
+      if Says and HasRole(Other, TEXT_ROLES) then
+        Exit
+      else
+        Continue;
+    var His:= Place.Rect;
+    var Row:= InOneRow(Mine, His) or ((His.Top < Mine.Bottom) and (His.Bottom > Mine.Top) and (Other.Facts.Role in [vrLabel, vrStaticText]));
     var Column: Boolean:= (His.Left < Mine.Right) and (His.Right > Mine.Left);
     var LeftGap:= Mine.Left - His.Right;
     var AboveGap:= Mine.Top - His.Bottom;
-    var Says:= SaysSomething(pForm, Other);
     if Says and ((Row and (LeftGap >= -TOUCH) and (LeftGap <= FAR_LEFT)) or (Column and (AboveGap >= -TOUCH) and (AboveGap <= FAR_ABOVE)) or  // dl:ok boolean-expression-complexity@00f1 -- REVIEWED 2026-12-27 UIRULES311: three places beside an input, one per line of the form
       (Row and (His.Left - Mine.Right >= -TOUCH) and (His.Left - Mine.Right <= FAR_RIGHT))) then
       Exit;

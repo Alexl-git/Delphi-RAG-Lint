@@ -1369,7 +1369,7 @@ Described in [font-report](../../docs/wiki/font-report.md).
 Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form.
 
 ```text
-drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]
+drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1383,6 +1383,8 @@ drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sql
 | `--font-change` | `<Old[:size]=New[:size]>` | what if: another font, with a size for both or for none; nothing is written. |  |
 | `--scale` | `<percent>` | what if: another screen scaling, 50 to 500. |  |
 | `--text-growth` | `<percent>` | what if: longer texts, as in a translation, 1 to 300. |  |
+| `--font-as` | `<Old=New>` | an installed font that stands in for one that is not on this PC; several with a semicolon between them. |  |
+| `--target-compiler` | `<ver\|auto>` | the Delphi that loads the forms; Delphi 5 multiplies a form whose TextHeight does not fit its font. |  |
 | `--json` |  | print the findings as JSON, with the rectangle of each control. |  |
 
 Described in [Form Check](../../docs/wiki/form-check.md).
@@ -1416,7 +1418,7 @@ Described in [form-colours](../../docs/wiki/form-colours.md).
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
 
 ```text
-drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]
+drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1427,6 +1429,7 @@ drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db 
 | `--form` | `<x.dfm[;y.dfm]>` | only these forms, by path or by file name, with a semicolon between them. |  |
 | `--max-client-width` | `<px>` | let ClientWidth of a form grow up to this; without it a form keeps its width. |  |
 | `--max-client-height` | `<px>` | let ClientHeight of a form grow up to this; without it a form keeps its height. |  |
+| `--target-compiler` | `<ver\|auto>` | the Delphi that loads the forms; a form that Delphi 5 multiplies gets Scaled = False. |  |
 | `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
 | `--undo` |  | give the forms of the last --apply their old bytes; refused when one was changed since. |  |
 | `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
@@ -2326,6 +2329,7 @@ Described in:
 * [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
 * [Lint rules for keys, indexes, stored handlers and generated units](../../docs/wiki/repository-query-rules.md)
 * [Lint rules for values the database refuses](../../docs/wiki/schema-stored-values.md)
+* [Forms that Delphi multiplies when it loads them](../../docs/wiki/visual-scaled-at-load.md)
 
 ### lint-project
 

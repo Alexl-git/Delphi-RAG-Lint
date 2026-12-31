@@ -12,6 +12,7 @@ TDLTV315ThreadEndDepthTest.RecursionEnds
 TDLTV315ThreadEndDepthTest.ThreadUsesFreedVariableDeeper
 TDLTV315ThreadEndDepthTest.ThreeCallsDeep
 TDLTV315ThreadEndDepthTest.WrongDepthIsRefused
+TDLTV315ThreadEndRuleTest.ClassOfAnUnusedUnit
 @TDLTV315ThreadEndRuleTest.MarkedLinesOnly
 	.channel
 	.handles

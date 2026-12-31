@@ -222,6 +222,8 @@ begin
   end
   else
     FText.Append('<p>No findings.</p>');
+  if Form.Loaded <> '' then
+    AddLines('When the form is loaded', [Form.Loaded]);
   AddLines('No longer a finding', Form.Gone);
   AddLines('Notes', Form.Notes);
   AddPossible(Form);

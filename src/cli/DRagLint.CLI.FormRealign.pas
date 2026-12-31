@@ -8,12 +8,12 @@ interface
 
 type
   /// <summary>The flags `form-realign` accepts.</summary>
-  TFormRealignFlag = (rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfApply, rfUndo, rfJson, rfPreviewJson, rfHtml, rfOutput, rfHelp, rfOutputEncoding);
+  TFormRealignFlag = (rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfTargetCompiler, rfApply, rfUndo, rfJson, rfPreviewJson, rfHtml, rfOutput, rfHelp, rfOutputEncoding);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
   FORM_REALIGN_FLAG_NAMES: array[TFormRealignFlag] of string = ('--db', '--project', '--library-db', '--form', '--max-client-width', '--max-client-height',
-    '--apply', '--undo', '--json', '--preview-json', '--html', '--output', '--help', '--output-encoding');
+    '--target-compiler', '--apply', '--undo', '--json', '--preview-json', '--html', '--output', '--help', '--output-encoding');
 
 /// <summary>Runs the `form-realign` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, applied or taken back, also when findings are refused; 1 = nothing was written because a file is
@@ -31,6 +31,7 @@ uses
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile,
+  DRagLint.Lint.TargetCompiler,
   DRagLint.CLI.FormProject,
   DRagLint.CLI.HelpText,
   DRagLint.CLI.LooseFix, { NotCompiledLine }
@@ -53,9 +54,9 @@ const
   JOURNAL_EXTENSION = '.form-realign-undo.json';
   REFUSE_BLOCKED = 'plan-blocked';
   MAX_PIXELS = 32767;
-  VALUE_FLAGS = [rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfOutput, rfOutputEncoding];
+  VALUE_FLAGS = [rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfTargetCompiler, rfOutput, rfOutputEncoding];
   USAGE_LINE = 'usage: drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] ' +
-    '[--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]';
+    '[--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]';
 
 type
   TRealignArgs = record
@@ -189,6 +190,12 @@ begin
   pArgs.Home.LibraryDb:= pArgs.Values[rfLibraryDb];
   if Result = '' then
     Result:= pArgs.Home.Locate;
+  if (Result <> '') or (rfTargetCompiler not in pArgs.Given) then
+    Exit;
+  var Compiler: Integer;
+  ResolveTargetCompiler(pArgs.Values[rfTargetCompiler], '', '', if rfProject in pArgs.Given then ExpandFileName(pArgs.Values[rfProject]) else '', Compiler, Result);
+  if Result = '' then
+    pArgs.Limits.Compiler:= Compiler;
 end;
 
 { ---------- the run ---------- }
@@ -221,6 +228,8 @@ begin
     else
       pText.AppendFormat('      repaired: %s', [MovesText(Item)]).AppendLine;
   end;
+  if pPlan.Scaled.Line > 0 then
+    pText.AppendLine('    form.Scaled: True -> False');
   for var Change in pPlan.Changes do
     pText.AppendFormat('    %s.%s: %d -> %d', [if Change.Key = '' then 'form' else Change.Key, Change.Prop, Change.OldValue, Change.NewValue]).AppendLine;
 end;
@@ -266,7 +275,7 @@ begin
   Result:= TJSONObject.Create;
   var Items:= TJSONArray.Create;
   var Changes:= TJSONArray.Create;
-  Result.AddPair('file', pPlan.Path).AddPair('findings', Items).AddPair('changes', Changes);
+  Result.AddPair('file', pPlan.Path).AddPair('findings', Items).AddPair('changes', Changes).AddPair('scaled_off', TJSONBool.Create(pPlan.Scaled.Line > 0));
   for var Item in pPlan.Items do
     Items.AddElement(ItemJson(Item));
   for var Change in pPlan.Changes do

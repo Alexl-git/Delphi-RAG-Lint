@@ -299,6 +299,7 @@ type
     FTestEmptyReplacement: Boolean;
     FLinter      : TLinter;
     FDirty       : TDictionary<string, Boolean>;
+    FLive        : TDictionary<string, string>;    { 2.15: the body of the last didChange of each dirty file, parsed only when its lines are needed; under FDirtyLock }
     FDirtyLock   : TCriticalSection;
     FBudgetWarned: Boolean;
     FWarmQueued  : Boolean;
@@ -427,7 +428,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure ApplyFullRules(const AJob: TFullJob; const AItems: string; AFull: Boolean);
+    procedure ApplyFullRules(const AJob: TFullJob; const AItems: string; AFull: Boolean; const ALines: TArray<string>);
     /// <summary>Queues one lint of APath for the per-URI diagnostics state
     /// AState (a TDiagState) on the merge worker. Never dropped: a lint is
     /// queued past QUEUE_MAX (at most one per URI is queued or running, the
@@ -880,6 +881,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  IsDirty(const APath: string): Boolean;
+    function  EditorLines(const APath: string): TArray<string>;
+    function  ShownOf(AState: TObject): string;
+    procedure DocClosed(const APath: string);
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto -->C&gt;S: with MergeDiagnostics, didChange marks the document dirty and
@@ -1423,6 +1427,7 @@ uses
   , DRagLint.Core.LintBudget
   , DRagLint.Core.LiveDocs
   , DRagLint.LSP.Completion
+  , DRagLint.LSP.HeldFindings
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file another program holds becomes a message to the client }
   ;
 
@@ -1703,16 +1708,32 @@ type
     FDone   : TEvent;
     { 1.52.3 MERGE-FULLRULES (--full-rules only) }
     FGen    : Integer;   { bumped by every subset lint: a full-rules result of an older one is stale }
-    FHasFull: Boolean;   { FOurs holds a full `lint --json` set: a later subset does not replace it }
+    FHasFull: Boolean;   { FHeld holds a full `lint --json` set: a later subset does not replace it }
+    { 2.15 LSPEND315, the rules are in DRagLint.LSP.HeldFindings }
+    FPath   : string;
+    FText   : TArray<string>; { the text on disk the lines of FOurs belong to; nil = not known }
+    FQuick  : string;         { the last subset (JSON array), in FText too }
+    FHeld   : THeldFindings;  { the last full set, shown until the next one; valid while FHasFull }
+    FClosed : Boolean;        { the file was closed: a lint that still runs shows nothing }
   public
-    constructor Create;
+    constructor Create(const APath: string);
     destructor Destroy; override;
+    procedure Forget; { nothing of ours is known any more }
   end;
 
-constructor TDiagState.Create;
+constructor TDiagState.Create(const APath: string);
 begin
   inherited Create;
+  FPath:= APath;
   FDone:= TEvent.Create(nil, True, True, '');
+end;
+
+procedure TDiagState.Forget;
+begin
+  FOurs   := '';
+  FQuick  := '';
+  FHasFull:= False;
+  FHeld   := Default(THeldFindings);
 end;
 
 destructor TDiagState.Destroy;
@@ -2304,6 +2325,7 @@ begin
   FProgressIds:= TDictionary<string, Boolean>.Create;
   FAnsweredIds         := TDictionary<string, Boolean>.Create;
   FDirty    := TDictionary<string, Boolean>.Create;
+  FLive     := TDictionary<string, string>.Create;
   FDirtyLock:= TCriticalSection.Create;
   FPending    := TDictionary<string, TObject>.Create;
   FPendingLock:= TCriticalSection.Create;
@@ -2365,6 +2387,7 @@ begin
   FDocSerials.Free;
   FAnswersIdle.Free;
   FDirty.Free;
+  FLive.Free;
   FDirtyLock.Free;
   FAnsweredIds.Free;
   FStateLock.Free;
@@ -2754,6 +2777,7 @@ begin
     FDirtyLock.Enter;
     try
       FDirty.AddOrSetValue(DocKey(TLSPServer.FileFromUri(Uri)), True);
+      FLive.AddOrSetValue(DocKey(TLSPServer.FileFromUri(Uri)), FrameBody(AFrame, ALen));
     finally
       FDirtyLock.Leave;
     end;
@@ -2774,8 +2798,16 @@ begin
       begin
         FDirtyLock.Enter;
         try
-          if Method = METHOD_DID_CHANGE then FDirty.AddOrSetValue(Key, True)
-          else FDirty.Remove(Key);
+          if Method = METHOD_DID_CHANGE then
+          begin
+            FDirty.AddOrSetValue(Key, True);
+            FLive.AddOrSetValue(Key, FrameBody(AFrame, ALen));
+          end
+          else
+          begin
+            FDirty.Remove(Key);
+            FLive.Remove(Key);
+          end;
         finally
           FDirtyLock.Leave;
         end;
@@ -2801,6 +2833,7 @@ begin
       { TAILS166-F N14: only a real Pascal file on disk is linted (not untitled:, a .txt, or a file that is gone) }
       if FOptions.MergeDiagnostics and ((Method = METHOD_DID_OPEN) or (Method = METHOD_DID_SAVE)) and LintableDoc(Uri, Path) then
         LintOnDocEvent(Uri, Path, Cold);
+      if FOptions.MergeDiagnostics and (Method = METHOD_DID_CLOSE) then DocClosed(Path);
     finally
       Json.Free;
     end;
@@ -3704,10 +3737,11 @@ begin
         if FDiagStates.TryGetValue(DocKey(Path), Obj) then St:= TDiagState(Obj)
         else
         begin
-          St:= TDiagState.Create;
+          St:= TDiagState.Create(Path);
           FDiagStates.Add(DocKey(Path), St);
         end;
-        St.FBody:= FrameBody(AFrame, ALen);
+        St.FBody  := FrameBody(AFrame, ALen);
+        St.FClosed:= False;
         if not Dirty then
         begin
           { 1.65 LSP-A: a didOpen / didSave lint of this very disk state is
@@ -3743,8 +3777,8 @@ begin
           St.FWaiting:= False;
           Late:= True;
         end;
-        Ours:= St.FOurs;
-        St.FShown:= if HasFindings(Ours) then Ours else '';
+        Ours:= ShownOf(St);
+        St.FShown:= Ours;
         FPublishPending:= St;   { FinishServerFrame re-checks it under the client lock }
         FPublishOurs   := Ours;
       finally
@@ -3785,8 +3819,6 @@ function TProxyMergeEngine.FinishServerFrame: TBytes;
 var
   St   : TDiagState;
   Cur  : string;
-  Shown: string;
-  Was  : string;
   Frame: TBytes;
 begin
   Result:= nil;
@@ -3795,18 +3827,13 @@ begin
   FPublishPending:= nil;
   FDiagLock.Enter;
   try
-    Cur:= St.FOurs;
-    { Locals on purpose: comparing two if-expressions directly
-      (`(if A then X else '') = (if B then Y else '')`) answered equal here
-      under Delphi 13 Win64 Debug and the recomposed frame was never sent. }
-    Shown:= if HasFindings(Cur) then Cur else '';
-    Was  := if HasFindings(FPublishOurs) then FPublishOurs else '';
-    if Shown = Was then Exit;
+    Cur:= ShownOf(St);
+    if Cur = FPublishOurs then Exit;
     { a lint ended after Intercept composed this frame: send the current set }
     Frame:= ComposePublish(St.FBody, Cur);
     if Frame = nil then Exit;
     Result   := Frame;
-    St.FShown:= Shown;
+    St.FShown:= Cur;
   finally
     FDiagLock.Leave;
   end;
@@ -3839,6 +3866,7 @@ begin
         FDirtyLock.Enter;
         try
           FDirty.Remove(DocKey(Path));
+          FLive.Remove(DocKey(Path));
         finally
           FDirtyLock.Leave;
         end;
@@ -3903,7 +3931,7 @@ begin
     if FDiagStates.TryGetValue(DocKey(APath), Obj) then St:= TDiagState(Obj)
     else
     begin
-      St:= TDiagState.Create;
+      St:= TDiagState.Create(APath);
       FDiagStates.Add(DocKey(APath), St);
     end;
     if St.FBody = '' then
@@ -3923,6 +3951,7 @@ begin
       end;
     end;
     St.FFresh := False;   { the file on disk is (possibly) new }
+    St.FClosed:= False;
     St.FDocRun:= True;
     if St.FRunning then St.FRerun:= True
     else
@@ -3943,6 +3972,94 @@ begin
   if Start then StartLint(St, APath);
 end;
 
+{ The held full set at its lines in ALines, judged by the subset AQuick of that text. }
+function HeldOver(const AHeld: THeldFindings; const AQuick: string; const ALines: TArray<string>): string;
+begin
+  var Quick: TJSONValue:= TJSONObject.ParseJSONValue(AQuick);
+  var Shown: TJSONArray:= nil;
+  try
+    Shown:= AHeld.Meanwhile(if Quick is TJSONArray then TJSONArray(Quick) else nil, ALines);
+    Result:= Shown.ToJSON;
+  finally
+    Shown.Free;
+    Quick.Free;
+  end;
+end;
+
+{ The lines the editor shows of the file: its unsaved text, else the disk. nil = not known. }
+function TProxyMergeEngine.EditorLines(const APath: string): TArray<string>;
+var
+  Dirty: Boolean;
+  Body : string;
+  Text : string;
+begin
+  FDirtyLock.Enter;
+  try
+    Dirty:= FDirty.ContainsKey(DocKey(APath));
+    if not FLive.TryGetValue(DocKey(APath), Body) then Body:= '';
+  finally
+    FDirtyLock.Leave;
+  end;
+  if not Dirty then Exit(SavedLines(APath));
+  Result:= nil;
+  var Json: TJSONValue:= TJSONObject.ParseJSONValue(Body);
+  try
+    if (Json <> nil) and (LiveUpdateOf(METHOD_DID_CHANGE, Json, Text) = luSet) then Result:= TextLines(Text);
+  finally
+    Json.Free;
+  end;
+end;
+
+{ What the client is to see of the state's findings: each at its line in the editor's text (2.15); '' = none. Under FDiagLock. }
+function TProxyMergeEngine.ShownOf(AState: TObject): string;
+begin
+  var St: TDiagState:= TDiagState(AState);
+  if not HasFindings(St.FOurs) then Exit('');
+  Result:= MovedFindings(St.FOurs, TLineMap.Between(St.FText, EditorLines(St.FPath)));
+  if not HasFindings(Result) then Result:= '';
+end;
+
+{ C>S: the file was closed. A full check of it ends; what is shown of ours goes, on the slow lane: this thread never writes to the client. }
+procedure TProxyMergeEngine.DocClosed(const APath: string);
+var
+  Obj: TObject;
+  St : TDiagState;
+begin
+  FDiagLock.Enter;
+  try
+    if not FDiagStates.TryGetValue(DocKey(APath), Obj) then Exit;
+    St:= TDiagState(Obj);
+    St.FClosed:= True;
+    Inc(St.FGen);
+  finally
+    FDiagLock.Leave;
+  end;
+  Enqueue(FSlow,
+    procedure
+    var
+      Publish: TProc;
+    begin
+      Publish:=
+        procedure
+        var
+          Frame: TBytes;
+        begin
+          Frame:= nil;
+          FDiagLock.Enter;
+          try
+            if not St.FClosed then Exit; { open again }
+            St.Forget;
+            if St.FShown <> '' then Frame:= ComposePublish(St.FBody, '');
+            St.FShown:= '';
+          finally
+            FDiagLock.Leave;
+          end;
+          if (Frame <> nil) and Assigned(FClientWriter) then FClientWriter(Frame);
+        end;
+      if Assigned(FClientLocker) then FClientLocker(Publish) else Publish();
+    end, False);
+end;
+
 procedure TProxyMergeEngine.LintOnWorker(AState: TObject; const APath: string);
 var
   St   : TDiagState;
@@ -3955,6 +4072,7 @@ var
   Token: string;
   Publish: TProc;
   Gen  : Integer;
+  Lines: TArray<string>; { the text that is linted }
 begin
   St   := TDiagState(AState);
   Items:= '';
@@ -3972,6 +4090,7 @@ begin
     try
       if FTestLintDelayMs > 0 then Sleep(FTestLintDelayMs);
       EnsureLinter;
+      Lines:= SavedLines(APath);
       Arr:= BuildScopedDiagnostics(APath);
       try
         Items:= Arr.ToJSON;
@@ -3994,17 +4113,23 @@ begin
       begin
         FDiagLock.Enter;
         try
-          { --full-rules: the last full set stays shown until the next full run
-            ends, as plain `lsp --full-rules` keeps it until the child is done. }
-          if (Err = '') and not St.FHasFull then St.FOurs:= Items;
+          { --full-rules: the last full set stays shown until the next full run ends, at its lines in the new text, without what
+            the subset knows to be gone (2.15), as plain `lsp --full-rules` keeps it. After an error the last known set stays. }
+          if St.FClosed then St.Forget
+          else if Err = '' then
+          begin
+            St.FOurs := if St.FHasFull then HeldOver(St.FHeld, Items, Lines) else Items;
+            St.FText := Lines;
+            St.FQuick:= Items;
+          end;
           { Nobody waits inline any more: publish the merged set ourselves, when
             it differs from what the client was last sent. }
           if not St.FWaiting then
           begin
-            Shown:= if HasFindings(St.FOurs) then St.FOurs else '';
+            Shown:= ShownOf(St);
             if Shown <> St.FShown then
             begin
-              Frame:= ComposePublish(St.FBody, St.FOurs);
+              Frame:= ComposePublish(St.FBody, Shown);
               if Frame <> nil then St.FShown:= Shown;
             end;
           end;
@@ -4066,12 +4191,12 @@ begin
   end;
 end;
 
-{ The findings of drag-lint that the state holds now. }
-function OursOf(ALock: TCriticalSection; const AJob: TProxyMergeEngine.TFullJob): string;
+{ The findings of the last subset lint. }
+function QuickOf(ALock: TCriticalSection; const AJob: TProxyMergeEngine.TFullJob): string;
 begin
   ALock.Enter;
   try
-    Result:= TDiagState(AJob.State).FOurs;
+    Result:= TDiagState(AJob.State).FQuick;
   finally
     ALock.Leave;
   end;
@@ -4121,6 +4246,7 @@ begin
       Started:= GetTickCount64;
       Items  := '';
       Count  := -1;
+      var Lines: TArray<string>:= SavedLines(Job.Path); { the text the child reads }
       try
         if RunFullRulesChild(Job, Json) then
         begin
@@ -4141,12 +4267,12 @@ begin
       if Count >= 0 then
       begin
         MergeErrLine(Format('drag-lint lsp --proxy: full-rules %s %d ms %d findings', [Job.Path, GetTickCount64 - Started, Count]));
-        ApplyFullRules(Job, Items, True);
+        ApplyFullRules(Job, Items, True, Lines);
       end
       else
       begin
         MergeErrLine('drag-lint lsp --proxy: full-rules skipped (stalled, superseded, failed run or invalid JSON); the subset stays: ' + Job.Path);
-        if not FullJobStale(FDiagLock, Job) then ApplyFullRules(Job, WithFullCheckMissing(OursOf(FDiagLock, Job)), {AFull=}False); { the next subset lint is shown again }
+        if not FullJobStale(FDiagLock, Job) then ApplyFullRules(Job, WithFullCheckMissing(QuickOf(FDiagLock, Job)), {AFull=}False, nil); { nothing newer comes: the subset is what is known }
       end;
     end;
   end;
@@ -4262,7 +4388,7 @@ begin
   end;
 end;
 
-procedure TProxyMergeEngine.ApplyFullRules(const AJob: TFullJob; const AItems: string; AFull: Boolean);
+procedure TProxyMergeEngine.ApplyFullRules(const AJob: TFullJob; const AItems: string; AFull: Boolean; const ALines: TArray<string>);
 var
   St     : TDiagState;
   Frame  : TBytes;
@@ -4278,12 +4404,21 @@ begin
       FDiagLock.Enter;
       try
         if (St.FGen <> AJob.Gen) or St.FRunning then Exit;   { a newer lint owns the URI now }
-        St.FOurs   := AItems;
-        St.FHasFull:= AFull;
-        Shown:= if HasFindings(St.FOurs) then St.FOurs else '';
+        { held for the next save only when it is sure which text was checked, by the subset lint and by the child }
+        St.FHasFull:= AFull and (ALines <> nil) and TLineMap.Between(St.FText, ALines).Same and TLineMap.Between(ALines, SavedLines(AJob.Path)).Same;
+        St.FHeld:= Default(THeldFindings);
+        if St.FHasFull then
+        begin
+          St.FHeld.Shown:= AItems;
+          St.FHeld.Own  := St.FQuick;
+          St.FHeld.Text := ALines;
+        end;
+        St.FOurs:= AItems;
+        if AFull then St.FText:= ALines;
+        Shown:= ShownOf(St);
         if Shown <> St.FShown then
         begin
-          Frame:= ComposePublish(St.FBody, St.FOurs);
+          Frame:= ComposePublish(St.FBody, Shown);
           if Frame <> nil then St.FShown:= Shown;
         end;
       finally

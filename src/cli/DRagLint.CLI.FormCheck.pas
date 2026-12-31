@@ -2,18 +2,19 @@ unit DRagLint.CLI.FormCheck;
 
 { drag-lint 2.10 -- lane FORM-V12: the `form-check` verb. Reads its flags, finds the index, asks DRagLint.Report.FormCheck and writes text,
   JSON or a page. Parses its own flags like `font-report`; the accepted flags are in ONE table named FORM_CHECK_FLAG_NAMES, which the
-  docs-sync guard (check 9) reads. FORM-V15: --font-change, --scale and --text-growth try a change, --pages writes one page for each form. }
+  docs-sync guard (check 9) reads. FORM-V15: --font-change, --scale and --text-growth try a change, --pages writes one page for each form.
+  FORMSCALE315: --target-compiler and --font-as decide what the form looks like after a Delphi has loaded it. }
 
 interface
 
 type
   /// <summary>The flags `form-check` accepts.</summary>
-  TFormCheckFlag = (fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfHtml, fcfPages, fcfJson, fcfHelp, fcfOutputEncoding);
+  TFormCheckFlag = (fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfFontAs, fcfTargetCompiler, fcfHtml, fcfPages, fcfJson, fcfHelp, fcfOutputEncoding);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
   FORM_CHECK_FLAG_NAMES: array[TFormCheckFlag] of string = ('--project', '--db', '--library-db', '--form', '--font-change', '--scale', '--text-growth',
-    '--html', '--pages', '--json', '--help', '--output-encoding');
+    '--font-as', '--target-compiler', '--html', '--pages', '--json', '--help', '--output-encoding');
 
 /// <summary>Runs the `form-check` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the forms were checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no
@@ -30,6 +31,7 @@ uses
   System.JSON,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
+  DRagLint.Lint.TargetCompiler,
   DRagLint.Core.JsonFile,
   DRagLint.Project.OwnRoots,
   DRagLint.Storage.FileMembership,
@@ -41,6 +43,7 @@ uses
   DRagLint.Report.FormSource,
   DRagLint.Report.FormCheckName,  // dl:unit DRagLint.Report.FormCheckName accepted -- the names of these constants belong to that unit
   DRagLint.Report.FormCheck,
+  DRagLint.V300.VisualRun,
   DRagLint.Visual.Simulate;
 
 const
@@ -51,8 +54,8 @@ const
   FIRST_ARG = 2; { ParamStr(1) is the verb }
   SCHEMA = FORM_CHECK_VERB + '/1';
   USAGE_LINE = 'usage: drag-lint ' + FORM_CHECK_VERB + ' (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] ' +
-    '[--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]';
-  VALUE_FLAGS = [fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfHtml, fcfPages, fcfOutputEncoding];
+    '[--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]';
+  VALUE_FLAGS = [fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfFontAs, fcfTargetCompiler, fcfHtml, fcfPages, fcfOutputEncoding];
   FULL_SCALE_PIXELS = 96; { pixels per inch at 100 % }
   FULL_SCALE = 100;
   LEAST_SCALE = 50;
@@ -70,6 +73,7 @@ type
     Given: set of TFormCheckFlag;
     Changes: TArray<TVisualChange>;
     ChangeTexts: TArray<string>;
+    Compiler: Integer; { 0 = not given }
     procedure AddChange(const pChange: TVisualChange; const pText: string);
   end;
 
@@ -223,6 +227,17 @@ begin
   end;
 end;
 
+{ '' when --target-compiler names a Delphi and --font-as names fonts. }
+function ReadLoading(var pArgs: TFormCheckArgs): string;
+begin
+  var Fonts: TArray<TVisualChange>;
+  Result:= TVisualRun.ReadFontsAs(pArgs.Values[fcfFontAs], Fonts);
+  if Result <> '' then
+    Exit(FORM_CHECK_FLAG_NAMES[fcfFontAs] + ': ' + Result);
+  if fcfTargetCompiler in pArgs.Given then
+    ResolveTargetCompiler(pArgs.Values[fcfTargetCompiler], '', '', if fcfProject in pArgs.Given then ExpandFileName(pArgs.Values[fcfProject]) else '', pArgs.Compiler, Result);
+end;
+
 { The arguments the shared code that finds an index takes. }
 function SharedArgs(const pArgs: TFormCheckArgs): TArgs;
 begin
@@ -232,6 +247,7 @@ begin
     Result.ProjectPath:= ProjectFileOf(ExpandFileName(pArgs.Values[fcfProject]));
   if fcfDb in pArgs.Given then
     Result.DbPaths:= [ExpandFileName(pArgs.Values[fcfDb])];
+  Result.TargetCompiler:= pArgs.Values[fcfTargetCompiler];
   if pArgs.FormFile <> '' then
     Result.InFile:= ChangeFileExt(pArgs.FormFile, FORM_EXTENSIONS[1]);
 end;
@@ -287,6 +303,8 @@ begin
   for var Finding in pForm.Findings do
     Findings.AddElement(FindingJson(Finding));
   Result:= TJSONObject.Create.AddPair('name', pForm.Name).AddPair('file', pForm.Path).AddPair('pixels_per_inch', TJSONNumber.Create(pForm.PixelsPerInch));
+  if pForm.Loaded <> '' then
+    Result.AddPair('loaded', pForm.Loaded);
   if pForm.Page <> '' then
     Result.AddPair('page', pForm.Page);
   if pWithChange then
@@ -348,9 +366,11 @@ begin
       Text.Append('warning: ').AppendLine(Font);
     for var Form in pReport.Forms do
     begin
-      if (Form.Findings = nil) and (Form.Gone = nil) and (Form.Possible = nil) and (Form.NotJudged = nil) then
+      if (Form.Loaded = '') and (Form.Findings = nil) and (Form.Gone = nil) and (Form.Possible = nil) and (Form.NotJudged = nil) then
         Continue;
       Text.AppendFormat('%s (%s)', [Form.Name, Form.Path]).AppendLine;
+      if Form.Loaded <> '' then
+        Text.Append('  when it is loaded: ').AppendLine(Form.Loaded);
       for var Finding in Form.Findings do
         Text.AppendFormat('  %d. %sline %d [%s] %s', [Finding.No, if Finding.Change = '' then '' else Finding.Change + ': ', Finding.Line, Finding.Rule, Finding.Message])
           .AppendLine;
@@ -412,6 +432,8 @@ begin
   Result.AllPictures:= fcfPages in pArgs.Given;
   Result.Changes:= pArgs.Changes;
   Result.ChangeTexts:= pArgs.ChangeTexts;
+  Result.Compiler:= pArgs.Compiler;
+  Result.FontAs:= pArgs.Values[fcfFontAs];
   if pArgs.Changes <> nil then
   begin
     var Own:= TOwnRoots.Load(if pShared.ProjectPath <> '' then ExtractFilePath(pShared.ProjectPath) else AnchorDirForDb(pDb));
@@ -499,6 +521,8 @@ begin
   Error:= ArgsProblem(Args);
   if Error = '' then
     Error:= ReadChanges(Args);
+  if Error = '' then
+    Error:= ReadLoading(Args);
   Result:= if Error <> '' then Fail(Error, EXIT_USAGE) else Execute(Args);
 end;
 

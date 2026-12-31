@@ -34,7 +34,8 @@ uses
   DRagLint.Storage.FileMembership in '..\..\storage\DRagLint.Storage.FileMembership.pas',
   DRagLint.Storage.IndexAge in '..\..\storage\DRagLint.Storage.IndexAge.pas',
   DRagLint.Storage.Schema in '..\..\storage\DRagLint.Storage.Schema.pas',
-  DRagLint.Core.FormText in '..\..\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\..\core\DRagLint.Core.FormText.pas',
+  DRagLint.Core.ThreadEnd in '..\..\core\DRagLint.Core.ThreadEnd.pas';
 
 var
   gForm: TSetupForm;

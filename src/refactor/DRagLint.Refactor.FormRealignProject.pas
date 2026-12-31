@@ -73,6 +73,7 @@ uses
   DRagLint.Index.Freshness,
   DRagLint.V270.Support,
   DRagLint.V300.VisualCut,
+  DRagLint.V300.VisualLoad,
   DRagLint.V300.VisualOutside,  // dl:unit DRagLint.V300.VisualOutside accepted -- the name of the rule belongs to that unit
   DRagLint.V300.VisualOverlap,  // dl:unit DRagLint.V300.VisualOverlap accepted -- the names of these constants belong to that unit
   DRagLint.V300.VisualRun,
@@ -127,6 +128,8 @@ type
     FChanged: TDictionary<string, Boolean>;                 { units that are newer than the index }
     FPlaced: TList<TPlacedInCode>;                          { filled by FormObstacle, for that form }
     FSized: string;                                         { the sentence when code sets the size of that form }
+    FGone: TArray<string>;                                  { findings of the form at hand that are none after loading }
+    function AllNeeds(const pForm: TVisualForm): TArray<TRealignNeed>;
     procedure LoadWrites;
     function InWith(const pWrite: TPlaceWrite): Boolean;
     function SetsPlace(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
@@ -139,6 +142,9 @@ type
   public
     constructor Create(const pCtx: TV151ProjectCtx; const pRun: TVisualRun);
     destructor Destroy; override;
+    procedure LeaveOutWhatLoadingCures(const pForm: TVisualForm);
+    procedure TakeAll;
+    function ScalesInCode(const pForm: TVisualForm): TRealignRefusal;
     function Needs(const pForm: TVisualForm): TArray<TRealignNeed>;
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
     function FormObstacle(const pForm: TVisualForm): TRealignRefusal;
@@ -149,13 +155,16 @@ type
   TProject = class
   strict private
     FRun: TVisualRun;
+    FReal: THost;        { FHost as the class }
     FHost: IRealignHost;
+    FLoad: IVisualCheck; { dfm-scaled-at-load }
     FWindowButtons: IVisualWindowButtons;
     FLimits: TRealignLimits;
     FOnly: string;
     FIsOurs: TPredicate<string>;
     FPlans: TList<TRealignFormPlan>;
     function IsAsked(const pPath: string): Boolean;
+    function PlanScaled(const pForm: TVisualForm; out pItem: TRealignItem; out pScaled: TRealignScaled): Boolean;
     procedure PlanForm(const pForm: TVisualForm);
     procedure PlanWindow(const pForm: TVisualForm; const pLost: TPoint; const pButtons: TArray<TVisualFinding>; var pPlan: TRealignPlan);
     function DrawnBox(const pForm: TVisualForm; const pObj: TVisualObject; out pBox: TRect; out pOrigin: TPoint): Boolean;
@@ -537,7 +546,7 @@ end;
 
 function RealignRules: TArray<string>;
 begin
-  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP, RULE_OUTSIDE_PARENT];
+  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP, RULE_SCALED_AT_LOAD, RULE_OUTSIDE_PARENT];
 end;
 
 function BothWays(pAcross, pDown: Integer): TRealignWay;
@@ -625,7 +634,58 @@ begin
     pNeeds.Add(Need);
   end;
 end;
+
+{ A form that its Delphi multiplies when it is loaded, and that stays so: a text that has its room then needs no repair. Asked for every form anew. }
+procedure THost.LeaveOutWhatLoadingCures(const pForm: TVisualForm);
+begin
+  FGone:= nil;
+  if FRun.Loading = nil then
+    Exit;
+  var Loaded: TArray<string>:= nil;
+  var Scaled:= False;
+  WhileChanged(pForm, FRun.Loading,
+    procedure
+    begin
+      Scaled:= pForm.Load.Scaled;
+      if Scaled then
+        for var Need in AllNeeds(pForm) do
+          Loaded:= Loaded + [Need.Id];
+    end);
+  if not Scaled then
+    Exit;
+  for var Need in AllNeeds(pForm) do
+    if not MatchStr(Need.Id, Loaded) then
+      FGone:= FGone + [Need.Id];
+end;
+
+procedure THost.TakeAll;
+begin
+  FGone:= nil;
+end;
+
+{ Code that multiplies the controls itself may do it because of what the loading did. }
+function THost.ScalesInCode(const pForm: TVisualForm): TRealignRefusal;
+begin
+  Result:= TRealignRefusal.None;
+  for var CodeUnit in UnitsOf(pForm) do
+  begin
+    var Writes: TList<TPlaceWrite>;
+    if not FWrites.TryGetValue(CodeUnit, Writes) then
+      Continue;
+    for var Write in Writes do
+      if MatchStr(Write.Name, SCALING) then
+        Exit(TRealignRefusal.Make(rrCodeSetsPlace, Format('the code of %s scales controls itself: it calls %s', [ExtractFileName(CodeUnit), Write.Name])));
+  end;
+end;
 function THost.Needs(const pForm: TVisualForm): TArray<TRealignNeed>;
+begin
+  Result:= nil;
+  for var Need in AllNeeds(pForm) do
+    if not MatchStr(Need.Id, FGone) then
+      Result:= Result + [Need];
+end;
+
+function THost.AllNeeds(const pForm: TVisualForm): TArray<TRealignNeed>;
 begin
   var Found:= TList<TRealignNeed>.Create;
   try
@@ -661,12 +721,17 @@ begin
   FIsOurs:= pIsOurs;
   FPlans:= TList<TRealignFormPlan>.Create;
   FRun:= TVisualRun.Create(pCtx);
-  FHost:= THost.Create(pCtx, FRun);
+  if pLimits.Compiler > 0 then
+    FRun.Compiler:= pLimits.Compiler;
+  FReal:= THost.Create(pCtx, FRun);
+  FHost:= FReal;
+  FLoad:= TV300VisualLoadRules.CheckOf(FRun);
   FWindowButtons:= TV300VisualOutsideRules.WindowButtonsOf(FRun);
 end;
 
 destructor TProject.Destroy;
 begin
+  FLoad:= nil;
   FWindowButtons:= nil;
   FHost:= nil;
   FRun.Free;
@@ -853,6 +918,55 @@ begin
   end;
 end;
 
+{ What dfm-scaled-at-load finds at this form, and where its file gets Scaled = False. An heir takes the value of its ancestor, so an ancestor that is
+  multiplied comes first. }
+function TProject.PlanScaled(const pForm: TVisualForm; out pItem: TRealignItem; out pScaled: TRealignScaled): Boolean;
+begin
+  pItem:= Default(TRealignItem);
+  pScaled:= Default(TRealignScaled);
+  var Found: TArray<TVisualFinding>:= nil;
+  var Above:= '';
+  if FRun.Loading <> nil then
+    WhileChanged(pForm, FRun.Loading,
+      procedure
+      begin
+        for var Level in pForm.Load.Levels do
+          if Level.Scales and not SameText(Level.Path, pForm.Path) and (Above = '') then
+            Above:= ExtractFileName(Level.Path);
+        var Look:= TVisualLook.Create;
+        try
+          FLoad.Look(pForm, Look);
+          Found:= Look.Findings.ToArray;
+        finally
+          Look.Free;
+        end;
+      end);
+  Result:= Found <> nil;
+  if not Result then
+    Exit;
+  pItem.Rule:= RULE_SCALED_AT_LOAD;
+  pItem.Line:= Found[0].Line;
+  pItem.Text:= Found[0].Text.TrimRight(['.']);
+  if Above <> '' then
+    pItem.Refusal:= TRealignRefusal.Make(rrNotInThisFile, Format('it is multiplied as %s already: Scaled = False belongs into that file', [Above]))
+  else
+    pItem.Refusal:= FHost.FormObstacle(pForm);
+  if pItem.Refusal.Reason = rrCodeSetsPlace then
+    pItem.Refusal:= FReal.ScalesInCode(pForm); { a place that code gives is one of the designer, no multiplied one }
+  if pItem.Refusal.Refused then
+    Exit;
+  for var Name in ['Scaled', 'PixelsPerInch', 'TextHeight'] do
+  begin
+    var Prop: TVisualProp;
+    if not pForm.Root.Find(Name, Prop) or not SameText(Prop.Path, pForm.Path) then
+      Continue;
+    pScaled.Line:= Prop.Line;
+    pScaled.Next:= Prop.Name;
+    pItem.Moves:= [rmScaled];
+    Exit;
+  end;
+end;
+
 procedure TProject.PlanForm(const pForm: TVisualForm);
 begin
   if (pForm.Root = nil) or not IsAsked(pForm.Path) then
@@ -860,6 +974,14 @@ begin
   if Assigned(FIsOurs) and not FIsOurs(pForm.Path) then
     Exit;
   var Item: TRealignFormPlan;
+  var Load: TRealignItem;
+  var Scaled: TRealignScaled;
+  var IsLoad:= PlanScaled(pForm, Load, Scaled);
+  { with Scaled = False the numbers of the file are the ones the user sees }
+  if Scaled.Line = 0 then
+    FReal.LeaveOutWhatLoadingCures(pForm)
+  else
+    FReal.TakeAll;
   { the picture before needs the findings to choose the pages; without a finding there is no plan at all }
   var Probe:= Default(TRealignPlan);
   for var Need in FHost.Needs(pForm) do
@@ -876,11 +998,16 @@ begin
     Row.Key:= Button.Key;
     Probe.Items:= Probe.Items + [Row];
   end;
-  if Probe.Items = nil then
+  if (Probe.Items = nil) and not IsLoad then
     Exit;
   Item.Before:= PictureOf(pForm, Probe);
   Item.Plan:= PlanFormRealign(pForm, FHost, FLimits);
   PlanWindow(pForm, Lost, Buttons, Item.Plan);
+  if IsLoad then
+  begin
+    Item.Plan.Items:= [Load] + Item.Plan.Items;
+    Item.Plan.Scaled:= Scaled;
+  end;
   Item.After:= PictureOf(pForm, Item.Plan);
   FPlans.Add(Item);
 end;

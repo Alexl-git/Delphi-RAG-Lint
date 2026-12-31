@@ -38,7 +38,7 @@ type
     InLibrary    : Integer;
     /// <summary>Files for another platform (Delphi for .NET), left out.</summary>
     OtherPlatform: Integer;
-    /// <summary>Include files that are no source of their own: a part of a unit, or used by none.</summary>
+    /// <summary>Include files with a syntax error when read alone: a part of a unit, or used by none. Whether the error is real is not known.</summary>
     IncludeParts : Integer;
     /// <summary>Templates and script samples: skipped-non-unit= without the include files.</summary>
     Templates    : Integer;
@@ -357,7 +357,7 @@ begin
     Result:= Format('Parse errors: %d, %d of them in library files.', [ParseErrors, InLibrary]);
   if OtherPlatform + IncludeParts + Templates = 0 then Exit;
   if Result <> '' then Result:= Result + ' ';
-  Result:= Result + Format('No errors, but left out: %d for another platform (.NET), %d include part(s), %d template(s) and script(s).',
+  Result:= Result + Format('Not counted as errors: %d for another platform (.NET), %d include part(s), %d template(s) and script(s).',
     [OtherPlatform, IncludeParts, Templates]);
 end;
 

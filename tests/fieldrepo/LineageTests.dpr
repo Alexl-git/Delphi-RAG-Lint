@@ -28,7 +28,8 @@ uses
   DRagLint.Core.Versions in '..\..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Storage.FileMembership in '..\..\src\storage\DRagLint.Storage.FileMembership.pas',
   DRagLint.Storage.IndexAge in '..\..\src\storage\DRagLint.Storage.IndexAge.pas',
-  DRagLint.Storage.Schema in '..\..\src\storage\DRagLint.Storage.Schema.pas';
+  DRagLint.Storage.Schema in '..\..\src\storage\DRagLint.Storage.Schema.pas',
+  DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 var
   GPass: Integer = 0;
