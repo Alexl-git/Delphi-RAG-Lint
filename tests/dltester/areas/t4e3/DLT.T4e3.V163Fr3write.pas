@@ -144,7 +144,7 @@ begin
     if TT4e3.Rx(L, '^  fvOrdersQTY\|') then
       Qty:= Qty + L;  // dl:ok concat-in-loop@3350 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   pSeq.Add((Qty <> '') and TT4e3.Rx(Load, TRegEx.Escape(Qty.TrimRight([#13]))), Qty);
-  pSeq.Add(TT4e3.Rx(Load, '(?m)^  fvOrdersID\|TFDGPGridColumn\|ID\|caption=Id\|width=40\|editor=\|text=\|draw=\|published=TRUE\r?$')
+  pSeq.Add(TT4e3.Rx(Load, '(?m)^  fvOrdersID\|TFDGPGridColumn\|ID\|caption=Id\|width=(?!40\|)\d+\|editor=\|text=\|draw=\|published=TRUE\r?$')
     and TT4e3.Rx(Load, '(?m)^  fvOrdersPRICE\|TFDGPGridColumn\|PRICE\|caption=Price\|width=72\|editor=TcxSpinEditProperties\|')
     and TT4e3.Rx(Load, '(?m)^  fvOrdersSTATUS_NAME\|TFDGPGridColumn\|STATUS_NAME\|caption=Status\|'), Load);
   pSeq.Add(TT4e3.Rx(Load, '(?m)^  fvOrdersSTATUS_ICON\|TFDGPGridColumn\|\|caption=State\|width=24\|editor=\|text=\|draw=fvOrdersSTATUS_ICONCustomDrawCell\|published=TRUE\r?$')

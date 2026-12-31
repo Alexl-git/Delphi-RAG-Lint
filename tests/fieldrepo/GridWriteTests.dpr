@@ -1097,11 +1097,11 @@ begin
   CreateRepository(pPath, pVersion);
   VConn := OpenRepository(pPath, False);
   try
-    InsertField(VConn, 'ORDERS', 'ID', Null, 'Id', 40, '', '', '');
+    InsertField(VConn, 'ORDERS', 'ID', Null, 'Id', 40, '', '', ''); { 40 characters: must not become 40 pixels }
     InsertField(VConn, 'OTHER', 'X', 1, 'X', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'QTY', 1, 'Qty', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'STATUS_ICON', 10, 'State', 24, 'graphic', '', DRAW_BODY);
-    InsertField(VConn, 'ORDERS', 'PRICE', 1, 'Price', 72, '', '', '');
+    InsertField(VConn, 'ORDERS', 'PRICE', 1, 'Price', 12, '', '', '');
     InsertField(VConn, 'ORDERS', 'TOTAL', 2, 'Total', 0, '', '', '');
     { 1.65 FR165: internal-calc and aggregate fields are offered now; they live in their own table so that the ORDERS
       pins (and the 1.61 P1 goldens made from them) keep their meaning }
@@ -1111,8 +1111,8 @@ begin
     InsertField(VConn, 'ORDERS', 'NOTE', 1, 'Note', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'LABEL_TEXT', 10, 'Label', 80, 'text', TEXT_BODY, '');
     Exec(VConn, 'INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
-      '"COLUMN_INDEX", "VIEW_CLASS", "PROPERTIES_CLASS_NAME", "PROPERTIES") VALUES (''frmWrite'', ''tvOrders'', ''tvOrdersPRICE'', ' +
-      '''ORDERS'', ''PRICE'', 0, ''TcxGridDBTableView'', ''TcxSpinEditProperties'', ''Properties.ValueType = vtFloat'')');
+      '"COLUMN_INDEX", "VIEW_CLASS", "PROPERTIES_CLASS_NAME", "PROPERTIES", "WIDTH") VALUES (''frmWrite'', ''tvOrders'', ''tvOrdersPRICE'', ' +
+      '''ORDERS'', ''PRICE'', 0, ''TcxGridDBTableView'', ''TcxSpinEditProperties'', ''Properties.ValueType = vtFloat'', 72)');
     Exec(VConn, 'INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
       '"COLUMN_INDEX", "VIEW_CLASS", "CAPTION", "WIDTH") VALUES (''frmWrite'', ''tvOther'', ''tvOtherTOTAL'', ' +
       '''ORDERS'', ''TOTAL'', 0, ''TcxGridDBTableView'', ''Sum total'', 99)');
@@ -1146,16 +1146,16 @@ begin
       VRows := LoadGridWriteRows(VConn, 'frmWrite', 'tvOrders', 'orders');
       CheckText('L1 rows of the table with kinds data / calc / lookup / unbound; the stored column first, then rowid order',
         RowNames(VRows), 'PRICE,ID,QTY,STATUS_ICON,TOTAL,STATUS_NAME,NOTE,LABEL_TEXT,');
-      Check('L2 the stored row: its COLUMN_NAME and editor; the others: label and width, no column name',
+      Check('L2 the stored row: its COLUMN_NAME, editor and WIDTH; the others: label, no column name, no width (DISPLAY_WIDTH = characters)',
         (VRows[0].ColumnName = 'tvOrdersPRICE') and (VRows[0].EditorClass = 'TcxSpinEditProperties')
         and (VRows[0].Editor = 'Properties.ValueType = vtFloat') and (VRows[0].Caption = 'Price') and (VRows[0].Width = 72)
-        and (VRows[1].ColumnName = '') and (VRows[1].Caption = 'Id') and (VRows[1].Width = 40) and (VRows[1].Kind = frkData));
+        and (VRows[1].ColumnName = '') and (VRows[1].Caption = 'Id') and (VRows[1].Width = 0) and (VRows[1].Kind = frkData));
       Check('L3 kinds and unbound entries: kind, UNBOUND_KIND, bodies',
         (VRows[3].Kind = frkGraphical) and (VRows[3].UnboundKind = fukGraphic) and (VRows[3].DrawCellBody = DRAW_BODY)
         and (VRows[4].Kind = frkCalc) and (VRows[5].Kind = frkLookup) and (VRows[7].UnboundKind = fukText)
         and (VRows[7].DisplayTextBody = TEXT_BODY) and (VRows[2].UnboundKind = fukNone));
       VRows := LoadGridWriteRows(VConn, 'frmWrite', 'tvOther', 'ORDERS');
-      Check('L4 a stored CAPTION / WIDTH win over DISPLAY_LABEL / DISPLAY_WIDTH',
+      Check('L4 a stored CAPTION wins over DISPLAY_LABEL; a stored WIDTH counts',
         (VRows[0].FieldName = 'TOTAL') and (VRows[0].Caption = 'Sum total') and (VRows[0].Width = 99)
         and (VRows[0].ColumnName = 'tvOtherTOTAL'));
       Check('L5 a table without rows gives none', Length(LoadGridWriteRows(VConn, 'frmWrite', 'tvOrders', 'NOSUCH')) = 0);
@@ -1634,17 +1634,17 @@ begin
   CreateRepository(pPath, REPO_SCHEMA_VERSION);
   VConn := OpenRepository(pPath, False);
   try
-    InsertField(VConn, 'ORDERS', 'ID', Null, 'Id', 40, '', '', '');
+    InsertField(VConn, 'ORDERS', 'ID', Null, 'Id', 40, '', '', ''); { 40 characters: must not become 40 pixels }
     InsertField(VConn, 'ORDERS', 'QTY', 1, 'Qty', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'STATUS_ICON', 10, 'State', 24, 'graphic', '', DRAW_BODY);
-    InsertField(VConn, 'ORDERS', 'PRICE', 1, 'Price', 72, '', '', '');
+    InsertField(VConn, 'ORDERS', 'PRICE', 1, 'Price', 12, '', '', '');
     InsertField(VConn, 'ORDERS', 'TOTAL', 2, 'Total', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'STATUS_NAME', 3, 'Status', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'NOTE', 1, 'Note', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'LABEL_TEXT', 10, 'Label', 80, 'text', FDGP_TEXT_BODY, '');
     Exec(VConn, 'INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
-      '"COLUMN_INDEX", "VIEW_CLASS", "PROPERTIES_CLASS_NAME", "PROPERTIES") VALUES (''frmFdgp'', ''fvOrders'', ''fvOrdersPRICE'', ' +
-      '''ORDERS'', ''PRICE'', 0, ''TcxGridDBTableView'', ''TcxSpinEditProperties'', ''Properties.ValueType = vtFloat'')');
+      '"COLUMN_INDEX", "VIEW_CLASS", "PROPERTIES_CLASS_NAME", "PROPERTIES", "WIDTH") VALUES (''frmFdgp'', ''fvOrders'', ''fvOrdersPRICE'', ' +
+      '''ORDERS'', ''PRICE'', 0, ''TcxGridDBTableView'', ''TcxSpinEditProperties'', ''Properties.ValueType = vtFloat'', 72)');
   finally
     VConn.Free;
   end;
