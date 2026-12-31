@@ -2804,7 +2804,7 @@ Described in [project-facts](../../docs/wiki/Features.md).
 Recursive deep-property enumerator for a class: flattens its own and inherited properties into dotted paths, recursing into class-typed properties.
 
 ```text
-drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...] (recursive deep-property enumerator: flattened dotted paths of a class's own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book's #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); types recovered by the ancestry-bridge are memoized back into the index automatically -- --no-write-back forces a read-only, non-mutating query; --min-visibility filters emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)
+drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...] (recursive deep-property enumerator: flattened dotted paths of a class's own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book's #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); the index is only read: the type of a property declared again without one is stored while the index is made (--no-write-back is accepted and changes nothing); --min-visibility filters emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2815,7 +2815,7 @@ drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval
 | `--progress-interval` | `S` | seconds between two progress lines. |  |
 | `--no-to-persistent` |  | go on above TPersistent, up to TObject. |  |
 | `--refs-as-leaves` |  | draw references to other components as leaves instead of expanding them. |  |
-| `--no-write-back` |  | do not write the result back to the source file. |  |
+| `--no-write-back` |  | accepted from older scripts; the command only reads the index. |  |
 | `--min-visibility` |  | lowest visibility included: published or public. |  |
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |

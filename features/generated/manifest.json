@@ -1,7 +1,7 @@
 {
-  "product": "2.16.0",
-  "extractor": "2.14.0",
-  "resolver": "2.13.0",
+  "product": "2.15.0",
+  "extractor": "2.16.0",
+  "resolver": "2.16.0",
   "schema": 30,
   "groups": [
     {
@@ -949,13 +949,12 @@
             {
               "name": "--workers",
               "arg": "N",
-              "summary": "threads that read files, default 1; at most the logical processors - 2, in the 32-bit engine at most 8."
+              "summary": "number of parallel parse workers; default: from the CPU count."
             }
           ]
         }
       ],
       "audience": "both",
-      "pitfalls": ["--workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8."],
       "questions": [
         {
           "ask": "How do I index a big folder or library faster on a many-core machine?",
@@ -972,10 +971,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-31",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.15.0",
-        "surfaceHash": "ae04ca661b5340f706f105164f4df91336b3ea8a3c650fe4aaedb03349998986"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -11324,7 +11323,7 @@
       "summary": "Draws the letters of each font in its size and says which are too small to read, which sizes a bitmap font does not have, and which fonts are missing on this PC",
       "intro": "Read this when texts look small on another screen, when a form looks different on the PC of a colleague, or when your team wants to agree on its fonts. It shows why 8 points of Calibri are smaller than 8 points of Tahoma.",
       "help": {
-        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8; in code it follows a size that comes from constants or, since 2.16, from the size in the form file. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
+        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8; in code it follows a size that comes from constants. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
         "when": "Use them before a release, after a change of the font, and when several developers work on the same forms. Leave font-not-on-this-pc off on a build server: its result depends on the PC. Form Check runs all four.",
         "example": "drag-lint lint-all --db App.sqlite --enable font-too-small-to-read,font-size-not-in-font",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. A library index is not needed. --json prints the findings as JSON."
@@ -11349,9 +11348,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-31",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.15.0",
+        "build": "2.13.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -24158,9 +24157,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-31",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.15.0",
+        "build": "2.13.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -28905,7 +28904,7 @@
       "intro": "Use this when a panel or a group box is only a frame that you no longer want. form-remove-container takes the object out of the form file and its field out of the class, and gives the controls inside the numbers they need to stand at the same place on the screen. It does this only when nothing it can see depends on the container. Every other case is refused, and the answer names the file and the line.",
       "help": {
         "what": "`drag-lint form-remove-container --project <x.dproj>` lists the panels and group boxes of the forms: which can go, and for every other one the reasons with file and line. With `--form` and `--name` it shows the changes for one of them, and with `--apply` it writes the form file and the unit: both or none, with a backup beside each. `--undo` gives both files their old bytes again.",
-        "when": "Use it when you clean up an old form and a frame around some fields has no purpose any more. A container with events is refused, and so is one that the code uses, or one whose place the controls beside it would take.",
+        "when": "Use it when you clean up an old form and a frame around some fields has no purpose any more. A container with `Align`, `Anchors` or events is refused, and so is one that the code uses.",
         "example": "```text\ndrag-lint form-remove-container --project App.dproj\ndrag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1\ndrag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1 --apply\ndrag-lint form-remove-container --project App.dproj --undo\n```\n\nThe first two commands write nothing. The third one builds the project before and after the change and writes only when it still compiles. The last one takes it back.",
         "flags": "`--form <x.dfm>` and `--name <Panel>` choose the container. `--apply` writes, `--undo` takes the last run back. `--no-compile-gate` writes without a build. `--json` or `--preview-json` choose another format."
       },
@@ -28978,7 +28977,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]", "                               takes a panel or a group box off a form: the object leaves the form file, its field leaves the class, and its controls stay where they stand on the screen; a preview unless --apply is given", "                               Without --name every TPanel, TGroupBox and TRzPanel is listed, the refused ones with their reasons. --form takes a path or a file name.", "                               Changed: Left, Top, Align and Anchors of its controls, so that they stand at the same pixels at every size of the form, the font a control took from it, and TabOrder. Its caption and its border go.", "                               Refused with file and line, for example: code uses the container or the place of one of its controls; it has an event or another colour than its parent; controls docked beside it would take its room; a form inherits this one; a radio button inside; a control beside it overlaps it.", "                               --apply builds the project before and after and writes the form file and the unit, or nothing; --no-compile-gate writes without a build. A backup stays beside each file. A binary .dfm is refused.", "                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.", "                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag."]
+          "help": ["  drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]", "                               takes a panel or a group box off a form: the object leaves the form file, its field leaves the class, and its controls stay where they stand on the screen; a preview unless --apply is given", "                               Without --name every TPanel and TGroupBox is listed, the refused ones with their reasons. --form takes a path or a file name.", "                               Changed: Left and Top of its controls, anchors that held a control to the right or lower edge of it, the font a control took from it, and TabOrder. Its caption and its border go.", "                               Refused with file and line, for example: code uses the container or the place of one of its controls; it has Align, Anchors, an event or another colour than its parent; a form inherits this one; a radio button inside; a control beside it overlaps it.", "                               --apply builds the project before and after and writes the form file and the unit, or nothing; --no-compile-gate writes without a build. A backup stays beside each file. A binary .dfm is refused.", "                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.", "                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -28993,10 +28992,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-31",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.15.0",
-        "surfaceHash": "a2d09e10136e156ec22feceb3c111ed111f8afb2fdb4fb40fee844ec90b69335"
+        "build": "2.13.0",
+        "surfaceHash": "7ba30d51b13fcff21f6731b64eda668f786531d2e26118754c1e91d34a052a6d"
       }
     },
     {
@@ -31448,7 +31447,7 @@
             }
           ],
           "helpOrder": 93,
-          "help": ["  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)", "    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)"]
+          "help": ["  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)", "    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (nothing is written to the index)"]
         }
       ],
       "audience": "both",
@@ -32006,17 +32005,17 @@
       "summary": "Recursive deep-property enumerator for a class: flattens its own and inherited properties into dotted paths, recursing into class-typed properties",
       "intro": "List every property of a class, including inherited and nested ones, as dotted paths; the raw material for writing conversion rules.",
       "help": {
-        "what": "`drag-lint proptree --qname <Class>` lists every property of a class as a flattened dotted path (`Font.Name`, `Columns.Items.Width`), covering its own and inherited properties and recursing into class-typed properties down to a depth. It reads the index; types recovered through the ancestry bridge are written back unless `--no-write-back` is given.",
+        "what": "`drag-lint proptree --qname <Class>` lists every property of a class as a flattened dotted path (`Font.Name`, `Columns.Items.Width`), covering its own and inherited properties and recursing into class-typed properties down to a depth. It only reads the index: the type of a property that is declared again without one (`property Align;`) is stored while the index is made.",
         "when": "Use it when you write conversion rules or a persistence mapping and need the exact property paths of a component class, including the inherited ones.",
         "example": "```text\ndrag-lint proptree --qname Vcl.StdCtrls.TEdit --depth 3 --min-visibility published --db C:\\drag-lint-index\\library-Win64-D13.sqlite\nTEdit  (2908 properties, truncated)\nAlign: TAlign [scalar]\nAlignment: TAlignment [scalar]\nAnchors: TAnchors [scalar]\n```\n\nprints one dotted path per property (the output is long; five lines shown) and says `truncated` when it cut the list.",
-        "flags": "`--qname <X>` the class; `--depth N` the recursion depth (default 5, or the `#depth` of a `--rules` book); `--refs-as-leaves` leaves TComponent-typed properties unexpanded; `--min-visibility published|public` filters leaves; `--no-write-back` keeps the query read-only; `--format text|json` or `--json`; `--db` is repeatable."
+        "flags": "`--qname <X>` the class; `--depth N` the recursion depth (default 5, or the `#depth` of a `--rules` book); `--refs-as-leaves` leaves TComponent-typed properties unexpanded; `--min-visibility published|public` filters leaves; `--no-write-back` is accepted from older scripts and changes nothing; `--format text|json` or `--json`; `--db` is repeatable."
       },
       "wikiPage": "proptree",
       "surfaces": [
         {
           "type": "cli",
           "verb": "proptree",
-          "usage": "drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...] (recursive deep-property enumerator: flattened dotted paths of a class's own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book's #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); types recovered by the ancestry-bridge are memoized back into the index automatically -- --no-write-back forces a read-only, non-mutating query; --min-visibility filters emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)",
+          "usage": "drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...] (recursive deep-property enumerator: flattened dotted paths of a class's own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book's #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); the index is only read: the type of a property declared again without one is stored while the index is made (--no-write-back is accepted and changes nothing); --min-visibility filters emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)",
           "flags": [
             {
               "name": "--qname",
@@ -32048,7 +32047,7 @@
             },
             {
               "name": "--no-write-back",
-              "summary": "do not write the result back to the source file."
+              "summary": "accepted from older scripts; the command only reads the index."
             },
             {
               "name": "--min-visibility",
@@ -32069,7 +32068,7 @@
             }
           ],
           "helpOrder": 91,
-          "help": ["  drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...]   (recursive deep-property enumerator: flattened dotted paths of a class's own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book's #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); types recovered by the ancestry-bridge are memoized back into the index automatically -- --no-write-back forces a read-only, non-mutating query; --min-visibility filters emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)"]
+          "help": ["  drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...]   (recursive deep-property enumerator: flattened dotted paths of a class's own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book's #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); the index is only read: the type of a property declared again without one is stored while the index is made (--no-write-back is accepted and changes nothing); --min-visibility filters emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)"]
         }
       ],
       "audience": "both",

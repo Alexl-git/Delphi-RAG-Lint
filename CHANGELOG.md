@@ -5,6 +5,19 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.16.0 -- unreleased
 
+The index of every project and library is made again once after this update.
+
+### Index
+- **Fields behind `var` in a class or record** (`private var FOne: Integer;`) are fields. They were unit variables, so nothing found their class. A `class var` stays a variable.
+- **`exports Leak(P: Pointer) name 'LeakA', ...`**: a parameter list, or `resident`, no longer makes the rest of the list a syntax error; every name leads to its routine.
+- `function A: Integer; assembler asm ... end;`: the missing semicolon before `asm`, which Delphi accepts, no longer hides the routine behind it.
+- **An include file that begins inside a section of its unit** (`type`, `const`, `var` or `resourcestring` stands in the unit, the first declaration in the file) is read with that word in mind. Its first declarations were lost.
+- `TFoo.Create` no longer leads to `class constructor Create`, nor `Destroy` to `class destructor Destroy`: nobody calls those by name.
+- Calls and properties in the main block of a program and in `initialization` lead into the library, as those in a routine did: `List.Sorted := True`, `Grid.OnClick := Handler`.
+- `with Application do OnException := Form1.Caught;`: a `with` over a variable of the library finds its members.
+- **`property Align;`** (declared again without a type): the type is stored while the index is made, also when it comes from a class of the library. `proptree`
+  stored it while it ran; it only reads now, as every report does. `--no-write-back` is still accepted and changes nothing.
+
 ### Forms
 - **form-remove-container** takes away containers with `Align` and `Anchors`, and containers whose controls have them: the controls get the values that keep them at the same pixels at every size of the form. When a place cannot be calculated, the answer says why. `TRzPanel` of Raize is new.
 - **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.

@@ -1,6 +1,6 @@
 unit DLT.T4fs13.ProptreeProgress;
 
-/// <summary>Twin of run_proptree_progress.ps1 (engine 1.20.6, T2e): progress lines on STDERR for proptree and convert-scaffold (`--progress-interval S`) and the info capability keys. Arms: a default run == --progress-interval 0 (streams merged, byte-identical, no "progress"); c a non-digit interval -> exit 2 naming the flag; d convert-apply / convert-validate reject the flag (exit 3); e info --json capabilities are JSON true; b (library) >= 2 progress lines on STDERR on TcxGrid --depth 4 (killed at the second), on TFDQuery exact keys in order, monotone, STDOUT still proptree/2; f (library copy) kill-safety of the default write-back: PRAGMA integrity_check = ok after the kill.</summary>
+/// <summary>Twin of run_proptree_progress.ps1 (engine 1.20.6, T2e): progress lines on STDERR for proptree and convert-scaffold (`--progress-interval S`) and the info capability keys. Arms: a default run == --progress-interval 0 (streams merged, byte-identical, no "progress"); c a non-digit interval -> exit 2 naming the flag; d convert-apply / convert-validate reject the flag (exit 3); e info --json capabilities are JSON true; b (library) >= 2 progress lines on STDERR on TcxGrid --depth 4 (killed at the second), on TFDQuery exact keys in order, monotone, STDOUT still proptree/2; f (library copy) a run that is killed (up to 2.15 it wrote types back; since 2.16 it only reads): PRAGMA integrity_check = ok after the kill.</summary>
 /// <remarks>Twin of run_proptree_progress.ps1; 38 checks as the runner (1:1, same labels; the c loop is 5 values x 2 labels). The runner's b/f arms run only with -LibDb (its SKIP otherwise): the twin runs them whenever the platform library exists, on a scratch COPY (DLT.T3s5b.Common TT3s5bLib, one per process; f copies it once more as the runner does), and Assert.Pass-es them without it. The runner's DlSqlite integrity check is DLT.T4fs8.Common TS8Sql over the engine's sqlite3.dll. The kill in f is a live TT4fPipe session. Category t4fs13.</remarks>
 
 interface
@@ -72,7 +72,7 @@ const
   IdB7 = 'b7 verb=proptree, class=the qname, max_depth=4, 0 <= depth <= 4';
   IdB8 = 'b8 STDOUT is still proptree/2 with the same node count as without the flag';
   IdB9 = 'b9 without the flag: no progress line on STDERR';
-  IdF1 = 'f1 a progress line arrived while the default (write-back) run was live, and it was killed';
+  IdF1 = 'f1 a progress line arrived while the default run was live, and it was killed';
   IdF2 = 'f2 PRAGMA integrity_check on the killed copy = ok';
   IdF3 = 'f3 proptree --no-write-back on the killed copy still answers';
   ProgFixSrc = '''
