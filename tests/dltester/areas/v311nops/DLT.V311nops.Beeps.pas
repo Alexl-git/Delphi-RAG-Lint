@@ -163,7 +163,7 @@ begin
     begin
       try
         TDLBeeps.Watched(procedure begin Ran:= True; end);
-      except
+      except  // dl:ok try-except-swallowed@5736 -- REVIEWED 2026-12-30 ROBUST315: kept in Fault, and the test fails when Fault is not empty
         on E: Exception do Fault:= E.ClassName + ': ' + E.Message;
       end;
     end);
