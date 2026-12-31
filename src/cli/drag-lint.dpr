@@ -711,6 +711,7 @@ uses
   DRagLint.Report.FindingsSource in '..\report\DRagLint.Report.FindingsSource.pas',
   DRagLint.Report.ChangeHistory in '..\report\DRagLint.Report.ChangeHistory.pas',
   DRagLint.Report.TestReach in '..\report\DRagLint.Report.TestReach.pas',
+  DRagLint.Report.Texts in '..\report\DRagLint.Report.Texts.pas',
   DRagLint.Report.RepairOrder in '..\report\DRagLint.Report.RepairOrder.pas',
   DRagLint.Report.RepairOrderText in '..\report\DRagLint.Report.RepairOrderText.pas',
   DRagLint.Report.RepairOrderHtml in '..\report\DRagLint.Report.RepairOrderHtml.pas',
