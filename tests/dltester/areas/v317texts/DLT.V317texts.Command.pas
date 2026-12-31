@@ -294,7 +294,7 @@ begin
   Read(['--skip-marked']);
   Assert.IsTrue(FKeys.Count < All);
   Assert.IsTrue(FKeys.Count > 0);
-  for var Key: string in FKeys do Assert.AreEqual('', FRows[Key]['no_user_text'], Key);
+  for var Key: string in FKeys do Assert.AreEqual('', Cell(Key, 'no_user_text'), Key);
 end;
 
 procedure TDLV317TextsTest.NoPassword;
@@ -309,7 +309,7 @@ begin
   Read;
   var Before: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
-    for var Key: string in FKeys do Before.Add(Key, FRows[Key]['text_hash']);
+    for var Key: string in FKeys do Before.Add(Key, Cell(Key, 'text_hash'));
     ChangeForm('uTextMain', '        ''Red''', '        ''Blue'''#13#10'        ''Red''');
     ChangeForm('uTextMain', '    Columns = <', '    Columns = <'#13#10'      item'#13#10'        FieldName = ''NEW'''#13#10'        Title.Caption = ''New'''#13#10'      end');
     ChangeForm('uTextMain', '    Panels = <', '    Panels = <'#13#10'      item'#13#10'        Text = ''First'''#13#10'      end');

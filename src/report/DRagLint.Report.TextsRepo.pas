@@ -17,7 +17,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   Data.DB,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema;

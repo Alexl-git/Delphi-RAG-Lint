@@ -31,7 +31,6 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   DRagLint.Core.Encoding,
-  DRagLint.Core.Model,
   DRagLint.Parser.SecretMask,
   DRagLint.Report.FormSource,
   DRagLint.Report.FormTree;
@@ -275,21 +274,21 @@ begin
   if pText = '' then
     Exit;
   var Source:= FForm.Rows[pRow];
-  var Found:= Default(TFoundText);
-  Found.ObjectKey:= FForm.Keys[Source.ObjectOrdinal];
-  Found.PropPath:= FPaths[pRow];
-  Found.Row.Kind:= if pInList then tkFormList else tkForm;
-  Found.Row.Text:= if pNoText = SECRET_REASON then MASKED_VALUE else pText;
-  Found.Row.NoText:= pNoText;
-  Found.Row.Key:= FormTextKey(FUnit, Found.ObjectKey, FPaths[pRow] + (if pInList or FNoName[pRow] then '#' + TextHash(Found.Row.Text) else ''));
-  Found.Row.Place:= PlaceOf(Source.ObjectOrdinal);
-  Found.Row.FilePath:= FForm.Path;
-  Found.Row.Line:= Source.StartLine;
-  Found.Row.Prop:= FPaths[pRow];
-  Found.Row.ItemNo:= FItemNos[pRow];
-  FFound.Add(Found);
+  var One:= Default(TFoundText);
+  One.ObjectKey:= FForm.Keys[Source.ObjectOrdinal];
+  One.PropPath:= FPaths[pRow];
+  One.Row.Kind:= if pInList then tkFormList else tkForm;
+  One.Row.Text:= if pNoText = SECRET_REASON then MASKED_VALUE else pText;
+  One.Row.NoText:= pNoText;
+  One.Row.Key:= FormTextKey(FUnit, One.ObjectKey, FPaths[pRow] + (if pInList or FNoName[pRow] then '#' + TextHash(One.Row.Text) else ''));
+  One.Row.Place:= PlaceOf(Source.ObjectOrdinal);
+  One.Row.FilePath:= FForm.Path;
+  One.Row.Line:= Source.StartLine;
+  One.Row.Prop:= FPaths[pRow];
+  One.Row.ItemNo:= FItemNos[pRow];
+  FFound.Add(One);
   if not pInList and not FNoName[pRow] then
-    FByKey.AddOrSetValue(LowerCase(Found.ObjectKey + '/' + Found.PropPath), pText);
+    FByKey.AddOrSetValue(LowerCase(One.ObjectKey + '/' + One.PropPath), pText);
 end;
 
 { The lines of a list. }
