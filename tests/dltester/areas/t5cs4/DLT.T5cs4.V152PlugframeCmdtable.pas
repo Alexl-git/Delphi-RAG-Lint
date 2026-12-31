@@ -2,11 +2,11 @@ unit DLT.T5cs4.V152PlugframeCmdtable;
 
 /// <summary>Twin of tests\plugin\run_v152_PLUGFRAME_cmdtable.ps1: the 1.52 plugin command table -- package membership of
 /// Cmd152 and the six command units, one BuildCmd152Menu hook in Editor.pas with every menu-building line identical to the base
-/// commit, the headless table (ids, owners, hidden unless enabled, 20 rows) built into a fixture copy of the drag-lint root, and
+/// commit, the headless table (ids, owners, hidden unless enabled, 21 rows) built into a fixture copy of the drag-lint root, and
 /// every AfterCaption a row names existing in Editor.pas.</summary>
-/// <remarks>97 tests, in the runner's order: 21 package checks (7 units x file / .dpk contains / .dproj), 3 Editor.pas checks
+/// <remarks>100 tests, in the runner's order: 21 package checks (7 units x file / .dpk contains / .dproj), 3 Editor.pas checks
 /// (one hook, base extraction positive control, lines identical), 1 headless-buildable Cmd152, 1 row count, 6 required ids, 1
-/// hidden-unless-enabled, 1 AfterCaption anchors, then the 63 checks of the runner's generated Cmd152Check.dpr (run with
+/// hidden-unless-enabled, 1 AfterCaption anchors, then the 66 checks of the runner's generated Cmd152Check.dpr (run with
 /// --allow-visible, as the runner does while -EnabledIds is not empty). The table is the process-global Cmd152Table of DLTester1,
 /// which links the same headless units (Cmd152, Cmd.CheckInit, Cmd.IdxRange, Cmd.FieldRepo); the base Editor.pas comes from
 /// `git show` on this worktree. Category t5cs4.</remarks>
@@ -51,9 +51,9 @@ uses
   DragLint.Plugin.Cmd152;
 
 const
-  CHECKS = 97;
+  CHECKS = 100;
   BASE_REF = 'b8b896811';
-  EXACT_COUNT = 20;
+  EXACT_COUNT = 21;
   MIN_BASE_LINES = 50;
   GIT_TIMEOUT_MS = 60000;
   PLUG = 'src\delphi-plugin\';
@@ -61,12 +61,13 @@ const
     'DragLint.Plugin.Cmd.IdxRange', 'DragLint.Plugin.Cmd.FixMarker', 'DragLint.Plugin.Cmd.FieldRepo', 'DragLint.Plugin.Cmd.ExtractConst');
   REQ_IDS: array[0..5] of string = ('check-init', 'disable-rule', 'extract-constant', 'field-repository', 'fix-marker', 'idx-range');
   REQ_LANES: array[0..5] of string = ('HBIDE', 'DISRULE', 'XCONST', 'TTIDE', 'VSFIX', 'IDXRANGE2');
-  ENABLED_IDS: array[0..18] of string = ('field-repository', 'field-repository-02-refresh', 'field-repository-03-orm',
+  ENABLED_IDS: array[0..19] of string = ('field-repository', 'field-repository-02-refresh', 'field-repository-03-orm',
     'field-repository-04-dataservice', 'field-repository-05-memtable', 'field-repository-06-paramarray',
     'field-repository-07-read-dataset', 'field-repository-08-read-form', 'field-repository-09-select-fields',
     'field-repository-10-grid-copy', 'field-repository-11-read-grid', 'field-repository-12-read-all-grids',
     'field-repository-13-write-grid', 'field-repository-14-gen-calc', 'field-repository-15-gen-events',
-    'field-repository-16-lookup-source', 'field-repository-17-setup-like', 'field-repository-18-preview-change', 'check-init');
+    'field-repository-16-lookup-source', 'field-repository-17-setup-like', 'field-repository-18-suggest-by-name',
+    'field-repository-19-preview-change', 'check-init');
   MENU_LINE = '\bAddWrappedItem\(|\bAddSeparator\(|\bAddSectionHeader\(|\.Caption\s*:=';
   HOOK_FACTORY_LINE = 'Result:= AddWrappedItem(AParent, ACaption, AClick);';
   PROGRESS_FORM_LINE = 'Form.Caption:= ''drag-lint Call Graph'';';
