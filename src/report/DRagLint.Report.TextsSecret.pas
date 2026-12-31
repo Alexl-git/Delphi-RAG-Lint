@@ -8,6 +8,7 @@ interface
 
 uses
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   DRagLint.Parser.SecretMask;
 
 const
@@ -26,7 +27,7 @@ type
     FPlaceholder: TRegEx;
     function HasToken(const pText: string): Boolean;
   public
-    /// <summary>Compiles the expressions.</summary>
+    /// <summary>Creates the check and compiles its expressions.</summary>
     constructor Create;
     /// <summary>Frees the mask.</summary>
     destructor Destroy; override;

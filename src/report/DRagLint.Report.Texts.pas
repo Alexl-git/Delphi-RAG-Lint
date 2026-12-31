@@ -80,7 +80,7 @@ type
     FKeys: TDictionary<string, Integer>; { how often a key was asked for, lower case }
     FSecrets: TTextSecrets;
   public
-    /// <summary>An empty list.</summary>
+    /// <summary>Creates an empty list.</summary>
     constructor Create;
     /// <summary>Frees the list.</summary>
     destructor Destroy; override;
@@ -184,6 +184,7 @@ uses
   System.Hash,
   System.RegularExpressions,
   DRagLint.Core.Encoding,
+  DRagLint.Core.NameRegEx,
   DRagLint.Parser.SecretMask;
 
 const
