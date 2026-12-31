@@ -136,6 +136,9 @@ begin
       for var Maker: TMaker in OWN do PutUser(Folder, 'EfUse_' + Maker.Id, 'EfMakeLib', Maker.TypeName, Maker.Make);
       for var Maker: TMaker in REFUSED do PutUser(Folder, 'EfUse_' + Maker.Id, 'EfMakeLib', Maker.TypeName, Maker.Make);
     end;
+    FFx.Put('use\EfLists.pas', string.Join(#13#10, ['unit EfLists;', '', 'interface', '', 'uses', '  EfMakeLib;', '', 'var', '  OtherList: TOpenObjs;', '', 'implementation', '', 'end.', '']));
+    PutUser('use', 'EfOther_append', 'EfMakeLib, EfLists', 'TObjs', 'TObjs.Create;'#13#10'  OtherList.Append(nil)');
+    PutUser('use', 'EfOther_has', 'EfMakeLib, EfLists', 'TObjs', 'TObjs.Create;'#13#10'  OtherList.Has(nil)');
     PutHeir('EfHeir_plain', 'EfMakeLib');
     PutHeir('EfHeir_in_list', 'EfMakeTwin');
     S5Go(FFx, FFx.Work, ['index', FFx.P('lib'), '--deep', '--db', LibDb, '--library-db', NONE]);
@@ -151,6 +154,8 @@ begin
       CheckPlan('refuse_library_' + Maker.Id, 'EfUse_' + Maker.Id, UseDb, LibDb, False);
       CheckPlan('refuse_project_' + Maker.Id, 'EfUse_' + Maker.Id, AllDb, NONE, False);
     end;
+    CheckPlan('other_list_append', 'EfOther_append', UseDb, LibDb, False);
+    CheckPlan('other_list_has', 'EfOther_has', UseDb, LibDb, True);
     CheckPlan('heir_plain', 'EfHeir_plain', UseDb, LibDb, True);
     CheckPlan('heir_in_list', 'EfHeir_in_list', UseDb, LibDb, False);
     CheckRtl;
@@ -175,7 +180,7 @@ end;
 { One id per check of SetupFixture. }
 function CheckIds: TArray<string>;
 begin
-  Result:= ['no_source_refused', 'heir_plain', 'heir_in_list'];
+  Result:= ['no_source_refused', 'heir_plain', 'heir_in_list', 'other_list_append', 'other_list_has'];
   for var Maker: TMaker in OWN do Result:= Result + ['own_library_' + Maker.Id, 'own_project_' + Maker.Id];
   for var Maker: TMaker in REFUSED do Result:= Result + ['refuse_library_' + Maker.Id, 'refuse_project_' + Maker.Id];
   for var Maker: TMaker in RTL do Result:= Result + ['rtl_' + Maker.Id];

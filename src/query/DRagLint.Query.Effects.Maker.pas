@@ -32,6 +32,13 @@ type
       IsCertain: Boolean;
       Line, Col: Integer;
     end;
+    TCallee = record
+      Store    : ISymbolStore;
+      Symbol   : TSymbol;     { Id = 0: in no index }
+      Receiver : string;      { without a leading Self }
+      Arguments: Integer;     { -1: not known }
+      IsFixed, IsRaised: Boolean;
+    end;
   strict private
     FStore  : ISymbolStore;
     FLibrary: ISymbolStore;
@@ -54,6 +61,10 @@ type
     function IsOwnField(const APlace: TPlace; const ABody, AName: string): Boolean;
     function HandsOutSelf(const APlace: TPlace; const ABody: string): string;
     function AssignsOutside(const APlace: TPlace; const ABody: string): string;
+    function CalleeOf(const APlace: TPlace; const ABody: string; const ALines: TArray<string>; const ACall: TCallRow): TCallee;
+    function FollowsOwn(const APlace: TPlace; const ACall: TCallRow; const ACallee: TCallee): Boolean;
+    procedure FollowStatic(const APlace: TPlace; const ACallee: TCallee);
+    class function IsHarmless(const ACall: TCallRow; const ACalls: TArray<TCallRow>; const ACallee: TCallee): Boolean; static;
     function JudgeCall(const APlace: TPlace; const ABody: string; const ALines: TArray<string>; const ACall: TCallRow; const ACalls: TArray<TCallRow>): string;
     function Judge(const APlace: TPlace): string;
   public
@@ -76,6 +87,13 @@ type
     /// AIsFixed is False: with nil as the owner nobody gets it.</remarks>
     function Outside(const AStore: ISymbolStore; const AClass: TSymbol; const AMakerStore: ISymbolStore; const AMakers: TArray<TSymbol>;
       AIsFixed: Boolean; out AUnread: string): string;
+    /// <summary>What a call of a method writes into its object, when the object is of the class that declares the method.</summary>
+    /// <param name="AStore">The index that holds AMethods.</param>
+    /// <param name="AMethods">The methods the call may run.</param>
+    /// <returns>A text that names the routine and the write; '' when none was found, which proves nothing.</returns>
+    /// <remarks>The stored fact of a virtual method, and of each caller of one, is "not known". An override in a class below may do
+    /// otherwise: for a refactoring that has to leave a call where it is when it probably changes something.</remarks>
+    function WritesObject(const AStore: ISymbolStore; const AMethods: TArray<TSymbol>): string;
     /// <summary>Are the arguments of a call constants, or names the caller owns?</summary>
     /// <param name="AText">Source from the first character behind the called name, comments and strings blanked.</param>
     /// <param name="AOwn">The names the caller owns.</param>
@@ -154,12 +172,14 @@ end;
 { Stands the field declared on a line in a `class var` section? The nearest line above that opens a section or declares a member decides. }
 function IsClassVariable(const ALines: TArray<string>; ALine: Integer): Boolean;
 begin
+  var LClassVar: TRegEx:= TRegEx.Create('\bclass\s+(var|threadvar)\b', [roIgnoreCase]);
+  var LOpens: TRegEx:= TRegEx.Create('^\s*(strict\s+)?(private|protected|public|published|automated|var|threadvar|const|type)\b|=\s*(packed\s+)?class\b' +
+    '|^\s*(class\s+)?(procedure|function|constructor|destructor|property|operator)\b', [roIgnoreCase]);
   for var LLine: Integer:= ALine downto 1 do
   begin
     var LText: string:= MaskLinePreservingColumns(ALines[LLine - 1]);
-    if TRegEx.IsMatch(LText, '\bclass\s+(var|threadvar)\b', [roIgnoreCase]) then Exit(True);
-    if TRegEx.IsMatch(LText, '^\s*(strict\s+)?(private|protected|public|published|automated|var|threadvar|const|type)\b|=\s*(packed\s+)?class\b' +
-      '|^\s*(class\s+)?(procedure|function|constructor|destructor|property|operator)\b', [roIgnoreCase]) then Exit(False);
+    if LClassVar.IsMatch(LText) then Exit(True);
+    if LOpens.IsMatch(LText) then Exit(False);
   end;
   Result:= False;
 end;
@@ -414,7 +434,7 @@ begin
           LDecl.Symbol.ImplEndLine:= LMember.StartLine;
           if not BodyOf(LDecl, LAll) then Exit(rtUnknown);
           if LMember.Kind in FIELDS then
-            Exit(if IsClassVariable(FSources[LClass.Store.GetFilePath(LMember.FileId)], LMember.StartLine) then rtOutside else rtInside);
+            Exit(if IsClassVariable(LinesOf(LClass.Store.GetFilePath(LMember.FileId)), LMember.StartLine) then rtOutside else rtInside);
           Exit(if TRegEx.IsMatch(LAll[0], '\bclass\s+property\b', [roIgnoreCase]) then rtOutside else rtInside);
         end;
   Result:= rtUnknown;
@@ -444,14 +464,18 @@ end;
 function TMakerCheck.HandsOutSelf(const APlace: TPlace; const ABody: string): string;
 begin
   Result:= '';
+  var LCallHead: TRegEx:= TRegEx.Create('\b([a-z_]\w*)(\.\w+)*\.\w+\s*\([^();]*$', [roIgnoreCase]);
+  var LLeftSide: TRegEx:= TRegEx.Create('(?:;|\bbegin\b|\bthen\b|\belse\b)\s*([a-z_]\w*)\s*:=\s*$', [roIgnoreCase]);
+  var LStatementEnd: TRegEx:= TRegEx.Create('^\s*(;|\bend\b|\belse\b)', [roIgnoreCase]);
+  var LHasResult: TRegEx:= TRegEx.Create('(^|\))\s*:');
   for var LSelf: TMatch in TRegEx.Matches(ABody, '\bself\b(?!\s*\.)', [roIgnoreCase]) do
   begin
     { AOwner.InsertComponent(Self): with nil as the argument nobody gets it }
-    var LCall: TMatch:= TRegEx.Match(Copy(ABody, 1, LSelf.Index - 1), '\b([a-z_]\w*)(\.\w+)*\.\w+\s*\([^();]*$', [roIgnoreCase]);
+    var LCall: TMatch:= LCallHead.Match(Copy(ABody, 1, LSelf.Index - 1));
     if APlace.IsFixed and LCall.Success and (RootKind(APlace, ABody, LCall.Groups[1].Value) = rtParam) then Continue;
     { FList:= Self keeps the object in itself, unless the routine gives that field away }
-    var LKeep: TMatch:= TRegEx.Match(Copy(ABody, 1, LSelf.Index - 1), '(?:;|\bbegin\b|\bthen\b|\belse\b)\s*([a-z_]\w*)\s*:=\s*$', [roIgnoreCase]);
-    if LKeep.Success and TRegEx.IsMatch(Copy(ABody, LSelf.Index + Length(WORD_SELF), MaxInt), '^\s*(;|\bend\b|\belse\b)', [roIgnoreCase]) and
+    var LKeep: TMatch:= LLeftSide.Match(Copy(ABody, 1, LSelf.Index - 1));
+    if LKeep.Success and LStatementEnd.IsMatch(Copy(ABody, LSelf.Index + Length(WORD_SELF), MaxInt)) and
       IsOwnField(APlace, ABody, LKeep.Groups[1].Value) and
       not TRegEx.IsMatch(ABody, '(:=|\(|,)\s*' + LKeep.Groups[1].Value + '\s*(;|\)|,)', [roIgnoreCase]) then Continue;
     Exit('gives Self to other code');
@@ -461,7 +485,7 @@ begin
     for var LClass: TPlace in FChains[APlace.Chain] do
       for var LMember: TSymbol in LClass.Store.FindAllChildSymbols(LClass.Symbol.Id) do
         if (LMember.Kind in ROUTINES) and SameText(LMember.Name, LArg.Groups[1].Value) and not LMember.IsClassMethod and
-          not TRegEx.IsMatch(LMember.Signature, '(^|\))\s*:') then
+          not LHasResult.IsMatch(LMember.Signature) then
           if RootKind(APlace, ABody, LArg.Groups[1].Value) = rtUnknown then Exit('gives its method ' + LMember.Name + ' to other code');
 end;
 
@@ -473,88 +497,99 @@ begin
     if RootKind(APlace, ABody, LLeft.Groups[1].Value) = rtOutside then Exit('assigns ' + LLeft.Groups[1].Value + Trim(LLeft.Groups[2].Value));
 end;
 
+{ The routine a call runs as far as an index knows it, and what its arguments are. }
+function TMakerCheck.CalleeOf(const APlace: TPlace; const ABody: string; const ALines: TArray<string>; const ACall: TCallRow): TCallee;
+begin
+  Result:= Default(TCallee);
+  Result.Store:= APlace.Store;
+  Result.Arguments:= -1;
+  Result.Receiver:= Trim(ACall.Receiver);
+  if StartsText(WORD_SELF + '.', Result.Receiver) then Result.Receiver:= Copy(Result.Receiver, Length(WORD_SELF) + 2, MaxInt);
+  if ACall.EdgeTo > 0 then Result.Symbol:= APlace.Store.GetSymbolById(ACall.EdgeTo)
+  else if (ACall.Target <> '') and Assigned(FLibrary) then
+    for var LFound: TSymbol in FLibrary.FindSymbolsByQualifiedName(ACall.Target) do
+      if (LFound.Kind in ROUTINES) and (Result.Symbol.Id = 0) then
+      begin
+        Result.Symbol:= LFound;
+        Result.Store:= FLibrary;
+      end;
+  var LIndex: Integer:= ACall.Line - APlace.Symbol.ImplStartLine;
+  if (LIndex < 0) or (LIndex >= Length(ALines)) then Exit;
+  { names of this routine that are no parameter are the new object's or its own }
+  var LText: string:= Copy(ALines[LIndex], ACall.Col + Length(ACall.Name), MaxInt);
+  var LOwn: TArray<string>:= nil;
+  for var LName: TMatch in TRegEx.Matches(LText, RX_IDENT, [roIgnoreCase]) do
+  begin
+    var LKind: TRoot:= RootKind(APlace, ABody, LName.Value);
+    if (LKind = rtInside) or ((LKind = rtParam) and APlace.IsFixed) then LOwn:= LOwn + [LName.Value];
+  end;
+  Result.IsFixed:= ArgumentsAreFixed(LText, LOwn);
+  Result.Arguments:= ArgumentCount(LText);
+  Result.IsRaised:= TRegEx.IsMatch(Copy(ALines[LIndex], 1, ACall.Col - 1), '\braise\b[^;]*$', [roIgnoreCase]);
+end;
+
+{ A call on the object itself is followed; False: it is none. }
+function TMakerCheck.FollowsOwn(const APlace: TPlace; const ACall: TCallRow; const ACallee: TCallee): Boolean;
+begin
+  if (APlace.Chain < 0) or not MatchText(ACallee.Receiver, ['', WORD_SELF, WORD_INHERITED]) then Exit(False);
+  { the one body, unless an override can take its place }
+  Result:= ACall.IsCertain and (ACallee.Symbol.Kind in ROUTINES) and not ACallee.Symbol.IsVirtual and IsOfChain(ACallee.Symbol, ACallee.Store, APlace.Chain);
+  if not Result then
+    Exit(EnqueueNamed(ACall.Name, if ACall.IsCertain and ACallee.Symbol.IsVirtual then ACallee.Symbol.Signature else '', ACallee.Arguments, APlace.Chain, ACallee.IsFixed));
+  if not SameText(ACallee.Store.GetSymbolById(ACallee.Symbol.ParentId).Name, ROOT_CLASS) then Enqueue(ACallee.Store, ACallee.Symbol, APlace.Chain, ACallee.IsFixed);
+end;
+
+{ A constructor, a class method or a plain routine. }
+procedure TMakerCheck.FollowStatic(const APlace: TPlace; const ACallee: TCallee);
+begin
+  if ACallee.Symbol.Kind = skConstructor then
+  begin
+    var LClass: TSymbol:= ACallee.Store.GetSymbolById(ACallee.Symbol.ParentId);
+    { `TBar.Create` bound to the constructor of its ancestor: the class that is made is TBar }
+    var LMade: string:= Copy(ACallee.Receiver, LastDelimiter('.', ACallee.Receiver) + 1, MaxInt);
+    if (LMade <> '') and not SameText(LMade, LClass.Name) then
+      for var LFound: TSymbol in APlace.Store.FindSymbolsByNameAnyCase(LMade) do
+        if LFound.Kind = skClass then EnqueueMaker(APlace.Store, Default(TSymbol), LFound, ACallee.IsFixed);
+    EnqueueMaker(ACallee.Store, ACallee.Symbol, LClass, ACallee.IsFixed);
+  end
+  { of the library only what the object's own code calls: its error paths lead through half of the RTL, and the stored fact of the
+    called routine holds the global writes below it }
+  else if (ACallee.Symbol.Kind in ROUTINES) and ((APlace.Chain >= 0) or (ACallee.Store = FStore)) then
+    Enqueue(ACallee.Store, ACallee.Symbol, -1, ACallee.IsFixed);
+end;
+
+{ Leaves a call on somebody else's object that object as it was? }
+class function TMakerCheck.IsHarmless(const ACall: TCallRow; const ACalls: TArray<TCallRow>; const ACallee: TCallee): Boolean;
+begin
+  Result:= (ACallee.Symbol.Id > 0) and (ACallee.Store.GetSymbolFacts(ACallee.Symbol.Id).EffectFree = PROVEN_FREE) or IsReadOnlyFactCall(ACall.Name, ACall.Receiver);
+  var LPartner: string:= LockPartner(ACall.Name);
+  if not Result and (LPartner <> '') then
+    for var LOther: TCallRow in ACalls do
+      if SameText(LOther.Name, LPartner) and SameText(LOther.Receiver, ACall.Receiver) then Exit(True);
+end;
+
 { One call: work to follow, or a change of something the object does not hold. }
 function TMakerCheck.JudgeCall(const APlace: TPlace; const ABody: string; const ALines: TArray<string>; const ACall: TCallRow; const ACalls: TArray<TCallRow>): string;
 begin
   Result:= '';
-  var LReceiver: string:= Trim(ACall.Receiver);
-  if StartsText(WORD_SELF + '.', LReceiver) then LReceiver:= Copy(LReceiver, Length(WORD_SELF) + 2, MaxInt);
-  var LCallee: TSymbol:= Default(TSymbol);
-  var LStore: ISymbolStore:= APlace.Store;
-  if ACall.EdgeTo > 0 then LCallee:= LStore.GetSymbolById(ACall.EdgeTo)
-  else if (ACall.Target <> '') and Assigned(FLibrary) then
-    for var LFound: TSymbol in FLibrary.FindSymbolsByQualifiedName(ACall.Target) do
-      if (LFound.Kind in ROUTINES) and (LCallee.Id = 0) then
-      begin
-        LCallee:= LFound;
-        LStore:= FLibrary;
-      end;
-  { the arguments of the call hold nothing of others: names of this routine that are no parameter are the new object's or its own }
-  var LIndex: Integer:= ACall.Line - APlace.Symbol.ImplStartLine;
-  var LIsFixed: Boolean:= False;
-  var LArguments: Integer:= -1;
-  if (LIndex >= 0) and (LIndex < Length(ALines)) then
-  begin
-    var LText: string:= Copy(ALines[LIndex], ACall.Col + Length(ACall.Name), MaxInt);
-    var LOwn: TArray<string>:= nil;
-    for var LName: TMatch in TRegEx.Matches(LText, RX_IDENT, [roIgnoreCase]) do
-      case RootKind(APlace, ABody, LName.Value) of
-        rtInside: LOwn:= LOwn + [LName.Value];
-        rtParam: if APlace.IsFixed then LOwn:= LOwn + [LName.Value];
-      end;
-    LIsFixed:= ArgumentsAreFixed(LText, LOwn);
-    LArguments:= ArgumentCount(LText);
-    { an object made to be raised is not made when all goes well }
-    if TRegEx.IsMatch(Copy(ALines[LIndex], 1, ACall.Col - 1), '\braise\b[^;]*$', [roIgnoreCase]) then Exit;
-  end;
-  if MatchText(LReceiver, ['', WORD_SELF, WORD_INHERITED]) and (APlace.Chain >= 0) then
-  begin
-    { the one body, unless an override can take its place }
-    if ACall.IsCertain and (LCallee.Kind in ROUTINES) and not LCallee.IsVirtual and IsOfChain(LCallee, LStore, APlace.Chain) then
-    begin
-      if not SameText(LStore.GetSymbolById(LCallee.ParentId).Name, ROOT_CLASS) then Enqueue(LStore, LCallee, APlace.Chain, LIsFixed);
-      Exit;
-    end;
-    if EnqueueNamed(ACall.Name, if ACall.IsCertain and LCallee.IsVirtual then LCallee.Signature else '', LArguments, APlace.Chain, LIsFixed) then Exit;
-  end;
-  var LRoot: string:= TRegEx.Match(LReceiver, '^[a-z_]\w*', [roIgnoreCase]).Value;
-  var LKind: TRoot:= if (LReceiver <> '') and (LRoot = '') then rtUnknown else RootKind(APlace, ABody, LRoot);
-  var LIsStatic: Boolean:= (LReceiver = '') or (LKind = rtType);
-  if LIsStatic and (LReceiver <> LRoot) then
+  var LCallee: TCallee:= CalleeOf(APlace, ABody, ALines, ACall);
+  { an object made to be raised is not made when all goes well }
+  if LCallee.IsRaised or FollowsOwn(APlace, ACall, LCallee) then Exit;
+  var LRoot: string:= TRegEx.Match(LCallee.Receiver, '^[a-z_]\w*', [roIgnoreCase]).Value;
+  var LKind: TRoot:= if (LCallee.Receiver <> '') and (LRoot = '') then rtUnknown else RootKind(APlace, ABody, LRoot);
+  var LIsStatic: Boolean:= (LCallee.Receiver = '') or (LKind = rtType);
+  if LIsStatic and (LCallee.Receiver <> LRoot) then
   begin
     { `Unit.TFoo.Create` against `TManager.Instance.Add`: the last name before the call is a type, or the callee stands in a unit }
-    var LLeaf: string:= Copy(LReceiver, LastDelimiter('.', LReceiver) + 1, MaxInt);
-    LIsStatic:= (LCallee.Id > 0) and ((LCallee.Kind in [skFunction, skProcedure]) or SameText(LStore.GetSymbolById(LCallee.ParentId).Name, LLeaf));
+    var LLeaf: string:= Copy(LCallee.Receiver, LastDelimiter('.', LCallee.Receiver) + 1, MaxInt);
+    LIsStatic:= (LCallee.Symbol.Id > 0) and ((LCallee.Symbol.Kind in [skFunction, skProcedure]) or
+      SameText(LCallee.Store.GetSymbolById(LCallee.Symbol.ParentId).Name, LLeaf));
     if not LIsStatic then LKind:= rtOutside;
   end;
-  if LKind = rtRoutine then LKind:= rtOutside; { what a function gives out may be anybody's }
-  if LIsStatic then
-  begin
-    if LCallee.Kind = skConstructor then
-    begin
-      var LClass: TSymbol:= LStore.GetSymbolById(LCallee.ParentId);
-      { `TBar.Create` bound to the constructor of its ancestor: the class that is made is TBar }
-      var LMade: string:= Copy(LReceiver, LastDelimiter('.', LReceiver) + 1, MaxInt);
-      if (LMade <> '') and not SameText(LMade, LClass.Name) then
-        for var LFound: TSymbol in APlace.Store.FindSymbolsByNameAnyCase(LMade) do
-          if LFound.Kind = skClass then EnqueueMaker(APlace.Store, Default(TSymbol), LFound, LIsFixed);
-      EnqueueMaker(LStore, LCallee, LClass, LIsFixed);
-    end
-    { of the library only what the object's own code calls: its error paths lead through half of the RTL, and the stored fact of the
-      called routine holds the global writes below it }
-    else if (LCallee.Kind in ROUTINES) and ((APlace.Chain >= 0) or (LStore = FStore)) then Enqueue(LStore, LCallee, -1, LIsFixed);
-    Exit;
-  end;
-  if LKind <> rtOutside then Exit;
-  if (LCallee.Id > 0) and (LStore.GetSymbolFacts(LCallee.Id).EffectFree = PROVEN_FREE) then Exit;
-  if IsReadOnlyFactCall(ACall.Name, ACall.Receiver) then Exit;
-  var LPartner: string:= LockPartner(ACall.Name);
-  if LPartner <> '' then
-    for var LOther: TCallRow in ACalls do
-      if SameText(LOther.Name, LPartner) and SameText(LOther.Receiver, ACall.Receiver) then Exit;
-  Result:= Format('calls %s.%s', [LReceiver, ACall.Name]);
+  if LIsStatic then FollowStatic(APlace, LCallee)
+  { what a function gives out may be anybody's }
+  else if (LKind in [rtOutside, rtRoutine]) and not IsHarmless(ACall, ACalls, LCallee) then Result:= Format('calls %s.%s', [LCallee.Receiver, ACall.Name]);
 end;
-
 function TMakerCheck.Judge(const APlace: TPlace): string;
 var
   LLines: TArray<string>;
@@ -592,6 +627,29 @@ begin
   begin
     Result:= JudgeCall(APlace, LBody, LLines, LCall, LCalls);
     if Result <> '' then Exit(LHead + Result);
+  end;
+end;
+
+function TMakerCheck.WritesObject(const AStore: ISymbolStore; const AMethods: TArray<TSymbol>): string;
+var
+  LLines: TArray<string>;
+begin
+  Result:= '';
+  FUnread:= '';
+  FChains.Clear;
+  FNext.Clear;
+  FSeen.Clear;
+  for var LMethod: TSymbol in AMethods do Enqueue(AStore, LMethod, NewChain(AStore, AStore.GetSymbolById(LMethod.ParentId)), {AIsFixed=}False);
+  while FNext.Count > 0 do
+  begin
+    var LPlace: TPlace:= FNext.Dequeue;
+    if LPlace.Chain <> 0 then Continue; { an object made on the way }
+    var LFacts: TSymbolFacts:= LPlace.Store.GetSymbolFacts(LPlace.Symbol.Id);
+    if (TEffectSummary.Decode(LFacts.EffectSummary).Flags * [efSelfFields, efGlobal] <> []) and not IsGapWitness(LFacts.EffectWitness) then
+      Exit(LPlace.Symbol.QualifiedName + ' ' + LFacts.EffectWitness);
+    if not BodyOf(LPlace, LLines) then Continue;
+    var LCalls: TArray<TCallRow>:= CallsOf(LPlace);
+    for var LCall: TCallRow in LCalls do JudgeCall(LPlace, string.Join(#10, LLines), LLines, LCall, LCalls);
   end;
 end;
 

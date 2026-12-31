@@ -12,6 +12,14 @@ type
     property Count: Integer read FCount;
   end;
 
+  TOpenObjs = class(TObjs)
+  protected
+    procedure Insert(pItem: TObject); virtual;
+  public
+    procedure Append(pItem: TObject); virtual;
+    function Has(pItem: TObject): Boolean; virtual;
+  end;
+
   TNotify = procedure(pSender: TObject) of object;
 
   TBase = class
@@ -147,6 +155,7 @@ type
 
 var
   AllObjects: TObjs;
+  OpenObjects: TOpenObjs;
   Handler   : TNotify;
   LastSize  : Integer;
 
@@ -169,6 +178,21 @@ procedure TObjs.Add(pItem: TObject);
 begin
   FLast:= pItem;
   FCount:= FCount + 1;
+end;
+
+procedure TOpenObjs.Insert(pItem: TObject);
+begin
+  FLast:= pItem;
+end;
+
+procedure TOpenObjs.Append(pItem: TObject);
+begin
+  Insert(pItem);
+end;
+
+function TOpenObjs.Has(pItem: TObject): Boolean;
+begin
+  Result:= FLast = pItem;
 end;
 
 procedure TBase.Init;

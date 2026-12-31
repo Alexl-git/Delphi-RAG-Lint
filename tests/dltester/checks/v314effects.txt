@@ -41,7 +41,11 @@
 	.twice_field
 	.twice_getter
 @TDLTV314effectsMakersTest.V314effectsMakersCheck
+	.heir_in_list
+	.heir_plain
 	.no_source_refused
+	.other_list_append
+	.other_list_has
 	.own_library_owner_nil
 	.own_library_owner_nil_below
 	.own_library_plain
