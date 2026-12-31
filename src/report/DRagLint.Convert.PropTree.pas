@@ -18,13 +18,10 @@ unit DRagLint.Convert.PropTree;  // dl:ok unit-too-large@0ee3 -- REVIEWED 2026-1
   not just a published property. See TPropNode.MemberKind/IsWritable and
   Walk's field loop for the writability + effective-visibility rules.
 
-  Mostly READ-ONLY. The one exception is a LAZY, best-effort write-back: when a
-  bare-redeclared property's type can only be recovered by bridging an unresolved
-  (type-alias) ancestor edge, the recovered type is memoized onto that property's
-  signature via ISymbolStore.MemoizePropertyType so the next query is a plain hit.
-  That write is a NO-OP on a read-only (query_only) store, so every read verb that
-  passes a read-only store still never mutates the index. All lookups are through
-  ISymbolStore.
+  READ-ONLY since 2.16: the type of a property declared again without one is stored
+  while the index is made (FillBarePropertyTypes, then the resolver for a library
+  ancestor). Where that found none, a tree still climbs to it in memory and writes
+  nothing. All lookups are through ISymbolStore.
 
   Engine 1.20.6 (T2c): BuildPropTree itself moved to DRagLint.Convert.PropCache,
   where it expands the tree through the per-class member cache (each class
@@ -251,8 +248,7 @@ type
   /// BuildPropTree's walk emits them, without recursing.</summary>
   /// <remarks>
   /// This is BuildPropTree's per-member resolution (type, default, accessor,
-  /// visibility, component-ness, the lazy ancestry bridge and its memoized
-  /// write-back), lifted out of the walk so that TPropMemberCache
+  /// visibility, component-ness and the ancestry bridge), lifted out of the walk so that TPropMemberCache
   /// (DRagLint.Convert.PropCache) can resolve a class once and descend a rule
   /// path one segment at a time. BuildPropTree uses it too, so there is one
   /// definition of what a member is. See BuildPropTree's remarks for every
@@ -372,7 +368,7 @@ type
     /// the FileId of the class the query was rooted at (design criterion 7).
     ///
     /// Memoized per (name, scope) for the lifetime of ONE query. The cache is a pure derivation of
-    /// the index and performs no writes, so a --no-write-back (read-only) store is unaffected.
+    /// the index and performs no writes.
     ///
     /// Id = 0 means the scope rule DECLINED, which is a correct outcome and never a reason to retry
     /// the name with a scope-unaware lookup.
@@ -543,55 +539,6 @@ type
     /// </remarks>
     function ResolveViaBridgedAncestry(const AClass: TSymbol; const APropName: string;
       out ADecl: TSymbol): string;
-    /// <param name="AClass"><!-- drag-lint:auto type -->const TSymbol</param>
-    /// <returns><!-- drag-lint:auto -->TArray&lt;Int64&gt; -- Observed: Ids.ToArray.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto -->Known limitation: descendants are enumerated by NAME
-    /// (FindDescendantNames -&gt; FindSymbolByExactNameAnywhere returns one homonym) and the
-    /// recovered type is derived from the querying class's file scope. A shared bare property
-    /// reachable from two differently-scoped subtrees (e.g. VCL TAlign vs FMX TAlignLayout) can
-    /// receive a scope-ambiguous type, last-writer-wins. Bounded by the bare-only safety rule: the
-    /// worst case is unknown -&gt; maybe-wrong, NEVER correct -&gt; wrong. Follow-up: scope-aware
-    /// descendant resolution.
-    ///
-    /// Class ids of AClass + its transitive (resolved) ancestors + transitive descendants -- the
-    /// connected tree reachable via RESOLVED edges. Used to propagate a recovered property type
-    /// onto every bare same-named occurrence. Computed once per walked class (cached by the
-    /// caller).
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds.AddId, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolByExactNameAnywhere, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
-    /// <para>Reads: FStore</para>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds.AddId"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolByExactNameAnywhere"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function ClosureClassIds(const AClass: TSymbol): TArray<Int64>;
-    /// <summary><!-- drag-lint:auto sum -->Stamp ATypeTok onto every class in AClassIds
-    /// whose child property APropName exists AND is bare (empty signature). Best-effort;
-    /// never overwrites an explicit type (the safety rule). Returns the number of rows
-    /// updated.</summary>
-    /// <param name="AClassIds"><!-- drag-lint:auto type -->const TArray&lt;Int64&gt;</param>
-    /// <param name="APropName"><!-- drag-lint:auto type -->const string</param>
-    /// <param name="ATypeTok"><!-- drag-lint:auto type -->const string</param>
-    /// <returns><!-- drag-lint:auto type -->Integer</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.MemoizePropertyType</para>
-    /// <para>Reads: FStore</para>
-    /// <seealso cref="DRagLint.Convert.PropTree.ParseTypeToken"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.MemoizePropertyType"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
-    /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function PropagateBareType(const AClassIds: TArray<Int64>;
-      const APropName, ATypeTok: string): Integer;
     /// <summary><!-- drag-lint:auto sum -->The distinct property leaves (AFields False)
     /// or field / class-const leaves (AFields True, R4 -- see CollectFields) visible on
     /// AClass (own + inherited), each paired with the most-derived class that declares
@@ -671,9 +618,7 @@ type
     function StaysReference(const pNode: TPropNode): Boolean;
   public
     /// <summary>Creates a resolver over one index.</summary>
-    /// <param name="AStore">The open symbol store. Borrowed, not owned; the
-    /// only write is the lazy MemoizePropertyType write-back (a no-op on a
-    /// read-only store).</param>
+    /// <param name="AStore">The open symbol store. Borrowed, not owned, only read.</param>
     /// <param name="AOpts">ToPersistent (stop the ancestor climb at
     /// TPersistent/TObject) and TreatRefsAsLeaves apply; Depth is ignored --
     /// the resolver never recurses.</param>
@@ -765,8 +710,7 @@ type
     /// see TPropHiddenMember.</param>
     /// <remarks>
     /// A member is descended into only when MemberKind='property'
-    /// and IsClassTyped is True. May memoize a recovered property type into
-    /// the store (see BuildPropTree).
+    /// and IsClassTyped is True.
     /// <!-- drag-lint:auto -->One level of what used to be BuildPropTree's recursive Walk: the
     /// members of AClass with their type, default, accessor, visibility and component-ness decided
     /// exactly as the walk decided them, but with Path = the BARE member name and no recursion. The
@@ -833,14 +777,11 @@ type
     /// the type; '' when the property declares its own type, or none was
     /// found.</summary>
     DeclaredIn: string ;
-    /// <summary>True when this call stamped the recovered type into the
-    /// store (writable stores only).</summary>
-    Memoized  : Boolean;
   end;
 
 /// <summary>Resolves the declared type of a property row, climbing to the
 /// ancestor that declares it when the row is a bare re-publication
-/// ('property Text;'), and memoizes a recovered type.</summary>
+/// ('property Text;').</summary>
 /// <param name="AStore">The store that owns AProp. May be read-only.</param>
 /// <param name="AProp">A property-kind symbol of AStore. Any other kind, or
 /// Id &lt;= 0, yields an empty result.</param>
@@ -848,13 +789,10 @@ type
 /// its own type and accessors returns that type with DeclaredIn=''.</returns>
 /// <remarks>
 /// A row is a re-publication when it carries no accessor (prop_access empty).
-/// Its type comes from its own Signature when one was memoized earlier, else
+/// Its type comes from its own Signature when the index run stored one, else
 /// from TPropMemberResolver.ResolveDeclaredPropertyType -- the converter's
-/// climb, not a copy of it. A recovered type is written back with
-/// ISymbolStore.MemoizePropertyType onto the row AND onto every bare
-/// same-named row of the resolved ancestors between it and the declaring
-/// class -- a no-op on a read-only store, never an error. Every RESOLVED
-/// answer is also kept in a process-wide session cache keyed by store
+/// climb, not a copy of it. Nothing is written to the store. Every RESOLVED
+/// answer is kept in a process-wide session cache keyed by store
 /// instance + row id + qualified name + line, so a read-only library index
 /// pays the climb once per session; a miss is never cached (its ancestor may
 /// be indexed later), and ClearPropertyDeclaredTypeCache drops the cache when
@@ -961,7 +899,7 @@ const
   /// <summary>Version of the stored fill, the prefix of the marker value
   /// '&lt;format&gt;;&lt;unix start of the last pass&gt;'. Bump when the stored form or the resolution
   /// changes, so every index is re-filled (and fully re-bridged) on its next run.</summary>
-  PROP_TYPES_FORMAT   = '1';
+  PROP_TYPES_FORMAT   = '2';
 
 implementation
 
@@ -1528,8 +1466,7 @@ end;
 // rooted at (design criterion 7).
 //
 // Memoized per (name, scope) for the lifetime of ONE query. The cache is a
-// pure derivation of the index and performs no writes, so a --no-write-back
-// (read-only) store is unaffected.
+// pure derivation of the index and performs no writes.
 //
 // Id = 0 means the scope rule DECLINED, which is a correct outcome and never
 // a reason to retry the name with a scope-unaware lookup.
@@ -1564,7 +1501,7 @@ end;
 //      need unit_uses.target_file_id and therefore repairs indexes that are
 //      ALREADY ON DISK, with no re-index. A decline (Id=0) stays a decline:
 //      the chain simply stops there, exactly as it does today. Nothing here
-//      writes, so a --no-write-back (read-only) store is unaffected.
+//      writes.
 //
 // SCOPE, per criterion 7: an unresolved row surfaced by
 // GetTransitiveAncestors' BFS may have been declared by ANY class in the
@@ -1957,69 +1894,6 @@ begin
   ADecl:= Found;
 end;
 
-// Known limitation: descendants are enumerated by NAME (FindDescendantNames ->
-// FindSymbolByExactNameAnywhere returns one homonym) and the recovered type is
-// derived from the querying class's file scope. A shared bare property reachable
-// from two differently-scoped subtrees (e.g. VCL TAlign vs FMX TAlignLayout) can
-// receive a scope-ambiguous type, last-writer-wins. Bounded by the bare-only
-// safety rule: the worst case is unknown -> maybe-wrong, NEVER correct -> wrong.
-// Follow-up: scope-aware descendant resolution.
-//
-// Class ids of AClass + its transitive (resolved) ancestors + transitive
-// descendants -- the connected tree reachable via RESOLVED edges. Used to
-// propagate a recovered property type onto every bare same-named occurrence.
-// Computed once per walked class (cached by the caller).
-function TPropMemberResolver.ClosureClassIds(const AClass: TSymbol): TArray<Int64>;
-var
-  Ids : TList<Int64>;
-  Seen: TDictionary<Int64, Boolean>;
-  A   : TTypeAncestor;
-  Nm  : string;
-  Sym : TSymbol;
-  procedure AddId(AId: Int64);
-  begin
-    if (AId > 0) and not Seen.ContainsKey(AId) then
-    begin
-      Seen.Add(AId, True);
-      Ids.Add(AId);
-    end;
-  end;
-begin
-  Ids  := TList<Int64>.Create;
-  Seen := TDictionary<Int64, Boolean>.Create;
-  try
-    AddId(AClass.Id);
-    for A in FStore.GetTransitiveAncestors(AClass.Id) do
-      if A.Resolved and (A.SymbolId > 0) then AddId(A.SymbolId);
-    for Nm in FStore.FindDescendantNames(AClass.Name) do
-    begin
-      Sym := BodyOf(FStore.FindSymbolByExactNameAnywhere(Nm));
-      if (Sym.Id > 0) and (Sym.Kind = skClass) then AddId(Sym.Id);
-    end;
-    Result := Ids.ToArray;
-  finally
-    Ids.Free;
-    Seen.Free;
-  end;
-end;
-
-// Stamp ATypeTok onto every class in AClassIds whose child property APropName
-// exists AND is bare (empty signature). Best-effort; never overwrites an
-// explicit type (the safety rule). Returns the number of rows updated.
-function TPropMemberResolver.PropagateBareType(const AClassIds: TArray<Int64>;
-  const APropName, ATypeTok: string): Integer;
-var
-  Cid  : Int64;
-  Child: TSymbol;
-begin
-  Result := 0;
-  for Cid in AClassIds do
-  begin
-    Child := FStore.FindChildSymbolByName(Cid, APropName);
-    if ((Child.Id > 0) and (Child.Kind = skProperty) and (ParseTypeToken(Child.Signature) = '')) and (FStore.MemoizePropertyType(Child.Id, ATypeTok)) then Inc(Result);
-  end;
-end;
-
 // The distinct property leaves (AFields False) or field / class-const leaves
 // (AFields True, R4 -- see CollectFields) visible on AClass (own + inherited),
 // each paired with the most-derived class that declares it. Dedupe by leaf
@@ -2142,7 +2016,6 @@ var
   OwnTok     : string         ;
   TypeSym    : TSymbol        ;
   ClosureIds : TArray<Int64>  ;
-  ClosureDone: Boolean        ;
   TypeDecl   : TSymbol        ; // the ancestor a recovered type came from (unused here)
   // R4 (Task 4): field/const leaves -- separate variable set, mirrors the
   // property loop's shape but is a flat (non-recursive) emission.
@@ -2168,7 +2041,6 @@ begin
   CompRefs:= TList<Boolean  >.Create;
   Hidden  := TList<TPropHiddenMember>.Create;
   try
-  ClosureDone:= False;
   CollectMembers(AClass, False, Hidden, Order, DeclaredBy);
   for Idx:= 0 to High(Order) do
   begin
@@ -2251,22 +2123,6 @@ begin
       Node.IsClassTyped:= False;
       Add(Node, Default(TSymbol), False);
       Continue; // no type -> no recursion
-    end;
-
-    // Persist a RECOVERED type (own signature was empty, resolved up-tree) for
-    // BOTH recovery paths -- not just the bridge -- then propagate it DOWN/UP
-    // across the queried class's connected tree onto every bare occurrence.
-    if (OwnTok = '') and (Tok <> '') then
-    begin
-      if not ClosureDone then
-      begin
-        ClosureIds:= ClosureClassIds(AClass);
-        ClosureDone:= True;
-      end;
-      PropagateBareType(ClosureIds, Prop.Name, Tok);
-      // Ensure the queried row itself is stamped even if the closure walk
-      // somehow missed it (e.g. name-lookup ambiguity): direct memoize.
-      if Prop.Id > 0 then FStore.MemoizePropertyType(Prop.Id, Tok);
     end;
 
     Node.TypeName:= Tok;
@@ -2457,25 +2313,6 @@ begin
   Result:= Format('%p|%d|%d|%s', [Pointer(AStore), AProp.Id, AProp.StartLine, LowerCase(AProp.QualifiedName)]);
 end;
 
-// Stamp ATypeName onto the bare same-named rows of the resolved ancestors
-// between AClass and ADecl (exclusive), so they are ready too. Writable stores
-// only -- the caller checks.
-procedure MemoizeChainBetween(const AStore: ISymbolStore; const AClass, ADecl: TSymbol;
-  const APropName, ATypeName: string);
-var
-  Anc  : TTypeAncestor;
-  Child: TSymbol      ;
-begin
-  for Anc in AStore.GetTransitiveAncestors(AClass.Id) do
-  begin
-    if not (Anc.Resolved and (Anc.SymbolId > 0)) then Continue;
-    if Anc.SymbolId = ADecl.Id then Break;
-    Child:= AStore.FindChildSymbolByName(Anc.SymbolId, APropName);
-    if (Child.Id > 0) and (Child.Kind = skProperty) and (ParseTypeToken(Child.Signature) = '') then
-      AStore.MemoizePropertyType(Child.Id, ATypeName);
-  end;
-end;
-
 function ResolvePropertyDeclaredType(const AStore: ISymbolStore;
   const AProp: TSymbol): TDeclaredPropType;
 var
@@ -2519,17 +2356,9 @@ begin
   { A memoized row whose declarer is out of reach still knows its type. }
   if Result.TypeName = '' then Result.TypeName:= Own;
 
-  if (Own = '') and (Result.TypeName <> '') then
-  begin
-    Result.Memoized:= AStore.MemoizePropertyType(AProp.Id, Result.TypeName);
-    if Result.Memoized and (Decl.Id > 0) then
-      MemoizeChainBetween(AStore, Cls, Decl, AProp.Name, Result.TypeName);
-  end;
-
   { A miss is NOT cached: the ancestor may be indexed later in this session. }
   if Result.TypeName = '' then Exit;
-  Cached         := Result;
-  Cached.Memoized:= False; { a cache hit wrote nothing }
+  Cached:= Result;
   TMonitor.Enter(GDeclTypeLock);
   try
     if GDeclTypeCache.Count >= MAX_DECL_TYPE_CACHE then GDeclTypeCache.Clear;
@@ -2736,9 +2565,10 @@ begin
       if Tok = '' then
       begin
         Inc(Result.Unresolved);
-        if Own <> '' then AStore.ForgetPropertyType(P.Id);
+        { 2.16: one from the library is the resolver's, which looks at it in every run }
+        if (Own <> '') and not P.Signature.StartsWith(PROP_TYPE_FROM_LIBRARY) then AStore.ForgetPropertyType(P.Id);
       end
-      else if (Tok <> Own) and AStore.MemoizePropertyType(P.Id, Tok) then
+      else if ((Tok <> Own) or P.Signature.StartsWith(PROP_TYPE_FROM_LIBRARY)) and AStore.MemoizePropertyType(P.Id, Tok) then
         Inc(Result.Filled);
     end;
   finally

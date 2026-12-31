@@ -466,6 +466,11 @@ type
         /// <!-- drag-lint:auto END -->
         /// </remarks>
         function Clone      : TTSTree;
+        /// <summary>2.16: takes the first line out of the tree, as an editor that deletes it would: every node behind it stands
+        /// where it stands in the text without that line. The nodes of the line itself keep no length.</summary>
+        /// <param name="ALength">The bytes of the line with its line end, which is one line feed.</param>
+        /// <remarks>Call it before the first node is asked for: a node read before keeps its old place.</remarks>
+        procedure CutFirstLine(ALength: Integer);
 
         property Tree: PTSTree read FTree;
     end;
@@ -1540,6 +1545,14 @@ end;
 function TTSTree.Clone: TTSTree;
 begin
   Result:= TTSTree.Create(ts_tree_copy(FTree));
+end;
+
+procedure TTSTree.CutFirstLine(ALength: Integer);
+begin
+  var Edit: TSInputEdit:= Default(TSInputEdit);
+  Edit.OldEndByte     := ALength;
+  Edit.OldEndPoint.row:= 1;
+  ts_tree_edit(FTree, Edit);
 end;
 
 constructor TTSTree.Create(ATree: PTSTree);

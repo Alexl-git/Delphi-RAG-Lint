@@ -78,6 +78,7 @@ type
     HostPath: string;
     Bytes   : TBytes;
     IfNames : TArray<TPPIfName>; { 2.13: the declarations its IFs name under this host }
+    Section : string;            { 2.16: TPPIncludeSite.Section }
   end;
 
   /// <summary>1.52 EXTINC: one DISTINCT define context of an include -- its bytes, their SHA-256
@@ -94,6 +95,7 @@ type
     Sha  : string;
     Hosts: TArray<string>;
     IfNames: TArray<TPPIfName>; { 2.13: part of Sha: hosts of one context name the same declarations }
+    Section: string;            { 2.16: part of Sha: TPPIncludeSite.Section }
   end;
 
   /// <summary>1.65 EXT165-STORE: one place where the host's parse bytes carry a same-length patch in
@@ -2465,6 +2467,7 @@ begin
         Inc_.HostPath:= AHostPath;
         Inc_.Bytes   := Site.Resolved;
         Inc_.IfNames := Site.IfNames;
+        Inc_.Section := Site.Section;
         if not FIncContexts.ContainsKey(Key) then FIncContexts.Add(Key, TList<TIncInclusion>.Create);
         FIncContexts[Key].Add(Inc_);
       end;
@@ -2508,7 +2511,7 @@ begin
   end;
 end;
 
-function IncCtxSha(const ABytes: TBytes; const AIfNames: TArray<TPPIfName>): string; forward;
+function IncCtxSha(const ABytes: TBytes; const AIfNames: TArray<TPPIfName>; const ASection: string): string; forward;
 
 function TIndexer.ProfileForFile(const AFilePath: string): TDefineProfile;
 begin
@@ -2548,16 +2551,17 @@ var
   BySha  : TDictionary<string, Integer>;
   Seen   : TDictionary<string, Boolean>;
 
-  procedure AddCtx(const AHost: string; const ABytes: TBytes; const AIfNames: TArray<TPPIfName>);
+  procedure AddCtx(const AHost: string; const ABytes: TBytes; const AIfNames: TArray<TPPIfName>; const ASection: string);
   var
     Idx: Integer;
     C  : TIncVariantCtx;
   begin
-    var Sha: string:= IncCtxSha(ABytes, AIfNames);
+    var Sha: string:= IncCtxSha(ABytes, AIfNames, ASection);
     if not BySha.TryGetValue(Sha, Idx) then
     begin
       C.Bytes:= ABytes;
       C.IfNames:= AIfNames;
+      C.Section:= ASection;
       C.Sha  := Sha;
       C.Hosts:= nil;
       Idx:= L.Add(C);
@@ -2579,7 +2583,7 @@ begin
       for var R: TIncInclusion in ARun do
       begin
         Seen.AddOrSetValue(LowerCase(R.HostPath), True);
-        AddCtx(R.HostPath, R.Bytes, R.IfNames);
+        AddCtx(R.HostPath, R.Bytes, R.IfNames, R.Section);
       end;
     var IncKey: string:= LowerCase(TPath.GetFullPath(AIncPath));
     var Preprocessed: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
@@ -2591,12 +2595,12 @@ begin
         var Idx: Integer;
         if AStoredValid and (Row.CtxSha <> '') and BySha.TryGetValue(Row.CtxSha, Idx) then
         begin
-          AddCtx(Row.HostPath, L[Idx].Bytes, L[Idx].IfNames); { same context as one already in hand: no preprocess }
+          AddCtx(Row.HostPath, L[Idx].Bytes, L[Idx].IfNames, L[Idx].Section); { same context as one already in hand: no preprocess }
           Continue;
         end;
         if Preprocessed.ContainsKey(Lc) then Continue;
         Preprocessed.Add(Lc, True);
-        for var Site: TPPIncludeSite in HostIncContexts(Row.HostPath, IncKey) do AddCtx(Row.HostPath, Site.Resolved, Site.IfNames);
+        for var Site: TPPIncludeSite in HostIncContexts(Row.HostPath, IncKey) do AddCtx(Row.HostPath, Site.Resolved, Site.IfNames, Site.Section);
       end;
     finally
       Preprocessed.Free;
@@ -2870,11 +2874,12 @@ begin
 end; // function
 
 { 1.52 EXTINC (owner ruling B9i): SHA-256 of one define context of an include. }
-function IncCtxSha(const ABytes: TBytes; const AIfNames: TArray<TPPIfName>): string;
+function IncCtxSha(const ABytes: TBytes; const AIfNames: TArray<TPPIfName>; const ASection: string): string;
 begin
   var H: THashSHA2:= THashSHA2.Create;
   H.Update(ABytes);
   for var One: TPPIfName in AIfNames do H.Update(Format('|%d:%d', [One.Line, One.Col])); { the text at a place is the file's own }
+  if ASection <> '' then H.Update('|' + ASection);
   Result:= H.HashAsString;
 end;
 
@@ -3176,10 +3181,10 @@ end;
 { 1.69 INC-QNAME: an include whose host unit is known is walked as part of that unit (its
   top-level declarations qualified under AHostUnit, in AHostSection); anything else parses alone. }
 function ParseInHost(const AParser: IParser; const ABytes: TBytes; const AFilePath, AHostUnit,
-  AHostSection: string): TParseResult;
+  AHostSection, ADeclSection: string): TParseResult;
 begin
-  var InHost: Boolean:= (AHostUnit <> '') and (AParser as TObject is TDelphi13Parser);
-  Result:= if InHost then TDelphi13Parser(AParser as TObject).ParseAsInclude(ABytes, AFilePath, AHostUnit, AHostSection)
+  var InHost: Boolean:= (AHostUnit + ADeclSection <> '') and (AParser as TObject is TDelphi13Parser);
+  Result:= if InHost then TDelphi13Parser(AParser as TObject).ParseAsInclude(ABytes, AFilePath, AHostUnit, AHostSection, ADeclSection)
            else AParser.Parse(ABytes, AFilePath);
 end;
 
@@ -3204,7 +3209,7 @@ begin
   Parses[0]:= AParseRes;
   for var K: Integer:= 1 to High(AVars) do
   begin
-    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes), AFilePath, AHostUnit, AHostSection);
+    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes), AFilePath, AHostUnit, AHostSection, AVars[K].Section);
     AddIfNameRefs(AVars[K].IfNames, Parses[K]);
   end;
   MergeIncVariantParses(Parses, AParseRes);
@@ -3814,7 +3819,8 @@ begin
   ASrc.IncSpots:= IncSpots;
   AOut.Ticks.Pre:= ProfNow - TPre;
   var TProf: Int64:= ProfNow;
-  AOut.Parse:= ParseInHost(AJob.Parser, ParseBytes, AJob.Path, AJob.IncHostUnit, AJob.IncHostSection);
+  AOut.Parse:= ParseInHost(AJob.Parser, ParseBytes, AJob.Path, AJob.IncHostUnit, AJob.IncHostSection,
+    if Length(AJob.IncVars) > 0 then AJob.IncVars[0].Section else '');
   AddIfNameRefs(IfNames, AOut.Parse);
   if AJob.FormError <> '' then
     for var D: Integer:= 0 to High(AOut.Parse.Diagnostics) do

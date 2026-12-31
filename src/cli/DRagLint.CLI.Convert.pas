@@ -32,21 +32,14 @@ uses
 /// proptree/1 did (back-compat); 'published' emits only published leaves;
 /// 'public' emits published+public leaves. Applies to both text and json output.
 /// With multiple --db, the first DB that resolves the qname to a class is used
-/// (ids are per-DB). Write-back is AUTOMATIC: the resolving index is opened
-/// WRITABLE so a property type recovered by the lazy ancestry-bridge (across an
-/// unresolved/type-alias ancestor edge) is memoized back onto the property row
-/// (next query is a plain hit; self-limiting). A writable open that fails falls
-/// back to read-only (resolution still works; memoization skipped). --no-write-back
-/// forces a read-only (query_only) open that never mutates the DB; killing the
-/// process mid-run is safe (each memoized type is its own SQLite statement).
+/// (ids are per-DB). The index is only read (2.16: property types are stored while it is made).
 /// --progress-interval S (default 0 = off) writes one JSON progress line to
 /// STDERR at most every S seconds while the tree is built (MakeProgressWriter);
 /// stdout is unchanged.</summary>
 /// <param name="AArgs">QName=class, DepthGiven/DepthRaw=--depth and
 /// RulesFile=--rules (recursion cap, see ResolveTreeDepth; default 5),
 /// ToPersistent=ancestor-stop, RefsAsLeaves=--refs-as-leaves (TComponent-typed
-/// properties are reference leaves, not expanded), NoWriteBack=force read-only
-/// (no memoization),
+/// properties are reference leaves, not expanded),
 /// MinVisibility=--min-visibility filter ('' = all), Format/AsJson=output,
 /// DbPath/DbPaths=index(es).</param>
 /// <returns>0 ok; 1 qname not resolved to a class in any DB; 2 usage error / no
@@ -419,16 +412,6 @@ begin
   end;
 end;
 
-{ proptree opens writable by default (best-effort memoization). 2.3 ISOGUARD2: --no-write-back, or a stray engine copy
-  on a db a defaults file chose (NOTE on stderr), means a read-only open. }
-function PropTreeReadOnly(const AArgs: TArgs): Boolean;
-begin
-  Result:= AArgs.NoWriteBack;
-  if Result or not (AArgs.DbFromConfig and EngineIsStray) then Exit;
-  Writeln(ErrOutput, 'NOTE: proptree: write-back skipped -- the "db" key of ', AArgs.DbConfigFile, ' chose the database and this engine copy is not the deployed, an installed or an isolated engine. Pass --db to write.');
-  Result:= True;
-end;
-
 function DoPropTree(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@a4f2 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 9 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Dbs   : TArray<string>  ;
@@ -510,23 +493,11 @@ begin
   Store:= nil;
   Found:= False;
   Tree := Default(TPropTree);
-  var ReadOnlyOnly: Boolean:= PropTreeReadOnly(AArgs);
   for Db in Dbs do
   begin
     if not TFile.Exists(Db) then Continue;
     var RoOk: Boolean;
-    // Write-back is AUTOMATIC: open the index WRITABLE by default so a bridged type
-    // is memoized onto the property row (next query is a plain hit). --no-write-back
-    // forces a read-only (query_only) open that never mutates the DB. A writable
-    // open that fails (locked / read-only file / stale schema) falls back to
-    // read-only so resolution still works -- memoization is best-effort.
-    var CandidateStore: ISymbolStore;
-    if ReadOnlyOnly then CandidateStore:= OpenReadOnlyStore(Db, RoOk)
-    else
-    begin
-      CandidateStore:= OpenWritableStore(Db, RoOk);
-      if not RoOk then CandidateStore:= OpenReadOnlyStore(Db, RoOk); // graceful read-only fallback
-    end;
+    var CandidateStore: ISymbolStore:= OpenReadOnlyStore(Db, RoOk);
     if not RoOk then
     begin
       if StaleDbRefusesRun(AArgs, 'proptree', Db) then Exit(2);

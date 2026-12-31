@@ -13,9 +13,9 @@ drag-lint proptree --qname <X> [--depth N] [--no-to-persistent] [--refs-as-leave
 `--no-to-persistent` is present in the usage line; its effect is not
 documented beyond the flag name. `--refs-as-leaves` leaves
 `TComponent`-typed properties unexpanded (treated as references, not owned
-sub-objects). Types recovered by the ancestry-bridge are memoized back into
-the index automatically unless `--no-write-back` is given, which forces a
-read-only, non-mutating query. `--min-visibility published|public` filters
+sub-objects). The index is only read: the type of a property that a class declares
+again without one (`property Align;`) is stored while the index is made. The old
+switch `--no-write-back` is accepted and changes nothing. `--min-visibility published|public` filters
 emitted leaves by effective visibility (default: all). `--format text|json`
 selects output format; `--db PATH` may be repeated.
 

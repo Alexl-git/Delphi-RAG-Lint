@@ -77,7 +77,8 @@
 	.FMX.Layouts.TLayout's ambiguous 'TCustomControl' resolves into FMX.WinControls, not Vcl.WinControls (criterion 5, reverse direction)
 	.FMX.Layouts.TLayout.Kind is NOT the Vcl decoy type 'TWinKind' (criterion 5, reverse direction)
 	.FMX.Layouts.TLayout.Kind resolves to FMX's 'TFmxKind' (criterion 3, reverse direction)
-	.POSITIVE CONTROL: the same query WITHOUT the flag DOES change the DB (probe is not blind)
+	.2.16: the same query WITHOUT the flag leaves the DB byte-identical, too
+	.POSITIVE CONTROL: the hash of a DB whose types were cleared differs (probe is not blind)
 	.SAFETY: TcxTypedButton.Align NOT overwritten
 	.Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' NEVER resolves into the FMX decoy (criterion 5)
 	.Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' resolves into Vcl.WinControls, not FMX.WinControls (criteria 3+5)

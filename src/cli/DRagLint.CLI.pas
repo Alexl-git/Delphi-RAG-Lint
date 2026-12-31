@@ -886,7 +886,7 @@ begin
   Result.Direction          := '';        // per-verb default applied in DoCallGraph/DoReverseCallTree (empty = unset)
   Result.ToPersistent       := True;       // proptree: stop ancestor climb at TPersistent/TObject unless --no-to-persistent
   Result.RefsAsLeaves       := False;      // proptree: expand TComponent refs (legacy); --refs-as-leaves treats them as leaves
-  Result.NoWriteBack        := False;      // proptree: auto write-back ON; --no-write-back forces read-only
+  Result.NoWriteBack        := False;      // proptree: without effect
   Result.MinVisibility      := '';        // proptree: --min-visibility unset = emit ALL leaves (back-compat)
   Result.FromBlockFile      := '';        // convert-reemit: --from-block <file>
   if ParamCount > 0 then Result.Command:= ParamStr(1); { LoadConfigDefaults keys on the verb }
@@ -1639,7 +1639,7 @@ begin
     end
     else if A = '--no-to-persistent' then Result.ToPersistent:= False // proptree: climb past TPersistent/TObject
     else if A = '--refs-as-leaves' then Result.RefsAsLeaves:= True // proptree: TComponent-typed props are reference leaves
-    else if A = '--no-write-back' then Result.NoWriteBack:= True // proptree: force read-only (no memoization)
+    else if A = '--no-write-back' then Result.NoWriteBack:= True // proptree: accepted, without effect
     else if (A = '--min-visibility') and (i < ParamCount) then
     begin
       Inc(i);

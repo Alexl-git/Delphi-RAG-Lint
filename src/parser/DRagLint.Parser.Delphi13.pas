@@ -106,6 +106,9 @@ type
       /// <param name="AHostUnit">The host unit's name as its `unit` line gives it; '' = Parse exactly.</param>
       /// <param name="AHostSection">'interface' or 'implementation': the section of the host the
       /// {$I} stands in; '' leaves the section unset, as Parse does.</param>
+      /// <param name="ADeclSection">2.16: type, const, var or resourcestring when that word stands in the host and ASource
+      /// begins with a bare declaration behind it (TPPIncludeSite.Section). The text is parsed with a line of that word before
+      /// it, and the line is cut from the tree again, so every position is one of ASource.</param>
       /// <returns>The same shapes Parse returns, qualified under AHostUnit.</returns>
       /// <exception cref="ETreeSitterException">As Parse.</exception>
       /// <remarks>
@@ -126,7 +129,8 @@ type
       /// <seealso cref="DRagLint.Parser.Delphi13.FilterConstCandidates"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ParseAsInclude(const ASource: TBytes; const AFilePath, AHostUnit, AHostSection: string): TParseResult;
+      function ParseAsInclude(const ASource: TBytes; const AFilePath, AHostUnit, AHostSection: string;
+        const ADeclSection: string = ''): TParseResult;
   end;
 
 /// <returns><!-- drag-lint:auto type -->PTSLanguage</returns>
@@ -5300,14 +5304,12 @@ begin
     { 2.5 THREADVARFLAG25: a variable of a `threadvar` block is marked from the tree (the declVars keyword), not
       from the source text, so a conditional or commented-out keyword cannot mislead a reader. }
     var VDirs  : string := '';
+    var VClass : Boolean:= False;
     var VBlock : TTSNode:= ANode.Parent;
     if (not VBlock.IsNull) and (VBlock.NodeType = 'declVars') then
       for i:= 0 to VBlock.NamedChildCount - 1 do
-        if VBlock.NamedChild(i).NodeType = 'kThreadvar' then
-        begin
-          VDirs:= VAR_DIRECTIVE_THREADVAR;
-          Break;
-        end;
+        if VBlock.NamedChild(i).NodeType = 'kThreadvar' then VDirs:= VAR_DIRECTIVE_THREADVAR
+        else if VBlock.NamedChild(i).NodeType = 'kClass' then VClass:= True;
     for i:= 0 to ANode.NamedChildCount - 1 do
     begin
       var VChild:= ANode.NamedChild(i);
@@ -5324,7 +5326,8 @@ begin
       { 2.5 CLASSCONSTVIS25: a class var carries its section's visibility, as a field does (modifiers stayed ''). }
       var VInType: Boolean:= (AParentSymbolIdx >= 0) and (AParentSymbolIdx < AState.Symbols.Count) and
         (AState.Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]);
-      var VIdx: Integer:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText, if VInType then AState.CurrentVisibility else '',
+      { 2.16: `private var FOne: Integer;` is a field; only `class var` is a variable of the type }
+      var VIdx: Integer:= AState.Emit(if VInType and not VClass then skField else skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText, if VInType then AState.CurrentVisibility else '',
                              '', False, False, '', VDirs, if VInType then AState.CurrentVisExplicit else True);
       if VFirstIdx < 0 then
       begin
@@ -7082,7 +7085,8 @@ begin
   Result:= ParseAsInclude(ASource, AFilePath, '', '');
 end;
 
-function TDelphi13Parser.ParseAsInclude(const ASource: TBytes; const AFilePath, AHostUnit, AHostSection: string): TParseResult;
+function TDelphi13Parser.ParseAsInclude(const ASource: TBytes; const AFilePath, AHostUnit, AHostSection: string;
+  const ADeclSection: string): TParseResult;
 var
   Parser: TTSParser ;
   Tree  : TTSTree   ;
@@ -7114,10 +7118,14 @@ begin
   try
     Parser:= TTSParser.Create;
     Parser.Language:= FLanguage;
+    var Text: TBytes:= if ADeclSection = '' then Source else BytesOf(ADeclSection + #10) + Source;
     Tree:= Parser.Parse(
-      function (AByteIndex: UInt32; APosition: TTSPoint; var ABytesRead: UInt32): TBytes var Remaining: Integer; begin Remaining:= Length(Source)
-        - Integer(AByteIndex); if Remaining <= 0 then begin ABytesRead:= 0; SetLength(Result, 0); Exit; end; SetLength(Result, Remaining); Move(Source[AByteIndex], Result[0],
-          Remaining); ABytesRead:= Remaining; end, TTSInputEncoding.TSInputEncodingUTF8);
+      function (AByteIndex: UInt32; APosition: TTSPoint; var ABytesRead: UInt32): TBytes
+      begin
+        Result:= Copy(Text, Integer(AByteIndex), Length(Text) - Integer(AByteIndex));
+        ABytesRead:= Length(Result);
+      end, TTSInputEncoding.TSInputEncodingUTF8);
+    if ADeclSection <> '' then Tree.CutFirstLine(Length(Text) - Length(Source));
 
     State:= TWalkState.Create(Source);
     State.EmitUsageRefs:= EmitUsageRefs; { v0.42: deep scan }

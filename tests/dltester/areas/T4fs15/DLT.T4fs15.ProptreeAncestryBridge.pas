@@ -1,9 +1,9 @@
 unit DLT.T4fs15.ProptreeAncestryBridge;
 
-/// <summary>Twin of run_proptree_ancestry_bridge.ps1: proptree LAZY ancestry-bridge + write-back. A bare inherited redeclaration (`property Align;`) behind
-/// a TYPE ALIAS ancestor resolves to the real type (TAlign, never the FMX decoy TAlignLayout, never 'unknown'), the default write-back memoizes it on the
-/// queried row and propagates it to the ancestor and descendant bare rows without overwriting an explicit type, a second query changes nothing,
-/// `--no-write-back` leaves the DB file byte-identical (with a positive control that the same query without the flag changes it), and an ambiguous
+/// <summary>Twin of run_proptree_ancestry_bridge.ps1: the ancestry-bridge of an index run and of proptree. A bare inherited redeclaration (`property Align;`) behind
+/// a TYPE ALIAS ancestor resolves to the real type (TAlign, never the FMX decoy TAlignLayout, never 'unknown'), the index run stores it on the
+/// row, on the ancestor and descendant bare rows without overwriting an explicit type, and a query changes nothing: 2.16, proptree leaves the DB
+/// file byte-identical with and without `--no-write-back` (with a positive control that the hash sees one changed type), and an ambiguous
 /// ancestor name across the Vcl / FMX dotted-prefix frameworks resolves into each unit's OWN framework in both directions.</summary>
 /// <remarks>Twin of run_proptree_ancestry_bridge.ps1. 26 checks with the runner's own conditions (compares case-insensitive as -eq / -like; the
 /// "has property" and "Kind" else arms are one id each, true when the property is found). The seven fixture units are the runner's here-strings in
@@ -63,7 +63,8 @@ const
   ID_IDEM = 'idempotent: TcxSpeedButton.Align unchanged on re-query';
   ID_NWB_TYPE = '--no-write-back still resolves Align=TAlign';
   ID_NWB_HASH = '--no-write-back leaves the DB byte-identical (SHA-256 unchanged)';
-  ID_CTL = 'POSITIVE CONTROL: the same query WITHOUT the flag DOES change the DB (probe is not blind)';
+  ID_FLAGLESS = '2.16: the same query WITHOUT the flag leaves the DB byte-identical, too';
+  ID_CTL = 'POSITIVE CONTROL: the hash of a DB whose types were cleared differs (probe is not blind)';
   ID_PANEL_ROW = 'fixture sanity: TPanel''s ancestor row exists in type_ancestors';
   ID_PANEL_VCL = 'Vcl.ExtCtrls.TPanel''s ambiguous ''TCustomControl'' resolves into Vcl.WinControls, not FMX.WinControls (criteria 3+5)';
   ID_PANEL_NOFMX = 'Vcl.ExtCtrls.TPanel''s ambiguous ''TCustomControl'' NEVER resolves into the FMX decoy (criterion 5)';
@@ -185,7 +186,7 @@ begin
       T1.Free;
     end;
 
-    // 2. auto write-back is the default
+    // 2. the index run stored the types
     var Dbw: string:= TT4fDb.Guard(Fx.P('bridge_wb.sqlite'));
     TFile.Copy(Db, Dbw, True);
     Tree(Fx, Dbw, 'CxKit.TcxButton', []).Free;
@@ -215,7 +216,8 @@ begin
     var HCtlBefore: string:= TTwinKit.HashOf(Ctl);
     Tree(Fx, Ctl, 'CxKit.TcxButton', []).Free;
     var HCtlAfter: string:= TTwinKit.HashOf(Ctl);
-    FRec.Add(ID_CTL, not SameText(HCtlBefore, HCtlAfter), 'before=' + Head(HCtlBefore) + ' after=' + Head(HCtlAfter));
+    FRec.Add(ID_FLAGLESS, SameText(HCtlBefore, HCtlAfter), 'before=' + Head(HCtlBefore) + ' after=' + Head(HCtlAfter));
+    FRec.Add(ID_CTL, not SameText(HCtlBefore, TTwinKit.HashOf(Db)), 'both=' + Head(HCtlBefore));
 
     // 3. ambiguous ancestor across frameworks
     var EdgeVcl: string:= Edge(Fx, Db, 'TPanel', 'TCustomControl');
@@ -274,7 +276,7 @@ end;
 
 initialization
   TC4Registry.Add('T1S15ProptreeBridgeCheck', [ID_INDEX, ID_CLEARED, ID_HAS_ALIGN, ID_ALIGN_OK, ID_ALIGN_DECOY, ID_ALIGN_UNK, ID_MEMO, ID_INTER, ID_DESC, ID_SAFE,
-    ID_IDEM, ID_NWB_TYPE, ID_NWB_HASH, ID_CTL, ID_PANEL_ROW, ID_PANEL_VCL, ID_PANEL_NOFMX, ID_LAYOUT_ROW, ID_LAYOUT_FMX, ID_LAYOUT_NOVCL, ID_PANEL_CLASS,
+    ID_IDEM, ID_NWB_TYPE, ID_NWB_HASH, ID_FLAGLESS, ID_CTL, ID_PANEL_ROW, ID_PANEL_VCL, ID_PANEL_NOFMX, ID_LAYOUT_ROW, ID_LAYOUT_FMX, ID_LAYOUT_NOVCL, ID_PANEL_CLASS,
     ID_PANEL_NOTDECOY, ID_PANEL_KIND, ID_LAYOUT_CLASS, ID_LAYOUT_NOTDECOY, ID_LAYOUT_KIND]);
   TDUnitX.RegisterTestFixture(TDLT4fs15ProptreeAncestryBridgeTest);
 

@@ -1,0 +1,47 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV316indexGapsTest.V316indexGapsCheck
+	.assembler-control
+	.assembler-without-semicolon
+	.class-constructor-alone
+	.class-constructor-below-a-library-class
+	.class-constructor-of-a-library-class
+	.class-destructor-alone
+	.class-var-stays-a-variable
+	.exports-control
+	.exports-names-no-type
+	.exports-with-parameters
+	.exports-with-two-parameters
+	.include-behind-const
+	.include-behind-type
+	.include-behind-type-member
+	.include-behind-var
+	.include-constant-is-used
+	.include-in-a-routine-is-no-unit-constant
+	.include-position-in-its-file
+	.include-type-is-used
+	.include-with-its-own-word
+	.initialization-property
+	.later-run-same-links
+	.later-run-same-symbols
+	.main-block-call
+	.main-block-event
+	.main-block-project-type
+	.main-block-property
+	.main-block-with-handler
+	.main-block-with-library-variable
+	.no-parse-error
+	.other-ancestor-no-type
+	.property-type-of-the-library
+	.property-type-of-the-project
+	.property-type-the-unit-cannot-name
+	.proptree-type-of-the-library
+	.proptree-writes-nothing
+	.routine-behind-assembler
+	.routine-with-library-variable
+	.unit-variable-stays-a-variable
+	.var-section-field
+	.var-section-record
+	.var-section-second-name
+	.var-section-strict
+	.var-section-write

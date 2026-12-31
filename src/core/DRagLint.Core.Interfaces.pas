@@ -2308,8 +2308,9 @@ type
     /// <summary>Memoize a resolved property type by writing ': '+ATypeName as the
     /// signature of property symbol ASymbolId (which previously carried an
     /// empty/typeless signature -- a bare inherited redeclaration such as
-    /// 'property Align;'). Lets a later proptree/type query read the type as a plain
-    /// hit instead of re-walking (and re-bridging) the ancestry every time.
+    /// 'property Align;'). Called while the index is made (2.16: no report writes).
+    /// A later proptree/type query reads the type as a plain hit instead of
+    /// re-walking (and re-bridging) the ancestry every time.
     /// No-op returning False on a read-only (query_only) handle, when ASymbolId&lt;=0,
     /// when ATypeName is blank, or when the row is not a property. Idempotent: once
     /// written, ParseTypeToken(signature) yields a type so the resolver never

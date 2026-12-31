@@ -181,6 +181,7 @@ type
     FUsesAfterIn : Boolean;
     FRoutineNext : Boolean;
     FRoutineName : string;
+    FInHeader    : Boolean; { 2.16: behind the header of a routine and before its body: a section here is the routine's own }
     FSkipIdent   : Boolean;
     FNestedHead  : Boolean;
     FVarMore     : Boolean;
@@ -414,6 +415,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ExportedDecls: TArray<TPPDecl>;
+    /// <summary>2.16: the word that opened the declaration section the scan stands in, where the next declaration would begin.</summary>
+    /// <returns>const, resourcestring, type or var; '' inside a declaration, a class, a routine or outside of a section.</returns>
+    function OpenSection: string;
     /// <summary>Computes a true constant's value at its ';'; nil = values are
     /// never computed (every constant is then declared-only).</summary>
     property OnEvalConst: TPPConstEvaluator read FOnEvalConst write FOnEvalConst;
@@ -558,6 +562,18 @@ begin
   Result:= FUses.ToArray;
 end;
 
+function TPPDeclScanner.OpenSection: string;
+begin
+  Result:= '';
+  if (FState <> dsStart) or FInHeader or (FBlocks.Count > 0) or (FParen > 0) then Exit;
+  case FSection of
+    secConst: Result:= 'const';
+    secRes  : Result:= 'resourcestring';
+    secType : Result:= 'type';
+    secVar  : Result:= 'var';
+  end;
+end;
+
 function TPPDeclScanner.ExportedDecls: TArray<TPPDecl>;
 begin
   Result:= nil;
@@ -593,7 +609,11 @@ begin
     Exit;
   end;
   if not AIsIdent then Exit;
-  if L = 'end' then FBlocks.Delete(FBlocks.Count - 1)
+  if L = 'end' then
+  begin
+    FBlocks.Delete(FBlocks.Count - 1);
+    if FBlocks.Count = 0 then FInHeader:= False;
+  end
   else if (L = 'begin') or (L = 'try') or (L = 'asm') then FBlocks.Add(False)
   // A variant part's 'case' has no 'end' of its own (the record's closes it).
   else if (L = 'case') and not FBlocks.Last then FBlocks.Add(False)
@@ -632,13 +652,18 @@ begin
   begin
     FSection    := secNone;
     FRoutineNext:= True;
+    FInHeader   := not FInInterface;
   end
   else if (L = 'begin') or (L = 'initialization') or (L = 'finalization') then
   begin
     FSection:= secNone;
     FBlocks.Add(False);
   end
-  else Result:= False;
+  else
+  begin
+    Result:= False;
+    if (L = 'forward') or (L = 'external') then FInHeader:= False; { no body follows }
+  end;
   if Result then FState:= dsStart;
 end;
 

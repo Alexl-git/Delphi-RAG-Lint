@@ -18,8 +18,7 @@
 
   The cache is per-FILE, not per-symbol, because the caller's access pattern is
   many symbols from few files. It is query-scoped: create one, ask it, free it.
-  Nothing here writes to the store, so a read-only handle (--no-write-back) is
-  unaffected. }
+  Nothing here writes to the store. }
 unit DRagLint.Core.DeclText;
 
 interface

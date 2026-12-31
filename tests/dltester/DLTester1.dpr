@@ -1275,6 +1275,8 @@ uses
   DLT.V312msg.LintArgs in 'areas\v312msg\DLT.V312msg.LintArgs.pas',
   DLT.V312msg.LooseFile in 'areas\v312msg\DLT.V312msg.LooseFile.pas',
   DLT.V312msg.Answers in 'areas\v312msg\DLT.V312msg.Answers.pas',
+  DLT.Area.V316index in 'areas\v316index\DLT.Area.V316index.pas',
+  DLT.V316index.Gaps in 'areas\v316index\DLT.V316index.Gaps.pas',
   DLT.Area.V315index in 'areas\v315index\DLT.Area.V315index.pas',
   DLT.V315index.Defines in 'areas\v315index\DLT.V315index.Defines.pas',
   DLT.V315index.Reading in 'areas\v315index\DLT.V315index.Reading.pas',
