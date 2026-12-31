@@ -1962,6 +1962,7 @@ uses
   DLT.V315suggest.Rule in 'areas\v315suggest\DLT.V315suggest.Rule.pas',
   DLT.V315suggest.Command in 'areas\v315suggest\DLT.V315suggest.Command.pas',
   DLT.V315suggest.Dialog in 'areas\v315suggest\DLT.V315suggest.Dialog.pas',
+  DLT.V315suggest.Domain in 'areas\v315suggest\DLT.V315suggest.Domain.pas',
   DLT.Area.V3131fields in 'areas\v3131fields\DLT.Area.V3131fields.pas',
   DLT.V3131fields.Flow in 'areas\v3131fields\DLT.V3131fields.Flow.pas',
   DLT.V3131fields.Place in 'areas\v3131fields\DLT.V3131fields.Place.pas',

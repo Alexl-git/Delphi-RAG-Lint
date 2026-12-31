@@ -851,7 +851,7 @@ begin
   if IsRepoImportFieldsSub(pSub) then Exit(RunRepoImportFieldsVerb(Path, pJson)); // 2.4 FIELDIMP24: import-fields
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
   if IsRepoReconcileSub(pSub) then Exit(RunRepoReconcileVerb(Path, pJson)); // 1.69 TT-RECON-ENG: reconcile
-  if IsRepoNameSuggestSub(pSub) then Exit(RunRepoNameSuggestVerb(Path, pJson)); // 2.14 SUGGEST315: suggest-by-name
+  if IsRepoNameSuggestSub(pSub) then Exit(RunRepoNameSuggestVerb(pSub, Path, pJson)); // 2.14 SUGGEST315: suggest-by-name; 2.18: suggest-by-domain
   if IsRepoEventSideSub(pSub) then Exit(RunRepoEventSideVerb(Path, pJson)); // 2.9 FEV29-A: event-side
   if IsRepoFieldMarkSub(pSub) then Exit(RunRepoFieldMarkVerb(pSub, Path, pJson)); // 2.15 SCHEMA315: long-label, sensitive
   if IsRepoOrmReadSub(pSub) then Exit(RunRepoOrmReadVerb(Path, pJson)); // 2.9 FEV29-D: read-orm

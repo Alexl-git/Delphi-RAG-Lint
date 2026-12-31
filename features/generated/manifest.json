@@ -45485,7 +45485,7 @@
       "summary": "repo suggest-by-name: suggests a first caption and width for columns that have none, from columns of the same name in other tables; you choose what is written",
       "intro": "Read this when a new table or column is in the field repository and has no caption or width yet. repo suggest-by-name looks at the columns of the same name in other tables and suggests their value. A column name is no guarantee, so nothing is chosen for you, and an accepted value belongs to that one column.",
       "help": {
-        "what": "`drag-lint repo suggest-by-name --repo <file>` lists a first caption and width for each column that has none. A value is offered when at least two other tables have it on a column of the same name and type and no table differs. Otherwise the values are only shown, each with its tables. Formats are never suggested. Nothing is chosen by default: `--select <id file>` writes the values you name, with a text backup, and stores where each came from. `--undo` takes the last run back. In RAD Studio the menu item Field Repository > Suggest Captions and Widths by Column Name shows the same list with check boxes.",
+        "what": "`drag-lint repo suggest-by-name --repo <file>` lists a first caption and width for each column that has none. A value is offered when at least two other tables have it on a column of the same name and type and no table differs. Otherwise the values are only shown, each with its tables. A column name never suggests a format; `repo suggest-by-domain` takes formats from the database domain. Nothing is chosen by default: `--select <id file>` writes the values you name, with a text backup, and stores where each came from. `--undo` takes the last run back. In RAD Studio the menu item Field Repository > Suggest Captions and Widths by Column Name shows the same list with check boxes.",
         "when": "Use it after new tables or columns came into the repository, for example after `repo refresh-schema --apply`, which names this command when there is something to offer.",
         "example": "```text\ndrag-lint repo suggest-by-name --repo Shop.dlrepo --table RETURNS\n[1] update DL_FIELDS_INFO RETURNS|OPERID DISPLAY_LABEL:  -> Operator\n  offered: 2 tables agree: ORDERS, PARTS\n```\n\nshows that two other tables call the column OPERID \"Operator\"; put the `# plan` line and `1` into a file and give it with `--select`.",
         "flags": "`--repo <file>` or `--project <project file>` names the repository. `--table <T,...>` and `--field <F,...>` choose what is filled, `--offers-only` leaves out what is only shown. `--select <id file>` writes, `--undo` takes the last run back, `--dry-run` writes nothing; `--json`."
@@ -45546,7 +45546,7 @@
             }
           ],
           "helpOrder": 122,
-          "help": ["  drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.14; a first caption (DISPLAY_LABEL) and width (DISPLAY_WIDTH) for columns that have none, from columns of the same name in other tables; a value is offered when at least two other tables have it on a column of the same type and no table differs, everything else is only shown with its tables; formats are never suggested; no value is chosen by default, so --apply needs --select; --select <id file> has the # plan line of the dry run and the ids, or all for every offered value; a written value belongs to the column, nothing is inherited or shared, and DL_FIELD_PROVENANCE keeps its source (ORIGIN_KIND name); a text backup first; repo suggest-by-name --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back, again the one before it; a value changed since stays; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
+          "help": ["  drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.14; a first caption (DISPLAY_LABEL) and width (DISPLAY_WIDTH) for columns that have none, from columns of the same name in other tables; a value is offered when at least two other tables have it on a column of the same type and no table differs, everything else is only shown with its tables; a column name never suggests a format (see repo suggest-by-domain); no value is chosen by default, so --apply needs --select; --select <id file> has the # plan line of the dry run and the ids, or all for every offered value; a written value belongs to the column, nothing is inherited or shared, and DL_FIELD_PROVENANCE keeps its source (ORIGIN_KIND name); a text backup first; repo suggest-by-name --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back, again the one before it; a value changed since stays; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
         },
         {
           "type": "ide-menu",
@@ -45567,10 +45567,103 @@
         }
       ],
       "verified": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.14.0",
-        "surfaceHash": "51f5683d39747e6d58f75360c792761924fdfd4a58f5717b7f4a84d3e03c7d8b"
+        "build": "2.17.0",
+        "surfaceHash": "6960da6697d800bb7dd278b03b7184460f42148c79b0e718bfd28d4f43ab162b"
+      }
+    },
+    {
+      "id": "repo-suggest-by-domain",
+      "title": "Field repository: suggest formats and alignment from the domain",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.18.0",
+      "summary": "repo suggest-by-domain: suggests format and alignment for fields that have none, from the fields of the same database domain",
+      "intro": "Read this when fields of one database domain show their values differently because some of them have no format or alignment yet. repo suggest-by-domain looks at the other fields of the domain and suggests their value. Nothing is chosen for you, and a value a field has is never changed.",
+      "help": {
+        "what": "`drag-lint repo suggest-by-domain --repo <file>` lists a display format, edit format and alignment for each field that has none, taken from the fields of the same database domain. A value is offered when at least two fields have the property, at least 80 % of them have this value and at least half of the domain's fields have one. Otherwise the values are only shown. `--select <id file>` writes the values you name, with a text backup, and stores where each came from. `--undo` takes the last run back.",
+        "when": "Use it after new fields of a known domain came into the repository, or once to make the fields of a domain such as a duration or a time look alike.",
+        "example": "```text\ndrag-lint repo suggest-by-domain --repo Shop.dlrepo --field FDT1\n[1] update DL_FIELDS_INFO MACHINES|FDT1 DISPLAY_FORMAT:  -> hh:nn\n  offered: 33 of 36 values in domain D_DURATION agree, 36 of 51 fields have one: IPCHART, OPERAT, TOOLSTAT\n```\n\nshows that the other duration fields use `hh:nn`; put the `# plan` line and `1` into a file and give it with `--select`.",
+        "flags": "`--repo <file>` or `--project <project file>` names the repository. `--table <T,...>` and `--field <F,...>` choose what is filled, `--offers-only` leaves out what is only shown. `--select <id file>` writes, `--undo` takes the last run back, `--dry-run` writes nothing; `--json`."
+      },
+      "wikiPage": "repo-suggest-by-domain",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "suggest-by-domain",
+          "example": "drag-lint repo suggest-by-domain --repo Shop.dlrepo --field FDT1",
+          "usage": "drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>",
+              "summary": "the field repository."
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>",
+              "summary": "finds the repository of the project instead of --repo."
+            },
+            {
+              "name": "--table",
+              "arg": "<T,...>",
+              "summary": "fill these tables only; the values still come from every table."
+            },
+            {
+              "name": "--field",
+              "arg": "<F,...>",
+              "summary": "fill these columns only."
+            },
+            {
+              "name": "--offers-only",
+              "summary": "leave out the values that are only shown."
+            },
+            {
+              "name": "--select",
+              "arg": "<id file>",
+              "summary": "write the values of this file: the # plan line of the dry run and one id per line, or all for every offered value; give the same filters as in the dry run."
+            },
+            {
+              "name": "--apply",
+              "summary": "may stand beside --select; alone it is refused, because no value is chosen by default."
+            },
+            {
+              "name": "--undo",
+              "summary": "take the last run back; given again, the run before it. A value changed since then stays."
+            },
+            {
+              "name": "--dry-run",
+              "summary": "write nothing, whatever else is given."
+            },
+            {
+              "name": "--json",
+              "summary": "one JSON document: repository, changeSet (each change with offer, choice, note, tables), plan, applied, backup."
+            }
+          ],
+          "helpOrder": 123,
+          "help": ["  drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.18; a display format, edit format and alignment for fields that have none, from the other fields of the same database domain; a value is offered when at least two fields of the domain have the property, at least 80 % of them have this value and at least half of the domain's fields have one, everything else is only shown; a value a field has is never changed; --select, --apply and the # plan line as repo suggest-by-name; DL_FIELD_PROVENANCE keeps the source (ORIGIN_KIND domain); a text backup first; repo suggest-by-domain --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
+        }
+      ],
+      "audience": "both",
+      "related": ["repo-suggest-by-name", "repo-write-dfm"],
+      "questions": [
+        {
+          "ask": "Fields of one domain have different or no formats. How do I fill the empty ones?",
+          "command": "drag-lint repo suggest-by-domain --repo <file>"
+        },
+        {
+          "ask": "How do I take accepted domain values back?",
+          "command": "drag-lint repo suggest-by-domain --undo --repo <file>"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-31",
+        "by": "ENGINE",
+        "build": "2.17.0",
+        "surfaceHash": "61538d509e3109e399c121efaae19a738199dbd745d99fd1bdb4e676e5e00fa2"
       }
     },
     {

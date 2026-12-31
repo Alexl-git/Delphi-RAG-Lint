@@ -2,7 +2,9 @@ unit DRagLint.FieldRepo.NameSuggest;
 
 { drag-lint 2.14 -- lane SUGGEST315: a first caption and width for a column that has none, taken from the columns of the same
   name in other tables. A column name only SUGGESTS a value: nothing is inherited or shared, nothing is written that nobody
-  chose, and formats are never suggested. NameSuggestions is the rule and does no I/O; the rest reads and writes the repository. }
+  chose, and a column name never suggests a format. NameSuggestions is the rule and does no I/O; the rest reads and writes the
+  repository.
+  2.18 -- lane DOMHELP318: DomainSuggestions, display format, edit format and alignment from the fields of the same domain. }
 
 interface
 
@@ -11,8 +13,9 @@ uses
   DRagLint.FieldRepo.ChangeSet;
 
 type
-  /// <summary>What is suggested. Formats are left out on purpose: of all properties they agree least between tables.</summary>
-  TNsProp = (nspCaption, nspWidth);
+  /// <summary>What is suggested. A column NAME suggests caption and width only: of all properties formats agree least between
+  /// tables. Formats and alignment are suggested from the fields of the same database DOMAIN.</summary>
+  TNsProp = (nspCaption, nspWidth, nspDisplayFormat, nspEditFormat, nspAlignment);
   /// <summary>A set of them.</summary>
   TNsProps = set of TNsProp;
 
@@ -28,6 +31,14 @@ type
     Caption: string;
     /// <summary>The display width; 0 = none.</summary>
     Width: Integer;
+    /// <summary>The database domain; '' = none.</summary>
+    DomainName: string;
+    /// <summary>The display format as stored; '' = none.</summary>
+    DisplayFormat: string;
+    /// <summary>The edit format; '' = none.</summary>
+    EditFormat: string;
+    /// <summary>The stored alignment as text; '' = none.</summary>
+    Alignment: string;
     /// <summary>Properties somebody decided already, an empty value included: they get no suggestion.</summary>
     Decided: TNsProps;
     /// <summary>A view: it repeats a table, so it is no evidence. It can get a suggestion.</summary>
@@ -42,7 +53,7 @@ type
     TableName: string;
     /// <summary>The column.</summary>
     FieldName: string;
-    /// <summary>Caption or width.</summary>
+    /// <summary>The property.</summary>
     Prop: TNsProp;
     /// <summary>The stored value it replaces: empty, 0, or the column name.</summary>
     OldValue: string;
@@ -54,10 +65,18 @@ type
     OtherTypeTables: TArray<string>;
     /// <summary>How many different values the other tables have for this column and property.</summary>
     ValueCount: Integer;
-    /// <summary>True = at least two tables agree and none differs. False = the value is only shown.</summary>
+    /// <summary>True = the rule of its kind is met (NameSuggestions, DomainSuggestions). False = the value is only shown.</summary>
     Offer: Boolean;
+    /// <summary>The domain the value comes from; '' = it comes from the column name.</summary>
+    Domain: string;
+    /// <summary>Domain rows: table fields of the domain that have the property, whatever the value.</summary>
+    Stated: Integer;
+    /// <summary>Domain rows: all table fields of the domain.</summary>
+    DomainFields: Integer;
+    /// <summary>Domain rows: table fields of the domain that have this value.</summary>
+    Agreeing: Integer;
     /// <summary>The column of DL_FIELDS_INFO.</summary>
-    /// <returns>DISPLAY_LABEL or DISPLAY_WIDTH.</returns>
+    /// <returns>DISPLAY_LABEL, DISPLAY_WIDTH, DISPLAY_FORMAT, EDIT_FORMAT or ALIGNMENT.</returns>
     function PropName: string;
     /// <summary>The same text for all values of one column and property: only one of them can be chosen.</summary>
     /// <returns>`TABLE|FIELD|PROPERTY`.</returns>
@@ -93,6 +112,8 @@ type
 const
   /// <summary>DL_FIELD_PROVENANCE.ORIGIN_KIND of an accepted suggestion.</summary>
   NS_ORIGIN_KIND = 'name';
+  /// <summary>The same for a value accepted from the fields of a domain.</summary>
+  NS_ORIGIN_DOMAIN = 'domain';
 
 /// <summary>The rule: values for the columns that have none, from the columns of the same name in other tables.</summary>
 /// <param name="pColumns">Every data column of the repository.</param>
@@ -103,6 +124,17 @@ const
 /// says nothing about this one. No evidence: a caption that is empty, the column name in any case, a placeholder (`ZZ`, `Label12`,
 /// `N/A`), a width of 0, a view. A column that has a value, or whose value somebody decided, gets no row. Pure.</remarks>
 function NameSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter): TArray<TNsRow>;
+
+/// <summary>The rule of the domain: display format, edit format and alignment for the fields that have none, from the other fields
+/// of the same database domain.</summary>
+/// <param name="pColumns">Every data column of the repository.</param>
+/// <param name="pFilter">Which columns to fill.</param>
+/// <returns>Rows by table, column, property; the values of one column by number of fields. Ids count from 1.</returns>
+/// <remarks>A value is offered when at least two fields of the domain have the property, at least 80 % of them have this value and
+/// at least half of the domain's fields have one; otherwise the values are only shown. A view is no evidence; a system domain
+/// (RDB$...) belongs to one column and says nothing. A column that has a value, or whose value somebody decided, gets no row.
+/// Pure.</remarks>
+function DomainSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter): TArray<TNsRow>;
 
 /// <summary>Reads the data columns of a repository.</summary>
 /// <param name="pRepo">Open repository of any schema version; only SELECTs run.</param>
@@ -131,18 +163,21 @@ function SelectNameRows(const pRows: TArray<TNsRow>; const pPlanId: string; cons
 /// <returns>The backup file; '' = nothing written.</returns>
 /// <exception cref="ERepoError">The repository is older than schema 10, which has the table for the source of a value.</exception>
 /// <remarks>The source is one DL_FIELD_PROVENANCE row per value: ORIGIN_KIND `name`, ORIGIN the tables, VOTES their number, the value
-/// before. From then on the value is the column's own; later changes in the other tables do not touch it.</remarks>
+/// before. A value of a domain row has ORIGIN_KIND `domain`, ORIGIN the domain and its tables, VOTES the fields that agree. From
+/// then on the value is the column's own; later changes in the other tables do not touch it.</remarks>
 function ApplyNameSuggestions(pRepo: TFDConnection; const pRepoPath: string; const pRows: TArray<TNsRow>;
   const pPlanId: string): string;
 
-/// <summary>Takes the last run of ApplyNameSuggestions back; called again, the one before it.</summary>
+/// <summary>Takes the last run of ApplyNameSuggestions of one kind back; called again, the one before it.</summary>
 /// <param name="pRepo">Repository; open for writing unless pDryRun.</param>
 /// <param name="pRepoPath">Its file.</param>
 /// <param name="pDryRun">Only say what would be done.</param>
 /// <param name="pBackup">The text backup made first; '' = nothing written.</param>
+/// <param name="pKind">NS_ORIGIN_KIND = the last run from column names, NS_ORIGIN_DOMAIN = from domains.</param>
 /// <returns>One entry per value of the run; nil = there is no run to take back.</returns>
-/// <remarks>A value changed since then stays; its source row goes in both cases, because the value no longer comes from a name.</remarks>
-function UndoNameSuggestions(pRepo: TFDConnection; const pRepoPath: string; pDryRun: Boolean; out pBackup: string): TArray<TNsUndo>;
+/// <remarks>A value changed since then stays; its source row goes in both cases, because the value is no longer the accepted one.</remarks>
+function UndoNameSuggestions(pRepo: TFDConnection; const pRepoPath: string; pDryRun: Boolean; out pBackup: string;
+  const pKind: string = NS_ORIGIN_KIND): TArray<TNsUndo>;
 
 /// <summary>What to say after a run that brought new columns into the repository.</summary>
 /// <param name="pRepo">Open repository, after the run.</param>
@@ -169,13 +204,19 @@ uses
   DRagLint.FieldRepo.TextBackup;
 
 const
-  PROP_NAMES: array[TNsProp] of string = ('DISPLAY_LABEL', 'DISPLAY_WIDTH');
+  PROP_NAMES: array[TNsProp] of string = ('DISPLAY_LABEL', 'DISPLAY_WIDTH', 'DISPLAY_FORMAT', 'EDIT_FORMAT', 'ALIGNMENT');
   COL_TABLE = 'TABLE_NAME';
   COL_FIELD = 'FIELD_NAME';
   FIELDS_TARGET = 'DL_FIELDS_INFO ';
   KEY_SEP = '|';
   HOME_PREFIX = '@';
   MIN_TABLES = 2;      // tables that must agree
+  MIN_STATED = 2;      // fields of a domain that must have the property
+  AGREE_PERCENT = 80;  // of those, so many must have the offered value
+  STATED_PERCENT = 50; // of the domain's fields, so many must have the property
+  PERCENT = 100;
+  ALIGN_NONE = '-2';   // the old stored form of no alignment
+  SYSTEM_DOMAIN = 'RDB$';
   NOTE_TABLES = 8;     // tables a note names
   ORIGIN_LENGTH = 255; // DL_FIELD_PROVENANCE.ORIGIN
   KIND_DATA = 1;
@@ -223,6 +264,9 @@ end;
 
 function TNsRow.Note: string;
 begin
+  if Domain <> '' then
+    Exit(Format('%s: %d of %d values in domain %s agree, %d of %d fields have one: %s',
+      [if Offer then 'offered' else 'only shown', Agreeing, Stated, Domain, Stated, DomainFields, TableList(Tables)]));
   if Offer then
     Exit(Format('offered: %d tables agree: %s', [Length(Tables), TableList(Tables)]));
   Result := 'only shown: ' + (if ValueCount > 1 then Format('one of %d different values; ', [ValueCount]) else '');
@@ -374,7 +418,7 @@ begin
     begin
       if not (Wanted(VColumn.TableName, pFilter.Tables) and Wanted(VColumn.FieldName, pFilter.Fields)) then
         Continue;
-      for VProp := Low(TNsProp) to High(TNsProp) do
+      for VProp := nspCaption to nspWidth do
         if NeedsValue(VColumn, VProp) then
           for VRow in ValuesFor(VColumn, VProp, VNames[UpperCase(VColumn.FieldName)]) do
             if VRow.Offer or not pFilter.OffersOnly then
@@ -391,6 +435,132 @@ begin
   end;
 end;
 
+{ ---- the rule of the domain ---- }
+
+function DomainStatement(const pColumn: TNsColumn; pProp: TNsProp): string;
+begin
+  case pProp of
+    nspDisplayFormat: Result := pColumn.DisplayFormat;
+    nspEditFormat: Result := pColumn.EditFormat;
+  else
+    Result := pColumn.Alignment;
+  end;
+end;
+
+{ Most fields first, then the text. }
+function CompareDomainRows(const pLeft, pRight: TNsRow): Integer;
+begin
+  Result := pRight.Agreeing - pLeft.Agreeing;
+  if Result = 0 then
+    Result := CompareStr(pLeft.Value, pRight.Value);
+end;
+
+{ All values the other fields of the domain have for one property of pColumn. }
+function DomainValuesFor(const pColumn: TNsColumn; pProp: TNsProp; pFields: TList<TNsColumn>): TArray<TNsRow>;
+var
+  VRows: TList<TNsRow>;
+  VRow, VOne: TNsRow;
+  VOther: TNsColumn;
+  VText: string;
+  VI, VStated, VAll: Integer;
+begin
+  VRow := Default(TNsRow);
+  VRow.TableName := pColumn.TableName;
+  VRow.FieldName := pColumn.FieldName;
+  VRow.Prop := pProp;
+  VRow.Domain := pColumn.DomainName;
+  VStated := 0;
+  VAll := 0;
+  VRows := TList<TNsRow>.Create(TComparer<TNsRow>.Construct(CompareDomainRows));
+  try
+    for VOther in pFields do
+    begin
+      if VOther.IsView then
+        Continue;
+      Inc(VAll);
+      VText := DomainStatement(VOther, pProp);
+      if VText = '' then
+        Continue;
+      Inc(VStated);
+      VI := RowOf(VRows, VRow, VText);
+      VOne := VRows[VI];
+      Inc(VOne.Agreeing);
+      if not MatchText(VOther.TableName, VOne.Tables) then
+        VOne.Tables := VOne.Tables + [VOther.TableName];
+      VRows[VI] := VOne;
+    end;
+    VRows.Sort;
+    Result := VRows.ToArray;
+  finally
+    VRows.Free;
+  end;
+  for VI := 0 to High(Result) do
+  begin
+    Result[VI].ValueCount := Length(Result);
+    Result[VI].Stated := VStated;
+    Result[VI].DomainFields := VAll;
+  end;
+  if Result = nil then
+    Exit;
+  Result[0].Offer := (VStated >= MIN_STATED) and (Result[0].Agreeing * PERCENT >= VStated * AGREE_PERCENT)
+    and (VStated * PERCENT >= VAll * STATED_PERCENT);
+  if Result[0].Offer then
+    SetLength(Result, 1);
+end;
+
+function DomainSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter): TArray<TNsRow>;
+var
+  VColumns: TArray<TNsColumn>;
+  VColumn: TNsColumn;
+  VDomains: TObjectDictionary<string, TList<TNsColumn>>;
+  VFields: TList<TNsColumn>;
+  VRows: TList<TNsRow>;
+  VRow: TNsRow;
+  VProp: TNsProp;
+
+  function HasDomain(const pColumn: TNsColumn): Boolean;
+  begin
+    Result := (pColumn.DomainName <> '') and not pColumn.DomainName.StartsWith(SYSTEM_DOMAIN, True);
+  end;
+
+begin
+  VColumns := Copy(pColumns);
+  TArray.Sort<TNsColumn>(VColumns, TComparer<TNsColumn>.Construct(CompareColumns));
+  VRows := nil;
+  VDomains := TObjectDictionary<string, TList<TNsColumn>>.Create([doOwnsValues]);
+  try
+    VRows := TList<TNsRow>.Create;
+    for VColumn in VColumns do
+      if HasDomain(VColumn) then
+      begin
+        if not VDomains.TryGetValue(UpperCase(VColumn.DomainName), VFields) then
+        begin
+          VFields := TList<TNsColumn>.Create;
+          VDomains.Add(UpperCase(VColumn.DomainName), VFields);
+        end;
+        VFields.Add(VColumn);
+      end;
+    for VColumn in VColumns do
+    begin
+      if not (HasDomain(VColumn) and Wanted(VColumn.TableName, pFilter.Tables) and Wanted(VColumn.FieldName, pFilter.Fields)) then
+        Continue;
+      for VProp := nspDisplayFormat to nspAlignment do
+        if not (VProp in VColumn.Decided) and (DomainStatement(VColumn, VProp) = '') then
+          for VRow in DomainValuesFor(VColumn, VProp, VDomains[UpperCase(VColumn.DomainName)]) do
+            if VRow.Offer or not pFilter.OffersOnly then
+            begin
+              var VNumbered: TNsRow := VRow;
+              VNumbered.Id := VRows.Count + 1;
+              VRows.Add(VNumbered);
+            end;
+    end;
+    Result := VRows.ToArray;
+  finally
+    VRows.Free;
+    VDomains.Free;
+  end;
+end;
+
 function NameSuggestPlanId(const pRows: TArray<TNsRow>): string;
 var
   VRow: TNsRow;
@@ -399,8 +569,13 @@ begin
   VText := TStringBuilder.Create;
   try
     for VRow in pRows do
+    begin
       VText.Append(string.Join(#9, [VRow.Choice, VRow.OldValue, VRow.Value, BoolToStr(VRow.Offer), string.Join(KEY_SEP, VRow.Tables),
-        string.Join(KEY_SEP, VRow.OtherTypeTables)])).Append(#10);
+        string.Join(KEY_SEP, VRow.OtherTypeTables)]));
+      if VRow.Domain <> '' then
+        VText.Append(Format(#9'%s'#9'%d'#9'%d'#9'%d', [VRow.Domain, VRow.Agreeing, VRow.Stated, VRow.DomainFields]));
+      VText.Append(#10);
+    end;
     Result := LowerCase(THashSHA1.GetHashString(VText.ToString));
   finally
     VText.Free;
@@ -483,6 +658,12 @@ begin
   Result.FieldName := pQuery.FieldByName(COL_FIELD).AsString;
   Result.Caption := TextOf(pQuery.FindField(PROP_NAMES[nspCaption]));
   Result.Width := IntOf(pQuery.FindField(PROP_NAMES[nspWidth]));
+  Result.DomainName := Trim(TextOf(pQuery.FindField('DOMAIN_NAME')));
+  Result.DisplayFormat := TextOf(pQuery.FindField(PROP_NAMES[nspDisplayFormat]));
+  Result.EditFormat := TextOf(pQuery.FindField(PROP_NAMES[nspEditFormat]));
+  Result.Alignment := TextOf(pQuery.FindField(PROP_NAMES[nspAlignment]));
+  if Result.Alignment = ALIGN_NONE then
+    Result.Alignment := '';
   VType := IntOf(pQuery.FindField('FIELD_TYPE'));
   if VType = 0 then
     Exit;
@@ -593,9 +774,10 @@ end;
 
 { ---- writing ---- }
 
-function BackupOf(pRepo: TFDConnection; const pRepoPath: string): string;
+{ pKind is NS_ORIGIN_KIND or NS_ORIGIN_DOMAIN: the file is named after the command. }
+function BackupOf(pRepo: TFDConnection; const pRepoPath, pKind: string): string;
 begin
-  Result := pRepoPath + '.before-suggest-by-name-' + FormatDateTime(BACKUP_STAMP, Now) + '.txt';
+  Result := pRepoPath + '.before-suggest-by-' + pKind + '-' + FormatDateTime(BACKUP_STAMP, Now) + '.txt';
   BackupRepository(pRepo, Result);
 end;
 
@@ -613,13 +795,26 @@ end;
 procedure WriteOne(pRepo: TFDConnection; const pRow: TNsRow; const pStamp, pPlanId: string);
 var
   VOld: Variant;
-  VOrigin: string;
+  VOrigin, VKind: string;
+  VVotes: Integer;
 begin
   VOld := CurrentValue(pRepo, pRow.TableName, pRow.FieldName, pRow.Prop);
-  VOrigin := Copy('the same column name in ' + TableList(pRow.Tables + pRow.OtherTypeTables), 1, ORIGIN_LENGTH);
+  if pRow.Domain = '' then
+  begin
+    VKind := NS_ORIGIN_KIND;
+    VOrigin := 'the same column name in ' + TableList(pRow.Tables + pRow.OtherTypeTables);
+    VVotes := Length(pRow.Tables) + Length(pRow.OtherTypeTables);
+  end
+  else
+  begin
+    VKind := NS_ORIGIN_DOMAIN;
+    VOrigin := 'domain ' + pRow.Domain + ': ' + TableList(pRow.Tables);
+    VVotes := pRow.Agreeing;
+  end;
+  VOrigin := Copy(VOrigin, 1, ORIGIN_LENGTH);
   WriteValue(pRepo, pRow.TableName, pRow.FieldName, pRow.Prop, pRow.Value);
-  pRepo.ExecSQL(SQL_PROVENANCE, [pRow.TableName, pRow.FieldName, pRow.PropName, pRow.Value, NS_ORIGIN_KIND, VOrigin,
-    Length(pRow.Tables) + Length(pRow.OtherTypeTables), pRow.ValueCount, DECIDED_OWNER, pStamp, VOld, pPlanId],
+  pRepo.ExecSQL(SQL_PROVENANCE, [pRow.TableName, pRow.FieldName, pRow.PropName, pRow.Value, VKind, VOrigin,
+    VVotes, pRow.ValueCount, DECIDED_OWNER, pStamp, VOld, pPlanId],
     [ftWideString, ftWideString, ftWideString, ftWideMemo, ftWideString, ftWideString, ftInteger, ftInteger, ftWideString,
     ftWideString, ftWideMemo, ftWideString]);
 end;
@@ -636,7 +831,7 @@ begin
       [RepoSchemaVersion(pRepo), REPO_SCHEMA_VERSION_PROVENANCE]);
   if pRows = nil then
     Exit;
-  Result := BackupOf(pRepo, pRepoPath);
+  Result := BackupOf(pRepo, pRepoPath, if pRows[0].Domain = '' then NS_ORIGIN_KIND else NS_ORIGIN_DOMAIN);
   VStamp := FormatDateTime(STAMP_FORMAT, TTimeZone.Local.ToUniversalTime(Now));
   pRepo.StartTransaction;
   try
@@ -658,16 +853,22 @@ type
   end;
 
 { The property of a provenance row. Its text comes from the file, so it is compared and never put into a statement. }
-function StoredProp(const pText: string): TNsProp;
+function StoredProp(const pText, pKind: string): TNsProp;
+var
+  VFirst, VLast: TNsProp;
 begin
-  for Result := Low(TNsProp) to High(TNsProp) do
+  VFirst := if pKind = NS_ORIGIN_DOMAIN then nspDisplayFormat else nspCaption;
+  VLast := if pKind = NS_ORIGIN_DOMAIN then nspAlignment else nspWidth;
+  for Result := VFirst to VLast do
     if PROP_NAMES[Result] = pText then
       Exit;
+  if pKind = NS_ORIGIN_DOMAIN then
+    raise ERepoError.CreateFmt('DL_FIELD_PROVENANCE: the property "%s" is no format and no alignment; nothing taken back', [pText]);
   raise ERepoError.CreateFmt('DL_FIELD_PROVENANCE: the property "%s" is neither %s nor %s; nothing taken back',
     [pText, PROP_NAMES[nspCaption], PROP_NAMES[nspWidth]]);
 end;
 
-function LastRun(pRepo: TFDConnection): TArray<TStored>;
+function LastRun(pRepo: TFDConnection; const pKind: string): TArray<TStored>;
 var
   VQuery: TFDQuery;
   VTable, VField, VProp, VValue, VPrevious: TField;
@@ -679,7 +880,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    OpenWide(VQuery, SQL_LAST_RUN, [NS_ORIGIN_KIND, NS_ORIGIN_KIND]);
+    OpenWide(VQuery, SQL_LAST_RUN, [pKind, pKind]);
     VTable := VQuery.FieldByName(COL_TABLE);
     VField := VQuery.FieldByName(COL_FIELD);
     VProp := VQuery.FieldByName(REPO_COL_PROPERTY);
@@ -689,7 +890,7 @@ begin
     begin
       VOne.TableName := VTable.AsString;
       VOne.FieldName := VField.AsString;
-      VOne.Prop := StoredProp(VProp.AsString);
+      VOne.Prop := StoredProp(VProp.AsString, pKind);
       VOne.Value := VValue.AsString;
       VOne.Previous := VPrevious.AsVariant;
       Result := Result + [VOne];
@@ -700,13 +901,14 @@ begin
   end;
 end;
 
-function UndoNameSuggestions(pRepo: TFDConnection; const pRepoPath: string; pDryRun: Boolean; out pBackup: string): TArray<TNsUndo>;
+function UndoNameSuggestions(pRepo: TFDConnection; const pRepoPath: string; pDryRun: Boolean; out pBackup: string;
+  const pKind: string): TArray<TNsUndo>;
 var
   VRun: TArray<TStored>;
   VI: Integer;
 begin
   pBackup := '';
-  VRun := LastRun(pRepo);
+  VRun := LastRun(pRepo, pKind);
   SetLength(Result, Length(VRun));
   for VI := 0 to High(VRun) do
   begin
@@ -716,7 +918,7 @@ begin
   end;
   if pDryRun or (VRun = nil) then
     Exit;
-  pBackup := BackupOf(pRepo, pRepoPath);
+  pBackup := BackupOf(pRepo, pRepoPath, pKind);
   pRepo.StartTransaction;
   try
     for VI := 0 to High(VRun) do

@@ -1,27 +1,29 @@
 unit DRagLint.CLI.RepoNameSuggest;
 
 { drag-lint 2.14 -- lane SUGGEST315: `repo suggest-by-name`. The rule and the writing are DRagLint.FieldRepo.NameSuggest; here are
-  the command line, the text and the JSON. }
+  the command line, the text and the JSON.
+  2.18 -- lane DOMHELP318: `repo suggest-by-domain, the same command line over DomainSuggestions. }
 
 interface
 
 const
   /// <summary>This unit's part of the `repo` sub-verb list in the "use one of" message.</summary>
-  REPO_NAMESUGGEST_SUBS = ', suggest-by-name';
+  REPO_NAMESUGGEST_SUBS = ', suggest-by-name, suggest-by-domain';
 
-/// <summary>True for the sub-verb this unit runs: suggest-by-name.</summary>
+/// <summary>True for the sub-verbs this unit runs: suggest-by-name and suggest-by-domain.</summary>
 /// <param name="pSub">Word behind `repo`.</param>
 /// <returns>True when RunRepoNameSuggestVerb handles it.</returns>
 function IsRepoNameSuggestSub(const pSub: string): Boolean;
 
-/// <summary>Runs `repo suggest-by-name [--table T,...] [--field F,...] [--offers-only] [--select FILE [--apply]] [--dry-run]` or
+/// <summary>Runs `repo suggest-by-name|suggest-by-domain [--table T,...] [--field F,...] [--offers-only] [--select FILE [--apply]] [--dry-run]` or
 /// `--undo [--dry-run]`.</summary>
+/// <param name="pSub">suggest-by-name or suggest-by-domain.</param>
 /// <param name="pRepoPath">The repository file.</param>
 /// <param name="pJson">One JSON document instead of text.</param>
 /// <returns>0 = done, a dry run included; 1 = the repository is missing, too old to be written, or a failure; 2 = a usage error,
 /// --apply without --select included, or a bad --select file.</returns>
 /// <remarks>Only --select and --undo write. Nothing is chosen by default, so --apply alone has nothing to write and is refused.</remarks>
-function RunRepoNameSuggestVerb(const pRepoPath: string; pJson: Boolean): Integer;
+function RunRepoNameSuggestVerb(const pSub, pRepoPath: string; pJson: Boolean): Integer;
 
 implementation
 
@@ -40,6 +42,7 @@ const
   EXIT_FAIL = 1;
   EXIT_USAGE = 2;
   SUB_NAME = 'suggest-by-name';
+  SUB_DOMAIN = 'suggest-by-domain';
   FLAG_APPLY = '--apply';
   FLAG_SELECT = '--select';
   FLAG_DRY_RUN = '--dry-run';
@@ -61,7 +64,7 @@ type
 
 function IsRepoNameSuggestSub(const pSub: string): Boolean;
 begin
-  Result := SameText(pSub, SUB_NAME);
+  Result := SameText(pSub, SUB_NAME) or SameText(pSub, SUB_DOMAIN);
 end;
 
 function CommandLineFlag(const pFlag: string): Boolean;
@@ -148,13 +151,13 @@ begin
   end;
 end;
 
-procedure PrintPlanJson(const pRepoPath, pPlanId: string; const pRows: TArray<TNsRow>; const pWritten: TWritten);
+procedure PrintPlanJson(const pSub, pRepoPath, pPlanId: string; const pRows: TArray<TNsRow>; const pWritten: TWritten);
 var
   VRoot, VSet: TJSONObject;
 begin
   VRoot := TJSONObject.Create;
   try
-    VRoot.AddPair('verb', SUB_NAME);
+    VRoot.AddPair('verb', pSub);
     VRoot.AddPair('repository', pRepoPath);
     VSet := TJSONObject.Create;
     VRoot.AddPair('changeSet', VSet);
@@ -186,7 +189,7 @@ begin
   Writeln(PLAN_MARK, pPlanId);
 end;
 
-procedure PrintWritten(const pWritten: TWritten; const pRepoPath: string);
+procedure PrintWritten(const pSub: string; const pWritten: TWritten; const pRepoPath: string);
 var
   VRow: TNsRow;
 begin
@@ -196,10 +199,10 @@ begin
     Writeln('backup ', pWritten.Backup);
   Writeln('applied: ', Length(pWritten.Rows), ' values');
   if pWritten.Rows <> nil then
-    Writeln('repo ', SUB_NAME, ' ', FLAG_UNDO, ' --repo "', pRepoPath, '" takes this run back');
+    Writeln('repo ', pSub, ' ', FLAG_UNDO, ' --repo "', pRepoPath, '" takes this run back');
 end;
 
-procedure RunUndo(const pRepoPath: string; pJson: Boolean);
+procedure RunUndo(const pSub, pRepoPath: string; pJson: Boolean);
 var
   VRepo: TFDConnection;
   VItems: TArray<TNsUndo>;
@@ -214,7 +217,8 @@ begin
   VDryRun := CommandLineFlag(FLAG_DRY_RUN);
   VRepo := OpenRepository(pRepoPath, VDryRun);
   try
-    VItems := UndoNameSuggestions(VRepo, pRepoPath, VDryRun, VBackup);
+    VItems := UndoNameSuggestions(VRepo, pRepoPath, VDryRun, VBackup,
+      if SameText(pSub, SUB_DOMAIN) then NS_ORIGIN_DOMAIN else NS_ORIGIN_KIND);
   finally
     VRepo.Free;
   end;
@@ -224,7 +228,7 @@ begin
   begin
     VRoot := TJSONObject.Create;
     try
-      VRoot.AddPair('verb', SUB_NAME);
+      VRoot.AddPair('verb', pSub);
       VRoot.AddPair('dryRun', TJSONBool.Create(VDryRun));
       VList := TJSONArray.Create;
       VRoot.AddPair('undone', VList);
@@ -251,7 +255,7 @@ begin
     Writeln('backup ', VBackup);
 end;
 
-procedure RunPlan(const pRepoPath: string; pJson: Boolean);
+procedure RunPlan(const pSub, pRepoPath: string; pJson: Boolean);
 var
   VRepo: TFDConnection;
   VFilter: TNsFilter;
@@ -273,7 +277,10 @@ begin
   VWritten := Default(TWritten);
   VRepo := OpenRepository(pRepoPath, not VWrite);
   try
-    VRows := NameSuggestions(ReadNameColumns(VRepo), VFilter);
+    if SameText(pSub, SUB_DOMAIN) then
+      VRows := DomainSuggestions(ReadNameColumns(VRepo), VFilter)
+    else
+      VRows := NameSuggestions(ReadNameColumns(VRepo), VFilter);
     VPlanId := NameSuggestPlanId(VRows);
     if VWrite then
     begin
@@ -285,30 +292,30 @@ begin
   end;
   if pJson then
   begin
-    PrintPlanJson(pRepoPath, VPlanId, VRows, VWritten);
+    PrintPlanJson(pSub, pRepoPath, VPlanId, VRows, VWritten);
     Exit;
   end;
   if VWrite then
   begin
-    PrintWritten(VWritten, pRepoPath);
+    PrintWritten(pSub, VWritten, pRepoPath);
     Exit;
   end;
   PrintPlanText(VPlanId, VRows);
   Writeln('dry run: nothing written (', FLAG_SELECT, ' <file> with the # plan line and the ids you choose writes them)');
 end;
 
-function RunRepoNameSuggestVerb(const pRepoPath: string; pJson: Boolean): Integer;
+function RunRepoNameSuggestVerb(const pSub, pRepoPath: string; pJson: Boolean): Integer;
 begin
   Result := EXIT_OK;
   try
     if CommandLineFlag(FLAG_UNDO) then
-      RunUndo(pRepoPath, pJson)
+      RunUndo(pSub, pRepoPath, pJson)
     else
-      RunPlan(pRepoPath, pJson);
+      RunPlan(pSub, pRepoPath, pJson);
   except
     on E: Exception do
     begin
-      Writeln(ErrOutput, 'repo ', SUB_NAME, ': ', E.Message);
+      Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
       Result := if (E is EUsage) or (E is EFrChangeSetError) then EXIT_USAGE else EXIT_FAIL;
     end;
   end;

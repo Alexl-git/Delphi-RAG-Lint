@@ -3,6 +3,8 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.18.0 -- unreleased
+
 ## v2.17.0 -- unreleased
 
 ### Forms
