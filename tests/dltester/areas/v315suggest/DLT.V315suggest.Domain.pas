@@ -36,6 +36,8 @@ type
     [Test] procedure R5_NoRow;
     /// <summary>Edit format and alignment follow the same rule; the note names the domain and the counts.</summary>
     [Test] procedure R6_AllThree;
+    /// <summary>What is not offered is counted per reason, one field once, a field without any stated value included.</summary>
+    [Test] procedure R7_Rest;
   end;
 
   /// <summary>The command.</summary>
@@ -59,6 +61,9 @@ type
     [Test] procedure P1_Plan;
     /// <summary>--select writes the chosen values with their source; a typed value stays.</summary>
     [Test] procedure A1_Select;
+    /// <summary>Only offered rows are printed, with one line per reason for the rest; --all prints every row with the same ids and
+    /// plan line; --offers-only is no flag of this command.</summary>
+    [Test] procedure P2_OfferedOnly;
     /// <summary>--undo gives the run back; suggest-by-name --undo does not take it.</summary>
     [Test] procedure U1_Undo;
   end;
@@ -186,6 +191,31 @@ begin
   Assert.AreEqual<Integer>(0, Length(NameSuggestions(FColumns, VFilter)), 'suggest-by-name still suggests no format');
 end;
 
+procedure TDLV318DomainRuleTest.R7_Rest;
+var
+  VRest: TArray<TNsRest>;
+  VOne: TNsRest;
+  VText: string;
+begin
+  FColumns := nil;
+  Add('N', '', 'D_NONE', 2);
+  Add('N', '', 'D_ONE');
+  Add('A', HOUR, 'D_ONE');
+  Add('N', '', 'D_DIFF');
+  Add('A', HOUR, 'D_DIFF');
+  Add('B', '0.##', 'D_DIFF');
+  Add('N', '', 'D_FEW', 3);
+  Add('A', HOUR, 'D_FEW', 2);
+  DomainSuggestions(FColumns, Default(TNsFilter), VRest);
+  VText := '';
+  for VOne in VRest do
+    VText := VText + VOne.Line + '|';
+  // none of the 12 fields has an edit format or an alignment anywhere in its domain
+  Assert.AreEqual('12 fields: no other field of the domain has a value|1 field: only one other field of the domain has a value|' +
+    '1 field: the values in the domain differ (less than 80 % agree)|' +
+    '3 fields: less than half of the fields of the domain have a value|', VText);
+end;
+
 procedure TDLV318DomainCommandTest.Setup;
 
   procedure Column(const pTable, pFormat, pAlign: string);
@@ -286,7 +316,7 @@ begin
   VBefore := Dump;
   VR := Run([]);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
-  Assert.Contains(VR.StdOut, '3 values offered, 0 only shown');
+  Assert.Contains(VR.StdOut, '3 values offered' + NL);
   Assert.Contains(VR.StdOut, '[2] update DL_FIELDS_INFO NEWTAB|V DISPLAY_FORMAT:  -> hh:nn' + NL +
     '  offered: 3 of 3 values in domain D_DURATION agree, 3 of 4 fields have one: A, B, C');
   Assert.Contains(VR.StdOut, 'NEWTAB|V ALIGNMENT:  -> 1');
@@ -308,6 +338,28 @@ begin
     '"DL_FIELD_PROVENANCE" WHERE "PROPERTY" = ''DISPLAY_FORMAT'''));
   Exec('UPDATE "DL_FIELDS_INFO" SET "DISPLAY_FORMAT" = ''0.##'' WHERE "TABLE_NAME" = ''NEWTAB''');
   Assert.DoesNotContain(Run([]).StdOut, 'NEWTAB', 'a typed value gets no row');
+end;
+
+procedure TDLV318DomainCommandTest.P2_OfferedOnly;
+var
+  VR, VAll: TDLRunResult;
+begin
+  Exec('INSERT INTO "DL_FIELDS_INFO" ("TABLE_NAME", "FIELD_NAME", "FIELD_TYPE", "DOMAIN_NAME", "DISPLAY_FORMAT") VALUES ' +
+    '(''A'', ''W'', 8, ''D_ONE'', ''000''), (''NEWTAB'', ''W'', 8, ''D_ONE'', NULL)');
+  VR := Run([]);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.StdOut, '3 values offered' + NL);
+  Assert.DoesNotContain(VR.StdOut, '-> 000');
+  Assert.Contains(VR.StdOut, '1 field: only one other field of the domain has a value');
+  Assert.Contains(VR.StdOut, 'no other field of the domain has a value');
+  VAll := Run(['--all']);
+  Assert.Contains(VAll.StdOut, '3 values offered, 1 only shown');
+  Assert.Contains(VAll.StdOut, '-> 000');
+  Assert.AreEqual(VR.StdOut.Substring(VR.StdOut.IndexOf('# plan ')), VAll.StdOut.Substring(VAll.StdOut.IndexOf('# plan ')));
+  Assert.Contains(Run(['--json']).StdOut, '"rest":[{');
+  Assert.DoesNotContain(Run(['--json']).StdOut, '"new":"000"');
+  VR := Run(['--offers-only']);
+  Assert.AreEqual<Integer>(2, VR.ExitCode, VR.Both);
 end;
 
 procedure TDLV318DomainCommandTest.U1_Undo;

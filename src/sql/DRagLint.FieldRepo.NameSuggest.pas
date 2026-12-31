@@ -89,6 +89,20 @@ type
     function Change: TFrChange;
   end;
 
+  /// <summary>Why a field of a domain gets no offered value.</summary>
+  TNsReason = (nsrNoValue, nsrOneValue, nsrDiffer, nsrFewHaveOne);
+
+  /// <summary>How many fields get no offered value for one reason.</summary>
+  TNsRest = record
+    /// <summary>The reason.</summary>
+    Reason: TNsReason;
+    /// <summary>Fields that miss at least one property for this reason.</summary>
+    Fields: Integer;
+    /// <summary>The line of the plan.</summary>
+    /// <returns>E.g. `3 fields: ...`.</returns>
+    function Line: string;
+  end;
+
   /// <summary>Which rows are wanted.</summary>
   TNsFilter = record
     /// <summary>Tables to fill; nil = all. Evidence comes from every table whatever is given here.</summary>
@@ -134,7 +148,16 @@ function NameSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFi
 /// at least half of the domain's fields have one; otherwise the values are only shown. A view is no evidence; a system domain
 /// (RDB$...) belongs to one column and says nothing. A column that has a value, or whose value somebody decided, gets no row.
 /// Pure.</remarks>
-function DomainSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter): TArray<TNsRow>;
+function DomainSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter): TArray<TNsRow>; overload;
+
+/// <summary>The same rows, and what is not offered, counted by reason.</summary>
+/// <param name="pColumns">Every data column of the repository.</param>
+/// <param name="pFilter">Which columns to fill.</param>
+/// <param name="pRest">One entry per reason that occurs, in the order of TNsReason. A field counts once per reason; a field whose
+/// properties fail for different reasons counts for each.</param>
+/// <returns>As above.</returns>
+function DomainSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter;
+  out pRest: TArray<TNsRest>): TArray<TNsRow>; overload;
 
 /// <summary>Reads the data columns of a repository.</summary>
 /// <param name="pRepo">Open repository of any schema version; only SELECTs run.</param>
@@ -437,6 +460,24 @@ end;
 
 { ---- the rule of the domain ---- }
 
+function TNsRest.Line: string;
+const
+  TEXTS: array[TNsReason] of string = ('no other field of the domain has a value', 'only one other field of the domain has a value',
+    'the values in the domain differ (less than 80 % agree)', 'less than half of the fields of the domain have a value');
+begin
+  Result := Format('%d %s: %s', [Fields, if Fields = 1 then 'field' else 'fields', TEXTS[Reason]]);
+end;
+
+{ Why the first of pRows is not offered; nil = no other field has a value. }
+function ReasonOf(const pRows: TArray<TNsRow>): TNsReason;
+begin
+  if pRows = nil then
+    Exit(nsrNoValue);
+  if pRows[0].Stated < MIN_STATED then
+    Exit(nsrOneValue);
+  Result := if pRows[0].Agreeing * PERCENT < pRows[0].Stated * AGREE_PERCENT then nsrDiffer else nsrFewHaveOne;
+end;
+
 function DomainStatement(const pColumn: TNsColumn; pProp: TNsProp): string;
 begin
   case pProp of
@@ -510,6 +551,19 @@ end;
 
 function DomainSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter): TArray<TNsRow>;
 var
+  VRest: TArray<TNsRest>;
+begin
+  Result := DomainSuggestions(pColumns, pFilter, VRest);
+end;
+
+function DomainSuggestions(const pColumns: TArray<TNsColumn>; const pFilter: TNsFilter;
+  out pRest: TArray<TNsRest>): TArray<TNsRow>;
+var
+  VValues: TArray<TNsRow>;
+  VReasons: set of TNsReason;
+  VReason: TNsReason;
+  VCounts: array[TNsReason] of Integer;
+  VOne: TNsRest;
   VColumns: TArray<TNsColumn>;
   VColumn: TNsColumn;
   VDomains: TObjectDictionary<string, TList<TNsColumn>>;
@@ -527,6 +581,7 @@ begin
   VColumns := Copy(pColumns);
   TArray.Sort<TNsColumn>(VColumns, TComparer<TNsColumn>.Construct(CompareColumns));
   VRows := nil;
+  FillChar(VCounts, SizeOf(VCounts), 0);
   VDomains := TObjectDictionary<string, TList<TNsColumn>>.Create([doOwnsValues]);
   try
     VRows := TList<TNsRow>.Create;
@@ -544,17 +599,33 @@ begin
     begin
       if not (HasDomain(VColumn) and Wanted(VColumn.TableName, pFilter.Tables) and Wanted(VColumn.FieldName, pFilter.Fields)) then
         Continue;
+      VReasons := [];
       for VProp := nspDisplayFormat to nspAlignment do
         if not (VProp in VColumn.Decided) and (DomainStatement(VColumn, VProp) = '') then
-          for VRow in DomainValuesFor(VColumn, VProp, VDomains[UpperCase(VColumn.DomainName)]) do
+        begin
+          VValues := DomainValuesFor(VColumn, VProp, VDomains[UpperCase(VColumn.DomainName)]);
+          if (VValues = nil) or not VValues[0].Offer then
+            Include(VReasons, ReasonOf(VValues));
+          for VRow in VValues do
             if VRow.Offer or not pFilter.OffersOnly then
             begin
               var VNumbered: TNsRow := VRow;
               VNumbered.Id := VRows.Count + 1;
               VRows.Add(VNumbered);
             end;
+        end;
+      for VReason in VReasons do
+        Inc(VCounts[VReason]);
     end;
     Result := VRows.ToArray;
+    pRest := nil;
+    for VReason := Low(TNsReason) to High(TNsReason) do
+      if VCounts[VReason] > 0 then
+      begin
+        VOne.Reason := VReason;
+        VOne.Fields := VCounts[VReason];
+        pRest := pRest + [VOne];
+      end;
   finally
     VRows.Free;
     VDomains.Free;

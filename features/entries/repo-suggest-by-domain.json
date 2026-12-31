@@ -8,10 +8,10 @@
   "summary": "repo suggest-by-domain: suggests format and alignment for fields that have none, from the fields of the same database domain",
   "intro": "Read this when fields of one database domain show their values differently because some of them have no format or alignment yet. repo suggest-by-domain looks at the other fields of the domain and suggests their value. Nothing is chosen for you, and a value a field has is never changed.",
   "help": {
-    "what": "`drag-lint repo suggest-by-domain --repo <file>` lists a display format, edit format and alignment for each field that has none, taken from the fields of the same database domain. A value is offered when at least two fields have the property, at least 80 % of them have this value and at least half of the domain's fields have one. Otherwise the values are only shown. `--select <id file>` writes the values you name, with a text backup, and stores where each came from. `--undo` takes the last run back.",
+    "what": "`drag-lint repo suggest-by-domain --repo <file>` lists a display format, edit format and alignment for each field that has none, taken from the fields of the same database domain. A value is offered when at least two fields have the property, at least 80 % of them have this value and at least half of the domain's fields have one. Only the offered values are printed, with one line per reason for the rest; `--all` prints the values that are only shown. `--select <id file>` writes the values you name, with a text backup, and stores where each came from. `--undo` takes the last run back.",
     "when": "Use it after new fields of a known domain came into the repository, or once to make the fields of a domain such as a duration or a time look alike.",
     "example": "```text\ndrag-lint repo suggest-by-domain --repo Shop.dlrepo --field FDT1\n[1] update DL_FIELDS_INFO MACHINES|FDT1 DISPLAY_FORMAT:  -> hh:nn\n  offered: 33 of 36 values in domain D_DURATION agree, 36 of 51 fields have one: IPCHART, OPERAT, TOOLSTAT\n```\n\nshows that the other duration fields use `hh:nn`; put the `# plan` line and `1` into a file and give it with `--select`.",
-    "flags": "`--repo <file>` or `--project <project file>` names the repository. `--table <T,...>` and `--field <F,...>` choose what is filled, `--offers-only` leaves out what is only shown. `--select <id file>` writes, `--undo` takes the last run back, `--dry-run` writes nothing; `--json`."
+    "flags": "`--repo <file>` or `--project <project file>` names the repository. `--table <T,...>` and `--field <F,...>` choose what is filled, `--all` also prints what is only shown. `--select <id file>` writes, `--undo` takes the last run back, `--dry-run` writes nothing; `--json`."
   },
   "wikiPage": "repo-suggest-by-domain",
   "surfaces": [
@@ -20,7 +20,7 @@
       "verb": "repo",
       "sub": "suggest-by-domain",
       "example": "drag-lint repo suggest-by-domain --repo Shop.dlrepo --field FDT1",
-      "usage": "drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]",
+      "usage": "drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--all] [--select <id file> [--apply]] [--dry-run] [--json]",
       "flags": [
         {
           "name": "--repo",
@@ -43,8 +43,8 @@
           "summary": "fill these columns only."
         },
         {
-          "name": "--offers-only",
-          "summary": "leave out the values that are only shown."
+          "name": "--all",
+          "summary": "print every value, also the ones that are only shown."
         },
         {
           "name": "--select",
@@ -65,11 +65,11 @@
         },
         {
           "name": "--json",
-          "summary": "one JSON document: repository, changeSet (each change with offer, choice, note, tables), plan, applied, backup."
+          "summary": "one JSON document: repository, changeSet (each change with offer, choice, note, tables), rest (fields and line per reason), plan, applied, backup."
         }
       ],
       "helpOrder": 123,
-      "help": ["  drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.18; a display format, edit format and alignment for fields that have none, from the other fields of the same database domain; a value is offered when at least two fields of the domain have the property, at least 80 % of them have this value and at least half of the domain's fields have one, everything else is only shown; a value a field has is never changed; --select, --apply and the # plan line as repo suggest-by-name; DL_FIELD_PROVENANCE keeps the source (ORIGIN_KIND domain); a text backup first; repo suggest-by-domain --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
+      "help": ["  drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--all] [--select <id file> [--apply]] [--dry-run] [--json]   (2.18; a display format, edit format and alignment for fields that have none, from the other fields of the same database domain; a value is offered when at least two fields of the domain have the property, at least 80 % of them have this value and at least half of the domain's fields have one, only offered values are printed, with one line per reason for the rest, --all prints every value; a value a field has is never changed; --select, --apply and the # plan line as repo suggest-by-name; DL_FIELD_PROVENANCE keeps the source (ORIGIN_KIND domain); a text backup first; repo suggest-by-domain --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
     }
   ],
   "audience": "both",
@@ -88,6 +88,6 @@
     "date": "2026-12-31",
     "by": "ENGINE",
     "build": "2.17.0",
-    "surfaceHash": "61538d509e3109e399c121efaae19a738199dbd745d99fd1bdb4e676e5e00fa2"
+    "surfaceHash": "050b2ef133363c3dda065cae1f2a18dddf7168551875af30de272393d41a775d"
   }
 }

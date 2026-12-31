@@ -33,6 +33,7 @@ TDLV315SuggestRuleTest.S1_All
 TDLV315SuggestRuleTest.S2_Refused
 TDLV318DomainCommandTest.A1_Select
 TDLV318DomainCommandTest.P1_Plan
+TDLV318DomainCommandTest.P2_OfferedOnly
 TDLV318DomainCommandTest.U1_Undo
 TDLV318DomainRuleTest.R1_Agree
 TDLV318DomainRuleTest.R2_DoNotAgree
@@ -40,3 +41,4 @@ TDLV318DomainRuleTest.R3_SingleValue
 TDLV318DomainRuleTest.R4_FewStateOne
 TDLV318DomainRuleTest.R5_NoRow
 TDLV318DomainRuleTest.R6_AllThree
+TDLV318DomainRuleTest.R7_Rest
