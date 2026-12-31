@@ -1370,6 +1370,46 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-control-cut-at-open
+
+A control ends outside its parent at the size the window opens with, so the user sees all of it only after making the window larger; lint-all only
+
+The form was made narrower after the field was placed. The window opens with 320 pixels inside, and the field ends at 333: its right border and the end of a long text are cut off. The user sees them only after pulling the window wider.
+
+Default: ON, hint.
+
+**Wrong**
+
+```dfm
+object NoteForm: TNoteForm
+  ClientHeight = 72
+  ClientWidth = 320
+  object NoteEdit: TEdit
+    Left = 4
+    Top = 32
+    Width = 329
+    Height = 21
+    Text = 'Note'
+  end
+end
+```
+
+**Right**
+
+```dfm
+object NoteForm: TNoteForm
+  ClientHeight = 72
+  ClientWidth = 320
+  object NoteEdit: TEdit
+    Left = 4
+    Top = 32
+    Width = 312
+    Height = 21
+    Text = 'Note'
+  end
+end
+```
+
 ## dfm-control-never-on
 
 A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only

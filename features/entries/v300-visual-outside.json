@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.10.0",
-  "summary": "Reports a control that reaches past the edge of its parent, or lies wholly outside it, where a larger window cannot show the rest; a second rule reports what is cut when the window opens",
+  "summary": "Reports controls, alone or stacked by Align, that end outside their parent: for good, or until the user makes the window larger",
   "intro": "Read this to see when a control counts as outside its parent, when the rule is silent, and what it found in real forms.",
   "help": {
     "what": "Two lint rules, both on, in the category visual. dfm-control-outside-parent compares the place of each control with the client area of its parent (form, panel, group box, tab sheet, one panel of a TDBCtrlGrid). A side counts only when a larger window cannot show the rest. Controls with alTop, alBottom, alLeft or alRight are added up. dfm-control-cut-at-open (since 2.16) reports what is cut at the size the window opens with, although a larger window shows it.",
@@ -33,9 +33,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.11.0",
+    "build": "2.16.0",
     "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
   }
 }
