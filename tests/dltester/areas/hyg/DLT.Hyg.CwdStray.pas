@@ -51,6 +51,7 @@ uses
 const
   CHILD_TIMEOUT_MS = 600000;
   SHOW_CHARS = 600;
+  CHILD_VARS: array[0..3] of string = ('DLTESTER_TEMP', 'DLTESTER_RESULTS', 'DLTESTER_ENGINE_EXE', 'DLTESTER_ENGINE_MODE');
   PLANT_VAR = 'DLTESTER_PLANT_CWD_LEAK';
   PLANT_FIXTURE = 'DLT.Hyg.Plant.THygPlantTests';
   TWIN_FIXTURES: array[0..3] of string = (
@@ -72,11 +73,15 @@ begin
   var Args: TArray<string>:= ['--exitbehavior:Continue', '--xml:' + TPath.Combine(pScratch, 'child.xml')];
   for var F: string in pFixtures do
     Args:= Args + ['--run:' + F];
-  SetEnvironmentVariable('DLTESTER_TEMP', PChar(TPath.Combine(pScratch, 'run')));
-  SetEnvironmentVariable('DLTESTER_RESULTS', PChar(TPath.Combine(pScratch, 'results.tsv')));
-  SetEnvironmentVariable('DLTESTER_ENGINE_EXE', PChar(TDLPaths.EngineExe));
-  SetEnvironmentVariable('DLTESTER_ENGINE_MODE', 'exe');
-  Result:= TDLProcess.Run(ParamStr(0), Args, pCwd, CHILD_TIMEOUT_MS);
+  var Values: TArray<string>:= [TPath.Combine(pScratch, 'run'), TPath.Combine(pScratch, 'results.tsv'), TDLPaths.EngineExe, 'exe'];
+  var Saved: TArray<string>:= nil;
+  for var Name: string in CHILD_VARS do Saved:= Saved + [GetEnvironmentVariable(Name)];
+  try
+    for var I: Integer:= 0 to High(CHILD_VARS) do SetEnvironmentVariable(PChar(CHILD_VARS[I]), PChar(Values[I]));
+    Result:= TDLProcess.Run(ParamStr(0), Args, pCwd, CHILD_TIMEOUT_MS);
+  finally
+    for var I: Integer:= 0 to High(CHILD_VARS) do SetEnvironmentVariable(PChar(CHILD_VARS[I]), if Saved[I] = '' then nil else PChar(Saved[I]));
+  end;
 end;
 
 /// <summary>Names of everything in pDir, comma separated ('' = nothing).</summary>

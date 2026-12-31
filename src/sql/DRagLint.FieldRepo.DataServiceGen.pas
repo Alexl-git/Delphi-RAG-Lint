@@ -209,6 +209,7 @@ uses
   DRagLint.FieldRepo.OrmNewKey,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmListService,
+  DRagLint.FieldRepo.OrmSensitive,
   DRagLint.FieldRepo.OrmStorage,
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
@@ -525,6 +526,9 @@ begin
     SUB_UPDATE_ORM:
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
+          Exit;
+        { 2.15: the units that get List and Delete are the server units }
+        if pOptions.ListDelete and not RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut) then
           Exit;
         pPlan:= PlanUpdateOrm(pConn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, pTables, pSkipped, pOptions.SaveForm,
           pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask,
@@ -933,6 +937,7 @@ begin
           if ofoBeginEnd in Opts.Form then
             Plan:= OrmBeginEndPlan(Plan, SameText(Opts.Sub, 'update-orm'));
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
+          WarnOfSensitiveFields(Conn, Plan, Skipped);
           NameOlderForm(Opts, Plan, pOut);
           ReportPlan(Opts, Plan, Skipped, pOut);
         end;

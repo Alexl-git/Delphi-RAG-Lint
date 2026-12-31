@@ -17,7 +17,8 @@ type
   [Category('v210tailsb')]
   TDLV210TailsbTest = class
   public
-    /// <summary>lint-all --json stopped by a stand-down prints the partial findings as a JSON array, not text lines.</summary>
+    /// <summary>lint-all --json stopped by a stand-down prints the partial findings as a JSON array, not text lines. The array and the notices
+    /// file hold a run-stopped notice with incomplete true, so it is no clean result (2.15); stderr names the real exit code 4.</summary>
     [Test] procedure LintAllJsonAfterStandDownIsJson;
     /// <summary>cycles --plan with no library named anywhere says so; --library-db none keeps its own note.</summary>
     [Test] procedure CyclesPlanWithoutLibrarySaysSo;
@@ -75,7 +76,8 @@ begin
     SetEnvironmentVariable('DRAGLINT_TEST_LINT_FILE_DELAY_MS', STANDDOWN_DELAY_MS);
     var Bg: TT4e7Bg;
     try
-      Bg:= TT4e7Bg.Create(TT3.Exe, ['lint-all', '--db', Db, '--json', '--library-db', 'none'], Fx.P(''), OutFile);
+      Bg:= TT4e7Bg.Create(TT3.Exe, ['lint-all', '--db', Db, '--json', '--library-db', 'none', '--rule', 'goto-statement', '--notices-file', Fx.P('notices.json')],
+        Fx.P(''), OutFile);
     finally
       SetEnvironmentVariable('DRAGLINT_TEST_LINT_FILE_DELAY_MS', nil);
     end;
@@ -94,9 +96,15 @@ begin
     var J: TJSONValue:= TJSONObject.ParseJSONValue(OutText);
     try
       Assert.IsTrue(J is TJSONArray, 'stdout is not one JSON array: ' + Copy(OutText, 1, EXCERPT_LEN));
+      Assert.AreEqual(1, TJSONArray(J).Count, 'the fixture has no finding of the rule, so the notice is the only row: ' + Copy(OutText, 1, EXCERPT_LEN));
+      Assert.AreEqual('run-stopped', J.GetValue<string>('[0].rule', ''));
+      Assert.AreEqual('notice', J.GetValue<string>('[0].kind', ''));
+      Assert.IsTrue(J.GetValue<Boolean>('[0].incomplete', False), 'incomplete');
     finally
       J.Free;
     end;
+    Assert.IsTrue(Rx(TFile.ReadAllText(Fx.P('notices.json')), '"run-stopped"'), 'the notices file of a stopped run');
+    Assert.IsTrue(Rx(ErrText, 'store\(s\), exiting 4'), 'stderr names the exit code: ' + ErrText);
   finally
     Fx.Free;
   end;

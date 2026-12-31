@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV315DdlTextTest.BinaryIsNamed
+TDLV315DdlTypesTest.DefaultCharset
+@TDLV315DdlTypesTest.ExactNumbers
+	.dec 2
+	.decimal
+	.decimal 1
+	.decimal 10
+	.decimal 19
+	.decimal 4
+	.decimal 4,2
+	.decimal 9
+	.numeric 4
+	.numeric 4,2
+	.numeric 5
+TDLV315DialogTexts.DataServiceNeedsTheServerFolder
+TDLV315DialogTexts.PlanRowsFillTheNoteColumn
+TDLV315DialogTexts.RequiredFolderIsNotOfferedToLeaveOut
+TDLV315GridTest.CharactersAreNoPixels
+TDLV315GridTest.ColumnWithoutPersistentFieldIsSkipped
+TDLV315ReadDfmTest.BadFormDoesNotStopTheRead
+TDLV315ReadDfmTest.JsonListsTheBadForm
+TDLV315ReadDfmTest.OnlyBadForms
+TDLV315WarningsTest.Datasets
+TDLV315WarningsTest.Grids
+TDLV315WarningsTest.Labels

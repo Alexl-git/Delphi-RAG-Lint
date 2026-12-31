@@ -72,7 +72,7 @@ type
     /// <param name="pRoot">FakeTree result.</param>
     /// <param name="pArgs">Arguments after --tester.</param>
     /// <returns>The process result.</returns>
-    /// <remarks>RunDLBattery hands down no DLTESTER_P4_RESULTS / DLTESTER_RESULTS: in an exe-mode battery that file is the OUTER run's P4
+    /// <remarks>RunDLBattery hands down no DLTESTER_P4_RESULTS: in an exe-mode battery that file is the OUTER run's P4
     /// evidence, and a nested run would add its own lines to it (1.69 battery: 12424 false P4 rows).</remarks>
     function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
   end;

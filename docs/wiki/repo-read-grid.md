@@ -142,3 +142,5 @@ dry run: nothing written (add --apply, or --select <file> with the # plan line a
 
 Related: [repo copy-grid](repo-copy-grid.md) (columns and events from one view to another view of the same form),
 [Field Repository forms](field-repository-forms.md).
+
+**A column without its persistent field (2.15).** When a dataset has persistent fields and a column names a field of the table that is not one of them, the column is skipped with a warning and the rest of the form is stored. A column stored earlier stays.

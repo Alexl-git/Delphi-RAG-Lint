@@ -168,15 +168,12 @@ uses
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
-  DLT.Engine,
-  DLT.Paths,
-  DLT.WorkDir;
+  DLT.SharedFixture;
 
 const
   HIT_MARK    = '// HIT';
   HINT_MARK   = '// HIT hint';
   ERROR_MARK  = '// HIT error';
-  LIB_DIR     = 'lib';
   SHOWN_CHARS = 300;
 
 /// <summary>The lines of a lint-all --json answer (a bare array) that report pFile, as a sorted comma list; pSeverity '' = any.</summary>
@@ -211,45 +208,26 @@ end;
 // positive-control: unconditional-recursion, with-on-temporary, unit-missing-from-uses, money-as-float, process-bare-exe-name, unsafe-shellexecute, weak-cipher, unused-unit-in-uses
 procedure TDLTV280Prec28BTest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin
-  var Work: string:= TDLWorkDir.New('v280prec28b');
-  try
-    var Src: string:= TPath.Combine(Work, 'src');
-    TDirectory.Copy(TDLPaths.Repo('tests\lint-project\' + pFolder), Src);
-    var Cfg: string:= TPath.Combine(Work, 'empty.json');
-    TFile.WriteAllText(Cfg, '{}', TEncoding.ASCII);
-    var Db: string:= TPath.Combine(Work, 'm.sqlite');
-    var LibDb: string:= 'none';
-    if TDirectory.Exists(TPath.Combine(Src, LIB_DIR)) then
+  var Fixture: TDLIndexedFolder:= TDLSharedFixture.LintProject(pFolder);
+  var Json: string:= Fixture.Lint(['--rule', pRule]);
+  var Want: TArray<string>:= nil;
+  var Hints: TArray<string>:= nil;
+  var Errors: TArray<string>:= nil;
+  var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Fixture.Src, pFile));
+  for var I: Integer:= 0 to High(Text) do
+    if Text[I].Contains(HIT_MARK) then
     begin
-      LibDb:= TPath.Combine(Work, 'lib.sqlite');
-      var LibSrc: string:= TPath.Combine(Work, LIB_DIR);
-      TDirectory.Move(TPath.Combine(Src, LIB_DIR), LibSrc);
-      TDLEngine.Run(['index', LibSrc, '--db', LibDb, '--library-db', 'none'], Work);
+      for var Twice: Integer:= 1 to High(Text[I].Split([HIT_MARK])) do { one mark per finding }
+        Want:= Want + [(I + 1).ToString];
+      if Text[I].Contains(HINT_MARK) then Hints:= Hints + [(I + 1).ToString];
+      if Text[I].Contains(ERROR_MARK) then Errors:= Errors + [(I + 1).ToString];
     end;
-    TDLEngine.Run(['index', Src, '--db', Db, '--library-db', LibDb], Work);
-    var Json: string:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', LibDb, '--json', '--quiet', '--config', Cfg,
-      '--rules-dir', TDLPaths.Repo('rules'), '--rule', pRule], Work).StdOut;
-    var Want: TArray<string>:= nil;
-    var Hints: TArray<string>:= nil;
-    var Errors: TArray<string>:= nil;
-    var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Src, pFile));
-    for var I: Integer:= 0 to High(Text) do
-      if Text[I].Contains(HIT_MARK) then
-      begin
-        for var Twice: Integer:= 1 to High(Text[I].Split([HIT_MARK])) do { one mark per finding }
-          Want:= Want + [(I + 1).ToString];
-        if Text[I].Contains(HINT_MARK) then Hints:= Hints + [(I + 1).ToString];
-        if Text[I].Contains(ERROR_MARK) then Errors:= Errors + [(I + 1).ToString];
-      end;
-    Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
-    Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile, ''), pRule + ': finding lines vs HIT lines');
-    if Hints <> nil then
-      Assert.AreEqual(string.Join(',', Hints), FindingLines(Json, pRule, pFile, 'hint'), pRule + ': hint lines vs HIT hint lines');
-    if Errors <> nil then
-      Assert.AreEqual(string.Join(',', Errors), FindingLines(Json, pRule, pFile, 'error'), pRule + ': error lines vs HIT error lines');
-  finally
-    TDLWorkDir.Drop(Work);
-  end;
+  Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
+  Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile, ''), pRule + ': finding lines vs HIT lines');
+  if Hints <> nil then
+    Assert.AreEqual(string.Join(',', Hints), FindingLines(Json, pRule, pFile, 'hint'), pRule + ': hint lines vs HIT hint lines');
+  if Errors <> nil then
+    Assert.AreEqual(string.Join(',', Errors), FindingLines(Json, pRule, pFile, 'error'), pRule + ': error lines vs HIT error lines');
 end;
 
 initialization

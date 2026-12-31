@@ -15,6 +15,8 @@ uses
 const
   /// <summary>Number of usage icons: one per set of use kinds (UsageIcon is 0 .. USAGE_ICON_COUNT - 1).</summary>
   USAGE_ICON_COUNT = 16;
+  /// <summary>What the Note column and the status line of a plan put before the reason of a blocked change.</summary>
+  NOTE_BLOCKED = 'BLOCKED: ';
 
 type
   /// <summary>How a field is used in the project (lane UI-M, DRagLint.FieldRepo.FieldUsage); same four kinds, in the
@@ -178,12 +180,17 @@ type
     Blocked: string;
     /// <summary>To be applied.</summary>
     Checked: Boolean;
-    /// <summary>What the engine says about the change; '' = nothing.</summary>
+    /// <summary>What the engine says about the change, itself or in its "rows"; '' = nothing.</summary>
     Note: string;
     /// <summary>The same text for changes of which only one can be applied; '' = the change stands alone.</summary>
     Choice: string;
     /// <summary>True = the value is only shown: `Check all` leaves it out, a person can still check it.</summary>
     ShownOnly: Boolean;
+    /// <summary>Ids of the changes that have to be applied with this one.</summary>
+    Needs: TArray<Integer>;
+    /// <summary>The text of the Note column.</summary>
+    /// <returns>Why it is blocked, the note and one "needs change n" each, separated by "; "; '' = nothing to say.</returns>
+    function NoteText: string;
   end;
 
   /// <summary>A dry run.</summary>
@@ -422,6 +429,52 @@ begin
   Result.ShownOnly := not pItem.GetValue<Boolean>('offer', True);
 end;
 
+function TFsChange.NoteText: string;
+var
+  VParts: TArray<string>;
+  VId: Integer;
+begin
+  VParts := nil;
+  if Blocked <> '' then
+    VParts := [NOTE_BLOCKED + Blocked];
+  if Note <> '' then
+    VParts := VParts + [Note];
+  for VId in Needs do
+    VParts := VParts + ['needs change ' + IntToStr(VId)];
+  Result := string.Join('; ', VParts);
+end;
+
+{ The ids in the "needs" of a row; nil = none. }
+function NeedsOf(pRow: TJSONValue): TArray<Integer>;
+var
+  VNeeds: TJSONArray;
+  VNeed: TJSONValue;
+begin
+  Result := nil;
+  if pRow.TryGetValue<TJSONArray>('needs', VNeeds) then
+    for VNeed in VNeeds do
+      Result := Result + [StrToIntDef(VNeed.Value, 0)];
+end;
+
+{ The note and the needed changes that a "rows" member states for the changes of the plan (repo setup-like). }
+procedure ReadRows(pRows: TJSONArray; var pChanges: TArray<TFsChange>);
+var
+  VItem: TJSONValue;
+  VId, VI: Integer;
+begin
+  if pRows = nil then
+    Exit;
+  for VItem in pRows do
+    if VItem.TryGetValue<Integer>('id', VId) then
+      for VI := 0 to High(pChanges) do
+        if pChanges[VI].Id = VId then
+        begin
+          if TextOf(VItem, 'note') <> '' then
+            pChanges[VI].Note := TextOf(VItem, 'note');
+          pChanges[VI].Needs := NeedsOf(VItem);
+        end;
+end;
+
 function NoObjectError(const pOutput: string): string;
 begin
   Result := 'the engine printed no result: ' + Trim(pOutput);
@@ -469,6 +522,7 @@ begin
     pPlan.Fingerprint := VSet.ToJSON;
     for VItem in ArrayOf(VSet, 'changes') do
       pPlan.Changes := pPlan.Changes + [ChangeOf(VItem)];
+    ReadRows(ArrayOf(VRoot, 'rows'), pPlan.Changes);
     VList := ArrayOf(VRoot, 'warnings');
     if VList <> nil then
       for VItem in VList do

@@ -221,9 +221,6 @@ uses
 const
   FB_BLOB_TYPE = 261;
   BLOB_SUB_TEXT = 1;
-  FB_CHAR_TYPE = 14;
-  FB_VARCHAR_TYPE = 37;
-  SUB_BINARY = 1;
   RULE_DEFAULT = 'RESTRICT';
   SYSTEM_PREFIX = 'RDB$';
   SYSTEM_CONSTRAINT_PREFIX = 'INTEG_';
@@ -248,13 +245,10 @@ end;
   BINARY(n) / VARBINARY(n): "CHAR(n) CHARACTER SET OCTETS" is stored by Firebird 4 with sub type 0 (ORMDDL25). The
   regen target is always Firebird 4 or later, so the FB4 keywords are safe here (the alter-table dialect keeps OCTETS). }
 function InlineType(const pFacts: TFrTypeFacts; const pWhat: string): string;
-var
-  VLength: Integer;
 begin
-  VLength := if pFacts.CharLength > 0 then pFacts.CharLength else pFacts.ByteLength;
-  if (pFacts.SubType = SUB_BINARY) and (VLength > 0) and ((pFacts.FieldType = FB_CHAR_TYPE) or (pFacts.FieldType = FB_VARCHAR_TYPE)) then
-    Exit(Format('%s(%d)', [if pFacts.FieldType = FB_CHAR_TYPE then 'BINARY' else 'VARBINARY', VLength]));
-  Result := FirebirdDialect.TypeClause(pFacts, True);
+  Result := FirebirdBinaryType(pFacts);
+  if Result = '' then
+    Result := FirebirdDialect.TypeClause(pFacts, True);
   if Result = '' then
     raise ERgSqlError.CreateFmt('%s: type %d sub_type %d has no DDL clause', [pWhat, pFacts.FieldType, pFacts.SubType]);
   if (pFacts.FieldType = FB_BLOB_TYPE) and (pFacts.SubType = BLOB_SUB_TEXT) and (pFacts.Charset <> '') then

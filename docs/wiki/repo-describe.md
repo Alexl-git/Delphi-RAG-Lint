@@ -2,7 +2,7 @@
 
 ```
 drag-lint repo describe --table <T> (--repo <file> | --project <project file>)
-                        [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]
+                        [--form <F> --view <V>] [--kinds <list>] [--field-marks] [--json [--event-sides]]
 ```
 
 Prints what the field repository knows about every field of ONE table, in the shape a grid builder needs: kind, type,
@@ -53,6 +53,9 @@ does not know is reported as `data` with the remark `unknown FIELD_KIND n for T.
 
 **Text.** Without `--json`: `TABLE <name> schema <n> repo <path>`, one `FIELD <name> kind=.. type=.. size=.. caption="..." width=.. offer=..` line per field, then `REMARK` lines. Since 2.9 a field with stored event code is followed by one `EVENT <field>.<event> side=.. source=.. reason="..."` line per event, with `warning="..."` when code for the server uses the user interface: which side runs it ([[repo-event-side]]). The JSON document has the same as the list `event_sides`, only when `--event-sides` is given. The events of the dataset itself follow after the fields, without
 a field name and with `fields="..."`: `EVENT BeforePost side=both ... fields="QTY"`.
+
+**Long label and sensitive data.** `--field-marks` (2.15) adds the attributes `LONG_LABEL` and `SENSITIVE` to a field that has them,
+in the text form as `long_label="..." sensitive="..."` ([[repo-field-marks]]). Without the switch the output is unchanged.
 
 **Exit codes.** 0 ok; 1 the repository is missing, unreadable or not a repository; 2 a usage error (no `--table`, `--form`
 without `--view` or the reverse, an unknown `--kinds` word) or an unknown table (the message lists the nearest table

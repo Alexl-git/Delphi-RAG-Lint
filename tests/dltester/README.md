@@ -82,6 +82,8 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   the `WOW64` folder of the installed Firebird 4). `TDLProcess` gives a 32-bit child that one and a 64-bit child
   (isql, a test program) the root. An engine copy that stands beside its client goes into `TDLFbScratch.EngineDir`.
   Do not make your own root. Without `WOW64\plugins\engine13.dll` these tests skip and stderr says `MISSING-INPUT`.
+* **An index that tests only read** is made once per run: `TDLSharedFixture.LintProject('<folder>')` gives the index of a folder of `tests\lint-project`, `TDLSharedFixture.Folder(name, make)` any other folder (`common\DLT.SharedFixture.pas`). The tester processes of one run share it (`DLTESTER_SHARED_DIR`, set and deleted by `DLBattery.exe`). A test that writes into one makes the next reader red; a test that edits its sources makes an index of its own.
+* **Where does the time of an area go?** `DLTESTER_PROCESS_LOG=<folder>`: every tester writes one line per program it started, with run time and processor time, children included (`common\DLT.ProcessLog.pas`).
 * **Copying a DLL of the tree:** `TDLCompanions.CopyShared` waits while another part of the battery holds the file.
 * **A built program of the tree** (a data module, the conformance suite): use it only when
   `TDLCompanions.IsOfThisVersion` says so, else build it again.

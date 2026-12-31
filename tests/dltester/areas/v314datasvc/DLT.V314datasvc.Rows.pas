@@ -150,8 +150,8 @@ end;
 
 procedure TDLV314ListDelete.OtherVerbsRefuse;
 begin
+  // 2.15: update-orm takes it too (DLT.V314datasvc.Units, UpdateOrmAddsListDelete), and needs the server folder
   Assert.Contains(FRig.Verb(REPO, ['gen-orm', '--code-dir', FRig.Fx.P(UNITS), OPTION], EXIT_UNKNOWN).Both, OPTION);
-  Assert.Contains(FRig.Verb(REPO, ['update-orm', '--code-dir', FRig.Fx.P(UNITS), OPTION], EXIT_UNKNOWN).Both, OPTION);
 end;
 
 initialization
