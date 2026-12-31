@@ -740,6 +740,9 @@
         <DCCReference Include="..\lint\v314\DRagLint.V314.HandlerDrift.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.OrmDrift.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RepoQueryRules.pas"/>
+        <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadWaits.pas"/>
+        <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadEnds.pas"/>
+        <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
@@ -1006,6 +1009,7 @@
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Hooks.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Marks.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Threads.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Text.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Html.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>

@@ -16256,8 +16256,8 @@
       "title": "run-order",
       "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes",
       "wikiPage": "run-order",
-      "usage": "run-order start --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]",
-      "summary": "what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)\nSteps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,\nunit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.\nOrder: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.\nMarks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.\nA step with ? is not certain: the program has a class constructor only for a class it uses.\n--html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.\nNot followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.\nA console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;\n2 = usage, or no such program; 3 = unknown flag.",
+      "usage": "run-order start --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]",
+      "summary": "what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)\nSteps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,\nunit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees.\n--depth N follows calls N deep, 1 to 10, default 3. The report counts and names the calls it did not follow.\nOrder: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.\nMarks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.\nA step with ? is not certain: the program has a class constructor only for a class it uses.\n--html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.\nNot followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.\nA console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;\n2 = usage, or no such program; 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -16284,6 +16284,12 @@
           "arg": "A;B",
           "help": "more conditional symbols, for example those a build passes to the compiler or a library was built with.",
           "kind": "value"
+        },
+        {
+          "name": "--depth",
+          "arg": "N",
+          "help": "how many calls deep the content of a step is followed, 1 to 10; without it 3.",
+          "kind": "int"
         },
         {
           "name": "--own",
@@ -16316,8 +16322,8 @@
       "title": "run-order",
       "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes",
       "wikiPage": "run-order",
-      "usage": "run-order end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]",
-      "summary": "what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)\nSteps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,\nunit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.\nOrder: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.\nMarks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.\nA step with ? is not certain: the program has a class constructor only for a class it uses.\n--html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.\nNot followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.\nA console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;\n2 = usage, or no such program; 3 = unknown flag.",
+      "usage": "run-order end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]",
+      "summary": "what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)\nSteps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,\nunit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees.\n--depth N follows calls N deep, 1 to 10, default 3. The report counts and names the calls it did not follow.\nOrder: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.\nMarks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.\nA step with ? is not certain: the program has a class constructor only for a class it uses.\n--html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.\nNot followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.\nA console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;\n2 = usage, or no such program; 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -16344,6 +16350,12 @@
           "arg": "A;B",
           "help": "more conditional symbols, for example those a build passes to the compiler or a library was built with.",
           "kind": "value"
+        },
+        {
+          "name": "--depth",
+          "arg": "N",
+          "help": "how many calls deep the content of a step is followed, 1 to 10; without it 3.",
+          "kind": "int"
         },
         {
           "name": "--own",

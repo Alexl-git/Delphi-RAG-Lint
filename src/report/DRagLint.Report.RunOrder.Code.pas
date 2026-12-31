@@ -130,6 +130,8 @@ type
     property Variables: TList<TCodeVariable> read FVariables;
     /// <summary>The classes of this file that are declared as class(TThread).</summary>
     property ThreadClasses: TList<string> read FThreadClasses;
+    /// <summary>The text the scan was made from: inactive branches are blanks, lines are those of the file.</summary>
+    property Text: string read FText;
     /// <summary>The initialization section, or the begin block of a unit.</summary>
     property Init: TCodeRange read FInit;
     property Final: TCodeRange read FFinal;
@@ -568,6 +570,17 @@ var
     I:= pRange.UpTo;
   end;
 
+  { The parameters of a routine type, with a "var" of their own, and the values of a constant. }
+  procedure SkipBrackets;
+  begin
+    var Depth: Integer:= 0;
+    repeat
+      if IsWord(I, '(') then Inc(Depth);
+      if IsWord(I, ')') then Dec(Depth);
+      Inc(I);
+    until (Depth = 0) or (I >= Last);
+  end;
+
 begin
   FIsProgram:= not IsWord(0, 'unit');
   InBody:= FIsProgram;
@@ -587,6 +600,8 @@ begin
       if IsWord(I, 'class') and IsWord(I + 1, '(') and IsWord(I + 2, 'TThread') then FThreadClasses.Add(Word(I - 2));
       I:= SkipTypeBody(I);
     end
+    else if IsWord(I, '(') then
+      SkipBrackets
     else if IsWord(I, 'var') or IsWord(I, 'threadvar') then
       I:= ReadVariables(I)
     else if (FTokens[I].Kind = ctName) and IsOneOf(Word(I), ROUTINE_WORDS) and IsOneOf(Word(I - 1), BEFORE_ROUTINE) then
