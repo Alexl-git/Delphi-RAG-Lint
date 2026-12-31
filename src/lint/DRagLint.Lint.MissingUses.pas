@@ -766,6 +766,21 @@ var
     Result:= False;
   end;
 
+  { 2.17: a value of an enumeration that is declared inside a class (TButton.TStyle) is known by its bare name wherever the unit of the class is used,
+    unless the unit says SCOPEDENUMS. }
+  function InScopeThroughAClass(AStoreIdx: Integer; const S: TSymbol): Boolean;
+  begin
+    if S.Kind <> skEnumValue then Exit(False);
+    var P: TSymbol:= ParentOf(AStoreIdx, S.ParentId);
+    if ContainsText(P.Directives, 'scopedenums') then Exit(False);
+    while (P.Id > 0) and (P.Kind <> skUnit) do
+    begin
+      if IsTypeKind(P.Kind) and not SameText(P.Section, 'interface') then Exit(False);
+      P:= ParentOf(AStoreIdx, P.ParentId);
+    end;
+    Result:= (P.Kind = skUnit) and IsUsed(P.Name);
+  end;
+
   { Where AName is declared, in ANY letter case: the exact-case lookup answers the
     other spellings only when nothing has this one, so ApfPdEng.DWord hid
     Winapi.Windows.DWORD and a file using Winapi.Windows was reported. }
@@ -784,6 +799,11 @@ var
           Continue;
         end;
         var U: string:= DeclaringUnit(Si, S);
+        if (U = '') and InScopeThroughAClass(Si, S) then
+        begin
+          Result.InScope:= True;
+          Continue;
+        end;
         { 2.9: a type inside a class is known by its bare name in that class and its descendants, nowhere else }
         if (U = '') and (ParentOf(Si, S.ParentId).Kind = skClass) then Result.NestedIn:= Result.NestedIn + [ParentOf(Si, S.ParentId).Name];
         if U = '' then Continue;
@@ -918,6 +938,19 @@ var
         end;
       end;
     WithCache.Add(ARoutine.Id, Result);
+  end;
+
+  { 2.17: the same for a line of the initialization or finalization part, which belongs to no routine. }
+  function PartHasWith(ALine: Integer): Boolean;
+  begin
+    Result:= False;
+    for var L: Integer:= Min(ALine, Length(Lines)) downto ImplLine + 1 do
+    begin
+      var T: string:= CodeOfLine(Lines[L - 1]);
+      if TRegEx.IsMatch(T, '^\s*(initialization|finalization)\b', [roIgnoreCase]) then Exit;
+      if TRegEx.IsMatch(T, '^\s*with\s', [roIgnoreCase]) then Result:= True;
+    end;
+    Result:= False; { no such part above the line }
   end;
 
   { A used unit of the project declares AKey under $IF DECLARED. Asked for the few names that are about to be reported. }
@@ -1109,7 +1142,7 @@ begin
         var IsMethod: Boolean;
         var Outer: TSymbol:= OuterRoutine(R.EnclosingSymbolId, IsMethod);
         if IsMethod and (Info.HasClassMember or ((Info.NestedIn <> nil) and InheritsFromAny(Outer, Info.NestedIn))) then Continue;
-        if Info.HasAnyMember and RoutineHasWith(Outer) then Continue;
+        if Info.HasAnyMember and (RoutineHasWith(Outer) or (Outer.Id <= 0) and PartHasWith(R.StartLine)) then Continue;
       end;
       var O: TOccurrence;
       O.Ref       := R;
