@@ -168,3 +168,7 @@ This would rename `Total` to `GrandTotal` everywhere it is referenced in
 the index.
 
 A check without a build, before anything is written: [--verify-edits](verify-before-write).
+
+## Take it back
+
+Since 2.16: `drag-lint undo-change --in <U.pas>` gives every file of the change its old bytes ([undo-change](undo-change)); the run prints this command. A write-protected file refuses the change with exit code 1 (before the first build), or 2 when no build is made, and nothing is written.

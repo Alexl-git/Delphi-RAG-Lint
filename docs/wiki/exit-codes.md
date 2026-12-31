@@ -4,6 +4,18 @@ The codes follow grep: `1` is an answer (nothing found), not an error. An unknow
 `ask`, which reads its own command line and answers `2`. The area `v280ask28` of the test battery runs every row and
 compares it with this table.
 
+A word without a flag before it that the command does not read is `3` too (2.16). `drag-lint lint-all C:\Src` used to ignore the folder
+and check the whole index.
+
+Commands that write: a change that is refused never ends with `0`.
+
+| code | command with `--apply` |
+|---|---|
+| `0` | every change was written, or there was nothing to change |
+| `1` | a build refused the change; `lint --fix` and `lint-all --fix` also when a rename was refused or a change was left out, `document` and `document-all` when a comment was refused; the other changes are written (2.16, before that `0`) |
+| `2` | refused before anything was written, also `error[write-protected]`: a file to change is read-only. `error[write-failed]`: a write failed, for example on a full disk, and every file has its old text again |
+| `3` | `error[write-failed]`: a write failed and a file could not be put back; the message names it |
+
 The message names the option and the verb, and lists what the verb takes (2.11):
 
 ```text

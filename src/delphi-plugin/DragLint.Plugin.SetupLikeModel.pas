@@ -10,6 +10,9 @@ const
   SUB_SETUP_LIKE = 'setup-like';
   /// <summary>As a view: the grid is no part of the run.</summary>
   SL_NO_VIEW = 'none';
+  /// <summary>The character sets the dialog offers; the command line takes every one Firebird has.</summary>
+  SL_CHARSETS: array[0..12] of string = ('NONE', 'UTF8', 'WIN1250', 'WIN1251', 'WIN1252', 'WIN1253', 'WIN1254', 'WIN1255', 'WIN1256',
+    'WIN1257', 'WIN1258', 'ISO8859_1', 'ISO8859_2');
 
 type
   /// <summary>One dataset of a form.</summary>
@@ -38,6 +41,8 @@ type
     Source: TSlSide;
     /// <summary>The dataset to set up.</summary>
     Target: TSlSide;
+    /// <summary>Character set of the connection of the dataset to set up, NONE = it has none; '' = as the forms state it (2.16).</summary>
+    Charset: string;
     /// <summary>What is missing or wrong, for the status line; '' = the plan can be made.</summary>
     /// <returns>One sentence.</returns>
     function Problem: string;
@@ -154,6 +159,8 @@ function TSlRequest.Args: string;
 begin
   Result := Format('--from "%s" --dataset %s --view %s --to "%s" --to-dataset %s --to-view %s',
     [Source.Dfm, Source.Dataset, Source.View, Target.Dfm, Target.Dataset, Target.View]);
+  if Charset <> '' then
+    Result := Result + ' --charset ' + Charset;
 end;
 
 end.

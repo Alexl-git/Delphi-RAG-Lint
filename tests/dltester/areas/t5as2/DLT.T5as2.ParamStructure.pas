@@ -119,14 +119,14 @@ begin
   TFX.Document(['document', '--unit', FTarget, '--db', Db, '--apply', '--no-backup'], FWork);
   FMd5Two:= TD2.Md5(FTarget);
   FBlkKept2:= TD2.BlockAbove(TFile.ReadAllLines(FTarget), '^function Kept\(');
-  FMissing:= MatchingLines(T5S2.Spawn(['lint-all', Src, '--db', Db, '--rule', 'doc-drift'], FWork).Both, 'has no <param> tag');
+  FMissing:= MatchingLines(T5S2.Spawn(['lint-all', '--db', Db, '--rule', 'doc-drift'], FWork).Both, 'has no <param> tag');
   var Edited: TArray<string>:= TFile.ReadAllLines(FTarget);
   for var I: Integer:= 0 to High(Edited) do
     if Edited[I] = 'function Plain(AFirst: Integer; ASecond: string): Integer;' then
       Edited[I]:= 'function Plain(AFirst: Integer; ASecond: string; AThird: Boolean): Integer;';
   TD2.Put(FTarget, string.Join(#13#10, Edited) + #13#10);
   TFX.Index(Src, Db, FWork);
-  FDrift2:= MatchingLines(T5S2.Spawn(['lint-all', Src, '--db', Db, '--rule', 'doc-drift'], FWork).Both, 'AThird.*has no <param> tag|has no <param> tag.*AThird');
+  FDrift2:= MatchingLines(T5S2.Spawn(['lint-all', '--db', Db, '--rule', 'doc-drift'], FWork).Both, 'AThird.*has no <param> tag|has no <param> tag.*AThird');
   FAscii:= TD2.IsAscii(FTarget);
 end;
 

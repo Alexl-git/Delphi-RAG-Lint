@@ -33,6 +33,27 @@ field without one has none: the short label does not stand in for it.
 **As the hint of a grid column.** `repo write-grid --header-hints` puts the long label into `HeaderHint`, so the header of a cxGrid
 column shows the short text and the mouse the long one ([[repo-write-grid]]).
 
+**In the generated classes (2.16).** `repo gen-orm --field-labels on` and `repo update-orm --field-labels on` write the labels into the
+row classes, so a program can show them without the repository:
+
+```pascal
+    [FieldLabel('Name', 'Name of the customer as it is printed on every invoice')]
+    property NAME                     : string read GetNAME write SetNAME;
+```
+
+Every column with a long label gets one, with the short label first. `FieldLabelOf(TCUSTOMER, 'NAME', Short, Long)` of the unit
+`uMicFieldLabels` reads them; drag-lint writes this unit when it is missing and never changes it. It returns False for a property
+without the attribute.
+
+* `off` takes the attributes out. Without the option `update-orm` leaves every unit as it is: with labels or without.
+* **The check that they still match.** When a label in the repository changed, a plain `repo update-orm` says so, and `repo check-all`
+  counts it as a difference: `label NAME: 'Name', 'Name of the customer' -> 'Name', 'Name on the invoice'`. `update-orm --apply`
+  brings the unit up to date.
+* `--save --apply` makes `on` the setting `field_labels` of the repository; `off` clears it. A `gen-orm` for new tables then needs no
+  option.
+* A property whose type is an enum with values of its own (`(eaNew = 1, eaOld = 5)`) has no run-time type information in Delphi:
+  `FieldLabelOf` returns False for it, although the attribute stands there.
+
 ## Sensitive fields
 
 ```

@@ -15,7 +15,7 @@ const
 function IsRepoSetupLikeSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo setup-like --from FORM.dfm --dataset NAME [--view NAME] --to FORM.dfm --to-dataset NAME
-/// [--to-view NAME] [--apply | --select FILE]`, `--undo --to FORM.dfm`, or `--list --to FORM.dfm`.</summary>
+/// [--to-view NAME] [--charset CS] [--apply | --select FILE]`, `--undo --to FORM.dfm`, or `--list --to FORM.dfm`.</summary>
 /// <param name="pRepoPath">The repository file; '' = none, the source form alone is enough.</param>
 /// <param name="pJson">One JSON document instead of text.</param>
 /// <returns>0 = done, a dry run included; 1 = refused, or a file that cannot be read or written (nothing is written then);
@@ -31,6 +31,7 @@ uses
   System.JSON,
   DRagLint.CLI.RepoDfmWrite,
   DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.ConnCharset,
   DRagLint.FieldRepo.SetupLike;
 
 const
@@ -44,6 +45,7 @@ const
   FLAG_UNDO = '--undo';
   FLAG_TO = '--to';
   FLAG_LIST = '--list';
+  FLAG_CHARSET = '--charset';
   PLAN_MARK = '# plan ';
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
 
@@ -292,17 +294,22 @@ var
   VOptions: TFslOptions;
   VPlan: TSetupLike;
   VBde: TArray<string>;
-  VSelect: string;
+  VSelect, VCharset, VError: string;
   VWrite: Boolean;
   VWritten: TWritten;
   VChosen: TArray<TFrChange>;
 begin
   VOptions := ReadOptions(pRepoPath);
+  VCharset := CommandLineValue(FLAG_CHARSET);
+  VError := CharsetOptionError(CommandLineFlag(FLAG_CHARSET), if VCharset.StartsWith('--') then '' else VCharset);
+  if VError <> '' then
+    raise EUsage.Create(VError);
   VSelect := CommandLineValue(FLAG_SELECT);
   if (VSelect <> '') and not TFile.Exists(VSelect) then
     raise EUsage.Create('the --select file does not exist: ' + VSelect);
   VWrite := (CommandLineFlag(FLAG_APPLY) or (VSelect <> '')) and not CommandLineFlag(FLAG_DRY_RUN);
   VOptions.Bde := DfmWriteBdeRules([VOptions.Target.FileName], pRepoPath, VBde);
+  VOptions.Bde.Charset := VCharset;
   VWritten := Default(TWritten);
   VPlan := TSetupLike.Create(VOptions);
   try

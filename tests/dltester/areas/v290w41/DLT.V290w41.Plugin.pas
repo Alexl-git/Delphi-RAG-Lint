@@ -617,8 +617,11 @@ const
 begin
   var Lines: TArray<string>:= AutoDocumentBatch('C:\e\drag-lint.exe', 'C:\p\Shop.dproj', 'C:\p\_D-RAG\Shop.sqlite', 'Win64').Split([sLineBreak]);
   Assert.AreEqual(READS + ' || exit /b 1', Lines[1]);
-  Assert.AreEqual('"C:\e\drag-lint.exe" document --project "C:\p\Shop.dproj" --apply --db "C:\p\_D-RAG\Shop.sqlite" || exit /b 1', Lines[2]);
-  Assert.AreEqual(READS, Lines[3]);
+  Assert.AreEqual('"C:\e\drag-lint.exe" document --project "C:\p\Shop.dproj" --apply --db "C:\p\_D-RAG\Shop.sqlite"', Lines[2]);
+  { 2.16: exit code 1 = some comments refused, the others written: the index must follow }
+  Assert.AreEqual('if not %DL_DOCUMENT%==0 if not %DL_DOCUMENT%==1 exit /b %DL_DOCUMENT%', Lines[4]);
+  Assert.AreEqual(READS + ' || exit /b 1', Lines[5]);
+  Assert.AreEqual('exit /b %DL_DOCUMENT%', Lines[6]);
 end;
 
 procedure TDLV290W41PluginTest.ComponentOfALine(pLine: Integer; const pName: string);

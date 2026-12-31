@@ -105,6 +105,8 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Storage.SQLite
   , DRagLint.Core.DirWalk { CreateFolderIfMissing }
+  , DRagLint.FieldRepo.DfmWrite { TDfmwOutput }
+  , DRagLint.Refactor.LastChange { undo-change }
   , DRagLint.Lint.Config  // dl:unit DRagLint.Lint.Config accepted -- default_exceptions_unit belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.RuleCatalog
   , DRagLint.Lint.Linter
@@ -226,6 +228,29 @@ const
   DOC_SELFTEST_DAMAGE_ENV = 'DRAGLINT_DOC_SELFTEST_DAMAGE';
   DAMAGE_BANNER           = 'banner';
 
+{ 2.16: --apply ends with 1 when a declaration keeps its comment because the engine refused to rewrite it; it was 0. A preview is 0. }
+function RefusedDeclExit(const AArgs: TArgs; ARefused: Integer): Integer;
+begin
+  Result:= Ord(AArgs.Apply and (ARefused > 0));
+end;
+
+{ 2.16: undo-change knows a documentation change too. The hint goes to stderr: stdout may be a JSON document. }
+procedure KeepDocsForUndo(const ABefore: TArray<TDfmwOutput>; ATouched: Integer);
+begin
+  if (ATouched = 0) or (ABefore = nil) then Exit;
+  KeepForUndo(ABefore);
+  Writeln(ErrOutput, 'drag-lint: note: take it back with: drag-lint undo-change --in "', ABefore[0].FileName, '"');
+end;
+
+function ApplyKept(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean): Integer;
+begin
+  var Files: TArray<string>:= nil;
+  for var Edit: TTextEdit in AEdits do Files:= Files + [Edit.FilePath];
+  var Before: TArray<TDfmwOutput>:= FilesBefore(Files);
+  Result:= TTextEditApplier.Apply(AEdits, AWriteBackups);
+  KeepDocsForUndo(Before, Result);
+end;
+
 /// <summary>Applies doc edits and refuses -- restoring every touched file
 /// byte-for-byte -- if the write changed any line that is not a
 /// <c>///</c> comment.</summary>
@@ -290,6 +315,7 @@ begin
       end;
     end;
 
+    var Kept: TArray<TDfmwOutput>:= FilesBefore(Paths.ToStringArray);
     Result:= TTextEditApplier.Apply(Edits, AWriteBackups, ASkipped);
 
     for P in Paths do
@@ -316,7 +342,8 @@ begin
       for P in Paths do
         if Snapshot.TryGetValue(P, Before) then TFile.WriteAllBytes(P, Before);
       Result:= 0;
-    end;
+    end
+    else KeepDocsForUndo(Kept, Result);
   finally
     Snapshot.Free;
     Paths.Free;
@@ -631,7 +658,7 @@ begin
     Opts.Strip:= True;
     Res:= TDocBatch.DocumentUnit(Store, AArgs.DocUnit, Opts);
     Applied:= AArgs.Apply and (Length(Res.Edits) > 0);
-    if Applied then TTextEditApplier.Apply(Res.Edits, not AArgs.NoBackup);
+    if Applied then ApplyKept(Res.Edits, not AArgs.NoBackup);
     Exit(ReportStrip(AArgs, ['unit'], [AArgs.DocUnit], Res.TagsRemoved, Res.BlocksRemoved,
       Res.Edits, Applied, ' in ' + AArgs.DocUnit));
   end;
@@ -729,7 +756,7 @@ begin
     finally
       O.Free;
     end;
-    Exit(0);
+    Exit(RefusedDeclExit(AArgs, Res.Refused));
   end;
 
   if Length(Res.Edits) = 0 then Writeln(Format('doc: %d public decl(s), nothing to document', [Res.DeclCount]))
@@ -744,7 +771,7 @@ begin
   if Res.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [Res.AccessorsSkipped]));
   if Res.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [Res.Refused]));
   ReportOnlyStaleWithheld(AArgs, Res.OnlyStaleWithheld);
-  Result:= 0;
+  Result:= RefusedDeclExit(AArgs, Res.Refused);
 end; // function
 
 // Shared apply/report path for the multi-file AutoDocument batch results
@@ -802,8 +829,12 @@ begin
   // through the shared ReportStrip -- no location suffix (AScope/AScopeVal
   // name the batch, not a single file).
   if AArgs.DocStrip then
-    Exit(ReportStrip(AArgs, [AScope], [AScopeVal], ARes.TagsRemoved, ARes.BlocksRemoved,
-      ARes.Edits, Applied, ''));
+  begin
+    Result:= ReportStrip(AArgs, [AScope], [AScopeVal], ARes.TagsRemoved, ARes.BlocksRemoved, ARes.Edits, Applied, '');
+    if BatchSkipped = 0 then Exit;
+    Writeln(ErrOutput, Format('doc: REFUSED %d edit(s) -- see the lines above; those files keep their text.', [BatchSkipped]));
+    Exit(1);
+  end;
 
   if AArgs.AsJson then
   begin
@@ -827,7 +858,7 @@ begin
       O.Free;
     end;
     if BatchSkipped > 0 then Exit(1);
-    Exit(0);
+    Exit(RefusedDeclExit(AArgs, ARes.Refused));
   end;
 
   if Length(ARes.Edits) = 0 then Writeln(Format('doc: %d public decl(s), nothing to document', [ARes.DeclCount]))
@@ -841,7 +872,7 @@ begin
   if ARes.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [ARes.AccessorsSkipped]));
   if ARes.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [ARes.Refused]));
   ReportOnlyStaleWithheld(AArgs, ARes.OnlyStaleWithheld);
-  Result:= 0;
+  Result:= RefusedDeclExit(AArgs, ARes.Refused);
   // v(PHASE A2): reported LAST so the counts above still print -- a refusal is
   // partial, not total: the sites whose anchors verified were written.
   if BatchSkipped > 0 then
@@ -959,7 +990,8 @@ begin
   // ADP1: Step 3 (if --reindex + --apply): reindex AFTER document to re-freshen
   // the index after the line-shifting edits. The index is now consistent with the
   // source files, so hover/lint/LSP work correctly immediately after.
-  if AArgs.DocReindex and AArgs.Apply and (Result = 0) then
+  { 1 = some declarations were refused, the others are written: their lines moved too }
+  if AArgs.DocReindex and AArgs.Apply and (Result in [0, 1]) then
   begin
     EmitNoteLine(AArgs, 'Reindexing (INCREMENTAL): refreshing after line-shift edits...');
     var IndexArgs: TArgs := AArgs;
@@ -1198,7 +1230,7 @@ begin
   end;
 
   Applied:= AArgs.Apply and (Length(AllEdits) > 0);
-  if Applied then TTextEditApplier.Apply(AllEdits, not AArgs.NoBackup);
+  if Applied then ApplyKept(AllEdits, not AArgs.NoBackup);
 
   Result:= ReportStrip(AArgs, ['qname', 'file'], [AArgs.QName, Path], TagsSum, BlocksSum,
     AllEdits, Applied, ' in ' + Path, {ASkippedCount=}0);
@@ -1237,6 +1269,9 @@ begin
 
   Totals := Default(TDocForgetStats);
   Changed:= 0;
+  var Paths: TArray<string>:= nil;
+  var Olds: TArray<TBytes>:= nil;
+  var News: TArray<TBytes>:= nil;
   for F in Files do
   begin
     Raw    := TSourceFile.ReadAllBytes(F);
@@ -1264,10 +1299,12 @@ begin
       [F, Stats.TagsRemoved, Stats.TagsRenamed, Stats.EntriesDropped, Stats.LinesDropped]));
     if AArgs.Apply then
     begin
-      if not AArgs.NoBackup then KeepBackup(F, Raw);
-      TFile.WriteAllBytes(F, Fmt.Encode(NewText, F));
+      Paths:= Paths + [F];
+      Olds := Olds + [Raw];
+      News := News + [Fmt.Encode(NewText, F)];
     end;
   end;
+  WriteFilesWhole(Paths, Olds, News, not AArgs.NoBackup);
   Writeln(Format('doc-forget: %d of %d file(s) %s; %d tag(s) removed, %d renamed, %d entr(y/ies) dropped, %d line(s) dropped',
     [Changed, Length(Files), if AArgs.Apply then 'rewritten' else 'would change -- pass --apply to write',
      Totals.TagsRemoved, Totals.TagsRenamed, Totals.EntriesDropped, Totals.LinesDropped]));
@@ -1335,7 +1372,7 @@ begin
     Writeln(TTextEditApplier.RenderDryRun([Edit]));
     Writeln(Format('describe-in-remarks: AI lines for %s in %s -- pass --apply to write', [AArgs.QName, Path]));
   end
-  else if TTextEditApplier.Apply([Edit], not AArgs.NoBackup) = 0 then
+  else if ApplyKept([Edit], not AArgs.NoBackup) = 0 then
   begin
     Writeln(ErrOutput, 'document: ' + Path + ' changed while planning; reindex and run again');
     Result:= 1;
@@ -1507,7 +1544,7 @@ begin
     finally
       O.Free;
     end; // try
-    Exit(0);
+    Exit(RefusedDeclExit(AArgs, Ord(Res.Refused <> '')));
   end; // if
 
   if Res.Refused <> '' then Writeln('doc: ' + Res.Refused) // E-DOC-REFUSE: unchanged on purpose, not "up to date"
@@ -1527,7 +1564,7 @@ begin
       // as a repair. A case expression, so a future member cannot silently
       // inherit 'extended' the way daRemoved did.
       [DocActionWord(Res.Action), Length(Res.Edits), IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
-  Result:= 0;
+  Result:= RefusedDeclExit(AArgs, Ord(Res.Refused <> ''));
 end; // function
 
 // v0.61: drag-lint lint-all [--db <index.sqlite>] [--project <.dproj>]
@@ -2183,6 +2220,7 @@ begin
     Exit(0);
   end;
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
+  RequireWritable([AArgs.Target]);
   TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   Writeln(Format('%s:%d re-hashed %d stale marker entr%s', [AArgs.Target, AArgs.FixLine, Changed, if Changed = 1 then 'y' else 'ies']));
   Result:= 0;
@@ -2579,6 +2617,7 @@ begin
   SpliceLineInto(Raw, SupLine, SupNew);
 
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
+  RequireWritable([AArgs.Target]);
   TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   if SupLine > 0 then
     Writeln(Format('%s:%d allows "%s" (superseded the marker on line %d)',

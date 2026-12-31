@@ -44,7 +44,7 @@ type
 
   /// <summary>The structure of one database.</summary>
   TFrDbPicture = record
-    /// <summary>The Database value of the connection; never a password.</summary>
+    /// <summary>Server and Database of the connection (FbPlaceOf); never a password.</summary>
     Database: string;
     /// <summary>The objects by kind.</summary>
     Objects: array[TFrDbKind] of TArray<TFrDbObject>;
@@ -548,7 +548,7 @@ begin
   Result := Default(TFrDbPicture);
   RequireFbConnectionSafe(pConnection);
   RequireFbDriver(pConnection);
-  Result.Database := DatabaseOfConnection(pConnection);
+  Result.Database := FbPlaceOf(pConnection);
   VConnection := OpenSourceConnection(pConnection, VDatabase);
   try
     ReadPicture(VConnection, Result);
