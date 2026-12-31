@@ -27,6 +27,7 @@ The index of every project and library is made again once after this update.
 - The demo with three tiers (`demos\OrderDesk\tiers`) compiles again with units that `repo gen-orm` and `repo gen-dataservice` write into empty folders. Since 2.15.0 `IThreadStorage` stands in `uMicThreadStorage`, and the demo did not know that. A test now writes the units anew and compares them.
 
 ### Editor and engine
+- **`lint-all` takes 13 to 39 % less processor time** with the same findings: all rules read a syntax tree from one walk, compiled patterns are kept, and the check for Delphi 13 operators reads a unit once.
 - **The 32-bit engine can use 4 GB of addresses** instead of 2, so larger projects fit. Its findings are those of the 64-bit engine.
 - **A command that runs out of memory never looks finished.** It says `FATAL: out of memory` and ends with exit code 3, and the 32-bit engine names the 64-bit one. Before, `query find --decl-contains` could print a part of its matches with exit code 0, and other commands could end with 1, which means "nothing found".
 - `query find --decl-contains` needs less memory: 0.4 instead of 1.1 GB on the index of the whole library (32-bit), 0.5 instead of 1.3 GB (64-bit).
