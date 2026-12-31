@@ -6,10 +6,29 @@ unit uMicThreadStorage;
 interface
 
 uses
-  FireDAC.Comp.Client,
-  IuMicObject;
+  FireDAC.Comp.Client;
 
 type
+  /// <summary>The database connection a data service works on, with one transaction to read and one to write.</summary>
+  IThreadStorage = interface
+    ['{9A2D3F64-7B58-4D1E-B0F2-C4E61A5D7B38}']
+    /// <summary>The connection.</summary>
+    /// <returns>Not nil; the storage or its creator owns it.</returns>
+    function GetDataBase: TFDConnection;
+    /// <summary>The transaction of Load.</summary>
+    /// <returns>Not nil.</returns>
+    function GetTransaction: TFDTransaction;
+    /// <summary>The transaction of Save.</summary>
+    /// <returns>Not nil.</returns>
+    function GetUpdateTransaction: TFDTransaction;
+    /// <summary>The connection.</summary>
+    property DataBase: TFDConnection read GetDataBase;
+    /// <summary>The transaction of Load.</summary>
+    property Transaction: TFDTransaction read GetTransaction;
+    /// <summary>The transaction of Save.</summary>
+    property UpdateTransaction: TFDTransaction read GetUpdateTransaction;
+  end;
+
   /// <summary>One connection with its two transactions: give one instance to every data service of a thread.</summary>
   /// <remarks>The connection is the caller's and must live longer. Not thread-safe: one connection and one storage per
   /// thread.</remarks>

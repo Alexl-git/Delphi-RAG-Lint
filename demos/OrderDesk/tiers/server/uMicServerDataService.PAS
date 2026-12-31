@@ -9,6 +9,7 @@ interface
 
 uses
   IuMicObject,
+  uMicThreadStorage,
   iLoggingServiceP,
   FireDAC.Comp.Client,
   System.SysUtils;
@@ -106,6 +107,7 @@ uses
   FireDAC.Stan.Error,
   CommonExceptions,
   System.Classes,
+  Data.DB,
   uMicNextNumber;
 
 procedure TMicServerDataService<I>.PrepareQueries;
