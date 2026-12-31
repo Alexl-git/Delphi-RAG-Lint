@@ -23,6 +23,8 @@ const
   /// exe. A machine with Graphviz elsewhere sets DRAGLINT_DOT or settings.json "dot", or puts
   /// dot.exe on PATH (earlier steps of the walk).</remarks>
   SHARED_DOT_DEFAULT = '%ProgramFiles%\Graphviz\bin\dot.exe';
+  /// <summary>Where the 32-bit Graphviz installer puts dot.exe; looked at after pSharedDefault, by both engines.</summary>
+  SHARED_DOT_DEFAULT_X86 = '%ProgramFiles(x86)%\Graphviz\bin\dot.exe';
   /// <summary>The environment variable that lets CloneDb accept a non-clone database.</summary>
   ALLOW_LIVE_DB_ENV_VAR = 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';
   /// <summary>The environment variable that names the charts scripts folder (ResolveChartsHome).</summary>
@@ -149,13 +151,14 @@ function ResolveChartTool(const pWhat, pParamName, pExplicit: string; const pSte
 /// <param name="pChartsRoot">The charts folder (the PS default is the folder above charts\src).</param>
 /// <param name="pScriptDir">The folder of the chart scripts (the PS default is charts\src).</param>
 /// <param name="pSharedDefault">The last candidate (usually SHARED_DOT_DEFAULT); each %NAME% part
-/// is replaced by that environment variable's value (left as written when it is not set).</param>
+/// is replaced by that environment variable's value (left as written when it is not set). %ProgramFiles% is the 64-bit
+/// folder in the 32-bit engine too (2.15): Windows gives a 32-bit program the other one under this name.</param>
 /// <returns>The full path of dot.exe.</returns>
 /// <exception cref="EChartsTool">As ResolveChartTool.</exception>
 /// <remarks>
 /// Port of Resolve-GraphvizDot (Emit-Common.ps1:150). Order: explicit, DRAGLINT_DOT,
 /// settings "dot", beside the scripts, installed v2, installed, dot.exe on PATH, Graphviz
-/// default install (SHARED_DOT_DEFAULT; the PS script's step "shared"). PS
+/// default install (SHARED_DOT_DEFAULT; the PS script's step "shared"), then SHARED_DOT_DEFAULT_X86. PS
 /// trap closed: Get-Command searches PATH only (never the current folder), so PATH is walked
 /// entry by entry rather than through FileSearch, which looks in the current folder first.
 /// <!-- drag-lint:auto BEGIN -->
@@ -424,6 +427,16 @@ begin
   Result:= '';
 end;
 
+{ The value of an environment variable; for ProgramFiles the 64-bit folder, whatever this program is. }
+function EnvPart(const AName: string): string;
+const
+  OWN_PROGRAMS   = 'ProgramFiles';
+  PROGRAMS_64BIT = 'ProgramW6432';
+begin
+  Result:= if SameText(AName, OWN_PROGRAMS) then GetEnvironmentVariable(PROGRAMS_64BIT) else '';
+  if Result = '' then Result:= GetEnvironmentVariable(AName);
+end;
+
 { Each %NAME% part of APath replaced by that environment variable's value; a part whose variable
   is not set (or a lone %) stays as written, so the step names a path that does not exist. }
 function ExpandEnvParts(const APath: string): string;
@@ -435,7 +448,7 @@ begin
   begin
     var Close:= Pos('%', Rest, Open + 1);
     if Close = 0 then Break;
-    var Value:= GetEnvironmentVariable(Copy(Rest, Open + 1, Close - Open - 1));
+    var Value:= EnvPart(Copy(Rest, Open + 1, Close - Open - 1));
     if Value = '' then
     begin
       Result:= Result + Copy(Rest, 1, Close - 1);  // dl:ok concat-in-loop@2642 -- REVIEWED 2026-12-05 TAILS167: one pass per %NAME% part of a dot.exe path (one or two); a builder would cost more than it saves
@@ -466,7 +479,8 @@ begin
     TToolStep.Make('installed v2', ExpandFileName(JoinPath(pScriptDir, '..\' + GRAPHVIZ_DOT_SUBPATH)), ''),
     TToolStep.Make('installed', JoinPath(App, GRAPHVIZ_DOT_SUBPATH), ''),
     TToolStep.Make('dot.exe on PATH', OnPath, 'not on PATH'),
-    TToolStep.Make('Graphviz default install', ExpandEnvParts(pSharedDefault), '')],
+    TToolStep.Make('Graphviz default install', ExpandEnvParts(pSharedDefault), ''),
+    TToolStep.Make('Graphviz default install, 32-bit', ExpandEnvParts(SHARED_DOT_DEFAULT_X86), '')],
     Format('Pass -Dot, set %s, or add "dot" to %s.', [DOT_ENV_VAR, HintFile]));
 end;
 

@@ -18,6 +18,7 @@ type
   TDLV290AssertGrowthTest = class
   private
     FFx: TC4Fx;
+    function RunWithFault(const AFault: string; const AMore: TArray<string>): TDLProcResult;
     { Runs AArgs and, as the reference load, a fresh index of AFolder; fails when AArgs needs more than ALine times the
       processor time of the index run. Seconds alone say nothing: they change with the core and the load. }
     function RunInStep(const AArgs: TArray<string>; const AFolder: string; ALine: Double): TDLProcResult;
@@ -40,6 +41,13 @@ type
     /// <summary>Two rules that fill the stack cost their own findings, not the report. Only on an engine without EurekaLog, as it is
     /// released: the call tracer of a -NoStage build ends the process on the full stack, there the test reports itself as not checked.</summary>
     [Test] procedure LintAll_StackOverflowInRules_KeepsTheReport;
+    /// <summary>2.15: the same with the small frames of a real rule, thousands of them. Only on the 64-bit engine: Windows takes minutes to unwind them in
+    /// a large 32-bit program.</summary>
+    [Test] procedure LintAll_StackOverflowOfSmallFrames_KeepsTheReport;
+    /// <summary>2.15: the guard page cannot be set again: the run is done again without the rule on that file, and the report says so.</summary>
+    [Test] procedure LintAll_StackThatStaysDamaged_KeepsTheReport;
+    /// <summary>2.15: the only rule of the run fills the stack: no finding, but the exit code is 2 and not 0.</summary>
+    [Test] procedure LintAll_OnlyRuleFillsTheStack_IsNotClean;
     /// <summary>With --jobs: a file that ends every process that reads it is named, the others are reported, the summary counts it as not read.</summary>
     [Test] procedure LintAll_FileThatEndsAProcess_KeepsTheReport;
     /// <summary>An .inc of C++ is named and left out by a folder walk; a Delphi .inc that opens with a line of stars stays.</summary>
@@ -290,26 +298,69 @@ begin
   Result:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(pExe)).Contains('TEurekaStackListV7');
 end;
 
-procedure TDLV290AssertGrowthTest.LintAll_StackOverflowInRules_KeepsTheReport;
+const
+  NOT_CHECKED = 'SKIP: not checked, this engine carries EurekaLog (build with DL_ENGINE_EL=0)';
+  OTHER_RULE  = 'try-except-swallowed';
+  LANE_RULE   = 'foreign-form-control-access';
+  GATE_RULE   = 'enum-raw-literal';
+
+{ lint-all over the folder cpp while AFault is planted. }
+function TDLV290AssertGrowthTest.RunWithFault(const AFault: string; const AMore: TArray<string>): TDLProcResult;
 begin
-  if HasEurekaLog(TT3.Exe) then
-  begin
-    Assert.Pass('SKIP: not checked, this engine carries EurekaLog (build with DL_ENGINE_EL=0)');
-    Exit;
-  end;
   var Made: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('cpp'), '--db', FFx.P('fault.sqlite'), '--library-db', 'none'], FFx.Work, RUN_MS);
   Assert.AreEqual(0, Made.ExitCode, Made.StdErr);
-  var Ran: TDLProcResult;
-  SetEnvironmentVariable(FAULT_ENV, 'enum-raw-literal/EStackOverflow,foreign-form-control-access/EStackOverflow');
+  SetEnvironmentVariable(FAULT_ENV, PChar(AFault));
   try
-    Ran:= TDLProcess.Run(TT3.Exe, ['lint-all', '--db', FFx.P('fault.sqlite'), '--library-db', 'none', '--no-reindex', '--quiet',
-      '--enable', 'enum-raw-literal,foreign-form-control-access'], FFx.Work, RUN_MS);
+    var Args: TArray<string>:= ['lint-all', '--db', FFx.P('fault.sqlite'), '--library-db', 'none', '--no-reindex', '--quiet'];
+    Result:= TDLProcess.Run(TT3.Exe, Args + AMore, FFx.Work, RUN_MS);
   finally
     SetEnvironmentVariable(FAULT_ENV, nil);
   end;
-  Assert.Contains(Ran.StdErr, 'EStackOverflow');
-  Assert.DoesNotContain(Ran.StdErr, 'FATAL');
-  Assert.Contains(Ran.StdOut, 'try-except-swallowed', Ran.StdErr);
+  Assert.DoesNotContain(Result.StdErr, 'FATAL');
+  Assert.AreNotEqual(0, Result.ExitCode, 'an incomplete run is not clean');
+end;
+
+{ The report is there, and it names both rules and the file. }
+procedure CheckReport(const ARan: TDLProcResult);
+begin
+  Assert.Contains(ARan.StdOut, OTHER_RULE, ARan.StdErr);
+  Assert.Contains(ARan.StdOut, 'incomplete: 2 rule(s) failed');
+  for var Rule: string in [GATE_RULE, LANE_RULE] do
+    Assert.Contains(ARan.StdErr, 'rule ' + Rule + ': skipped for Good2.pas (EStackOverflow');
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_StackOverflowInRules_KeepsTheReport;
+begin
+  if HasEurekaLog(TT3.Exe) then Assert.Pass(NOT_CHECKED);
+  CheckReport(RunWithFault(Format('%s/EStackOverflow,%s/EStackOverflow', [GATE_RULE, LANE_RULE]), ['--enable', GATE_RULE + ',' + LANE_RULE]));
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_StackOverflowOfSmallFrames_KeepsTheReport;
+begin
+  if HasEurekaLog(TT3.Exe) then Assert.Pass(NOT_CHECKED);
+  var Binary: DWORD;
+  if GetBinaryType(PChar(TT3.Exe), Binary) and (Binary = SCS_32BIT_BINARY) then Assert.Pass('SKIP: not checked, Windows needs minutes for it in the 32-bit engine');
+  CheckReport(RunWithFault(Format('%s/EStackOverflow.Small,%s/EStackOverflow.Small', [GATE_RULE, LANE_RULE]), ['--enable', GATE_RULE + ',' + LANE_RULE]));
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_StackThatStaysDamaged_KeepsTheReport;
+begin
+  if HasEurekaLog(TT3.Exe) then Assert.Pass(NOT_CHECKED);
+  var Ran: TDLProcResult:= RunWithFault(LANE_RULE + '/EStackOverflow.Lost', ['--enable', LANE_RULE]);
+  Assert.Contains(Ran.StdErr, 'The run starts again without it there');
+  Assert.Contains(Ran.StdErr, 'had used up the stack');
+  Assert.Contains(Ran.StdOut, OTHER_RULE, Ran.StdErr);
+  Assert.Contains(Ran.StdOut, 'incomplete: ');
+  Assert.Contains(Ran.StdOut, 'Good2.pas');
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_OnlyRuleFillsTheStack_IsNotClean;
+const
+  EXIT_NOT_ANSWERED = 2;
+begin
+  if HasEurekaLog(TT3.Exe) then Assert.Pass(NOT_CHECKED);
+  var Ran: TDLProcResult:= RunWithFault(GATE_RULE + '/EStackOverflow', ['--rule', GATE_RULE]);
+  Assert.AreEqual(EXIT_NOT_ANSWERED, Ran.ExitCode, Ran.StdErr);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_FileThatEndsAProcess_KeepsTheReport;
