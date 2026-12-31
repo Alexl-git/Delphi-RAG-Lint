@@ -77,7 +77,7 @@ Key: `(TABLE_NAME, FIELD_NAME)`. One row per field: of a table, of a view, of a 
 | UNBOUND_KIND | VARCHAR(10) | kind of an unbound column entry (`FIELD_KIND` 10): `graphic` or `text`; NULL reads as `graphic` |
 | LOOKUP_DATASET | VARCHAR(128) | non-database lookup: the lookup dataset component as the form names it |
 | LOOKUP_CACHE | SMALLINT | `LookupCache`: NULL not stated, 0 / 1 |
-| FIELD_PROPS | TEXT | every other stated property of a calc / lookup / aggregate field, `Name=Value` lines |
+| FIELD_PROPS | TEXT | every other stated property of a field, `Name = Value` lines; for a column also `ClassName = <TField class>` when a FireDAC form states another class than FireDAC gives by default (2.14) |
 | FIELD_POSITION | INTEGER | 0-based position of the column in its table (schema 8) |
 | DEFAULT_SOURCE | TEXT | column-level DEFAULT text as Firebird gives it |
 | COMPUTED_SOURCE | TEXT | COMPUTED BY text |

@@ -285,7 +285,7 @@
 	.W3d backups hold the old bytes
 	.W3e the unit: only declarations were added
 	.W3f the DFM: only the planned changes
-	.W4a read-dfm finds no difference in a field but the two part-B FIELD_PROPS (BlobType of DESCR, Size of PRICE: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for them; 1.67 TT-1), plus the two grid columns the repository never read
+	.W4a read-dfm finds no difference in a field but the one part-B FIELD_PROPS (BlobType of DESCR: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for it; 1.67 TT-1), plus the two grid columns the repository never read
 	.W4b a second write has nothing to do and writes nothing
 	.W5 convert.exe: to binary and back gives the same text
 	.W6a control: the form loads before the write

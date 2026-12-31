@@ -1,0 +1,175 @@
+# type, class FireDAC gives, its Size, classes FireDAC accepts at Open; made by tests\fieldrepo\FieldClassMeasure.dpr
+# Firebird 4.0, dialect 3, Delphi 13, default FormatOptions, no CharacterSet
+NUMERIC(1,0)	TSmallintField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+NUMERIC(1,1)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(2,0)	TSmallintField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+NUMERIC(2,1)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(2,2)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(4,0)	TSmallintField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+NUMERIC(4,1)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(4,2)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(4,3)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(4,4)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(5,0)	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+NUMERIC(5,1)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(5,2)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(5,3)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(5,4)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(5,5)	TFMTBCDField	5	TFMTBCDField
+NUMERIC(9,0)	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+NUMERIC(9,1)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(9,2)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(9,3)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(9,4)	TCurrencyField	0	TFloatField TCurrencyField
+NUMERIC(9,5)	TFMTBCDField	5	TFMTBCDField
+NUMERIC(9,6)	TFMTBCDField	6	TFMTBCDField
+NUMERIC(9,9)	TFMTBCDField	9	TFMTBCDField
+NUMERIC(10,0)	TLargeintField	0	TLargeintField
+NUMERIC(10,1)	TFMTBCDField	1	TFMTBCDField
+NUMERIC(10,2)	TFMTBCDField	2	TFMTBCDField
+NUMERIC(10,3)	TFMTBCDField	3	TFMTBCDField
+NUMERIC(10,4)	TBCDField	4	TBCDField
+NUMERIC(10,5)	TFMTBCDField	5	TFMTBCDField
+NUMERIC(10,6)	TFMTBCDField	6	TFMTBCDField
+NUMERIC(10,9)	TFMTBCDField	9	TFMTBCDField
+NUMERIC(10,10)	TFMTBCDField	10	TFMTBCDField
+NUMERIC(15,0)	TLargeintField	0	TLargeintField
+NUMERIC(15,1)	TFMTBCDField	1	TFMTBCDField
+NUMERIC(15,2)	TFMTBCDField	2	TFMTBCDField
+NUMERIC(15,3)	TFMTBCDField	3	TFMTBCDField
+NUMERIC(15,4)	TBCDField	4	TBCDField
+NUMERIC(15,5)	TFMTBCDField	5	TFMTBCDField
+NUMERIC(15,6)	TFMTBCDField	6	TFMTBCDField
+NUMERIC(15,9)	TFMTBCDField	9	TFMTBCDField
+NUMERIC(15,10)	TFMTBCDField	10	TFMTBCDField
+NUMERIC(18,0)	TLargeintField	0	TLargeintField
+NUMERIC(18,1)	TFMTBCDField	1	TFMTBCDField
+NUMERIC(18,2)	TFMTBCDField	2	TFMTBCDField
+NUMERIC(18,3)	TFMTBCDField	3	TFMTBCDField
+NUMERIC(18,4)	TBCDField	4	TBCDField
+NUMERIC(18,5)	TFMTBCDField	5	TFMTBCDField
+NUMERIC(18,6)	TFMTBCDField	6	TFMTBCDField
+NUMERIC(18,9)	TFMTBCDField	9	TFMTBCDField
+NUMERIC(18,10)	TFMTBCDField	10	TFMTBCDField
+NUMERIC(18,18)	TFMTBCDField	18	TFMTBCDField
+NUMERIC(19,0)	TFMTBCDField	0	TFMTBCDField
+NUMERIC(19,1)	TFMTBCDField	1	TFMTBCDField
+NUMERIC(19,2)	TFMTBCDField	2	TFMTBCDField
+NUMERIC(19,3)	TFMTBCDField	3	TFMTBCDField
+NUMERIC(19,4)	TFMTBCDField	4	TFMTBCDField
+NUMERIC(19,5)	TFMTBCDField	5	TFMTBCDField
+NUMERIC(19,6)	TFMTBCDField	6	TFMTBCDField
+NUMERIC(19,9)	TFMTBCDField	9	TFMTBCDField
+NUMERIC(19,10)	TFMTBCDField	10	TFMTBCDField
+NUMERIC(19,18)	TFMTBCDField	18	TFMTBCDField
+NUMERIC(38,0)	TFMTBCDField	0	TFMTBCDField
+NUMERIC(38,1)	TFMTBCDField	1	TFMTBCDField
+NUMERIC(38,2)	TFMTBCDField	2	TFMTBCDField
+NUMERIC(38,3)	TFMTBCDField	3	TFMTBCDField
+NUMERIC(38,4)	TFMTBCDField	4	TFMTBCDField
+NUMERIC(38,5)	TFMTBCDField	5	TFMTBCDField
+NUMERIC(38,6)	TFMTBCDField	6	TFMTBCDField
+NUMERIC(38,9)	TFMTBCDField	9	TFMTBCDField
+NUMERIC(38,10)	TFMTBCDField	10	TFMTBCDField
+NUMERIC(38,18)	TFMTBCDField	18	TFMTBCDField
+NUMERIC(38,38)	TFMTBCDField	38	TFMTBCDField
+DECIMAL(1,0)	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+DECIMAL(1,1)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(2,0)	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+DECIMAL(2,1)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(2,2)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(4,0)	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+DECIMAL(4,1)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(4,2)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(4,3)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(4,4)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(5,0)	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+DECIMAL(5,1)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(5,2)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(5,3)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(5,4)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(5,5)	TFMTBCDField	5	TFMTBCDField
+DECIMAL(9,0)	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+DECIMAL(9,1)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(9,2)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(9,3)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(9,4)	TCurrencyField	0	TFloatField TCurrencyField
+DECIMAL(9,5)	TFMTBCDField	5	TFMTBCDField
+DECIMAL(9,6)	TFMTBCDField	6	TFMTBCDField
+DECIMAL(9,9)	TFMTBCDField	9	TFMTBCDField
+DECIMAL(10,0)	TLargeintField	0	TLargeintField
+DECIMAL(10,1)	TFMTBCDField	1	TFMTBCDField
+DECIMAL(10,2)	TFMTBCDField	2	TFMTBCDField
+DECIMAL(10,3)	TFMTBCDField	3	TFMTBCDField
+DECIMAL(10,4)	TBCDField	4	TBCDField
+DECIMAL(10,5)	TFMTBCDField	5	TFMTBCDField
+DECIMAL(10,6)	TFMTBCDField	6	TFMTBCDField
+DECIMAL(10,9)	TFMTBCDField	9	TFMTBCDField
+DECIMAL(10,10)	TFMTBCDField	10	TFMTBCDField
+DECIMAL(15,0)	TLargeintField	0	TLargeintField
+DECIMAL(15,1)	TFMTBCDField	1	TFMTBCDField
+DECIMAL(15,2)	TFMTBCDField	2	TFMTBCDField
+DECIMAL(15,3)	TFMTBCDField	3	TFMTBCDField
+DECIMAL(15,4)	TBCDField	4	TBCDField
+DECIMAL(15,5)	TFMTBCDField	5	TFMTBCDField
+DECIMAL(15,6)	TFMTBCDField	6	TFMTBCDField
+DECIMAL(15,9)	TFMTBCDField	9	TFMTBCDField
+DECIMAL(15,10)	TFMTBCDField	10	TFMTBCDField
+DECIMAL(18,0)	TLargeintField	0	TLargeintField
+DECIMAL(18,1)	TFMTBCDField	1	TFMTBCDField
+DECIMAL(18,2)	TFMTBCDField	2	TFMTBCDField
+DECIMAL(18,3)	TFMTBCDField	3	TFMTBCDField
+DECIMAL(18,4)	TBCDField	4	TBCDField
+DECIMAL(18,5)	TFMTBCDField	5	TFMTBCDField
+DECIMAL(18,6)	TFMTBCDField	6	TFMTBCDField
+DECIMAL(18,9)	TFMTBCDField	9	TFMTBCDField
+DECIMAL(18,10)	TFMTBCDField	10	TFMTBCDField
+DECIMAL(18,18)	TFMTBCDField	18	TFMTBCDField
+DECIMAL(19,0)	TFMTBCDField	0	TFMTBCDField
+DECIMAL(19,1)	TFMTBCDField	1	TFMTBCDField
+DECIMAL(19,2)	TFMTBCDField	2	TFMTBCDField
+DECIMAL(19,3)	TFMTBCDField	3	TFMTBCDField
+DECIMAL(19,4)	TFMTBCDField	4	TFMTBCDField
+DECIMAL(19,5)	TFMTBCDField	5	TFMTBCDField
+DECIMAL(19,6)	TFMTBCDField	6	TFMTBCDField
+DECIMAL(19,9)	TFMTBCDField	9	TFMTBCDField
+DECIMAL(19,10)	TFMTBCDField	10	TFMTBCDField
+DECIMAL(19,18)	TFMTBCDField	18	TFMTBCDField
+DECIMAL(38,0)	TFMTBCDField	0	TFMTBCDField
+DECIMAL(38,1)	TFMTBCDField	1	TFMTBCDField
+DECIMAL(38,2)	TFMTBCDField	2	TFMTBCDField
+DECIMAL(38,3)	TFMTBCDField	3	TFMTBCDField
+DECIMAL(38,4)	TFMTBCDField	4	TFMTBCDField
+DECIMAL(38,5)	TFMTBCDField	5	TFMTBCDField
+DECIMAL(38,6)	TFMTBCDField	6	TFMTBCDField
+DECIMAL(38,9)	TFMTBCDField	9	TFMTBCDField
+DECIMAL(38,10)	TFMTBCDField	10	TFMTBCDField
+DECIMAL(38,18)	TFMTBCDField	18	TFMTBCDField
+DECIMAL(38,38)	TFMTBCDField	38	TFMTBCDField
+SMALLINT	TSmallintField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+INTEGER	TIntegerField	0	TIntegerField TSmallintField TShortintField TAutoIncField TFDAutoIncField
+BIGINT	TLargeintField	0	TLargeintField
+INT128	TFMTBCDField	0	TFMTBCDField
+FLOAT	TSingleField	0	TSingleField
+DOUBLE PRECISION	TFloatField	0	TFloatField TCurrencyField
+DECFLOAT(16)	TFMTBCDField	0	TFMTBCDField
+DECFLOAT(34)	TFMTBCDField	0	TFMTBCDField
+DATE	TDateField	0	TDateField TTimeField TDateTimeField
+TIME	TTimeField	0	TDateField TTimeField TDateTimeField
+TIMESTAMP	TSQLTimeStampField	0	TSQLTimeStampField
+TIME WITH TIME ZONE	TTimeField	0	TDateField TTimeField TDateTimeField
+TIMESTAMP WITH TIME ZONE	TSQLTimeStampOffsetField	0	TSQLTimeStampOffsetField
+BOOLEAN	TBooleanField	0	TBooleanField
+CHAR(10)	TStringField	10	TStringField
+VARCHAR(10)	TStringField	10	TStringField
+CHAR(10) CHARACTER SET UTF8	TWideStringField	10	TWideStringField
+VARCHAR(10) CHARACTER SET UTF8	TWideStringField	10	TWideStringField
+CHAR(10) CHARACTER SET WIN1252	TStringField	10	TStringField
+VARCHAR(10) CHARACTER SET WIN1252	TStringField	10	TStringField
+CHAR(16) CHARACTER SET OCTETS	TBytesField	16	TBytesField
+CHAR(8) CHARACTER SET OCTETS	TBytesField	8	TBytesField
+VARCHAR(16) CHARACTER SET OCTETS	TVarBytesField	16	TVarBytesField
+BLOB SUB_TYPE TEXT	TMemoField	0	TMemoField TWideMemoField TBlobField TGraphicField
+BLOB SUB_TYPE TEXT CHARACTER SET UTF8	TMemoField	0	TMemoField TWideMemoField TBlobField TGraphicField
+BLOB SUB_TYPE BINARY	TBlobField	0	TMemoField TWideMemoField TBlobField TGraphicField
+VARCHAR(10) CHARACTER SET UNICODE_FSS	TWideStringField	10	TWideStringField

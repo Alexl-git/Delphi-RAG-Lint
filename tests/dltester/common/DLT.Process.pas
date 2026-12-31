@@ -241,6 +241,7 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   DUnitX.TestFramework,
+  DLT.Companions,
   DLT.CrashKeep,
   DLT.GuiStop,
   DLT.RuleCounts,
@@ -470,8 +471,14 @@ begin
       Si.hStdError:= HErr;
       UniqueString(CmdLine); { CreateProcessW may write into the buffer }
       Sw:= TStopwatch.StartNew;
-      if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
-        if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+      var Exe: string:= ResolveExe(pExe);
+      var Env: TDLChildEnv:= TDLCompanions.EnterChild(Exe);
+      try
+        if not CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
+          if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+      finally
+        TDLCompanions.LeaveChild(Env);
+      end;
       TInterlocked.Increment(GSpawnCount);
       try
         if not AssignProcessToJobObject(Job, Pi.hProcess) then RaiseUnassigned(Pi.hProcess);
@@ -590,9 +597,15 @@ begin
     Si.hStdError:= HErr;
     UniqueString(CmdLine); { CreateProcessW may write into the buffer }
     FSw:= TStopwatch.StartNew;
-    if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True,
-      CREATE_SUSPENDED or (if pNewGroup then CREATE_NEW_PROCESS_GROUP else CREATE_NO_WINDOW), nil,
-      if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+    var Exe: string:= ResolveExe(pExe);
+    var Env: TDLChildEnv:= TDLCompanions.EnterChild(Exe);
+    try
+      if not CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, True,
+        CREATE_SUSPENDED or (if pNewGroup then CREATE_NEW_PROCESS_GROUP else CREATE_NO_WINDOW), nil,
+        if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+    finally
+      TDLCompanions.LeaveChild(Env);
+    end;
     TInterlocked.Increment(GSpawnCount);
     FProc:= Pi.hProcess;
     FPid:= Pi.dwProcessId;

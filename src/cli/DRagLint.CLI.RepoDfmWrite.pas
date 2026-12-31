@@ -386,18 +386,16 @@ begin
     end;
   end;
 end;
-{ The classes the index of a project folder (every _D-RAG\*.sqlite that opens read-only) knows to descend from a BDE
-  dataset class; pDbs = the file names of the indexes that answered. }
-function IndexedBdeClasses(const pAnchor: string; out pDbs: string): TArray<string>;
+{ The classes the index of a project folder (every _D-RAG\*.sqlite that opens read-only) knows to descend from one of
+  pRoots; pDbs = the file names of the indexes that answered. }
+function IndexedDescendants(const pAnchor: string; const pRoots: TArray<string>; out pDbs: string): TArray<string>;
 var
   VDb, VRoot: string;
-  VRoots: TArray<string>;
   VStore: ISymbolStore;
   VOk: Boolean;
   VNames: TStringList;
 begin
   pDbs := '';
-  VRoots := BdeDatasetRoots;
   VNames := TStringList.Create(dupIgnore, True, False);
   try
     for VDb in TDirectory.GetFiles(TPath.Combine(pAnchor, DRAG_HOME_DIR), '*.sqlite') do
@@ -406,7 +404,7 @@ begin
       if not VOk then
         Continue;
       pDbs := pDbs + (if pDbs = '' then '' else ', ') + ExtractFileName(VDb);
-      for VRoot in VRoots do
+      for VRoot in pRoots do
         VNames.AddStrings(VStore.FindDescendantNames(VRoot));
       VStore := nil;
     end;
@@ -416,6 +414,23 @@ begin
   end;
 end;
 
+{ 2.14: the FireDAC datasets that the project of a form declares itself, from the indexes of its project folders. Without an
+  index only the TFD* names count. }
+procedure AddFireDacClasses(const pFile, pRepoPath: string; pSeen: TStrings; var pRules: TDfmwBdeRules);
+const
+  QUERY_ROOTS: array[0..2] of string = ('TFDQuery', 'TFDTable', 'TFDStoredProc');
+var
+  VAnchor, VDbs: string;
+begin
+  for VAnchor in PolicyAnchors(pFile, pRepoPath) do
+    if (pSeen.IndexOf(VAnchor) < 0) and TDirectory.Exists(TPath.Combine(VAnchor, DRAG_HOME_DIR)) then
+    begin
+      pSeen.Add(VAnchor);
+      pRules.FireDacQueries := pRules.FireDacQueries + IndexedDescendants(VAnchor, [QUERY_ROOTS[0], QUERY_ROOTS[1], QUERY_ROOTS[2]], VDbs);
+      pRules.FireDacMemory := pRules.FireDacMemory + IndexedDescendants(VAnchor, ['TFDMemTable'], VDbs);
+    end;
+end;
+
 { The rules of a run: the policy of every form, and for the projects that close BDE the classes their index adds. Each
   source says which classes count, so that a run without an index does not read as a checked one. }
 function BdeRulesOf(const pOptions: TRunOptions; const pRepoPath: string; out pFiles: TArray<TBdeFilePolicy>): TDfmwBdeRules;
@@ -423,12 +438,14 @@ var
   VFile, VDbs: string;
   VOne: TBdeFilePolicy;
   VPolicies: TDictionary<string, TDfmwBdePolicy>;
+  VSeen: TStringList;
   VFound: TArray<string>;
   VI: Integer;
 begin
   Result := Default(TDfmwBdeRules);
   pFiles := nil;
   VPolicies := TDictionary<string, TDfmwBdePolicy>.Create;
+  VSeen := TStringList.Create;
   try
     for VFile in pOptions.Files do
     begin
@@ -437,11 +454,12 @@ begin
         Continue;
       VPolicies.Add(AnsiLowerCase(VOne.DfmName), VOne.Policy);
       pFiles := pFiles + [VOne];
+      AddFireDacClasses(VFile, pRepoPath, VSeen, Result);
     end;
     for VI := 0 to High(pFiles) do
       if pFiles[VI].Policy <> dbpFull then
       begin
-        VFound := IndexedBdeClasses(pFiles[VI].Anchor, VDbs);
+        VFound := IndexedDescendants(pFiles[VI].Anchor, BdeDatasetRoots, VDbs);
         Result.Classes := Result.Classes + VFound;
         pFiles[VI].Source := pFiles[VI].Source + (if VDbs = '' then '; BDE classes: by name only (no project index in ' +
           TPath.Combine(pFiles[VI].Anchor, DRAG_HOME_DIR) + ': a descendant of a BDE dataset class is not recognised)'
@@ -449,6 +467,7 @@ begin
       end;
     Result.PolicyOf := PolicyLookup(VPolicies.ToArray);
   finally
+    VSeen.Free;
     VPolicies.Free;
   end;
 end;

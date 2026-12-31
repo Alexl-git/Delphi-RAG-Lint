@@ -112,7 +112,7 @@ begin
   var Skips: Integer:= TT4e2.CountLines(R.StdOut, '^SKIP');
   pSeq.Add(not ((Skips > 0) and (Embed <> '')), 'the live section was skipped although Firebird 4 is here', True);
   var Sum: string:= TT4e2.LastLine(R.StdOut, '^SUMMARY ');
-  pSeq.Add(Sum <> '', 'no SUMMARY line (the runner crashed)', True);
+  pSeq.Add(Sum <> '', 'no SUMMARY line (the runner crashed); ' + TT4e2.Ending(R), True);
   pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(Sum, 'fail=0\b'), Format('exit=%d summary=[%s]', [R.ExitCode, Sum]), True);
   var Missing: string:= '';
   var Controls: TArray<string>:= ['PASS L16 POSITIVE CONTROL', 'PASS L20 POSITIVE CONTROL', 'PASS L9 ', 'PASS L14 ', 'PASS L25 ', 'PASS L26 ',

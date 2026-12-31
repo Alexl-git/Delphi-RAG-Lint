@@ -56,7 +56,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **The generators write units with a path of up to 259 characters.** From 219 on a run ended with "the path was not found". A longer path is refused
   with its length, before any unit is written.
 - **`refresh-schema` keeps `TBytes` set by hand** for a `CHAR` or `VARCHAR` column, for example one with `CHARACTER SET OCTETS`. It wrote `string` again.
-- `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause).
+- A newly written `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause). A unit you have already is kept as it is: add `Data.DB` to its uses clause yourself.
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
 - **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
@@ -70,6 +70,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).
 
 ### Field repository
+- **`repo write-dfm` gives new fields of FireDAC datasets the class FireDAC opens them with.** Since 1.54 every column with 1 to 4 decimals got a
+  `TBCDField`; the program compiled and stopped at `Open` with "Type mismatch for field". Now `NUMERIC(15,2)` gets a `TFMTBCDField` and `NUMERIC(5,2)`
+  a `TCurrencyField`. The classes are measured with Firebird 4.0 for all sizes of `NUMERIC` and `DECIMAL` and the other types; `TIME WITH TIME ZONE`,
+  `CHAR` / `VARCHAR` in `OCTETS` and in `UTF8` were wrong too. BDE datasets keep their classes.
+- **A class that a FireDAC form states is kept.** `repo read-dfm` stores it when it is not the usual one, and `repo write-dfm` uses it in other forms.
+- **Check the forms you have:** `repo write-dfm --dfm <form.dfm> --direction repo-to-dfm` names the fields that an older version wrote with a class
+  FireDAC refuses, and offers the right one, unchecked. A class that was right in a form was never changed.
+- **`repo read-dfm` says when calculated fields need each other** (`NET -> TAX -> NET`), also when the form only closes the loop.
 - **Captions come from the whole form.** `repo read-dfm` took a caption only from the `DisplayLabel` of a persistent field. It now also takes the title
   of a grid or tree column of any family, the text of a check box, the label beside or above an edit, the layout item, a `DisplayLabel` literal in the
   unit, and the `DisplayLabel` a form states for an inherited field. They fill an empty caption only: a caption in the repository is never changed, and
@@ -95,8 +103,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
   server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.
 
 ### Tests
+- **The tests can judge the 32-bit engine.** The 64-bit tester reads an index with its own `sqlite3.dll` and gives the 32-bit engine a 32-bit
+  Firebird; before, more than 450 checks failed on the 32-bit engine without looking at it.
 - **An engine that crashes leaves its evidence:** command line, output and work folder go to `%ProgramData%\drag-lint-tests\crashes`, limited in
-  number and size.
+  number and size. The end of a battery run names every new EurekaLog report.
 
 ## v2.13.1 -- 2026-12-30
 

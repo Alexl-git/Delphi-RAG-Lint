@@ -30,18 +30,18 @@ type
     /// <summary>The message names the file and what is wrong with it.</summary>
     /// <param name="pDll">The DLL that is replaced.</param>
     /// <param name="pState">missing, text (no DLL), cut (its first half), foreign (the other bitness) or other (another DLL under this name).</param>
-    /// <param name="pSaid">What the message says about it.</param>
+    /// <param name="pSaid">What the message says about it; %d stands for the bitness the engine under test does not have.</param>
     [Test]
     [TestCase('tree-sitter missing', 'tree-sitter.dll,missing,is missing')]
     [TestCase('tree-sitter text', 'tree-sitter.dll,text,is damaged')]
     [TestCase('tree-sitter cut', 'tree-sitter.dll,cut,is damaged')]
-    [TestCase('tree-sitter foreign', 'tree-sitter.dll,foreign,is for 32-bit programs')]
+    [TestCase('tree-sitter foreign', 'tree-sitter.dll,foreign,is for %d-bit programs')]
     [TestCase('tree-sitter other', 'tree-sitter.dll,other,is of another version')]
     [TestCase('tree-sitter-delphi13 text', 'tree-sitter-delphi13.dll,text,is damaged')]
     [TestCase('tree-sitter-dfm missing', 'tree-sitter-dfm.dll,missing,is missing')]
     [TestCase('sqlite3 text', 'sqlite3.dll,text,is damaged')]
     [TestCase('sqlite3 missing', 'sqlite3.dll,missing,is missing')]
-    [TestCase('sqlite3 foreign', 'sqlite3.dll,foreign,is for 32-bit programs')]
+    [TestCase('sqlite3 foreign', 'sqlite3.dll,foreign,is for %d-bit programs')]
     procedure Command_SaysWhichDll(const pDll, pState, pSaid: string);
     /// <summary>The two servers end the same way; nothing but the protocol goes to stdout.</summary>
     /// <param name="pVerb">lsp or serve (the MCP server).</param>
@@ -61,6 +61,7 @@ uses
   System.IOUtils,
   System.SysUtils,
   DLT.OwnStation,
+  DLT.Companions,
   DLT.Paths,
   DLT.Temp;
 
@@ -101,7 +102,7 @@ begin
   if pState = 'text' then
     TFile.WriteAllText(Target, 'not a DLL')
   else if pState = 'foreign' then
-    TFile.Copy(TDLPaths.Repo('third_party\dll-win32\' + pDll), Target)
+    TFile.Copy(TPath.Combine(if TDLCompanions.EngineIs32Bit then TDLPaths.ExeDir else TDLPaths.Repo('third_party\dll-win32'), pDll), Target)
   else if pState = 'other' then
     TFile.Copy(TPath.Combine(FDir, 'tree-sitter-dfm.dll'), Target);
 end;
@@ -141,7 +142,7 @@ begin
   var R: TDLProcResult := Start(['rules', '--json']);
   Assert.IsFalse(R.TimedOut, 'it ends by itself (a box would hold it)');
   Assert.AreEqual(EXIT_DLL, R.ExitCode, R.Both);
-  Assert.Contains(R.StdErr, pDll + ' ' + pSaid);
+  Assert.Contains(R.StdErr, pDll + ' ' + pSaid.Replace('%d', if TDLCompanions.EngineIs32Bit then '64' else '32'));
   Assert.Contains(R.StdErr, FDir, 'the message says where the file is');
   Assert.AreEqual('', R.StdOut, 'stdout stays empty: a reader waits for JSON there');
   Assert.AreEqual('', Boxes, 'no box of Windows');
