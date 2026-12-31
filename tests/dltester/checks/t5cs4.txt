@@ -337,6 +337,9 @@ TDLT5cs4ReportGlueTests.UnitNameOfMemberQName
 	.C92
 	.C93
 	.C94
+	.C95
+	.C96
+	.C97
 @TDLT5cs4V152TtideMenuTest.T5cs4V152TtideMenuCheck
 	.C01
 	.C02
@@ -401,6 +404,8 @@ TDLT5cs4ReportGlueTests.UnitNameOfMemberQName
 	.C61
 	.C62
 	.C63
+	.C64
+	.C65
 @TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck
 	.C01
 	.C02
