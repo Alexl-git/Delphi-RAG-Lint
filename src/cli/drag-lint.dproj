@@ -1100,10 +1100,12 @@
         <DCCReference Include="..\visual\DRagLint.Visual.WindowSize.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.ClassFacts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Merge.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.LoadScale.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualRun.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualCut.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOutside.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualLoad.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOverlap.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualIdeas.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FormCode.pas"/>

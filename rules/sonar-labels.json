@@ -198,6 +198,7 @@
   "dfm-radio-none-selected": {"type": "reliability"},
   "dfm-required-field-without-control": {"type": "reliability"},
   "dfm-resize-leaves-empty": {"type": "maintainability"},
+  "dfm-scaled-at-load": {"type": "reliability"},
   "dfm-shortcut-alt-letter": {"type": "maintainability"},
   "dfm-shortcut-ctrl-alt": {"type": "maintainability"},
   "dfm-shortcut-known-key": {"type": "maintainability"},

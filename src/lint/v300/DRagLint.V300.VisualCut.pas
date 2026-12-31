@@ -479,7 +479,7 @@ end;
 
 function TProjectCheck.Run: TArray<TLintFinding>;
 begin
-  FHold.Run.ForEach(CheckForm);
+  FHold.Run.ForEachLoaded(CheckForm);
   for var Pair in FInherited do
     if not FReported.ContainsKey(Pair.Key) then
       FFindings.Add(Pair.Value);
