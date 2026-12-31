@@ -26,7 +26,7 @@ type
     procedure Same(const pId: string; const pMore: TArray<string>; const pNeed: string; const pNeedNote: string = '');
     procedure SameReports;
     procedure FailedRuns;
-    procedure EndedParent;
+    procedure EndedParent(const pId, pFault: string; pChildren: Integer);
     procedure StandDown;
     procedure HowMany;
     procedure OtherProject;
@@ -128,7 +128,7 @@ const
 
     end.
     ''';
-  IDS: array[0..30] of string = (
+  IDS: array[0..31] of string = (
     'S text: the same bytes',
     'S JSON: the same bytes',
     'S SARIF: the same bytes',
@@ -159,7 +159,8 @@ const
     'P a project rule that raises: the same bytes and the same skipped rule',
     'P a pass that fails in its scan process is done by the run itself: the same bytes',
     'P a stand-down does not wait for a project-wide pass',
-    'P the index of another project is asked in a scan process: the same bytes and the same note');
+    'P the index of another project is asked in a scan process: the same bytes and the same note',
+    'E a run that is ended while it starts a scan process leaves none behind');
 
 function UnitText(ANumber: Integer): string;
 begin
@@ -320,7 +321,7 @@ begin
     begin
       if (Entry.th32ParentProcessID = APid) and ContainsText(Entry.szExeFile, 'drag-lint') then
       begin
-        var Child: THandle:= if AOpen then OpenProcess(SYNCHRONIZE, False, Entry.th32ProcessID) else INVALID_HANDLE_VALUE;
+        var Child: THandle:= if AOpen then OpenProcess(SYNCHRONIZE or PROCESS_TERMINATE, False, Entry.th32ProcessID) else INVALID_HANDLE_VALUE;
         if Child <> 0 then Result:= Result + [Child];
       end;
       More:= Process32Next(Snap, Entry);
@@ -330,15 +331,18 @@ begin
   end;
 end;
 
-procedure TDLTV290lintspeed29bScanJobsTest.EndedParent;
+{ pFault: at which process the run is held between its start and all that follows; '' = nowhere. }
+procedure TDLTV290lintspeed29bScanJobsTest.EndedParent(const pId, pFault: string; pChildren: Integer);
 begin
   SetEnvironmentVariable(ENV_DELAY, SLOW_MS);
+  SetEnvironmentVariable(ENV_FAULT, if pFault = '' then nil else PChar(pFault));
   var Run: TDLAsyncProcess:= nil;
   var Children: TArray<THandle>:= nil;
   try
     Run:= TDLAsyncProcess.Start(TT3.HermeticExe, ['lint-all', '--db', FDb, '--library-db', 'none', '--no-stand-down', '--no-reindex', '--json', '--jobs', JOBS], FFx.Work);
     SetEnvironmentVariable(ENV_DELAY, nil);
-    while Run.Running and (Run.ElapsedMs < START_WAIT_MS) and (Length(Children) < StrToInt(JOBS)) do
+    SetEnvironmentVariable(ENV_FAULT, nil);
+    while Run.Running and (Run.ElapsedMs < START_WAIT_MS) and (Length(Children) < pChildren) do
     begin
       Sleep(POLL_MS);
       for var Child: THandle in Children do CloseHandle(Child);
@@ -348,10 +352,12 @@ begin
     Run.KillRoot;
     var Ended: Integer:= 0;
     for var Child: THandle in Children do
-      if WaitForSingleObject(Child, END_WAIT_MS) = WAIT_OBJECT_0 then Inc(Ended);
-    FRec.Add(IDS[14], WasRunning and (Length(Children) = StrToInt(JOBS)) and (Ended = Length(Children)), Format('running %s, children %d, ended %d', [BoolToStr(WasRunning, True), Length(Children), Ended]));
+      if WaitForSingleObject(Child, END_WAIT_MS) = WAIT_OBJECT_0 then Inc(Ended)
+      else TerminateProcess(Child, 1); { nobody else would }
+    FRec.Add(pId, WasRunning and (Length(Children) = pChildren) and (Ended = Length(Children)), Format('running %s, children %d, ended %d', [BoolToStr(WasRunning, True), Length(Children), Ended]));
   finally
     SetEnvironmentVariable(ENV_DELAY, nil);
+    SetEnvironmentVariable(ENV_FAULT, nil);
     for var Child: THandle in Children do CloseHandle(Child);
     Run.Free;
   end;
@@ -461,7 +467,8 @@ begin
     SameReports;
     OtherProject;
     FailedRuns;
-    EndedParent;
+    EndedParent(IDS[14], '', StrToInt(JOBS));
+    EndedParent(IDS[31], 'held/2', 2);
     StandDown;
     HowMany;
   finally
