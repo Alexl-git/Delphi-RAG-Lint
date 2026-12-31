@@ -17811,7 +17811,7 @@
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
       "usage": "index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]",
-      "summary": "see wiki page: index-workers",
+      "summary": "^ --workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8.\nsee wiki page: index-workers",
       "writes": true,
       "params": [
         {

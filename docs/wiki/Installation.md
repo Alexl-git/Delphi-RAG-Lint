@@ -116,8 +116,9 @@ it. The Open Plugin Log button in the drag-lint About window shows what the plug
 ### Bitness
 
 The IDE is 32-bit, but the plugin spawns the **Win64** CLI by default: the 64-bit
-engine handles large indexes that the 32-bit one cannot (it runs out of address
-space on multi-gigabyte databases). The BPL is the only 32-bit artifact.
+engine handles large indexes that the 32-bit one cannot. A process of the 32-bit engine
+can have 4 GB of addresses (2.16; 2 GB before) and says so when they are used up:
+`FATAL: out of memory`, exit code 3.
 
 ---
 

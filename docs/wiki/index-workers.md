@@ -17,6 +17,8 @@ drag-lint index --all --only <Section> --workers 6
   compares every table and every column at 1, 4, 6 and 8 workers, with random delays that make the
   workers finish out of order.
 * N is capped to the logical processors minus 2. The default is 1 (the old path, unchanged).
+* The 32-bit engine takes at most 8 workers (2.16): each thread needs 64 MB of addresses for its stack, and with 30 of
+  them the run ended with `Thread creation error`.
 * The queue of extracted-but-not-stored files is capped by source size (32 MB of source), so memory
   stays bounded however far the workers run ahead.
 
