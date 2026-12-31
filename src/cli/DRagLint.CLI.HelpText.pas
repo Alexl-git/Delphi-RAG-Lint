@@ -68,7 +68,7 @@ begin
   Writeln('                               wait; a newer background warm of the same index stops the older one.');
   Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
   Writeln('                               Behind it, only when they are not 0: errors-in-library=N (the part of parse-errors= that lies in library files), other-platform=N (files for');
-  Writeln('                               .NET, left out), include-parts=N (include files that make no sense alone, no error), no-symbols=N (units found, but not readable; named below).');
+  Writeln('                               .NET, left out), include-parts=N (include files with a syntax error when read alone; not judged), no-symbols=N (units found, but not readable; named below).');
   Writeln('                               A parse error says that drag-lint could not read a place, not that the code is wrong.');
   Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
   Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');
@@ -1563,7 +1563,7 @@ begin
     Writeln('                               wait; a newer background warm of the same index stops the older one.');
     Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
     Writeln('                               Behind it, only when they are not 0: errors-in-library=N (the part of parse-errors= that lies in library files), other-platform=N (files for');
-    Writeln('                               .NET, left out), include-parts=N (include files that make no sense alone, no error), no-symbols=N (units found, but not readable; named below).');
+    Writeln('                               .NET, left out), include-parts=N (include files with a syntax error when read alone; not judged), no-symbols=N (units found, but not readable; named below).');
     Writeln('                               A parse error says that drag-lint could not read a place, not that the code is wrong.');
     Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
     Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');

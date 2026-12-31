@@ -90,13 +90,14 @@ end;
 
 /// <summary>Number of index lines that show the parse error of an include which units read as code.</summary>
 /// <remarks>Since extractor 2.14.0 such an include is a part of its units: the index run names its error on an INCLUDE: line and counts it in
-/// include-parts=, no longer as DIAG: in parse-errors=. The check ids keep their older wording (PARITY.tsv). An include of a uses clause gets
+/// include-parts=, no longer as DIAG: in parse-errors=. The includes here are really broken, and the units that read them show no error, so the
+/// line must say that it is not known, not that it is no error (2.15). The check ids keep their older wording (PARITY.tsv). An include of a uses clause gets
 /// neither line; lint still reports the error (checks 02, 03, 10, 11, 18).</remarks>
 function IncludeNote(const pScen: TScen; const pInc: string): Integer;
 begin
   Result:= 0;
   for var L: string in pScen.Lines do
-    if L.Contains('INCLUDE:') and L.Contains(pInc) and L.Contains('parse error') then
+    if L.Contains('INCLUDE:') and L.Contains(pInc) and L.Contains('parse error') and L.Contains('is not known') and not L.Contains('no error') then
       Inc(Result);
 end;
 
