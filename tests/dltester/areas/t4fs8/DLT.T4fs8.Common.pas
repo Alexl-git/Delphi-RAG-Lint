@@ -114,6 +114,7 @@ uses
   System.IOUtils,
   System.Hash,
   System.RegularExpressions,
+  DLT.Companions,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir,
@@ -151,7 +152,7 @@ var
 procedure LoadSqlite;
 begin
   if GModule <> 0 then Exit;
-  var Dll: string:= TPath.Combine(ExtractFileDir(TT3.Exe), 'sqlite3.dll');
+  var Dll: string:= TDLCompanions.Sqlite64;
   GModule:= LoadLibrary(PChar(Dll));
   if GModule = 0 then raise EFileNotFoundException.Create('cannot load ' + Dll);
   GOpen:= GetProcAddress(GModule, 'sqlite3_open_v2');

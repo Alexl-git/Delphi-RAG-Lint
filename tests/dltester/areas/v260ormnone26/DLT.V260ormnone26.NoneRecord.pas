@@ -59,10 +59,9 @@ type
 implementation
 
 uses
-  Winapi.Windows, System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.Paths, DLT.T3s1.Common;
+  Winapi.Windows, System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.FbScratch, DLT.Paths, DLT.T3s1.Common;
 
 const
-  FB_CANDIDATES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');
   FIXTURE_DIR = 'tests\dltester\areas\v260ormnone26\fixture';
   REPO = 'r.dlrepo';
   OPT = '--none-record';
@@ -79,30 +78,6 @@ const
   PHASE_KEYS = 3;
   PHASE_FILES: array[PHASE_TABLES..PHASE_KEYS] of string = ('ddl-1-tables.sql', 'ddl-2-sequences.sql', 'ddl-3-constraints.sql');
   ISQL_TIMEOUT_MS = 120000;
-
-function FbHome: string;
-begin
-  Result:= '';
-  for var C: string in FB_CANDIDATES do
-    if TFile.Exists(TPath.Combine(C, 'plugins\engine13.dll')) then
-      Exit(C);
-end;
-
-procedure NewEmbed(const pSrc, pTarget: string);
-begin
-  for var D: string in ['plugins', 'intl', 'tzdata'] do
-    TDirectory.CreateDirectory(TPath.Combine(pTarget, D));
-  var Wanted: TRegEx:= TRegEx.Create('^(icu.*|msvcp.*|vcruntime.*|zlib.*|fbclient\.dll|firebird\.msg|ib_util\.dll|plugins\.conf|isql\.exe)$', [roIgnoreCase]);
-  for var F: string in TDirectory.GetFiles(pSrc) do
-    if Wanted.IsMatch(TPath.GetFileName(F)) then
-      TFile.Copy(F, TPath.Combine(pTarget, TPath.GetFileName(F)), True);
-  TFile.Copy(TPath.Combine(pSrc, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
-  for var D: string in ['intl', 'tzdata'] do
-    for var F: string in TDirectory.GetFiles(TPath.Combine(pSrc, D)) do
-      TFile.Copy(F, TPath.Combine(TPath.Combine(pTarget, D), TPath.GetFileName(F)), True);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'firebird.conf'), 'Providers = Engine13'#13#10'ServerMode = Super'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'databases.conf'), '', TEncoding.ASCII);
-end;
 
 { the INSERT lines of a phase file }
 function Inserts(const pText: string): string;
@@ -189,7 +164,7 @@ function TDLV260OrmNone26.LiveRun(const pOut, pDb: string): string;
 
 begin
   if not TDirectory.Exists(P('fb')) then
-    NewEmbed(FbHome, P('fb'));
+    TDLFbScratch.Embed(P('fb'));
   var Saved: string:= GetEnvironmentVariable('FIREBIRD');
   SetEnvironmentVariable('FIREBIRD', PChar(P('fb')));
   try
@@ -212,7 +187,7 @@ begin
   var R: TDLProcResult:= Ddl(REPO, 'a', [OPT, COUNTRY_REC, OPT, MEASURE_REC, '--save']);
   Assert.AreEqual(EXIT_OK, Integer(R.ExitCode), R.Both);
   Assert.AreEqual(EXIT_OK, Integer(Ddl(REPO, 'b', ['--constraints-late']).ExitCode), 'late');
-  if FbHome = '' then
+  if TDLFbScratch.Home = '' then
   begin
     Assert.Pass('SKIP: no installed Firebird 4');
     Exit;
@@ -228,7 +203,7 @@ end;
 procedure TDLV260OrmNone26.ControlChildRowNeedsTheRecord;
 begin
   Assert.AreEqual(EXIT_OK, Integer(Ddl(REPO, 'a', []).ExitCode));
-  if FbHome = '' then
+  if TDLFbScratch.Home = '' then
   begin
     Assert.Pass('SKIP: no installed Firebird 4');
     Exit;

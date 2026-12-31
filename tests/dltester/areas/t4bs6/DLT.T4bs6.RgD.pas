@@ -40,12 +40,12 @@ uses
   System.DateUtils,
   System.StrUtils,
   System.RegularExpressions,
+  DLT.FbScratch,
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common;
 
 const
-  FbCandidates: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl:ok hardcoded-absolute-path@f715 -- REVIEWED 2026-12-06 DTEST4B: installed-Firebird probe / registry fixture value copied from the runner, no file is written there
   Subs: array[0..2] of string = ('regen-plan', 'regen-verify', 'regen-build');
   LIds: array[0..23] of string = (
     'L0 repo init + seed-fb --ddl + regen-plan (no source)',
@@ -86,32 +86,6 @@ end;
 function Conn(const pFile: string): string;
 begin
   Result:= 'Database=' + pFile + ';User_Name=SYSDBA;Password=masterkey';  // dl:ok hardcoded-connection-string@22dd -- REVIEWED 2026-12-06 DTEST4B: private embedded Firebird scratch database with the test SYSDBA login, copied from the runner
-end;
-
-function FbSource: string;
-begin
-  Result:= '';
-  for var C: string in FbCandidates do
-    if TFile.Exists(TPath.Combine(C, 'plugins\engine13.dll')) then
-      Exit(C);
-end;
-
-procedure NewFirebirdEmbed(const pSrc, pTarget: string);
-begin
-  for var D: string in [pTarget, TPath.Combine(pTarget, 'plugins'), TPath.Combine(pTarget, 'intl'), TPath.Combine(pTarget, 'tzdata')] do
-    TDirectory.CreateDirectory(D);
-  for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
-    TFile.Copy(TPath.Combine(pSrc, N), TPath.Combine(pTarget, N), True);
-  for var F: string in TDirectory.GetFiles(pSrc) do
-    if TRegEx.IsMatch(TPath.GetFileName(F), '^(icu|msvcp|vcruntime|zlib)', [roIgnoreCase]) then
-      TFile.Copy(F, TPath.Combine(pTarget, TPath.GetFileName(F)), True);
-  TFile.Copy(TPath.Combine(pSrc, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(pSrc, 'intl')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'intl\' + TPath.GetFileName(F)), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(pSrc, 'tzdata')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'tzdata\' + TPath.GetFileName(F)), True);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'firebird.conf'), 'Providers = Engine13'#13#10'ServerMode = Super'#13#10'DefaultDbCachePages = 256'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'databases.conf'), '', TEncoding.ASCII);
 end;
 
 function LinesWith(const pText, pPattern: string): TArray<string>;
@@ -166,11 +140,11 @@ begin
   pRec.Add('P8 wiki repo-regen-db: not marked internal, says drag-lint never replaces a live database', not Rx(Wiki, 'Status: \*\*internal') and Rx(Wiki, 'never replaces a live database'));
 end;
 
-procedure SectionL(pRec: TC4Rec; pFx: TC4Fx; const pFb: string);
+procedure SectionL(pRec: TC4Rec; pFx: TC4Fx);
 begin
   var Work: string:= pFx.Work;
   var Embed: string:= TPath.Combine(Work, 'fb');
-  NewFirebirdEmbed(pFb, Embed);
+  TDLFbScratch.Embed(Embed);
   var Saved: string:= GetEnvironmentVariable('FIREBIRD');
   SetEnvironmentVariable('FIREBIRD', PChar(Embed));
   try
@@ -287,12 +261,11 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4bs6rgd');
   try
     SectionP(FRec, Fx);
-    var Fb: string:= FbSource;
-    if Fb = '' then
+    if TDLFbScratch.Home = '' then
       for var Id: string in LIds do
         FRec.Add(Id, True, 'SKIP: no Firebird 4 client on this machine (section L)')
     else
-      SectionL(FRec, Fx, Fb);
+      SectionL(FRec, Fx);
     FRec.Add('count: 38 checks expected', FRec.Count = 38, '(ran ' + IntToStr(FRec.Count) + ')');  // dl:ok large-magic-number@1369, magic-literal@1369 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check; REVIEWED 2026-12-06 DTEST4B: expected fixture line number, count or literal copied from the runner check
   finally
     Fx.Free;
