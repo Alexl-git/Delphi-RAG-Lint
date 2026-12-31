@@ -583,7 +583,7 @@ A verb's usage line names the canonical flag only. Each alias is accepted wherev
 
 **Exit codes common to every verb.** An unknown VERB exits `2` (`ERROR: unknown command: X`, then the
 banner). An unknown FLAG exits `3`: `error[unknown-flag]: unknown option --db for font-report` and a line `options of font-report: ...`
-(2.11; before, `FATAL: ... Unknown argument`). Any other fatal (`FATAL: <class>: <message>` on stderr) exits `3` -- the
+(2.11; before, `FATAL: ... Unknown argument`). An empty value (`--members ""`) is the same error, for `repo` commands with exit `1` (2.17); `--enable ""` and `--disable ""` still mean none. Any other fatal (`FATAL: <class>: <message>` on stderr) exits `3` -- the
 same code `ask`, `menu-tree` and `menu-drift` use for a STALE INDEX. Tell the two apart by stderr, not
 by the code: a stale index names the reindex command, a fatal starts `FATAL:`. Left as is on purpose
 (2026-10-23): guards and documented verb contracts (`proptree --progress-interval` on a convert verb,

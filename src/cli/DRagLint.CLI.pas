@@ -299,7 +299,7 @@ const
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
     (Name: 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';       Purpose: 'test hook: delay per indexed file'),
     (Name: 'DRAGLINT_TEST_LINT_FILE_DELAY_MS';        Purpose: 'test hook: delay per linted file'),
-    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, cut/<n>, memory/<n> or phase/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end, raises in a project-wide pass'),
+    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, held/<n>, cut/<n>, memory/<n> or phase/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end, raises in a project-wide pass'),
     (Name: 'DRAGLINT_TEST_LINT_SCAN_MB';              Purpose: 'test hook: lint-all --jobs: memory limit per scan process in MB'),
     (Name: 'DRAGLINT_TEST_MAX_PIECE_CHARS';           Purpose: 'test hook: longest piece of text (characters) a document writer may emit at once'),
     (Name: 'DRAGLINT_TEST_METRIC_ALGO_BUMP';          Purpose: 'test hook: bumps the routine-metric marker hash version'),
@@ -2836,6 +2836,8 @@ begin
   SetVerbOptions(VerbOptions);
   SetClosedPipeAction(if MatchText(ParamStr(1), ['lsp', 'serve']) then cpaError else cpaStop);
   BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
+  { 2.17: ParamStr leaves an empty value out and the next option became the value. The repo commands end with 1 for a bad argument. }
+  if EmptyValueRefused(ValueOptions) then Exit(if SameText(ParamStr(1), 'repo') then 1 else EXIT_UNKNOWN_OPTION);
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
   if (ParamStr(1) = '--selftest-schema') then Exit(DoSelfTestSchema(ParamStr(SELFTEST_SCHEMA_DB_ARG)));
   { PR #8 (extractor 1.27.0): preprocess for the Delphi the environment names. $BDS (or

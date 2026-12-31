@@ -413,6 +413,36 @@ begin
   end;
 end;
 
+{ ValueOptions: every option that takes a value in at least one cli surface, sorted. }
+function RenderValueOptionsFunction(const pReg: TRegistry): string;
+const
+  OPTIONS_PER_LINE = 6;
+begin
+  var lNames := TList<string>.Create;
+  var lSb := TStringBuilder.Create;
+  try
+    for var lE in pReg.Entries do
+      for var lS in lE.Surfaces do
+        if SameText(lS.Kind, 'cli') then
+          for var lF in lS.Flags do
+            if (lF.Arg <> '') and not lNames.Contains(lF.Name) then
+              lNames.Add(lF.Name);
+    lNames.Sort(TComparer<string>.Construct(CompareStr));
+    lSb.Append('function ValueOptions: TArray<string>;'#10'begin'#10'  Result := [');
+    for var lI := 0 to lNames.Count - 1 do
+    begin
+      if lI > 0 then
+        lSb.Append(if lI mod OPTIONS_PER_LINE = 0 then ','#10'    ' else ', ');
+      lSb.Append('''' + lNames[lI].Replace('''', '''''') + '''');
+    end;
+    lSb.Append('];'#10'end;'#10#10);
+    Result := lSb.ToString;
+  finally
+    lSb.Free;
+    lNames.Free;
+  end;
+end;
+
 const
   /// <summary>Column the "also:" of an alias row starts after (the longest canonical flag plus a gap).</summary>
   ALIAS_CANON_WIDTH = 22;
@@ -481,6 +511,9 @@ begin
     lSb.Append('/// <param name="pName">Verb name, e.g. font-report.</param>'#10);
     lSb.Append('/// <returns>--db, --json, ...; empty for a verb without options and for a name that is no verb.</returns>'#10);
     lSb.Append('function VerbOptions(const pName: string): TArray<string>;'#10#10);
+    lSb.Append('/// <summary>The options that take a value, from the flags of all registry surfaces.</summary>'#10);
+    lSb.Append('/// <returns>--db, --members, ...; an option that takes one in some verbs only is among them.</returns>'#10);
+    lSb.Append('function ValueOptions: TArray<string>;'#10#10);
     lSb.Append('implementation'#10#10);
     lSb.Append('procedure WriteVerbReference;'#10);
     lSb.Append('begin'#10);
@@ -494,6 +527,7 @@ begin
     lSb.Append('end;'#10#10);
     lSb.Append(RenderVerbHelpFunction(pReg));
     lSb.Append(RenderVerbOptionsFunction(pReg));
+    lSb.Append(RenderValueOptionsFunction(pReg));
     lSb.Append('end.'#10);
     Result := lSb.ToString;
   finally

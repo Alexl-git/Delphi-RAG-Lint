@@ -22,6 +22,10 @@ function WriteVerbHelp(const pVerb: string): Boolean;
 /// <returns>--db, --json, ...; empty for a verb without options and for a name that is no verb.</returns>
 function VerbOptions(const pName: string): TArray<string>;
 
+/// <summary>The options that take a value, from the flags of all registry surfaces.</summary>
+/// <returns>--db, --members, ...; an option that takes one in some verbs only is among them.</returns>
+function ValueOptions: TArray<string>;
+
 implementation
 
 procedure WriteVerbReference;
@@ -4143,6 +4147,64 @@ begin
     Result := ['--qname', '--db', '--format', '--coverage'];
   if pName = 'workspace' then
     Result := ['--config'];
+end;
+
+function ValueOptions: TArray<string>;
+begin
+  Result := ['--a', '--add', '--add-project', '--after', '--algorithm', '--allowed-fonts',
+    '--also-project', '--app-version', '--at', '--b', '--backup-dir', '--backup-manifest',
+    '--backup-name', '--base', '--base-dir', '--base-unit', '--base-units', '--baseline',
+    '--batch-rows', '--before', '--begin-end', '--body-args', '--branch', '--budget-s',
+    '--buffer', '--build-config', '--build-timeout', '--bundle', '--by', '--cap',
+    '--castlib', '--catalogue', '--category', '--change', '--changed-since', '--changes-since',
+    '--charset', '--class', '--client-dir', '--code-dir', '--codepage', '--col',
+    '--columns', '--commit-time', '--community', '--companion-db', '--concept', '--config',
+    '--config-path', '--conn-env', '--conn-file', '--connection', '--context', '--control',
+    '--counterpart-db', '--coverage-db', '--creator', '--creator-email', '--cycle', '--datamodule',
+    '--dataset', '--db', '--ddl', '--decl-contains', '--define', '--delphi-lsp',
+    '--delphi-lsp-bits', '--delphi-lsp-config', '--depth', '--describe', '--describe-in-remarks', '--dfm',
+    '--dir', '--direction', '--disable', '--dl-version', '--do', '--doc-contains',
+    '--doc-tag', '--domain-bind', '--dproj', '--enable', '--endpoint', '--engine',
+    '--event', '--examples', '--exclude', '--exclude-under', '--exe', '--exe-dir',
+    '--expr', '--facts', '--fail-on', '--fail-under', '--feature', '--field',
+    '--field-events', '--field-labels', '--fields', '--file-name', '--findings', '--fit',
+    '--fix-line', '--fix-rule', '--font-as', '--font-change', '--form', '--format',
+    '--formatter', '--fresh-into', '--from', '--from-block', '--from-column', '--from-line',
+    '--group', '--guides', '--handler', '--hook', '--hops', '--hpp-dir',
+    '--html', '--if-leaves', '--impl', '--in', '--in-flight', '--include-only',
+    '--ini', '--integration', '--interval', '--job-dir', '--jobs', '--keep',
+    '--kind', '--kinds', '--layers', '--legacy', '--level', '--library-db',
+    '--limit', '--line', '--link', '--links', '--manifest', '--map',
+    '--max-body-tokens', '--max-callers', '--max-client-height', '--max-client-width', '--max-dependants', '--max-depth',
+    '--max-file-kb', '--max-files', '--max-pages', '--max-places', '--max-routines', '--max-rows',
+    '--max-seconds', '--max-sites', '--members', '--merge-budget-ms', '--methods', '--min-confidence',
+    '--min-new-coverage', '--min-support', '--mode', '--n', '--name', '--name-like',
+    '--names', '--names-file', '--near', '--new', '--node-limit', '--none-record',
+    '--notices-file', '--numeric', '--of', '--old', '--old-db', '--old-platform-db',
+    '--only', '--only-status', '--only-type', '--order', '--other-connection', '--out-root',
+    '--output', '--output-dir', '--overlays', '--overwrite-edited', '--own-root', '--own-unit',
+    '--owner', '--pages', '--pairs-file', '--param', '--parent-pid', '--part',
+    '--pattern', '--phase', '--place', '--plan-dir', '--plan-hash', '--platform',
+    '--position', '--preset', '--previous', '--profile', '--progress-form', '--progress-interval',
+    '--progress-sec', '--project', '--property', '--qname', '--query', '--question',
+    '--raise-encoding', '--range', '--rationale', '--rationale-max', '--reason', '--receiver-type',
+    '--region', '--registry', '--remove', '--rename', '--render', '--repo',
+    '--resolution', '--retype-consumer', '--revision', '--root', '--routine', '--rsvars',
+    '--rule', '--rule-cache-warm', '--rules', '--rules-dir', '--run', '--run-dir',
+    '--sample', '--save-form', '--scale', '--scm', '--scope', '--seconds',
+    '--seed', '--seed-dir', '--select', '--server-db', '--server-dir', '--server-project',
+    '--server-unit', '--set', '--shadow', '--shadow-out', '--shared-db', '--show',
+    '--signature', '--since', '--sites-file', '--size', '--size-guard-mb', '--size-map',
+    '--skip', '--slowest', '--snapshot-dir', '--sort', '--source', '--sql-db',
+    '--stall-exit-min', '--stand-in-for', '--standard', '--step-size', '--store', '--stream-form',
+    '--surface-cap', '--symbol-budget', '--table', '--table-prefix', '--taint-profile', '--target',
+    '--target-compiler', '--targets', '--tests-dir', '--text', '--text-growth', '--text-size',
+    '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind', '--to', '--to-class',
+    '--to-column', '--to-dataset', '--to-line', '--to-server', '--to-unit', '--to-view',
+    '--top', '--trace', '--typefacts-budget-ms', '--under', '--unit', '--unit-file',
+    '--unproved', '--verify', '--vex', '--via', '--view', '--wait',
+    '--wait-library', '--warmup-ms', '--wiki', '--with-docs', '--workers', '--write-baseline',
+    '--yadf-path', '--zone'];
 end;
 
 end.

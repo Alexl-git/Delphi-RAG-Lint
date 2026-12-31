@@ -95,6 +95,13 @@ procedure WriteOptionsOf(const pVerb: string);
 /// message, flag and options. The caller exits 3 (owner ruling A14).</remarks>
 procedure WriteUnknownOption(const pFlag: string);
 
+/// <summary>Reports the first option of this command line whose value is empty ("").</summary>
+/// <param name="pTakeValue">The options that take a value; an empty argument behind another option is ignored, as before.</param>
+/// <returns>True when one was reported: nothing may be done, the next argument would be read as the value.</returns>
+/// <remarks>An empty value of --enable and --disable means "none" and is good when an option or nothing follows. The report is that of
+/// WriteUnknownOption.</remarks>
+function EmptyValueRefused(const pTakeValue: TArray<string>): Boolean;
+
 /// <summary>True when --json appears among the raw command-line tokens (ParseArgs may not have finished).</summary>
 /// <returns>True if any ParamStr is exactly --json.</returns>
 /// <remarks>
@@ -124,7 +131,7 @@ function LastCliErrorMessage: string;
 implementation
 
 uses
-  System.SysUtils, System.JSON, System.Generics.Collections;
+  System.SysUtils, System.JSON, System.StrUtils, System.Generics.Collections, DRagLint.Core.CmdArgs;
 
 var
   GLastReason : string;
@@ -212,23 +219,23 @@ begin
   if Options <> nil then Writeln(ErrOutput, 'options of ', pVerb, ': ', string.Join(', ', Options));
 end;
 
-procedure WriteUnknownOption(const pFlag: string);
+{ pFlag is the option in the JSON object }
+procedure WriteOptionError(const pFlag, pText: string);
 begin
   var Verb:= ParamStr(1);
-  var Text:= UnknownOptionText(pFlag, Verb);
   if not CommandLineWantsJson then
   begin
-    WriteCliError(CLI_ERR_UNKNOWN_FLAG, Text, False, '', '');
+    WriteCliError(CLI_ERR_UNKNOWN_FLAG, pText, False, '', '');
     WriteOptionsOf(Verb);
     Exit;
   end;
   GLastReason := CLI_ERR_UNKNOWN_FLAG;
-  GLastMessage:= Text;
+  GLastMessage:= pText;
   var O:= TJSONObject.Create;
   try
     O.AddPair('error', CLI_ERR_UNKNOWN_FLAG);
-    O.AddPair('message', Text);
-    O.AddPair('flag', FlagOf(pFlag));
+    O.AddPair('message', pText);
+    O.AddPair('flag', pFlag);
     var List:= TJSONArray.Create;
     O.AddPair('options', List);
     for var Option in OptionsOf(Verb) do List.Add(Option);
@@ -236,6 +243,24 @@ begin
   finally
     O.Free;
   end;
+end;
+
+procedure WriteUnknownOption(const pFlag: string);
+begin
+  WriteOptionError(FlagOf(pFlag), UnknownOptionText(pFlag, ParamStr(1)));
+end;
+
+function EmptyValueRefused(const pTakeValue: TArray<string>): Boolean;
+begin
+  var Words:= ArgumentsWithEmptyOnes;
+  for var I:= 2 to High(Words) do
+  begin
+    if (Words[I] <> '') or not MatchStr(Words[I - 1], pTakeValue) then Continue;
+    if MatchStr(Words[I - 1], ['--enable', '--disable']) and ((I = High(Words)) or Words[I + 1].StartsWith('--')) then Continue;
+    WriteOptionError(Words[I - 1], Format('option %s of %s needs a value: the one given is empty', [Words[I - 1], ParamStr(1)]));
+    Exit(True);
+  end;
+  Result:= False;
 end;
 
 function CommandLineWantsJson: Boolean;

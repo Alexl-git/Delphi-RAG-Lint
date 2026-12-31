@@ -5,6 +5,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.17.0 -- unreleased
 
+### Command line
+- **An empty value is refused**, for example `--members ""`: exit code 3 (`repo` commands 1), and the message names the option. Before, the empty value was dropped and the option behind it became the value. `--enable ""` and `--disable ""` still mean none.
+- **`check-init --max-seconds` keeps its limit** for a field with many readers. One walk over the callers did not look at the clock and took more than a second longer on a large index.
+- **`lint-all --jobs` leaves no scan process behind** when it is ended at the moment it starts one.
+
 ### Field repository
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
 
