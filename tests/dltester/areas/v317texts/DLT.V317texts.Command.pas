@@ -35,6 +35,8 @@ type
     [Test] procedure TextsOfForms;
     /// <summary>The number of rows is the number of strings in the forms: nothing twice, nothing missing.</summary>
     [Test] procedure EveryStringOnce;
+    /// <summary>A name may have letters outside of ASCII; a plain word is no name.</summary>
+    [Test] procedure Names;
     /// <summary>The texts in the code stand in the same table: a resourcestring, a message, a statement of SQL.</summary>
     [Test] procedure TextsOfCode;
     /// <summary>A form and a frame on a form list only what they write themselves, and the text says whom it replaces and who shows it.</summary>
@@ -248,6 +250,14 @@ begin
   finally
     Counts.Free;
   end;
+end;
+
+procedure TDLV317TextsTest.Names;
+begin
+  Assert.IsTrue(LooksLikeName('PART_NO'));
+  Assert.IsTrue(LooksLikeName('Gr'#246#223'e_1'), 'a name with letters outside of ASCII');
+  Assert.IsFalse(LooksLikeName('Gr'#246#223'e'), 'a word');
+  Assert.IsFalse(LooksLikeName('Part number'));
 end;
 
 procedure TDLV317TextsTest.TextsOfCode;

@@ -166,7 +166,8 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.Character,
-  System.Hash;
+  System.Hash,
+  DRagLint.Core.Encoding;
 
 const
   HASH_MARK = 'h';
@@ -310,7 +311,7 @@ begin
   for var I:= 0 to pText.Length - 1 do
   begin
     var Ch:= pText.Chars[I];
-    if not (CharInSet(Ch, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'])) then
+    if not (IsNameChar(Ch) or (Ch = '.')) then
       Exit(False);
     Result:= Result or CharInSet(Ch, ['0'..'9', '_', '.']) or (I > 0) and CharInSet(Ch, ['A'..'Z']) and CharInSet(pText.Chars[I - 1], ['a'..'z']);
   end;
