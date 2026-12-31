@@ -81,6 +81,7 @@ uses
   DRagLint.FieldRepo.GridRead,
   DRagLint.FieldRepo.GridReadPlan,
   DRagLint.FieldRepo.GridWrite,
+  DRagLint.FieldRepo.FieldMarks,
   DRagLint.FieldRepo.Schema,
   DRagLint.CLI.RepoGridRead;
 
@@ -187,6 +188,22 @@ begin
   Result := GridTableOfDataset(GridDatasetTables(pConn, pForm.DfmFile, VWarnings), VViews[0].Dataset);
 end;
 
+{ --header-hints (2.15): the long labels of the table as HeaderHint of the columns. }
+procedure AddHeaderHints(pConn: TFDConnection; const pPath: string; pClass: TFrGridViewClass; var pRequest: TGridWriteRequest);
+var
+  VMark: TFieldMark;
+  VI: Integer;
+begin
+  if not (pClass in [fgvCxGridDBTableView, fgvCxGridDBBandedTableView]) then
+    raise EGridWriteUsage.Create('--header-hints is for the columns of a cxGrid table view or banded view: ' + pRequest.View + ' has no HeaderHint');
+  if FieldMarkSchemaNote(pConn, pPath) <> '' then
+    raise EGridWriteError.Create(FieldMarkSchemaNote(pConn, pPath));
+  for VMark in LoadFieldMarks(pConn, fmLongLabel, pRequest.TableName) do
+    for VI := 0 to High(pRequest.Rows) do
+      if SameText(pRequest.Rows[VI].FieldName, VMark.FieldName) then
+        pRequest.Rows[VI].HeaderHint := VMark.LongLabel;
+end;
+
 { The table and the rows the repository offers for the view. }
 function LoadRequest(const pPath: string; const pForm: TGridCopyForm; const pOptions: TRunOptions): TGridWriteRequest;
 var
@@ -219,6 +236,8 @@ begin
         + ' is not known (its dataset names none, read-dfm resolves none and the repository holds no column of it): '
         + 'give --table <TABLE>');
     Result.Rows := LoadGridWriteRows(VConn, VFormName, pOptions.View, Result.TableName);
+    if CommandLineFlag('--header-hints') then
+      AddHeaderHints(VConn, pPath, VClass, Result);
     if VClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView] then
       Result.Containers := LoadGridWriteContainers(VConn, VFormName, pOptions.View); // schema 6: refused here
   finally

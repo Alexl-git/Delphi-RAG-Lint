@@ -209,6 +209,7 @@ uses
   DRagLint.FieldRepo.OrmNewKey,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmListService,
+  DRagLint.FieldRepo.OrmSensitive,
   DRagLint.FieldRepo.OrmStorage,
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
@@ -936,6 +937,7 @@ begin
           if ofoBeginEnd in Opts.Form then
             Plan:= OrmBeginEndPlan(Plan, SameText(Opts.Sub, 'update-orm'));
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
+          WarnOfSensitiveFields(Conn, Plan, Skipped);
           NameOlderForm(Opts, Plan, pOut);
           ReportPlan(Opts, Plan, Skipped, pOut);
         end;

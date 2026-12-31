@@ -158,17 +158,17 @@ begin
       var M0: TTtRes:= TTt.Eng(Fx, ['repo', 'migrate', '--repo', S8]);
       var M1: TTtRes:= TTt.Eng(Fx, ['repo', 'migrate', '--repo', S8, '--apply']);
       var After: string:= Backup(S8);
-      var Same: string:= TRegEx.Replace(TRegEx.Replace(Before, '^#DLREPO 8', '#DLREPO 14', [roMultiLine]), '^META_VALUE=8(\r?)$', 'META_VALUE=14$1',
+      var Same: string:= TRegEx.Replace(TRegEx.Replace(Before, '^#DLREPO 8', '#DLREPO 15', [roMultiLine]), '^META_VALUE=8(\r?)$', 'META_VALUE=15$1',
         [roMultiLine]) + '#end DL_DATASET_HOMES 0'#13#10 + '#end DL_FIELD_PROVENANCE 0'#13#10 + '#end DL_GRID_VIEW_EVENTS 0'#13#10 + '#end DL_DATASET_ORIGINS 0'#13#10 + '#end DL_EVENT_SIDES 0'#13#10'#end DL_DATASET_EVENTS 0'#13#10;
-      FRec.Add('T4a', (M0.Code = 0) and C4Rx(M0.Out, 'v8 -> v14: widen DL_FIELDS_INFO.DESTTABLE 35 to 68, create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, DL_DATASET_ORIGINS, DL_EVENT_SIDES, DL_DATASET_EVENTS, ALIGNMENT -2 to NULL in 0 rows, user_version 14'), M0.Out);
-      FRec.Add('T4b', (M1.Code = 0) and C4Rx(TTt.Eng(Fx, ['repo', 'info', '--repo', S8]).Out, 'schema_version: 14') and (After = Same),
+      FRec.Add('T4a', (M0.Code = 0) and C4Rx(M0.Out, 'v8 -> v15: add DL_FIELDS_INFO.LONG_LABEL, SENSITIVE, widen DL_FIELDS_INFO.DESTTABLE 35 to 68, create DL_DATASET_HOMES, DL_FIELD_PROVENANCE, DL_GRID_VIEW_EVENTS, DL_DATASET_ORIGINS, DL_EVENT_SIDES, DL_DATASET_EVENTS, ALIGNMENT -2 to NULL in 0 rows, user_version 15'), M0.Out);
+      FRec.Add('T4b', (M1.Code = 0) and C4Rx(TTt.Eng(Fx, ['repo', 'info', '--repo', S8]).Out, 'schema_version: 15') and (After = Same),
         M1.Out + #10 + '---' + #10 + After);
       var Rt: string:= TPath.Combine(F1, 'rt.dlrepo');
       var Bkf: string:= Fx.P('rt.txt');
       TFile.WriteAllText(Bkf, Backup(X), TEncoding.ASCII);
       TTt.Eng(Fx, ['repo', 'restore', '--repo', Rt, '--in', Bkf]);
       var BkText: string:= TTt.Txt(Bkf);
-      FRec.Add('T4c', BkText.StartsWith('#DLREPO 14') and BkText.Contains('[DL_DATASET_HOMES @frmTt1.memX]') and (Backup(Rt) = BkText), BkText);
+      FRec.Add('T4c', BkText.StartsWith('#DLREPO 15') and BkText.Contains('[DL_DATASET_HOMES @frmTt1.memX]') and (Backup(Rt) = BkText), BkText);
 
       // ---- write-dfm ----
       var D6: string:= TPath.Combine(Forms('w6'), 'uTt1.dfm');

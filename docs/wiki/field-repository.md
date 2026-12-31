@@ -71,6 +71,7 @@ writes only when you say so.
 | a new field in a form or an ORM unit | database | `read-dfm` or `read-orm` offers an unchecked `add-column`; select it, then `alter-table` or `ddl` (2.9) |
 
 Which side runs the stored code of an event is a setting of its own: [`event-side`](repo-event-side).
+A field can have a long caption and a mark for sensitive data: [`long-label` and `sensitive`](repo-field-marks).
 ## gen-orm, update-orm, upgrade-orm-headers, gen-dataservice
 
 Ports of the TableTools ORM / DataService generators, fed by `DL_FIELDS_INFO` (rows with `FIELD_KIND = 1`).
@@ -1006,9 +1007,13 @@ drag-lint repo migrate (--repo <file> | --project <project file>) [--apply]
 Without `--apply` it prints the plan and changes no byte: `v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ALIGNMENT -2 to NULL in N rows, user_version 5` (one `add` per table that gets columns; `create ...` only when a table is new; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS`); from schema 2 also `add DL_FIELDS_INFO.ONGETTEXT_BODY, ...`, `DL_GRID_COLUMNS`,
 `move N Field events into columns`; from schema 1 also the columns and tables of schema 2 and `FIELD_KIND 2 for N ISCALCULATED
 rows` (kind NULL or 1). With `--apply` it first writes
-`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-14
-file prints `already at schema 14` (exit 0). To schema 14 (2.9) the plan has `create DL_DATASET_EVENTS`. To schema 13 (2.9) the plan has `create DL_EVENT_SIDES` and `derive the side of N events` ([[repo-event-side]]). To schema 12 (2.0) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
+`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-15
+file prints `already at schema 15` (exit 0). The rows of every table are counted before and after in the same transaction (`rows kept: N in M tables`); a difference stops the run and nothing is written. To schema 15 (2.15) the plan has `add DL_FIELDS_INFO.LONG_LABEL, SENSITIVE` ([[repo-field-marks]]). To schema 14 (2.9) the plan has `create DL_DATASET_EVENTS`. To schema 13 (2.9) the plan has `create DL_EVENT_SIDES` and `derive the side of N events` ([[repo-event-side]]). To schema 12 (2.0) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
 rows go into a new table of the same name. A `Field` event whose field has no row, or that has no column, stays where it is.
+
+A drag-lint before 2.15 cannot open a schema-15 file: it says so and changes nothing. `repo migrate --undo` prints what the way
+back to schema 14 would lose (the long labels and the marks for sensitive data), `--undo --apply` goes it, after the text backup
+`<repo>.before-undo-<yyyymmdd-hhnnss>.txt`. No other command changes the schema of a file: restore, import and refresh keep it.
 
 ### `repo check`
 

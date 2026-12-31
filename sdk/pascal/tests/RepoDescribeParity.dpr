@@ -278,8 +278,8 @@ end;
 
 procedure SelfTestShared(const pDir: string);
 const
-  SchemaKnown = 14;  // newest schema the reader knows (2.9: DL_DATASET_EVENTS; describe reads none of the new tables)
-  SchemaNewer = 15;  // one above it: read by known columns, one remark
+  SchemaKnown = 15;  // newest schema the reader knows (2.15: LONG_LABEL, SENSITIVE; describe names them only with --field-marks)
+  SchemaNewer = 16;  // one above it: read by known columns, one remark
 var
   VS7, VSynth, VBefore, VMsg: string;
   VDesc: TDLRepoTableDesc;
@@ -299,7 +299,7 @@ begin
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
     Check((VDesc.Schema = SchemaKnown) and (Length(VDesc.Remarks) = 0) and (Length(VDesc.Fields) > 0),
-      'schema 14 (2.9): known schema, no remark, an extra column ignored');
+      'schema 15 (2.15): known schema, no remark, an extra column ignored');
   finally
     TFile.Delete(VSynth);
   end;
@@ -308,7 +308,7 @@ begin
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
     Check((VDesc.Schema = SchemaNewer) and (Length(VDesc.Remarks) = 1) and (Length(VDesc.Fields) > 0),
-      'schema 15: one remark, known columns read');
+      'schema 16: one remark, known columns read');
   finally
     TFile.Delete(VSynth);
   end;

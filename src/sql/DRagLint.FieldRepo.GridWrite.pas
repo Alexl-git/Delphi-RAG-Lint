@@ -101,6 +101,9 @@ type
     /// `DL_FIELDS_INFO.DISPLAY_LABEL`, ...); '' = the value is not stated.</summary>
     CaptionSource: string;
     WidthSource: string;
+    /// <summary>The long label, for HeaderHint of a cxGrid column (2.15); '' = no hint is planned. The caller fills it when it was
+    /// asked for (`--header-hints`); LoadGridWriteRows leaves it empty.</summary>
+    HeaderHint: string;
     /// <summary>True for an unbound entry.</summary>
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
     /// <remarks>
@@ -665,6 +668,7 @@ const
   SRC_GRID_CAPTION = 'DL_GRID_COLUMNS.CAPTION';
   SRC_GRID_WIDTH = 'DL_GRID_COLUMNS.WIDTH';
   SRC_DISPLAY_LABEL = 'DL_FIELDS_INFO.DISPLAY_LABEL';
+  SRC_LONG_LABEL = 'DL_FIELDS_INFO.LONG_LABEL';
   SRC_DISPLAY_WIDTH = 'DL_FIELDS_INFO.DISPLAY_WIDTH';
   SRC_EDITOR_CLASS = 'DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME';
   SRC_EDITOR = 'DL_GRID_COLUMNS.PROPERTIES';
@@ -813,6 +817,7 @@ type
     procedure Require(const pIds: TArray<Integer>);
     procedure PlanEditorRows(const pBase: TGridWritePropRow; pObject: Integer; const pRow: TGridWriteRow);
     procedure PlanPositionRows(const pBase: TGridWritePropRow; pObject: Integer; const pRow: TGridWriteRow);
+    function HasHeaderHint: Boolean;
     procedure PlanColumnProps(pColumn: Integer; const pRow: TGridWriteRow);
     function ChosenWith(pIndex: Integer): TArray<TGridWritePropRow>;
     function ScratchLines(const pRows: TArray<TGridWritePropRow>; const pObject: string): TArray<string>;
@@ -1647,6 +1652,8 @@ begin
     VEvent.Handler := VHandler.Name;
     VEvents := VEvents + [VEvent];
   end;
+  if (pRow.HeaderHint <> '') and HasHeaderHint then
+    VStep.Lines := VStep.Lines + [STEP + PROP_HEADER_HINT + ' =' + DfmStringLiteral(pRow.HeaderHint)];
   if (pRow.Width > 0) and (FPlan.ViewClass <> fgvCxGridDBLayoutView) then // a layout view item has no Width (its layout item sizes it)
     VStep.Lines := VStep.Lines + [STEP + PROP_WIDTH + ' = ' + pRow.Width.ToString];
   if FPlan.ViewClass = fgvCxGridDBBandedTableView then
@@ -1921,6 +1928,12 @@ begin
       AddPropRow(pBase, VProp.Name, fcoDelete, PropText(pObject, VProp.Name), '', SRC_LAYOUT, '', '');
 end;
 
+{ A column of a table or banded view publishes HeaderHint; an item of a layout view and a TDBGrid column do not. }
+function TGridWritePlanner.HasHeaderHint: Boolean;
+begin
+  Result := FPlan.ViewClass in [fgvCxGridDBTableView, fgvCxGridDBBandedTableView];
+end;
+
 { Section 3 for one selected column and the repository row it stands for. }
 procedure TGridWritePlanner.PlanColumnProps(pColumn: Integer; const pRow: TGridWriteRow);
 var
@@ -1948,6 +1961,14 @@ begin
     if not VStated or (VCur <> pRow.Caption) then
       AddPropRow(VBase, if VDbGrid then PROP_TITLE_CAPTION else PROP_CAPTION, if VStated then fcoUpdate else fcoInsert, VCur,
         pRow.Caption, pRow.CaptionSource, DfmStringLiteral(pRow.Caption), '');
+  end;
+  if (pRow.HeaderHint <> '') and HasHeaderHint then
+  begin
+    VStated := FDoc.TryProp(VObject, PROP_HEADER_HINT, VCur);
+    VCur := PropText(VObject, PROP_HEADER_HINT);
+    if not VStated or (VCur <> pRow.HeaderHint) then
+      AddPropRow(VBase, PROP_HEADER_HINT, if VStated then fcoUpdate else fcoInsert, VCur, pRow.HeaderHint, SRC_LONG_LABEL,
+        DfmStringLiteral(pRow.HeaderHint), '');
   end;
   if (pRow.Width > 0) and (FPlan.ViewClass <> fgvCxGridDBLayoutView) then
   begin

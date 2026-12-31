@@ -169,6 +169,14 @@ function CheckForm(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray
 /// <remarks>Ask Sure of an item before you report it. AScan must live as long as the items.</remarks>
 function FieldWritesOf(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
 
+/// <summary>Every place where the unit reads the value of a field of a known table column, in the ways FieldWritesOf knows (2.15).</summary>
+/// <param name="ACtx">The file. Persistent fields need its Store.</param>
+/// <param name="AScan">Its datasets.</param>
+/// <param name="AFacts">The repository facts; not nil.</param>
+/// <returns>Reads by AsString and its like, Value, Text and DisplayText; Node is that member.</returns>
+/// <remarks>Ask Sure of an item before you report it. AScan must live as long as the items.</remarks>
+function FieldReadsOf(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+
 /// <summary>The SQL texts the unit's code states as a whole.</summary>
 /// <param name="ACtx">The file.</param>
 /// <param name="AScan">Its datasets.</param>
@@ -270,6 +278,8 @@ const
     '''asbcd'', ''asdatetime'', ''assqltimestamp'', ''asboolean''';
   { every member that sets a field }
   WRITE_LIST = ACCESSOR_LIST + ', ''asstring'', ''aswidestring'', ''asansistring'', ''asvariant'', ''value'', ''clear''';
+  { every member that gives the value of a field }
+  READ_LIST = ACCESSOR_LIST + ', ''asstring'', ''aswidestring'', ''asansistring'', ''asvariant'', ''value'', ''text'', ''displaytext''';
   BOOL_ACCESSOR = 'asboolean';
   INTEGER_ACCESSOR = 'asinteger';
   BCD_ACCESSOR = 'asbcd';
@@ -1594,10 +1604,19 @@ begin
   until not Found;
 end;
 
+type
+  TMemberTest = function(const AAccessor: TTSNode; const AName: string): Boolean;
+
 { The member sets the field. }
 function SetsField(const AAccessor: TTSNode; const AName: string): Boolean;
 begin
   Result:= (not AAccessor.IsNull) and (SameText(AName, MEMBER_CLEAR) or IsWritten(AAccessor));
+end;
+
+{ The member gives the value of the field. }
+function ReadsField(const AAccessor: TTSNode; const AName: string): Boolean;
+begin
+  Result:= (not AAccessor.IsNull) and ContainsStr(READ_LIST, '''' + AName + '''') and not IsWritten(AAccessor);
 end;
 
 { A question about one dataset of the scan; a function of its own, so that each item keeps its own dataset. }
@@ -1619,8 +1638,8 @@ begin
     end;
 end;
 
-{ FieldByName and FindField of the unit's datasets. }
-function SiteWrites(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+{ FieldByName and FindField of the unit's datasets; ATakes picks the members. }
+function SiteWrites(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; ATakes: TMemberTest): TArray<TFieldWrite>;
 var
   Item  : TFieldSite;
   Data  : TSqlDataset;
@@ -1638,7 +1657,7 @@ begin
       Found:= Default(TFieldWrite);
       Found.Node:= AccessorOf(Site.Node);
       Found.Accessor:= LowerCase(SourceText(Found.Node, Source));
-      if not SetsField(Found.Node, Found.Accessor) then Continue;
+      if not ATakes(Found.Node, Found.Accessor) then Continue;
       Item:= Default(TFieldSite);
       Item.Data:= Data;
       Item.Site:= Site;
@@ -1677,8 +1696,8 @@ begin
   end;
 end;
 
-{ Persistent fields, of the unit's own form or another unit's. }
-function UseWrites(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+{ Persistent fields, of the unit's own form or another unit's; AMembers as in UsesOf. }
+function UseWrites(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts; const AMembers: string; ATakes: TMemberTest): TArray<TFieldWrite>;
 var
   Item  : TFieldUse;
   Lines : TArray<string>;
@@ -1687,7 +1706,7 @@ begin
   Result:= nil;
   if not KnowsReceivers(ACtx) then Exit;
   Lines:= TEncoding.UTF8.GetString(TAstParseCache.Get(ACtx.Path).RawSrc).Split([#10]);
-  for Item in UsesOf(ACtx, WRITE_LIST) do
+  for Item in UsesOf(ACtx, AMembers) do
   begin
     if not StillThere(Item, Lines) then Continue;
     Found:= Default(TFieldWrite);
@@ -1697,13 +1716,18 @@ begin
     Found.Line:= Item.Line;
     Found.Col:= Item.Col;
     Found.EndCol:= Item.EndCol;
-    if SetsField(Found.Node, Found.Accessor) and ColumnOfUse(ACtx, AFacts, Item, Found) then Result:= Result + [Found];
+    if ATakes(Found.Node, Found.Accessor) and ColumnOfUse(ACtx, AFacts, Item, Found) then Result:= Result + [Found];
   end;
 end;
 
 function FieldWritesOf(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
 begin
-  Result:= SiteWrites(ACtx, AScan, AFacts) + UseWrites(ACtx, AFacts);
+  Result:= SiteWrites(ACtx, AScan, AFacts, SetsField) + UseWrites(ACtx, AFacts, WRITE_LIST, SetsField);
+end;
+
+function FieldReadsOf(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+begin
+  Result:= SiteWrites(ACtx, AScan, AFacts, ReadsField) + UseWrites(ACtx, AFacts, READ_LIST, ReadsField);
 end;
 
 function StatedInForm(const ACtx: TV151FileCtx): TArray<TStatedSql>;
