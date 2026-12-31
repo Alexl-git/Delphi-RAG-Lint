@@ -392,6 +392,8 @@ const
   NEGATION_WORD    = 'not';     { FP-F2: `X is not T` / `not T` operand of a guard }
   CONSTRUCTOR_PREFIX = 'create'; { FP-F2: `V := T.Create*(..)` builds V as a T }
   CRACKER_SUFFIXES: array[0..2] of string = ('access', 'cracker', 'hack'); { FP-18: protected-access idiom class names }
+  CLASS_TYPE_METHOD = 'ClassType';
+  INHERITS_FROM_METHOD = 'InheritsFrom';
   INHERITED_NEW_INSTANCE = 'inheritednewinstance'; { FP-F2: `Result := inherited NewInstance`, blanks removed }
   ANY_CLASS        = '*';       { FP-F2: guard-key leaf of a value built as the routine's own class }
   ROOT_CLASS       = 'tobject';
@@ -688,6 +690,10 @@ type
       procedure CheckRedundantCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       class function GuardScope(const ANode: TTSNode): string; static;
       function HasGuard(const ANode: TTSNode; const AKey: string): Boolean;
+      function ClassText(const ANode: TTSNode): string;
+      function IsClassOfSameCall(const ANode: TTSNode; const AOperand, AClass: string): Boolean;
+      function DeclaresParam(const AArgs: TTSNode; const AName: string): Boolean;
+      procedure NoteClassTest(const AMember: TTSNode; const AMethod: string; const AClass: TTSNode);
       procedure CollectGuards(const ANode: TTSNode);
       function IsOwnCracker(const AOuter: TTypeFacts): Boolean;
       procedure CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
@@ -1650,6 +1656,52 @@ begin
   Result:= FGuards.ContainsKey(AKey) or FGuards.ContainsKey(GuardScope(ANode) + AKey);
 end;
 
+{ The class name a guard is written with. Of `Unit.T` only the node of T: with IFDEF and ELSE around the
+  class name the text of the whole holds both names. }
+function TRefTypeScan.ClassText(const ANode: TTSNode): string;
+begin
+  var Name: TTSNode:= ANode;
+  if not Name.IsNull and MatchStr(Name.NodeType, [NODE_DOT, NODE_TYPEREF_DOT]) then Name:= Name.ChildByField(FIELD_RHS);
+  Result:= Text(Name);
+end;
+
+{ 2.18: `Find(TForm2, function(F: TForm): Integer begin Result:= TForm2(F).Id; end)`: F is a parameter of the anonymous
+  method, and the call that takes the method takes the class as well: it hands over objects of this class only. }
+function TRefTypeScan.IsClassOfSameCall(const ANode: TTSNode; const AOperand, AClass: string): Boolean;
+begin
+  Result:= False;
+  var Method: TTSNode:= ANode.Parent;
+  while (not Method.IsNull) and not MatchStr(Method.NodeType, [NODE_LAMBDA, NODE_DEFPROC]) do Method:= Method.Parent;
+  if Method.IsNull or (Method.NodeType <> NODE_LAMBDA) or not DeclaresParam(Method.ChildByField(FIELD_ARGS), AOperand) then Exit;
+  var Call: TTSNode:= Method.Parent;
+  while (not Call.IsNull) and not MatchStr(Call.NodeType, [NODE_CALL, NODE_LAMBDA, NODE_DEFPROC, NODE_ASSIGN]) do Call:= Call.Parent;
+  if Call.IsNull or (Call.NodeType <> NODE_CALL) then Exit;
+  var Args: TTSNode:= Call.ChildByField(FIELD_ARGS);
+  if Args.IsNull then Exit;
+  for var I: Integer:= 0 to Integer(Args.NamedChildCount) - 1 do
+    if MatchStr(Args.NamedChild(I).NodeType, [TYPE_NODE_ID, NODE_DOT]) and SameText(ClassText(Args.NamedChild(I)).Trim, AClass) then Exit(True);
+end;
+
+{ True when the parameter list AArgs declares AName. }
+function TRefTypeScan.DeclaresParam(const AArgs: TTSNode; const AName: string): Boolean;
+begin
+  Result:= False;
+  if AArgs.IsNull then Exit;
+  for var I: Integer:= 0 to Integer(AArgs.NamedChildCount) - 1 do
+    for var K: Integer:= 0 to Integer(AArgs.NamedChild(I).NamedChildCount) - 1 do
+    begin
+      var Part: TTSNode:= AArgs.NamedChild(I).NamedChild(K);
+      if (Part.NodeType = TYPE_NODE_ID) and SameText(Text(Part).Trim, AName) then Exit(True);
+    end;
+end;
+
+{ Records the guard `X.AMethod .. T` as `X is T`, when AMember is a call of AMethod. }
+procedure TRefTypeScan.NoteClassTest(const AMember: TTSNode; const AMethod: string; const AClass: TTSNode);
+begin
+  if AMember.IsNull or (AMember.NodeType <> NODE_DOT) or not SameText(Text(AMember.ChildByField(FIELD_RHS)).Trim, AMethod) then Exit;
+  FGuards.AddOrSetValue(GuardScope(AMember) + Text(AMember.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + GuardLeaf(Text(AClass)), True);
+end;
+
 procedure TRefTypeScan.CollectGuards(const ANode: TTSNode);
 begin
   if ANode.IsNull then Exit;
@@ -1659,7 +1711,14 @@ begin
     { `X is T`, and `X is not T` -- whose operator text carries the `not` -- both name the class the
       routine tested X against; the negated form guards the code after its Exit / raise. }
     if (not Op.IsNull) and SameText(Text(Op).Replace(' ', '').Replace(#9, '').Trim.Replace(NEGATION_WORD, '', [rfIgnoreCase]), OP_IS) then
-      FGuards.AddOrSetValue(GuardScope(ANode) + Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + GuardLeaf(Text(ANode.ChildByField(FIELD_RHS))), True);
+      FGuards.AddOrSetValue(GuardScope(ANode) + Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + GuardLeaf(ClassText(ANode.ChildByField(FIELD_RHS))), True)
+    { 2.18 FALSE318B: `X.ClassType = T` (and `<> T`, whose Exit guards the code behind it) names the class as `is` does. }
+    else if (not Op.IsNull) and MatchStr(Text(Op).Trim, ['=', '<>']) then NoteClassTest(ANode.ChildByField(FIELD_LHS), CLASS_TYPE_METHOD, ANode.ChildByField(FIELD_RHS));
+  end
+  else if ANode.NodeType = NODE_CALL then
+  begin
+    var Args: TTSNode:= ANode.ChildByField(FIELD_ARGS);
+    if (not Args.IsNull) and (Args.NamedChildCount = 1) then NoteClassTest(ANode.ChildByField(FIELD_ENTITY), INHERITS_FROM_METHOD, Args.NamedChild(0));
   end
   else if ANode.NodeType = NODE_ASSIGN then
   begin
@@ -1751,10 +1810,13 @@ begin
   end;
   if (not Source.Known) or (not Source.Facts.IsClass) then Exit;
   if Source.Facts.HasAncestor(AOuter.Name.ToLower) then Exit; { an upcast cannot fail }
+  { 2.18 FALSE318B: an ancestor no index knows. The target may be above it, so only a known narrowing is a finding. }
+  if not Source.Facts.Complete and not AOuter.HasAncestor(Source.Facts.Name.ToLower) then Exit;
   if IsOwnCracker(AOuter) then Exit;
   var OperandText: string:= Text(AOperand).Trim;
   if HasGuard(ANode, OperandText.ToLower + '|' + AOuter.Name.ToLower)
     or HasGuard(ANode, OperandText.ToLower + '|' + ANY_CLASS) then Exit;
+  if IsClassOfSameCall(ANode, OperandText, AOuter.Name) then Exit;
   if IsPairedGuarded(ANode, OperandText, AOuter.Name) then Exit; { 2.5 FPFIX25-7B: Y:= X; if X is T then T(Y) }
   if IsOutArgument(ANode, FSrc, FStore, FLib, FFileId) then Exit; { 2.9: the call overwrites the operand unread }
   Emit(UNSAFE_TYPECAST_RULE, ANode,

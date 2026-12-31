@@ -1,0 +1,1 @@
+Units of the tests area v318false (rules that were wrong on generated units). A line marked `// HIT <rule>` must be reported by that rule, no other line may be. `uCast` uses a unit that does not exist, on purpose.

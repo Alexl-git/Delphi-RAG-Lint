@@ -1555,6 +1555,8 @@ uses
   DLT.Area.V316fewer in 'areas\v316fewer\DLT.Area.V316fewer.pas',
   DLT.V316fewer.Rules in 'areas\v316fewer\DLT.V316fewer.Rules.pas',
   DLT.V316fewer.Refactor in 'areas\v316fewer\DLT.V316fewer.Refactor.pas',
+  DLT.Area.V318false in 'areas\v318false\DLT.Area.V318false.pas',
+  DLT.V318false.Rules in 'areas\v318false\DLT.V318false.Rules.pas',
   DLT.Area.V316cli in 'areas\v316cli\DLT.Area.V316cli.pas',
   DLT.V316cli.Arguments in 'areas\v316cli\DLT.V316cli.Arguments.pas',
   DLT.V316cli.Sample in 'areas\v316cli\DLT.V316cli.Sample.pas',

@@ -17,7 +17,11 @@ unit DRagLint.Lint.SpeculativeGenerality;
   exception class (its base is what a caller names in `on E: EBase`); an interface whose one direct implementor has
   descendants (they implement it too, so there are several); an interface whose one implementor is a
   TInterfacedObject of the same unit (it is there for the reference count, inlining it would need a Free). A base
-  nothing names, or an interface kept in another unit than its implementor, is still reported. }
+  nothing names, or an interface kept in another unit than its implementor, is still reported.
+  Silent since 2.18 (FALSE318B): a class whose one heir is an empty class of another unit that code only casts to
+  (TPartAccess(APart).Hidden, the way to a protected method); and a class TCustomX whose one heir TX publishes its
+  properties, the VCL form of a component that others may derive from. An empty heir that is created, asked for with
+  `is`, passed as a class or named by the head of a routine is a class of its own: its base is still reported. }
 
 interface
 
@@ -35,7 +39,8 @@ const
 /// <returns>One 'hint' finding per interface with exactly one implementor and per class with exactly one direct
 /// descendant, anchored at the base declaration; the message names the single heir. None for a base in use that is an
 /// exception class, an interface whose implementor has descendants, or an interface whose implementor is a
-/// TInterfacedObject of the same unit.</returns>
+/// TInterfacedObject of the same unit. None for a class whose heir is empty, of another unit and only cast to, or for
+/// TCustomX with the heir TX that publishes inherited properties.</returns>
 /// <remarks>
 /// Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only); an
 /// index LoadMetrics cannot read yields no findings. Not thread-safe.
@@ -73,6 +78,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
+  , System.RegularExpressions
   , System.Generics.Collections
   , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite { GetConnection: the direct heirs of one type }
@@ -87,6 +93,11 @@ const
   KIND_CLASS = 'class';
   EXCEPTION_BASE = 'Exception';
   REF_COUNTED_BASE = 'TInterfacedObject';
+  CUSTOM_PART = 'Custom';
+  { behind the heritage list of a class without members }
+  EMPTY_CLASS = '\)\s*(;|end\s*;)';
+  { before the type of a variable, on its line }
+  DECLARES_VARIABLE = '^\s*(var\s+)?\w+(\s*,\s*\w+)*\s*:\s*$';
   { source-line markers of a Spring4D container registration or lookup of an interface }
   CONTAINER_MARKERS: array[0..4] of string =
     ('RegisterType<', 'RegisterInstance<', 'RegisterFactory<', 'Implements<', 'Resolve<');
@@ -111,6 +122,9 @@ type
     function SymbolAt(const ASite: TMetricSite): Int64;
     function IsMarked(AFileId: Int64; ALine: Integer): Boolean;
     function HeritageEndLine(const ASite: TMetricSite): Integer;
+    function IsEmptyClass(const ASite: TMetricSite): Boolean;
+    function IsOnlyCastTo(const AHeir: TMetricSite): Boolean;
+    function PublishesAgain(const AHeir: TMetricSite): Boolean;
     function ReferencesTo(AId: Int64): TArray<TReference>;
     function ClassesBelow(const AName: string): TArray<string>;
   end;
@@ -199,6 +213,45 @@ begin
   while (Result < Length(FText)) and not FText[Result - 1].Contains(')') do Inc(Result);
 end;
 
+{ True for class(TBase); and class(TBase) end;. A forward declaration has no parenthesis, so it is none. }
+function TFileMemo.IsEmptyClass(const ASite: TMetricSite): Boolean;
+begin
+  var LastLine: Integer:= HeritageEndLine(ASite);
+  if LastLine > Length(FText) then Exit(False);
+  var Text: string:= FText[LastLine - 1];
+  if LastLine < Length(FText) then Text:= Text + ' ' + FText[LastLine];
+  Result:= TRegEx.IsMatch(Text, EMPTY_CLASS, [roIgnoreCase]);
+end;
+
+{ True when code casts to the class and otherwise at most declares a variable of it. A routine that has it as a parameter
+  or a result needs the class itself. }
+function TFileMemo.IsOnlyCastTo(const AHeir: TMetricSite): Boolean;
+begin
+  Result:= False;
+  var HeirId: Int64:= SymbolAt(AHeir);
+  if HeirId <= 0 then Exit;
+  var Name: string:= ShortName(AHeir.Name);
+  for var Ref: TReference in FStore.FindReferencesTo(HeirId) do
+  begin
+    var Path: string:= FStore.GetFilePath(Ref.FileId);
+    if not TFile.Exists(Path) then Exit(False);
+    var Lines: TArray<string>:= ReadSourceFileLines(Path);
+    if (Ref.StartLine < 1) or (Ref.StartLine > Length(Lines)) then Exit(False);
+    var Line: string:= Lines[Ref.StartLine - 1];
+    if not SameText(Copy(Line, Ref.StartCol, Length(Name)), Name) then Exit(False);
+    if Copy(Line, Ref.StartCol + Length(Name), MaxInt).TrimLeft.StartsWith('(') then Result:= True
+    else if not TRegEx.IsMatch(Copy(Line, 1, Ref.StartCol - 1), DECLARES_VARIABLE, [roIgnoreCase]) then Exit(False);
+  end;
+end;
+
+{ True when the class lists a property of its base again: neither read nor write stands there. }
+function TFileMemo.PublishesAgain(const AHeir: TMetricSite): Boolean;
+begin
+  Result:= False;
+  for var Sym: TSymbol in FStore.FindSymbolsByFile(AHeir.FilePath) do
+    if (Sym.Kind = skProperty) and (Sym.PropAccess = '') and SameText(Sym.QualifiedName, AHeir.Name + '.' + Sym.Name) then Exit(True);
+end;
+
 { True when the interface descends from a project interface whose implementing classes are more than the one heir:
   the single heir is then one member of a family (an ORM contract, a DI or mock seam), not speculation.
   FPFIX26-3: the family root may sit in a unit of a required package, which the index does not hold; the package
@@ -269,6 +322,16 @@ begin
   Result:= (BaseId > 0) and IsHeld(AStore, AMemo, BaseId, AItem.Heir);
 end;
 
+{ True for a class that has its one heir for the language or the framework, not for a second level: see the unit header. }
+function IsClassOpenedOnly(AMemo: TFileMemo; const AItem: TSingleHeir): Boolean;
+begin
+  Result:= False;
+  if not SameText(AItem.Kind, KIND_CLASS) then Exit;
+  var BaseName: string:= ShortName(AItem.Base.Name);
+  if BaseName.Contains(CUSTOM_PART) and SameText(BaseName.Replace(CUSTOM_PART, ''), ShortName(AItem.Heir.Name)) then Exit(AMemo.PublishesAgain(AItem.Heir));
+  Result:= not SameText(AItem.Base.FilePath, AItem.Heir.FilePath) and AMemo.IsEmptyClass(AItem.Heir) and AMemo.IsOnlyCastTo(AItem.Heir);
+end;
+
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
 var
   Heirs: TArray<TSingleHeir>;
@@ -290,7 +353,7 @@ begin
   try
     for var Item: TSingleHeir in Heirs do
     begin
-      if IsSeamInterface(AStore, Memo, Packages, Item) or IsExceptionBase(AStore, Memo, Item) then Continue;
+      if IsSeamInterface(AStore, Memo, Packages, Item) or IsExceptionBase(AStore, Memo, Item) or IsClassOpenedOnly(Memo, Item) then Continue;
       Fd:= Default(TLintFinding);
       Fd.RuleId   := SPECULATIVE_GENERALITY_RULE;
       Fd.FilePath := Item.Base.FilePath;

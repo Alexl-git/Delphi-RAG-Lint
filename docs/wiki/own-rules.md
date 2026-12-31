@@ -161,7 +161,7 @@ Each has a wrong and a right version in the [examples](Rule-Examples).
 | `own-form-uses-data-layer` | a form unit that uses a unit from a folder `Data` |
 | `own-routine-without-caller` | a routine in the interface section of a unit in a folder `Services` that nothing in the project uses |
 | `own-sql-names-table` | SQL text that names a table of a list |
-| `own-class-member-count` | a class with more than 60 members |
+| `own-class-member-count` | a class with more than 60 members; since 2.18 a property counts once together with its getter, its setter and its field `F<name>`, and a property that is only published again does not count. A copy in `_D-RAG\rules` keeps its old query |
 
 See also: [sql](sql) for a single question, [run-notices](run-notices), [lint-all](lint-all).
 
