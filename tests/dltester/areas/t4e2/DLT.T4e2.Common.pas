@@ -56,6 +56,10 @@ type
     /// <param name="pPattern">Regex.</param>
     /// <returns>The line or ''.</returns>
     class function LastLine(const pText, pPattern: string): string;
+    /// <summary>How a program ended that printed no summary: for the message of a red check, because its folder is gone afterwards.</summary>
+    /// <param name="pRun">The run.</param>
+    /// <returns>Exit code (hexadecimal too), time, and the end of its output.</returns>
+    class function Ending(const pRun: TDLProcResult): string;
     /// <summary>Number of lines that match a regex.</summary>
     /// <param name="pText">Text.</param>
     /// <param name="pPattern">Regex.</param>
@@ -128,9 +132,11 @@ implementation
 uses
   Winapi.Windows,
   System.Hash,
+  System.Math,
   System.IOUtils,
   System.RegularExpressions,
   DLT.FbScratch,
+  DLT.Companions,
   DLT.Paths;
 
 const
@@ -187,6 +193,15 @@ begin
   for var L: string in Lines(pText) do
     if TRegEx.IsMatch(L, pPattern) then
       Result:= L;
+end;
+
+class function TT4e2.Ending(const pRun: TDLProcResult): string;
+const
+  SHOWN = 600;
+begin
+  var Text: string:= (pRun.StdOut + ' ' + pRun.StdErr).Trim;
+  Result:= Format('exit=%d (0x%.8x)%s, output of %d characters ends: %s', [pRun.ExitCode, Cardinal(pRun.ExitCode), (if pRun.TimedOut then ', TIMED OUT' else ''),
+    Length(Text), Copy(Text, Max(1, Length(Text) - SHOWN), SHOWN + 1)]);
 end;
 
 class function TT4e2.CountLines(const pText, pPattern: string): Integer;
@@ -269,7 +284,7 @@ begin
   end;
   pSeq.Add(SkipOk, Format('%d SKIP line(s): %s', [Length(Skips), string.Join(' | ', Skips)]), True);
   Result:= LastLine(pRun.StdOut, pSumRx);
-  pSeq.Add(Result <> '', 'no summary line (the runner crashed); exit=' + IntToStr(pRun.ExitCode), True);
+  pSeq.Add(Result <> '', 'no summary line (the runner crashed); ' + Ending(pRun), True);
   pSeq.Add((pRun.ExitCode = 0) and TRegEx.IsMatch(Result, 'fail=0\b'), Format('exit=%d summary=[%s]', [pRun.ExitCode, Result]), True);
 end;
 
@@ -280,7 +295,7 @@ begin
     if TFile.Exists(TPath.Combine(D, 'sqlite3.dll')) then
     begin
       for var N: string in ['sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll'] do
-        TFile.Copy(TPath.Combine(D, N), TPath.Combine(TPath.GetDirectoryName(pExe), N), True);
+        TDLCompanions.CopyShared(TPath.Combine(D, N), TPath.Combine(TPath.GetDirectoryName(pExe), N));
       Exit;
     end;
 end;
@@ -332,7 +347,7 @@ begin
 end;
 class function TT4e2.FbScratch(const pWork: string; out pEmbed: string): string;
 begin
-  Result:= TDLFbScratch.SchemaDb(pWork, pEmbed);
+  Result:= TDLFbScratch.For64Bit(TDLFbScratch.SchemaDb(pWork, pEmbed)); { the callers start 64-bit test programs }
 end;
 
 end.

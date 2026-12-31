@@ -39,11 +39,11 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   Winapi.Windows,
+  DLT.FbScratch,
   DLT.Process,
   DLT.T3s1.Common;
 
 const
-  FB_HOMES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl-hyg:ok an installed Firebird 4 the runner copies files FROM (read only); nothing is written there  // dl:ok hardcoded-absolute-path@2ea9 -- REVIEWED 2026-12-06 DTEST3: fixture text or an installed Firebird 4 the runner copies files FROM (read only); nothing is written to that path
   PW = 'Zq7s3cr3tPw';
   SPAWN_MS = 300000;
   VIEW_ROWS = '2';
@@ -127,34 +127,6 @@ type
     /// <summary>The runner's Backups: the .fbk files in the backup folder.</summary>
     function Backups: Integer;
   end;
-
-/// <summary>An installed Firebird 4 home (with plugins\engine13.dll); '' when none.</summary>
-function FbHome: string;
-begin
-  Result:= '';
-  for var H: string in FB_HOMES do
-    if TFile.Exists(H + '\plugins\engine13.dll') then
-      Exit(H);
-end;
-
-/// <summary>The runner's New-FirebirdEmbed: a private embedded Firebird 4 in a scratch folder.</summary>
-procedure MakeEmbed(const pHome, pTarget: string);  // dl:ok duplicate-code@05aa -- REVIEWED 2026-12-06 DTEST3: MakeEmbed (the runner's New-FirebirdEmbed) is the same copy routine as t3s3 Enumcand; the twin lives in another area, kept self-contained per area
-begin
-  for var D: string in [pTarget, pTarget + '\plugins', pTarget + '\intl', pTarget + '\tzdata'] do
-    TDirectory.CreateDirectory(D);
-  for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
-    TFile.Copy(pHome + '\' + N, pTarget + '\' + N, True);
-  for var F: string in TDirectory.GetFiles(pHome) do
-    if TRegEx.IsMatch(ExtractFileName(F), '^(icu|msvcp|vcruntime|zlib)', [roIgnoreCase]) then
-      TFile.Copy(F, pTarget + '\' + ExtractFileName(F), True);
-  TFile.Copy(pHome + '\plugins\engine13.dll', pTarget + '\plugins\engine13.dll', True);
-  for var F: string in TDirectory.GetFiles(pHome + '\intl') do
-    TFile.Copy(F, pTarget + '\intl\' + ExtractFileName(F), True);
-  for var F: string in TDirectory.GetFiles(pHome + '\tzdata') do
-    TFile.Copy(F, pTarget + '\tzdata\' + ExtractFileName(F), True);
-  TFile.WriteAllText(pTarget + '\firebird.conf', 'Providers = Engine13'#13#10'ServerMode = Super'#13#10'DefaultDbCachePages = 256'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(pTarget + '\databases.conf', '', TEncoding.ASCII);
-end;
 
 function TAlter.Run(const pArgs: array of string): TRun;
 begin
@@ -562,18 +534,17 @@ begin
     SetEnvironmentVariable('LOCALAPPDATA', PChar(A.LocalApp));   // the list of backups of this run, never the user's
     A.Bin:= TT3.Exe;
     PreDbChecks(FRec, A);
-    var Home: string:= FbHome;
-    FNoFirebird:= Home = '';
+    FNoFirebird:= TDLFbScratch.Home = '';
     if not FNoFirebird then
     begin
       A.Embed:= A.Fx.P('fb');
-      MakeEmbed(Home, A.Embed);
+      TDLFbScratch.Embed(A.Embed);
       SetEnvironmentVariable('FIREBIRD', PChar(A.Embed));
       // the engine beside the private client, with its own DLLs
       for var F: string in TDirectory.GetFiles(ExtractFilePath(TT3.Exe)) do
         if SameText(ExtractFileExt(F), '.dll') or SameText(ExtractFileName(F), 'drag-lint.exe') then
-          TFile.Copy(F, TPath.Combine(A.Embed, ExtractFileName(F)), True);
-      A.Bin:= TPath.Combine(A.Embed, 'drag-lint.exe');
+          TFile.Copy(F, TPath.Combine(TDLFbScratch.EngineDir(A.Embed), ExtractFileName(F)), True);
+      A.Bin:= TPath.Combine(TDLFbScratch.EngineDir(A.Embed), 'drag-lint.exe');
       LiveChecks(FRec, A);
     end;
   finally

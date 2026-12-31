@@ -3198,6 +3198,8 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--verify` | `<full\|quick>` | how a backup is verified: full (restore and compare) or quick (checksum only). |  |
 | `--to-bytetag` |  | convert the column to a byte tag. |  |
 | `--map` | `"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]"` | enum mapping rule, one or more T.COLUMN=TEnum[:CODE=BYTE,...] items separated by semicolons. |  |
+| `--skip` | `<part>[,...]` | leave these parts out: repository, database, forms, units. A part that is not named here and has no input makes the exit code 2. Quote a list in PowerShell. |  |
+| `--other-connection` | `"<second Firebird database>"` | the second database; it is only read. It must be another one than the first. |  |
 | `--event` | `<name>` | name of the event handler the command works on. |  |
 | `--from-column` | `<col>` | first column (1-based) of the range. |  |
 | `--to-column` | `<col>` | last column (1-based) of the range. |  |

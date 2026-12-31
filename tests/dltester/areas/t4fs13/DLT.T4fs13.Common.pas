@@ -63,6 +63,7 @@ implementation
 uses
   System.IOUtils,
   Winapi.Windows,
+  DLT.Companions,
   DLT.Paths,
   DLT.T4f.Common;
 
@@ -98,7 +99,7 @@ var
 procedure LoadSqlite;
 begin
   if GLib <> 0 then Exit;
-  var Dll: string:= TPath.Combine(ExtractFilePath(TDLPaths.EngineExe), 'sqlite3.dll');
+  var Dll: string:= TDLCompanions.Sqlite64;
   GLib:= LoadLibrary(PChar(Dll));
   if GLib = 0 then raise EInOutError.Create('t4fs13: cannot load ' + Dll);
   GOpen:= GetProcAddress(GLib, 'sqlite3_open_v2');

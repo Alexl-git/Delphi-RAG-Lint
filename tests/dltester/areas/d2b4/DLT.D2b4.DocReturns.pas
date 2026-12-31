@@ -71,6 +71,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Companions,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir,
@@ -131,7 +132,7 @@ begin
   TDirectory.CreateDirectory(FD.Dir);
   var Exe: string:= TDLPaths.EngineExe;
   var ExeDir: string:= TPath.GetDirectoryName(Exe);
-  for var Dll: string in ['tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll'] do
+  for var Dll: string in ['tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll', 'sqlite3.dll'] do
     if TFile.Exists(TPath.Combine(ExeDir, Dll)) then
       TFile.Copy(TPath.Combine(ExeDir, Dll), TPath.Combine(GlobalDir, Dll), True);
   var ExeCopy: string:= GlobalDir + '\drag-lint.exe';

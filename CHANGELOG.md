@@ -56,7 +56,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **The generators write units with a path of up to 259 characters.** From 219 on a run ended with "the path was not found". A longer path is refused
   with its length, before any unit is written.
 - **`refresh-schema` keeps `TBytes` set by hand** for a `CHAR` or `VARCHAR` column, for example one with `CHARACTER SET OCTETS`. It wrote `string` again.
-- `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause).
+- A newly written `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause). A unit you have already is kept as it is: add `Data.DB` to its uses clause yourself.
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
 - **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
@@ -103,8 +103,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
   server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.
 
 ### Tests
+- **The tests can judge the 32-bit engine.** The 64-bit tester reads an index with its own `sqlite3.dll` and gives the 32-bit engine a 32-bit
+  Firebird; before, more than 450 checks failed on the 32-bit engine without looking at it.
 - **An engine that crashes leaves its evidence:** command line, output and work folder go to `%ProgramData%\drag-lint-tests\crashes`, limited in
-  number and size.
+  number and size. The end of a battery run names every new EurekaLog report.
 
 ## v2.13.1 -- 2026-12-30
 

@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.Companions,
   System.IOUtils,
   System.JSON,
   System.Classes,
@@ -171,7 +172,7 @@ begin
   Want(U1, 'X3 nor in the unit that declares the value -> LibCore.TBase (LibCopy InCopy)', 'LibCopy', 'TBase', 'InCopy', 'LibCore.TBase');
   Want(U1, 'X9 a library type in the IMPLEMENTATION of a used unit is not visible: LibHidden used last, still LibCore.TStore (V3)', 'TyuUse2', 'TStore', 'V3', 'LibCore.TStore');
   // phase 2: LibCopy is a project COPY (row written by hand), resolve again
-  var Rc: Integer:= TT47.SqliteExec(TPath.Combine(TPath.GetDirectoryName(TT3.Exe), 'sqlite3.dll'), FProjDb, CCopiesDdl + '; DELETE FROM project_copies; INSERT INTO project_copies ' +
+  var Rc: Integer:= TT47.SqliteExec(TDLCompanions.Sqlite64, FProjDb, CCopiesDdl + '; DELETE FROM project_copies; INSERT INTO project_copies ' +
     '(file_id, library_db, library_fp, symbols, copied_at_unix) SELECT id, ''' + LibDb.Replace('''', '''''') + ''', '''', ''tyu1b'', 0 ' +
     'FROM files WHERE lower(path) LIKE ''%\libcopy.pas'' OR lower(path) LIKE ''%\libcopy2.pas''');
   var N: Integer:= TT3.Sql(pFx, FProjDb, 'SELECT file_id FROM project_copies').Count;
@@ -191,7 +192,7 @@ begin
   Want(U2, 'X7 a site inside the copy (System.JSON''s shape in Loader) -> LibCore.TBase (InCopy)', 'LibCopy', 'TBase', 'InCopy', 'LibCore.TBase');
   Want(U2, 'X8 the scoped project value with the copy row -> LibCore.TPlain (U2)', 'TyuUse', 'TPlain', 'U2', 'LibCore.TPlain');
   // phase 3: the row removed again -- the stream clears its own targets
-  Rc:= TT47.SqliteExec(TPath.Combine(TPath.GetDirectoryName(TT3.Exe), 'sqlite3.dll'), FProjDb, CCopiesDdl + '; DELETE FROM project_copies');
+  Rc:= TT47.SqliteExec(TDLCompanions.Sqlite64, FProjDb, CCopiesDdl + '; DELETE FROM project_copies');
   var Rz: TDLProcResult:= TT3.Go(pFx, ['index', '--project', Dproj, '--db', FProjDb, '--library-db', LibDb, '--resolve-only']);
   var U3: TTwinRows:= UseRows;
   FRec.Add('I7 resolve pass without the copy row', (Rc = 0) and (Rz.ExitCode = 0), Rz.Both);

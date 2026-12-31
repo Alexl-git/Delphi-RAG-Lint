@@ -13,6 +13,7 @@ uses
   System.Diagnostics,
   System.Generics.Collections,
   DLB.Discover,
+  DLB.ELog,
   DLT.TempGrowth,
   DLB.Inputs,
   DLB.Load,  // dl:ok uses-global-census@b5f5 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
@@ -130,6 +131,7 @@ type
     FShardCount: Integer;
     FFilterLines: TArray<string>;
     FGrowth: TDLTempGrowth;
+    FELog: TDLBELog;
     FInputRows: TArray<TDLBInputRow>;
     FMissingInputs: TArray<TDLBInputRow>;
     FInputSkips: TArray<string>;
@@ -332,6 +334,7 @@ end;
 destructor TDLBattery.Destroy;
 begin
   FGrowth.Free;
+  FELog.Free;
   FJobs.Free;
   FLoad.Free;
   inherited;
@@ -1060,6 +1063,7 @@ begin
   var Grown: TArray<string>:= FGrowth.NewDirs;
   var GrowthOk: Boolean:= Length(Grown) = 0;
   Say(TDLTempGrowth.Report(Grown));
+  Say(TDLBELog.Report(FELog.NewEntries));
   var Incomplete: Boolean:= (Length(FMissingInputs) > 0) or (Length(FInputSkips) > 0);
   Result:= N.ExitCode(GrowthOk, Incomplete, FOpt.StrictInputs);
   var Green: Boolean:= Result <> EXIT_RED;
@@ -1111,6 +1115,7 @@ begin
   BuildJobs;
   { H01 growth guard: snapshot now, compare at the end }
   FGrowth:= TDLTempGrowth.Create(TDLTempGrowth.DefaultRoots);
+  FELog:= TDLBELog.Create(TDLBELog.DefaultRoot);
   FBeatEvery:= Max(0.0, FOpt.HeartbeatMin);
   FLastBeat:= TStopwatch.StartNew;
   TDLBReport.Banner('BATTERY STARTED', [
