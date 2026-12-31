@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV318FlagsTest.Lint_Timeout_IsRefused
+	.edits
+	.strict
+@TDLTV318FlagsTest.Rename_Timeout_IsRefused
+	.negative
+	.word
+	.zero

@@ -5969,6 +5969,7 @@ begin
       Writeln(ErrOutput, 'ERROR: lint --verify-edits / --verify-strict needs --fix (it checks the --apply write)');
       Exit(2);
     end;
+    if VerifyWaitRefused('lint') then Exit(2);
     { these two write through a build of their own and never reach the check }
     if AArgs.Apply and (SameText(AArgs.FixRule, REDUNDANT_CAST_RULE_ID) or MatchText(AArgs.FixRule, UNWITH_FIX_RULE_IDS)) then
     begin

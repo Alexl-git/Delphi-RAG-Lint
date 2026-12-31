@@ -523,6 +523,7 @@ begin
   Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
   Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
+  Writeln('                               --timeout-ms below 1 or not a whole number = refused, exit 2');
   Writeln('  drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PATH]');
   Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment');
   Writeln('  drag-lint document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
@@ -1398,7 +1399,7 @@ begin
   Writeln('  drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (a stale writable project index is reindexed incrementally first; stderr ''drag-lint: notice: stale-index -- ...''; --notices-file holds a stale-index notice row, never the --json findings)');
   Writeln('       see wiki page: stale-index-reindex');
   Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
-  Writeln('       see wiki page: verify-before-write');
+  Writeln('       --timeout-ms below 1 or not a whole number = refused, exit 2; see wiki page: verify-before-write');
   Writeln('  drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-unresolved] (documentation rule, ON, warning: a cref in a doc comment names a type or member that neither the project index nor the library index declares)');
   Writeln('       see wiki page: doc-cref');
   Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)');
@@ -1928,7 +1929,7 @@ begin
     Writeln('  drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (a stale writable project index is reindexed incrementally first; stderr ''drag-lint: notice: stale-index -- ...''; --notices-file holds a stale-index notice row, never the --json findings)');
     Writeln('       see wiki page: stale-index-reindex');
     Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
-    Writeln('       see wiki page: verify-before-write');
+    Writeln('       --timeout-ms below 1 or not a whole number = refused, exit 2; see wiki page: verify-before-write');
     Exit;
   end;
   if pVerb = 'allow' then
@@ -2371,6 +2372,7 @@ begin
     Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
     Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
     Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
+  Writeln('                               --timeout-ms below 1 or not a whole number = refused, exit 2');
     Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] - rename a whole unit, all places or none');
     Writeln('       see wiki page: Rename-Unit');
     Exit;

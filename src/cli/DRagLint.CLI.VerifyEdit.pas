@@ -74,6 +74,12 @@ type
 /// </remarks>
 function CheckBeforeWrite(const pArgs: TArgs; const pWrite: TPlannedWrite): TWriteCheck;
 
+/// <summary>Refuses a --timeout-ms that is no whole number from 1; it used to mean the default time.</summary>
+/// <param name="pVerb">The verb, for the message.</param>
+/// <returns>True when the value was refused; the ERROR line is written then. The caller ends with exit code 2.</returns>
+/// <remarks>Reads ParamStr: the parsed TimeoutMs cannot tell a typed 0 from no flag.</remarks>
+function VerifyWaitRefused(const pVerb: string): Boolean;
+
 /// <summary>Runs `verify-edit`.</summary>
 /// <param name="pArgs">Target = the unit; GhostBuffer, ProjectPath, DbPaths, TimeoutMs, LspDelphiExe, LspDelphiBits,
 /// LspTraceFile, AsJson and Format as parsed. --delphi-lsp-config, --max-dependants and --stdin are read from ParamStr.</param>
@@ -896,6 +902,14 @@ begin
     if ParamStr(I) = pFlag then Exit(ParamStr(I + 1));
 end;
 
+function VerifyWaitRefused(const pVerb: string): Boolean;
+begin
+  var Wait: string:= OptionValue('--timeout-ms', '');
+  Result:= (Wait <> '') and (StrToIntDef(Wait, 0) < 1);
+  if Result then
+    Writeln(ErrOutput, 'ERROR: ', pVerb, ': --timeout-ms must be a whole number of milliseconds, 1 or more, got: ', Wait);
+end;
+
 { One request and its answer; the exit code. }
 function Answer(pVerifier: TVerifier; const pFile, pBuffer: string; const pOpts: TOptions): Integer;
 begin
@@ -1012,12 +1026,7 @@ begin
     Writeln(ErrOutput, 'ERROR: ', VERB, ': name one unit, or give --stdin and one unit per line');
     Exit(EXIT_UNCHECKED);
   end;
-  var Wait: string:= OptionValue('--timeout-ms', '');
-  if (Wait <> '') and (StrToIntDef(Wait, 0) < 1) then
-  begin
-    Writeln(ErrOutput, 'ERROR: ', VERB, ': --timeout-ms must be a whole number of milliseconds, 1 or more, got: ', Wait);
-    Exit(EXIT_UNCHECKED);
-  end;
+  if VerifyWaitRefused(VERB) then Exit(EXIT_UNCHECKED);
   if not ReadOptions(pArgs, VERB, pArgs.ProjectPath, (if Length(pArgs.DbPaths) > 0 then pArgs.DbPaths[0] else ''), Opts) then Exit(EXIT_UNCHECKED);
   if not ExplicitDbsExist(pArgs, VERB) then Exit(EXIT_UNCHECKED);
   Opts.Json:= FromStdIn or pArgs.AsJson or SameText(pArgs.Format, 'json');
