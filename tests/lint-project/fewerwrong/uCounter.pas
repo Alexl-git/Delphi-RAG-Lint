@@ -19,6 +19,7 @@ type
     procedure Add(pValue: Integer; pTwice: Boolean);
     procedure AddInBranch(pValue: Integer; pTwice: Boolean);
     procedure Scale(pValue: Integer);
+    procedure ScaleInBranch(pValue: Integer);
     procedure Show;
     procedure ShowInBranch;
     procedure Nothing;
@@ -91,6 +92,14 @@ end;
 
 procedure TCounter.Scale(pValue: Integer); // HIT method-could-be-static
 begin
+  Writeln(2 * pValue);
+end;
+
+procedure TCounter.ScaleInBranch(pValue: Integer); // HIT method-could-be-static
+begin
+  {$IFDEF WIRED}
+  while pValue > 0 do Dec(pValue); { no name that the other branch does not have }
+  {$ENDIF}
   Writeln(2 * pValue);
 end;
 

@@ -69,9 +69,10 @@ function MarksOf(const pUnit: string): TArray<string>;
 begin
   Result:= nil;
   var Text: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(FIXTURE + '\' + pUnit + '.pas'));
+  var Marker: TRegEx:= TRegEx.Create('// HIT ([\w\-, ]+)$');
   for var I: Integer:= 0 to High(Text) do
   begin
-    var Mark: TMatch:= TRegEx.Match(Text[I], '// HIT ([\w\-, ]+)$');
+    var Mark: TMatch:= Marker.Match(Text[I]);
     if not Mark.Success then Continue;
     for var Rule: string in Mark.Groups[1].Value.Split([',']) do Result:= Result + [Format('%s:%.4d %s', [pUnit, I + 1, Trim(Rule)])];
   end;

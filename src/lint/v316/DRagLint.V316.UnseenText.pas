@@ -13,7 +13,8 @@ type
   /// routine counts); unused-global, unused-private-member (the text of the unit); unused-public-symbol and unused-global for a name of the
   /// interface section (every file of the index that names the unit; a routine that "is only referenced within its own unit": every other file). A finding
   /// whose name does not stand there is kept, so an include file alone silences nothing, except for method-could-be-static and
-  /// empty-procedure-body: they speak of the whole body. An include file that is not found can name anything, but not one in front of the
+  /// empty-procedure-body: they speak of the whole body. method-could-be-static stays when the unread part names nothing that the read part of
+  /// the routine does not name too. An include file that is not found can name anything, but not one in front of the
   /// interface section: that is a file of defines.</remarks>
   TUnseenText = class
   public
@@ -35,6 +36,7 @@ uses
   System.StrUtils,
   System.SysUtils,
   DRagLint.Core.Encoding,
+  DRagLint.Core.NameRegEx, { TRegEx = TNameRegEx: letters of every alphabet }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Lint.Autofix,
   DRagLint.Lint.DirectiveNames,
@@ -44,14 +46,20 @@ uses
 const
   RULE_PUBLIC = 'unused-public-symbol';
   RULE_GLOBAL = 'unused-global';
+  RULE_STATIC = 'method-could-be-static';
   { parts of the two messages }
   IN_INTERFACE = '(interface section)';
   OWN_UNIT_ONLY = 'only referenced within its own unit';
   { the name is looked for in the routine of the finding }
   ROUTINE_RULES: array [0..2] of string = ('unused-parameter', 'write-only-local', 'overwrite-before-read');
   { the finding speaks of the whole body }
-  BODY_RULES: array [0..1] of string = ('method-could-be-static', 'empty-procedure-body');
+  BODY_RULES: array [0..1] of string = (RULE_STATIC, 'empty-procedure-body');
   UNIT_RULES: array [0..1] of string = (RULE_GLOBAL, 'unused-private-member');
+  NO_CODE = '//[^\n]*|''[^''\n]*''|\{[^}]*\}|\(\*.*?\*\)'; { comments and texts }
+  { words that name nothing of a class; Self and inherited are not among them }
+  PLAIN_WORDS: array [0..53] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'const', 'div', 'do', 'downto', 'else', 'end', 'except', 'finally', 'for', 'if',
+    'in', 'is', 'mod', 'nil', 'not', 'of', 'or', 'raise', 'repeat', 'shl', 'shr', 'then', 'to', 'try', 'until', 'var', 'while', 'xor', 'on', 'true', 'false', 'result',
+    'exit', 'break', 'continue', 'inc', 'dec', 'initialize', 'finalize', 'fillchar', 'move', 'length', 'setlength', 'high', 'low', 'ord', 'sizeof', 'assigned');
 
 type
   { The unread text of one source file. }
@@ -63,6 +71,7 @@ type
     FHasAny: Boolean; { a directive that can hide text stands in the file }
     FHead  : Integer; { line of the word interface; 0 = none }
     function LeftOut(AFirst, ALast: Integer): string;
+    function NamesNothingNew(AFirst, ALast: Integer): Boolean;
   public
     constructor Create(const APath: string);
     destructor Destroy; override;
@@ -109,7 +118,32 @@ end;
 { The code of the branches that are not built, without comments and texts. }
 function TUnseenFile.LeftOut(AFirst, ALast: Integer): string;
 begin
-  Result:= TRegEx.Replace(TAstParseCache.InactiveText(FPath, AFirst, ALast), '//[^\n]*|''[^''\n]*''|\{[^}]*\}|\(\*.*?\*\)', ' ', [roSingleLine]);
+  Result:= TRegEx.Replace(TAstParseCache.InactiveText(FPath, AFirst, ALast), NO_CODE, ' ', [roSingleLine]);
+end;
+
+{ Do the unread parts of a routine use only names that its read part uses too? The rule has judged those: none belongs to the class. }
+function TUnseenFile.NamesNothingNew(AFirst, ALast: Integer): Boolean;
+
+  function IsPlain(const AName: string; const AKnown: TStringList): Boolean;
+  begin
+    Result:= MatchText(AName, PLAIN_WORDS) or (AKnown.IndexOf(AName) >= 0);
+  end;
+
+begin
+  Result:= False;
+  var Read: TStringList:= TStringList.Create(dupIgnore, True, False);
+  try
+    var Lines: TArray<string>:= TEncoding.UTF8.GetString(TAstParseCache.Get(FPath).Src).Split([#10]);
+    var Code: string:= string.Join(#10, Copy(Lines, AFirst - 1, ALast - AFirst + 1));
+    for var Word: TMatch in TRegEx.Matches(TRegEx.Replace(Code, NO_CODE, ' ', [roSingleLine]), '(?<![.\w])[A-Za-z_]\w*') do Read.Add(Word.Value);
+    for var Hidden: THiddenName in FHidden.Names do
+      if InRange(Hidden.Line, AFirst, ALast) and not IsPlain(Hidden.Name, Read) then Exit;
+    for var Word: TMatch in TRegEx.Matches(LeftOut(AFirst, ALast), '[A-Za-z_]\w*') do
+      if not IsPlain(Word.Value, Read) then Exit;
+    Result:= True;
+  finally
+    Read.Free;
+  end;
 end;
 
 function TUnseenFile.Disproves(const AFinding: TLintFinding): Boolean;
@@ -120,15 +154,19 @@ begin
   var IsUnit: Boolean:= MatchText(AFinding.RuleId, UNIT_RULES);
   if not IsUnit and not RoutineRows(FPath, AFinding.StartLine, First, Last) then Exit(False);
   if FHidden.UnreadIn(Max(First, FHead), Last) <> '' then Exit(True);
-  if MatchText(AFinding.RuleId, BODY_RULES) then
+  if not MatchText(AFinding.RuleId, BODY_RULES) then
   begin
+    var Name: string:= NameIn(AFinding);
+    Result:= (Name <> '') and (FHidden.Has(Name, First, Last) or
+      TRegEx.IsMatch(LeftOut(First, Last), '\b' + TRegEx.Escape(Name) + '\b', [roIgnoreCase]));
+  end
+  else
+  begin
+    if SameText(AFinding.RuleId, RULE_STATIC) then Exit(not NamesNothingNew(First, Last));
     for var Hidden: THiddenName in FHidden.Names do
-      if (Hidden.Line >= First) and (Hidden.Line <= Last) then Exit(True);
-    Exit(TRegEx.IsMatch(LeftOut(First, Last), '[A-Za-z_]'));
+      if InRange(Hidden.Line, First, Last) then Exit(True);
+    Result:= TRegEx.IsMatch(LeftOut(First, Last), '[A-Za-z_]');
   end;
-  var Name: string:= NameIn(AFinding);
-  Result:= (Name <> '') and (FHidden.Has(Name, First, Last) or
-    TRegEx.IsMatch(LeftOut(First, Last), '\b' + TRegEx.Escape(Name) + '\b', [roIgnoreCase]));
 end;
 
 class function TUnseenText.Keep(const AStore: ISymbolStore; const AFindings: TArray<TLintFinding>): TArray<TLintFinding>;

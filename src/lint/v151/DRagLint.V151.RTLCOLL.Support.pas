@@ -674,6 +674,10 @@ procedure TScan.ReadTypes;
 const
   BODY_EDGES = '\bend\b|=\s*(?:packed\s+)?(?:class|record|object|interface)\b(?!\s*(?:;|of\b|\([^)]*\)\s*;))|:\s*(?:array\b[^;]*?\bof\s+)?(?:packed\s+)?record\b';
 begin
+  { groups of the pattern of a class: its parent, the class that a helper helps, the semicolon of a class without a body }
+  const GROUP_PARENT = 2;
+  const GROUP_HELPED = 3;
+  const GROUP_END = 4;
   var Text: string:= Slice(FMasked, FRanges[0]);
   var Outside: string:= Text;
   var Edges: TRegEx:= TRegEx.Create(BODY_EDGES, [roIgnoreCase]);
@@ -682,9 +686,9 @@ begin
   begin
     var Decl: TTypeDecl:= Default(TTypeDecl);
     Decl.Name:= LowerCase(M.Groups[1].Value);
-    for var G: Integer:= 2 to Min(3, M.Groups.Count - 1) do
+    for var G: Integer:= GROUP_PARENT to Min(GROUP_HELPED, M.Groups.Count - 1) do
       if M.Groups[G].Value <> '' then Decl.Parent:= LowerCase(BaseTypeName(M.Groups[G].Value));
-    if (M.Groups.Count > 4) and (M.Groups[4].Value <> '') then
+    if (M.Groups.Count > GROUP_END) and (M.Groups[GROUP_END].Value <> '') then
     begin
       { a forward declaration says nothing; "class(TBase);" is a class without a body }
       if Decl.Parent = '' then Continue;
@@ -844,10 +848,11 @@ var
 begin
   if IsLocal(AIdx, AName) then Exit(Body(AIdx));
   if not IsShared(AName) then Exit(FMasked);
-  Result:= '';
+  var Bodies: TArray<string>:= nil;
   var Owner: string:= OwnerOf(AIdx, AName, Flag);
   for var I: Integer:= 1 to High(FRanges) do
-    if not IsLocal(I, AName) and (OwnerOf(I, AName, Flag) = Owner) then Result:= Result + Body(I) + #10;
+    if not IsLocal(I, AName) and (OwnerOf(I, AName, Flag) = Owner) then Bodies:= Bodies + [Body(I)];
+  Result:= string.Join(#10, Bodies);
 end;
 
 function TScan.CreatedIn(AIdx: Integer; const AName: string): Boolean;

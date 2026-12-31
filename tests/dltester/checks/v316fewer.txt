@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV316FewerRefactorTest.LazyInit
+	.branch
+	.control
+	.include
+TDLTV316FewerRefactorTest.NarrowParam
+TDLTV316FewerRefactorTest.RedundantCast
+@TDLTV316FewerRulesTest.MarkOfAQueryInALoop
+	.index
+	.no index
+@TDLTV316FewerRulesTest.MarkedLinesOnly
+	.fields
+	.head
+	.inherited
+	.kept
+	.outer
+	.table
+	.unseen
+TDLTV316FewerRulesTest.MissingIncludeFile
+TDLTV316FewerRulesTest.OneFileAgrees

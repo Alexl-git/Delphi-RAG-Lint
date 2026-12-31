@@ -6,7 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.16.0 -- unreleased
 
 ### Fewer wrong findings
-- **Names in include files and in left-out branches.** `unused-parameter`, `write-only-local`, `overwrite-before-read`, `unused-global`, `unused-private-member`, `unused-public-symbol`, `method-could-be-static` and `empty-procedure-body` no longer say "nobody uses this" when the name stands in a file taken in with `{$I ...}`, or in a branch of a conditional that this build leaves out. An include file that is not found can use anything.
+- **Names in include files and in left-out branches.** `unused-parameter`, `write-only-local`, `overwrite-before-read`, `unused-global`, `unused-private-member`, `unused-public-symbol`, `method-could-be-static` and `empty-procedure-body` no longer say "nobody uses this" when the name stands in a file taken in with `{$I ...}`, or in a branch of a conditional that this build leaves out. An include file that is not found can use anything, except one in front of the word `interface`: that is a file of defines.
 - `dictionary-get-without-check` tells the fields of two classes of one unit apart when they have the same name. Before, a field of another type was reported as a dictionary, and a real one was missed.
 - `thread-not-waited-for` (off) sees a loop that waits for a Boolean the thread sets as its last act, and for `Finished`, and a form that cannot be closed while the thread runs (`CanClose := not FBusy`).
 - `review-marker-unused`: a check of one file without an index no longer calls a mark of `query-in-loop` unused. Only the index knows that a called routine runs a query.

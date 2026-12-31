@@ -47,7 +47,7 @@ type
     procedure NoteWords(const pCode: string; pLine: Integer);
     function LinesOf(const pPath: string): TSourceLines;
     function CanSee(const pPath, pUnitFile: string): Boolean;
-    function IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean;
+    class function IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean; static;
     function InIncludes(const pTexts: TArray<string>; pFirst: Integer; const pFolder, pName: string; pKind: TUnreadMention; pDepth: Integer): string;
   public
     /// <param name="pConn">The connection of the project index.</param>
@@ -181,17 +181,16 @@ begin
 end;
 
 { Does the name at pAt (1-based) of a line count? }
-function TUnreadText.IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean;
+class function TUnreadText.IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean;
 begin
   if pKind = umAny then Exit(True);
   var Before: string:= Copy(pCode, 1, pAt - 1).TrimRight(['&']);
   var Behind: string:= Copy(pCode, pAt + Length(pName), MaxInt).TrimLeft;
   var IsHeader: Boolean:= TNameRegEx.IsMatch(Before, '\b(?:procedure|function|constructor|destructor|property)\s+(?:\w+\s*\.\s*)*$', [roIgnoreCase]);
   if pKind = umValue then Exit(not IsHeader and not Behind.StartsWith('('));
-  var IsDeclared: Boolean:= IsHeader or
-    not Before.TrimRight.EndsWith('.') and TNameRegEx.IsMatch(Behind, '^(?:,\s*&?\w+\s*)*:(?!=)') or
-    (Before.Trim = '') and TNameRegEx.IsMatch(Behind, '^(?:<[^>]*>\s*)?=') or
-    TNameRegEx.IsMatch(Before, '\b(?:type|const|var)\s+$', [roIgnoreCase]);
+  var IsTyped: Boolean:= not Before.TrimRight.EndsWith('.') and TNameRegEx.IsMatch(Behind, '^(?:,\s*&?\w+\s*)*:(?!=)');
+  var IsDefined: Boolean:= (Before.Trim = '') and TNameRegEx.IsMatch(Behind, '^(?:<[^>]*>\s*)?=');
+  var IsDeclared: Boolean:= IsHeader or IsTyped or IsDefined or TNameRegEx.IsMatch(Before, '\b(?:type|const|var)\s+$', [roIgnoreCase]);
   Result:= IsDeclared = (pKind = umDeclared);
 end;
 
