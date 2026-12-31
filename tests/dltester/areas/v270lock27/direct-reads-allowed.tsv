@@ -68,6 +68,7 @@ sql\DRagLint.FieldRepo.RegenBuild.pas	1	backup, plan, manifest or snapshot data 
 sql\DRagLint.FieldRepo.RegenBuildFb.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
 sql\DRagLint.FieldRepo.RegenPlan.pas	3	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
 sql\DRagLint.FieldRepo.RegenVerifyFb.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.SetupLike.pas	1	the repository, a SQLite file, copied for the plan: neither source nor settings
 sql\DRagLint.FieldRepo.SqlBackup.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
 sql\DRagLint.FieldRepo.TextBackup.pas	2	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
 sql\DRagLint.PipeMod.Job.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
