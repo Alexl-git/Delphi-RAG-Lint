@@ -53,4 +53,13 @@ begin
     B.Free;
   end;
 end;
+procedure Calm;
+var
+  Loud: Integer;
+begin
+  Loud := 1;
+  {$I calm.inc}
+  Loud := 2;
+  Writeln(Loud);
+end;
 end.

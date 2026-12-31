@@ -548,6 +548,20 @@ function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): s
 /// <returns>True also for an edit that removes no name at all. Comments, literals, `var` and `uses` are no names.</returns>
 function TakesOneOf(const ANames: TArray<string>; const AEdit: TTextEdit; ALines: TStringList): Boolean;  // dl:ok unused-public-symbol@2bda -- REVIEWED 2026-12-26 W42: DLT.V290w42.Encodings.pas calls it, the check has no other door
 
+/// <summary>The name a finding speaks of, without its qualifiers.</summary>
+/// <param name="AFinding">The finding.</param>
+/// <param name="ALines">The lines of its file.</param>
+/// <returns>Its symbol, else the first quoted name of its message, else the name at its place when the message has that word; '' = none.</returns>
+function NameOfFinding(const AFinding: TLintFinding; ALines: TStrings): string;
+
+/// <summary>The lines of the innermost routine around a line.</summary>
+/// <param name="AFile">The source file, parsed through the parse cache.</param>
+/// <param name="ALine">1-based line.</param>
+/// <param name="AFirst">First line of the routine; 0 outside one.</param>
+/// <param name="ALast">Its last line; 0 outside one.</param>
+/// <returns>False outside a routine.</returns>
+function RoutineRows(const AFile: string; ALine: Integer; out AFirst, ALast: Integer): Boolean;
+
 implementation
 
 uses
@@ -594,8 +608,6 @@ const
   SAME_CODE  = 'another fix of the rule rewrites the same code; run --fix again';
   OTHER_NAME = 'the place holds another name than the finding; reindex and run --fix again';
 
-{ The name a finding speaks of, without its qualifiers: its symbol, else the first quoted name of its message, else the name at
-  its place when the message has that word; '' = none. }
 function NameOfFinding(const AFinding: TLintFinding; ALines: TStrings): string;
 const
   NAME_AT_PLACE = '^[A-Za-z_][\w.]*';
@@ -1075,7 +1087,6 @@ begin
   Result:= AReason <> '';
 end;
 
-{ The first and last 1-based line of the routine that holds line ALine of AFile, the innermost one; False outside a routine. }
 function RoutineRows(const AFile: string; ALine: Integer; out AFirst, ALast: Integer): Boolean;
 
   procedure Visit(const N: TTSNode);

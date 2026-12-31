@@ -285,6 +285,7 @@ uses
   , DRagLint.Lint.ClassMetrics
   , DRagLint.Lint.TaintRules
   , DRagLint.Lint.DocRules
+  , DRagLint.V316.UnseenText
   , DRagLint.V270.OptIn { 2.7 NEWRULE27-A: the project rules lint-all / lint-project opt in }
   , DRagLint.V220.TypedFacts { 2.2 LSPS3: coverage line of the typed rules }
   , DRagLint.Lint.SchemaRules { 1.53 FR-LINT } // dl:unit DRagLint.Lint.SchemaRules accepted -- SCHEMA_LENGTH_BOUND_RULE and SCHEMA_MAXLEN_DRIFT_RULE are the rule ids of the two schema rules; the CLI names them only to route the rule selection (AddAll / LintRuleWants), the rules themselves live in that unit
@@ -5217,6 +5218,13 @@ end;
 /// in every run, index or not: Run is handed no opt-in list for them, so none is evaluated (--rule<id>
 /// excepted) -- except LINT_FILE_OPTIN_ON, which DoLint opts in whenever the store holds the file.</remarks>
 function LintUnjudgedMarkerRules(const AArgs: TArgs; AStoreSeen: Boolean): TArray<string>;
+const
+  { 2.16: rules of one file that ask the index about a called routine, a type or a member. Without it they find less (measured with and without on
+    88 files of four code bases), so a mark of theirs may still be needed. }
+  INDEX_ASKING_RULES: array[0..20] of string = ('query-in-loop', 'argument-equals-default', 'assignment-narrows', 'class-passed-as-interface', 'exhaustive-enum-case', 'explicit-default-property-reference',
+    'identifier-case-mismatch', 'length-zero-compare', 'local-hides-unit-level-name', 'local-only-out-arg', 'lossy-cast', 'manual-min-max', 'member-hides-ancestor-member',
+    'missing-const-param', 'public-writable-field', 'same-variable-two-var-params', 'stream-read-result-ignored', 'unused-parameter', 'var-param-could-be-out',
+    'var-param-never-written', 'variant-record-punning');
 
   procedure AddAll(const AIds: array of string);
   begin
@@ -5248,6 +5256,7 @@ begin
     AddAll(LINT_GATE_PROJECT_RULES);
     AddAll(LINT_GATE_CLASS_METRICS);
     AddAll(['used-unit-not-resolvable']);
+    AddAll(INDEX_ASKING_RULES);
   end;
 end;
 
@@ -7055,6 +7064,7 @@ begin
                   and SameText(TPath.GetFullPath(F.FilePath), TPath.GetFullPath(EffPath))) then FragKept:= FragKept + [F];
         Findings:= FragKept;
       end;
+      Findings:= TUnseenText.Keep(FlowStore, Findings);     { 2.16: names in include files and left-out branches }
       Findings:= DropUnitExcludedFindings(Cfg, Findings);   { 1.52 D1 unit-scope rule_overrides }
       { Free cached tree after single-file lint }
       TraceLintChecker('after-checkers');
@@ -9889,6 +9899,7 @@ begin
     configured glob. Pinned by
     DLTester DLT.T4fs8.LintallExcludePaths. }
   Findings:= DropUsesFragmentParseErrors(Store, Findings);   { 152c lane INCR (M4) }
+  Findings:= TUnseenText.Keep(Store, Findings);              { 2.16: names in include files and left-out branches }
   Findings:= DropUnitExcludedFindings(Cfg, Findings);         { 1.52 D1 unit-scope rule_overrides }
   LintPhase(Format('exclude_paths filter (%d findings)', [Length(Findings)]));
   begin

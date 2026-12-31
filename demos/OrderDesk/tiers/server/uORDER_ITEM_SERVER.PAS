@@ -10,7 +10,7 @@ interface
 uses
   uMicServerListService,
   iORDER_ITEM,
-  IuMicObject,
+  uMicThreadStorage,
   iLoggingServiceP;
 
 type

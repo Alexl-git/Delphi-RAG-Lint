@@ -1118,6 +1118,17 @@ begin
   end;
 end;
 
+{ 2.16: Exception.RaiseOuterException(ENew.Create(..)) raises ENew. Read in the body text: the index has no raise there. }
+function RaisedAsOuter(const AStore: ISymbolStore; const ASym: TSymbol; const ATypeName: string): Boolean;
+begin
+  var BodyFile: Int64:= if ASym.ImplFileId > 0 then ASym.ImplFileId else ASym.FileId;
+  var Lines: TArray<string>:= FileLinesCached(AStore.GetFilePath(BodyFile));
+  var First: Integer:= Max(ASym.ImplStartLine, 1);
+  var Body: string:= string.Join(' ', Copy(Lines, First - 1, Min(ASym.ImplEndLine, Length(Lines)) - First + 1));
+  Result:= ContainsText(Body, 'OuterException') and TRegEx.IsMatch(Body, '\b(?:Raise|Throw)OuterException\s*\(\s*(?:\w+\.)*' +
+    TRegEx.Escape(ATypeName.Substring(ATypeName.LastIndexOf('.') + 1)) + '\s*\.\s*Create', [roIgnoreCase]);
+end;
+
 { FPHARV27-A (2.7): a routine handed over as an ARGUMENT and run by the callee raises through ASym like a direct
   call: RunLive(Rec, Script), whose body calls its parameter. The walk above follows calls only, so the documented
   exception of Script read as never raised. Accepted when all three are on record: ASym takes the address of the
@@ -2410,6 +2421,8 @@ begin
             end;
         end;
         if (not Raised) and LibraryCalleeRaisesType(AStore, ASym, DE.TypeName) then
+          Raised:= True;
+        if (not Raised) and RaisedAsOuter(AStore, ASym, DE.TypeName) then
           Raised:= True;
         // 2.4.0 FPFIX24-8 P2-alt: the engine-written `via <routine>` tag, while that call stands.
         if (not Raised) and ViaTagStillHolds(AStore, ASym, DE.Desc) then

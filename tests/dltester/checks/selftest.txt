@@ -31,6 +31,13 @@ TDLFbTurnCases.DeadHolderGivesItBack
 TDLFbTurnCases.EmbedTakesTheTurn
 TDLFbTurnCases.ReleaseFromAnotherThread
 TDLFbTurnCases.SecondProcessWaitsAndSaysWho
+@TDLFbTurnCases.StoodStillIsRepeated
+	.LastTry
+	.NoFault
+	.OtherMessage
+	.SecondTry
+	.TooOften
+	.WithoutTheTurn
 TDLGuiWatchCases.DialogOfAProgram
 TDLGuiWatchCases.DialogOfTheTester
 TDLGuiWatchCases.HangingBodyIsLeftBehind

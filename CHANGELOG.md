@@ -10,6 +10,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.
 - The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
 
+### Field repository
+- The demo with three tiers (`demos\OrderDesk\tiers`) compiles again with units that `repo gen-orm` and `repo gen-dataservice` write into empty folders. Since 2.15.0 `IThreadStorage` stands in `uMicThreadStorage`, and the demo did not know that. A test now writes the units anew and compares them.
+
 ### Editor and engine
 - **The 32-bit engine can use 4 GB of addresses** instead of 2, so larger projects fit. Its findings are those of the 64-bit engine.
 - **A command that runs out of memory never looks finished.** It says `FATAL: out of memory` and ends with exit code 3, and the 32-bit engine names the 64-bit one. Before, `query find --decl-contains` could print a part of its matches with exit code 0, and other commands could end with 1, which means "nothing found".
@@ -17,6 +20,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - 32-bit engine: `index --workers` with a high number no longer ends with `Thread creation error`; it takes at most 8 workers.
 - 32-bit engine: `hover` and `check-init` on a large index are fast again. An index of 965 MB did not fit into 2 GB of addresses and was read piece by piece: a hover took 12 seconds, now 2.4.
 - `lsp --proxy`: a DelphiLSP that does not end after the editor has closed the session is ended after 30 seconds (120 seconds when the editor did not ask for a shutdown). Before, the proxy waited for it without a limit and stayed in memory.
+
+### Fewer wrong findings
+- **Names in include files and in left-out branches.** `unused-parameter`, `write-only-local`, `overwrite-before-read`, `unused-global`, `unused-private-member`, `unused-public-symbol`, `method-could-be-static` and `empty-procedure-body` no longer say "nobody uses this" when the name stands in a file taken in with `{$I ...}`, or in a branch of a conditional that this build leaves out. An include file that is not found can use anything, except one in front of the first declaration of the unit: that is a file of defines.
+- `dictionary-get-without-check` tells the fields of two classes of one unit apart when they have the same name. Before, a field of another type was reported as a dictionary, and a real one was missed.
+- `thread-not-waited-for` (off) sees a loop that waits for a Boolean the thread sets as its last act, and for `Finished`, and a form that cannot be closed while the thread runs (`CanClose := not FBusy`).
+- `review-marker-unused`: a check of one file without an index no longer calls a mark unused when its rule asks the index, such as `query-in-loop`, `member-hides-ancestor-member` or `lossy-cast` (21 rules). Without an index these rules find less, so the mark may be needed.
+- `doc-drift` knows that `Exception.RaiseOuterException(EMine.Create(...))` raises `EMine`.
+- `class-passed-as-interface` (off) is silent when the called routine puts the object into a variable or a field at once: that takes the reference.
+
+### Refactoring
+- `lazy-init --defer`, `narrow-param` and the fix of `redundant-cast` refuse (`unread-code`) when a name they depend on also stands in an include file or in a left-out branch, which the index has not read. Before, the edit could break another build. The rules `parameter-type-too-wide` and `redundant-cast`, which use the same plan, are silent there.
 
 ## v2.15.0 -- 2026-12-31
 
