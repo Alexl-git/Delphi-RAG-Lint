@@ -76,7 +76,7 @@
       "verb": "repo",
       "sub": "migrate",
       "example": "drag-lint repo migrate --project <App.dproj> --apply",
-      "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 13 -> 14: 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-14 file prints already at schema 14)",
+      "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--undo] [--apply] (schema 1 .. 14 -> 15: 15 adds DL_FIELDS_INFO.LONG_LABEL and SENSITIVE (repo long-label, repo sensitive, 2.15); 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-15 file prints already at schema 15; the rows of every table are counted before and after, a difference writes nothing; --undo takes a schema-15 file back to schema 14 for a drag-lint before 2.15 and says how many long labels and marks get lost, dry run unless --apply, <repo>.before-undo-<yyyymmdd-hhnnss>.txt first; no other command changes the schema of a file)",
       "flags": [
         {
           "name": "--repo",
@@ -85,6 +85,10 @@
         {
           "name": "--project",
           "arg": "<project file>"
+        },
+        {
+          "name": "--undo",
+          "summary": "take a schema-15 file back to schema 14; the long labels and marks are lost, a text backup is written first. A dry run without --apply."
         },
         {
           "name": "--apply"
@@ -134,9 +138,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.14.0",
-    "surfaceHash": "ec42ea9feecc69b7e4cbbbf97f0e72673a224d30e74e2da5cb3ab6a0112e2e8a"
+    "build": "2.15.0",
+    "surfaceHash": "5055f2e752403ee5e3341093feb53d0c4f2bb56b275cb074c652ec59088f6452"
   }
 }

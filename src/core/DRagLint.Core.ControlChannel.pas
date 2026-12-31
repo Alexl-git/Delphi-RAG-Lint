@@ -1966,6 +1966,14 @@ begin
     Reply(APipe, CONTROL_REPLY_UNKNOWN + #9 + Pid);
 end;
 
+{ How a program with this role ends after a stand-down. The verbs that write source files end with a code of their own. }
+function ExitText(const ARole: string): string;
+begin
+  Result:= 'exiting';
+  if ARole = 'lsp' then Result:= Result + ' 0'
+  else if MatchStr(ARole, ['index', 'lint-all', 'warm-rule-cache', 'data']) then Result:= Result + ' ' + IntToStr(CONTROL_EXIT_STOOD_DOWN);
+end;
+
 procedure TControlListener.ServeStandDown(APipe: THandle; AWaitMs: Integer);
 var
   Pid      : string ;
@@ -2034,7 +2042,7 @@ begin
 
   Line:= CONTROL_REPLY_EXITING + #9 + Pid;
   for D in FOwner.FDbs do Line:= Line + #9 + D;
-  Audit('shutdown honoured at ' + NowIso + ' -- asked by ' + Who + '; closed ' + IntToStr(Length(FOwner.FDbs)) + ' store(s), exiting 0');
+  Audit('shutdown honoured at ' + NowIso + ' -- asked by ' + Who + '; closed ' + IntToStr(Length(FOwner.FDbs)) + ' store(s), ' + ExitText(FOwner.FRole));
   Reply(APipe, Line);
   FOwner.FReplied.SetEvent;
   Terminate;
