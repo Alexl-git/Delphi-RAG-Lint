@@ -78,6 +78,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.CLI.Common,
+  DRagLint.CLI.Support,
   DRagLint.CLI.RepoParamArray,
   DRagLint.CLI.RepoModel,
   DRagLint.CLI.RepoPaths,
@@ -500,6 +501,21 @@ begin
   Result:= '';
 end;
 
+{ 2.18: the unit pName when an index shows that it runs code at the start or the end of the program; '' = it does not, or no index has it }
+function UnitWithStartCode(const pStores: TArray<ISymbolStore>; const pName: string): string;
+begin
+  Result:= '';
+  for var St: ISymbolStore in pStores do
+    for var U: TSymbol in St.FindSymbolsByExactName(pName) do
+      if U.Kind = skUnit then
+      begin
+        for var S: TSymbol in St.FindSymbolsByFile(St.GetFilePath(U.FileId)) do
+          if (S.Kind in [skInitialization, skFinalization]) or (S.IsClassMethod and (S.Kind in [skConstructor, skDestructor])) then
+            Exit(U.Name);
+        Exit;
+      end;
+end;
+
 type
   { 2.6 ORMRESID26: the answers a resolver gave in this run; an interface, so it lives as long as the closure that holds it }
   IResolverAnswers = interface
@@ -546,9 +562,9 @@ end;
   units = '' (the generator's own table decides). nil when no DB is given or none opens.
   v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
   a compiler intrinsic (Integer) is System, never a library enum value of that name.
-  2.11: '@file:X' (ORM_UNIT_FILE_QUERY) = the file of unit X.
+  2.11: '@file:X' (ORM_UNIT_FILE_QUERY) = the file of unit X. 2.18: '@init:X' (ORM_UNIT_START_QUERY) = X when it runs code at start.
   2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; each question reaches the index once. }
-function IndexUnitResolver: TOrmUnitResolver;
+function IndexUnitResolver(const pDbs: TArray<string>): TOrmUnitResolver;
 var
   Stores: TArray<ISymbolStore>;
   Ask: TOrmUnitResolver;
@@ -556,7 +572,7 @@ var
 begin
   Result:= nil;
   Stores:= nil;
-  for var Db: string in [CommandLineValue('--db', ''), CommandLineValue('--library-db', '')] do
+  for var Db: string in pDbs do
     if (Db <> '') and TFile.Exists(Db) then
     begin
       var Ok: Boolean;
@@ -585,6 +601,8 @@ begin
       end;
       if pSymbol.StartsWith(ORM_UNIT_FILE_QUERY, True) then
         Exit(UnitFileOf(Stores, pSymbol.Substring(Length(ORM_UNIT_FILE_QUERY))));
+      if pSymbol.StartsWith(ORM_UNIT_START_QUERY, True) then
+        Exit(UnitWithStartCode(Stores, pSymbol.Substring(Length(ORM_UNIT_START_QUERY))));
       if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
       begin
         var Units: TArray<string>:= nil;
@@ -607,6 +625,23 @@ begin
       Result:= Ask(pSymbol);
       Answers.Keep(pSymbol, Result);
     end;
+end;
+
+{ The indexes the unit names are looked up in: --db and --library-db. 2.18: --clean-uses finds what is not given, the index of --project
+  and the library index of its platform; nil = it found no project index. }
+function UnitIndexes(pCleanUses: Boolean): TArray<string>;
+begin
+  var Project: string:= CommandLineValue('--project', '');
+  var Db: string:= if pCleanUses then ResolveUsageDb(Project) else CommandLineValue('--db', '');
+  if pCleanUses and ((Db = '') or not TFile.Exists(Db)) then
+    Exit(nil);
+  var Library_: string:= CommandLineValue('--library-db', '');
+  Result:= [Db, Library_];
+  if not pCleanUses or (Library_ <> '') then
+    Exit;
+  var Args: TArgs:= Default(TArgs);
+  Args.ProjectPath:= Project;
+  Result:= Result + ResolveLibraryDbs(Args);
 end;
 
 { 1.66 ORMT2-D (T5): upgrade-orm-headers --fix-callers -- the resolved call sites of AssignI from the index of the calling
@@ -660,6 +695,7 @@ end;
 const
   EXIT_UNKNOWN_FLAG = 3; { the code of the global "Unknown argument" refusal }
   OVERWRITE_FLAG    = '--overwrite-edited';
+  CLEAN_USES_FLAG   = '--clean-uses'; { 2.18: update-orm }
   OTHER_VERB_FLAGS: array[0..15] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
     '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after', '--charset');
 
@@ -678,7 +714,7 @@ begin
     if not MatchText(pSub, ['gen-orm', 'update-orm']) and SameText(ParamStr(I), '--field-labels') then Exit(ParamStr(I));
     if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--new-key-reply') then Exit(ParamStr(I));
     if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--list-delete') then Exit(ParamStr(I));
-    if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
+    if not SameText(pSub, 'update-orm') and MatchText(ParamStr(I), ['--legacy-exit-codes', CLEAN_USES_FLAG]) then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), [OVERWRITE_FLAG, '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
   end;
@@ -720,7 +756,13 @@ begin
   Opt.Backup:= not CommandLineFlag('--no-backup');
   Opt.OverwriteEdited:= CommandLineValue(OVERWRITE_FLAG, '');
   Opt.LegacyExitCodes:= CommandLineFlag('--legacy-exit-codes');
-  Opt.Resolver:= IndexUnitResolver();
+  var CleanUses: Boolean:= CommandLineFlag(CLEAN_USES_FLAG);
+  Opt.Resolver:= IndexUnitResolver(UnitIndexes(CleanUses));
+  if CleanUses and not Assigned(Opt.Resolver) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': ', CLEAN_USES_FLAG, ' needs the index of the project: give --project <project file> of an indexed project, or --db <index>. No unit was changed.');
+    Exit(EXIT_FAIL);
+  end;
   Opt.Json:= pJson;
   Opt.IncludeEdited:= CommandLineFlag('--include-edited');
   { 1.66 ORMT2-B (T10): every --apply is recorded (manifest + before-bytes) unless --no-manifest }

@@ -49,7 +49,8 @@ function IsRepoFieldUsageSub(const pSub: string): Boolean;
 /// </remarks>
 function RunRepoFieldUsageVerb(const pSub, pProject: string; pJson: Boolean): Integer;
 
-/// <summary>The project index a read-only repo verb asks: --db when given, else the one the manifest names for --project.</summary>
+/// <summary>The project index a read-only repo verb asks: --db when given, else the one the manifest names for --project, else (2.18) the
+/// one at the usual place beside the project file.</summary>
 /// <param name="pProject">The --project value; '' = none.</param>
 /// <returns>The file, which may not exist; '' = none found or more than one.</returns>
 function ResolveUsageDb(const pProject: string): string;
@@ -138,7 +139,7 @@ begin
   Result:= '{"usage":[' + string.Join(',', VItems) + ']}';
 end;
 
-{ --db when given, else the project index the manifest names for --project; '' = none found. }
+{ --db when given, else the project index the manifest names for --project or the one at the usual place; '' = none found. }
 function ResolveUsageDb(const pProject: string): string;
 var
   VManifest: TIndexManifest;
@@ -147,7 +148,9 @@ begin
   Result:= CommandLineValue('--db');
   if (Result <> '') or (pProject = '') then Exit;
   VManifest:= LoadManifestForProject(ExtractFilePath(ParamStr(0)), pProject);
-  if ResolveOwnProjectDb(VManifest, pProject, Result, VClaimants) <> pdmUnique then Result:= '';
+  var VMatch: TProjectDbMatch:= ResolveOwnProjectDb(VManifest, pProject, Result, VClaimants);
+  { a project no manifest names: ResolveOwnProjectDb answers the usual place, where an index may be }
+  if (VMatch = pdmAmbiguous) or ((VMatch = pdmNone) and not FileExists(Result)) then Result:= '';
 end;
 
 function RunRepoFieldUsageVerb(const pSub, pProject: string; pJson: Boolean): Integer;

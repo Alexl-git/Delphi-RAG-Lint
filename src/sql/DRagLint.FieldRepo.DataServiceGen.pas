@@ -541,7 +541,7 @@ begin
         if not Assigned(pOptions.Resolver) and not pOptions.Json then
         begin
           pOut.Add('uses clauses not cleaned: no index (--db): a unit nothing needs stays listed -- run again with ' +
-            '--db <project index> to remove it');
+            '--clean-uses --project <project file>, or with --db <project index>, to remove it');
         end;
       end;
     SUB_GEN_DATASERVICE:
@@ -588,6 +588,23 @@ begin
   Result:= '';
   if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice']) or (SameText(pOptions.Sub, 'update-orm') and (ofoKeepOld not in pOptions.Form)) then
     Result:= OrmFormBaseUnchecked([pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir], pOptions.Form, pOptions.Resolver);
+end;
+
+{ 2.18: one line about the uses lists of all units; none when no list changes and none is kept for a reason }
+procedure AddUsesSummary(const pPlan: TArray<TOrmFileChange>; pOut: TStrings);
+begin
+  var Removed: Integer:= 0;
+  var Added: Integer:= 0;
+  var Kept: Integer:= 0;
+  for var C: TOrmFileChange in pPlan do
+    for var S: string in C.UsesChanges do
+    begin
+      Inc(Removed, Ord(S.StartsWith('uses -')));
+      Inc(Added, Ord(S.StartsWith('uses +')));
+      Inc(Kept, Ord(S.StartsWith('uses ?-')));
+    end;
+  if Removed + Added + Kept > 0 then
+    pOut.Add(Format('uses clauses: %d unit(s) taken out, %d added, %d kept with a reason', [Removed, Added, Kept]));
 end;
 
 procedure ReportPlan(const pOptions: TOrmVerbOptions; const pPlan: TArray<TOrmFileChange>;
@@ -646,6 +663,7 @@ begin
           pOut.Add('  caller ' + S);
       end;
   end;
+  AddUsesSummary(pPlan, pOut);
   Warned:= 0;
   HandLines:= 0;
   ToCheck:= 0;
