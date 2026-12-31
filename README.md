@@ -1168,7 +1168,7 @@ DelphiLSP advertises stays DelphiLSP's.
 
 `drag-lint-switch --vscode --status|--on|--off` toggles the `delphi-lsp` entry in a workspace's `.vscode\mcp.json` (backup on `--off`, restore on `--on`; refuses while VS Code runs).
 
-`drag-lint-switch --delphi --status|--on|--off` selects drag-lint as RAD Studio's language server for Pascal and restores the previous one (off by default; refuses while RAD Studio runs). RAD Studio gives such a server no project settings, so `lsp --proxy` sends DelphiLSP the project's `.delphilsp.json` itself (`--no-project-settings` switches that off; see the wiki page lsp-proxy-merge). `lsp --proxy --typefacts-on-save` (2.2) refreshes the typefacts sidecar for a saved project unit from DelphiLSP, within `--typefacts-budget-ms` per save.
+`drag-lint-switch --delphi --status|--on|--off` selects drag-lint as RAD Studio's language server for Pascal and restores the previous one (off by default; refuses while RAD Studio runs). RAD Studio gives such a server no project settings, so `lsp --proxy` sends DelphiLSP the project's `.delphilsp.json` itself, or settings made from the `.dproj` when that file is missing or old (2.16; no file is written; `--no-project-settings` switches that off; see the wiki page lsp-proxy-merge). `lsp --proxy --typefacts-on-save` (2.2) refreshes the typefacts sidecar for a saved project unit from DelphiLSP, within `--typefacts-budget-ms` per save.
 
 See **[docs/EDITORS.md](docs/EDITORS.md)**.
 

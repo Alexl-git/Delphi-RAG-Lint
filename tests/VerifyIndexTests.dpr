@@ -154,6 +154,7 @@ uses
   DRagLint.LSP.Proxy.Facts in '..\src\lsp\DRagLint.LSP.Proxy.Facts.pas',
   DRagLint.LSP.Proxy.Merge in '..\src\lsp\DRagLint.LSP.Proxy.Merge.pas',
   DRagLint.LSP.Proxy in '..\src\lsp\DRagLint.LSP.Proxy.pas',
+  DRagLint.LSP.Proxy.MakeSettings in '..\src\lsp\DRagLint.LSP.Proxy.MakeSettings.pas',
   DRagLint.LSP.Proxy.Settings in '..\src\lsp\DRagLint.LSP.Proxy.Settings.pas',
   DRagLint.LSP.Server in '..\src\lsp\DRagLint.LSP.Server.pas',
   DRagLint.LSP.SyntaxTree in '..\src\lsp\DRagLint.LSP.SyntaxTree.pas',

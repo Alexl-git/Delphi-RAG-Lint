@@ -25,6 +25,16 @@ The index of every project and library is made again once after this update.
 - **`undo-change` takes back more:** also `rename`, `document --apply` and `font-replace --apply`. These commands print the line to do it.
 - RAD Studio: the messages after a repair show what was written and what was refused; an engine error shows the line with the reason.
 
+### Language server
+- **Our language server in RAD Studio works for every project.** `lsp --proxy` gave DelphiLSP the settings of a project only when RAD Studio had
+  written `<Project>.delphilsp.json`, which it does not do while our server is selected: a new project had two entries as completion. Now
+  the settings are made from the `.dproj` when that file is missing, unusable or older than the project. No file is written and nothing is
+  compiled. Where it is not possible, a warning at the first line of the file says why.
+- Go to definition of a member (`List.Add`) leads to the member of the class of the value, in the project or the library, and no longer lists
+  every routine of that name.
+- Go to definition and Find references also answer when the caret stands directly behind the name.
+- Findings of a form that the full check of its unit reports stand at the form file, no longer at the same line number of the unit.
+
 ### Index
 - **Fields behind `var` in a class or record** (`private var FOne: Integer;`) are fields. They were unit variables, so nothing found their class. A `class var` stays a variable.
 - **`exports Leak(P: Pointer) name 'LeakA', ...`**: a parameter list, or `resident`, no longer makes the rest of the list a syntax error; every name leads to its routine.
@@ -69,6 +79,10 @@ The index of every project and library is made again once after this update.
 
 ### Refactoring
 - `lazy-init --defer`, `narrow-param` and the fix of `redundant-cast` refuse (`unread-code`) when a name they depend on also stands in an include file or in a left-out branch, which the index has not read. Before, the edit could break another build. The rules `parameter-type-too-wide` and `redundant-cast`, which use the same plan, are silent there.
+
+### Known issues
+- `lsp`: a hover takes about 10 % more processor time than with 2.13.1. 2.15.0 has the same.
+- `check-init --max-seconds N` can run about a second longer than N on a large index. 2.15.0 has the same.
 
 ## v2.15.0 -- 2026-12-31
 

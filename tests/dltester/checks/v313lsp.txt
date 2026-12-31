@@ -20,5 +20,8 @@ TDLTV313lspNamesTest.Local_InUnsavedText
 	.Var section
 	.Variable of a block
 TDLTV313lspNamesTest.Member_IsNoLocal
+@TDLTV313lspNamesTest.Member_LeadsToItsClass
+	.Library class
+	.Project class
 TDLTV313lspNamesTest.Search_FindsPartsOfNames
 TDLTV313lspNamesTest.Search_Limits

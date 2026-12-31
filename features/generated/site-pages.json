@@ -896,28 +896,28 @@
     "version": "2.4.0"
   },
   "features/lsp-full-rules.md": {
-    "hash": "61d423f697f7e9a317dca5b0cec8066ae43d5801b66c8b153b8af4f29d93d11a",
-    "version": "2.14.0"
+    "hash": "838960044e230e3442a20d4e87397364425f4cf090ae7d4737d4b04aad65d5f6",
+    "version": "2.15.0"
   },
   "features/lsp-protocol-extensions.md": {
-    "hash": "d6b5ae6884fc9e8b526bd5ee25005a54fbd87ccf43737ed4b672261a4c38a5e0",
-    "version": "2.14.0"
+    "hash": "725aed3d62c3f2fc86f6bf607a9f90e3bb6dde32a80d70f4bf4139823043f2cb",
+    "version": "2.15.0"
   },
   "features/lsp-proxy-merge.md": {
-    "hash": "84fa5aea281a9a1d62b9965384dc2ad826437cb52385293fc059aaaf2c3a4cd7",
-    "version": "2.14.0"
+    "hash": "15fddb437e0675cc659560176e7ed0fc1d93b5c4962238219032624d04b36493",
+    "version": "2.15.0"
   },
   "features/lsp-switch-delphi.md": {
-    "hash": "58c419b4740df3cf3d5e428a5fe75d57abf8aa3fa94451a8e452f58a3168e89f",
-    "version": "2.14.0"
+    "hash": "fa3eef53188ae218445b9c62d6a6701a147f2d0de4bda67d1ccde15d5780fe42",
+    "version": "2.15.0"
   },
   "features/lsp-switch-vscode.md": {
-    "hash": "96d793f8ca9c825fe8e6a09fe9cd1a19087a8a48017d5b8df3464abed872ca03",
-    "version": "2.14.0"
+    "hash": "ca9f143f834aca5a4e8dc91a7cd29e37cdbae1d51a70b4433a8bd74d7bb5c762",
+    "version": "2.15.0"
   },
   "features/lsp.md": {
-    "hash": "e0501a0e67f6f8dc9ddd93ed43a64ea5be35fdedd6b7385bd8a275a42212cfbb",
-    "version": "2.14.0"
+    "hash": "1f78d53b29faed5d598a27c2bb119dafe8989267d639da7f49ae619ce103171c",
+    "version": "2.15.0"
   },
   "features/maintenance.md": {
     "hash": "41c321e982f880b277df4b74930978c4c53cab32ec6b38b1ef65bba20dc852ad",
