@@ -24,7 +24,8 @@ procedure GenerateListServiceUnit(pOut: TStrings);
 
 /// <summary>Whether a unit has the class of a table with List and Delete.</summary>
 /// <param name="pText">The text of a _SERVER unit.</param>
-/// <returns>True when a class in it derives from TMicServerListService; the word in a comment does not count.</returns>
+/// <returns>True when a class in it derives from TMicServerListService, or from TMicServerLockService, which has both too (2.17); the word in a comment
+/// does not count.</returns>
 function OrmHasListService(const pText: string): Boolean;
 
 /// <summary>Gives an existing server data service List and Delete (2.15, repo update-orm --list-delete): the class derives from
@@ -43,6 +44,7 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmLockService,
   DRagLint.FieldRepo.OrmBase;
 
 const
@@ -286,7 +288,7 @@ end;
 
 function OrmHasListService(const pText: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(CodeOnly(pText), '(?i)\bclass\s*\(\s*' + ORM_LIST_CLASS + '\s*<');
+  Result:= TRegEx.IsMatch(CodeOnly(pText), '(?i)\bclass\s*\(\s*' + ORM_LIST_CLASS + '\s*<') or OrmHasLockService(pText);
 end;
 
 function OrmAddListService(const pText, pIdent: string; out pNew: string): string;  // dl:ok too-many-exit-points@2faf -- REVIEWED 2026-12-30 REPOREST315: guard clauses, each returns why the unit is refused

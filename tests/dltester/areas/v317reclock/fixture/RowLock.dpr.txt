@@ -1,0 +1,604 @@
+program RowLock;
+
+{ The lock on one record of the generated services, on a new database.
+  RowLock.exe <fbclient.dll> <database file> <rows.sql>     dl_row_lock.sql stands in the folder of rows.sql or in its folder orm
+  RowLock.exe <fbclient.dll> <database file> hold <key>     locks a customer and waits until it is killed }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, System.SyncObjs, Winapi.Windows, Data.FmtBcd,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage, uMicServerListService, uMicServerLockService,
+  iCUSTOMER, uCUSTOMER, uCUSTOMER_SERVER, iORDERS, uORDERS, uORDERS_SERVER, iITEM, uITEM, uITEM_SERVER,
+  iNUMBERED, uNUMBERED, uNUMBERED_SERVER, iOdd_Name, uOdd_Name, uOdd_Name_SERVER, iRAW, uRAW, uRAW_SERVER, iKEYED, uKEYED, uKEYED_SERVER;
+
+const
+  SECOND = 1 / 86400;
+  QUARTER = 15 / 1440;
+
+type
+  { one user: a connection and a customer service of his own }
+  TUser = class
+    Connection: TFDConnection;
+    Storage: IThreadStorage;
+    Log: TLastErrorLog;
+    LogRef: IABZLoggingSys;
+    Class0: TDataService_CUSTOMER_SERVER;
+    Service: ILockDataService<ImcCUSTOMER>;
+    constructor Create(const pUser: string = 'SYSDBA'; const pMode: string = 'Open');
+    destructor Destroy; override;
+    function Customer(pKey: Integer): ImcCUSTOMER;
+  end;
+
+  { the calling program: BOSS is an admin, and the server knows which stations are connected }
+  TRules = class(TInterfacedObject, IRowLockRules)
+    State: TStationState;
+    Asked: string;
+    function IsAdmin(const pWho: string): Boolean;
+    function StationState(const pStation: string): TStationState;
+  end;
+
+var
+  Failures: Integer;
+  Anna, Bert: TUser;
+
+function TRules.IsAdmin(const pWho: string): Boolean;
+begin
+  Result:= pWho = 'BOSS';
+end;
+
+function TRules.StationState(const pStation: string): TStationState;
+begin
+  Asked:= pStation;
+  Result:= State;
+end;
+
+function StateName(pState: TRowLockState): string;
+begin
+  Result:= TArray<string>.Create('rlsDone', 'rlsHeldByOther', 'rlsLost', 'rlsChanged', 'rlsNotFound', 'rlsFailed', 'rlsNotAdmin', 'rlsStationConnected',
+    'rlsStationUnknown')[Ord(pState)];
+end;
+
+function Errors: string;
+begin
+  Result:= '';
+  if Assigned(Anna) then
+    Result:= Anna.Log.TakeLastError + ' ';
+  if Assigned(Bert) then
+    Result:= Result + Bert.Log.TakeLastError;
+end;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat, ' [', Errors.Trim, ']');
+end;
+
+procedure Same(pExpected, pActual: TRowLockState; const pWhat: string);
+begin
+  Expect(pExpected = pActual, pWhat + ': ' + StateName(pActual) + ' instead of ' + StateName(pExpected));
+end;
+
+constructor TUser.Create(const pUser, pMode: string);
+begin
+  Connection:= TFDConnection.Create(nil);
+  Connection.LoginPrompt:= False;
+  Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=' + pUser + sLineBreak +
+    'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=' + pMode;
+  Connection.Open;
+  Storage:= TMicThreadStorage.Create(Connection);
+  Log:= TLastErrorLog.Create;
+  LogRef:= Log;
+  Class0:= TDataService_CUSTOMER_SERVER.Create(Storage, LogRef);
+  Service:= Class0;
+end;
+
+destructor TUser.Destroy;
+begin
+  Service:= nil;
+  Storage:= nil;
+  Connection.Free;
+  inherited Destroy;
+end;
+
+function TUser.Customer(pKey: Integer): ImcCUSTOMER;
+begin
+  Result:= TmcCUSTOMER.Create(nil);
+  Result.ID:= pKey;
+end;
+
+procedure RunScript(const pFile: string);
+begin
+  for var Statement: string in TFile.ReadAllText(pFile).Split([';' + sLineBreak]) do
+    if Statement.Trim <> '' then
+      Anna.Connection.ExecSQL(Statement);
+end;
+
+function CityOf(pKey: Integer): string;
+begin
+  Result:= Anna.Connection.ExecSQLScalar('SELECT CITY FROM CUSTOMER WHERE ID = ' + pKey.ToString);
+end;
+
+function LockCount: Integer;
+begin
+  Result:= Anna.Connection.ExecSQLScalar('SELECT COUNT(*) FROM DL_ROW_LOCK');
+end;
+
+procedure Closed(const pWhat: string);
+begin
+  for var User: TUser in TArray<TUser>.Create(Anna, Bert) do
+    Expect(not User.Storage.Transaction.Active and not User.Storage.UpdateTransaction.Active, pWhat + ': a transaction stays open');
+end;
+
+procedure Clear;
+begin
+  Anna.Connection.ExecSQL('DELETE FROM DL_ROW_LOCK');
+  Anna.Class0.LockDays:= QUARTER;
+  Bert.Class0.LockDays:= QUARTER;
+  Errors;
+end;
+
+{ without the table nothing is saved without a lock }
+procedure NoTable;
+var
+  Lock: TRowLock;
+begin
+  var Row: ImcCUSTOMER:= Anna.Customer(1);
+  Row.NAME:= 'Nobody';
+  Expect(not Anna.Service.Save(Row) and Anna.Log.TakeLastError.Contains('DL_ROW_LOCK') and Row.Modified, 'Save without the table of the locks');
+  Same(rlsFailed, Anna.Service.LoadForEdit(Row, 'Anna', '', Lock), 'LoadForEdit without it');
+  Expect(Anna.Connection.ExecSQLScalar('SELECT COUNT(*) FROM CUSTOMER') = 0, 'nothing was written');
+  Closed('no table');
+  Errors;
+end;
+
+procedure TwoUsers;
+var
+  Mine, His: TRowLock;
+  Left: Double;
+begin
+  Expect(Abs(Anna.Class0.LockDays - QUARTER) < SECOND, '15 minutes without a setting');
+  for var Key: Integer:= 1 to 9 do
+  begin
+    var New: ImcCUSTOMER:= Anna.Customer(Key);
+    New.NAME:= 'Name ' + Key.ToString;
+    New.CITY:= 'Leeds';
+    New.BORN:= EncodeDate(1990, 1, 1);
+    Expect(Anna.Service.Save(New) and not New.Modified, 'a new record needs no lock');
+  end;
+  Expect(LockCount = 0, 'Save leaves no lock');
+  var A: ImcCUSTOMER:= Anna.Customer(1);
+  var B: ImcCUSTOMER:= Bert.Customer(1);
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna, PC1', 'PC1', Mine), 'Anna opens the record');
+  Expect((A.NAME = 'Name 1') and not A.Modified and (Length(Mine.Token) = 32) and (Abs(Mine.DaysLeft - QUARTER) < 5 * SECOND), 'it is loaded, 15 minutes');
+  Same(rlsHeldByOther, Bert.Service.LoadForEdit(B, 'Bert', 'PC2', His), 'Bert is refused');
+  Expect((His.LockedBy = 'Anna, PC1') and (His.Station = 'PC1') and (His.Token = '') and (His.DaysLeft > 0.9 * QUARTER), 'and told who has it');
+  Same(rlsHeldByOther, Anna.Service.LoadForEdit(Anna.Customer(1), 'Anna, PC1', 'PC1', His), 'a second form of the same user too');
+  Expect(Bert.Service.Load(B) and (B.CITY = 'Leeds'), 'he reads it');
+  var Rows: TArray<ImcCUSTOMER>;
+  Expect(Bert.Service.List('ORDER BY ID', [], Rows) and (Length(Rows) = 9), 'and the list');
+  var All: TArray<TRowLock>:= Bert.Service.Locks;
+  Expect((Length(All) = 1) and (All[0].KeyText = Bert.Service.KeyText(Rows[0])) and (All[0].LockedBy = 'Anna, PC1') and (All[0].Token = ''), 'the marks of the list');
+  B.CITY:= 'Bristol';
+  Expect(not Bert.Service.Save(B) and B.Modified and (CityOf(1) = 'Leeds'), 'a save without opening is refused');
+  var Old: IDataService<ImcCUSTOMER>:= Bert.Service;
+  Expect(not Old.Save(B) and (CityOf(1) = 'Leeds'), 'through the old interface too');
+  Expect(not Bert.Service.Delete(B) and (CityOf(1) = 'Leeds'), 'and so is Delete');
+  Same(rlsLost, Bert.Service.SaveLocked(B, StringOfChar('0', 32)), 'a token that is none');
+  Same(rlsLost, Bert.Service.Release(B, ''), 'nobody ends the lock of another');
+  Same(rlsDone, Bert.Service.LoadForEdit(Bert.Customer(2), 'J'#$00F6'rg '#$4E2D, 'B'#$00FC'ro', His), 'the next record is free: a lock is for one record');
+  Expect((His.LockedBy = 'J'#$00F6'rg '#$4E2D) and (His.Station = 'B'#$00FC'ro'), 'names with letters of every alphabet');
+  Same(rlsDone, Bert.Service.Release(Bert.Customer(2), His.Token), 'Cancel');
+  A.CITY:= 'York';
+  Same(rlsDone, Anna.Service.SaveLocked(A, Mine.Token), 'Save');
+  Expect((CityOf(1) = 'York') and not A.Modified, 'it is written');
+  Same(rlsHeldByOther, Bert.Service.LoadForEdit(B, 'Bert', 'PC2', His), 'Save keeps the lock');
+  A.CITY:= 'Hull';
+  Same(rlsDone, Anna.Service.SaveLocked(A, Mine.Token), 'a second Save: her own write is no change of another');
+  Same(rlsDone, Anna.Service.Renew(A, Mine.Token, Left), 'Renew');
+  Expect(Abs(Left - QUARTER) < SECOND, 'for 15 minutes');
+  A.CITY:= 'Derby';
+  Same(rlsDone, Anna.Service.SaveAndRelease(A, Mine.Token), 'Save and Exit');
+  Expect((CityOf(1) = 'Derby') and (LockCount = 0), 'written, and the lock is gone before its time');
+  Same(rlsDone, Bert.Service.LoadForEdit(B, 'Bert', 'PC2', His), 'Bert gets it at once');
+  Expect(B.CITY = 'Derby', 'as Anna left it');
+  Same(rlsLost, Anna.Service.SaveLocked(A, Mine.Token), 'the old token of Anna is worth nothing');
+  Same(rlsDone, Bert.Service.Release(B, His.Token), 'he closes the form');
+  Expect(Bert.Service.Save(B) and (LockCount = 0), 'save without opening, nobody has it');
+  Same(rlsNotFound, Bert.Service.LoadForEdit(Bert.Customer(77), 'Bert', 'PC2', His), 'no such record');
+  Same(rlsFailed, Bert.Service.LoadForEdit(Bert.Customer(0), 'Bert', 'PC2', His), 'no key');
+  Expect(LockCount = 0, 'both leave no lock');
+  Closed('two users');
+end;
+
+procedure Expiry;
+var
+  Mine, His: TRowLock;
+  Left: Double;
+begin
+  Clear;
+  { the clock of the database counts, whatever the time zone of a connection is }
+  Bert.Connection.ExecSQL('SET TIME ZONE ''Asia/Tokyo''');
+  Anna.Connection.ExecSQL('SET TIME ZONE ''America/New_York''');
+  var A: ImcCUSTOMER:= Anna.Customer(2);
+  var B: ImcCUSTOMER:= Bert.Customer(2);
+  Anna.Class0.LockDays:= 4 * SECOND;
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna', '', Mine), 'open');
+  Sleep(2500);
+  Same(rlsHeldByOther, Bert.Service.LoadForEdit(B, 'Bert', '', His), 'still locked');
+  Same(rlsDone, Anna.Service.Renew(A, Mine.Token, Left), 'renewed');
+  Sleep(2500);
+  Same(rlsHeldByOther, Bert.Service.LoadForEdit(B, 'Bert', '', His), 'the time runs from the renewal');
+  Sleep(2500);
+  Expect(Bert.Service.Locks = nil, 'over: the list has no mark');
+  { nobody took it: what she typed is not lost }
+  A.CITY:= 'Slept';
+  Same(rlsDone, Anna.Service.SaveLocked(A, Mine.Token), 'late, but nobody took it');
+  Sleep(4500);
+  Same(rlsDone, Bert.Service.LoadForEdit(B, 'Bert', '', His), 'over: anyone may take it');
+  Expect(B.CITY = 'Slept', 'as it is now');
+  A.CITY:= 'Too late';
+  Same(rlsLost, Anna.Service.SaveLocked(A, Mine.Token), 'Anna comes back');
+  Expect((CityOf(2) = 'Slept') and A.Modified and (A.CITY = 'Too late'), 'nothing is overwritten, her text stays');
+  Same(rlsLost, Anna.Service.Renew(A, Mine.Token, Left), 'renew');
+  Expect(Left = 0, 'nothing left');
+  Same(rlsLost, Anna.Service.SaveAndRelease(A, Mine.Token), 'Save and Exit');
+  B.CITY:= 'Bert';
+  Same(rlsDone, Bert.Service.SaveAndRelease(B, His.Token), 'Bert saves');
+  Same(rlsLost, Anna.Service.SaveLocked(A, Mine.Token), 'also when Bert is gone again');
+  Expect(CityOf(2) = 'Bert', 'his text stays');
+  { Save without opening takes over what has ended }
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna', '', Mine), 'open again');
+  Sleep(4500);
+  B.CITY:= 'Plain';
+  Expect(Bert.Service.Save(B), 'an ended lock stops nobody');
+  Same(rlsLost, Anna.Service.SaveLocked(A, Mine.Token), 'and its token is dead');
+  { rows nobody asked for since }
+  Anna.Connection.ExecSQL('INSERT INTO DL_ROW_LOCK VALUES (''X'', ''1'', ''t'', ''w'', '''', NULL, CURRENT_TIMESTAMP - 3, CURRENT_TIMESTAMP - 2, NULL)');
+  Same(rlsDone, Bert.Service.LoadForEdit(B, 'Bert', '', His), 'next');
+  Expect(LockCount = 1, 'old rows are deleted');
+  Closed('expiry');
+end;
+
+{ a program that knows nothing of the lock }
+procedure Foreign;
+var
+  Mine: TRowLock;
+begin
+  Clear;
+  var A: ImcCUSTOMER:= Anna.Customer(3);
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna', '', Mine), 'open');
+  Bert.Connection.ExecSQL('UPDATE CUSTOMER SET NAME = ''Script'' WHERE ID = 3');
+  A.CITY:= 'Mine';
+  Same(rlsChanged, Anna.Service.SaveLocked(A, Mine.Token), 'a foreign change');
+  Expect((CityOf(3) = 'Leeds') and A.Modified, 'nothing is overwritten');
+  Same(rlsChanged, Anna.Service.SaveAndRelease(A, Mine.Token), 'Save and Exit');
+  Expect(LockCount = 1, 'the lock stays');
+  Same(rlsDone, Anna.Service.Release(A, Mine.Token), 'close');
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna', '', Mine), 'load again');
+  Bert.Connection.ExecSQL('DELETE FROM CUSTOMER WHERE ID = 3');
+  Same(rlsChanged, Anna.Service.SaveLocked(A, Mine.Token), 'a deleted record does not come back');
+  Same(rlsDone, Anna.Service.Release(A, Mine.Token), 'close');
+  { a save the database refuses changes nothing, the lock too }
+  Same(rlsDone, Anna.Service.LoadForEdit(Anna.Customer(4), 'Anna', '', Mine), 'open');
+  A:= Anna.Customer(4);
+  A.NAME:= StringOfChar('x', 99);
+  Same(rlsFailed, Anna.Service.SaveAndRelease(A, Mine.Token), 'a text that is too long');
+  Expect((LockCount = 1) and A.Modified, 'the lock stays');
+  Same(rlsDone, Anna.Service.Release(A, Mine.Token), 'close');
+  Closed('foreign');
+end;
+
+{ rule D: the lock is on the order, its items are free }
+procedure Details;
+var
+  Mine, His: TRowLock;
+begin
+  Clear;
+  Anna.Connection.ExecSQL('INSERT INTO ORDERS VALUES (1, 1)');
+  Anna.Connection.ExecSQL('INSERT INTO ITEM VALUES (1, 1, ''a'')');
+  var Orders: ILockDataService<ImcORDERS>:= TDataService_ORDERS_SERVER.Create(Anna.Storage, Anna.LogRef);
+  var Items: ILockDataService<ImcITEM>:= TDataService_ITEM_SERVER.Create(Bert.Storage, Bert.LogRef);
+  var Order: ImcORDERS:= TmcORDERS.Create(nil);
+  Order.ID:= 1;
+  Same(rlsDone, Orders.LoadForEdit(Order, 'Anna', '', Mine), 'the order');
+  var Item: ImcITEM:= TmcITEM.Create(nil);
+  Item.ORDER_ID:= 1;
+  Item.ITEM_NO:= 1;
+  Expect(Items.Load(Item) and (Item.PRODUCT = 'a'), 'read an item');
+  Same(rlsDone, Items.LoadForEdit(Item, 'Bert', '', His), 'lock an item');
+  Expect(His.KeyText = '1:1;1:1;', 'both parts of the key: ' + His.KeyText);
+  Item.PRODUCT:= 'b';
+  Same(rlsDone, Items.SaveAndRelease(Item, His.Token), 'change an item');
+  Item.ITEM_NO:= 2;
+  Expect(Items.Save(Item), 'add an item');
+  Item.ITEM_NO:= 1;
+  Expect(Items.Delete(Item), 'delete an item');
+  Order.CUSTOMER_ID:= 2;
+  Same(rlsDone, Orders.SaveAndRelease(Order, Mine.Token), 'the order is saved: new items are no change of it');
+  Closed('details');
+end;
+
+procedure Keys;
+var
+  Mine, His: TRowLock;
+begin
+  Clear;
+  var Keyed: ILockDataService<ImcKEYED>:= TDataService_KEYED_SERVER.Create(Anna.Storage, Anna.LogRef);
+  var Other: ILockDataService<ImcKEYED>:= TDataService_KEYED_SERVER.Create(Bert.Storage, Bert.LogRef);
+  var Row: ImcKEYED:= TmcKEYED.Create(nil);
+  Row.DAY_OF:= EncodeDate(2026, 12, 31);
+  Row.AMOUNT:= StrToBcd('10.50', TFormatSettings.Invariant);
+  for var Code: string in TArray<string>.Create('it''s', 'M'#$00FC'ller '#$4E2D, StringOfChar('k', 250)) do
+  begin
+    Row.CODE:= Code;
+    Row.TITLE:= 'one';
+    Expect(Keyed.Save(Row), 'save a key of three columns');
+    { the settings of Windows on another station }
+    FormatSettings.DecimalSeparator:= ',';
+    FormatSettings.ShortDateFormat:= 'dd/mm/yyyy';
+    Same(rlsDone, Keyed.LoadForEdit(Row, 'Anna', '', Mine), 'lock it');
+    FormatSettings.DecimalSeparator:= '.';
+    FormatSettings.ShortDateFormat:= 'yyyy-mm-dd';
+    Same(rlsHeldByOther, Other.LoadForEdit(Row, 'Bert', '', His), 'the same record: ' + Mine.KeyText + ' / ' + His.KeyText);
+    if Code.Length < 200 then
+    begin
+      Row.CODE:= Code + '  ';
+      Same(rlsHeldByOther, Other.LoadForEdit(Row, 'Bert', '', His), 'blanks at the end do not make another record');
+      Row.CODE:= Code;
+    end;
+    Expect(Length(Mine.KeyText) <= 200, 'the text of the key fits');
+    Row.TITLE:= 'two';
+    Same(rlsDone, Keyed.SaveAndRelease(Row, Mine.Token), 'save it');
+  end;
+  Anna.Connection.ExecSQL('INSERT INTO "Odd Name" VALUES (''k'', ''v'')');
+  var Odd0: ILockDataService<ImcOdd_Name>:= TDataService_Odd_Name_SERVER.Create(Anna.Storage, Anna.LogRef);
+  var Odds: TArray<ImcOdd_Name>;
+  Expect(Odd0.List('', [], Odds) and (Length(Odds) = 1), 'names with quotes');
+  Same(rlsDone, Odd0.LoadForEdit(Odds[0], 'Anna', '', Mine), 'lock it');
+  Same(rlsDone, Odd0.SaveAndRelease(Odds[0], Mine.Token), 'save it');
+  Anna.Connection.ExecSQL('INSERT INTO RAW VALUES (''r'', ''s'')');
+  var Raw0: ILockDataService<ImcRAW>:= TDataService_RAW_SERVER.Create(Anna.Storage, Anna.LogRef);
+  var Raws: TArray<ImcRAW>;
+  Expect(Raw0.List('', [], Raws) and (Length(Raws) = 1), 'a key of bytes');
+  Same(rlsDone, Raw0.LoadForEdit(Raws[0], 'Anna', '', Mine), 'lock it');
+  Same(rlsDone, Raw0.SaveAndRelease(Raws[0], Mine.Token), 'save it');
+  { the number of a new row is drawn by the save }
+  var Class1: TDataService_NUMBERED_SERVER:= TDataService_NUMBERED_SERVER.Create(Anna.Storage, Anna.LogRef);
+  var Numbered: ILockDataService<ImcNUMBERED>:= Class1;
+  var Plain: IDataService<ImcNUMBERED>:= Class1;
+  var Listed: IListDataService<ImcNUMBERED>:= Class1;
+  Expect((Numbered.NextID = 1) and (Plain.NextID = 2) and (Listed.NextID = 3), 'NextID through every interface');
+  var New: ImcNUMBERED:= TmcNUMBERED.Create(nil);
+  New.TITLE:= 'new';
+  var Done: Boolean:= Plain.Save(New);
+  Expect(Done and (New.ID = 4) and (LockCount = 0), Format('a new number: %d', [New.ID]));
+  Same(rlsDone, Numbered.LoadForEdit(New, 'Anna', '', Mine), 'lock it');
+  Expect(not Plain.Save(New) and not Listed.Save(New) and not Listed.Delete(New), 'every interface asks for the lock');
+  Closed('keys');
+end;
+
+{ rule C with a server between: the program knows the stations }
+procedure NamedStations;
+var
+  Mine, His: TRowLock;
+begin
+  Clear;
+  var Rules: TRules:= TRules.Create;
+  var Asked: IRowLockRules:= Rules;
+  var A: ImcCUSTOMER:= Anna.Customer(5);
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna', 'PC1', Mine), 'open');
+  Same(rlsNotAdmin, Bert.Service.ForceRelease(A, 'Bert', Asked), 'Bert is no admin');
+  Same(rlsNotAdmin, Bert.Service.ForceRelease(A, 'BOSS', nil), 'nobody says who is one');
+  Rules.State:= ssConnected;
+  Same(rlsStationConnected, Bert.Service.ForceRelease(A, 'BOSS', Asked), 'the station is connected');
+  Expect(Rules.Asked = 'PC1', 'the program was asked for it');
+  Rules.State:= ssUnknown;
+  Same(rlsStationUnknown, Bert.Service.ForceRelease(A, 'BOSS', Asked), 'the program does not know');
+  Expect(LockCount = 1, 'the lock stays');
+  Rules.State:= ssDisconnected;
+  Same(rlsNotFound, Bert.Service.ForceRelease(Anna.Customer(6), 'BOSS', Asked), 'no lock there');
+  Same(rlsDone, Bert.Service.ForceRelease(A, 'BOSS', Asked), 'the station is gone');
+  Expect(LockCount = 0, 'the lock is removed');
+  var B: ImcCUSTOMER:= Bert.Customer(5);
+  Same(rlsDone, Bert.Service.LoadForEdit(B, 'Bert', 'PC2', His), 'Bert takes the record');
+  A.CITY:= 'Back';
+  Same(rlsLost, Anna.Service.SaveLocked(A, Mine.Token), 'Anna comes back');
+  B.CITY:= 'Bert';
+  Same(rlsDone, Bert.Service.SaveAndRelease(B, His.Token), 'Bert saves');
+  Same(rlsLost, Anna.Service.SaveAndRelease(A, Mine.Token), 'Anna again');
+  Expect(CityOf(5) = 'Bert', 'nothing is overwritten');
+  { a lock without a station, and one that ended }
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna', '', Mine), 'open without a station');
+  Rules.Asked:= '-';
+  Same(rlsStationUnknown, Bert.Service.ForceRelease(A, 'BOSS', Asked), 'nobody can know');
+  Expect(Rules.Asked = '-', 'and nobody is asked');
+  Same(rlsDone, Anna.Service.Release(A, Mine.Token), 'close');
+  Anna.Class0.LockDays:= SECOND;
+  Same(rlsDone, Anna.Service.LoadForEdit(A, 'Anna', 'PC1', Mine), 'open for a second');
+  Sleep(1300);
+  Same(rlsNotFound, Bert.Service.ForceRelease(A, 'BOSS', Asked), 'ended: nothing to remove');
+  Closed('named stations');
+end;
+
+{ rule C without a server between: the database knows its connections }
+procedure OwnConnections;
+var
+  Lock, His: TRowLock;
+begin
+  Clear;
+  var Rules: TRules:= TRules.Create;
+  Rules.State:= ssDisconnected;
+  var Asked: IRowLockRules:= Rules;
+  Bert.Free;
+  Bert:= nil;
+  { Carl has a connection of his own and loses it }
+  var Carl: TUser:= TUser.Create;
+  Same(rlsDone, Carl.Service.LoadForEdit(Carl.Customer(6), 'Carl', STATION_OWN_CONNECTION, Lock), 'Carl opens');
+  Same(rlsStationConnected, Anna.Service.ForceRelease(Anna.Customer(6), 'BOSS', Asked), 'Carl is connected');
+  Same(rlsStationConnected, Carl.Service.ForceRelease(Carl.Customer(6), 'BOSS', Asked), 'he is that himself');
+  { a new connection of the same station: Carl is not gone, though the connection of the lock is }
+  Carl.Connection.Close;
+  Carl.Connection.Open;
+  Same(rlsStationConnected, Anna.Service.ForceRelease(Anna.Customer(6), 'BOSS', Asked), 'he came back with a new connection');
+  Carl.Free;
+  { a user who does not see the connections of others }
+  Anna.Connection.ExecSQL('GRANT ALL ON DL_ROW_LOCK TO DORA');
+  Anna.Connection.ExecSQL('GRANT ALL ON CUSTOMER TO DORA');
+  Anna.Connection.Close;
+  var Dora: TUser:= TUser.Create('DORA');
+  Same(rlsStationUnknown, Dora.Service.ForceRelease(Dora.Customer(6), 'BOSS', Asked), 'her list is too short');
+  Dora.Free;
+  Anna.Connection.Open;
+  Same(rlsDone, Anna.Service.ForceRelease(Anna.Customer(6), 'BOSS', Asked), 'Carl is gone');
+  Expect((LockCount = 0) and (Rules.Asked = ''), 'the database knew it');
+  Bert:= TUser.Create;
+  Same(rlsDone, Bert.Service.LoadForEdit(Bert.Customer(6), 'Bert', STATION_OWN_CONNECTION, His), 'the record is free');
+  Closed('own connections');
+end;
+
+{ a program that dies with a record open }
+procedure DeadProgram;
+var
+  Start: TStartupInfo;
+  Process: TProcessInformation;
+  Lock: TRowLock;
+begin
+  Clear;
+  var Rules: IRowLockRules:= TRules.Create;
+  Bert.Free;
+  Bert:= nil;
+  FillChar(Start, SizeOf(Start), 0);
+  Start.cb:= SizeOf(Start);
+  var Line: string:= Format('"%s" "%s" "%s" hold 7', [ParamStr(0), ParamStr(1), ParamStr(2)]);
+  UniqueString(Line);
+  Win32Check(CreateProcess(nil, PChar(Line), nil, nil, False, CREATE_NO_WINDOW, nil, nil, Start, Process));
+  try
+    var Wait: Integer:= 300;
+    while (Anna.Service.Locks = nil) and (Wait > 0) do
+    begin
+      Sleep(100);
+      Dec(Wait);
+    end;
+    Expect(Wait > 0, 'the other program took the lock');
+    Same(rlsStationConnected, Anna.Service.ForceRelease(Anna.Customer(7), 'BOSS', Rules), 'it lives');
+  finally
+    TerminateProcess(Process.hProcess, 1);
+    WaitForSingleObject(Process.hProcess, INFINITE);
+    CloseHandle(Process.hThread);
+    CloseHandle(Process.hProcess);
+  end;
+  Bert:= TUser.Create;
+  Same(rlsHeldByOther, Bert.Service.LoadForEdit(Bert.Customer(7), 'Bert', '', Lock), 'the lock outlives it');
+  Expect(Lock.LockedBy = 'Dead', 'its name stands there');
+  Bert.Free;
+  Bert:= nil;
+  Same(rlsDone, Anna.Service.ForceRelease(Anna.Customer(7), 'BOSS', Rules), 'an admin removes it');
+  Bert:= TUser.Create;
+  Same(rlsDone, Bert.Service.LoadForEdit(Bert.Customer(7), 'Bert', '', Lock), 'free');
+  Closed('dead program');
+end;
+
+procedure HoldForever;
+var
+  Lock: TRowLock;
+begin
+  var User: TUser:= TUser.Create;
+  ExitCode:= Ord(User.Service.LoadForEdit(User.Customer(ParamStr(4).ToInteger), 'Dead', STATION_OWN_CONNECTION, Lock));
+  Sleep(60000);
+end;
+
+{ several at the same moment: never two owners }
+procedure Race;
+const
+  USERS = 5;
+  ROUNDS = 40;
+var
+  Inside, Twice, Taken: Integer;
+  Threads: TArray<TThread>;
+begin
+  Clear;
+  Inside:= 0;
+  Twice:= 0;
+  Taken:= 0;
+  Threads:= nil;
+  for var Number: Integer:= 1 to USERS do
+    Threads:= Threads + [TThread.CreateAnonymousThread(procedure
+      var
+        Lock: TRowLock;
+      begin
+        var User: TUser:= TUser.Create;
+        try
+          for var Round: Integer:= 1 to ROUNDS do
+            if User.Service.LoadForEdit(User.Customer(8), 'x', '', Lock) = rlsDone then
+            begin
+              if TInterlocked.Increment(Inside) > 1 then
+                TInterlocked.Increment(Twice);
+              TInterlocked.Increment(Taken);
+              Sleep(1);
+              TInterlocked.Decrement(Inside);
+              while User.Service.Release(User.Customer(8), Lock.Token) = rlsFailed do
+                Sleep(1);
+            end;
+        finally
+          User.Free;
+        end;
+      end)];
+  for var Each: TThread in Threads do
+  begin
+    Each.FreeOnTerminate:= False;
+    Each.Start;
+  end;
+  for var Each: TThread in Threads do
+  begin
+    Each.WaitFor;
+    Each.Free;
+  end;
+  Expect((Twice = 0) and (Taken > 0), Format('two owners %d times, taken %d times', [Twice, Taken]));
+  Expect(LockCount = 0, 'no lock is left');
+end;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    { two programs open the file at the same time: the private firebird.conf of the test has the mode for one }
+    var Conf: string:= TPath.Combine(ExtractFilePath(ParamStr(1)), 'firebird.conf');
+    if ParamStr(3) <> 'hold' then
+      TFile.WriteAllText(Conf, TFile.ReadAllText(Conf).Replace('ServerMode = Super', 'ServerMode = Classic'));
+    if ParamStr(3) = 'hold' then
+    begin
+      HoldForever;
+      Exit;
+    end;
+    Anna:= TUser.Create('SYSDBA', 'Create');
+    { from now on it is there, also when she closes her connection }
+    Anna.Connection.Params.Values['OpenMode']:= 'Open';
+    RunScript(ParamStr(3));
+    Bert:= TUser.Create;
+    NoTable;
+    var Script: string:= TPath.Combine(ExtractFilePath(ParamStr(3)), 'dl_row_lock.sql');
+    if not TFile.Exists(Script) then
+      Script:= TPath.Combine(ExtractFilePath(ParamStr(3)), 'orm\dl_row_lock.sql');
+    RunScript(Script);
+    TwoUsers;
+    Expiry;
+    Foreign;
+    Details;
+    Keys;
+    NamedStations;
+    OwnConnections;
+    DeadProgram;
+    Race;
+    Bert.Free;
+    Anna.Free;
+  except
+    on E: Exception do
+      Expect(False, E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

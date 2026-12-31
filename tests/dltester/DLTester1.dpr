@@ -1539,6 +1539,8 @@ uses
   DLT.V315marks.Migrate in 'areas\v315marks\DLT.V315marks.Migrate.pas',
   DLT.V315marks.Commands in 'areas\v315marks\DLT.V315marks.Commands.pas',
   DLT.V315marks.Rule in 'areas\v315marks\DLT.V315marks.Rule.pas',
+  DLT.V317reclock.RowLock in 'areas\v317reclock\DLT.V317reclock.RowLock.pas',
+  DLT.Area.V317reclock in 'areas\v317reclock\DLT.Area.V317reclock.pas',
   DLT.Area.V316fieldrepo in 'areas\v316fieldrepo\DLT.Area.V316fieldrepo.pas',
   DLT.V316fieldrepo.SetupCharset in 'areas\v316fieldrepo\DLT.V316fieldrepo.SetupCharset.pas',
   DLT.V316fieldrepo.FieldLabels in 'areas\v316fieldrepo\DLT.V316fieldrepo.FieldLabels.pas',

@@ -3,19 +3,19 @@ unit uCUSTOMER_SERVER;
 // CUSTOMER SERVER-side data service: IDataService<ImcCUSTOMER> through FireDAC on TMicServerDataService
 // (uMicServerDataService), which owns the connection, the transactions, the logging and the
 // Load / Save / NextID flow. This unit holds the per-table parts only.
-// List and Delete come from TMicServerListService (uMicServerListService).
+// The lock on a record, List and Delete come from TMicServerLockService (uMicServerLockService).
 
 interface
 
 uses
-  uMicServerListService,
+  uMicServerLockService,
   iCUSTOMER,
   uMicThreadStorage,
   iLoggingServiceP;
 
 type
   /// <summary>Server-side data service of table CUSTOMER.</summary>
-  TDataService_CUSTOMER_SERVER = class(TMicServerListService<ImcCUSTOMER>)
+  TDataService_CUSTOMER_SERVER = class(TMicServerLockService<ImcCUSTOMER>)
   protected
     procedure PrepareLoadSql; override;
     procedure PrepareSaveSql; override;

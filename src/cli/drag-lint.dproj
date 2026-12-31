@@ -1225,6 +1225,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmFile.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmStorage.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmListService.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmLockService.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmNewKey.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>

@@ -15,6 +15,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The start page names the main window again when the program file opens it with `TMainForm.Create(nil).ShowModal`. 2.16.0 left it out.
 
 ### Field repository
+- **A lock on one record (`repo gen-dataservice --row-lock`).** While one user edits a record, another can read it but not save it, and reads who has it. The lock ends with Save and
+  Exit, with Cancel, or by itself after 15 minutes without a sign of life; an admin can remove it when your program or the database knows that the station is gone. Records that belong to the
+  locked one stay free. You run `dl_row_lock.sql` once, which creates one table. Firebird 4 or later. Without the option the generated units are the same as before. The demo `OrderDesk\tiers` uses it.
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
 
 ## v2.16.0 -- 2026-12-31

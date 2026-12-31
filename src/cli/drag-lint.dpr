@@ -902,6 +902,7 @@ uses
   DRagLint.FieldRepo.OrmFile in '..\sql\DRagLint.FieldRepo.OrmFile.pas',
   DRagLint.FieldRepo.OrmStorage in '..\sql\DRagLint.FieldRepo.OrmStorage.pas',
   DRagLint.FieldRepo.OrmListService in '..\sql\DRagLint.FieldRepo.OrmListService.pas',
+  DRagLint.FieldRepo.OrmLockService in '..\sql\DRagLint.FieldRepo.OrmLockService.pas',
   DRagLint.FieldRepo.OrmNewKey in '..\sql\DRagLint.FieldRepo.OrmNewKey.pas',
   DRagLint.FieldRepo.OrmUses in '..\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
