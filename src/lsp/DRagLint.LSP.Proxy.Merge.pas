@@ -276,7 +276,6 @@ type
       FJobs   : TList<TLaneJob>;                { under FStateLock }
       FBounded: Integer;                        { bounded entries in Jobs }
       FReady  : TEvent;
-      FEnded  : TEvent;                         { set when the thread has left its loop }
       FThread : TThread;
       FServer : TLSPServer;
       FTried  : Boolean;
@@ -1390,9 +1389,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FinishServerFrame: TBytes;
-    /// <summary>Ends both lanes: no further job is taken, and the job that runs is waited for.</summary>
-    /// <param name="ATimeoutMs">How long to wait for both together.</param>
-    /// <returns>False when a job was still running then; its thread ends with the process.</returns>
+    /// <summary>Ends both lanes and the full check: no further job is taken, the job that runs and its thread are waited for.</summary>
+    /// <param name="ATimeoutMs">How long to wait for all together.</param>
+    /// <returns>False when a thread was still there then; the program must end without its finalization.</returns>
     /// <remarks>For the end of the process: afterwards queued work is never run. The engine stays valid for the relay
     /// pumps, which nobody joins.</remarks>
     function Stop(ATimeoutMs: Cardinal): Boolean;
@@ -1484,7 +1483,6 @@ begin
   FQuick:= AQuick;
   FJobs := TList<TLaneJob>.Create;
   FReady:= TEvent.Create(nil, False, False, '');
-  FEnded:= TEvent.Create(nil, True, False, '');
   FDocs := TDictionary<string, string>.Create;
 end;
 
@@ -1493,7 +1491,6 @@ destructor TProxyMergeEngine.TLane.Destroy;
 begin
   FServer.Free;
   FDocs.Free;
-  FEnded.Free;
   FReady.Free;
   FJobs.Free;
   inherited Destroy;
@@ -1541,7 +1538,6 @@ begin
     { a TThread swallows what escapes Execute: say it, or merging just stops }
     on E: Exception do MergeErrLine('drag-lint proxy: a merge worker stopped: ' + E.ClassName + ': ' + E.Message);
   end;
-  FLane.FEnded.SetEvent;
 end;
 
 
@@ -2458,12 +2454,21 @@ begin
     Lane.FThread.Terminate;
     Lane.FReady.SetEvent;
   end;
+  if FFullThread <> nil then
+  begin
+    FFullThread.Terminate; { it ends the child it waits for }
+    FFullReady.SetEvent;
+  end;
+  { The threads themselves, not an event of theirs: after its last statement a thread still runs in the RTL, whose memory the end of the program frees }
+  var Threads: TArray<TThread>:= nil;
+  for var Lane: TLane in Lanes do Threads:= Threads + [Lane.FThread];
+  if FFullThread <> nil then Threads:= Threads + [FFullThread];
   Result:= True;
   var Start: UInt64:= GetTickCount64;
-  for var Lane: TLane in Lanes do
+  for var Thread: TThread in Threads do
   begin
     var Spent: UInt64:= GetTickCount64 - Start;
-    if Lane.FEnded.WaitFor(if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> wrSignaled then Result:= False;
+    if WaitForSingleObject(Thread.Handle, if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> WAIT_OBJECT_0 then Result:= False;
   end;
 end;
 

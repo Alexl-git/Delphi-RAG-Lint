@@ -2,6 +2,8 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLTV315lspendEndsTest.Control_Listeners
 TDLTV315lspendEndsTest.Module_Reader
+TDLTV315lspendEndsTest.Proxy_LanesAtTheirEnd
+TDLTV315lspendEndsTest.Proxy_LanesAtTheirStart
 TDLTV315lspendEndsTest.Proxy_Pumps
 @TDLTV315lspendHeldTest.Close_TakesAllAway
 	.proxy
