@@ -112,21 +112,20 @@ procedure TDLV317RowLock.CompilesWithoutAHint;
 begin
   Services([OPTION]);
   TDirectory.CreateDirectory(FRig.Fx.P('hints'));
+  var Spoken: TRegEx:= TRegEx.Create('(?mi)^.*\.PAS\(\d+\).*\b[HW]\d{4}\b.*$');
   for var Bits: Integer in [WIN64_BITS, WIN32_BITS] do
   begin
     var R: TDLProcResult:= TDLProcess.Run(Format('%sdcc%d.exe', [STUDIO_BIN64, Bits]), ['-Q', '-B', '-CC', '-H+', '-W+',
       '-NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml', '-U' + FRig.Fx.P(UNITS), '-NU' + FRig.Fx.P('hints'), '-E' + FRig.Fx.P('hints'), PROG + '.dpr'],
       FRig.Fx.Work, COMPILE_TIMEOUT_MS);
     Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, SHOWN_LEN));
-    var Said: string:= '';
-    for var M: TMatch in TRegEx.Matches(R.Both, '(?mi)^.*\.PAS\(\d+\).*\b[HW]\d{4}\b.*$') do
-      Said:= Said + M.Value.Trim + ' | ';
-    Assert.AreEqual('', Said);
+    Assert.AreEqual('', Spoken.Match(R.Both).Value);
   end;
 end;
 
 procedure TDLV317RowLock.ControlWithoutTheOption;
 begin
+  var Trace: TRegEx:= TRegEx.Create('(?i)LockService|ROW_LOCK');
   for var WithList: Boolean in [False, True] do
   begin
     var More: TArray<string>:= [];
@@ -135,7 +134,7 @@ begin
     Services(More);
     Assert.IsFalse(TFile.Exists(FRig.Fx.P(LOCK_UNIT)) or TFile.Exists(FRig.Fx.P(LOCK_SQL)));
     for var FileName: string in TDirectory.GetFiles(FRig.Fx.P(UNITS)) do
-      Assert.IsFalse(TRegEx.IsMatch(TFile.ReadAllText(FileName), '(?i)LockService|ROW_LOCK'), FileName);
+      Assert.IsFalse(Trace.IsMatch(TFile.ReadAllText(FileName)), FileName);
   end;
   Assert.Contains(Services([OPTION]), 'run once in your database: ' + FRig.Fx.P(LOCK_SQL));
   Assert.IsTrue(TFile.Exists(FRig.Fx.P(LOCK_UNIT)) and TFile.Exists(FRig.Fx.P(LOCK_SQL)));
@@ -236,13 +235,15 @@ begin
   R:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--library-db', TT3s5bLib.Path, '--enable', string.Join(',', Ids), '--json'], False, LINT_TIMEOUT_MS);
   Json:= TJSONObject.ParseJSONValue(R.StdOut);
   var Left: string:= '';
+  var Judge: TRegEx:= TRegEx.Create(JUDGED);
+  var Keep: TRegEx:= TRegEx.Create(KEPT);
   try
     Assert.IsTrue(Json is TJSONArray, Copy(R.Both, 1, SHOWN_LEN));
     for var Item: TJSONValue in TJSONArray(Json) do
     begin
       var Where: string:= TPath.GetFileName(Item.GetValue<string>('file_path'));
       var Finding: string:= Format('%s %s:%d %s', [Item.GetValue<string>('rule'), Where, Item.GetValue<Integer>('start_line'), Item.GetValue<string>('message')]);
-      if TRegEx.IsMatch(Where, JUDGED) and not TRegEx.IsMatch(Finding, KEPT) then
+      if Judge.IsMatch(Where) and not Keep.IsMatch(Finding) then
         Left:= Left + Finding + sLineBreak;
     end;
   finally

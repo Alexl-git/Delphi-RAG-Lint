@@ -365,6 +365,19 @@ begin
     Result:= 'the index';
 end;
 
+{ which class the service of a table derives from. A unit with List and Delete (2.14) or with the lock (2.17) keeps it without the option }
+procedure ChooseService(pGen: TOrmGenerator; const pTable, pServerFile: string; pForm: TOrmFormOptions; pSkipped: TStrings);
+begin
+  var Before: string:= if TFile.Exists(pServerFile) then ReadSourceFileText(pServerFile) else '';
+  pGen.ListService:= (pForm * [ofoListDelete, ofoRowLock] <> []) or OrmHasListService(Before);
+  pGen.LockService:= (ofoRowLock in pForm) or OrmHasLockService(Before);
+  if not pGen.LockService or pGen.TableHasKey(pTable) then
+    Exit;
+  pGen.LockService:= False;
+  if pSkipped <> nil then
+    pSkipped.Add(OrmIdentifier(pTable) + ': no lock, the table has no key; its service has List and Delete only');
+end;
+
 { 2.17: the class with the lock, and the script of its table; what exists is kept }
 procedure PlanLockFiles(pGen: TOrmGenerator; const pServerDir: string; const pSearchDirs: TArray<string>; const pResolver: TOrmUnitResolver;
   pPlan: TList<TOrmFileChange>);
@@ -440,16 +453,7 @@ begin
         Continue;
       PasText.Clear;
       var ServerFile: string:= TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT);
-      { 2.14: a unit with List and Delete keeps them }
-      var Before: string:= if TFile.Exists(ServerFile) then ReadSourceFileText(ServerFile) else '';
-      Gen.LockService:= (ofoRowLock in pForm) or OrmHasLockService(Before);
-      if Gen.LockService and not Gen.TableHasKey(T) then
-      begin
-        Gen.LockService:= False;
-        if pSkipped <> nil then
-          pSkipped.Add(TblName + ': no lock, the table has no key; its service has List and Delete only');
-      end;
-      Gen.ListService:= (pForm * [ofoListDelete, ofoRowLock] <> []) or OrmHasListService(Before);
+      ChooseService(Gen, T, ServerFile, pForm, pSkipped);
       ListNeeded:= ListNeeded or Gen.ListService;
       LockNeeded:= LockNeeded or Gen.LockService;
       Gen.GenerateNewServerObject(T, PasText);

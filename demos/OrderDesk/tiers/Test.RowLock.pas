@@ -52,7 +52,7 @@ const
 procedure TRowLockTests.Setup;
 begin
   FHandler:= TRowHandler.Create(OrmTestThreadStorage.DataBase);
-  OrmTestThreadStorage.DataBase.ExecSQL('DELETE FROM DL_ROW_LOCK');
+  OrmTestThreadStorage.DataBase.ExecSQL('DELETE FROM DL_ROW_LOCK WHERE TABLE_NAME = ''CUSTOMER''');
   Expect(HTTP_OK, ANN, ACTION_SAVE, 'Bath');
 end;
 

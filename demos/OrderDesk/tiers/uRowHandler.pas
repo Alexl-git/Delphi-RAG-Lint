@@ -43,6 +43,9 @@ type
     FLock: string;
     function Refuse(pStatus: Integer; const pError: string): Integer;
     function Edit<I: IMicObject>(const pRow: I; const pService: ILockDataService<I>; out pError: string): TRowLockState;
+    function Carry<I: IMicObject>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; const pAction: string;
+      out pReason: string): TRowLockState;
+    function Status(pState: TRowLockState; const pReason: string; pLog: TRequestLog): Integer;
     function Answer<I: IMicObject>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; pLog: TRequestLog; const pAction: string;
       pRequest, pReply: TStream): Integer;
     function Customer(const pStorage: IThreadStorage; const pAction: string; pRequest, pReply: TStream): Integer;
@@ -70,6 +73,7 @@ type
 implementation
 
 uses
+  System.StrUtils,
   uMicStreamTypes,
   uOrderDeskProtocol,
   iCUSTOMER,
@@ -116,49 +120,61 @@ begin
   pError:= if Result = rlsHeldByOther then Lock.LockedBy + ' edits this row' else '';
 end;
 
+{ does what pAction, which Answer knows, says }
+function TRowHandler.Carry<I>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; const pAction: string;
+  out pReason: string): TRowLockState;
+var
+  Left: Double;
+begin
+  pReason:= '';
+  if pAction = ACTION_LOAD then
+    Result:= if pData.Load(pRow) then rlsDone else rlsNotFound
+  else if pAction = ACTION_EDIT then
+    Result:= Edit<I>(pRow, pService, pReason)
+  else if pAction = ACTION_SAVE_EXIT then
+    Result:= pService.SaveAndRelease(pRow, FLock)
+  else if pAction = ACTION_RENEW then
+    Result:= pService.Renew(pRow, FLock, Left)
+  else if pAction = ACTION_RELEASE then
+    Result:= pService.Release(pRow, FLock)
+  else if FLock <> '' then
+    Result:= pService.SaveLocked(pRow, FLock)
+  else
+    Result:= if pData.Save(pRow) then rlsDone else rlsHeldByOther;
+end;
+
+function TRowHandler.Status(pState: TRowLockState; const pReason: string; pLog: TRequestLog): Integer;
+begin
+  if pLog.Failed then
+    Exit(Refuse(HTTP_FAILED, pLog.TakeLastError));
+  case pState of
+    rlsDone: Result:= HTTP_OK;
+    rlsNotFound: Result:= Refuse(HTTP_NOT_FOUND, 'no such row');
+    rlsLost: Result:= Refuse(HTTP_CONFLICT, 'your lock on this row is lost: load it again');
+    rlsChanged: Result:= Refuse(HTTP_CONFLICT, 'the row was changed by another program: load it again');
+    rlsHeldByOther: Result:= Refuse(HTTP_CONFLICT, if pReason = '' then 'another user edits this row' else pReason);
+  else
+    Result:= Refuse(HTTP_FAILED, 'the lock table does not answer');
+  end;
+end;
+
 function TRowHandler.Answer<I>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; pLog: TRequestLog;
   const pAction: string; pRequest, pReply: TStream): Integer;
 var
   Outcome: TMicStreamResult;
-  State: TRowLockState;
   Reason: string;
-  Left: Double;
 begin
+  if not MatchStr(pAction, [ACTION_LOAD, ACTION_EDIT, ACTION_SAVE, ACTION_SAVE_EXIT, ACTION_RENEW, ACTION_RELEASE]) then
+    Exit(Refuse(HTTP_BAD_REQUEST, 'unknown action ' + pAction));
   Outcome:= pRow.ReadFrom(pRequest);
   if not Outcome.Ok then
     Exit(Refuse(HTTP_BAD_REQUEST, Outcome.Msg));
-  Reason:= '';
-  if pAction = ACTION_LOAD then
-    State:= if pData.Load(pRow) then rlsDone else rlsNotFound
-  else if pAction = ACTION_EDIT then
-    State:= Edit<I>(pRow, pService, Reason)
-  else if (pAction = ACTION_SAVE) and (FLock = '') then
-    State:= if pData.Save(pRow) then rlsDone else rlsHeldByOther
-  else if pAction = ACTION_SAVE then
-    State:= pService.SaveLocked(pRow, FLock)
-  else if pAction = ACTION_SAVE_EXIT then
-    State:= pService.SaveAndRelease(pRow, FLock)
-  else if pAction = ACTION_RENEW then
-    State:= pService.Renew(pRow, FLock, Left)
-  else if pAction = ACTION_RELEASE then
-    State:= pService.Release(pRow, FLock)
-  else
-    Exit(Refuse(HTTP_BAD_REQUEST, 'unknown action ' + pAction));
-  if pLog.Failed then
-    Exit(Refuse(HTTP_FAILED, pLog.TakeLastError));
-  case State of
-    rlsDone: ;
-    rlsNotFound: Exit(Refuse(HTTP_NOT_FOUND, 'no such row'));
-    rlsLost: Exit(Refuse(HTTP_CONFLICT, 'your lock on this row is lost: load it again'));
-    rlsChanged: Exit(Refuse(HTTP_CONFLICT, 'the row was changed by another program: load it again'));
-    rlsHeldByOther: Exit(Refuse(HTTP_CONFLICT, if Reason = '' then 'another user edits this row' else Reason));
-  else
-    Exit(Refuse(HTTP_FAILED, 'the lock table does not answer'));
-  end;
+  Result:= Status(Carry<I>(pRow, pData, pService, pAction, Reason), Reason, pLog);
+  if Result <> HTTP_OK then
+    Exit;
   Outcome:= pRow.WriteTo(pReply);
   if not Outcome.Ok then
-    Exit(Refuse(HTTP_FAILED, Outcome.Msg));
-  Result:= HTTP_OK;
+    Result:= Refuse(HTTP_FAILED, Outcome.Msg);
 end;
 
 { the three below are the same but for the table: this is what a further table costs on the server }
