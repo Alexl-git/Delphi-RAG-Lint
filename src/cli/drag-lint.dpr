@@ -137,6 +137,7 @@ uses
   DRagLint.Query.IdentWords in '..\query\DRagLint.Query.IdentWords.pas',
   DRagLint.Query.Callers in '..\query\DRagLint.Query.Callers.pas',
   DRagLint.Query.Effects in '..\query\DRagLint.Query.Effects.pas',
+  DRagLint.Query.Effects.Maker in '..\query\DRagLint.Query.Effects.Maker.pas',
   DRagLint.Query.CallPath in '..\query\DRagLint.Query.CallPath.pas',
   DRagLint.Query.Flow.Types in '..\query\DRagLint.Query.Flow.Types.pas',
   DRagLint.Query.Flow.Scope in '..\query\DRagLint.Query.Flow.Scope.pas',
