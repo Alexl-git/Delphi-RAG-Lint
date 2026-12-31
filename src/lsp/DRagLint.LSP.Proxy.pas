@@ -314,7 +314,7 @@ var
     lock, so EVERY access goes through TInterlocked (Exchange to write / reset, CompareExchange(x, 0, 0)
     to read -- a full-barrier atomic read); never read or assign it plainly. 0 = not seen, 1 = seen. }
   GShutdownSeen: Integer = 0;
-  GClientEnded: Boolean = False;    { the client closed its end; set and read by the pump that reads it }
+  GClientEnded: Integer = 0;        { 1 = the client closed its end; set and read by the pump that reads it, atomic as GShutdownSeen }
   GJobStillRuns: Boolean = False;   { LspProxyJobStillRuns }
   { Serialises whole-frame writes to the client while an interceptor is set:
     the S>C pump and the merge worker (a proxy-answered request) both write
@@ -932,7 +932,7 @@ begin
     anyway. It is the client's data, and a silently swallowed tail is
     indistinguishable from a server that stopped talking. }
   if Len > 0 then WritePassThrough(ADst, Acc, Len, ADir);
-  if ADir = 'C>S' then GClientEnded:= True;
+  if ADir = 'C>S' then TInterlocked.Exchange(GClientEnded, 1);
 end;
 
 constructor TPumpThread.Create(ASrc, ADst: THandle; ACloseSrc, ACloseDst, AFramed: Boolean;
@@ -983,7 +983,7 @@ begin
       if FCloseDst and (FDst <> 0) then CloseHandle(FDst);
       if FCloseSrc and (FSrc <> 0) then CloseHandle(FSrc);
     end;
-    if (FServer <> 0) and GClientEnded then WaitForServerEnd;
+    if (FServer <> 0) and (TInterlocked.CompareExchange(GClientEnded, 0, 0) <> 0) then WaitForServerEnd;
   except
     { a TThread swallows what escapes Execute: say it, or the pump just goes quiet }
     on E: Exception do StdErrLine('drag-lint proxy: pump stopped: ' + E.ClassName + ': ' + E.Message);
@@ -1155,7 +1155,7 @@ begin
   GFinisher   := nil;
   GSettingsFeed:= nil;
   TInterlocked.Exchange(GShutdownSeen, 0);
-  GClientEnded:= False;
+  TInterlocked.Exchange(GClientEnded, 0);
   GFacts:= nil;
   GChildOpen:= True;
   MergeEngine := nil;

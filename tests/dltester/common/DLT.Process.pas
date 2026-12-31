@@ -48,7 +48,8 @@ type
   /// 'FATAL:' (except the usage error 'Unknown argument'), or --json output that is not JSON. A test whose
   /// subject IS a crash opts in with pAllowCrash on Run / RunInProc / RunStdIn.
   /// FLAKY316: an engine that ends with exit code 0 and writes nothing, neither result nor message, is one that was ended from
-  /// outside: a verb says something when it ends by itself, also with --quiet (dump-refs and dump-call-edges print rows only).</remarks>
+  /// outside: a verb says something when it ends by itself, also with --quiet (dump-refs and dump-call-edges print rows only,
+  /// resolve-dbs prints only the databases it finds: a manifest without one gives no line).</remarks>
   TDLCrashGuard = class
   public
     /// <summary>Why a run counts as a crash, or '' when it does not.</summary>
@@ -68,7 +69,7 @@ type
     /// <param name="pStdErr">As CrashReason.</param>
     /// <param name="pWorkDir">As CrashReason.</param>
     /// <returns>One line; '' for any other exit code, any text on either stream, an --output file with content, the servers (lsp, serve, mcp), which
-    /// answer on request only, and dump-refs and dump-call-edges, which print rows only: no row, no text.</returns>
+    /// answer on request only, and dump-refs, dump-call-edges and resolve-dbs, which print rows only: no row, no text.</returns>
     class function SilentReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string = ''): string;
     /// <summary>Fails the running test when CrashReason is not empty.</summary>
     /// <param name="pArgs">As CrashReason.</param>
@@ -554,7 +555,7 @@ end;
 class function TDLCrashGuard.SilentReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string): string;
 begin
   Result:= '';
-  if (pExitCode <> 0) or (pStdOut.Trim <> '') or (pStdErr.Trim <> '') or ((Length(pArgs) > 0) and MatchText(pArgs[0], ['lsp', 'serve', 'mcp', 'dump-refs', 'dump-call-edges'])) then Exit;
+  if (pExitCode <> 0) or (pStdOut.Trim <> '') or (pStdErr.Trim <> '') or ((Length(pArgs) > 0) and MatchText(pArgs[0], ['lsp', 'serve', 'mcp', 'dump-refs', 'dump-call-edges', 'resolve-dbs'])) then Exit;
   var OutFile: string:= OutputFileOf(pArgs, pWorkDir);
   if (OutFile <> '') and TFile.Exists(OutFile) and (TFile.GetSize(OutFile) > 0) then Exit;
   Result:= 'exit code 0 but not one character of output or message: it was ended from outside, or its output was lost. Command: ' + string.Join(' ', pArgs);
