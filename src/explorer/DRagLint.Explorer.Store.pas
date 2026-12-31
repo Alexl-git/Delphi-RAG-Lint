@@ -903,7 +903,8 @@ begin
   pForm:= Default(TExplorerForm);
   pForm.UnitIndex:= EXPLORER_NONE;
   var TypeName:= pRow.S('rtype');
-  if TypeName = '' then
+  { since 2.16 the index writes TMainForm.Create for TMainForm.Create(nil).ShowModal when it does not know the constructor }
+  if (TypeName = '') or TypeName.EndsWith('.Create', True) then
   begin
     var Made:= TRegEx.Match(pRow.S('recv'), CREATED, [roIgnoreCase]);
     if Made.Success then

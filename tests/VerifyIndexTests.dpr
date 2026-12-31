@@ -341,7 +341,10 @@ uses
   DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas',
   DRagLint.FieldRepo.SchemaKeys in '..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas',
   DRagLint.Core.ThreadEnd in '..\src\core\DRagLint.Core.ThreadEnd.pas',
-  DRagLint.LSP.HeldFindings in '..\src\lsp\DRagLint.LSP.HeldFindings.pas';
+  DRagLint.LSP.HeldFindings in '..\src\lsp\DRagLint.LSP.HeldFindings.pas',
+  DRagLint.Refactor.LastChange in '..\src\refactor\DRagLint.Refactor.LastChange.pas',
+  DRagLint.Refactor.UndoJournal in '..\src\refactor\DRagLint.Refactor.UndoJournal.pas',
+  DRagLint.FieldRepo.DfmWrite in '..\src\sql\DRagLint.FieldRepo.DfmWrite.pas';
 
 var
   Failed: Integer = 0;

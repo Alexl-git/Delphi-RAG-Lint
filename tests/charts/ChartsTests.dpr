@@ -375,7 +375,11 @@ uses
   DRagLint.Refactor.UnitGap in '..\..\src\refactor\DRagLint.Refactor.UnitGap.pas',
   DRagLint.FieldRepo.SchemaKeys in '..\..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas',
   DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas',
-  DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas';
+  DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas',
+  DRagLint.Core.ContextDefaults in '..\..\src\core\DRagLint.Core.ContextDefaults.pas',
+  DRagLint.Refactor.LastChange in '..\..\src\refactor\DRagLint.Refactor.LastChange.pas',
+  DRagLint.Refactor.UndoJournal in '..\..\src\refactor\DRagLint.Refactor.UndoJournal.pas',
+  DRagLint.FieldRepo.DfmWrite in '..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas';
 
 const
   EXIT_FAILED = 1;

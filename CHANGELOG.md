@@ -17,6 +17,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
   The form grows only up to `--max-client-width` / `--max-client-height`. Reports have more findings than before: the ones that cannot be repaired are listed with the reason.
 - Form Check with a changed font also compares `dfm-control-cut-at-open`; it was left out.
 
+### Explorer
+- The start page names the main window again when the program file opens it with `TMainForm.Create(nil).ShowModal`. 2.16.0 left it out.
+
 ### Field repository
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
 
