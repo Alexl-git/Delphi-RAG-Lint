@@ -7,7 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Search and answers
 - **What runs before and after your program:** `run-order start` lists every step before `Application.Run`, `run-order end` every step after it returns: units, class constructors and destructors, exit procedures, the memory manager, in the true order for the platform and configuration you name. It marks threads nobody waits for, units used after their finalization and hooks that nothing in the program takes back: as a warning when the source shows the use of something freed, otherwise as a note. As text, JSON, or two linked pages with graph and chart; in RAD Studio under **Reports > Program start** and **Program end**.
-- `run-order end` (Program end) marks the same threads at the step that stops them, and warns when such a thread uses something that is freed before.
+- `run-order end` (Program end) marks threads that nobody waits for at the step that stops them, and warns when such a thread uses something that is freed before.
 - `run-order --depth N` (1 to 10, default 3): both reports follow calls deeper than one level. Each call that is not followed says why (too deep, listed before, part of Delphi, not found), and the end of the report counts them. JSON: `depth`, `not_followed`, `left_out`.
 - New MCP tool `run_order`: the program start or program end of a project as JSON.
 - **`flow` starts at a program:** `flow --from MyApp` follows the main block of the .dpr: `CreateForm` to `OnCreate`, `Application.Run` to the handlers of `Application.OnMessage`. `call-path --run-time --from MyApp` does the same.
