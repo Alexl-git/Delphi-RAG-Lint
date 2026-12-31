@@ -15,7 +15,8 @@ type
   /// whose name does not stand there is kept, so an include file alone silences nothing, except for method-could-be-static and
   /// empty-procedure-body: they speak of the whole body. method-could-be-static stays when the unread part names nothing that the read part of
   /// the routine does not name too. An include file that is not found can name anything, but not one in front of the
-  /// first declaration of the unit: that is a file of defines.</remarks>
+  /// first declaration of the unit: that is a file of defines. A name in the condition of a directive is no use for write-only-local and
+  /// overwrite-before-read: no value is read there.</remarks>
   TUnseenText = class
   public
     /// <summary>Filters the findings of a lint run.</summary>
@@ -53,6 +54,7 @@ const
   OWN_UNIT_ONLY = 'only referenced within its own unit';
   { the name is looked for in the routine of the finding }
   ROUTINE_RULES: array [0..2] of string = ('unused-parameter', 'write-only-local', RULE_STORE);
+  VALUE_RULES: array [0..1] of string = ('write-only-local', RULE_STORE);
   { the finding speaks of the whole body }
   BODY_RULES: array [0..1] of string = (RULE_STATIC, 'empty-procedure-body');
   UNIT_RULES: array [0..1] of string = (RULE_GLOBAL, 'unused-private-member');
@@ -159,6 +161,13 @@ begin
 end;
 
 function TUnseenFile.Disproves(const AFinding: TLintFinding): Boolean;
+
+  { write-only-local and overwrite-before-read ask who reads the VALUE: SizeOf(X) in the condition of a directive does not (p312_if) }
+  function IsHidden(const AName: string; AFirst, ALast: Integer): Boolean;
+  begin
+    Result:= if MatchText(AFinding.RuleId, VALUE_RULES) then FHidden.HasInFile(AName, AFirst, ALast) else FHidden.Has(AName, AFirst, ALast);
+  end;
+
 begin
   if not FHasAny then Exit(False);
   var First: Integer:= 1;
@@ -170,7 +179,7 @@ begin
   begin
     var Name: string:= NameIn(AFinding);
     { overwrite-before-read has judged the branches itself, by the place of the store: only a read behind it counts (w52_f) }
-    Result:= (Name <> '') and (FHidden.Has(Name, First, Last) or (not SameText(AFinding.RuleId, RULE_STORE) and IsUsedIn(LeftOut(First, Last), Name)));
+    Result:= (Name <> '') and (IsHidden(Name, First, Last) or (not SameText(AFinding.RuleId, RULE_STORE) and IsUsedIn(LeftOut(First, Last), Name)));
   end
   else
   begin
