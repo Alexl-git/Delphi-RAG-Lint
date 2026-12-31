@@ -135,7 +135,7 @@ type
     function SizedByCode(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean): string;
     function PlacedByCode(const pForm: TVisualForm; const pObj: TVisualObject): string;
     procedure AddUnsure(const pObj: TVisualObject; const pWhy: string);
-    procedure AddSkipped(const pForm: TVisualForm; const pObj: TVisualObject);
+    procedure AddSkipped(const pObj: TVisualObject);
     function SeenPart(const pForm: TVisualForm; const pObj: TVisualObject; out pWholeOnly: Boolean): TRect;
     procedure AddFinding(const pForm: TVisualForm; const pObj: TVisualObject; const pText: string; const pRule: string = RULE_OUTSIDE_PARENT);
     function OtherSizeWhenOpen(const pForm: TVisualForm): string;
@@ -458,7 +458,7 @@ begin
     if IsJudged(Obj) and KeepsPlaces(Obj.Parent) and not RoomOf(Obj.Parent).IsEmpty and PlacedHere(pForm, Obj) then
       CheckObject(pForm, Obj)
     else if (FLook <> nil) and (Obj.Parent <> nil) and PlacedHere(pForm, Obj) then
-      AddSkipped(pForm, Obj);
+      AddSkipped(Obj);
     if (Obj.Children.Count > 0) and (Obj.Shown = vsShown) and (Obj.Facts.Role <> vrRepeater) and KeepsPlaces(Obj) then
       CheckStacks(pForm, Obj);
     { a parent of the role layout gives the frame another size, or takes the panels out of it as TFDGUIxFormsPanelTree does }
@@ -741,7 +741,7 @@ begin
 end;
 
 { Why a control that the check does not look at can be cut all the same; '' when its place is no question. }
-function WhySkipped(const pObj: TVisualObject): string;  // dl:ok too-many-exit-points@0000
+function WhySkipped(const pObj: TVisualObject): string;
 begin
   var Parent:= pObj.Parent;
   if pObj.Shown in [vsNotVisible, vsPageNotVisible, vsInsideHidden] then
@@ -756,7 +756,7 @@ begin
 end;
 
 { A control outside its parent by the stored numbers, which IsJudged or CutsChildren leave out. A parent that scrolls or takes the size of its controls has room. }
-procedure TOutsideCheck.AddSkipped(const pForm: TVisualForm; const pObj: TVisualObject);
+procedure TOutsideCheck.AddSkipped(const pObj: TVisualObject);
 begin
   var Parent:= pObj.Parent;
   if (pObj.Shown in [vsNoControl, vsReport]) or (pObj.Facts.Role in [vrBar, vrDecoration, vrPage]) or not MatchText(pObj.Align, ['', 'alNone']) or Parent.Scrolls or
