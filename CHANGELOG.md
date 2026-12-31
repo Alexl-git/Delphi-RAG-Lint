@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.17.0 -- unreleased
+## v2.17.0 -- 2026-12-31
 
 ### Translation
 - **`export-texts` writes every text a program can show into one table that Excel opens**: captions, hints and lists of the forms (text and binary, inherited forms, frames, components of other makers), labels, long labels, captions and value texts of the field repository, and the texts in the code. Each text has its place, a key that stays when other texts change, and a hash that shows later that it was changed itself. Names of fields, SQL, fonts and settings are marked, not hidden; passwords are masked in every column, also when only the name beside them says that they are one. A password under a name that says nothing is not recognised: look through the table before you send it to somebody. The note names what must stay in a translation (`keep %s, %d`). Read-only, without an index, nothing is sent anywhere. Page: docs/wiki/export-texts.md.
