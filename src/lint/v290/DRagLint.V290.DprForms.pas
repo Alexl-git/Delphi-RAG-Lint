@@ -5,7 +5,7 @@ unit DRagLint.V290.DprForms;
   edit by hand loses the mark, or keeps it when the form is gone. The compiler ignores both places and says nothing.
     form-unit-not-marked        -- the unit has a form file and links it, and a mark is missing. Programs only: the lists of many
                                    packages are written by generators that never set the marks, and so is a .dproj without a
-                                   single mark beside a program file that marks several forms
+                                   single mark beside a program file that marks several forms, or the only one it has
     form-mark-without-form-file -- there is a mark, and no form file stands beside the unit
   unit-not-in-dpr compares which units the two files list; form-autocreate-and-manual compares CreateForm with the code. Neither
   looks at the marks. Both rules report on the line of the unit in the program file. }
@@ -244,20 +244,24 @@ begin
     'no form file beside it', True));
 end;
 
-{ 2.17: a .dproj that marks no form at all, although the program file marks several of the units it lists, comes from a generator that never writes the
-  marks; one that lost a mark has the others left. A single form proves nothing. }
+{ 2.17: a .dproj that marks no form at all, although the program file marks several of the units it lists or the only form unit it lists, comes from a
+  generator that never writes the marks; one that lost a mark has the others left. A program with one form whose .dproj really lost that mark is passed over
+  too: the two cannot be told apart, and on the code bases the rule was measured on all of them were generated. }
 function NeverMarksForms(const AUnits: TArray<TListedUnit>; const AMembers: TDictionary<string, Boolean>): Boolean;
 const
   SEVERAL = 2;
 begin
   if AMembers.ContainsValue(True) then Exit(False);
   var LForms: Integer:= 0;
+  var LMarked: Integer:= 0;
   for var LUnit: TListedUnit in AUnits do
   begin
     var LFile: string:= ExpandFileName(LUnit.FilePath);
-    if (LUnit.Mark <> '') and AMembers.ContainsKey(LFile.ToLower) and (FormFileOf(LFile, LINKED_EXTS) <> '') then Inc(LForms);
+    if FormFileOf(LFile, LINKED_EXTS) = '' then Continue;
+    Inc(LForms);
+    if (LUnit.Mark <> '') and AMembers.ContainsKey(LFile.ToLower) then Inc(LMarked);
   end;
-  Result:= LForms >= SEVERAL;
+  Result:= (LMarked >= SEVERAL) or ((LMarked = 1) and (LForms = 1));
 end;
 
 class function TV290DprForms.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

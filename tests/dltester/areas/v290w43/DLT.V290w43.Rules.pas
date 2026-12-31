@@ -85,7 +85,7 @@ type
     [TestCase('Marked', '{OrderForm}|<Form>OrderForm</Form>|-', '|')]
     [TestCase('NoneAtAll', '|<x/>|5', '|')]
     [TestCase('ProgramOnly', '|<Form>OrderForm</Form>|5', '|')]
-    [TestCase('ProjectOnly', '{OrderForm}|<x/>|5', '|')]
+    [TestCase('ProjectOnlyOfOneForm', '{OrderForm}|<x/>|-', '|')]
     [TestCase('Frame', '{OrderFrame: TFrame}|<Form>OrderFrame</Form>|-', '|')]
     [TestCase('NamedType', '{OrderBox: frOrderBox}|-|-', '|')]
     [TestCase('Remark', '{ checked twice }|-|5', '|')]
@@ -93,7 +93,8 @@ type
     procedure FormNotMarked(const pMark, pMember, pLines: string);
     /// <summary>A unit beside a form file that it does not link needs no mark; nor does a package.</summary>
     [Test] procedure FormNotMarkedStaysSilent;
-    /// <summary>A .dproj without any mark beside a program that marks several forms is generated and silent; one lost mark is reported (2.17).</summary>
+    /// <summary>A .dproj without any mark beside a program that marks several forms, or its only one, is generated and silent; one lost
+    /// mark is reported (2.17).</summary>
     [Test] procedure GeneratedProjectFile;
     /// <summary>form-mark-without-form-file: a mark in the .dpr or the .dproj, no form file beside the unit.</summary>
     /// <param name="pMark">What stands behind the file name.</param>
@@ -301,6 +302,10 @@ begin
   Assert.AreEqual(NO_LINES, Reported(MARK_OF_ITEMS, '<x/>'), 'no mark at all in the .dproj');
   Assert.AreEqual('5', Reported(MARK_OF_ITEMS, '<Form>OrderForm</Form>'), 'one of two marks lost');
   Assert.AreEqual('5', Reported('', '<Form>OrderForm</Form>'), 'missing in both files');
+  Assert.AreEqual('4 5', Reported('', '<x/>'), 'two forms and only one marked in the program: not proven generated');
+  Put('P.dpr', Format(TWO_FORMS, ['']).Replace(' {OrderForm}', ''));
+  Put('P.dproj', Format(TWO_MEMBERS, ['<x/>']));
+  Assert.AreEqual('4 5', Lines(['lint', TPath.Combine(FWork, 'P.dpr'), '--library-db', 'none', '--rule', RULE_UNMARKED], RULE_UNMARKED), 'no mark anywhere');
 end;
 
 procedure TDLTV290W43Test.MarkWithoutForm(const pMark, pMember, pLines: string);
