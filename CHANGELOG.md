@@ -3,6 +3,14 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.17.0 -- unreleased
+
+### Command line
+- **`sql` stopped by its time cap** says `stopped after 10 s, no complete answer` (exit code 2 as before). With `--json`, stdout now has an object with `error` and
+  `message` and no `rows`; it was empty, which a script could read as "no rows".
+- **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.
+  A `--wait` that is no whole number is an error (exit code 3); it also meant 5 seconds.
+
 ## v2.16.0 -- unreleased
 
 ### Command line

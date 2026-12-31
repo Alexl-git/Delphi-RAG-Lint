@@ -1538,6 +1538,8 @@ uses
   DLT.V316cli.Arguments in 'areas\v316cli\DLT.V316cli.Arguments.pas',
   DLT.V316cli.Sample in 'areas\v316cli\DLT.V316cli.Sample.pas',
   DLT.V316cli.Refused in 'areas\v316cli\DLT.V316cli.Refused.pas',
+  DLT.V316cli.SqlStop in 'areas\v316cli\DLT.V316cli.SqlStop.pas',
+  DLT.V316cli.StopNow in 'areas\v316cli\DLT.V316cli.StopNow.pas',
   DLT.V316cli.Undo in 'areas\v316cli\DLT.V316cli.Undo.pas',
   DLT.V316cli.Whole in 'areas\v316cli\DLT.V316cli.Whole.pas',
   DLT.Area.V314small in 'areas\v314small\DLT.Area.V314small.pas',

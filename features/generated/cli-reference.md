@@ -3702,7 +3702,7 @@ drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [
 | --- | --- | --- | --- |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--exe-dir` | `<folder>` | ask only engines whose drag-lint.exe lies directly in this folder; every other engine is sent nothing. |  |
-| `--wait` | `<sec>` | seconds to wait for the engines to stand down. |  |
+| `--wait` | `<sec>` | seconds to wait for the engines to stand down; default 5, 0 asks once and does not wait. |  |
 | `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 | `--force` |  | proceed even when the safety check would refuse (a running instance, an existing registration). |  |
 

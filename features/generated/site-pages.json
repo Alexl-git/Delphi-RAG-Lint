@@ -732,8 +732,8 @@
     "version": "2.11.0"
   },
   "features/ide-release.md": {
-    "hash": "4904f5ebf49035701cda03d4c37c246e69e371d349cee22ea1e8697f9e7b5e40",
-    "version": "2.11.0"
+    "hash": "7ad6b4383c25385ba235942c120bedab2d788ae0724110a46c1048aaa3b1e492",
+    "version": "2.15.0"
   },
   "features/ide-theme-and-fonts.md": {
     "hash": "fd6d24205f1729ef5d54876b732c04db90c829f0fb9a3ec3643133ba82c730e2",
@@ -1416,8 +1416,8 @@
     "version": "2.14.0"
   },
   "features/shutdown.md": {
-    "hash": "ef0816dd29fe8209749180744dc9e2bdb447edec4245b5e0048ac9c336bfac6d",
-    "version": "2.14.0"
+    "hash": "fec34494c93301648fe8379cec784badb18f070d6312b6924a3c82fb2435afe6",
+    "version": "2.15.0"
   },
   "features/simplification-rules.md": {
     "hash": "9cdce7ea142bcebcc8df5820b334723215b1eaba6466501f84ff3b68c36febdb",
@@ -1452,8 +1452,8 @@
     "version": "2.8.0"
   },
   "features/sql.md": {
-    "hash": "d15a09768d0ce02ab60a0dde298af9dc61c14d14500fb863f7d1821630273055",
-    "version": "2.14.0"
+    "hash": "4d1287d3dde2bcdd353abaf536025889346159f7b043dfd4c36e6ec9a9b7665c",
+    "version": "2.15.0"
   },
   "features/stream-buffer-after-free.md": {
     "hash": "80133e195149fc6990ff2df305524fae277040dd6a12c03f70627d689d72773c",
