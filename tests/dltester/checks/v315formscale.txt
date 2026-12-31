@@ -1,0 +1,37 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV315LoadTest.AncestorHeirAndFrame
+TDLTV315LoadTest.AnchorsAtAnotherScale
+TDLTV315LoadTest.AnchorsInADockedPanel
+TDLTV315LoadTest.AnotherScreen
+TDLTV315LoadTest.AsTheVcl
+@TDLTV315LoadTest.Behaviour
+	.Delphi12
+	.Delphi13
+	.Delphi3
+	.Delphi5
+	.Delphi6
+	.NotKnown
+TDLTV315LoadTest.ClientAreaGrows
+TDLTV315LoadTest.LoadingIsNoChange
+TDLTV315LoadTest.MissingFont
+@TDLTV315LoadTest.NothingIsMultiplied
+	.Delphi13
+	.Delphi7
+	.Fits
+	.None
+	.ScaledFalse
+TDLTV315LoadTest.OuterSizeStaysAtAnotherScale
+TDLTV315LoadTest.PutBack
+TDLTV315LoadTest.SampleLeavesTheWindow
+TDLTV315RuleTest.CompilerOfTheIndex
+TDLTV315RuleTest.FontOfTheConfiguration
+TDLTV315RuleTest.FontReplaceWarns
+TDLTV315RuleTest.FormCheckFlags
+TDLTV315RuleTest.FormCheckShowsTheLoadedForm
+TDLTV315RuleTest.Levels
+TDLTV315RuleTest.RealignInABinaryForm
+TDLTV315RuleTest.RealignLeavesWhatLoadingCures
+TDLTV315RuleTest.RealignRefuses
+TDLTV315RuleTest.RealignSwitchesScaledOff
+TDLTV315RuleTest.Silent
