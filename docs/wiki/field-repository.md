@@ -1264,3 +1264,5 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
 ## Help on the command line
 
 `dl-field-repo.exe` and `dl-field-repo-std.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.
+
+**Services that are written already (2.15).** `repo update-orm ... --server-dir <folder> --list-delete` gives them List and Delete: the class derives from `TMicServerListService`, gets `NewRow`, the unit uses `uMicServerListService` (written when the folder has none). A unit whose class does not derive from `TMicServerDataService` is named as REFUSED and stays.

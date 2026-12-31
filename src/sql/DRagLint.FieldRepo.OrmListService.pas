@@ -27,11 +27,23 @@ procedure GenerateListServiceUnit(pOut: TStrings);
 /// <returns>True when a class in it derives from TMicServerListService; the word in a comment does not count.</returns>
 function OrmHasListService(const pText: string): Boolean;
 
+/// <summary>Gives an existing server data service List and Delete (2.15, repo update-orm --list-delete): the class derives from
+/// TMicServerListService, names IListDataService where it names IDataService, gets NewRow, and the unit uses
+/// uMicServerListService. Every other line stays.</summary>
+/// <param name="pText">The unit u(TABLE)_SERVER, CRLF lines.</param>
+/// <param name="pIdent">The table as the unit names it (TDataService_(pIdent)_SERVER).</param>
+/// <param name="pNew">The new text; pText when the result is not ''.</param>
+/// <returns>'' = done; else why the unit cannot be changed.</returns>
+function OrmAddListService(const pText, pIdent: string; out pNew: string): string;
+
 implementation
 
 uses
+  System.SysUtils,
   System.RegularExpressions,
-  DRagLint.FieldRepo.OrmUses;
+  System.Generics.Collections,
+  DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmBase;
 
 const
   LIST_SERVICE: TArray<string> = [    'unit uMicServerListService;',
@@ -275,6 +287,59 @@ end;
 function OrmHasListService(const pText: string): Boolean;
 begin
   Result:= TRegEx.IsMatch(CodeOnly(pText), '(?i)\bclass\s*\(\s*' + ORM_LIST_CLASS + '\s*<');
+end;
+
+function OrmAddListService(const pText, pIdent: string; out pNew: string): string;
+const
+  ROW_PREFIX = 'Imc';
+  CLASS_PREFIX = 'Tmc';
+var
+  VCode, VRow, VClass, VBase, VNames: string;
+  VHead, VUses, VEnd, VAt: TMatch;
+  VEdits: TArray<TPair<Integer, string>>; // position in pText, text to insert there; ascending
+begin
+  pNew := pText;
+  VCode := CodeOnly(pText);
+  VClass := 'TDataService_' + pIdent + '_SERVER';
+  VHead := TRegEx.Match(VCode, '(?i)\b' + VClass + '\s*=\s*class\s*\(\s*(' + ORM_SERVER_BASE_CLASS + ')\s*<\s*(\w+)\s*>([^)]*)\)');
+  if not VHead.Success then
+    Exit(VClass + ' does not derive from ' + ORM_SERVER_BASE_CLASS);
+  VRow := VHead.Groups[2].Value;
+  if not VRow.StartsWith(ROW_PREFIX, True) then
+    Exit('the row interface ' + VRow + ' is not named ' + ROW_PREFIX + '<table>');
+  if TRegEx.IsMatch(VCode, '(?i)\bNewRow\b') then
+    Exit('the unit has a NewRow already');
+  VUses := TRegEx.Match(Copy(VCode, 1, VHead.Index - 1), '(?is)\binterface\b.*?\buses\b[^;]*?\b(' + ORM_SERVER_BASE_UNIT + ')\b');
+  if not VUses.Success then
+    Exit('the uses clause of the interface does not name ' + ORM_SERVER_BASE_UNIT);
+  VEnd := TRegEx.Create('(?i)\bend\s*;').Match(VCode, VHead.Index);
+  if not VEnd.Success then
+    Exit('the end of ' + VClass + ' was not found');
+  VAt := TRegEx.Create('(?im)^[ \t]*(?:public|published)\b').Match(VCode, VHead.Index);
+  if not VAt.Success or (VAt.Index > VEnd.Index) then
+    VAt := TRegEx.Create('(?im)^[ \t]*end\s*;').Match(VCode, VHead.Index);
+  VBase := if TRegEx.IsMatch(Copy(VCode, VHead.Index, VAt.Index - VHead.Index), '(?im)^\s*protected\b') then '' else '  protected'#13#10;
+  VNames := if TRegEx.IsMatch(VHead.Groups[3].Value, '(?i)\bIDataService\b') then ', ' + ORM_LIST_INTERFACE + '<' + VRow + '>' else '';
+  { NewRow makes the row class: its unit, which a service without List does not use }
+  var VMore: string := ','#13#10'  ' + ORM_LIST_UNIT;
+  if not TRegEx.IsMatch(VCode, '(?i)(?<![\w.])u' + pIdent + '(?![\w.])') then
+    VMore := VMore + ','#13#10'  u' + pIdent;
+  VEdits := [TPair<Integer, string>.Create(VUses.Groups[1].Index + VUses.Groups[1].Length, VMore)];
+  VEdits := VEdits + [TPair<Integer, string>.Create(VHead.Groups[3].Index + VHead.Groups[3].Length, VNames)];
+  VEdits := VEdits + [TPair<Integer, string>.Create(VAt.Index, VBase + '    function NewRow: ' + VRow + '; override;'#13#10)];
+  var VBody: TMatch := TRegEx.Match(VCode, '(?im)^constructor\s+' + VClass + '\.');
+  if not VBody.Success then
+    VBody := TRegEx.Match(VCode, '(?im)^end\.');
+  if not VBody.Success then
+    Exit('the end of the unit was not found');
+  VEdits := VEdits + [TPair<Integer, string>.Create(VBody.Index, 'function ' + VClass + '.NewRow: ' + VRow + ';'#13#10'begin'#13#10 +
+    '  Result:= ' + CLASS_PREFIX + VRow.Substring(Length(ROW_PREFIX)) + '.Create(nil);'#13#10'end;'#13#10#13#10)];
+  for var VI: Integer := High(VEdits) downto 0 do
+    Insert(VEdits[VI].Value, pNew, VEdits[VI].Key);
+  { the base class last: it stands before the interface list, so no position above moves }
+  Delete(pNew, VHead.Groups[1].Index + Length(VMore), VHead.Groups[1].Length);
+  Insert(ORM_LIST_CLASS, pNew, VHead.Groups[1].Index + Length(VMore));
+  Result := '';
 end;
 
 end.

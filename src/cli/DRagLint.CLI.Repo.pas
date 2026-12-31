@@ -667,7 +667,7 @@ begin
     if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units', '--begin-end']) then Exit(ParamStr(I));
     if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--field-events') then Exit(ParamStr(I));
     if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--new-key-reply') then Exit(ParamStr(I));
-    if not SameText(pSub, 'gen-dataservice') and SameText(ParamStr(I), '--list-delete') then Exit(ParamStr(I));
+    if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--list-delete') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), [OVERWRITE_FLAG, '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
