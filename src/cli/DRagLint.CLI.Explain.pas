@@ -341,7 +341,8 @@ begin
   Writeln('Fixable:        ', if not pFacts.Fixable then 'no'
     else if pFacts.ManualOnly then 'yes (manual only: --fix-rule, never batch)' else 'yes (drag-lint fix)');
   for P in pFacts.Info.Params do
-    Writeln('Parameter:      ', P.Name, ' (', P.ParamType, ') default ', P.DefaultVal);
+    Writeln('Parameter:      ', P.Name, ' (', P.ParamType, ') default ', P.DefaultVal,
+      if P.Values = '' then '' else '; one of ' + P.Values.Replace(',', ', '));
   if pFacts.WikiPage <> '' then Writeln('Wiki page:      ', pFacts.WikiPage);
   Writeln('Suppress:       one finding   ', SuppressLine(pFacts.Info.Id));
   Writeln('                or recorded   drag-lint allow <unit.pas> --fix-line <L> --fix-rule ', pFacts.Info.Id, ' --apply');
@@ -380,6 +381,7 @@ begin
       PO.AddPair('name', P.Name);
       PO.AddPair('type', P.ParamType);
       PO.AddPair('default', P.DefaultVal);
+      if P.Values <> '' then PO.AddPair('values', P.Values);
       Pars.AddElement(PO);
     end; // for
     O.AddPair('params', Pars);

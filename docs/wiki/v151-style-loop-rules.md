@@ -30,6 +30,21 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
   case or asm, are accepted. A jump body on the same line as its then / else / do (if C then Exit;,
   Exit(x), Continue, Break, raise) is accepted too (2.3): a statement added below it is visibly outside the
   branch. A jump on the line after the then still fires.
+
+  The setting `bodies` (2.18) says which bodies are reported:
+
+  | Value | Reported |
+  |---|---|
+  | `all` (default) | every single statement, a loop or a nested `if` included; a `try` or a `case` is accepted, it has its own `end` |
+  | `compound` | only a body that is itself a compound statement: `if`, `for`, `while`, `repeat`, `with`, `try`, `case`. `if A then Exit;`, `if A then Inc(I);`, an assignment and a call are accepted |
+
+  ```json
+  { "enabled": ["missing-begin-end"], "params": { "missing-begin-end": { "bodies": "compound" } } }
+  ```
+
+  In RAD Studio: the rule on the page of the lint rules in `Tools > Options` has the field `bodies`. `drag-lint explain
+  missing-begin-end` and `rules --json` (`params`) list it. `lint --fix` brackets what is reported, so it follows the setting; a compound
+  body on the line of its head (`if A then while X do ...`) goes to lines of its own. With `allow-same-line: true` such a body is accepted.
 * **redundant-begin-end** -- begin..end around one statement in those positions. A then-branch
   of an if..else whose lone statement is itself an if / loop is left alone (dangling else).
   Since 2.11 it is off by default and belongs to `--profile style`; it stands down while missing-begin-end is enabled (the two ask for opposite

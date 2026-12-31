@@ -58,7 +58,8 @@ begin
   else
     with Source as TmcBad do
     begin
-      fCODE := CODE;
+      fCODE := CODE;     { copies nothing: self-assignment speaks }
+      SetZNAME(fCODE);   { with-hides-outer-symbol }
     end;
 end;
 

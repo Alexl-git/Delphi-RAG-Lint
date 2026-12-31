@@ -20,7 +20,9 @@ unit DRagLint.Diagnostics.BoundsNilChecks;
     constant-index-out-of-range : A[<literal>] where A is a local, field or
                            const of this file declared array[lo..hi] of and the
                            literal lies outside lo..hi; A[<literal>] behind
-                           SetLength(A, <constant>) of a local dynamic array; S[0] where S is a
+                           SetLength(A, <constant>) of a local dynamic array; A[Length(A)] of an
+                           array that starts at 0, also through a local that holds Length(A);
+                           S[0] where S is a
                            (1-based) string. A name declared with two different
                            shapes in the file is ambiguous and stays silent. warning.
     copy-paste-assignment : OFF. A run of >= 3 consecutive `A.p := B.q`
@@ -392,6 +394,12 @@ type
     function BuildScope(const AProc: TTSNode): TDictionary<string, TDeclInfo>;
     function Lookup(const AName: string; out AInfo: TDeclInfo): Boolean;
     function FixedLengthCall(const AAccess: TTSNode; const AArr: string; out ALength: Integer): Boolean;
+    function MayResize(const ANode: TTSNode; const AArr: string; AFrom, AUpto: Cardinal; AInner: Boolean = False): Boolean;
+    function MayWriteIndex(const ANode: TTSNode; const AName: string; AFrom, AUpto: Cardinal; AInner: Boolean = False): Boolean;
+    function CountOffset(const AIndex: TTSNode; const AArr: string; out AFn: string; out AOffset: Integer): Boolean;
+    function CountInLocal(const AAccess: TTSNode; const AName, AArr: string; out AFn: string; out AOffset: Integer): Boolean;
+    function RunsForeignCode(const ANode: TTSNode): Boolean;
+    procedure CheckPastEnd(const N, AIndex: TTSNode; const AArr: string; const AInfo: TDeclInfo);
     function IsZeroBasedAt(AOffset: Cardinal): Boolean;
     procedure CheckSubscript(const N: TTSNode);
     function IsRoutineConst(const N: TTSNode; const AName: string): Boolean;
@@ -1220,29 +1228,25 @@ end;
 
 { ---- constant-index-out-of-range ---------------------------------------- }
 
+{ Where the outermost loop around AAccess that starts behind AAfter ends, else the start of the access: what is done up to there can come
+  before the next pass over the access. }
+function EndOfLoops(const AAccess: TTSNode; AAfter: Cardinal): Cardinal;
+begin
+  Result:= AAccess.StartByte;
+  var Loop: TTSNode:= AAccess.Parent;
+  while (not Loop.IsNull) and (Loop.StartByte > AAfter) do
+  begin
+    if MatchStr(Loop.NodeType, ['for', 'foreach', 'while', 'repeat']) then Result:= Loop.EndByte;
+    Loop:= Loop.Parent;
+  end;
+end;
+
 { 2.8 PALGAP28: the last `SetLength(A, <constant>)` before the access AAccess of the local dynamic array AArr, with the length it gives,
   when nothing can change that length on the way: from the call to the access, and to the end of every loop around the access that starts
   after the call, the name stands only before an index or in Length / High / Low, and no nested routine or anonymous method names it. }
 function TBnRun.FixedLengthCall(const AAccess: TTSNode; const AArr: string; out ALength: Integer): Boolean;
 var
-  Call, Proc, Loop, OldProc, OldAccess: TTSNode;
-  Upto: Cardinal;
-
-  function MayChange(const ANode: TTSNode; AInner: Boolean): Boolean;
-  begin
-    Result:= False;
-    if BareIdent(ANode) = AArr then
-    begin
-      if AInner then Exit(True);
-      if (ANode.StartByte < Call.EndByte) or (ANode.StartByte >= Upto) then Exit;
-      var Up: TTSNode:= ANode.Parent;
-      if Up.NodeType = 'exprSubscript' then Exit(Up.ChildByField('entity').StartByte <> ANode.StartByte);
-      Exit(not ((Up.NodeType = 'exprArgs') and MatchStr(BareIdent(Up.Parent.ChildByField('entity')), ['length', 'high', 'low'])));
-    end;
-    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-      if MayChange(ANode.NamedChild(I), AInner or MatchStr(ANode.NamedChild(I).NodeType, ['defProc', 'lambda'])) then Exit(True);
-  end;
-
+  Call, Proc, OldProc, OldAccess: TTSNode;
 begin
   ALength:= 0;
   if (FScopes.Count = 0) or not FScopes[FScopes.Count - 1].ContainsKey(AArr) then Exit(False);
@@ -1259,14 +1263,158 @@ begin
     FAccess := OldAccess;
   end;
   if Call.IsNull or (Call.ChildByField('args').NamedChildCount <> 2) or not EvalIndex(Call.ChildByField('args').NamedChild(1), ALength) then Exit(False);
-  Upto:= AAccess.StartByte;
-  Loop:= AAccess.Parent;
-  while (not Loop.IsNull) and (Loop.StartByte > Call.StartByte) do
+  Result:= not MayResize(Proc, AArr, Call.EndByte, EndOfLoops(AAccess, Call.StartByte));
+end;
+
+{ True when something between AFrom and AUpto can give the array AArr another length: its name stands there otherwise than before an
+  index or in Length / High / Low, or a nested routine or an anonymous method of ANode names it anywhere. }
+function TBnRun.MayResize(const ANode: TTSNode; const AArr: string; AFrom, AUpto: Cardinal; AInner: Boolean): Boolean;
+begin
+  Result:= False;
+  if BareIdent(ANode) = AArr then
   begin
-    if MatchStr(Loop.NodeType, ['for', 'foreach', 'while', 'repeat']) then Upto:= Loop.EndByte;
-    Loop:= Loop.Parent;
+    if AInner then Exit(True);
+    if (ANode.StartByte < AFrom) or (ANode.StartByte >= AUpto) then Exit;
+    var Up: TTSNode:= ANode.Parent;
+    if Up.NodeType = 'exprSubscript' then Exit(Up.ChildByField('entity').StartByte <> ANode.StartByte);
+    Exit(not ((Up.NodeType = 'exprArgs') and MatchStr(BareIdent(Up.Parent.ChildByField('entity')), ['length', 'high', 'low'])));
   end;
-  Result:= not MayChange(Proc, False);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if MayResize(ANode.NamedChild(I), AArr, AFrom, AUpto, AInner or MatchStr(ANode.NamedChild(I).NodeType, ['defProc', 'lambda'])) then Exit(True);
+end;
+
+{ True when the local AName can get another value between AFrom and AUpto. It keeps its value where it is an index, an operand or the right
+  side of an assignment; every other place counts as a write. }
+function TBnRun.MayWriteIndex(const ANode: TTSNode; const AName: string; AFrom, AUpto: Cardinal; AInner: Boolean): Boolean;  // dl:ok too-many-exit-points -- one guard per syntax shape, each a one-line answer
+begin
+  Result:= False;
+  if ANode.NodeType = 'identifier' then
+  begin
+    if BareIdent(ANode) <> AName then Exit;
+    if AInner then Exit(True);
+    if (ANode.StartByte < AFrom) or (ANode.StartByte >= AUpto) then Exit;
+    var Up: TTSNode:= ANode.Parent;
+    if Up.NodeType = 'exprBinary' then Exit;
+    if Up.NodeType = 'assignment' then Exit(Up.ChildByField('lhs').StartByte = ANode.StartByte);
+    Exit(not ((Up.NodeType = 'exprArgs') and (Up.Parent.NodeType = 'exprSubscript')));
+  end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if MayWriteIndex(ANode.NamedChild(I), AName, AFrom, AUpto, AInner or MatchStr(ANode.NamedChild(I).NodeType, ['defProc', 'lambda'])) then Exit(True);
+end;
+
+{ AIndex as Length(AArr) or High(AArr) (AFn, lower case) plus a constant: Length(A), Length(A) + 1, High(A) + 1. }
+function TBnRun.CountOffset(const AIndex: TTSNode; const AArr: string; out AFn: string; out AOffset: Integer): Boolean;
+var
+  Constant: Integer;
+begin
+  Result:= False;
+  AFn:= '';
+  AOffset:= 0;
+  if AIndex.IsNull then Exit;
+  if (AIndex.NodeType = 'exprParens') and (AIndex.NamedChildCount = 1) then Exit(CountOffset(AIndex.NamedChild(0), AArr, AFn, AOffset));
+  if AIndex.NodeType = 'exprCall' then
+  begin
+    var Args: TTSNode:= AIndex.ChildByField('args');
+    AFn:= BareIdent(AIndex.ChildByField('entity'));
+    Exit(MatchStr(AFn, ['length', 'high']) and (not Args.IsNull) and (Args.NamedChildCount = 1) and (BareIdent(Args.NamedChild(0)) = AArr));
+  end;
+  if AIndex.NodeType <> 'exprBinary' then Exit;
+  var Op: string:= OperatorType(AIndex);
+  var Left: TTSNode:= AIndex.ChildByField('lhs');
+  var Right: TTSNode:= AIndex.ChildByField('rhs');
+  if (Op = 'kAdd') and EvalIndex(Left, Constant) then Result:= CountOffset(Right, AArr, AFn, AOffset)
+  else if MatchStr(Op, ['kAdd', 'kSub']) and EvalIndex(Right, Constant) then
+  begin
+    Result:= CountOffset(Left, AArr, AFn, AOffset);
+    if Op = 'kSub' then Constant:= -Constant;
+  end;
+  if Result then Inc(AOffset, Constant);
+end;
+
+{ The same for a local AName that got its value from an earlier statement of a list around the access, when neither it nor the length of
+  the local array AArr can have changed since. }
+function TBnRun.CountInLocal(const AAccess: TTSNode; const AName, AArr: string; out AFn: string; out AOffset: Integer): Boolean;
+
+  { N := <count of AArr>, also as var N := .. }
+  function IsSource(const AStatement: TTSNode): Boolean;
+  begin
+    var Node: TTSNode:= AStatement;
+    while (Node.NodeType = 'statement') and (Node.NamedChildCount = 1) do Node:= Node.NamedChild(0);
+    if not MatchStr(Node.NodeType, ['assignment', 'varAssignDef']) then Exit(False);
+    var Named: Boolean:= False;
+    for var I: Integer:= 0 to Node.NamedChildCount - 1 do
+      if BareIdent(Node.NamedChild(I)) = AName then Named:= I < Node.NamedChildCount - 1;
+    Result:= Named and CountOffset(Node.NamedChild(Node.NamedChildCount - 1), AArr, AFn, AOffset);
+  end;
+
+begin
+  Result:= False;
+  AFn:= '';
+  AOffset:= 0;
+  if (FScopes.Count = 0) or not FScopes.Last.ContainsKey(AName) or not FScopes.Last.ContainsKey(AArr) then Exit;
+  var Proc: TTSNode:= EnclosingProc(AAccess);
+  if Proc.IsNull then Exit;
+  var Inner: TTSNode:= AAccess;
+  var List: TTSNode:= AAccess.Parent;
+  while List.StartByte > Proc.StartByte do
+  begin
+    if MatchStr(List.NodeType, ['block', 'statements']) then
+      for var I: Integer:= List.NamedChildCount - 1 downto 0 do
+      begin
+        var Source: TTSNode:= List.NamedChild(I);
+        if (Source.EndByte > Inner.StartByte) or not IsSource(Source) then Continue;
+        var Upto: Cardinal:= EndOfLoops(AAccess, Source.StartByte);
+        Exit(not MayWriteIndex(Proc, AName, Source.EndByte, Upto) and not MayResize(Proc, AArr, Source.EndByte, Upto));
+      end;
+    Inner:= List;
+    List:= List.Parent;
+  end;
+end;
+
+{ True when evaluating ANode can run code that is not in it: a call, or a name this unit does not declare as data. }
+function TBnRun.RunsForeignCode(const ANode: TTSNode): Boolean;  // dl:ok too-many-exit-points -- one guard per syntax shape, each a one-line answer
+var
+  Info: TDeclInfo;
+begin
+  if ANode.IsNull then Exit(False);
+  if ANode.NodeType = 'exprCall' then
+  begin
+    if not MatchStr(BareIdent(ANode.ChildByField('entity')), ['length', 'high', 'low', 'sizeof', 'ord', 'chr']) then Exit(True);
+    Exit(RunsForeignCode(ANode.ChildByField('args')));
+  end;
+  if ANode.NodeType = 'exprDot' then Exit(True); { can be a property with a getter }
+  if ANode.NodeType = 'identifier' then Exit(not Lookup(BareIdent(ANode), Info));
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if RunsForeignCode(ANode.NamedChild(I)) then Exit(True);
+  Result:= False;
+end;
+
+{ 2.18: A[Length(A)] reads or writes behind the last element, whatever the length is. Arrays only: S[Length(S)] is the last character of a
+  string, and an array[1..N] ends with that index too. Silent for an address (@A[Length(A)] marks the end), and for an assignment whose
+  right side can lengthen the array before the element is written. }
+procedure TBnRun.CheckPastEnd(const N, AIndex: TTSNode; const AArr: string; const AInfo: TDeclInfo);  // dl:ok too-many-exit-points -- one guard per syntax shape, each a one-line answer
+var
+  Fn: string;
+  Offset: Integer;
+begin
+  if not MatchStr(AIndex.NodeType, ['exprCall', 'exprBinary', 'exprParens', 'identifier']) then Exit;
+  var Up: TTSNode:= N.Parent;
+  if (Up.NodeType = 'exprUnary') and Trim(Txt(Up)).StartsWith('@') then Exit;
+  if (Up.NodeType = 'exprArgs') and MatchStr(BareIdent(Up.Parent.ChildByField('entity')), ['sizeof', 'addr', 'typeinfo']) then Exit;
+  if not CountOffset(AIndex, AArr, Fn, Offset) and
+    not ((AIndex.NodeType = 'identifier') and CountInLocal(N, BareIdent(AIndex), AArr, Fn, Offset)) then Exit;
+  { the first index that is too large is High(A) + 1, and Length(A) + Low(A) }
+  if Offset < (if Fn = 'high' then 1 else AInfo.Lo) then Exit;
+  if (Up.NodeType = 'assignment') and (Up.ChildByField('lhs').StartByte = N.StartByte) then
+  begin
+    var Value: TTSNode:= Up.ChildByField('rhs');
+    var IsLocal: Boolean:= (FScopes.Count > 0) and FScopes.Last.ContainsKey(AArr);
+    if RunsForeignCode(Value) and (not IsLocal or MayResize(EnclosingProc(N), AArr, Value.StartByte, Value.EndByte)) then Exit;
+  end;
+  var Text: string:= Txt(N.ChildByField('entity'));
+  var Advice: string:= if AInfo.Kind = dkDynArray then 'Lengthen the array with SetLength before this access, or use High(' else 'Use High(';
+  EmitAt(N, RULE_CONST_INDEX, Format('Index %0:s is behind the last element of %1:s, which is %1:s[High(%1:s)] -- range error or memory overrun. ' +
+    '%2:s%1:s)', [Txt(AIndex), Text, Advice]), 'warning');
 end;
 
 { 2.9: the last ZEROBASEDSTRINGS switch before AOffset says ON; one in a comment or a string switches nothing. }
@@ -1290,9 +1438,16 @@ begin
   if Ent.IsNull or Args.IsNull or (Ent.NodeType <> 'identifier') then Exit;
   if Args.NamedChildCount <> 1 then Exit;
   Arg:= Args.NamedChild(0);
-  if Arg.IsNull or (not EvalIndex(Arg, Idx)) then Exit;
+  if Arg.IsNull then Exit;
   Name:= LowerCase(Txt(Ent));
   if not Lookup(Name, Info) then Exit;
+  if not EvalIndex(Arg, Idx) then
+  begin
+    { the other rules of this unit do not know the type by its long name, System.TArray<string>; here it is safe to add it }
+    if (Info.Kind = dkOther) and TRegEx.IsMatch(Info.TypeText, '^system\.(?:tarray\s*<|sysutils\.tbytes$)', [roIgnoreCase]) then Info.Kind:= dkDynArray;
+    if Info.Kind in [dkArray, dkDynArray] then CheckPastEnd(N, Arg, Name, Info);
+    Exit;
+  end;
   case Info.Kind of
     dkArray:
       if (Idx < Info.Lo) or (Idx > Info.Hi) then

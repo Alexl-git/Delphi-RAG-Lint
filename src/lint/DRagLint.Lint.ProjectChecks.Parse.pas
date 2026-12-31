@@ -141,6 +141,13 @@ function ParseUsesFromContent(const AContent: string; out AUsesStartLine: Intege
 /// </remarks>
 function ExtractUsesNames(const AProgramPath: string; out AUsesStartLine: Integer): TArray<string>;
 
+/// <summary>The units that a .dpr / .dpk lists with the path of their file: `Name in 'Name.pas'`.</summary>
+/// <param name="AProgramPath">The .dpr / .dpk; a missing file gives an empty list.</param>
+/// <returns>The unit names in the order of the file.</returns>
+/// <remarks>The IDE writes a DCCReference into the .dproj for these units only. A unit named without a path is found by the search path.</remarks>
+/// <exception cref="ESourceUnreadable">The file is there but cannot be read.</exception>
+function UnitsWithPath(const AProgramPath: string): TArray<string>;
+
 /// <summary>Read the .pas/.dpk &lt;DCCReference Include="..."/&gt; entries from a .dproj.</summary>
 /// <param name="ADprojPath"><!-- drag-lint:auto type -->const string</param>
 /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: List.ToArray.</returns>
@@ -401,6 +408,16 @@ begin
   AUsesStartLine:= 1;
   if not TFile.Exists(AProgramPath) then Exit(nil);
   Result:= ParseUsesFromContent(TSourceFile.ReadAllText(AProgramPath), AUsesStartLine);
+end;
+
+function UnitsWithPath(const AProgramPath: string): TArray<string>;
+begin
+  Result:= nil;
+  if not TFile.Exists(AProgramPath) then Exit;
+  var Text: string:= StripPasCommentsKeepLayout(TSourceFile.ReadAllText(AProgramPath));
+  for var Clause: TMatch in TRegEx.Matches(Text, '\b(?:uses|contains|requires)\b\s*(.*?);', [roIgnoreCase, roSingleLine]) do
+    for var Item: TMatch in TRegEx.Matches(Clause.Groups[1].Value, '([A-Za-z_][\w\.]*)\s+in\s+''', [roIgnoreCase]) do
+      Result:= Result + [Item.Groups[1].Value];
 end;
 
 function ReadDCCReferences(const ADprojPath: string): TArray<string>;

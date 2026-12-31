@@ -1888,6 +1888,37 @@ begin
       if R.EnclosingSymbolId = AId then Result:= Result + [R];
 end;
 
+{ 2.18: a project that lists the units of the RTL has them in its own index, so the call of RaiseLastOSError or TFileStream.Create is
+  resolved and no question for the library index. Its body has no `raise EFoo.Create` all the same: the class stands in the contract
+  (RaisesByContract) or goes to a helper as an argument (LibraryRaisedClasses). }
+function IndexedRtlRaises(const AStore: ISymbolStore; const ASym: TSymbol; const ATypeName: string): Boolean;
+begin
+  Result:= False;
+  var Seen: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+  try
+    Seen.Add(ASym.Id, True);
+    var Frontier: TArray<Int64>:= [ASym.Id];
+    for var Hop: Integer:= 0 to CREF_RAISE_MAX_HOPS do
+    begin
+      var Next: TArray<Int64>:= nil;
+      for var Id: Int64 in Frontier do
+        for var E: TCallEdge in CallEdgesOf(AStore, Id) do
+        begin
+          if (E.TargetSymbolId <= 0) or Seen.ContainsKey(E.TargetSymbolId) then Continue;
+          if Seen.Count >= CREF_RAISE_MAX_VISITS then Exit; { bounded: report }
+          Seen.Add(E.TargetSymbolId, True);
+          var Callee: TSymbol:= SymbolOf(AStore, E.TargetSymbolId);
+          if TDocFactsBuilder.RaisesByContract(Callee.QualifiedName, ATypeName) then Exit(True);
+          if (Callee.ImplStartLine > 0) and MatchText(ATypeName, LibraryRaisedClasses(AStore, Callee)) then Exit(True);
+          Next:= Next + [E.TargetSymbolId];
+        end;
+      Frontier:= Next;
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
 { The routine and the project callees CalleeRaisesType walks: any of their
   unresolved calls, property reads and index accesses may land in the library.
   Asked last, only for a cref nothing else satisfied, and a class the project
@@ -1900,6 +1931,7 @@ function LibraryCalleeRaisesType(const AStore: ISymbolStore; const ASym: TSymbol
   const ATypeName: string): Boolean;
 begin
   Result:= False;
+  if IndexedRtlRaises(AStore, ASym, ATypeName) then Exit(True);
   if StoreDeclares(AStore, ATypeName) then Exit;
   var Lib: ISymbolStore:= nil;
   if Assigned(GLibraryLocator) then Lib:= GLibraryLocator();
@@ -2201,8 +2233,11 @@ begin
       for N in SigNames do
         for DP in ADoc.Params do
           if DocParamCovers(DP.Name, N) and (TDocRegions.StripForDisplay(DP.Desc) = '') then
+            { 2.18: the tag that `document` wrote itself is not the user's empty tag, and the finding says so }
             Findings.Add(MakeFinding(ddParamNoDescription,
-              Format('param "%s" has a <param> tag but no description', [N]), False, DocLine));
+              Format(if TDocRegions.IsEngineOwnedTagText(DP.Desc)
+                then 'param "%s" has no description: document wrote this tag and left it empty, because the source says nothing about the parameter. Write in the tag what it is for'
+                else 'param "%s" has a <param> tag but no description', [N]), False, DocLine));
 
       // --- 3. ddParamVolatileMode: var/out param documented as input-only. ----
       // BOUNDED: fires ONLY when the param's ';'-group is var/out AND the <param>

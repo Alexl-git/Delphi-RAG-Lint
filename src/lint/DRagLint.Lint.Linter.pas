@@ -89,6 +89,7 @@ type
       FOnlyRuleId: string                                                  ;
       { See the DisabledRuleIds property. Empty = nothing switched off. }
       FDisabledRuleIds: TArray<string>                                         ;
+      FCompoundBodiesOnly: Boolean; { see the CompoundBodiesOnly property }
       FManyFiles: Boolean                                                  ; { see the ManyFiles property }
       FBatch    : TQueryBatch                                              ; { the merged queries of a ManyFiles run, made at its first unit }
       { True when a run narrowed to FOnlyRuleId wants ARuleId computed and
@@ -318,6 +319,10 @@ type
       /// and caller-set, like OnlyRuleId.
       /// </remarks>
       property DisabledRuleIds: TArray<string> read FDisabledRuleIds write FDisabledRuleIds;
+      /// <summary>missing-begin-end reports only a body that is itself a compound statement (the setting bodies = compound):
+      /// if, for, while, repeat, with, try or case. False, the default: every single statement but a try or a case.</summary>
+      /// <remarks>Set by the caller from the lint settings of the run, before LintFile.</remarks>
+      property CompoundBodiesOnly: Boolean read FCompoundBodiesOnly write FCompoundBodiesOnly;
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: Length(FQueryRules).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -1524,6 +1529,20 @@ begin
   end;
 end;
 
+{ missing-begin-end: does this run report a body that starts at this place? The query finds every body without begin; try and case bring
+  their own end and count only when the compound bodies are asked for. pLines: the lines of the unit. }
+function ReportsBody(const pLines: TArray<string>; const pFinding: TLintFinding; pCompoundOnly: Boolean): Boolean;
+begin
+  if not InRange(pFinding.StartLine, 1, Length(pLines)) then Exit(not pCompoundOnly);
+  var Text: string:= pLines[pFinding.StartLine - 1];
+  var First: Integer:= Max(pFinding.StartCol, 1);
+  var Last: Integer:= First;
+  while (Last <= Length(Text)) and IsNameChar(Text[Last]) do Inc(Last);
+  var Word: string:= Copy(Text, First, Last - First);
+  Result:= if pCompoundOnly then MatchText(Word, ['if', 'for', 'while', 'repeat', 'with', 'try', 'case'])
+    else not MatchText(Word, ['try', 'case']);
+end;
+
 function TLinter.Wants(const ARuleId: string): Boolean;
 begin
   if (Length(FDisabledRuleIds) > 0) and MatchText(ARuleId, FDisabledRuleIds) then Exit(False); { DISABLEFIX-167 }
@@ -1751,6 +1770,7 @@ begin
           on E: Exception do if TRuleGuard.MustPass(E, AFilePath) then raise;
         end;
       TRuleGuard.MendStack;
+      var BodyLines: TArray<string>:= nil; { read at the first finding of missing-begin-end }
       for var RunNo: Integer:= 0 to High(ToRun) do
       begin
         R:= ToRun[RunNo];
@@ -1772,6 +1792,11 @@ begin
             branch's last child, so it fired whether or not the comment was
             there and the documented escape hatch did not exist. Honour it. }
           if SameText(F.RuleId, 'empty-case-branch') and EmptyBranchIsCommented(Source, F.StartLine) then Continue;
+          if SameText(F.RuleId, 'missing-begin-end') then
+          begin
+            if BodyLines = nil then BodyLines:= TEncoding.UTF8.GetString(ColSource).Replace(#13#10, #10).Split([#10]);
+            if not ReportsBody(BodyLines, F, FCompoundBodiesOnly) then Continue;
+          end;
           if SameText(F.RuleId, 'sql-injection-concat') then
           begin
             if SqlFile = nil then SqlFile:= TSqlFile.Create(Tree.RootNode, Source);

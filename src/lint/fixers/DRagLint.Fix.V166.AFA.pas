@@ -7,7 +7,7 @@ unit DRagLint.Fix.V166.AFA;
   CONTRACT section 5), so no fixer writes a file the gate did not prove. The refusal cases are decided HERE, before the gate,
   from the lines of the file alone (a fixer cannot see the index); a declined finding returns no edit.
 
-    missing-begin-end      F1: the body sits alone on the line(s) below an if/else/for/while/with head -> `begin` / `end`
+    missing-begin-end      F1: the body sits alone on the line(s) below an if/else/for/while/with head, or is a compound statement on the head line -> `begin` / `end`
                            lines at the head's indent around it. DECLINED: body on the head line, body sharing its last
                            line with an `else` or a comment, a head line that is itself not a plain if/else/for/while/with.
     redundant-begin-end    F2: `begin` and `end`/`end;` each alone on a line round exactly ONE statement line -> both lines
@@ -44,6 +44,8 @@ const
   RULE_FIELD_INIT          = 'redundant-field-init';
   { a plain if / else / else-if / for / while / with head line, nothing after the then / do / else }
   RX_HEAD    = '^\s*(?:(?:end\s+)?else(?:\s+if\b.*\bthen)?|(?:if|for|while|with)\b.*\b(?:then|do))\s*$';
+  RX_HEAD_END = '\b(?:then|do|else)\b';
+  RX_COMPOUND = '^(?:if|for|while|repeat|with|try|case)\b';
   RX_IF      = '\bif\b';
   RX_INLINE_DECL = '^\s*(?:var|const)\b';
   RX_ASSIGN  = '^\s*(?:Self\.)?(\w+)\s*:=\s*(?:0|0\.0|\$0{1,2}|nil|False|'''')\s*;\s*$';
@@ -78,6 +80,25 @@ end;
 
 { ---- F1 missing-begin-end ---- }
 
+{ `if A then while B do ...`: the compound body starts on the line of its head. The head line becomes head, begin and the first line of the
+  body; the other lines stay. One `then` / `do` only: an inner body of the same line waits for the next run. }
+function SplitHeadLine(const AFinding: TLintFinding; const ALine: string): TArray<TTextEdit>;
+const
+  BODY_INDENT = 2;
+begin
+  Result:= nil;
+  var Head: string:= Copy(ALine, 1, AFinding.StartCol - 1);
+  var Body: string:= Copy(ALine, AFinding.StartCol, MaxInt);
+  if HasComment(Head) or not TNameRegEx.IsMatch(Head, RX_HEAD, [roIgnoreCase]) or not TNameRegEx.IsMatch(Body, RX_COMPOUND, [roIgnoreCase]) then Exit;
+  if TRegEx.Matches(Head, RX_HEAD_END, [roIgnoreCase]).Count <> 1 then Exit;
+  var Indent: string:= LeadingBlanks(ALine);
+  var Open: TTextEdit:= NewEdit(AFinding, tekReplaceLines, AFinding.StartLine);
+  Open.EndLine   := AFinding.StartLine;
+  Open.ExpectText:= ALine;
+  Open.Text      := TrimRight(Head) + sLineBreak + Indent + 'begin' + sLineBreak + Indent + StringOfChar(' ', BODY_INDENT) + Body;
+  Result:= [Open];
+end;
+
 function FixMissingBeginEnd(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   LFirst, LLast: Integer;
@@ -90,14 +111,24 @@ begin
   LLast := AFinding.EndLine;
   if (LFirst < 2) or (LLast < LFirst) or (LLast > ALines.Count) then Exit;
   LHead:= ALines[LFirst - 2];
-  if HasComment(LHead) or not TNameRegEx.IsMatch(LHead, RX_HEAD, [roIgnoreCase]) then Exit;
-  if Trim(Copy(ALines[LFirst - 1], 1, AFinding.StartCol - 1)) <> '' then Exit;  { body shares the head line }
+  var Split: TArray<TTextEdit>:= nil;
+  if Trim(Copy(ALines[LFirst - 1], 1, AFinding.StartCol - 1)) <> '' then  { body shares the head line }
+  begin
+    LHead:= ALines[LFirst - 1];
+    Split:= SplitHeadLine(AFinding, LHead);
+    if Split = nil then Exit;
+  end
+  else if HasComment(LHead) or not TNameRegEx.IsMatch(LHead, RX_HEAD, [roIgnoreCase]) then Exit;
   LLastText:= ALines[LLast - 1];
   if Trim(Copy(LLastText, AFinding.EndCol, MaxInt)) <> '' then Exit;           { an else or a comment follows }
   LSemi  := (AFinding.EndCol >= 2) and (AFinding.EndCol - 1 <= Length(LLastText)) and (LLastText[AFinding.EndCol - 1] = ';');
   LIndent:= LeadingBlanks(LHead);
-  LOpen  := NewEdit(AFinding, tekInsertLines, LFirst - 1);
-  LOpen.Text:= LIndent + 'begin';
+  if Split <> nil then LOpen:= Split[0]
+  else
+  begin
+    LOpen:= NewEdit(AFinding, tekInsertLines, LFirst - 1);
+    LOpen.Text:= LIndent + 'begin';
+  end;
   LClose := NewEdit(AFinding, tekInsertLines, LLast);
   { inserts after one line apply larger Col first and land lower: a shallower (outer) closing line must land BELOW a deeper one }
   LClose.Col := CLOSE_ORDER_BASE - Length(LIndent);

@@ -3,6 +3,26 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.18.0 -- unreleased
+
+### Rules
+- **`missing-begin-end` has a setting `bodies`:** `compound` reports only a body that is itself a compound statement (`if A then while X do ...`, also `for`, `repeat`,
+  `with`, `try`, `case` and a nested `if`) and leaves `if A then Exit;` alone. `all`, the default, reports what it reported before. The repair follows the setting, and it
+  now also brackets a compound body that starts on the line of its `then` or `do`. The page of the lint rules in RAD Studio, `explain` and `rules --json` show the
+  setting; they now also show `allow-same-line` of this rule and `prefer` of `nil-comparison`.
+- `unit-not-in-dpr` is silent for a unit that the `.dpr` names without `in '...'` and whose file lies beside the project: the IDE writes only units with a path into the
+  `.dproj`. A unit with a path that the `.dproj` lacks is reported as before.
+- `constant-index-out-of-range` also finds `A[Length(A)]`, `A[High(A) + 1]` and `N := Length(A); A[N]`: the index behind the last element of a dynamic, open or
+  zero-based array. Silent for texts, for an array that starts at 1, for an address, and when the length can have changed in between.
+- `sql-injection-format` gives advice that fits: a value is bound as a parameter, a name comes from a fixed list or the schema, a piece of SQL is built from
+  constants. The findings are the same ones.
+- `transaction-without-rollback` is silent for `if not Conn.InTransaction then Conn.StartTransaction` when every caller rolls back.
+- `with-hides-outer-symbol` gives way to `self-assignment` in `lint-all` when both say that a copy in a `with` copies nothing.
+- `doc-param-no-description` says when `document` itself wrote the empty tag.
+- Fewer wrong findings: `doc-drift` for exceptions of `RaiseLastOSError` and `TFileStream.Create` in a project that has the RTL units in its index,
+  `nativeint-truncation` for `Read` and `Write` of a stream with a count of 32 bits, `default-encoding-io` for a class of the library that is no text
+  (`Viewer.Document.SaveToFile`), `index-check-admits-count` when the rest behind the index is tested.
+
 ## v2.17.0 -- unreleased
 
 ### Forms

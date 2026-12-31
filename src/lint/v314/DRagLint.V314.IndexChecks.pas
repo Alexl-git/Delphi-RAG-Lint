@@ -19,7 +19,8 @@ const
 /// <param name="AUnit">The unit being linted.</param>
 /// <param name="AOut">Receives the findings, one per comparison.</param>
 /// <remarks>Silent for text, whose first character is 1, for a check that starts at 1, when another comparison of the same index with
-/// the same count stands before the access, and when index or container change in between.</remarks>
+/// the same count stands before the access, when an array that got the length count minus index is tested for being empty, and when index or
+/// container change in between.</remarks>
 procedure ScanIndexChecks(const AUnit: TV210Unit; const AOut: TList<TLintFinding>);
 
 implementation
@@ -51,6 +52,8 @@ const
   ADDING = '\b(?:insert|add|append|grow|expand|setlength|setcapacity|move)\w*\b|\binc\s*\(';
   LEAVES = '\b(?:exit|raise|continue|break|abort)\b|\w*error\w*\b';
   FROM_ONE = '\s*(?:<\s*1\b|<=\s*0\b|=\s*0\b|>\s*0\b|>=\s*1\b|<>\s*0\b)';
+  { a dynamic array that is not empty }
+  REST_NOT_EMPTY = '^length\s*\(\s*(\w+)\s*\)\s*(?:>\s*0|<>\s*0|>=\s*1)$';
   FROM_ZERO = '\s*(?:<\s*0\b|>=\s*0\b|<=\s*-\s*1\b|>\s*-\s*1\b)';
   MSG = 'The check lets %s = %s through, and %s in line %d fails for it: the last index is %1:s - 1. Write %4:s';
 
@@ -76,6 +79,7 @@ type
     function IsAccess(const ACheck: TCheck; const ANode: TTSNode): Boolean;
     function IsChanged(const ACheck: TCheck; const AAccess: TTSNode): Boolean;
     function IsTestedAgain(const ACheck: TCheck; const AAccess: TTSNode): Boolean;
+    function IsRestTested(const ACheck: TCheck; const ATest, AAccess: TTSNode): Boolean;
     procedure Judge(const ACheck: TCheck);
   public
     constructor Create(const AText: TGapText; const AOut: TList<TLintFinding>);
@@ -180,6 +184,23 @@ begin
   Result:= (LType <> '') and not GapIsText(LType) and not LType.StartsWith('array[1..');
 end;
 
+{ True when ATest guards the access with the rest behind the index: `SetLength(Data, Length(P) - I); if Length(Data) > 0 then .. P[I]`.
+  The rest is empty for the index that the check lets through. }
+function TIndexScan.IsRestTested(const ACheck: TCheck; const ATest, AAccess: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LIf: TTSNode:= ATest.Parent;
+  if not MatchStr(LIf.NodeType, [IF_PLAIN, IF_ELSE]) or (AAccess.EndByte > LIf.EndByte) then Exit;
+  var LElse: TTSNode:= LIf.ChildByField('else');
+  if not LElse.IsNull and (AAccess.StartByte >= LElse.StartByte) then Exit;
+  var LTest: TMatch:= TRegEx.Match(FUnit.Low(ATest), REST_NOT_EMPTY);
+  if not LTest.Success then Exit;
+  var LBetween: string:= TRegEx.Replace(FText.Slice(ACheck.Node.EndByte, ATest.StartByte), '\s+', '');
+  var LRest: string:= TRegEx.Replace(FUnit.Low(ACheck.Bound), '\s+', '') + '-' + ACheck.Index;
+  var LSet: Integer:= LBetween.LastIndexOf('setlength(' + LTest.Groups[1].Value + ',');
+  Result:= (LSet >= 0) and LBetween.Substring(LSet).StartsWith(Format('setlength(%s,%s)', [LTest.Groups[1].Value, LRest]));
+end;
+
 { True when the index is compared with the same count once more before the access: `if I = L.Count then ..`. }
 function TIndexScan.IsTestedAgain(const ACheck: TCheck; const AAccess: TTSNode): Boolean;
 begin
@@ -191,6 +212,7 @@ begin
     if not MatchStr(OperatorOf(LOther), ['kEq', 'kNeq', K_LT, K_GT, K_LTE, K_GTE]) then Continue;
     var LText: string:= FUnit.Low(LOther);
     if GapNamed(LText, '', ACheck.Index, '') and (LText.Contains(LCount) or LText.Contains('high(')) then Exit(True);
+    if IsRestTested(ACheck, LOther, AAccess) then Exit(True);
   end;
 end;
 

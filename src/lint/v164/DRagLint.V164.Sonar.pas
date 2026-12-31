@@ -395,6 +395,46 @@ begin
     if not IsSafePart(LPart) then Exit(False);
 end;
 
+{ What a %s stands for in the statement; a later value is the more dangerous one. }
+type
+  TSqlPlace = (spName, spPiece, spValue);
+
+const
+  MSG_BY_PLACE: array[TSqlPlace] of string = (
+    'SQL text built with Format(): a %s puts a name into the statement, and a parameter cannot stand for a name -- take the name from a ' +
+      'fixed list or from the schema and quote it; text that a user typed must not get here',
+    'SQL text built with Format(): a %s puts a piece of SQL into the statement, and a parameter cannot replace it -- build the piece from ' +
+      'constants and schema names only and bind the values in it as parameters',
+    'SQL text built with Format(): a %s value is spliced into the statement -- bind it as a parameter (ParamByName)');
+  COMPARES_RX = '^\s*(?:[=<>!]|(?:not\s+)?(?:in|like|between|starting|containing|similar)\b|is\b)';
+
+{ The place of the %s between APrefix and ASuffix. }
+function PlaceOf(const APrefix, ASuffix: string): TSqlPlace;
+begin
+  if ((APrefix <> '') and IDENT_QUOTES.Contains(APrefix[Length(APrefix)])) or IsIdentifierPosition(APrefix) then Exit(spName);
+  if TRegEx.IsMatch(APrefix, '\w$') or TRegEx.IsMatch(ASuffix, '^(?:\w|%(?!%))') then Exit(spPiece); { :KEYVAL%s, %sERR, %s%s: part of a list }
+  if TRegEx.IsMatch(APrefix, '\bbetween\s+\S+\s+and\s+$', [roIgnoreCase])
+    or not TRegEx.IsMatch(APrefix, '\b(?:where|and|or|on|having|not|set|for)\s*\(?\s*$', [roIgnoreCase]) then Exit(spValue);
+  Result:= if TRegEx.IsMatch(ASuffix, COMPARES_RX, [roIgnoreCase]) then spName else spPiece;
+end;
+
+{ The most dangerous place that an unsafe value of AValues gets in AFormat. }
+function WorstPlace(const AFormat: string; const AValues: TArray<string>): TSqlPlace;
+begin
+  Result:= spName;
+  var LNext: Integer:= 0;
+  for var LSpec: TMatch in TRegEx.Matches(AFormat, '%(?:%|(?:(\d+):)?-?\d*(?:\.\d+)?([a-z]))', [roIgnoreCase]) do
+  begin
+    if LSpec.Value = '%%' then Continue;
+    if LSpec.Groups[1].Value <> '' then LNext:= StrToInt(LSpec.Groups[1].Value);
+    var LValue: string:= if LNext < Length(AValues) then AValues[LNext] else '';
+    Inc(LNext);
+    if not SameText(LSpec.Groups[2].Value, 's') or IsSafeValue(LValue) then Continue;
+    var LPlace: TSqlPlace:= PlaceOf(Copy(AFormat, 1, LSpec.Index - 1), Copy(AFormat, LSpec.Index + LSpec.Length, MaxInt));
+    if LPlace > Result then Result:= LPlace;
+  end;
+end;
+
 class function TSonarChecks.FormatIsInjectable(const AFormat: string; const AValueArgs: TArray<string>): Boolean;
 begin
   Result:= False;
@@ -456,7 +496,7 @@ type
     FRoot: TTSNode;
     FOut: TList<TLintFinding>;
     class procedure Collect(const N: TTSNode; const AType: string; AOut: TList<TTSNode>); static;
-    class function FormatCallInjectable(const AText: string): Boolean; static;
+    class function FormatCallAdvice(const AText: string): string; static;
     procedure CheckFormat;
     procedure CheckTls;
   public
@@ -485,11 +525,12 @@ begin
   N.AddNamedOfType(AType, AOut);
 end;
 
-class function TSonarRun.FormatCallInjectable(const AText: string): Boolean;
+{ The text of the finding for a Format call, '' when it is none or has only safe values. }
+class function TSonarRun.FormatCallAdvice(const AText: string): string;
 begin
   var LFormat: string;
   var LValues: TArray<string>;
-  Result:= ReadFormatCall(AText, LFormat, LValues) and TSonarChecks.FormatIsInjectable(LFormat, LValues);
+  Result:= if ReadFormatCall(AText, LFormat, LValues) and TSonarChecks.FormatIsInjectable(LFormat, LValues) then MSG_BY_PLACE[WorstPlace(LFormat, LValues)] else '';
 end;
 
 procedure TSonarRun.CheckFormat;
@@ -498,10 +539,11 @@ begin
   try
     Collect(FRoot, N_ASSIGN, LNodes);
     for var N: TTSNode in LNodes do
-      if EndsWithAny(Squeezed(FSrc, N.ChildByField(F_LHS)), SQL_ASSIGN_SINKS)
-        and FormatCallInjectable(CmpText(FSrc, N.ChildByField(F_RHS))) then
-        FOut.Add(CmpFinding(FFile, RULE_SQL_INJECTION_FORMAT, SEVERITY,
-          'SQL text built with Format(): a %s value is spliced into the statement -- bind it as a parameter (ParamByName)', N, N));
+    begin
+      if not EndsWithAny(Squeezed(FSrc, N.ChildByField(F_LHS)), SQL_ASSIGN_SINKS) then Continue;
+      var LAdvice: string:= FormatCallAdvice(CmpText(FSrc, N.ChildByField(F_RHS)));
+      if LAdvice <> '' then FOut.Add(CmpFinding(FFile, RULE_SQL_INJECTION_FORMAT, SEVERITY, LAdvice, N, N));
+    end;
     LNodes.Clear;
     Collect(FRoot, N_CALL, LNodes);
     for var N: TTSNode in LNodes do
@@ -510,12 +552,12 @@ begin
       var LOpen: Integer:= Pos('(', LText);
       if (LOpen = 0) or not EndsWithAny(StringReplace(LowerCase(Trim(Copy(LText, 1, LOpen - 1))), ' ', '', [rfReplaceAll]), SQL_CALL_SINKS) then Continue;
       for var A: string in SplitTop(LText, LOpen) do
-        if FormatCallInjectable(A) then
-        begin
-          FOut.Add(CmpFinding(FFile, RULE_SQL_INJECTION_FORMAT, SEVERITY,
-            'SQL text built with Format(): a %s value is spliced into the statement -- bind it as a parameter (ParamByName)', N, N));
-          Break;
-        end;
+      begin
+        var LAdvice: string:= FormatCallAdvice(A);
+        if LAdvice = '' then Continue;
+        FOut.Add(CmpFinding(FFile, RULE_SQL_INJECTION_FORMAT, SEVERITY, LAdvice, N, N));
+        Break;
+      end;
     end;
   finally
     LNodes.Free;
@@ -569,7 +611,7 @@ end;
 class procedure TV164SonarRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_SQL_INJECTION_FORMAT, CATEGORY, SEVERITY, 'Format() with a %s value builds an SQL statement ' +
-    'handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind the value as a parameter. Not reported for numeric ' +
+    'handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind a value as a parameter, take a name from a fixed list or the schema. Not reported for numeric ' +
     'specifiers only, an identifier position ("%s"), or values wrapped in QuotedStr / IntToStr', True));
   ADecls.Add(V151Rule(RULE_WEAK_TLS_VERSION, CATEGORY, SEVERITY, 'A protocol older than TLS 1.2 (SSLv2, SSLv3, TLS 1.0, ' +
     'TLS 1.1) is enabled on an Indy SSLOptions.Method / SSLVersions or a THTTPClient.SecureProtocols', True));

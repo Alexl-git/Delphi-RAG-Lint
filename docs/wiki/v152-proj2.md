@@ -51,6 +51,11 @@ path: `Found at <path>, outside the project roots.`
 
 Without `--project` nothing changes: that run already hands the rule every indexed file.
 
+### A unit without a path in the `.dpr` (2.18)
+
+RAD Studio writes a `DCCReference` into the `.dproj` for a unit with `in '...'` only. So `uses ExceptionLog7, MyUnit in 'MyUnit.pas';` with a
+`.dproj` that names neither gives one finding, for `MyUnit`. Before, a copy of a library unit beside the project was reported too.
+
 ### Library / third-party roots are left out (1.52.2)
 
 The rule covers the WHOLE compile closure -- own roots, shared folders, units reached only

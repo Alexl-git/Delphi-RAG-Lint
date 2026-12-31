@@ -109,5 +109,8 @@ refreshes a stale facts block, because that finding is now
 | `doc-param-not-in-signature` | error | a `<param>` names a parameter the routine does not have |
 | `doc-param-no-description` | warning | a `<param>` tag has no description |
 
+`document` writes a tag for every parameter and its declared type into it. A parameter without a type (`var Buffer`) gets an empty tag, and
+since 2.18 the finding says that `document` left it empty. The description is still yours to write.
+
 `--fix` on any of them regenerates the whole managed comment of that
 declaration once; hand-written prose is kept.

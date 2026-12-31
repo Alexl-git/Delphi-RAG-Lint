@@ -2710,6 +2710,22 @@ var
     Result:= MatchText(Trim(NodeStr(Name)), ['Picture', 'Glyph', 'Bitmap', 'Icon']);
   end;
 
+  { 2.18: the class whose method the call runs, when that class stands in the library: FViewer.Document.SaveToFile runs the one of
+    TdxPDFDocument. The index has that answer beside the call; '' when it has none. }
+  function ClassOfLibraryMethod(const AEnt: TTSNode): string;
+  begin
+    Result:= '';
+    var Name: TTSNode:= AEnt.ChildByField('rhs');
+    if (AStore = nil) or Name.IsNull then Exit;
+    var Line: Integer:= Integer(Name.StartPoint.Row) + 1;
+    for var R: TReference in AStore.FindRefsNamingInFiles([AFileId], [LowerCase(Trim(NodeStr(Name)))]) do
+    begin
+      if (R.StartLine <> Line) or (R.StartCol <> TAstParseCache.CharCol(AFile, Name.StartPoint)) then Continue;
+      var Parts: TArray<string>:= R.ExternalTarget.Split(['.']);
+      if Length(Parts) > 1 then Exit(Parts[High(Parts) - 1]);
+    end;
+  end;
+
   { default-encoding-io: the receiver's STATIC type from the index, when it settles the question. tdYes
     (descends from TStrings) = text, so the call is reported even when the type's name lacks "string"; tdNo = a binary loader (TPicture,
     TMemoryStream), not reported. Any other outcome goes by the name: a written type without "string" in it moves bytes (TdxPDFViewer),
@@ -2730,7 +2746,8 @@ var
     Result:= if Leaf <> '' then not Leaf.Contains('string') else IsNamedAsPicture(Recv);
     if Reader = nil then Exit;
     Leaf:= if Leaf = SEVERAL_TYPES then '' else Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
-    if (Leaf = '') and not Reader.TypeLeafOf(Recv, Leaf) then Exit;
+    if (Leaf = '') and not Reader.TypeLeafOf(Recv, Leaf) then Leaf:= ClassOfLibraryMethod(AEnt);
+    if Leaf = '' then Exit;
     case Reader.Descends(Leaf, 'TStrings') of
       tdYes: Result:= False;
       tdNo : Result:= True;
