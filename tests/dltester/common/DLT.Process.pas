@@ -19,6 +19,9 @@ const
   DLT_DEFAULT_TIMEOUT_MS = 600000;
 
 type
+  /// <summary>A handle of a running child was closed by other code of the tester: the child was ended or its result is unknown.</summary>
+  EDLLostChild = class(Exception);
+
   /// <summary>What one child process produced.</summary>
   TDLProcResult = record
     /// <summary>The child's exit code; -1 when it was killed on timeout.</summary>
@@ -434,6 +437,7 @@ var
   Limit  : TJobExtendedLimit;
   HOut, HErr, HIn: THandle;
   Code   : DWORD;
+  JobLost: Boolean;
   Sw     : TStopwatch;
 begin
   Result:= Default(TDLProcResult);
@@ -491,7 +495,8 @@ begin
           Result.TimedOut:= True;
           Result.ExitCode:= -1;
         end
-        else if GetExitCodeProcess(Pi.hProcess, Code) then Result.ExitCode:= Integer(Code);
+        else if GetExitCodeProcess(Pi.hProcess, Code) and (Code <> STILL_ACTIVE) then Result.ExitCode:= Integer(Code)
+        else raise EDLLostChild.CreateFmt('the tester lost the handle of %s (%s): no result, and no clean end', [pExe, SysErrorMessage(GetLastError)]);
         Result.ElapsedMs:= Sw.ElapsedMilliseconds;
         var Created, Exited, Kernel, User: TFileTime;
         if GetProcessTimes(Pi.hProcess, Created, Exited, Kernel, User) then
@@ -506,8 +511,10 @@ begin
       if HIn <> INVALID_HANDLE_VALUE then CloseHandle(HIn);
     end;
   finally
-    CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
+    JobLost:= not CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
   end;
+  { closed by somebody else during the run: Windows ended the program with exit code 0 and without output }
+  if JobLost then raise EDLLostChild.CreateFmt('the job of %s was closed during the run: exit code %d says nothing', [pExe, Result.ExitCode]);
   Result.StdOut:= WithRulesJoined(pArgs, ReadAndDrop(OutPath));
   Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
   Result.StdErr:= Result.StdErr + TDLCrashKeep.Keep(CrashCase(pExe, CmdLine, pWorkDir, Result));
