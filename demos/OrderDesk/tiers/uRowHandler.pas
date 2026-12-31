@@ -10,7 +10,8 @@ uses
   System.SysUtils,
   FireDAC.Comp.Client,
   IuMicObject,
-  iLoggingServiceP;
+  iLoggingServiceP,
+  uMicThreadStorage;
 
 type
   /// <summary>A log that also tells a failure from a row that does not exist: Load gives False for both.</summary>
@@ -62,7 +63,6 @@ implementation
 
 uses
   uMicStreamTypes,
-  uMicThreadStorage,
   uOrderDeskProtocol,
   iCUSTOMER,
   uCUSTOMER,

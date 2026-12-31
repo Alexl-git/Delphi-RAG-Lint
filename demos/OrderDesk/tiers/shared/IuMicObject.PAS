@@ -7,7 +7,6 @@ interface
 
 uses
   System.Classes,
-  FireDAC.Comp.Client,
   uMicStreamTypes;
 
 type
@@ -37,26 +36,6 @@ type
   /// <summary>Any data service; a generated service implements the typed interface below.</summary>
   IDataService = interface
     ['{5B0F7E0A-6C1D-4E8B-A1C7-2F9D4B6E8C13}']
-  end;
-
-  /// <summary>The database connection a data service works on, with one transaction to read and one to write.</summary>
-  IThreadStorage = interface
-    ['{9A2D3F64-7B58-4D1E-B0F2-C4E61A5D7B38}']
-    /// <summary>The connection.</summary>
-    /// <returns>Not nil; the storage or its creator owns it.</returns>
-    function GetDataBase: TFDConnection;
-    /// <summary>The transaction of Load.</summary>
-    /// <returns>Not nil.</returns>
-    function GetTransaction: TFDTransaction;
-    /// <summary>The transaction of Save.</summary>
-    /// <returns>Not nil.</returns>
-    function GetUpdateTransaction: TFDTransaction;
-    /// <summary>The connection.</summary>
-    property DataBase: TFDConnection read GetDataBase;
-    /// <summary>The transaction of Load.</summary>
-    property Transaction: TFDTransaction read GetTransaction;
-    /// <summary>The transaction of Save.</summary>
-    property UpdateTransaction: TFDTransaction read GetUpdateTransaction;
   end;
 
   /// <summary>Loads and saves the rows of one table.</summary>

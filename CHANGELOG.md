@@ -10,6 +10,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.
 - The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
 
+### Field repository
+- The demo with three tiers (`demos\OrderDesk\tiers`) compiles again with units that `repo gen-orm` and `repo gen-dataservice` write into empty folders. Since 2.15.0 `IThreadStorage` stands in `uMicThreadStorage`, and the demo did not know that. A test now writes the units anew and compares them.
+
 ### Editor and engine
 - **The 32-bit engine can use 4 GB of addresses** instead of 2, so larger projects fit. Its findings are those of the 64-bit engine.
 - **A command that runs out of memory never looks finished.** It says `FATAL: out of memory` and ends with exit code 3, and the 32-bit engine names the 64-bit one. Before, `query find --decl-contains` could print a part of its matches with exit code 0, and other commands could end with 1, which means "nothing found".

@@ -27,6 +27,9 @@ type
     function Findings(const pDb: string; const pEnable: string = ''): TStringList;
     class function TableRows(const pHeading: string; pOnlyFixed: Boolean = False): TStringList;
     class procedure Build(const pDir: string);
+    function CopyOfTiers(const pName: string): string;
+    class procedure BuildTiers(const pDir: string);
+    procedure Generate(const pDir: string);
     function Skipped: Boolean;
   public
     /// <summary>Looks for the library and makes the scratch folder.</summary>
@@ -37,6 +40,9 @@ type
     [Test] procedure BothVersionsBuild;
     /// <summary>The server, the client and the tests of the version with three tiers compile for Win64.</summary>
     [Test] procedure TiersCompile;
+    /// <summary>The commands of its README, with empty folders, write the units that are shipped (but for the GUIDs of the rows), and the three programs
+    /// compile with them.</summary>
+    [Test] procedure TiersCompileWithFreshUnits;
     /// <summary>The first table of FAULTS.md and lint-all with the default rules name the same places, both ways.</summary>
     [Test] procedure TableIsTheReport;
     /// <summary>The second table is what the four rules that are off by default report.</summary>
@@ -54,6 +60,7 @@ implementation
 uses
   System.IOUtils,
   System.JSON,
+  System.RegularExpressions,
   System.StrUtils,
   DLT.Compiler,
   DLT.Engine,
@@ -62,6 +69,7 @@ uses
   DLT.WorkDir;
 
 const
+  TIERS = 'demos\OrderDesk\tiers';
   OPT_IN = 'dfm-text-cut,dfm-control-overlap,input-text-not-checked,form-no-ui-path,circular-uses,cycle-participant-unit,unused-public-symbol';
   DEFAULT_HEADING = '## Found with the default rules';
   OPT_IN_HEADING = '## Rules that are off by default';
@@ -180,31 +188,95 @@ begin
   Build(CopyOf('after', 'build-after'));
 end;
 
-procedure TDLTV313OrderDeskTest.TiersCompile;
-const
-  PROGRAMS: TArray<string> = ['OrderDeskServer', 'OrderDeskClient', 'OrderDeskTests'];
+function TDLTV313OrderDeskTest.CopyOfTiers(const pName: string): string;
 begin
-  var From:= TDLPaths.Repo('demos\OrderDesk\tiers');
-  var Dir:= TPath.Combine(FRoot, 'tiers');
+  var From:= TDLPaths.Repo(TIERS);
+  Result:= TPath.Combine(FRoot, pName);
   for var F in TDirectory.GetFiles(From, '*', TSearchOption.soAllDirectories) do
     if MatchText(ExtractFileExt(F), ['.pas', '.dpr', '.dproj', '.sql']) then
     begin
-      var Target:= Dir + F.Substring(From.Length);
+      var Target:= Result + F.Substring(From.Length);
       ForceDirectories(ExtractFilePath(Target));
       TFile.Copy(F, Target, True);
     end;
-  var Lines:= '@echo off' + sLineBreak + StudioCall + sLineBreak + 'cd /d "' + Dir + '"';
+end;
+
+class procedure TDLTV313OrderDeskTest.BuildTiers(const pDir: string);
+const
+  PROGRAMS: TArray<string> = ['OrderDeskServer', 'OrderDeskClient', 'OrderDeskTests'];
+begin
+  var Lines:= '@echo off' + sLineBreak + StudioCall + sLineBreak + 'cd /d "' + pDir + '"';
   for var Name in PROGRAMS do
     Lines:= Lines + sLineBreak + 'msbuild /nologo /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ' + Name + '.dproj' + sLineBreak +
       'if errorlevel 1 exit /b 1';
-  var Bat:= TPath.Combine(Dir, 'build.bat');
+  var Bat:= TPath.Combine(pDir, 'build.bat');
   TDLWorkDir.WriteAsciiCrlf(Bat, Lines);
-  var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], Dir, BUILD_TIMEOUT_MS);
+  var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], pDir, BUILD_TIMEOUT_MS);
   Assert.AreEqual(0, R.ExitCode, R.Both);
   for var Name in PROGRAMS do
-    Assert.IsTrue(TFile.Exists(TPath.Combine(Dir, 'Win64\Debug\' + Name + '.exe')), Name + ': no program. ' + R.Both);
+    Assert.IsTrue(TFile.Exists(TPath.Combine(pDir, 'Win64\Debug\' + Name + '.exe')), Name + ': no program. ' + R.Both);
 end;
 
+procedure TDLTV313OrderDeskTest.TiersCompile;
+begin
+  BuildTiers(CopyOfTiers('tiers'));
+end;
+
+{ Runs the first commands under "Write the units again". }
+procedure TDLTV313OrderDeskTest.Generate(const pDir: string);
+const
+  HEADING = '## Write the units again';
+  FENCE = '```';
+  COMMAND = 'drag-lint ';
+  COMMANDS = 5;
+begin
+  var Inside:= False;
+  var Fences:= 0;
+  var Count:= 0;
+  for var Line in TFile.ReadAllLines(TDLPaths.Repo(TIERS + '\README.md')) do
+  begin
+    Inside:= Inside or (Line = HEADING);
+    if Inside and Line.StartsWith(FENCE) then Inc(Fences);
+    if (Fences <> 1) or not Line.StartsWith(COMMAND) then Continue;
+    var R:= TDLEngine.Run(Line.Substring(Length(COMMAND)).Split([' ']), pDir);
+    Assert.AreEqual(0, R.ExitCode, Line + ': ' + R.Both);
+    Inc(Count);
+  end;
+  Assert.AreEqual(COMMANDS, Count, 'commands in the README');
+end;
+
+procedure TDLTV313OrderDeskTest.TiersCompileWithFreshUnits;
+const
+  FOLDERS: TArray<string> = ['shared', 'server', 'tests'];
+  GUID = '\[''\{[0-9A-F-]{36}\}''\]';
+
+  function TextOf(const pFile: string): string;
+  begin
+    Result:= TRegEx.Replace(TFile.ReadAllText(pFile).Replace(#13#10, #10), GUID, 'GUID');
+  end;
+
+begin
+  var Dir:= CopyOfTiers('fresh');
+  for var Folder in FOLDERS do
+  begin
+    TDirectory.Delete(TPath.Combine(Dir, Folder), True);  { the copy of this test }
+    TDirectory.CreateDirectory(TPath.Combine(Dir, Folder));
+  end;
+  Generate(Dir);
+  BuildTiers(Dir);
+  var Old:= '';
+  for var Folder in FOLDERS do
+  begin
+    var Fresh:= TDirectory.GetFiles(TPath.Combine(Dir, Folder));
+    Assert.AreEqual(Integer(Length(TDirectory.GetFiles(TDLPaths.Repo(TIERS + '\' + Folder)))), Integer(Length(Fresh)), 'files in ' + Folder);
+    for var F in Fresh do
+    begin
+      var Shipped:= TDLPaths.Repo(TIERS + '\' + Folder + '\' + ExtractFileName(F));
+      if not TFile.Exists(Shipped) or (TextOf(Shipped) <> TextOf(F)) then Old:= Old + ' ' + Folder + '\' + ExtractFileName(F);
+    end;
+  end;
+  Assert.AreEqual('', Old, 'write these units of the demo again');
+end;
 procedure TDLTV313OrderDeskTest.TableIsTheReport;
 begin
   if Skipped then
