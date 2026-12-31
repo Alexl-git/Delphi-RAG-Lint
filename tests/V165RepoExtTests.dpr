@@ -91,7 +91,8 @@ uses
   DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
   DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
-  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas';
+  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas',
+  DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas';
 
 const
   ARG_VERB = 1;

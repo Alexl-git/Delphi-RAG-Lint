@@ -219,6 +219,7 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.Hash,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.Migrate,
   DRagLint.FieldRepo.Schema,
@@ -354,7 +355,7 @@ begin
   FOptions.Target.FileName := ExpandFileName(FOptions.Target.FileName);
   CheckFiles;
   FFolder := TPath.Combine(TPath.GetTempPath, 'dl-like-' + TGuid.NewGuid.ToString.Trim(['{', '}']));
-  TDirectory.CreateDirectory(FFolder);
+  CreateFolderIfMissing(FFolder);
   CopyTarget;
   FindViews;
   CopyRepository;
@@ -695,9 +696,9 @@ function TSetupLike.WorkForm: TGridCopyForm;
 begin
   Result := Default(TGridCopyForm);
   Result.DfmFile := FWork;
-  Result.DfmBytes := TFile.ReadAllBytes(FWork);
+  Result.DfmBytes := TSourceFile.ReadAllBytes(FWork);
   Result.UnitFile := ChangeFileExt(FWork, EXT_PAS);
-  Result.UnitBytes := TFile.ReadAllBytes(Result.UnitFile);
+  Result.UnitBytes := TSourceFile.ReadAllBytes(Result.UnitFile);
 end;
 
 { Adds a change with the next id. True = this run carries it out. }
@@ -1215,7 +1216,7 @@ var
   VNames, VBefore: TArray<string>;
   VChange: TFrChange;
 begin
-  VBytes := TFile.ReadAllBytes(FWork);
+  VBytes := TSourceFile.ReadAllBytes(FWork);
   VBlocks := nil;
   VChange := Default(TFrChange);
   VDoc := TDfmDocument.Create(VBytes, ExtractFileName(FWork), FWork);
@@ -1344,12 +1345,12 @@ begin
   VOutput := Default(TDfmwOutput);
   VOutput.FileName := FOptions.Target.FileName;
   VOutput.OldBytes := FOldDfm;
-  VOutput.NewBytes := TFile.ReadAllBytes(FWork);
+  VOutput.NewBytes := TSourceFile.ReadAllBytes(FWork);
   if not SameBytes(VOutput.OldBytes, VOutput.NewBytes) then
     Result := Result + [VOutput];
   VOutput.FileName := TargetPas;
   VOutput.OldBytes := FOldPas;
-  VOutput.NewBytes := TFile.ReadAllBytes(ChangeFileExt(FWork, EXT_PAS));
+  VOutput.NewBytes := TSourceFile.ReadAllBytes(ChangeFileExt(FWork, EXT_PAS));
   if not SameBytes(VOutput.OldBytes, VOutput.NewBytes) then
     Result := Result + [VOutput];
 end;

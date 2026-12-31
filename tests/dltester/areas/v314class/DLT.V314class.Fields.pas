@@ -23,7 +23,8 @@ type
     procedure Make(const pName, pDataset: string; const pFields: TArray<string>; const pCalcCode: string = '');
     procedure Start(const pDdl: string);
     function ReadForm(const pName: string): string;
-    function Write(const pName, pFields: string): string;
+    function Write(const pName, pFields: string; const pCharset: string = ''): string;
+    procedure Connect(const pName, pConnection: string; const pParams: string = '');
     function TextOf(const pFile: string): string;
     function Cell(const pField, pColumn: string): string;
   public
@@ -59,7 +60,17 @@ type
     [Test] procedure L1_LoopIsNamed;
     /// <summary>Calculated fields that read each other in one direction give no warning.</summary>
     [Test] procedure L2_NoLoop;
-  end;
+    /// <summary>With a known character set of the connection every text type gets the measured class: 20 types, 8 connections.</summary>
+    [Test] procedure T1_TextAsMeasured;
+    /// <summary>The character set comes from the TFDConnection of the form, or of the data module the dataset names.</summary>
+    [Test] procedure T2_CharsetOfTheConnection;
+    /// <summary>Not known: text fields as before 2.14, one warning that says why, no offer for existing fields.</summary>
+    [Test] procedure T3_UnknownIsAsBefore;
+    /// <summary>Known: a string field FireDAC refuses is offered, unchecked; a memo field never; read-dfm names the same field and
+    /// stores no text class.</summary>
+    [Test] procedure T4_ExistingTextFields;
+    /// <summary>A --charset that Firebird does not have, OCTETS and a missing value are refused by both verbs.</summary>
+    [Test] procedure T5_WrongCharsetOption;  end;
 
 implementation
 
@@ -161,13 +172,31 @@ begin
   Result := VR.Both;
 end;
 
-function TDLV314ClassTest.Write(const pName, pFields: string): string;
+function TDLV314ClassTest.Write(const pName, pFields, pCharset: string): string;
 var
   VR: TDLRunResult;
 begin
-  VR := RunRepo(['write-dfm', '--dfm', pName + '.dfm', '--dataset', 'q', '--names', pFields, '--direction', 'repo-to-dfm', '--apply']);
+  if pCharset = '' then
+    VR := RunRepo(['write-dfm', '--dfm', pName + '.dfm', '--dataset', 'q', '--names', pFields, '--direction', 'repo-to-dfm', '--apply'])
+  else
+    VR := RunRepo(['write-dfm', '--dfm', pName + '.dfm', '--dataset', 'q', '--names', pFields, '--direction', 'repo-to-dfm', '--apply', '--charset', pCharset]);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Result := VR.Both;
+end;
+
+{ Gives dataset q a Connection; a name without a dot is a TFDConnection of the same module with the Params lines pParams ('|'
+  between them). }
+procedure TDLV314ClassTest.Connect(const pName, pConnection, pParams: string);
+var
+  VText, VLines: string;
+begin
+  VText := TextOf(pName + '.dfm').Replace('  object q: TFDQuery' + NL, '  object q: TFDQuery' + NL + '    Connection = ' + pConnection + NL);
+  if not pConnection.Contains('.') then
+  begin
+    VLines := if pParams = '' then '' else '    Params.Strings = (' + NL + '      ''' + pParams.Replace('|', '''' + NL + '      ''') + ''')' + NL;
+    VText := VText.Replace('  object q: TFDQuery' + NL, '  object ' + pConnection + ': TFDConnection' + NL + VLines + '  end' + NL + '  object q: TFDQuery' + NL);
+  end;
+  TFile.WriteAllText(TPath.Combine(FDir, pName + '.dfm'), VText, TEncoding.ASCII);
 end;
 
 function TDLV314ClassTest.TextOf(const pFile: string): string;
@@ -243,7 +272,7 @@ begin
   end;
   Start('CREATE TABLE T (' + NL + string.Join(',' + NL, VColumns) + ',' + NL + '  PRIMARY KEY (ID));');
   Make('uAll', 'TFDQuery', ['ID TIntegerField']);
-  Write('uAll', string.Join(',', VNames));
+  Write('uAll', string.Join(',', VNames), 'none');
   VText := TextOf('uAll.dfm');
   VWrong := '';
   for VI := 0 to High(VTypes) do
@@ -511,7 +540,173 @@ begin
   Assert.Contains(Cell('SUM', 'CALC_BODY'), '{{NET}}', 'control');
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TDLV314ClassTest);
+const
+  DDL_TEXT = 'CREATE DOMAIN D_UTF AS VARCHAR(10) CHARACTER SET UTF8;' + NL + 'CREATE TABLE T (ID INTEGER NOT NULL, V_UTF VARCHAR(10) CHARACTER SET UTF8, '
+    + 'C_UTF CHAR(10) CHARACTER SET UTF8, V_WIN VARCHAR(10) CHARACTER SET WIN1252, V_NONE VARCHAR(10) CHARACTER SET NONE, V_DOM D_UTF, '
+    + 'B_UTF BLOB SUB_TYPE TEXT CHARACTER SET UTF8, PRIMARY KEY (ID));';
+  ALL_TEXT = 'ID,V_UTF,C_UTF,V_WIN,V_NONE,V_DOM,B_UTF';
+  TEXT_FIELDS: array[0..5] of string = ('qV_UTF', 'qC_UTF', 'qV_WIN', 'qV_NONE', 'qV_DOM', 'qB_UTF');
+  WARN_UNKNOWN = 'depends on the character set of the connection, which is not known';
+
+{ N = narrow, W = wide, ? = missing, for each of TEXT_FIELDS. }
+function Widths(const pDfm: string): string;
+var
+  VName, VClass: string;
+begin
+  Result := '';
+  for VName in TEXT_FIELDS do
+  begin
+    VClass := Found(pDfm, 'object ' + VName + ': (\w+)');
+    Result := Result + (if VClass = '' then '?' else if VClass.StartsWith('TWide') then 'W' else 'N');
+  end;
+end;
+
+procedure TDLV314ClassTest.T1_TextAsMeasured;
+var
+  VRows: TArray<TArray<string>>;
+  VRow: TArray<string>;
+  VColumns, VNames, VCharsets: TArray<string>;
+  VLine, VText, VBlock, VWrong, VCharset: string;
+  VI, VAt: Integer;
+begin
+  VRows := nil;
+  VCharsets := nil;
+  for VLine in TFile.ReadAllLines(TDLPaths.Repo('tests\fixtures\fieldrepo\class314\textclass.txt')) do
+    if not VLine.StartsWith('#') then
+    begin
+      VRow := VLine.Split([#9]);
+      VRows := VRows + [VRow];
+      if IndexStr(VRow[0], VCharsets) < 0 then
+        VCharsets := VCharsets + [VRow[0]];
+    end;
+  Assert.AreEqual<Integer>(8, Length(VCharsets), 'control');
+  Assert.AreEqual<Integer>(8 * 20, Length(VRows), 'control');
+  VColumns := ['  ID INTEGER NOT NULL'];
+  VNames := ['ID'];
+  for VI := 0 to 19 do
+  begin
+    VColumns := VColumns + ['  C' + VI.ToString + ' ' + VRows[VI][1]];
+    VNames := VNames + ['C' + VI.ToString];
+  end;
+  Start('CREATE TABLE T (' + NL + string.Join(',' + NL, VColumns) + ',' + NL + '  PRIMARY KEY (ID));');
+  VWrong := '';
+  VAt := 0;
+  for VCharset in VCharsets do
+  begin
+    Make('uText', 'TFDQuery', ['ID TIntegerField']);
+    VText := Write('uText', string.Join(',', VNames), if VCharset = '-' then 'none' else VCharset);
+    Assert.DoesNotContain(VText, WARN_UNKNOWN);
+    VText := TextOf('uText.dfm');
+    for VI := 0 to 19 do
+    begin
+      VBlock := FieldBlock(VText, 'qC' + VI.ToString);
+      if Found(VBlock, '^object \w+: (\w+)') <> VRows[VAt][2] then
+        VWrong := VWrong + NL + string.Join(' ', VRows[VAt]) + ' but: ' + Found(VBlock, '^object \w+: (\w+)');
+      Inc(VAt);
+    end;
+  end;
+  Assert.AreEqual('', VWrong);
+end;
+
+procedure TDLV314ClassTest.T2_CharsetOfTheConnection;
+begin
+  Start(DDL_TEXT);
+  Make('uWin', 'TFDQuery', ['ID TIntegerField']);
+  Connect('uWin', 'conA', 'DriverID=FB|CharacterSet=WIN1252');
+  Assert.DoesNotContain(Write('uWin', ALL_TEXT), WARN_UNKNOWN);
+  Assert.AreEqual('NNNNNN', Widths(TextOf('uWin.dfm')));
+  Make('uUtf', 'TFDQuery', ['ID TIntegerField']);
+  Connect('uUtf', 'conA', 'CharacterSet=UTF8|DriverID=FB');
+  Write('uUtf', ALL_TEXT);
+  Assert.AreEqual('WWWNWW', Widths(TextOf('uUtf.dfm')));
+  Make('uNone', 'TFDQuery', ['ID TIntegerField']);
+  Connect('uNone', 'conA', 'CharacterSet=NONE');
+  Write('uNone', ALL_TEXT);
+  Assert.AreEqual('WWNNWN', Widths(TextOf('uNone.dfm')));
+  { the connection is on the data module uUtf; the option wins over the DFM }
+  Make('uForm', 'TFDQuery', ['ID TIntegerField']);
+  Connect('uForm', 'dmuUtf.conA');
+  Write('uForm', ALL_TEXT);
+  Assert.AreEqual('WWWNWW', Widths(TextOf('uForm.dfm')), 'data module');
+  Make('uForm', 'TFDQuery', ['ID TIntegerField']);
+  Connect('uForm', 'dmuUtf.conA');
+  Write('uForm', ALL_TEXT, 'win1251');
+  Assert.AreEqual('NNNNNN', Widths(TextOf('uForm.dfm')), 'option');
+end;
+
+procedure TDLV314ClassTest.T3_UnknownIsAsBefore;
+var
+  VText: string;
+begin
+  Start(DDL_TEXT);
+  Make('uBare', 'TFDQuery', ['ID TIntegerField']);
+  VText := Write('uBare', ALL_TEXT);
+  Assert.Contains(VText, WARN_UNKNOWN);
+  Assert.Contains(VText, 'uBare.dfm q (the DFM does not name its connection)');
+  Assert.Contains(VText, '--charset <name|none>');
+  Assert.AreEqual<Integer>(1, TRegEx.Matches(VText, WARN_UNKNOWN).Count);
+  Assert.AreEqual('NNNNWN', Widths(TextOf('uBare.dfm')), 'as 2.13.1');
+  Make('uRun', 'TFDQuery', ['ID TIntegerField', 'V_WIN TWideStringField|Size = 10']);
+  Connect('uRun', 'conA', 'DriverID=FB');
+  VText := Write('uRun', ALL_TEXT);
+  Assert.Contains(VText, 'the connection conA states no CharacterSet in uRun.dfm');
+  Assert.AreEqual('WWWWWW', Widths(TextOf('uRun.dfm')), 'as the first string field, as 2.13.1');
+  Assert.DoesNotContain(VText, 'that FireDAC refuses');
+  Make('uCode', 'TFDQuery', ['ID TIntegerField'], 'conA.Params.Values[''CharacterSet''] := ''UTF8'';');
+  Connect('uCode', 'conA', 'CharacterSet=WIN1252');
+  Assert.Contains(Write('uCode', ALL_TEXT), 'uCode.pas names CharacterSet in its code');
+  Make('uLost', 'TFDQuery', ['ID TIntegerField']);
+  Connect('uLost', 'dmLost.conA');
+  Assert.Contains(Write('uLost', ALL_TEXT), 'the data module dmLost of the connection is not found');
+  { a column in NONE has one class in every connection, a memo field two: nothing to say }
+  Make('uSure', 'TFDQuery', ['ID TIntegerField']);
+  Assert.DoesNotContain(Write('uSure', 'ID,V_NONE,B_UTF'), WARN_UNKNOWN);
+end;
+
+procedure TDLV314ClassTest.T4_ExistingTextFields;
+const
+  OFFER = 'qV_UTF TWideStringField -> TStringField';
+var
+  VText: string;
+begin
+  Start(DDL_TEXT);
+  Make('uOld', 'TFDQuery', ['ID TIntegerField', 'V_UTF TWideStringField|Size = 10', 'V_WIN TStringField|Size = 10', 'B_UTF TWideMemoField|BlobType = ftWideMemo']);
+  Assert.DoesNotContain(Write('uOld', 'ID,V_UTF,V_WIN,B_UTF'), 'that FireDAC refuses', 'unknown');
+  VText := ReadForm('uOld');
+  Assert.DoesNotContain(VText, 'that FireDAC refuses', 'unknown');
+  Connect('uOld', 'conA', 'CharacterSet=WIN1252');
+  VText := Write('uOld', 'ID,V_UTF,V_WIN,B_UTF');
+  Assert.Contains(VText, OFFER);
+  Assert.DoesNotContain(VText, 'qB_UTF TWideMemoField ->');
+  Assert.DoesNotContain(VText, 'qV_WIN TStringField ->');
+  Assert.Contains(TextOf('uOld.dfm'), 'object qV_UTF: TWideStringField', 'unchecked');
+  VText := ReadForm('uOld');
+  Assert.Contains(VText, 'uOld.dfm q (connection character set WIN1252): text field classes that FireDAC refuses');
+  Assert.Contains(VText, OFFER);
+  Assert.DoesNotContain(VText, 'qV_WIN TStringField ->');
+  Assert.AreEqual('(null)', Cell('V_UTF', 'FIELD_PROPS'));
+  VText := RunRepo(['read-dfm', '--dfm', 'uOld.dfm', '--direction', 'dfm-to-repo', '--charset', 'UTF8']).Both;
+  Assert.Contains(VText, 'qV_WIN TStringField -> TWideStringField');
+  Assert.DoesNotContain(VText, OFFER);
+end;
+
+procedure TDLV314ClassTest.T5_WrongCharsetOption;
+var
+  VValue: string;
+  VR: TDLRunResult;
+begin
+  Start(DDL_TEXT);
+  Make('uA', 'TFDQuery', ['ID TIntegerField']);
+  for VValue in ['UTF-8', 'WINN1252', 'OCTETS'] do
+  begin
+    VR := RunRepo(['write-dfm', '--dfm', 'uA.dfm', '--direction', 'repo-to-dfm', '--charset', VValue]);
+    Assert.AreEqual<Integer>(2, VR.ExitCode, VR.Both);
+    Assert.Contains(VR.Both, VValue + ' is no character set for text');
+    VR := RunRepo(['read-dfm', '--dfm', 'uA.dfm', '--direction', 'dfm-to-repo', '--charset', VValue]);
+    Assert.AreEqual<Integer>(2, VR.ExitCode, VR.Both);
+  end;
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLV314ClassTest);
 
 end.

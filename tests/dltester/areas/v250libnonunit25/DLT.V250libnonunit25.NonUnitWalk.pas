@@ -164,7 +164,7 @@ end;
 procedure TDLV250Libnonunit25NonUnitWalk.DoneLineCounts;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  Assert.IsTrue(TRegEx.IsMatch(FIndexOut, 'parse-errors=1, skipped-non-unit=6\s*$', [roMultiLine]),
+  Assert.IsTrue(TRegEx.IsMatch(FIndexOut, 'parse-errors=1, skipped-non-unit=6, include-parts=2, no-symbols=2\s*$', [roMultiLine]),
     'Done line: ' + Copy(FIndexOut, 1, MSG_LEN));
 end;
 

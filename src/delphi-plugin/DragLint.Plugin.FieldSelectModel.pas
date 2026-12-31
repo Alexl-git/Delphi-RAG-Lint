@@ -180,8 +180,12 @@ type
     Blocked: string;
     /// <summary>To be applied.</summary>
     Checked: Boolean;
-    /// <summary>What the engine says about the change in its "rows"; '' = nothing.</summary>
+    /// <summary>What the engine says about the change, itself or in its "rows"; '' = nothing.</summary>
     Note: string;
+    /// <summary>The same text for changes of which only one can be applied; '' = the change stands alone.</summary>
+    Choice: string;
+    /// <summary>True = the value is only shown: `Check all` leaves it out, a person can still check it.</summary>
+    ShownOnly: Boolean;
     /// <summary>Ids of the changes that have to be applied with this one.</summary>
     Needs: TArray<Integer>;
     /// <summary>The text of the Note column.</summary>
@@ -202,9 +206,14 @@ type
     /// <summary>Number of checked changes.</summary>
     /// <returns>The count.</returns>
     function CheckedCount: Integer;
-    /// <summary>Checks or unchecks every change that is not blocked.</summary>
+    /// <summary>Checks or unchecks every change that is not blocked; a value that is only shown is never checked here.</summary>
     /// <param name="pValue">The new state.</param>
     procedure SetAll(pValue: Boolean);
+    /// <summary>Checks or unchecks one change; a blocked one stays unchecked.</summary>
+    /// <param name="pIndex">Index in Changes.</param>
+    /// <param name="pValue">The new state.</param>
+    /// <remarks>Checking one of several values of the same Choice unchecks the others.</remarks>
+    procedure SetChecked(pIndex: Integer; pValue: Boolean);
     /// <summary>Blocks the removal of every field the user did not uncheck (a field the repository does not know).</summary>
     /// <param name="pComponents">Components that may be removed.</param>
     procedure KeepAllBut(const pComponents: TArray<string>);
@@ -415,6 +424,9 @@ begin
   Result.NewText := TextOf(pItem, 'new');
   Result.Blocked := TextOf(pItem, 'blocked');
   Result.Checked := pItem.GetValue<Boolean>('checked', False) and (Result.Blocked = '');
+  Result.Note := TextOf(pItem, 'note');
+  Result.Choice := TextOf(pItem, 'choice');
+  Result.ShownOnly := not pItem.GetValue<Boolean>('offer', True);
 end;
 
 function TFsChange.NoteText: string;
@@ -457,7 +469,8 @@ begin
       for VI := 0 to High(pChanges) do
         if pChanges[VI].Id = VId then
         begin
-          pChanges[VI].Note := TextOf(VItem, 'note');
+          if TextOf(VItem, 'note') <> '' then
+            pChanges[VI].Note := TextOf(VItem, 'note');
           pChanges[VI].Needs := NeedsOf(VItem);
         end;
 end;
@@ -923,7 +936,19 @@ var
   VI: Integer;
 begin
   for VI := 0 to High(Changes) do
-    Changes[VI].Checked := pValue and (Changes[VI].Blocked = '');
+    SetChecked(VI, pValue and not Changes[VI].ShownOnly);
+end;
+
+procedure TFsPlan.SetChecked(pIndex: Integer; pValue: Boolean);
+var
+  VI: Integer;
+begin
+  Changes[pIndex].Checked := pValue and (Changes[pIndex].Blocked = '');
+  if not Changes[pIndex].Checked or (Changes[pIndex].Choice = '') then
+    Exit;
+  for VI := 0 to High(Changes) do
+    if (VI <> pIndex) and (Changes[VI].Choice = Changes[pIndex].Choice) then
+      Changes[VI].Checked := False;
 end;
 
 { The component of a target `uOrders.dfm qryOrdersQTY`. }

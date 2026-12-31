@@ -9,6 +9,12 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DRagLint.Preprocess.Types, DRagLint.Report.RunOrder.Code;
 
+const
+  /// <summary>How many calls deep run-order looks when nobody says otherwise.</summary>
+  DEFAULT_CALL_DEPTH = 3;
+  /// <summary>The deepest it can be asked for.</summary>
+  MAX_CALL_DEPTH = 10;
+
 type
   /// <summary>What is known of a unit.</summary>
   TRunUnitState = (usSource, usNoSource, usMissing);
@@ -23,6 +29,8 @@ type
     Config: string;
     /// <summary>More conditional symbols, as with dcc -D.</summary>
     Defines: TArray<string>;
+    /// <summary>How many calls deep the content of a step is followed, 1 to MAX_CALL_DEPTH; 0 = DEFAULT_CALL_DEPTH.</summary>
+    Depth: Integer;
   end;
 
   /// <summary>One unit of the program.</summary>
@@ -53,6 +61,12 @@ type
     property Code: TRunCode read FCode write FCode;
   end;
 
+  /// <summary>Told about one stretch of code that a step reaches.</summary>
+  /// <param name="pUnit">Its unit; nil = the program file.</param>
+  /// <param name="pBody">The stretch.</param>
+  /// <returns>False ends the walk.</returns>
+  TReachedCode = reference to function(pUnit: TRunUnit; const pBody: TCodeRange): Boolean;
+
   /// <summary>All units of one program, in initialization order.</summary>
   /// <remarks>Reads everything in Create; not thread-safe.</remarks>
   TRunUnits = class
@@ -70,6 +84,8 @@ type
     FUnits: TObjectDictionary<string, TRunUnit>;
     FOrder: TList<TRunUnit>;
     FSearch: TArray<string>;
+    FBelowVariants: TDictionary<string, Boolean>;
+    FNamesVariant: Boolean;
     procedure FindProgram;
     procedure ReadProject;
     procedure ReadProfile;
@@ -79,6 +95,9 @@ type
     function KeyOf(const pWritten: string): string;
     function NewUnit(const pName, pFile: string; pIsOwn: Boolean): string;
     procedure ReadUnit(const pKey: string);
+    procedure ListBelowVariants(const pKey: string);
+    procedure AddVariants(const pKey: string);
+    procedure PlaceUnits(const pRoots: TArray<string>);
     function UnitAt(const pKey: string): TRunUnit;
   public
     /// <summary>Reads the program and every unit it reaches.</summary>
@@ -97,6 +116,21 @@ type
     /// <param name="pRoutine">The routine.</param>
     /// <returns>False when no source of the program has it.</returns>
     function FindRoutine(pFrom: TRunUnit; const pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
+    /// <summary>Finds the routine that a call in a routine means: a method of its own class first, then as FindRoutine.</summary>
+    /// <param name="pFrom">The unit the call stands in; nil = the program file.</param>
+    /// <param name="pCaller">The heading name of the calling routine, TFoo.Bar; '' = a section or the main block.</param>
+    /// <param name="pName">The name as called.</param>
+    /// <param name="pUnit">The unit that has the body; nil = the program file.</param>
+    /// <param name="pRoutine">The routine.</param>
+    /// <returns>False when no source has it, and for a method called through an object: its class is not known.</returns>
+    function FindCalled(pFrom: TRunUnit; const pCaller, pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
+    /// <summary>Walks a stretch of code and the routines it calls, nearest first, as deep as the options say.</summary>
+    /// <param name="pUnit">The unit of the stretch; nil = the program file.</param>
+    /// <param name="pRange">Where to begin.</param>
+    /// <param name="pCaller">The heading name of the routine pRange is the body of, or ''.</param>
+    /// <param name="pTell">Told once about each stretch, pRange first.</param>
+    /// <remarks>The calls of a routine of Delphi's own sources are not followed.</remarks>
+    procedure Reach(pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string; const pTell: TReachedCode);
     /// <summary>The build as resolved: no field is empty.</summary>
     property Options: TRunOrderOptions read FOptions;
     property ProgramFile: string read FProgramFile;
@@ -105,11 +139,22 @@ type
     property Order: TList<TRunUnit> read FOrder;
   end;
 
+/// <summary>True for a source file that comes with Delphi.</summary>
+/// <param name="pFile">Full path.</param>
+/// <returns>True below the folder of RAD Studio.</returns>
+function IsDelphiSource(const pFile: string): Boolean;
+
+/// <summary>What names one body of the program.</summary>
+/// <param name="pUnit">Its unit; nil = the program file.</param>
+/// <param name="pBody">The body.</param>
+/// <returns>A key for a dictionary.</returns>
+function BodyKey(pUnit: TRunUnit; const pBody: TCodeRange): string;
+
 implementation
 
 uses
   System.Classes, System.IOUtils, System.RegularExpressions,
-  DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.UnitOrder, DRagLint.Index.Closure, DRagLint.Preprocess, DRagLint.Preprocess.Profile,
+  DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.UnitOrder, DRagLint.Index.Closure, DRagLint.Report.RunOrder.Variants, DRagLint.Preprocess, DRagLint.Preprocess.Profile,
   DRagLint.Project.DefineProfile, DRagLint.Project.LegacyOptions, DRagLint.Project.Resolver, DRagLint.Project.TargetStudio;
 
 const
@@ -117,6 +162,16 @@ const
     'Vcl.Imaging', 'Vcl.Touch', 'Vcl.Samples', 'Vcl.Shell', 'Bde');
   VARIANTS_UNIT = 'System.Variants';
   IMPLIED_UNITS: array [0..1] of string = ('System', 'SysInit');
+
+function IsDelphiSource(const pFile: string): Boolean;
+begin
+  Result:= pFile.ToLower.Contains('\embarcadero\studio\');
+end;
+
+function BodyKey(pUnit: TRunUnit; const pBody: TCodeRange): string;
+begin
+  Result:= Format('%s:%d', [if Assigned(pUnit) then pUnit.Name else '', pBody.From]);
+end;
 
 { TRunUnit }
 
@@ -133,6 +188,7 @@ begin
   inherited Create;
   FOptions:= pOptions;
   FOptions.ProjectFile:= TPath.GetFullPath(pOptions.ProjectFile);
+  if FOptions.Depth <= 0 then FOptions.Depth:= DEFAULT_CALL_DEPTH;
   FAliases:= TDictionary<string, string>.Create;
   FOwnFiles:= TDictionary<string, string>.Create;
   FLibraryFiles:= TDictionary<string, string>.Create;
@@ -140,6 +196,7 @@ begin
   FKeys:= TDictionary<string, string>.Create;
   FUnits:= TObjectDictionary<string, TRunUnit>.Create([doOwnsValues]);
   FOrder:= TList<TRunUnit>.Create;
+  FBelowVariants:= TDictionary<string, Boolean>.Create;
   FindProgram;
   ReadProject;
   ReadProfile;
@@ -157,7 +214,16 @@ begin
     end;
   for var Used: TUsedUnit in FProgramCode.UsedUnits do Roots:= Roots + [KeyOf(Used.Name)];
 
-  for var Placed: TPlacedUnit in UnitRunOrder(Roots,
+  FNamesVariant:= VariantUseOf(FProgramCode) <> vuNone;
+  PlaceUnits(Roots);
+  { linked because a source names the type, and no unit needs it before itself: behind all others }
+  if FNamesVariant and (UnitAt(KeyOf(VARIANTS_UNIT)).Place = 0) then PlaceUnits(Roots + [KeyOf(VARIANTS_UNIT)]);
+end;
+
+procedure TRunUnits.PlaceUnits(const pRoots: TArray<string>);
+begin
+  FOrder.Clear;
+  for var Placed: TPlacedUnit in UnitRunOrder(pRoots,
     function(pKey: string): Boolean
     begin
       Result:= True;
@@ -176,6 +242,7 @@ end;
 destructor TRunUnits.Destroy;
 begin
   FProgramCode.Free;
+  FBelowVariants.Free;
   FOrder.Free;
   FUnits.Free;
   FKeys.Free;
@@ -325,13 +392,37 @@ begin
   Result:= FUnits[pKey];
 end;
 
+{ System.Variants and every unit it uses itself. The compiler makes none of them use System.Variants, whatever their source names. }
+procedure TRunUnits.ListBelowVariants(const pKey: string);
+begin
+  if not FBelowVariants.TryAdd(pKey, True) then Exit;
+  ReadUnit(pKey);
+  for var Used: string in UnitAt(pKey).UsedKeys do ListBelowVariants(Used);
+end;
+
+{ The use of System.Variants that no uses clause names. }
+procedure TRunUnits.AddVariants(const pKey: string);
+begin
+  if FBelowVariants.ContainsKey(pKey) then Exit;
+  var Use: TVariantUse:= VariantUseOf(UnitAt(pKey).Code);
+  if Use = vuNone then Exit;
+  if FBelowVariants.Count = 0 then
+  begin
+    for var Implied: string in IMPLIED_UNITS do FBelowVariants.AddOrSetValue(KeyOf(Implied), True);
+    ListBelowVariants(KeyOf(VARIANTS_UNIT));
+  end;
+  if FBelowVariants.ContainsKey(pKey) then Exit;
+  FNamesVariant:= True;
+  if Use = vuWorks then UnitAt(pKey).UsedKeys:= UnitAt(pKey).UsedKeys + [KeyOf(VARIANTS_UNIT)];
+end;
+
 procedure TRunUnits.ReadUnit(const pKey: string);
 begin
   var Unit_: TRunUnit:= UnitAt(pKey);
   if (Unit_.State <> usSource) or Assigned(Unit_.Code) then Exit;
   Unit_.Code:= TRunCode.Create(ActiveText(Unit_.FileName));
   for var Used: TUsedUnit in Unit_.Code.UsedUnits do Unit_.UsedKeys:= Unit_.UsedKeys + [KeyOf(Used.Name)];
-  if Unit_.Code.HandlesVariants then Unit_.UsedKeys:= Unit_.UsedKeys + [KeyOf(VARIANTS_UNIT)];
+  AddVariants(pKey);
 end;
 
 function TRunUnits.Find(const pName: string): TRunUnit;
@@ -339,7 +430,7 @@ var
   Key: string;
 begin
   if not FKeys.TryGetValue(LowerCase(pName), Key) then Key:= LowerCase(pName);
-  if not FUnits.TryGetValue(Key, Result) then Result:= nil;
+  if not FUnits.TryGetValue(Key, Result) or (Result.Place = 0) then Result:= nil;
 end;
 
 function TRunUnits.FindRoutine(pFrom: TRunUnit; const pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
@@ -377,4 +468,65 @@ begin
   Result:= False;
 end;
 
+function TRunUnits.FindCalled(pFrom: TRunUnit; const pCaller, pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
+const
+  OWN_PREFIX = 'Self.';
+var
+  Name: string;
+begin
+  Name:= if pName.StartsWith(OWN_PREFIX, True) then pName.Substring(Length(OWN_PREFIX)) else pName;
+  var Dot: Integer:= pCaller.LastIndexOf('.');
+  if (Dot > 0) and not Name.Contains('.') then
+  begin
+    pUnit:= pFrom;
+    var Code: TRunCode:= if Assigned(pFrom) then pFrom.Code else FProgramCode;
+    if Code.FindRoutine(pCaller.Substring(0, Dot + 1) + Name, pRoutine) then Exit(True);
+  end;
+  Result:= FindRoutine(pFrom, Name, pUnit, pRoutine);
+end;
+
+procedure TRunUnits.Reach(pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string; const pTell: TReachedCode);
+type
+  TStop = record
+    Unit_: TRunUnit;
+    Body: TCodeRange;
+    Name: string;
+    Level: Integer;
+  end;
+var
+  Waiting: TQueue<TStop>;
+  Seen: TDictionary<string, Boolean>;
+  Stop, Next: TStop;
+  Routine: TCodeRoutine;
+begin
+  if not pRange.Exists then Exit;
+  Waiting:= TQueue<TStop>.Create;
+  Seen:= TDictionary<string, Boolean>.Create;
+  try
+    Stop.Unit_:= pUnit;
+    Stop.Body:= pRange;
+    Stop.Name:= pCaller;
+    Stop.Level:= 0;
+    Seen.Add(BodyKey(pUnit, pRange), True);
+    Waiting.Enqueue(Stop);
+    while Waiting.Count > 0 do
+    begin
+      Stop:= Waiting.Dequeue;
+      if not pTell(Stop.Unit_, Stop.Body) then Exit;
+      if Stop.Level = FOptions.Depth then Continue;
+      if (Stop.Level > 0) and Assigned(Stop.Unit_) and IsDelphiSource(Stop.Unit_.FileName) then Continue;
+      for var Action: TCodeAction in (if Assigned(Stop.Unit_) then Stop.Unit_.Code else FProgramCode).Actions(Stop.Body) do
+      begin
+        if (Action.Kind <> caCall) or not FindCalled(Stop.Unit_, Stop.Name, Action.Target, Next.Unit_, Routine) then Continue;
+        Next.Body:= Routine.Body;
+        Next.Name:= Routine.Name;
+        Next.Level:= Stop.Level + 1;
+        if Seen.TryAdd(BodyKey(Next.Unit_, Next.Body), True) then Waiting.Enqueue(Next);
+      end;
+    end;
+  finally
+    Seen.Free;
+    Waiting.Free;
+  end;
+end;
 end.

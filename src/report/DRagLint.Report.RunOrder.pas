@@ -27,6 +27,19 @@ type
     Line: Integer;
   end;
 
+  /// <summary>Why the content of a called routine is not listed.</summary>
+  TRunStop = (
+    /// <summary>It is listed, or it is no call.</summary>
+    rsFollowed,
+    /// <summary>It lies deeper than the depth asked for.</summary>
+    rsTooDeep,
+    /// <summary>The same step has listed it already, or the routine calls itself.</summary>
+    rsListedBefore,
+    /// <summary>It is called by a routine of Delphi's own sources.</summary>
+    rsInsideDelphi,
+    /// <summary>No body was found: a method called through an object, a routine of Windows, a unit without source.</summary>
+    rsNotFound);
+
   /// <summary>One action of a step, with what the called routine does itself.</summary>
   TRunAction = record
     Action: TCodeAction;
@@ -35,8 +48,22 @@ type
     /// <summary>The routine that is called, when its source was found; '' otherwise.</summary>
     CalledFile: string;
     CalledLine: Integer;
-    /// <summary>What it does: one level, no deeper. The lines belong to CalledFile.</summary>
-    Inner: TArray<TCodeAction>;
+    /// <summary>What it does, down to the depth asked for. The lines belong to CalledFile.</summary>
+    Inner: TArray<TRunAction>;
+    /// <summary>For a call: why Inner is empty although the routine may do something.</summary>
+    Stop: TRunStop;
+    /// <summary>How many more actions the routine has than Inner lists.</summary>
+    LeftOut: Integer;
+  end;
+
+  /// <summary>What was not followed on one side of the report.</summary>
+  TRunNotFollowed = record
+    /// <summary>Calls per reason; rsFollowed is not counted.</summary>
+    Calls: array [TRunStop] of Integer;
+    /// <summary>The routines below the depth, each once, in the order of the run.</summary>
+    TooDeep: TArray<string>;
+    /// <summary>Actions that long routines have more than are listed.</summary>
+    LeftOut: Integer;
   end;
 
   /// <summary>One step of the start or the end of the program.</summary>
@@ -78,6 +105,10 @@ type
     StartSteps: TArray<TRunStep>;
     /// <summary>From the return of Application.Run, or the end of the main block, to the end of the process.</summary>
     EndSteps: TArray<TRunStep>;
+    /// <summary>How many calls deep the steps were followed.</summary>
+    Depth: Integer;
+    StartNotFollowed: TRunNotFollowed;
+    EndNotFollowed: TRunNotFollowed;
     /// <summary>What the answer does not cover.</summary>
     Limits: TArray<string>;
   end;
@@ -92,7 +123,7 @@ function BuildRunOrder(const pOptions: TRunOrderOptions): TRunOrderReport;
 implementation
 
 uses
-  DRagLint.Report.RunOrder.Marks;
+  System.StrUtils, DRagLint.Report.RunOrder.Marks;
 
 const
   BEHIND_AT_SIGN = 3; { ExitProc := @Name }
@@ -109,8 +140,12 @@ type
     FBeforeRun: TCodeRange;
     FAfterRun: TCodeRange;
     FRunLine: Integer;
-    function ActionsOf(pUnit: TRunUnit; const pRange: TCodeRange): TArray<TRunAction>;
-    function NewStep(pKind: TRunStepKind; const pTitle: string; pUnit: TRunUnit; const pRange: TCodeRange): TRunStep;
+    FListed: TDictionary<string, Boolean>; { the bodies the present step has listed }
+    function ActionsOf(pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string; pLevel: Integer): TArray<TRunAction>;
+    procedure Follow(pUnit: TRunUnit; const pCaller: string; pLevel: Integer; var pAction: TRunAction);
+    class procedure Count(const pActions: TArray<TRunAction>; var pNotFollowed: TRunNotFollowed);
+    class function NotFollowedIn(const pSteps: TArray<TRunStep>): TRunNotFollowed;
+    function NewStep(pKind: TRunStepKind; const pTitle: string; pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string = ''): TRunStep;
     class function SystemStep(const pTitle, pNote: string): TRunStep;
     procedure SplitMain;
     procedure AddClassSteps(pUnit: TRunUnit; pFinal: Boolean; pTo: TList<TRunStep>);
@@ -133,43 +168,79 @@ begin
   inherited Create;
   FStart:= TList<TRunStep>.Create;
   FEnd:= TList<TRunStep>.Create;
+  FListed:= TDictionary<string, Boolean>.Create;
   FUnits:= TRunUnits.Create(pOptions);
 end;
 
 destructor TRunOrderBuilder.Destroy;
 begin
   FUnits.Free;
+  FListed.Free;
   FEnd.Free;
   FStart.Free;
   inherited Destroy;
 end;
 
-function TRunOrderBuilder.ActionsOf(pUnit: TRunUnit; const pRange: TCodeRange): TArray<TRunAction>;
+{ What one call of a stretch does, as far as it is followed. }
+procedure TRunOrderBuilder.Follow(pUnit: TRunUnit; const pCaller: string; pLevel: Integer; var pAction: TRunAction);
 var
-  Code: TRunCode;
-  One: TRunAction;
   Target: TRunUnit;
   Routine: TCodeRoutine;
 begin
-  Result:= nil;
-  Code:= if Assigned(pUnit) then pUnit.Code else FUnits.ProgramCode;
-  for var Action: TCodeAction in Code.Actions(pRange) do
+  if not FUnits.FindCalled(pUnit, pCaller, pAction.Action.Target, Target, Routine) then
   begin
-    One:= Default(TRunAction);
-    One.Action:= Action;
-    One.FileName:= if Assigned(pUnit) then pUnit.FileName else FUnits.ProgramFile;
-    if (Action.Kind = caCall) and FUnits.FindRoutine(pUnit, Action.Target, Target, Routine) then
-    begin
-      One.CalledFile:= if Assigned(Target) then Target.FileName else FUnits.ProgramFile;
-      One.CalledLine:= Routine.Body.Line;
-      One.Inner:= (if Assigned(Target) then Target.Code else FUnits.ProgramCode).Actions(Routine.Body);
-      if Length(One.Inner) > MAX_INNER then SetLength(One.Inner, MAX_INNER);
-    end;
-    Result:= Result + [One];
+    pAction.Stop:= rsNotFound;
+    Exit;
+  end;
+  pAction.CalledFile:= if Assigned(Target) then Target.FileName else FUnits.ProgramFile;
+  pAction.CalledLine:= Routine.Body.Line;
+  if pLevel >= FUnits.Options.Depth then pAction.Stop:= rsTooDeep
+  else if (pLevel > 0) and Assigned(pUnit) and IsDelphiSource(pUnit.FileName) then pAction.Stop:= rsInsideDelphi
+  { the calls of the step itself are always listed, what lies deeper only once }
+  else if not FListed.TryAdd(BodyKey(Target, Routine.Body), True) and (pLevel > 0) then pAction.Stop:= rsListedBefore;
+  if pAction.Stop <> rsFollowed then Exit;
+  pAction.Inner:= ActionsOf(Target, Routine.Body, Routine.Name, pLevel + 1);
+  pAction.LeftOut:= Length(pAction.Inner) - MAX_INNER;
+  if pAction.LeftOut > 0 then SetLength(pAction.Inner, MAX_INNER) else pAction.LeftOut:= 0;
+end;
+
+function TRunOrderBuilder.ActionsOf(pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string; pLevel: Integer): TArray<TRunAction>;
+var
+  Code: TRunCode;
+  Actions: TArray<TCodeAction>;
+begin
+  Code:= if Assigned(pUnit) then pUnit.Code else FUnits.ProgramCode;
+  if not Assigned(Code) then Exit(nil);
+  Actions:= Code.Actions(pRange);
+  SetLength(Result, Length(Actions));
+  for var I: Integer:= 0 to High(Actions) do
+  begin
+    Result[I]:= Default(TRunAction);
+    Result[I].Action:= Actions[I];
+    Result[I].FileName:= if Assigned(pUnit) then pUnit.FileName else FUnits.ProgramFile;
+    { what a long routine does behind the last action that is listed is not followed either }
+    if (Actions[I].Kind = caCall) and ((pLevel = 0) or (I < MAX_INNER)) then Follow(pUnit, pCaller, pLevel, Result[I]);
   end;
 end;
 
-function TRunOrderBuilder.NewStep(pKind: TRunStepKind; const pTitle: string; pUnit: TRunUnit; const pRange: TCodeRange): TRunStep;
+class procedure TRunOrderBuilder.Count(const pActions: TArray<TRunAction>; var pNotFollowed: TRunNotFollowed);
+begin
+  for var Action: TRunAction in pActions do
+  begin
+    if Action.Action.Kind = caCall then Inc(pNotFollowed.Calls[Action.Stop]);
+    Inc(pNotFollowed.LeftOut, Action.LeftOut);
+    if (Action.Stop = rsTooDeep) and not MatchText(Action.Action.Target, pNotFollowed.TooDeep) then
+      pNotFollowed.TooDeep:= pNotFollowed.TooDeep + [Action.Action.Target];
+    Count(Action.Inner, pNotFollowed);
+  end;
+end;
+
+class function TRunOrderBuilder.NotFollowedIn(const pSteps: TArray<TRunStep>): TRunNotFollowed;
+begin
+  Result:= Default(TRunNotFollowed);
+  for var Step: TRunStep in pSteps do Count(Step.Actions, Result);
+end;
+function TRunOrderBuilder.NewStep(pKind: TRunStepKind; const pTitle: string; pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string): TRunStep;
 begin
   Result:= Default(TRunStep);
   Result.Kind:= pKind;
@@ -189,7 +260,8 @@ begin
     Result.FileName:= FUnits.ProgramFile;
     Result.IsOwn:= True;
   end;
-  Result.Actions:= ActionsOf(pUnit, pRange);
+  FListed.Clear;
+  Result.Actions:= ActionsOf(pUnit, pRange, pCaller, 0);
 end;
 
 class function TRunOrderBuilder.SystemStep(const pTitle, pNote: string): TRunStep;
@@ -259,7 +331,7 @@ begin
     for var Routine: TCodeRoutine in pUnit.Code.Routines do
     begin
       if not (if pFinal then Routine.IsClassFinal else Routine.IsClassInit) then Continue;
-      Step:= NewStep(if pFinal then rkClassFinal else rkClassInit, if pFinal then 'class destructor' else 'class constructor', pUnit, Routine.Body);
+      Step:= NewStep(if pFinal then rkClassFinal else rkClassInit, if pFinal then 'class destructor' else 'class constructor', pUnit, Routine.Body, Routine.Name);
       Step.Subject:= Routine.Name.Substring(0, Routine.Name.LastIndexOf('.'));
       if not pUnit.IsOwn then
       begin
@@ -510,13 +582,17 @@ begin
   AddEnd;
   FReport.StartSteps:= FStart.ToArray;
   FReport.EndSteps:= FEnd.ToArray;
+  FReport.Depth:= FUnits.Options.Depth;
+  FReport.StartNotFollowed:= NotFollowedIn(FReport.StartSteps);
+  FReport.EndNotFollowed:= NotFollowedIn(FReport.EndSteps);
   MarkRisks(FUnits, FReport.EndSteps);
   FReport.Limits:= [
     'A unit without source is listed as "order known, content not known"; the units it uses are not known either.',
     'Runtime packages and DLLs loaded while the program runs are not followed.',
     'Halt inside the program changes the path: the steps after it start at once, from where it was called.',
-    'Content is read from the source text one level deep; an action behind an IF or in a TRY is listed as if it runs.',
-    'Warnings and notes look at unit variables, one call deep; class variables, objects reached through another object and deeper calls are not seen. No warning is no proof.',
+    'Content is read from the source text; an action behind an IF or in a TRY is listed as if it runs.',
+    Format('Warnings and notes look at unit variables, %d calls deep; class variables, objects reached through another object and deeper calls are not seen. No warning is no proof.', [FReport.Depth]),
+    'The destructor that a Free runs is not followed.',
     'Uses clauses that come out of an include file are not read.',
     'Class constructors of generic classes run in the unit that creates the type, which is not worked out.'];
   Result:= FReport;

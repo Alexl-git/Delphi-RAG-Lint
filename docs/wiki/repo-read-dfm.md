@@ -1,7 +1,7 @@
 # Read a form into the field repository
 
 ```
-drag-lint repo read-dfm --dfm <file.dfm>[;...] [--dataset <Name>] --direction dfm-to-repo (--repo | --project)
+drag-lint repo read-dfm --dfm <file.dfm>[;...] [--dataset <Name>] [--charset <name|none>] --direction dfm-to-repo (--repo | --project)
                         [--apply | --select <id file>] [--dry-run] [--json]
 ```
 
@@ -30,7 +30,7 @@ with a `TFDQuery`, `TFDTable` or `TFDStoredProc` states another class than the o
 `repo write-dfm` uses it for new fields of FireDAC datasets. The usual class is not stored. `FIELD_AS_TYPE` and `VAR_TYPE` stay as the
 schema has them, because the ORM generator takes its types from them. BDE and other datasets say nothing here.
 A class of your own that descends from one of the three counts too (2.15), when the project folder of the form has an index (`_D-RAG`) that knows it. One class is named and offered unchecked instead: the one `write-dfm` wrote before 2.14 and FireDAC refuses by default,
-for example `TBCDField` for `NUMERIC(15,2)`. Select that change only if the form opens; which class FireDAC gives which column is
+for example `TBCDField` for `NUMERIC(15,2)`. A string field (`TStringField`, `TWideStringField`) is never stored: its class depends on the character set of the connection. When that is known (`--charset <name|none>`, else the `CharacterSet` the DFM states for the connection), a warning names the string fields FireDAC refuses. Select the change of a class only if the form opens; which class FireDAC gives which column is
 in [Write into a form](repo-write-dfm).
 
 **Loops between calculated fields (2.14).** When `NET` reads `TAX` and `TAX` reads `NET`, none of them has a value to start from. Read-dfm

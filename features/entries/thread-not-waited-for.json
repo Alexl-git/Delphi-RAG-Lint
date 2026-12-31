@@ -1,0 +1,46 @@
+{
+  "id": "thread-not-waited-for",
+  "title": "Threads nobody waits for",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.14.0",
+  "summary": "Reports a thread or task that is started and that nobody waits for before the program ends, with what can happen and what to do",
+  "intro": "Read this when a program crashes or hangs now and then while it ends. The page shows the six ways to lose a thread, what the rule accepts as a wait, and what it found in real code.",
+  "help": {
+    "what": "The lint rule thread-not-waited-for, OFF by default and without an automatic fix. It reports BeginThread and CreateThread with a handle that is dropped or closed, a TThread object nobody keeps or frees, a wait with a time limit that then lets go, FreeOnTerminate and anonymous threads that nothing counts, and TTask.Run without Wait. The same threads are marked in `drag-lint run-order end`.",
+    "when": "Use it when a program gives an access violation or does not end after its window was closed, and before you ship a program that starts threads of its own.",
+    "example": "drag-lint lint-all --db App.sqlite --rule thread-not-waited-for",
+    "flags": "--enable `<id>` adds the rule to the default set; --rule `<id>` runs only this one. --db names the index; with it the thread classes of other units are known. --json prints the findings as JSON."
+  },
+  "wikiPage": "thread-not-waited-for",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule thread-not-waited-for"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint Mailer.pas --db <db> --rule thread-not-waited-for"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which threads of my program does nobody wait for?",
+      "command": "drag-lint lint-all --db <db> --rule thread-not-waited-for"
+    },
+    {
+      "ask": "My program gives an access violation after its window was closed. Is a thread the reason?",
+      "command": "drag-lint run-order end --project <App.dproj>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "by": "ENGINE",
+    "build": "2.14.0",
+    "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
+  }
+}
