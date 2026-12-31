@@ -141,30 +141,33 @@ const
 { A Pascal string constant in 7-bit ASCII: 'Stra'#223'e'. }
 function Literal(const pText: string): string;
 var
+  VText: TStringBuilder;
   VChar: Char;
   VIsOpen: Boolean;
 begin
-  Result := '';
-  VIsOpen := False;
-  for VChar in pText do
-    if (VChar >= FIRST_PRINTABLE) and (VChar <= LAST_ASCII) then
+  VText := TStringBuilder.Create;
+  try
+    VIsOpen := False;
+    for VChar in pText do
     begin
+      if ((VChar >= FIRST_PRINTABLE) and (VChar <= LAST_ASCII)) <> VIsOpen then
+      begin
+        VText.Append('''');
+        VIsOpen := not VIsOpen;
+      end;
       if not VIsOpen then
-        Result := Result + '''';
-      VIsOpen := True;
-      Result := Result + (if VChar = '''' then '''''' else string(VChar));
-    end
-    else
-    begin
-      if VIsOpen then
-        Result := Result + '''';
-      VIsOpen := False;
-      Result := Result + '#' + Ord(VChar).ToString;
+        VText.Append('#').Append(Ord(VChar))
+      else if VChar = '''' then
+        VText.Append('''''')
+      else
+        VText.Append(VChar);
     end;
-  if VIsOpen then
-    Result := Result + '''';
-  if Result = '' then
-    Result := '''''';
+    if VIsOpen then
+      VText.Append('''');
+    Result := if VText.Length = 0 then '''''' else VText.ToString;
+  finally
+    VText.Free;
+  end;
 end;
 
 function OrmFieldLabelLine(const pShort, pLong: string): string;
