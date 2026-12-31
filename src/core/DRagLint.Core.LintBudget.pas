@@ -30,7 +30,8 @@ unit DRagLint.Core.LintBudget;
   control back. State is per thread (threadvar), so parallel lint-all workers
   do not share a clock. DRagLint.Lint.RuleGuard keeps the list of all skips of a run.
 
-  4. A rule that never hands control back (2.10). RuleWatchArm marks the thread of
+  4. A rule that never hands control back (2.10), or that leaves its thread unusable
+  (2.15, RuleWatchGiveUp). RuleWatchArm marks the thread of
   the run; every rule that starts there leaves a mark (RuleWatchEnter). Another
   thread asks RuleWatchOverdue; when a mark stands still too long it ends the
   process and does the run again with that rule left out on that file
@@ -387,9 +388,15 @@ function RuleWatchEnter(const pRules: TArray<string>; const pFile: string; pBudg
 /// <param name="pBefore">What RuleWatchEnter gave.</param>
 procedure RuleWatchRestore(const pBefore: TRuleWatchMark);
 
+/// <summary>2.15: the calling thread cannot go on safely after the rule that left the last mark: the run is done again without that rule on that file.</summary>
+/// <param name="pAfter">The end of the sentence "rule X did not end on F: ended ...".</param>
+/// <remarks>Does not come back in a watched run: the watcher ends the process or starts it again. Comes back at once on a thread that is not watched,
+/// when no rule has left a mark, and when MAX_STANDSTILLS rules are left out already: a run that goes on with a risk is worth more than no report.</remarks>
+procedure RuleWatchGiveUp(const pAfter: string);
+
 /// <summary>Does the watched thread stand still in a rule?</summary>
 /// <param name="pFound">Which one, on which file.</param>
-/// <returns>True when it has used STANDSTILL_BUDGETS times its budget and STANDSTILL_CPU_MS of processor time, or when it is there longer than STANDSTILL_FILE_MS (STANDSTILL_PROJECT_MS).</returns>
+/// <returns>True when it has used STANDSTILL_BUDGETS times its budget and STANDSTILL_CPU_MS of processor time, or when it is there longer than STANDSTILL_FILE_MS (STANDSTILL_PROJECT_MS), or has called RuleWatchGiveUp.</returns>
 /// <remarks>For another thread than the watched one.</remarks>
 function RuleWatchOverdue(out pFound: TRuleStandstill): Boolean;
 
@@ -502,6 +509,7 @@ var
   GWatched     : THandle;                { the watched thread, 0 = none }
   GWatchedId   : DWORD;
   GStandstill  : Int64;                  { the test seam, 0 = the constants }
+  GGaveUp      : string;                 { RuleWatchGiveUp: why; '' = the thread goes on }
   GSeams       : array[Boolean] of TPair<string, Integer>; { rule and ms; True = work, False = wait }
 
 /// <summary>Tells whether an index path names a platform-library index.</summary>
@@ -771,6 +779,19 @@ begin
   SetMark(pBefore, Ended);
 end;
 
+procedure RuleWatchGiveUp(const pAfter: string);
+begin
+  if GWatchedId <> GetCurrentThreadId then Exit;
+  GLock.Enter;
+  try
+    if (GMark.Rules = nil) or (Length(GLeftOut) >= MAX_STANDSTILLS) then Exit;
+    GGaveUp:= pAfter;
+  finally
+    GLock.Leave;
+  end;
+  Sleep(INFINITE); { the watcher ends the process }
+end;
+
 function RuleWatchOverdue(out pFound: TRuleStandstill): Boolean;
 begin
   pFound:= Default(TRuleStandstill);
@@ -780,7 +801,8 @@ begin
     if (GWatched = 0) or (GMark.Rules = nil) then Exit;
     var CpuMs : Int64:= (ThreadCpuTicks(GWatched) - GMark.CpuStart) div CPU_TICKS_PER_MS;
     var WallMs: Int64:= GetTickCount64 - GMark.Started;
-    if (GMark.CpuLimitMs > 0) and (CpuMs >= GMark.CpuLimitMs) then pFound.After:= Format('after %d s of processor time', [CpuMs div MS_PER_SECOND])
+    if GGaveUp <> '' then pFound.After:= GGaveUp
+    else if (GMark.CpuLimitMs > 0) and (CpuMs >= GMark.CpuLimitMs) then pFound.After:= Format('after %d s of processor time', [CpuMs div MS_PER_SECOND])
     else if WallMs >= StandstillMs(if GMark.FilePath = '' then STANDSTILL_PROJECT_MS else STANDSTILL_FILE_MS) then
       pFound.After:= Format('after %d s', [WallMs div MS_PER_SECOND])
     else Exit;

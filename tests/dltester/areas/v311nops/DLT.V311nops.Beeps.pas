@@ -41,12 +41,16 @@ type
     /// <summary>A program that got the process id of an ended one is not taken for that one: it is silenced too.</summary>
     [Test]
     procedure AUsedAgainProcessIdIsANewProgram;
+    /// <summary>A short test on a full PC: its body is done before the watching thread can be told to end. The tester goes on all the same.</summary>
+    [Test]
+    procedure AWatchThatStartsLateEnds;
   end;
 
 implementation
 
 uses
   Winapi.Windows,
+  System.Classes,
   System.IOUtils,
   System.SysUtils,
   System.Diagnostics,
@@ -157,6 +161,35 @@ begin
   Assert.IsTrue(TDLBeeps.IsNew(NO_PROCESS, 1), 'the first program');
   Assert.IsFalse(TDLBeeps.IsNew(NO_PROCESS, 1), 'the same program');
   Assert.IsTrue(TDLBeeps.IsNew(NO_PROCESS, 2), 'a later program with the same id');
+end;
+
+procedure TV311BeepsTest.AWatchThatStartsLateEnds;
+const
+  LATE_MS = 1000;
+  LIMIT_MS = 30000;
+begin
+  var Ran: Boolean:= False;
+  var Fault: string:= '';
+  var Runner: TThread:= TThread.CreateAnonymousThread(
+    procedure
+    begin
+      try
+        TDLBeeps.Watched(procedure begin Ran:= True; end);
+      except  // dl:ok try-except-swallowed@5736 -- REVIEWED 2026-12-30 ROBUST315: kept in Fault, and the test fails when Fault is not empty
+        on E: Exception do Fault:= E.ClassName + ': ' + E.Message;
+      end;
+    end);
+  Runner.FreeOnTerminate:= False;
+  SetEnvironmentVariable(PLANT_SLOW_ENV, PChar(LATE_MS.ToString));
+  try
+    Runner.Start;
+    if WaitForSingleObject(Runner.Handle, LIMIT_MS) <> WAIT_OBJECT_0 then Assert.Fail('the thread that watches was not told to end'); { Runner stays: to free it is to wait for it }
+  finally
+    SetEnvironmentVariable(PLANT_SLOW_ENV, nil);
+  end;
+  Runner.Free;
+  Assert.AreEqual('', Fault);
+  Assert.IsTrue(Ran, 'the body ran');
 end;
 
 initialization
