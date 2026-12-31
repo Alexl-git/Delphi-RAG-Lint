@@ -55,7 +55,7 @@ function ReadDatabasePlaces(const pConnection: string; const pRepo: TPreviewRepo
 implementation
 
 uses
-  System.StrUtils, System.RegularExpressions, Data.DB, DRagLint.Sql.WideBind, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.DbProvider,
+  System.StrUtils, System.RegularExpressions, DRagLint.Core.NameRegEx, Data.DB, DRagLint.Sql.WideBind, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.DbProvider,
   DRagLint.FieldRepo.DbProviderFb, DRagLint.FieldRepo.EventSide, DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.FbTypes, DRagLint.FieldRepo.Schema;
 
@@ -87,7 +87,6 @@ type
   end;
 
 const
-  LF = #10;
   LOOK_COLUMNS: array[fcCaption..fcFormat] of string = ('DISPLAY_LABEL', 'DISPLAY_WIDTH', 'DISPLAY_FORMAT');
   MAX_CAPTION = 40;
   MAX_FORMAT = 20;

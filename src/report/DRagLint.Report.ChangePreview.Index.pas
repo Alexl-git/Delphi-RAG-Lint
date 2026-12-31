@@ -21,7 +21,7 @@ function ReadIndexPlaces(const pDbPath: string; const pChange: TFieldChange; out
 implementation
 
 uses
-  System.SysUtils, System.StrUtils, System.Classes, System.DateUtils, System.Generics.Collections, System.RegularExpressions,
+  System.SysUtils, System.StrUtils, System.Classes, System.DateUtils, System.Generics.Collections, System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Charts.Index, DRagLint.Charts.Q.FieldJourney, DRagLint.FieldRepo.OrmNames, DRagLint.V200.SqlShape,
   DRagLint.Report.ChangePreview.Sql;
 
