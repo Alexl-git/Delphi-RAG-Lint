@@ -47,7 +47,8 @@ end;
 procedure TServerLoadORDERSTests.LoadMissLeavesObjectUnchanged;
 var
   Holder: TComponent;
-  A, Expected: TmcORDERS;
+  A: TmcORDERS;
+  Expected: TmcORDERS;
   Service: IDataService<ImcORDERS>;
   Diff: string;
 begin

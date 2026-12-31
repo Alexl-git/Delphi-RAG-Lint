@@ -119,7 +119,7 @@ bar only, and 2 by one pixel. The other 9 were not compared.
 
 ## Before a font change
 
-Both rules take part (`dfm-control-cut-at-open` since 2.17) when a changed font or scale is tried on the forms (`font-replace`): a control or text that would end outside its parent only after the change is listed as new.
+Both rules take part when a changed font or scale is tried on the forms (`font-replace`, [form-check](form-check)): a control or text that would end outside its parent only after the change is listed as new.
 
 ## When the rule is silent
 

@@ -180,7 +180,7 @@ begin
   pRec.Add('T3', Sn.Contains('SQL_DELETE = ''DELETE FROM NUL WHERE ID = :P0'';')  // dl:ok boolean-expression-complexity@9f7c -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and Sn.Contains('SQL_SET_NULL = ''UPDATE NUL SET NAME = NULL, SEEN = NULL, STATUS = NULL WHERE ID = :P0'';')
     and Sn.Contains('SQL_NULLS = ''SELECT NAME IS NULL, SEEN IS NULL, STATUS IS NULL FROM NUL WHERE ID = :P0'';')
-    and Sn.Contains('NULL_COLUMNS: TArray<string> = [''NAME'', ''SEEN'', ''STATUS''];') and Sn.Contains('ExecSQL(SQL_SET_NULL, [A.ID]);')
+    and Sn.Contains('NULL_COLUMNS: TArray<string> = [''NAME'', ''SEEN'', ''STATUS''];') and Sn.Contains('ExecSQL(SQL_SET_NULL, [pFilled.ID]);')
     and not C4Rx(Sn, 'QTY') and Sn.Contains('[Category(''OrmNull'')]') and not C4Rx(Sn, '\+ KEY_WHERE|'' \+ pColumn')
     and C4Rx(TT10.ReadText(TPath.Combine(pTd, 'Test.ServerLoad.EN.pas')), '(?s)NullSurvivesLoadSave'), Sn);
   var Wn: string:= TT10.ReadText(TPath.Combine(pTd, 'Test.ServerLoad.WIDE.pas'));

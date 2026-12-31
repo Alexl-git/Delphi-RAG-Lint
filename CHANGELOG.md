@@ -9,7 +9,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
   becomes as large as its controls need when there is room around it, and what stands behind it moves. A control that fills the rest gives at most a quarter of its size.
   The form grows only up to `--max-client-width` / `--max-client-height`. Reports have more findings than before: the ones that cannot be repaired are listed with the reason.
-- `font-replace` and Form Check with a changed font also compare `dfm-control-cut-at-open`; it was left out.
+- Form Check with a changed font also compares `dfm-control-cut-at-open`; it was left out.
+
+### Field repository
+- **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
 
 ## v2.16.0 -- 2026-12-31
 
