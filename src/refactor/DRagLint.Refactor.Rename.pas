@@ -497,6 +497,7 @@ implementation
 
 uses
   DRagLint.Core.DelphiName,
+  DRagLint.Core.BackupFile { RequireWritable },
   DRagLint.Core.Encoding, System.StrUtils
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.DocParamName
@@ -1063,6 +1064,7 @@ begin
     { Atomic: hold every file's original bytes, restore all of them if a write fails. }
     for TE in TEs do
       if not Orig.ContainsKey(TE.FilePath) then Orig.Add(TE.FilePath, TSourceFile.ReadAllBytes(TE.FilePath));
+    RequireWritable(Orig.Keys.ToArray); { before the try: a refusal has nothing to restore }
     try
       Result:= TTextEditApplier.Apply(TEs.ToArray, AWriteBackups);
     except

@@ -32,7 +32,7 @@ type
     [Setup] procedure Setup;
     /// <summary>Deletes the scratch folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>One bad file: FgA and FgB are written, FgC is byte-identical and named with E2010, exit 0.</summary>
+    /// <summary>One bad file: FgA and FgB are written, FgC is byte-identical and named with E2010, exit 1 (0 before 2.16).</summary>
     [Test] procedure OneBadFileIsLeftOut;
     /// <summary>--json: the FgC finding reports applied=false, the FgA and FgB findings applied=true.</summary>
     [Test] procedure OneBadFileJsonFlags;
@@ -104,7 +104,7 @@ begin
   Stage(False);
   var BeforeC: TBytes:= TFile.ReadAllBytes(FFx.P(SUB + '\FgC.pas'));
   var Run: TDLProcResult:= Fix([]);
-  Assert.AreEqual(0, Run.ExitCode, 'the other two files are written: ' + Run.Both);
+  Assert.AreEqual(1, Run.ExitCode, 'the other two files are written, one is left out: ' + Run.Both);
   Assert.IsTrue(Swapped('FgA.pas'), 'FgA.pas is fixed');
   Assert.IsTrue(Swapped('FgB.pas'), 'FgB.pas is fixed');
   Assert.IsTrue(SameBytes(BeforeC, TFile.ReadAllBytes(FFx.P(SUB + '\FgC.pas'))), 'FgC.pas is byte-identical');
@@ -117,7 +117,7 @@ procedure TDLV210Fixgate2RetryTest.OneBadFileJsonFlags;
 begin
   Stage(False);
   var Run: TDLProcResult:= Fix(['--json']);
-  Assert.AreEqual(0, Run.ExitCode, Run.Both);
+  Assert.AreEqual(1, Run.ExitCode, Run.Both);
   Assert.AreEqual(FIXES_IN_A_AND_B, TRegEx.Matches(Run.StdOut, '"applied":\s*true').Count, 'six findings of FgA and FgB applied: ' + Run.StdOut);
   Assert.IsTrue(TRegEx.IsMatch(Run.StdOut, 'FgC\.pas"[^}]*"applied":\s*false'), 'the FgC finding is not applied: ' + Run.StdOut);
 end;

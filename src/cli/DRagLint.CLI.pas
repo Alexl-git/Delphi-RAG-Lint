@@ -486,11 +486,15 @@ begin
   Writeln('     context, call-path and reverse-calltree answer this way.');
   Writeln('  2  usage error, or a --db that is missing or at an OLD SCHEMA: nothing was answered.');
   Writeln('     So is a manifest-resolved list whose every database is stale.');
-  Writeln('  3  FATAL: an unrecognised flag or an unexpected exception (message on stderr).');
+  Writeln('     So is error[write-protected]: a file that --apply has to change is read-only; nothing is written.');
+  Writeln('  3  FATAL: an unrecognised flag, a word without a flag that the command does not read, or an');
+  Writeln('     unexpected exception (message on stderr).');
   Writeln('     A stdout pipe the reader closed early (| head) ends with 3 too, with one plain sentence on stderr: a truncated run never exits 0.');
   Writeln('  These answer 0 even when EMPTY: find-callees (once --qname resolves), usages,');
   Writeln('  outline, ambiguous-calls, query name-like|type-usage|unit-usage.');
   Writeln('  lint / lint-all use the opposite polarity: 1 = findings survived (see --fail-on).');
+  Writeln('  With --fix --apply they end with 1 when a change was refused or left out, 0 when all of them were written.');
+  Writeln('  So do document and document-all with --apply when a comment was refused.');
   Writeln('  A source file that cannot be opened (locked) is named on stderr and in the --json document; such a run exits 2,');
   Writeln('  never 0. A settings file that cannot be read ends the run: error[unreadable-settings], exit 2, nothing linted.');
   Writeln('  A rule that raises costs only its own findings for that unit: named on stderr and in --json (rule-skipped-error); a run');
@@ -828,6 +832,17 @@ begin
   { X-26: the text is GENERATED (WriteVerbHelp in DRagLint.CLI.HelpText, featuregen from the entry's help lines); nothing is hard-coded here. }
   if not WriteVerbHelp(AVerb) then PrintHelp;
 end; // procedure
+const
+  { 2.16: commands that read no word without a flag before it. They dropped the first one in silence (`lint-all Unit1.pas` checked the
+    whole project) and refused only the second. A command that is not in the list reads such a word or parses its own command line. }
+  NO_BARE_WORD: array[0..45] of string = ('rename', 'safe-delete', 'change-signature', 'lint-all', 'lint-project', 'find-callees', 'impact',
+    'usages', 'outline', 'surface', 'find-deadcode', 'cycles', 'unwith', 'document', 'document-all', 'doc-drift', 'context',
+    'extract-interface', 'lazy-init', 'narrow-param', 'hover', 'find-unit', 'implementors', 'call-path', 'flow', 'slice', 'schema',
+    'uses-report', 'resolve-dbs', 'resolve-uses', 'generate-test', 'generate-docs', 'create-overload', 'move-member',
+    'extract-superclass', 'create-enum-helper', 'extract-method', 'overview', 'top', 'info', 'callgraph', 'reverse-calltree',
+    'butterfly', 'wiring', 'ambiguous-calls', 'exceptions-sync');
+  BARE_WORD_NOTE = ' (this command reads no word without a flag before it)';
+
 function ParseArgs: TArgs;
 var
   i: Integer;
@@ -2420,6 +2435,9 @@ begin
     else if A = '--update-doc' then Result.UpdateDoc:= True
     { 1.53 SETTINGS-CORE: settings key/value words and --local are read from ParamStr by DRagLint.CLI.Settings }
     else if (Result.Command = 'settings') and ((A = '--local') or not A.StartsWith('--')) then begin end
+    else if (A <> '') and not A.StartsWith('--') and MatchStr(Result.Command, NO_BARE_WORD) then
+      raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + BARE_WORD_NOTE
+        + (if (Result.InFile <> '') and not TFile.Exists(Result.InFile) then ', and there is no file ' + Result.InFile + ' (a name with a blank needs quotes)' else ''))
     else if ((Result.Path = '') or Result.PathFromConfig) and (not A.StartsWith('--')) then
     begin
       Result.Path          := A;
@@ -3441,6 +3459,9 @@ begin
         WriteUnknownOption(BadFlag);
         Exit(EXIT_UNKNOWN_OPTION);
       end;
+      var WriteExit: Integer;
+      if StoppedByFailedWrite(E, WriteExit) then Exit(WriteExit); { 2.16: a full disk is no fault of the engine }
+      if RefusedForWriteProtection(E) then Exit(2); { 2.16: nor is a write-protected file }
       if RefusedForUnreadable(E) then Exit(2); { 2.7 LOCK27: a locked file is no fault of the engine either }
       if E is ETextNotWritten then
       begin

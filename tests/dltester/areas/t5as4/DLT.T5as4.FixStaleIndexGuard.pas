@@ -38,7 +38,7 @@ type
     [TestCase('stale-guard: end. still intact', 'c12')]
     [TestCase('stale-guard: glyActive still present at both sites (any casing)', 'c13')]
     [TestCase('stale-guard: the stale-position skip is reported', 'c14')]
-    [TestCase('stale-guard: exit code 0', 'c15')]
+    [TestCase('stale-guard: exit code 1, the stale fix is not written (0 before 2.16)', 'c15')]
     procedure Check(const pId: string);
   end;
 
@@ -101,7 +101,7 @@ begin
   FRec.Add('c12', TRegEx.IsMatch(After, '^end\.\s*$', [roIgnoreCase, roMultiLine]), After);
   FRec.Add('c13', TRegEx.Matches(After, 'glyactive', [roIgnoreCase]).Count = SITES, After);
   FRec.Add('c14', TRegEx.IsMatch(R.Both, 'skipped', [roIgnoreCase]), R.Both);
-  FRec.Add('c15', R.ExitCode = 0, 'exit ' + IntToStr(R.ExitCode));
+  FRec.Add('c15', R.ExitCode = 1, 'exit ' + IntToStr(R.ExitCode));
 end;
 
 procedure TDLT5as4FixStaleIndexGuardTest.TearDownFixture;

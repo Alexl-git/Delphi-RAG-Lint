@@ -27,6 +27,9 @@ const
   CGateDirtyBaseline = 'dirty-baseline';
   /// <summary>Refusal kind: a write failed; the project was rolled back.</summary>
   CGateWriteFailed = 'write-failed';
+  /// <summary>Refusal kind (2.16): a file the rewrite changes is write-protected or held by another program. No build ran, nothing is
+  /// written.</summary>
+  CGateWriteProtected = 'write-protected';
   /// <summary>Refusal kind: the project does not build after the rewrite; rolled back.</summary>
   CGateCompileError = 'compile-error';
   /// <summary>Refusal kind: a build ran past --build-timeout; rolled back.</summary>
@@ -785,6 +788,7 @@ procedure CloseGateStandDown;
 implementation
 
 uses
+  DRagLint.Core.BackupFile { RequireWritable },
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Diagnostics, System.Math,
@@ -1635,6 +1639,7 @@ begin
         if TFile.Exists(P) then raise EInOutError.CreateFmt('the new unit''s file already exists: %s', [P]);
         Staged.AddOrSetValue(LowerCase(P), pStaged(P));
       end;
+      RequireWritable(Changed.ToArray + Gone); { a backup of a write-protected file is one too: the roll-back could not delete it }
       if not pNoBackup then BackUpChanged(Changed.ToArray + Gone, News, pProjectDir, pHeader(Changed.Count, Length(News)), pTx);
       Writes:= 0;
       for var P in News do
@@ -1855,6 +1860,15 @@ begin
       end;
       Created:= Created + [F.Path];
       Wanted.AddOrSetValue(Key, F.Bytes);
+    end;
+    { 2.16: asked before the builds; WriteStaged asks again before it writes }
+    for var F in pReq.Files do
+    begin
+      var Obstacle: string:= WriteObstacle(F.Path);
+      if (Obstacle = '') or SameBytes(F.Bytes, TSourceFile.ReadAllBytes(F.Path)) then Continue;
+      Outcome.Refusal:= CGateWriteProtected;
+      Outcome.Detail := Obstacle + ' Nothing was written';
+      Exit(Outcome);
     end;
     try
       if not CompilerAvailable then

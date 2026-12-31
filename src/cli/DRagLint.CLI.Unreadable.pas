@@ -40,6 +40,19 @@ function EndReadWatch(pCode: Integer): Integer;
 /// --json); the caller exits 2. False for any other exception.</returns>
 function RefusedForUnreadable(const pError: Exception): Boolean;
 
+/// <summary>Reports the write error that ended a command: a file it must change is write-protected or held by another program.</summary>
+/// <param name="pError">The exception that reached the top of the command.</param>
+/// <returns>True when it was an EWriteProtected, or a failed write of a file that still cannot be written, and the error line is
+/// written (one JSON object on stderr under --json); the caller exits 2. False for any other exception.</returns>
+/// <remarks>Says that nothing was written only for an EWriteProtected: it is raised before the first write.</remarks>
+function RefusedForWriteProtection(const pError: Exception): Boolean;
+
+/// <summary>Reports a change of several files that stopped at a failed write (EWriteStopped).</summary>
+/// <param name="pError">The exception that reached the top of the command.</param>
+/// <param name="pExit">The exit code: 2 when every file has its old text again, 3 when one has not; 0 for another exception.</param>
+/// <returns>True when the error line is written (one JSON object on stderr under --json).</returns>
+function StoppedByFailedWrite(const pError: Exception; out pExit: Integer): Boolean;
+
 /// <summary>Starts the watch for one request of a server: every request has its own retries, and a file that was held during an earlier
 /// one is read again.</summary>
 /// <param name="pSkips">True: the request answers over many files and goes on without an unreadable one. False: it needs its files (a
@@ -84,6 +97,7 @@ uses
   System.IOUtils,
   System.SyncObjs,
   System.Generics.Collections,
+  DRagLint.Core.BackupFile { EWriteProtected },
   DRagLint.Core.CliError,
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
   DRagLint.Core.Notices,
@@ -330,6 +344,43 @@ begin
       pReason:= SystemReason(pError.Message);
     end;
   end;
+end;
+
+function RefusedForWriteProtection(const pError: Exception): Boolean;
+begin
+  var Why: string;
+  var Path: string;
+  if pError is EWriteProtected then
+  begin
+    Path:= EInOutError(pError).Path;
+    Why := pError.Message.Split([#13, #10])[0];
+  end
+  else
+  begin
+    { who cannot even read the file gets the message of RefusedForUnreadable }
+    var Unused: string;
+    if (pError is ESourceUnreadable) or (HeldFileOf(pError, Unused) <> '') then Exit(False);
+    Path:= FailedWriteOf(pError, Why);
+    Why := Why + ' The command stopped there; what it wrote before that is kept.';
+  end;
+  Result:= Path <> '';
+  if not Result then Exit;
+  GRefused:= True;
+  WriteCliError(CLI_ERR_WRITE_PROTECTED, Why, GJson or CommandLineWantsJson, 'file', Path);
+end;
+
+function StoppedByFailedWrite(const pError: Exception; out pExit: Integer): Boolean;
+const
+  EXIT_REFUSED = 2;
+  EXIT_BROKEN  = 3;
+begin
+  pExit := 0;
+  Result:= pError is EWriteStopped;
+  if not Result then Exit;
+  var Stopped: EWriteStopped:= EWriteStopped(pError);
+  pExit:= if Stopped.Restored then EXIT_REFUSED else EXIT_BROKEN;
+  GRefused:= Stopped.Restored;
+  WriteCliError(CLI_ERR_WRITE_FAILED, Stopped.Message.Split([#13, #10])[0], GJson or CommandLineWantsJson, 'file', Stopped.Path);
 end;
 
 function RefusedForUnreadable(const pError: Exception): Boolean;

@@ -7,6 +7,24 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 The index of every project and library is made again once after this update.
 
+### Command line
+- **Changed exit code, check your scripts:** `lint --fix --apply` and `lint-all --fix --apply` end with **1 instead of 0** when a change was refused or left out:
+  a refused rename, a repair that is not proved, a file left out by the build check. The texts are the same. A script that reads 0 as "ran to its end" must now
+  accept 1 too. A preview without `--apply` ends as before.
+- **Changed exit code:** `document --apply` and `document-all --apply` end with **1 instead of 0** when they refused a comment (`REFUSED ...`: the stored block names
+  something this index cannot see). The other comments are written. `document --project --apply --reindex` and "Auto-Document Whole Project" in RAD Studio read the
+  index again after such a run too; before, a partly refused run left the index with old line numbers.
+- **All files or none:** when a write fails in the middle of a change of several files (disk full, file held by another program), the files written before get their
+  old text back: `error[write-failed]`, exit code 2. If one cannot be put back, the message names it and the exit code is 3. Before, the first files stayed changed.
+- `lint --fix --apply` without a build names the backup after the write and with the name it really has; before, it named one also when the write was refused.
+- **A word that a command does not read is an error (exit code 3).** `lint-all C:\Src`, `rename Unit1.pas ...`, `document Unit1.pas` and about 40 more commands
+  ignored the first word without a flag and worked on something else than you meant. Remove the word, or give it with its flag.
+- **Write-protected files:** a change that has to write to a read-only file is refused before anything is written, and the message names the file:
+  `error[write-protected]`, exit code 2. With a build check it is `REFUSED (write-protected)`, exit code 1, and comes before the build. Until now it was
+  `FATAL` with exit code 3, sometimes after a whole build, and a copy of the file was left behind. With several files, none is changed.
+- **`undo-change` takes back more:** also `rename`, `document --apply` and `font-replace --apply`. These commands print the line to do it.
+- RAD Studio: the messages after a repair show what was written and what was refused; an engine error shows the line with the reason.
+
 ### Index
 - **Fields behind `var` in a class or record** (`private var FOne: Integer;`) are fields. They were unit variables, so nothing found their class. A `class var` stays a variable.
 - **`exports Leak(P: Pointer) name 'LeakA', ...`**: a parameter list, or `resident`, no longer makes the rest of the list a syntax error; every name leads to its routine.

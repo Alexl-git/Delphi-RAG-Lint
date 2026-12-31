@@ -40,6 +40,11 @@ function FilesBefore(const pFiles: TArray<string>): TArray<TDfmwOutput>;
 /// <param name="pBefore">The answer of FilesBefore.</param>
 procedure RememberWhatChanged(const pBefore: TArray<TDfmwOutput>);
 
+/// <summary>RememberWhatChanged for a change that is written already: a store that cannot be written costs the undo, not the
+/// change, so the reason is a note on stderr.</summary>
+/// <param name="pBefore">The answer of FilesBefore.</param>
+procedure KeepForUndo(const pBefore: TArray<TDfmwOutput>);
+
 /// <summary>Takes the last change of a file back; called again, the one before it.</summary>
 /// <param name="pFileName">The file.</param>
 /// <param name="pBackup">The backup whose bytes the file has again.</param>
@@ -149,6 +154,16 @@ begin
   end;
   if Changed <> nil then
     RememberChange(Changed);
+end;
+
+procedure KeepForUndo(const pBefore: TArray<TDfmwOutput>);
+begin
+  try
+    RememberWhatChanged(pBefore);
+  except
+    on E: Exception do
+      Writeln(ErrOutput, 'drag-lint: note: undo-change will not know this change: ', E.Message);
+  end;
 end;
 
 { The newest journal that names the file; '' = none. }

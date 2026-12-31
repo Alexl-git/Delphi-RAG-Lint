@@ -44,6 +44,7 @@ uses
 , DRagLint.CLI.FontReport
 , DRagLint.CLI.HelpText
 , DRagLint.CLI.LooseFix { NotCompiledLine }
+, DRagLint.Refactor.LastChange { undo-change }
 , DRagLint.CLI.Support { LintLibraryDb }
 , DRagLint.Refactor.FontReplace // dl:unit DRagLint.Refactor.FontReplace accepted -- the plan and the limit that belongs to it
 , DRagLint.Refactor.FontReplaceHtml
@@ -425,6 +426,7 @@ begin
       Text.Append('NOTHING WRITTEN: ').AppendLine(pObstacle)
     else if pApply then
       Text.AppendFormat('applied: %d place(s) in %d file(s)', [pPlan.ChosenCount, Length(pPlan.Outputs)]).AppendLine
+        .Append(if pPlan.Outputs = nil then '' else 'Undo: drag-lint undo-change --in "' + pPlan.Outputs[0].FileName + '"' + sLineBreak)
     else
       Text.AppendLine('preview: nothing written (add --apply to write; --select <file> with the "# plan" line and ids to choose places)');
     Result:= Text.ToString;
@@ -513,6 +515,7 @@ begin
     if Applied then
     begin
       Backups:= ApplyFontPlan(Plan, pArgs.BackupDir);
+      KeepForUndo(Plan.Outputs);
       Writeln(ErrOutput, NotCompiledLine(Backups));
     end;
     var Text:= if pArgs.AsHtml then FontPlanToHtml(Plan, Obstacle, SizeText(Plan.Request)) else if pArgs.AsPreview then PreviewText(Plan, Obstacle) else if pArgs.AsJson then PlanJson(Plan, Obstacle, Backups, Applied)
