@@ -46,7 +46,10 @@ uses
     in '..\src\analysis\DRagLint.Analysis.SurfaceAdapters.pas',
   DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
   DRagLint.Core.PageHint in '..\src\core\DRagLint.Core.PageHint.pas',
-  DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas';
+  DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas';
 
 var
   GPass: Integer = 0;

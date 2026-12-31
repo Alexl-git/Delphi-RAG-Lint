@@ -78,6 +78,7 @@ Build and maintain the per-project and library indexes.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Auto-Document Whole Project](Auto-Document-Whole-Project) | drag-lint > Generate & Export > Auto-Document Whole Project... |  |
+| [Conditional symbols of a library index (--define)](index-defines) | `index` |  |
 | [Conditional-define-aware indexing](conditional-index) | `index`; `hover`; `resolve-dbs`; `migrate-dbs`; `mcp get_symbol_doc`; `mcp find_symbol`; `lsp textDocument/hover`; `lsp textDocument/definition` |  |
 | [Custom attributes in the index](Index-DB-Schema) | `sql` |  |
 | [Include-file indexing and IF evaluation](inc-indexing) | `index` |  |
@@ -103,6 +104,7 @@ Build and maintain the per-project and library indexes.
 | [Source files in another code page](source-code-page) | `index`; `info` |  |
 | [Stable symbol ids on an incremental index](symbol-id-reuse) | `index` |  |
 | [verify-index](verify-index) | `verify-index` | internal |
+| [What an index run could not read](index-not-readable) | `index` |  |
 
 ## Search and navigation
 
@@ -690,6 +692,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
 | [Field repository: read hand-edited ORM units back](repo-read-orm) | `repo read-orm` |  |
 | [Field repository: set up a dataset and its grid like another one](repo-setup-like) | `repo setup-like`; drag-lint > Field Repository > Set Up Dataset and Grid Like Another One... |  |
+| [Field repository: suggest captions and widths by column name](repo-suggest-by-name) | `repo suggest-by-name`; drag-lint > Field Repository > Suggest Captions and Widths by Column Name... |  |
 | [Field repository: the events of one form in every form and server module](repo-sync-events) | `repo sync-events` |  |
 | [Field repository: which side runs a field event](repo-event-side) | `repo event-side` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo import-fields`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; `repo gen-orm-tests`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |

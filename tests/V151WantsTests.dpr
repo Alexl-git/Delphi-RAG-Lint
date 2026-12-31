@@ -45,7 +45,8 @@ uses
   DRagLint.Lint.TargetCompiler in '..\src\lint\DRagLint.Lint.TargetCompiler.pas',
   DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
-  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas';
+  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas';
 
 var
   GPass, GFail: Integer;

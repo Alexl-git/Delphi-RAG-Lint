@@ -1537,6 +1537,7 @@ begin
   if AOptions.Tolerances then
     ApplyTolerances(Result);
   RewriteUnknownForms(Result, AUtf8); { 2.10: always, these forms are legal }
+  BlankHeadJunk(Result, AUtf8);       { 2.14: always, the unit behind the text is good }
 end;
 
 function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions): TBytes; overload;
