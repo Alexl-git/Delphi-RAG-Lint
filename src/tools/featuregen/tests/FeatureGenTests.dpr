@@ -1825,10 +1825,12 @@ var
   lTotal: string;
 begin
   { 2.3 QSCOUNT (owner via WEBSITE 2026-12-22): never an exact count -- the total rounded DOWN to the hundred }
-  Check('Wiki.RuleCountLineText', QuickStartRuleCountLine(731) = '* It checks your code with **well over 700 lint rules**.'#13#10,
+  Check('Wiki.RuleCountLineText', QuickStartRuleCountLine(731) = '* It checks your code with **more than 700 lint rules**.'#13#10,
     QuickStartRuleCountLine(731));
-  Check('Wiki.RuleCountLineRoundsDown', QuickStartRuleCountLine(799) = '* It checks your code with **well over 700 lint rules**.'#13#10,
+  Check('Wiki.RuleCountLineRoundsDown', QuickStartRuleCountLine(799) = '* It checks your code with **more than 700 lint rules**.'#13#10,
     QuickStartRuleCountLine(799));
+  Check('Wiki.RuleCountLineFullHundred', QuickStartRuleCountLine(900) = '* It checks your code with **more than 800 lint rules**.'#13#10,
+    QuickStartRuleCountLine(900));
   lDir := FreshDir('qscount');
   TDirectory.Copy(GoldenRepo(pRepo), lDir);
   lPage := TPath.Combine(lDir, 'docs\wiki\Quick-Start.md');
