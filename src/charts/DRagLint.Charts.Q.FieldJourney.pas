@@ -448,10 +448,10 @@ function TFieldJourney.IsMixedSql(const pSql: string): Boolean;
 begin
   if not TRegEx.IsMatch(pSql, '\bJOIN\b|\bFROM\s+"?[\w$]+"?(\s+(AS\s+)?\w+)?\s*,', [roIgnoreCase]) then
     Exit(False);
-  var Names:= TRegEx.Escape(FTable);
+  var Names: TArray<string>:= [TRegEx.Escape(FTable)];
   for var M in TRegEx.Matches(pSql, '\b' + TRegEx.Escape(FTable) + '\b"?\s+(?:AS\s+)?(\w+)', [roIgnoreCase]) do
-    Names:= Names + '|' + TRegEx.Escape(M.Groups[1].Value);
-  Result:= not TRegEx.IsMatch(pSql, '\b(' + Names + ')"?\s*\.\s*"?' + TRegEx.Escape(FField) + '\b', [roIgnoreCase]);
+    Names:= Names + [TRegEx.Escape(M.Groups[1].Value)];
+  Result:= not TRegEx.IsMatch(pSql, '\b(' + string.Join('|', Names) + ')"?\s*\.\s*"?' + TRegEx.Escape(FField) + '\b', [roIgnoreCase]);
 end;
 
 procedure TFieldJourney.LoadDatasets;

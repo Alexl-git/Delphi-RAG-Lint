@@ -48,7 +48,6 @@ type
     procedure AddOrm;
     procedure AddServices;
     procedure AddLimits;
-    function DatasetIs(const pName: string; const pList: TArray<string>): Boolean;
     function CodeTextsSql: string;
     function Number(const pSql: string): Integer;
   public
@@ -193,16 +192,16 @@ var
 begin
   Files:= TDictionary<Integer, Boolean>.Create;
   try
-    var FileList: string:= '';
+    var FileIds: TArray<string>:= nil;
     for var Item: TPair<Integer, string> in pObjects do
-      if (Item.Key > 0) and Files.TryAdd(Item.Key, True) then FileList:= FileList + (if FileList = '' then '' else ',') + Item.Key.ToString;  // dl:ok concat-in-loop@0000 -- REVIEWED 2026-12-30 PREVIEW315: one number per form
-    if FileList = '' then Exit;
+      if (Item.Key > 0) and Files.TryAdd(Item.Key, True) then FileIds:= FileIds + [Item.Key.ToString];
+    if FileIds = nil then Exit;
     var Wanted: string:= InListSql(VALUE_EVENTS);
     if FChange.IsLook then Wanted:= Wanted + ',' + InListSql([FIELD_PROPS[FChange.Kind], COLUMN_PROPS[FChange.Kind]]);
     var Rows: TObjectList<TIndexRow>:= FIndex.Query('SELECT o.file_id AS fid, UPPER(o.name) AS obj, o.name AS shown, p.name AS prop, p.value_text AS v, p.start_line AS line, f.path AS path' + LF +
       '  FROM dfm_objects o JOIN files f ON f.id = o.file_id' + LF +
       '  JOIN dfm_properties p ON p.file_id = o.file_id AND p.object_ordinal = o.ordinal' + LF +
-      ' WHERE o.file_id IN (' + FileList + ') AND p.name IN (' + Wanted + ') ORDER BY f.path, p.start_line');
+      ' WHERE o.file_id IN (' + string.Join(',', FileIds) + ') AND p.name IN (' + Wanted + ') ORDER BY f.path, p.start_line');
     try
       for var Row: TIndexRow in Rows do
         for var I: Integer:= 0 to High(pObjects) do
@@ -232,7 +231,7 @@ begin
   end;
 end;
 
-function TIndexPlaces.DatasetIs(const pName: string; const pList: TArray<string>): Boolean;
+function DatasetIs(const pName: string; const pList: TArray<string>): Boolean;
 begin
   Result:= (pName <> '') and MatchText(LastName(pName), pList);
 end;
@@ -373,7 +372,7 @@ var
 begin
   var Table: string:= TChartsIndex.SqlText(OrmIdentifier(FChange.Table));
   var Field: string:= TChartsIndex.SqlText(OrmIdentifier(FChange.Field));
-  var Ids: string:= '';
+  var Ids: TArray<string>:= nil;
   Units:= TDictionary<Integer, Boolean>.Create;
   try
     var Rows: TObjectList<TIndexRow>:= FIndex.Query('SELECT s.id AS id, s.qualified_name AS q, s.file_id AS fid, s.start_line AS line, f.path AS path' + LF +
@@ -383,17 +382,17 @@ begin
     try
       for var Row: TIndexRow in Rows do
       begin
-        Ids:= Ids + (if Ids = '' then '' else ',') + Row.S('id');  // dl:ok concat-in-loop@0000 -- REVIEWED 2026-12-30 PREVIEW315: a class and its interface
+        Ids:= Ids + [Row.S('id')];
         Units.AddOrSetValue(Row.I('fid'), True);
         AddPlace(pgOrm, prOrmProperty, True, Row.S('q'), 'property of the generated class', Row.S('path'), Row.I('line'));
       end;
     finally
       Rows.Free;
     end;
-    if Ids = '' then Exit;
+    if Ids = nil then Exit;
     Rows:= FIndex.Query('SELECT r.file_id AS fid, f.path AS path, COALESCE(s.qualified_name, '''') AS q, MIN(r.start_line) AS line, COUNT(*) AS n' + LF +
       '  FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id' + LF +
-      ' WHERE r.symbol_id IN (' + Ids + ') GROUP BY r.file_id, r.enclosing_symbol_id ORDER BY f.path, line');
+      ' WHERE r.symbol_id IN (' + string.Join(',', Ids) + ') GROUP BY r.file_id, r.enclosing_symbol_id ORDER BY f.path, line');
     try
       for var Row: TIndexRow in Rows do
       begin

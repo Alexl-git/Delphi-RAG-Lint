@@ -75,6 +75,7 @@ type
   end;
 
 const
+  QUALIFIED_LENGTH = 3; { ALIAS . COLUMN }
   NO_ALIAS: array[0..29] of string = ('WHERE', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'FULL', 'CROSS', 'NATURAL', 'ON', 'USING', 'SET',
     'ORDER', 'GROUP', 'HAVING', 'UNION', 'PLAN', 'ROWS', 'FETCH', 'OFFSET', 'FOR', 'WITH', 'VALUES', 'SELECT', 'RETURNING', 'MATCHING',
     'WHEN', 'DEFAULT', 'LIMIT', 'WINDOW');
@@ -244,7 +245,7 @@ end;
 function TStatementReader.IsWritten(pIndex: Integer): Boolean;
 begin
   if not TokenAt(FTokens, pIndex + 1).IsSymbol('=') then Exit(False);
-  var First: Integer:= if TokenAt(FTokens, pIndex - 1).IsSymbol('.') then pIndex - 3 else pIndex - 1;
+  var First: Integer:= if TokenAt(FTokens, pIndex - 1).IsSymbol('.') then pIndex - QUALIFIED_LENGTH else pIndex - 1;
   if not TokenAt(FTokens, First).IsSymbol(',') and not TokenAt(FTokens, First).IsWord('SET') then Exit(False);
   var Depth: Integer:= 0;
   for var I: Integer:= First downto 0 do

@@ -54,14 +54,14 @@ begin
     Result:= Result + ['Forms, code, SQL and ORM units were not looked at: give --project <file> or --db <index>.'];
   if (pPreview.Database = '') and not pPreview.Change.IsLook then
     Result:= Result + [(if pgRows in pPreview.NotLookedAt then 'Views, triggers, procedures and the rows' else 'Views, triggers and procedures') +
-      ' of the database were not looked at: give --connection "Database=..;User=..;Password=..".'];
+      ' of the database were not looked at: give --connection "<Firebird connection string>".'];
 end;
 
 function CountsLine(const pName: string; const pCounts: TPreviewCounts): string;
 begin
-  Result:= '  ' + pName.PadRight(NAME_WIDTH);
-  for var Verdict: TPreviewVerdict:= Low(TPreviewVerdict) to High(TPreviewVerdict) do
-    Result:= Result + (if pCounts[Verdict] = 0 then '-' else pCounts[Verdict].ToString).PadLeft(COUNT_WIDTH);  // dl:ok concat-in-loop@0000 -- REVIEWED 2026-12-30 PREVIEW315: five cells
+  var Cells: TArray<string>:= ['  ' + pName.PadRight(NAME_WIDTH)];
+  for var Number: Integer in pCounts do Cells:= Cells + [(if Number = 0 then '-' else Number.ToString).PadLeft(COUNT_WIDTH)];
+  Result:= string.Join('', Cells);
 end;
 
 function CountOf(const pCounts: TPreviewCounts): Integer;

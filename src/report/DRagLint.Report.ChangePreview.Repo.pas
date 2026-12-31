@@ -216,7 +216,7 @@ begin
     try
       Model:= ReadDdlText('CREATE TABLE T (C ' + FChange.NewValue + ');', '--change type').Model;
     except
-      on E: EFbDdlError do raise EPreviewRefused.Create('--change type: ' + E.Message);
+      on E: EFbDdlError do Exception.RaiseOuterException(EPreviewRefused.Create('--change type: ' + E.Message));
     end;
     if (Length(Model.Columns) <> 1) or (Model.Constraints <> nil) or (Model.Columns[0].DomainName <> '') or (Model.Columns[0].FieldType = 0) then
       raise EPreviewRefused.CreateFmt('--change type: %s is no type and no domain of the repository', [FChange.NewValue]);
@@ -456,8 +456,9 @@ end;
 
 function RowText(const pRule: TFrBreakingRule; const pRow: TFrBreakingRow): string;
 begin
-  Result:= '';
-  for var I: Integer:= 0 to High(pRow.Key) do Result:= Result + (if I = 0 then '' else ', ') + pRule.KeyColumns[I] + '=' + pRow.Key[I].Text;  // dl:ok concat-in-loop@0000 -- REVIEWED 2026-12-30 PREVIEW315: the columns of one key
+  var Parts: TArray<string>:= nil;
+  for var I: Integer:= 0 to High(pRow.Key) do Parts:= Parts + [pRule.KeyColumns[I] + '=' + pRow.Key[I].Text];
+  Result:= string.Join(', ', Parts);
 end;
 
 function RulePlace(const pRule: TFrBreakingRule): TPreviewPlace;
