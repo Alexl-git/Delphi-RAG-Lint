@@ -4,7 +4,7 @@ unit DLT.FbTurn;
 /// <remarks>Embedded Firebird names its shared memory once per PC (C:\ProgramData\firebird). Measured 2026-12-30: several test
 /// programs side by side answer "Timeout when waiting callback from other process" or hang, and a lock folder of its own
 /// (FIREBIRD_LOCK) fails with "Wrong file for memory mapping". So the turn is a named mutex of the machine. TDLFbScratch takes it
-/// before it makes a copy of Firebird; TDLRunLogger gives it back when the fixture ends. A process that dies gives it back by
+/// before it makes a copy of Firebird, and TDLCompanions.EnterChild before each start of a program that FIREBIRD gives one; TDLRunLogger gives it back when the fixture ends. A process that dies gives it back by
 /// itself. The mutex is owned by a thread of its own, so a test on another thread ([MaxTime]) may take or release it.
 /// Environment: DLT_FB_TURN_LIMIT_S (longest wait, default 1800), DLT_FB_TURN_NAME (another mutex, for the self test),
 /// DLT_FB_TURN_LOG (file that gets one line per turn: what the turns cost), DLT_FB_TURN_HELD (set by the holder, so that a

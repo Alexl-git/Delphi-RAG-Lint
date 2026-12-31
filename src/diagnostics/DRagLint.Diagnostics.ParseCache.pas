@@ -276,6 +276,17 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Get(const AFile: string): TParsedFile;
+    /// <summary>Get for the file of a called routine: Clear keeps its tree while the byte budget of
+    /// KeepCallees allows, so the next caller of the same unit does not parse it again.</summary>
+    /// <param name="AFile">The source file.</param>
+    /// <returns>As Get.</returns>
+    class function GetCallee(const AFile: string): TParsedFile;
+    /// <summary>Sets how much source of callee files Clear may keep in the calling thread; drops what is kept.</summary>
+    /// <param name="AMostBytes">Bytes of source; 0 (the start value) keeps nothing.</param>
+    /// <remarks>Only for a phase that does not change sources: a kept tree is not compared with its file.</remarks>
+    class procedure KeepCallees(AMostBytes: Int64);
+    /// <returns>How many files the calling thread has parsed.</returns>
+    class function Parses: Int64;
     /// <summary>The 1-based CHARACTER (UTF-16) column of a tree-sitter point in AFile -- the column a
     /// lint finding reports and every fixer, the LSP and the IDE count in.</summary>
     /// <param name="AFile">The file the point's tree was parsed from (Get's key).</param>
@@ -373,6 +384,27 @@ threadvar
     managed type is not finalized, this one is freed by ReleaseThread / the unit's finalization. }
   GMap: TDictionary<string, TParsedFile>;
   GSourceBytes: Int64; { 2.11: of the files in GMap, see ClearAbove }
+  GParses     : Int64;
+  { 2.17: callee files (see GetCallee). Marked keys move from GMap to GKept in Clear -- never inside a check, which
+    holds nodes of the trees in GMap. GKeptOrder: the least recently used first. Freed like GMap, by ReleaseThread. }
+  GCallees  : TDictionary<string, Boolean>;
+  GKept     : TDictionary<string, TParsedFile>;
+  GKeptOrder: TList<string>;
+  GKeptBytes: Int64;
+  GKeepMost : Int64;
+
+procedure DropKept(ADownTo: Int64);
+begin
+  if GKept = nil then Exit;
+  while (GKeptOrder.Count > 0) and (GKeptBytes > ADownTo) do
+  begin
+    var Old: TParsedFile:= GKept[GKeptOrder[0]];
+    Dec(GKeptBytes, Length(Old.RawSrc));
+    Old.Tree.Free;
+    GKept.Remove(GKeptOrder[0]);
+    GKeptOrder.Delete(0);
+  end;
+end;
 
 { DECLARED HERE, NOT IN THE INTERFACE, and that is the point rather than a
   tidiness preference. DRagLint.Parser.Delphi13 already exports this same
@@ -476,6 +508,16 @@ begin
   Key:= LowerCase(TPath.GetFullPath(AFile));
   if GMap = nil then GMap:= TDictionary<string, TParsedFile>.Create;
   if GMap.TryGetValue(Key, Result) then Exit;
+  if (GKept <> nil) and GKept.TryGetValue(Key, Result) then
+  begin
+    { back to GMap, which owns it until the next Clear }
+    GKept.Remove(Key);
+    GKeptOrder.Remove(Key);
+    Dec(GKeptBytes, Length(Result.RawSrc));
+    GMap.Add(Key, Result);
+    Inc(GSourceBytes, Length(Result.RawSrc));
+    Exit;
+  end;
 
   PF.Src := nil;
   PF.Tree:= nil;
@@ -516,6 +558,7 @@ begin
     Parser:= TTSParser.Create;
     try
     try
+      Inc(GParses);
       Parser.Language:= tree_sitter_delphi13;
       PF.Tree:= Parser.Parse(
         function (AByteIndex: UInt32; APosition: TTSPoint; var ABytesRead: UInt32): TBytes
@@ -627,6 +670,7 @@ end;
 
 class procedure TAstParseCache.SetIncludeContext(const AIncFile: string; const ABytes: TBytes);
 begin
+  DropKept(0);
   if FIncCtx = nil then FIncCtx:= TDictionary<string, TBytes>.Create;
   FIncCtx.AddOrSetValue(LowerCase(TPath.GetFullPath(AIncFile)), ABytes);
 end;
@@ -672,11 +716,13 @@ end;
 
 class procedure TAstParseCache.SetProfileResolver(const AResolver: TFunc<string, TDefineProfile>);
 begin
+  DropKept(0); { a kept tree was parsed under the defines of before }
   FResolver:= AResolver;
 end;
 
 class procedure TAstParseCache.SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
 begin
+  DropKept(0);
   FPreprocess:= AEnabled;
   FProfile   := AProfile;
   FProfileSet:= True;
@@ -687,13 +733,48 @@ begin
 end;
 
 class procedure TAstParseCache.Clear;
-var PF: TParsedFile;
 begin
   if GMap = nil then Exit;
-  for PF in GMap.Values do
-    if PF.Tree <> nil then PF.Tree.Free;
+  for var Entry in GMap do
+  begin
+    var PF: TParsedFile:= Entry.Value;
+    if PF.Tree = nil then Continue;
+    if (GCallees <> nil) and GCallees.ContainsKey(Entry.Key) and (Length(PF.RawSrc) <= GKeepMost) then
+    begin
+      if GKept = nil then
+      begin
+        GKept     := TDictionary<string, TParsedFile>.Create;
+        GKeptOrder:= TList<string>.Create;
+      end;
+      GKept.Add(Entry.Key, PF);
+      GKeptOrder.Add(Entry.Key);
+      Inc(GKeptBytes, Length(PF.RawSrc));
+    end
+    else PF.Tree.Free;
+  end;
   GMap.Clear;
   GSourceBytes:= 0;
+  DropKept(GKeepMost);
+end;
+
+class function TAstParseCache.GetCallee(const AFile: string): TParsedFile;
+begin
+  Result:= Get(AFile);
+  if GKeepMost <= 0 then Exit;
+  if GCallees = nil then GCallees:= TDictionary<string, Boolean>.Create;
+  GCallees.AddOrSetValue(LowerCase(TPath.GetFullPath(AFile)), True);
+end;
+
+class procedure TAstParseCache.KeepCallees(AMostBytes: Int64);
+begin
+  GKeepMost:= AMostBytes;
+  DropKept(0);
+  if GCallees <> nil then GCallees.Clear;
+end;
+
+class function TAstParseCache.Parses: Int64;
+begin
+  Result:= GParses;
 end;
 
 class procedure TAstParseCache.ClearAbove(AMostMB: Integer);
@@ -705,8 +786,12 @@ end;
 
 class procedure TAstParseCache.ReleaseThread;
 begin
+  KeepCallees(0);
   Clear;
   FreeAndNil(GMap);
+  FreeAndNil(GCallees);
+  FreeAndNil(GKept);
+  FreeAndNil(GKeptOrder);
 end;
 
 initialization

@@ -11,7 +11,7 @@ autotest__run_doc_apply_refuses_unseen_calls	setup: block carries Calls: uB.Q	TD
 autotest__run_doc_apply_refuses_unseen_calls	REFUSE the file is byte-identical	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseByteIdentical	exe	check-for-check
 autotest__run_doc_apply_refuses_unseen_calls	REFUSE the run says REFUSED	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseSaysRefused	exe	check-for-check
 autotest__run_doc_apply_refuses_unseen_calls	REFUSE the run names the entry	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseNamesEntry	exe	check-for-check
-autotest__run_doc_apply_refuses_unseen_calls	REFUSE exit 0	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseExitZero	exe	check-for-check
+autotest__run_doc_apply_refuses_unseen_calls	REFUSE exit 0	TDLD2b2DocApplyRefusesUnseenCallsTest.RefuseExitOne	exe	check-for-check
 autotest__run_doc_apply_refuses_unseen_calls	CONTROL wide db is not refused	TDLD2b2DocApplyRefusesUnseenCallsTest.ControlWideNotRefused	exe	check-for-check
 autotest__run_doc_apply_refuses_unseen_calls	DRIFT reaped with the unit indexed (positive control)	TDLD2b2DocApplyRefusesUnseenCallsTest.DriftReaped	exe	check-for-check
 autotest__run_doc_attr_decl_apply_152b	SANITY: document ran	TDLD2b2DocAttrDeclApplyTest.SanityDocumentRan	exe	check-for-check

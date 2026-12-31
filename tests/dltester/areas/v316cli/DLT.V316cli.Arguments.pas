@@ -35,6 +35,26 @@ type
     [Test] procedure StrayWord_Json;
     /// <summary>A file name that a blank cut in two and that is not there: the message names the file, not only the rest of it.</summary>
     [Test] procedure CutFileName_IsNamed;
+    /// <summary>An empty value ("") is refused and the option is named; the option behind it used to become the value (2.17).</summary>
+    /// <param name="pCommand">The command, words parted by a bar; [] is the empty value.</param>
+    /// <param name="pOption">The option named.</param>
+    /// <param name="pExit">The exit code.</param>
+    [Test]
+    [TestCase('members', 'extract-superclass|--class|U1.TBox|--name|TBase|--members|[]|--plan,--members,3')]
+    [TestCase('fix-rule', 'lint-all|--fix|--fix-rule|[]|--apply,--fix-rule,3')]
+    [TestCase('at the end', 'usages|--name|[],--name,3')]
+    [TestCase('repo', 'repo|gen-orm|--repo|x.dlrepo|--table|[]|--apply,--table,1')]
+    [TestCase('enable before a word', 'lint|--enable|[]|U1.pas,--enable,3')]
+    procedure EmptyValue_IsRefused(const pCommand, pOption: string; pExit: Integer);
+    /// <summary>With --json the refusal is one JSON object on stderr that names the option.</summary>
+    [Test] procedure EmptyValue_Json;
+    /// <summary>Control: `--enable ""` means none, and an empty word behind an option without a value is left out as before.</summary>
+    /// <param name="pCommand">The command, words parted by a bar; [] is the empty value.</param>
+    [Test]
+    [TestCase('enable', 'lint|U1.pas|--enable|[]|--json')]
+    [TestCase('disable at the end', 'lint|U1.pas|--json|--disable|[]')]
+    [TestCase('json', 'lint|U1.pas|--json|[]')]
+    procedure EmptyValue_StillGood(const pCommand: string);
     /// <summary>Control: a command that takes a file or a folder without a flag still does.</summary>
     [Test] procedure CommandWithAWord_StillReadsIt;
   end;
@@ -45,6 +65,8 @@ uses
   System.IOUtils,
   System.SysUtils,
   DLT.Engine,
+  DLT.Paths,
+  DLT.Process,
   DLT.V316cli.Sample,
   DLT.WorkDir;
 
@@ -95,6 +117,43 @@ begin
   var Run:= TDLEngine.Run(['outline', '--in', 'no such.pas', 'more', '--db', TSmallProgram.INDEX], FWork);
   Assert.AreEqual(EXIT_UNKNOWN, Run.ExitCode, Run.Both);
   Assert.Contains(Run.StdErr, 'there is no file no such.pas');
+end;
+
+{ TDLEngine.Run takes no empty argument, so this starts the engine itself. PlainDefaults: the tester adds its own rules to --enable otherwise }
+function RunWithEmpty(const pCommand, pWork: string): TDLProcResult;
+begin
+  var Words: TArray<string>:= pCommand.Split(['|']);
+  for var I: Integer:= 0 to High(Words) do
+    if Words[I] = '[]' then Words[I]:= '';
+  TDLProcess.PlainDefaults:= True;
+  try
+    Result:= TDLProcess.Run(TDLPaths.EngineExe, Words, pWork);
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
+end;
+
+procedure TDLTV316ArgumentsTest.EmptyValue_IsRefused(const pCommand, pOption: string; pExit: Integer);
+begin
+  var Before: string:= TSmallProgram.Text(FWork, TSmallProgram.UNIT_FILE);
+  var Run: TDLProcResult:= RunWithEmpty(pCommand, FWork);
+  Assert.Contains(Run.StdErr, Format('error[unknown-flag]: option %s of %s needs a value: the one given is empty', [pOption, pCommand.Split(['|'])[0]]), Run.Both);
+  Assert.AreEqual(pExit, Run.ExitCode, Run.Both);
+  Assert.AreEqual(Before, TSmallProgram.Text(FWork, TSmallProgram.UNIT_FILE), 'nothing is written');
+end;
+
+procedure TDLTV316ArgumentsTest.EmptyValue_Json;
+begin
+  var Run: TDLProcResult:= RunWithEmpty('usages|--name|[]|--json', FWork);
+  Assert.AreEqual(EXIT_UNKNOWN, Run.ExitCode, Run.Both);
+  Assert.Contains(Run.StdErr, '"error":"unknown-flag"');
+  Assert.Contains(Run.StdErr, '"flag":"--name"');
+end;
+
+procedure TDLTV316ArgumentsTest.EmptyValue_StillGood(const pCommand: string);
+begin
+  var Run: TDLProcResult:= RunWithEmpty(pCommand, FWork);
+  Assert.Contains(Run.StdOut, 'superfluous-semicolon', Run.Both);
 end;
 
 procedure TDLTV316ArgumentsTest.CommandWithAWord_StillReadsIt;

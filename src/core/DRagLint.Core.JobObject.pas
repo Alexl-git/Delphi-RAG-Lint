@@ -56,12 +56,21 @@ procedure AssignToDragLintJob(AProcess: THandle);
 /// <param name="pFlags">Creation flags, such as CREATE_NO_WINDOW or CREATE_SUSPENDED.</param>
 /// <param name="pStartup">With STARTF_USESTDHANDLES. A handle may stand in it twice, be 0, or be not inheritable.</param>
 /// <param name="pProcess">The started process; the caller closes its two handles.</param>
+/// <param name="pJob">A job the process belongs to from its first moment (2.17); 0 = none. Tied afterwards, also a suspended one, it outlives a
+/// parent that is killed between the two calls. Where Windows does not know this, it starts outside the job: ask IsInJob.</param>
 /// <returns>False when it did not start; GetLastError tells why.</returns>
 /// <remarks>Plain CreateProcess with bInheritHandles hands over EVERY inheritable handle of this process, also the write end of the pipe
 /// of a command that another thread runs at that moment. A child that lives on then keeps that pipe open, and the reader of that command
 /// waits for an end that does not come. So a program with several threads starts its long-lived children with this. Any thread.
 /// The child inherits an error mode in which Windows shows no box about a damaged or missing DLL; this process gets its own mode back.</remarks>
-function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
+function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation;
+  pJob: THandle = 0): Boolean;
+
+/// <summary>Is a process in a job?</summary>
+/// <param name="pProcess">The process.</param>
+/// <param name="pJob">The job.</param>
+/// <returns>False also when Windows cannot tell.</returns>
+function IsInJob(pProcess, pJob: THandle): Boolean;
 
 implementation
 
@@ -96,8 +105,19 @@ begin
   AssignProcessToJobObject(Job, AProcess); { best-effort }
 end;
 
-function CreateProcessWithList(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
+function IsInJob(pProcess, pJob: THandle): Boolean;
+var
+  Answer: array[0..SizeOf(BOOL) - 1] of ByteBool; { Windows writes a BOOL of four bytes, the RTL declares one byte }
+begin
+  ZeroMemory(@Answer, SizeOf(Answer));
+  Result:= IsProcessInJob(pProcess, pJob, Answer[0]) and Answer[0];
+end;
+
+function CreateProcessWithList(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; pJob: THandle;
+  out pProcess: TProcessInformation): Boolean;
 const
+  ATTRIBUTE_JOB_LIST = $0002000D; { PROC_THREAD_ATTRIBUTE_JOB_LIST, Windows 10 and later }
+  MOST_ATTRIBUTES = 2;
   ATTRIBUTE_HANDLE_LIST = $00020002; { PROC_THREAD_ATTRIBUTE_HANDLE_LIST, not declared by the RTL }
 type
   TStartupInfoWithList = record
@@ -129,18 +149,20 @@ begin
   Add(pStartup.hStdInput);
   Add(pStartup.hStdOutput);
   Add(pStartup.hStdError);
-  if Count = 0 then Exit(CreateProcessW(pApp, pCmdLine, nil, nil, False, pFlags, nil, nil, pStartup, pProcess));  // dl:ok taint-command-injection@1bb0 -- REVIEWED 2026-12-25 CALLVIEW28: the caller builds and checks the command line; this only limits the inherited handles and starts no shell
+  if (Count = 0) and (pJob = 0) then Exit(CreateProcessW(pApp, pCmdLine, nil, nil, False, pFlags, nil, nil, pStartup, pProcess));  // dl:ok taint-command-injection@7b45 -- REVIEWED 2026-12-25 CALLVIEW28: the caller builds and checks the command line; this only limits the inherited handles and starts no shell
   WithList.Info:= pStartup;
   WithList.Info.cb:= SizeOf(WithList);
   Size:= 0;
-  InitializeProcThreadAttributeList(PProcThreadAttributeList(nil), 1, 0, Size); { tells the size }
+  InitializeProcThreadAttributeList(PProcThreadAttributeList(nil), MOST_ATTRIBUTES, 0, Size); { tells the size }
   GetMem(WithList.List, Size);
   try
-    Result:= InitializeProcThreadAttributeList(WithList.List, 1, 0, Size);
+    Result:= InitializeProcThreadAttributeList(WithList.List, MOST_ATTRIBUTES, 0, Size);
     if Result then
     begin
-      Result:= UpdateProcThreadAttribute(WithList.List, 0, ATTRIBUTE_HANDLE_LIST, @Handles, Count * SizeOf(THandle), nil, PSIZE_T(nil)^ { reserved: must be nil })
-        and CreateProcessW(pApp, pCmdLine, nil, nil, True, pFlags or EXTENDED_STARTUPINFO_PRESENT, nil, nil, WithList.Info, pProcess);  // dl:ok taint-command-injection@991d -- REVIEWED 2026-12-25 CALLVIEW28: the caller builds and checks the command line; this only limits the inherited handles and starts no shell
+      { an older Windows refuses this one; the caller then ties the process itself }
+      if pJob <> 0 then UpdateProcThreadAttribute(WithList.List, 0, ATTRIBUTE_JOB_LIST, @pJob, SizeOf(pJob), nil, PSIZE_T(nil)^);
+      Result:= ((Count = 0) or UpdateProcThreadAttribute(WithList.List, 0, ATTRIBUTE_HANDLE_LIST, @Handles, Count * SizeOf(THandle), nil, PSIZE_T(nil)^ { reserved: must be nil }))
+        and CreateProcessW(pApp, pCmdLine, nil, nil, Count > 0, pFlags or EXTENDED_STARTUPINFO_PRESENT, nil, nil, WithList.Info, pProcess);  // dl:ok taint-command-injection@ea2e -- REVIEWED 2026-12-25 CALLVIEW28: the caller builds and checks the command line; this only limits the inherited handles and starts no shell
       Error:= GetLastError; { before the clean-up, which can replace it }
       DeleteProcThreadAttributeList(WithList.List);
       SetLastError(Error);
@@ -154,7 +176,8 @@ end;
 
 { The child inherits the error mode of the PROCESS, so it is set for the length of the start. One start at a time: two that overlap would
   give the later one the quiet mode as "its own" and leave this process in it. }
-function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
+function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation;
+  pJob: THandle): Boolean;
 const
   NO_BOXES = SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX;
 begin
@@ -162,7 +185,7 @@ begin
   try
     var OldMode: UINT:= SetErrorMode(NO_BOXES);
     SetErrorMode(OldMode or NO_BOXES);
-    Result:= CreateProcessWithList(pApp, pCmdLine, pFlags, pStartup, pProcess);
+    Result:= CreateProcessWithList(pApp, pCmdLine, pFlags, pStartup, pJob, pProcess);
     var Error: DWORD:= GetLastError; { the caller asks for it }
     SetErrorMode(OldMode);
     SetLastError(Error);

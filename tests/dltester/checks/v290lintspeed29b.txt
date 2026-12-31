@@ -14,6 +14,7 @@ TDLTV290lintspeed29bAnsiSourceTest.DumpPpLexReadsIt
 @TDLTV290lintspeed29bScanJobsTest.V290lintspeed29bCheck
 	.D doc-drift in the scan processes: the same bytes
 	.D the scan processes did doc-drift, in more than one part
+	.E a run that is ended while it starts a scan process leaves none behind
 	.E a stand-down ends the scan early and the report says that it is partial
 	.E the scan processes of an ended run end
 	.F a process that cannot start: exit 2, its name, no report

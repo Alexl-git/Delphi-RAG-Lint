@@ -81,6 +81,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DRagLint.Core.Encoding,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog, // dl:unit DRagLint.Lint.RuleCatalog accepted -- the default limit of method-too-long has one source
   DRagLint.Lint.MarkerHash;
@@ -536,7 +537,7 @@ end;
 { True = pFile is a test unit in the form before 2.17, which has several names in one variable declaration }
 function HasOldForm(const pFile: string): Boolean;
 begin
-  Result:= TFile.Exists(pFile) and TRegEx.IsMatch(TFile.ReadAllText(pFile, TEncoding.ANSI), '(?m)^  \w+(?:, \w+)+: \w+;\r?$');
+  Result:= TFile.Exists(pFile) and TRegEx.IsMatch(TSourceFile.ReadAllText(pFile, TSourcePage.Machine), '(?m)^  \w+(?:, \w+)+: \w+;\r?$');
 end;
 { 2.17: the test of the MStreams form with the stream in a routine of its own, so that this method of two tables is no duplicate-code finding.
   OrmTestWithoutMStreams knows the first line of the routine and its length }

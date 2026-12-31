@@ -659,29 +659,75 @@ begin
   end;
 end;
 
+function HasFinally(const ATry: TTSNode): Boolean;
+begin
+  Result := False;
+  for var I := 0 to ATry.ChildCount - 1 do Result := Result or (ATry.Child(I).NodeType = 'kFinally');
+end;
+
+{ True when a statement takes something at most: no branch, no loop, no try in it. }
+function IsPlainStatement(const N: TTSNode): Boolean;
+const
+  STRUCTURES: array[0..9] of string = ('if', 'ifElse', 'while', 'repeat', 'for', 'foreach', 'case', 'with', N_TRY, 'block');
+begin
+  if MatchStr(N.NodeType, STRUCTURES) then Exit(False);
+  Result := True;
+  for var I := 0 to N.NamedChildCount - 1 do Result := Result and IsPlainStatement(N.NamedChild(I));
+end;
+
+{ 2.17, resources in a row: B := TB.Create; try .. finally B.Free; end as all that stands between try and finally of ATry, with one more statement at
+  most (B.Name := ..). Returns that inner try, a null node for every other shape. }
+function NextInRow(const ATry: TTSNode): TTSNode;
+const
+  MAX_BEFORE = 2;
+begin
+  Result := Default(TTSNode);
+  var LBody := ATry.ChildByField('try');
+  if LBody.IsNull or not HasFinally(ATry) then Exit;
+  var LBefore := 0;
+  for var I := 0 to LBody.NamedChildCount - 1 do
+  begin
+    var LStatement := LBody.NamedChild(I);
+    if LStatement.NodeType = 'comment' then Continue;
+    if not Result.IsNull then Exit(Default(TTSNode)); { something behind the inner try }
+    if (LBefore > 0) and (LBefore <= MAX_BEFORE) and (LStatement.NodeType = N_TRY) then Result := LStatement
+    else if not IsPlainStatement(LStatement) then Exit;
+    Inc(LBefore);
+  end;
+end;
+
 class function TR4Checks.NestedTry(const AFile: string; const ARoot: TTSNode): TArray<TLintFinding>;
 var
   LOut: TList<TLintFinding>;
 
-  procedure Walk(const N: TTSNode; ADepth: Integer);
+  { ANext: the try that goes on with the resources in a row; it counts with those before it, whatever their number. AReported: a try around this one
+    has the finding. }
+  procedure Walk(const N, ANext: TTSNode; ADepth: Integer; AReported: Boolean);
   begin
     if N.IsNull then Exit;
     var LDepth := ADepth;
+    var LNext := ANext;
+    var LReported := AReported;
     if N.NodeType = N_TRY then
     begin
       Inc(LDepth);
-      if LDepth = MAX_TRY_DEPTH + 1 then
+      var LInRow := (LDepth = 1) or ((not ANext.IsNull) and (ANext.StartByte = N.StartByte));
+      LNext := if LInRow then NextInRow(N) else Default(TTSNode);
+      if (LDepth > MAX_TRY_DEPTH) and not LReported and not (LInRow and HasFinally(N)) then
+      begin
         LOut.Add(CmpFinding(AFile, RULE_NESTED_TRY_DEPTH, SEV_HINT,
           Format('This try is nested %d levels deep (limit %d): move the inner levels into their own routines', [LDepth, MAX_TRY_DEPTH]), N, N));
+        LReported := True;
+      end;
     end;
     for var I := 0 to N.NamedChildCount - 1 do
-      Walk(N.NamedChild(I), LDepth);
+      Walk(N.NamedChild(I), LNext, LDepth, LReported);
   end;
 
 begin
   LOut := TList<TLintFinding>.Create;
   try
-    Walk(ARoot, 0);
+    Walk(ARoot, Default(TTSNode), 0, False);
     Result := LOut.ToArray;
   finally
     LOut.Free;

@@ -515,11 +515,51 @@ begin
   Result := (if pIndex < Length(lAll) then lAll[pIndex] else '');
 end;
 
+{ An exe older than its sources writes outputs that silently lack what the sources added (a new key of the generated
+  files), and one that meets a registry key it does not know drops it: both refuse. check is let through to the key
+  check -- it reports unknown keys itself. The repo is --repo, else the one of the current folder, else of the exe. }
+function RefusedAsOutOfDate: Boolean;
+var
+  lRepo, lSource: string;
+begin
+  Result := False;
+  if (ArgCount < 1) or (Arg(1) = '--help') or (Arg(1) = '-h') then
+    Exit;
+  lRepo := '';
+  for var i := 1 to ArgCount - 1 do
+    if Arg(i) = '--repo' then
+      lRepo := Arg(i + 1);
+  if lRepo = '' then
+    lRepo := FindRepo(GetCurrentDir);
+  if lRepo = '' then
+    lRepo := FindRepo(ExtractFilePath(ParamStr(0)));
+  if lRepo = '' then
+    Exit;
+  lRepo := TPath.GetFullPath(lRepo);
+  lSource := NewerFeatureGenSource(lRepo, ParamStr(0));
+  Result := lSource <> '';
+  if Result then
+    Writeln(Format('featuregen: this program is out of date: %s of %s is newer than %s -- rebuild it with '
+      + 'build\_build_featuregen_local.bat; nothing was done', [lSource, lRepo, ParamStr(0)]))
+  else if Arg(1) <> 'check' then
+    try
+      RequireKnownRegistry(lRepo);
+    except
+      on E: EFeatureJson do
+      begin
+        Writeln('featuregen: ', E.Message, '; nothing was done');
+        Result := True;
+      end;
+    end;
+end;
+
 var
   lArgs: TArray<string>;
   lI: Integer;
 begin
-  if (ArgCount >= 1) and ((Arg(1) = '--help') or (Arg(1) = '-h')) then
+  if RefusedAsOutOfDate then
+    ExitCode := 1
+  else if (ArgCount >= 1) and ((Arg(1) = '--help') or (Arg(1) = '-h')) then
   begin
     PrintUsage;
     ExitCode := 0;

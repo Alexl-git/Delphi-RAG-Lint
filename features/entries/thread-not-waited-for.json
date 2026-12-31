@@ -6,9 +6,9 @@
   "status": "shipped",
   "since": "2.14.0",
   "summary": "Reports a thread or task that is started and that nobody waits for before the program ends, with what can happen and what to do",
-  "intro": "Read this when a program crashes or hangs now and then while it ends. The page shows the six ways to lose a thread, what the rule accepts as a wait, and what it found in real code.",
+  "intro": "Read this when a program crashes or hangs now and then while it ends. The page shows the six ways to lose a thread, the wait that never ends, what the rule accepts as a wait, and what it found in real code.",
   "help": {
-    "what": "The lint rule thread-not-waited-for, OFF by default and without an automatic fix. It reports BeginThread and CreateThread with a handle that is dropped or closed, a TThread object nobody keeps or frees, a wait with a time limit that then lets go, FreeOnTerminate and anonymous threads that nothing counts, and TTask.Run without Wait. The same threads are marked in `drag-lint run-order end`.",
+    "what": "The lint rule thread-not-waited-for, OFF by default and without an automatic fix. It reports BeginThread and CreateThread with a handle that is dropped or closed, a TThread object nobody keeps or frees, a wait with a time limit that then lets go, FreeOnTerminate and anonymous threads that nothing counts, TTask.Run without Wait, and a wait without a time limit for a thread that itself waits for another program. The same threads are marked in `drag-lint run-order end`.",
     "when": "Use it when a program gives an access violation or does not end after its window was closed, and before you ship a program that starts threads of its own.",
     "example": "drag-lint lint-all --db App.sqlite --rule thread-not-waited-for",
     "flags": "--enable `<id>` adds the rule to the default set; --rule `<id>` runs only this one. --db names the index; with it the thread classes of other units are known. --json prints the findings as JSON."
