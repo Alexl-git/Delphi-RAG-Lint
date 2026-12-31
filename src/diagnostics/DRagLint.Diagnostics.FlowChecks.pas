@@ -9522,15 +9522,6 @@ begin
             if Elem.ImplStartLine > 0 then RSym := Elem; { prefer the bodied one }
           end;
         if (not Have) or Ambig then Exit; { unresolved / cross-file -> conservative }
-        { 2.16: what follows reads the source of that one routine and nothing of the asking file. The key above says how the asking file
-          sees the name, so each such view asked the source again: a parse of a unit that had left the parse cache long ago. }
-        var RoutineKey: string := Format('#%d#%d#%s#%d', [RSym.FileId, RSym.ImplStartLine, ACalleeName, AArgIdx]);
-        var Shared: Boolean;
-        if (VerifyOracleMode = 0) and Owns.TryGetValue(RoutineKey, Result) then
-        begin
-          Owns.AddOrSetValue(Key, Result);
-          Exit;
-        end;
         CPath := AStore.GetFilePath(RSym.FileId);
         if (CPath = '') or (not TFile.Exists(CPath)) then Exit;
         CPF := TAstParseCache.Get(CPath);
@@ -9549,8 +9540,6 @@ begin
         if PName = '' then Exit;
         Result := not ParamClearlyNonOwning(DP, PName, CPF.Src); { non-owning -> False (leak) }
         Owns.AddOrSetValue(Key, Result);
-        if Owns.TryGetValue(RoutineKey, Shared) then OracleCheck({AVerifying=}True, Shared, Result, 'oracle owns', RoutineKey); { only under DRAGLINT_VERIFY_ORACLE }
-        Owns.AddOrSetValue(RoutineKey, Result);
         finally
           { In the finally because this closure returns through six Exit paths.
             The early ones leave the pre-seeded True in place, which is both the
