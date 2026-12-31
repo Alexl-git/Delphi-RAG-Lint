@@ -33,6 +33,7 @@ The index of every project and library is made again once after this update.
 - `query find --decl-contains` needs less memory: 0.4 instead of 1.1 GB on the index of the whole library (32-bit), 0.5 instead of 1.3 GB (64-bit).
 - 32-bit engine: `index --workers` with a high number no longer ends with `Thread creation error`; it takes at most 8 workers.
 - 32-bit engine: `hover` and `check-init` on a large index are fast again. An index of 965 MB did not fit into 2 GB of addresses and was read piece by piece: a hover took 12 seconds, now 2.4.
+- **Programs end their own threads.** The settings program, the viewer, the editor for conversion rules, `lint-all` and `lsp --proxy` wait for their threads when they are closed, with a limit of a few seconds. Closing one during a run no longer leaves a thread behind that can end in an access violation.
 - `lsp --proxy`: a DelphiLSP that does not end after the editor has closed the session is ended after 30 seconds (120 seconds when the editor did not ask for a shutdown). Before, the proxy waited for it without a limit and stayed in memory.
 
 ### Fewer wrong findings
