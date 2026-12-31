@@ -151,6 +151,13 @@ begin
     end;
 end;
 
+{ One line for the file DLTESTER_THREAD_REPORT names; nothing without it. }
+procedure Report(const ALine: string);
+begin
+  var Name: string:= GetEnvironmentVariable(REPORT_ENV);
+  if Name <> '' then TFile.AppendAllText(Name, ALine + #13#10, TEncoding.ASCII);
+end;
+
 procedure TDLTV316threadsEndsTest.SetupFixture;
 begin
   FFx:= TC4Fx.Create('v316threads');
@@ -189,13 +196,6 @@ end;
 function RunCount: Integer;
 begin
   Result:= StrToIntDef(GetEnvironmentVariable(RUNS_ENV), RUNS);
-end;
-
-{ One line for the file DLTESTER_THREAD_REPORT names; nothing without it. }
-procedure Report(const ALine: string);
-begin
-  var Name: string:= GetEnvironmentVariable(REPORT_ENV);
-  if Name <> '' then TFile.AppendAllText(Name, ALine + #13#10, TEncoding.ASCII);
 end;
 
 { Starts and ends the program RunCount times. }
@@ -242,7 +242,7 @@ begin
   TGuiStage.Project(Result + '\prj', FIX_PAS, FIX_DFM);
 end;
 
-{ A real index of one unit; --jobs 1, so no thread is a worker whose result the run needs. }
+{ A real index of one unit. }
 function LintArgs(AFx: TC4Fx): string;
 begin
   Result:= 'lint-all --jobs 1 --db "' + TT4fDb.Guard(EditorProject(AFx) + '\prj\_D-RAG\Fix.sqlite') + '"';
@@ -252,19 +252,28 @@ begin
   Assert.IsTrue(Text.Contains('file(s) scanned'), 'nothing was linted: ' + Text);
 end;
 
+{ Most threads of a lint are workers of the thread pool of the RTL: the run needs their results, so it waits for them without a limit, and that is
+  right. The thread that looks for endless rules is known by the line about it. }
 procedure TDLTV316threadsEndsTest.LintAll_Held;
 begin
   var Args: string:= LintArgs(FFx);
-  HoldEach(TT3.Exe, Args, FFx.Work, 1, function(ARun: Integer): TDLHeldStep begin Result:= nil; end);
-  { the held thread is named in one of the runs }
+  var Plain: TDLHeldRun:= RunHeld(TT3.Exe, Args, FFx.Work, 0);
+  var Red: string:= '';
+  var Lines: TArray<string>:= nil;
   var Named: Integer:= 0;
   for var N: Integer:= 1 to MOST do
   begin
     var Run: TDLHeldRun:= RunHeld(TT3.Exe, Args, FFx.Work, N);
     if not Run.Held then Break;
-    if TDLWorkDir.ReadShared(FFx.Work + '\held.txt').Contains(WATCH_NOTE) then Inc(Named);
+    var IsWatcher: Boolean:= TDLWorkDir.ReadShared(FFx.Work + '\held.txt').Contains(WATCH_NOTE);
+    if IsWatcher then Inc(Named);
+    Insert(Format('%d%s: %s', [N, (if IsWatcher then ' (named)' else ''), Run.Text]), Lines, Length(Lines));
+    if Run.LeftAlone or Run.Crashed or Run.Hung or (Run.ExitCode <> Plain.ExitCode) or (IsWatcher and Run.Released) then Red:= Red + Format('%d ', [N]);
   end;
-  Assert.AreEqual(1, Named, 'runs with the line about the thread that looks for endless rules');
+  var All: string:= string.Join(#13#10, Lines);
+  Report('lint-all, one thread held:'#13#10 + All);
+  Assert.AreEqual('', Red, All);
+  Assert.AreEqual(1, Named, 'runs with the line about the thread that looks for endless rules:'#13#10 + All);
 end;
 
 procedure TDLTV316threadsEndsTest.LintAll_Often;
