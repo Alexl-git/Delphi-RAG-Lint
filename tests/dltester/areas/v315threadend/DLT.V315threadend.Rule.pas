@@ -24,8 +24,8 @@ type
     /// <summary>Removes the work folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>lint-all reports each marked line of the unit and no other: handles closed or dropped, a wait with a time limit, threads that free
-    /// themselves without a counter, anonymous threads, tasks without Wait; silent where somebody waits, counts, terminates or takes the thread
-    /// over.</summary>
+    /// themselves without a counter, anonymous threads, tasks without Wait; silent where somebody waits, also by a flag the thread sets last, counts,
+    /// terminates or takes the thread over.</summary>
     /// <param name="pUnit">The unit.</param>
     [Test]
     [TestCase('handles', 'uHandles')]
@@ -34,6 +34,7 @@ type
     [TestCase('pumps', 'uPumps')]
     [TestCase('channel', 'uChannel')]
     [TestCase('session', 'uSession')]
+    [TestCase('flags', 'uFlags')]
     procedure MarkedLinesOnly(const pUnit: string);
     /// <summary>A message says why nobody waits, what can happen and what to do.</summary>
     [Test] procedure MessagesSayWhatAndHow;
@@ -58,7 +59,7 @@ const
   AREA = 'v315threadend';
   FIXTURE = 'tests\lint-project\threadends';
   RULE = 'thread-not-waited-for';
-  UNITS: array[0..5] of string = ('uChannel', 'uHandles', 'uObjects', 'uPumps', 'uSession', 'uTasks');
+  UNITS: array[0..6] of string = ('uChannel', 'uFlags', 'uHandles', 'uObjects', 'uPumps', 'uSession', 'uTasks');
   MARK_HIT = '// HIT';
 
 { A sorted list, each entry once, as one text. }
@@ -152,7 +153,7 @@ end;
 
 procedure TDLTV315ThreadEndRuleTest.WithoutIndex;
 const
-  ALONE: array[0..3] of string = ('uHandles', 'uTasks', 'uPumps', 'uSession');
+  ALONE: array[0..4] of string = ('uFlags', 'uHandles', 'uTasks', 'uPumps', 'uSession');
 var
   Texts: string;
 begin
@@ -215,7 +216,7 @@ begin
       var Line: string:= Format('%s:%.4d', [M.Groups[1].Value, StrToInt(M.Groups[2].Value)]);
       if not Lines.Contains(Line) then Lines.Add(Line);
     end;
-    Assert.AreEqual(MarkedLines(TArray<string>.Create(UNITS[0], UNITS[1], UNITS[2], UNITS[3], UNITS[4], UNITS[5])), Joined(Lines));
+    Assert.AreEqual(MarkedLines(TArray<string>.Create(UNITS[0], UNITS[1], UNITS[2], UNITS[3], UNITS[4], UNITS[5], UNITS[6])), Joined(Lines));
   finally
     Lines.Free;
   end;

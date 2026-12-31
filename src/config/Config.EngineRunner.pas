@@ -8,8 +8,10 @@ unit Config.EngineRunner;
 /// Usage:
 ///   TEngineRunner.Run(ExePath, Args, OnLine, OnDone);
 /// TEngineRunner.Run is a class method that spawns a background thread and
-/// returns immediately. The caller does not own the thread; it is
-/// FreeOnTerminate and cleans itself up after AOnDone fires.
+/// returns immediately. The caller does not own the thread; this unit keeps it
+/// and frees it after AOnDone has run, or in StopAll. The program calls StopAll
+/// before the objects that AOnLine and AOnDone use are freed: no thread may be
+/// left when the RTL ends (DRagLint.Core.ThreadEnd).
 /// AOnLine and AOnDone are always invoked on the main (VCL) thread via
 /// TThread.Queue. Never touch VCL from the worker thread directly.
 /// ResolveEngineExe is a pure class function with no side-effects.
@@ -52,6 +54,7 @@ type
         FArgs:   string;
         FOnLine: TProc<string>;
         FOnDone: TProc<Integer>;
+        FDelivered: Boolean; { main thread: FOnDone has run, so nothing of this run is queued any more }
         /// <summary>Dispatch a line of text to the main thread via TThread.Queue.</summary>
         /// <param name="ALine"><!-- drag-lint:auto type -->const string</param>
         /// <remarks>
@@ -116,6 +119,7 @@ type
         constructor Create(const AExe, AArgs: string;
           AOnLine: TProc<string>; AOnDone: TProc<Integer>);
       end;
+      class var FRuns: TArray<TRunnerThread>; { main thread }
   public
     /// <summary>Locate drag-lint.exe. Priority:
     ///   1. AEnginePath if non-empty and not 'auto' and the file exists.
@@ -139,7 +143,7 @@ type
     /// <summary>Run drag-lint.exe with AArgs asynchronously. AOnLine is called
     /// on the main thread for each stdout/stderr output line. AOnDone is called
     /// on the main thread with the process exit code when the run finishes.
-    /// The spawned thread is FreeOnTerminate and cleans up without caller action.</summary>
+    /// The spawned thread is freed by this class, without caller action.</summary>
     /// <param name="AExe">Full path to drag-lint.exe. Must not be empty.</param>
     /// <param name="AArgs">Argument string appended after the exe path.</param>
     /// <param name="AOnLine">Called (main thread) for each output line.</param>
@@ -157,9 +161,21 @@ type
     /// </remarks>
     class procedure Run(const AExe, AArgs: string;
       AOnLine: TProc<string>; AOnDone: TProc<Integer>); static;
+    /// <summary>Stops listening to every engine that still runs and waits for the threads that listened. No callback runs any more.</summary>
+    /// <remarks>Main thread. Call it before the objects behind the callbacks are freed; the end of the program calls it too. The engines
+    /// themselves go on, as they did when the program just ended. At most STOP_LIMIT_MS per thread; one that has not ended by then keeps what it
+    /// uses, and the program ends without the end of the RTL (DRagLint.Core.ThreadEnd).</remarks>
+    class procedure StopAll; static;
   end;
 
 implementation
+
+uses
+  DRagLint.Core.ThreadEnd;
+
+const
+  STOP_LIMIT_MS   = 2000;
+  PROCESS_LOOK_MS = 100; { how often a run that waits for its engine sees that it is to stop }
 
 { TEngineRunner }
 
@@ -199,12 +215,34 @@ end;
 
 class procedure TEngineRunner.Run(const AExe, AArgs: string;
   AOnLine: TProc<string>; AOnDone: TProc<Integer>);
-var
-  T: TRunnerThread;
 begin
-  T := TRunnerThread.Create(AExe, AArgs, AOnLine, AOnDone);
-  T.FreeOnTerminate := True;
+  { free the runs that are over; one whose last callback is still queued stays }
+  var Alive: TArray<TRunnerThread> := nil;
+  for var Old: TRunnerThread in FRuns do
+    if Old.FDelivered and Old.Finished then
+      Old.Free
+    else
+      Alive := Alive + [Old];
+  var T: TRunnerThread := TRunnerThread.Create(AExe, AArgs, AOnLine, AOnDone);
+  FRuns := Alive;
+  Insert(T, FRuns, Length(FRuns));
   T.Start;
+end;
+
+class procedure TEngineRunner.StopAll;
+begin
+  var Runs: TArray<TRunnerThread> := FRuns;
+  FRuns := nil;
+  for var T: TRunnerThread in Runs do
+    T.Terminate;
+  for var T: TRunnerThread in Runs do
+    if CallOffAndWait(T.Handle, 0, STOP_LIMIT_MS) then
+      T.Free { takes its queued callbacks along }
+    else
+    begin
+      TThread.RemoveQueuedEvents(T);
+      ThreadLeftBehind; { T stays: the thread uses it }
+    end;
 end;
 
 { TEngineRunner.TRunnerThread }
@@ -224,9 +262,11 @@ var
   Capture: string;
   CB: TProc<string>;
 begin
+  if Terminated then
+    Exit;
   Capture := ALine;
   CB      := FOnLine;
-  TThread.Queue(nil,
+  TThread.Queue(Self,
     procedure
     begin
       CB(Capture);
@@ -238,11 +278,14 @@ var
   Code: Integer;
   CB: TProc<Integer>;
 begin
+  if Terminated then
+    Exit;
   Code := ACode;
   CB   := FOnDone;
-  TThread.Queue(nil,
+  TThread.Queue(Self,
     procedure
     begin
+      FDelivered := True;
       CB(Code);
     end);
 end;
@@ -336,13 +379,14 @@ begin
         LineAccum := Copy(LineAccum, P + 1, MaxInt);
         QueueLine(Line);
       end;
-    until False;
+    until Terminated;
 
     { Flush any trailing partial line (no trailing LF) }
     if LineAccum <> '' then
       QueueLine(LineAccum);
 
-    WaitForSingleObject(PI.hProcess, INFINITE);
+    while not Terminated and (WaitForSingleObject(PI.hProcess, PROCESS_LOOK_MS) = WAIT_TIMEOUT) do
+      { its output is closed, it is not over yet };
     if not GetExitCodeProcess(PI.hProcess, ExitCode) then
       ExitCode := DWORD(-1);
 
@@ -354,5 +398,11 @@ begin
     if PI.hThread  <> 0 then CloseHandle(PI.hThread);
   end;
 end;
+
+initialization
+
+finalization
+  TEngineRunner.StopAll;
+  EndWhenThreadLeft; { here it is too late for the exit procedure }
 
 end.

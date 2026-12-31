@@ -5,6 +5,7 @@ TDLTV315lspendEndsTest.Module_Reader
 TDLTV315lspendEndsTest.Proxy_LanesAtTheirEnd
 TDLTV315lspendEndsTest.Proxy_LanesAtTheirStart
 TDLTV315lspendEndsTest.Proxy_Pumps
+TDLTV315lspendEndsTest.Proxy_ServerThatStays
 @TDLTV315lspendHeldTest.Close_TakesAllAway
 	.proxy
 	.server
@@ -13,6 +14,9 @@ TDLTV315lspendHeldTest.Dirty_PublishOfTheOtherServer
 	.proxy
 	.server
 @TDLTV315lspendHeldTest.Failed_LeavesTheQuickCheck
+	.proxy
+	.server
+@TDLTV315lspendHeldTest.Form_HasItsOwnFindings
 	.proxy
 	.server
 @TDLTV315lspendHeldTest.NewerSave_EndsTheCheck

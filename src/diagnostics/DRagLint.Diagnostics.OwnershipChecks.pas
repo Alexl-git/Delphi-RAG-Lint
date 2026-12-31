@@ -323,12 +323,8 @@ end;
 
 { Every defProc of the file, nested ones included, in document order. }
 procedure TOwnershipScan.GatherAllRoutines(const N: TTSNode; const AList: TList<TTSNode>);
-var
-  I: Integer;
 begin
-  if N.IsNull then Exit;
-  if N.NodeType = 'defProc' then AList.Add(N);
-  for I:= 0 to N.NamedChildCount - 1 do GatherAllRoutines(N.NamedChild(I), AList);
+  N.AddNamedOfType('defProc', AList);
 end;
 
 { Document-order walk; a nested routine or anonymous method is not entered

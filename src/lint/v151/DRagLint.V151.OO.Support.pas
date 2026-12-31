@@ -200,10 +200,7 @@ end;
 
 procedure TOOScan.Gather(const ANode: TTSNode; const AKind: string; AList: TList<TTSNode>);
 begin
-  if ANode.IsNull then Exit;
-  if ANode.NodeType = AKind then AList.Add(ANode);
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-    Gather(ANode.NamedChild(I), AKind, AList);
+  ANode.AddNamedOfType(AKind, AList);
 end;
 
 function TOOScan.HasAttr(const AProc: TTSNode; const AWords: array of string): Boolean;

@@ -34,6 +34,16 @@ type
     [Test] procedure ReleaseFromAnotherThread;
     /// <summary>TDLFbScratch.Embed takes the turn: no private Firebird without it.</summary>
     [Test] procedure EmbedTakesTheTurn;
+    /// <summary>A program that says "Timeout when waiting callback from other process" is started again, three times at most, and only while this
+    /// tester has the turn; any other message is a result.</summary>
+    [Test]
+    [TestCase('NoFault', '0,1,created,True,True')]
+    [TestCase('SecondTry', '1,2,created,True,True')]
+    [TestCase('LastTry', '3,4,created,True,True')]
+    [TestCase('TooOften', '4,4,Timeout,True,True')]
+    [TestCase('WithoutTheTurn', '1,1,Timeout,False,True')]
+    [TestCase('OtherMessage', '1,1,Lock,True,False')]
+    procedure StoodStillIsRepeated(pFaults, pStarts: Integer; const pSaid: string; pHasTurn, pIsTimeout: Boolean);
   end;
 
 implementation
@@ -44,6 +54,8 @@ uses
   System.IOUtils,
   DLT.FbScratch,
   DLT.FbTurn,
+  DLT.Process,
+  DLT.T2c4.Common,
   DLT.WorkDir;
 
 const
@@ -183,7 +195,19 @@ begin
   Assert.IsTrue(TDLFbTurn.Held);
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TDLFbTurnCases);
+procedure TDLFbTurnCases.StoodStillIsRepeated(pFaults, pStarts: Integer; const pSaid: string; pHasTurn, pIsTimeout: Boolean);
+const
+  TIME_OUT = 'Timeout when waiting callback from other process.';
+  OTHER = 'Lock conflict on no wait transaction';
+begin
+  var Child: string:= TC4Fx.CheckerExe('FbStandsChild', 'Winapi;System;System.Win', 'dcc64');
+  var Count: string:= TPath.ChangeExtension(FReady, '.count');
+  if pHasTurn then TDLFbTurn.Take;
+  var R: TDLProcResult:= TDLProcess.Run(Child, [Count, pFaults.ToString, if pIsTimeout then TIME_OUT else OTHER, TPath.ChangeExtension(FReady, '.fdb')]);
+  Assert.AreEqual(pStarts, Integer(TFile.GetSize(Count)), 'starts');
+  Assert.Contains(R.StdOut, pSaid);
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLFbTurnCases);
 
 end.

@@ -1925,6 +1925,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LibraryFunctionResultText(const ASite: TReference; const AName: string): string;
+    /// <summary>2.16: the type of the unit-level variable of the LIBRARY that AName means at ASite (`with Application do`).</summary>
+    /// <param name="ASite">The place of the name; its file and enclosing routine say what is visible.</param>
+    /// <param name="AName">A plain name.</param>
+    /// <returns>The type as the library unit writes it; '' without a library, when the project declares the name, or when
+    /// TLibraryOracle.VariableTypeText does not know it.</returns>
+    function LibraryVariableText(const ASite: TReference; const AName: string): string;
     /// <summary>2.3 XRES23C: True when AName, the head of a call-form receiver `AName(X)`, names a TYPE the library
     /// binds at ASite -- the hard cast CastHeadReadsAsType misses because the name does not follow the T + capital
     /// convention (`TcxGridDBColumn(X)`, `TsgDXFViewport(E)`).</summary>
@@ -2939,12 +2945,6 @@ type
     /// </remarks>
     function FindChildOfKind(AParentId: Int64; const AName: string; const AKinds: TSymbolKindSet;
       ADeclineOnConflict: Boolean = False): TSymbol;
-    /// <summary>2.10 R1: the type of `property Font;`, a property declared again without a type: the type the nearest
-    /// ancestor gives it. The index stores that type when the ancestor is in the same index; this is the library's.</summary>
-    /// <param name="AProp">A property row without a signature.</param>
-    /// <returns>The type text, empty when no ancestor declares the property or the text names another type in the unit of
-    /// AProp than in the unit of the ancestor.</returns>
-    function RedeclaredType(const AProp: TSymbol): string;
     /// <summary>v151 INC: True when ASym has the shape of a forward type declaration --
     /// class or interface kind, no heritage, start line = end line, no members.</summary>
     /// <param name="ASym">A symbol row (a child of a unit or type).</param>
@@ -5450,6 +5450,17 @@ type
     /// </remarks>
     procedure TallyWrite(const AReason: string);
   public
+    /// <summary>2.10 R1: the type of `property Font;`, a property declared again without a type: the type the nearest
+    /// ancestor gives it. The index stores that type when the ancestor is in the same index; this is the library's.</summary>
+    /// <param name="AProp">A property row without a signature.</param>
+    /// <returns>The type text, empty when no ancestor declares the property or the text names another type in the unit of
+    /// AProp than in the unit of the ancestor.</returns>
+    function RedeclaredType(const AProp: TSymbol): string;
+    /// <summary>2.16: the type a library ancestor declares for `property Font;`, as the library writes it. RedeclaredType, which
+    /// resolves names, gives it only where the unit of the property means the same type by that name.</summary>
+    /// <param name="AProp">A property row without a type of its own.</param>
+    /// <returns>A type name; '' without a library or when no library ancestor of its class has the property.</returns>
+    function LibraryPropertyType(const AProp: TSymbol): string;
     { Probes AFileId (reading + caching it if not already read) and reports
       whether its on-disk content still matches what the index recorded. Called
       by ResolveCallTargets BEFORE it deletes anything, so a stale file's
@@ -7208,7 +7219,7 @@ begin
   if AKids = nil then Exit;
   for var I: Integer:= 0 to AKids.Count - 1 do
     if (Length(AKids.List[I].Name) = Length(AName)) and SameText(AKids.List[I].Name, AName)
-       and not ((AKids.List[I].Kind in [skConstructor, skDestructor]) and AKids.List[I].IsClassMethod) then Result:= Result + [AKids.List[I]];
+       and not RunsByItself(AKids.List[I]) then Result:= Result + [AKids.List[I]];
 end;
 
 { TCallResolver }
@@ -8384,16 +8395,26 @@ begin
   if LibraryTypeLaterInUses(Result, AFileId, '') then Result:= 0;
 end;
 
+{ A type taken from the library is not read back: RedeclaredType decides about it anew, so a later run resolves a name as
+  the first one did, when the row had no type yet. }
+procedure DropLibraryType(var ASymbol: TSymbol);
+begin
+  if (ASymbol.Kind = skProperty) and ASymbol.Signature.StartsWith(PROP_TYPE_FROM_LIBRARY) then ASymbol.Signature:= '';
+end;
+
 function TCallResolver.ChildrenOf(AParentId: Int64): TList<TSymbol>;
 var
   Arr: TArray<TSymbol>;
-  S  : TSymbol        ;
 begin
   if AParentId <= 0 then Exit(nil);
   if FChildCache.TryGetValue(AParentId, Result) then Exit;
   Result:= TList<TSymbol>.Create;
   Arr   := WithPlainNames(FStore.FindAllChildSymbols(AParentId));
-  for S in Arr do Result.Add(S);
+  for var I: Integer:= 0 to High(Arr) do
+  begin
+    DropLibraryType(Arr[I]);
+    Result.Add(Arr[I]);
+  end;
   FChildCache.Add(AParentId, Result);
 end;
 
@@ -8402,6 +8423,7 @@ begin
   if not FRows.Symbols.TryGetValue(AId, Result) then
   begin
     Result:= FStore.GetSymbolById(AId);
+    DropLibraryType(Result);
     { 152c RINC: a top-level declaration of a code include carries its host's section. }
     var H: TIncludeHostRow;
     if (Result.ParentId <= 0) and (Result.Section = '') and FIncHost.TryGetValue(Result.FileId, H) then
@@ -8515,7 +8537,8 @@ begin
   if Kids = nil then Exit;
   { 1.70 LIBSPEED: tested in place -- the enumerator copied every child, strings and all, to compare a name }
   for var I: Integer:= 0 to Kids.Count - 1 do
-    if (Kids.List[I].Kind in AKinds) and SameText(Kids.List[I].Name, AName) then
+    if (Kids.List[I].Kind in AKinds) and SameText(Kids.List[I].Name, AName)
+       and not RunsByItself(Kids.List[I]) then { 2.16: `TFoo.Create` beside a class constructor Create is the inherited one }
     begin
       S:= Kids.List[I];
       if not ADeclineOnConflict then
@@ -8528,6 +8551,14 @@ begin
       else if Result.Signature <> S.Signature then Exit(Default(TSymbol));
     end;
   if (Result.Kind = skProperty) and (Result.Signature = '') then Result.Signature:= RedeclaredType(Result);
+end;
+
+function TCallResolver.LibraryPropertyType(const AProp: TSymbol): string;
+begin
+  Result:= '';
+  if (Length(FExtraStores) = 0) or (AProp.ParentId <= 0) then Exit;
+  var Leaf: string:= FirstUnresolvedAncestorName(AProp.ParentId);
+  if Leaf <> '' then Result:= FOracle.PropertyTypeAsWritten(Leaf, AProp.Name, FileUsesUnits(AProp.FileId));
 end;
 
 function TCallResolver.RedeclaredType(const AProp: TSymbol): string;
@@ -12784,6 +12815,7 @@ begin
                 Probe.StartCol := E.Col;
                 Probe.NameText := E.Head;
                 Txt:= LibraryFunctionResultText(Probe, E.Head);
+                if Txt = '' then Txt:= LibraryVariableText(Probe, E.Head); { 2.16: `with Application do` }
                 if Txt = '' then Txt:= LibraryAncestorValueText(Probe);
                 if not WithLibraryTypeText(Txt) then Txt:= '';
               end;
@@ -17171,29 +17203,11 @@ begin
   try
   Result:= 0;
   AText := Default(TRcvTypeText); { item 4: '' for bare / Self / with-typed / untyped }
-  if ACallRef.EnclosingSymbolId <= 0 then
-  begin
-    { No enclosing routine -> no project rung can type the receiver. A program's main
-      block is such a place (`Application.Run` in the .dpr): offer the head to the library
-      oracle exactly as the fall-through at the end does. BindExternally still declines a
-      head that names a project type or unit-level value, so nothing local is overridden. }
-    { 149-RB1 (146 b1 residual): a plain identifier the PROGRAM declares (`COne.Alpha` on a typed const or a
-      var of the .dpr, or a project type) is typed through the unit-level rungs of TypeOfOrdinaryName first --
-      there is no local or class to search. Anything it cannot type still goes to the oracle as a head. }
-    if (AReceiverExpr <> '') and IsIdentChain([AReceiverExpr]) and not SameText(AReceiverExpr, 'inherited') then
-    begin
-      var MainText: string;
-      Result:= TypeOfOrdinaryName(ACallRef, AReceiverExpr, MainText);
-      if Result > 0 then
-      begin
-        AText.Text:= NormalizeTypeLeaf(MainText);
-        Exit;
-      end;
-    end;
-    if (AReceiverExpr <> '') and not SameText(AReceiverExpr, 'inherited') then AText.Head:= AReceiverExpr;
-    Exit;
-  end;
-  Encl:= SymbolById(ACallRef.EnclosingSymbolId);
+  { 2.16: the main block of a program, an initialization section and a declaration have no routine, so no local, no class
+    and no inherited member. Every other rung reads them as it reads a body: before, only a plain name of a project type
+    was typed there, and `List.OnChange := H.Changed` or `with Application do` in the .dpr stayed open. }
+  if (ACallRef.EnclosingSymbolId <= 0) and (SameText(AReceiverExpr, 'inherited') or AReceiverExpr.StartsWith('inherited ', True)) then Exit;
+  Encl:= if ACallRef.EnclosingSymbolId > 0 then SymbolById(ACallRef.EnclosingSymbolId) else Default(TSymbol);
 
   // --- Kind 13 (E-PARSER-NOREFS): `inherited M`, whose parse fact is the receiver
   //     `inherited`. Ahead of every other rung, and the receiver being non-empty
@@ -23746,6 +23760,13 @@ begin
     LibraryScopeType(ASite.EnclosingSymbolId), FileOwnUses(ASite.FileId));
   { A generic result (`TList<TFoo>`) would lose its arguments as a leaf name: declined. }
   if not Text.Contains('<') then Result:= NormalizeTypeLeaf(Text);
+end;
+
+function TCallResolver.LibraryVariableText(const ASite: TReference; const AName: string): string;
+begin
+  Result:= '';
+  if (Length(FExtraStores) = 0) or not IsValidIdent(AName) or ProjectDeclaresBare(ASite, AName) then Exit;
+  Result:= FOracle.VariableTypeText(AName, FileUsesUnits(ASite.FileId), LibraryScopeType(ASite.EnclosingSymbolId), FileOwnUses(ASite.FileId));
 end;
 
 function TCallResolver.LibraryNamesCastType(const ASite: TReference; const AName: string): Boolean;

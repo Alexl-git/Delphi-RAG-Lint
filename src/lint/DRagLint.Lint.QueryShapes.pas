@@ -124,6 +124,12 @@ function IsArrayTypeInUnit(const AType: string; const AAt: TTSNode; const ASourc
 /// <remarks>Pure.</remarks>
 function AddsAnArray(const AAssign: TTSNode; const ASource: TBytes; const ATypeOf: TFunc<TTSNode, string>): Boolean;
 
+/// <summary>Whether the unit is written in the Delphi 13 way: `not in`, `is not` or an if expression after `:=` stands in it.</summary>
+/// <param name="ASource">The bytes of the unit, as the parse cache holds them; not changed while a check runs.</param>
+/// <returns>True when one of them stands outside comments. A unit without them may have to compile with an older Delphi.</returns>
+/// <remarks>The answer for the last unit asked for is kept (2.16), because a rule asks once per place it finds. Any thread may ask.</remarks>
+function UsesDelphi13Operators(const ASource: TBytes): Boolean;
+
 implementation
 uses
   System.StrUtils
@@ -531,8 +537,7 @@ end;
 { Every node of kind AKind below ANode, routines included. }
 procedure CollectAll(const ANode: TTSNode; const AKind: string; AInto: TList<TTSNode>);
 begin
-  if ANode.NodeType = AKind then AInto.Add(ANode);
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectAll(ANode.NamedChild(I), AKind, AInto);
+  ANode.AddNamedOfType(AKind, AInto);
 end;
 
 function TopOf(const ANode: TTSNode): TTSNode;
@@ -1017,7 +1022,7 @@ end;
 
 { Whether the unit is written in the Delphi 13 way: `not in` or `is not` stands in it, or an if expression after `:=`.
   A unit without them may have to compile with an older Delphi, where `not (A in S)` is the only spelling. }
-function UsesDelphi13Operators(const ASource: TBytes): Boolean;
+function ReadsAsDelphi13(const ASource: TBytes): Boolean;
 const
   NEW_OPERATORS = '[\w)\]]\s+(not\s+in|is\s+not)\b|:=\s*if\b';
 begin
@@ -1025,6 +1030,30 @@ begin
   if not TRegEx.IsMatch(Text, NEW_OPERATORS, [roIgnoreCase]) then Exit(False);
   Text:= TRegEx.Replace(WithoutComments(Text), '''[^''\r\n]*''', '''''');
   Result:= TRegEx.IsMatch(Text, NEW_OPERATORS, [roIgnoreCase]);
+end;
+
+var
+  { The last unit asked for and its answer. The rule asks once per place it finds, and reading a large unit takes milliseconds. The
+    reference keeps the bytes alive, so no other source can have their address. }
+  GAskedLock  : TObject;
+  GAskedSource: TBytes;
+  GAskedAnswer: Boolean;
+
+{ ReadsAsDelphi13, asked once per unit. }
+function UsesDelphi13Operators(const ASource: TBytes): Boolean;
+begin
+  TMonitor.Enter(GAskedLock);
+  try
+    if (GAskedSource = nil) or (Pointer(GAskedSource) <> Pointer(ASource)) then
+    begin
+      GAskedSource:= nil; { no answer when the next line raises }
+      GAskedAnswer:= ReadsAsDelphi13(ASource);
+      GAskedSource:= ASource;
+    end;
+    Result:= GAskedAnswer;
+  finally
+    TMonitor.Exit(GAskedLock);
+  end;
 end;
 
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@2062 -- INT29: now too-many-exit-points 14, more branches of the same kind, the reason stands SELFLZ29: grown to too-many-exit-points 12, the reason stands; a dispatch, one Exit per named shape
@@ -1046,5 +1075,11 @@ begin
   if AShape = 'older-delphi' then Exit(not UsesDelphi13Operators(ASource));
   Result:= False;
 end;
+
+initialization
+  GAskedLock:= TObject.Create;
+
+finalization
+  GAskedLock.Free;
 
 end.

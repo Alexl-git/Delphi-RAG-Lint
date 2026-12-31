@@ -119,8 +119,7 @@ type
   /// One per ISymbolStore per process run: convert-apply's TConvertTreeCache
   /// owns one per --db store; convert-validate and convert-reemit one per store
   /// they open. Class ids are per store, so a cache never mixes stores.
-  /// Reads only; the store's own memoize write-back (TPropMemberResolver) is
-  /// unchanged. Not thread-safe.
+  /// Reads only. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.TConvertTreeCache.CacheFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas), DRagLint.Report.ComponentFit.TFitRun.CacheOf (DRagLint.Report.ComponentFit.pas) (+9 more)</para>
   /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.PropCache, DRagLint.Report.ComponentFit</para>
@@ -436,9 +435,7 @@ type
 /// <summary>Enumerates the deep (recursively flattened) property tree of a class,
 /// resolving each property's type from the index and recursing into class-typed
 /// property types.</summary>
-/// <param name="AStore">Open symbol store (ids are per-DB). Read-only for every
-/// lookup; the sole write is the lazy MemoizePropertyType write-back described in
-/// the remarks, which is itself a no-op when the store was opened read-only.</param>
+/// <param name="AStore">Open symbol store (ids are per-DB). Only read.</param>
 /// <param name="AClassQName">Fully-qualified class name, e.g. 'Unit.TOuter'.
 /// Resolved via FindSymbolsByQualifiedName; the first class-kind match is the
 /// root.</param>
@@ -476,8 +473,7 @@ type
 /// through one and reach the other side -- deliberately, since that is exactly
 /// what lets real third-party roots bridge into Vcl.* at all.
 /// The bridged climb is bounded by a visited-class-id set and a depth cap, and
-/// performs NO writes, so a read-only
-/// (--no-write-back) store is unaffected. Leaf names are deduped -- a redeclared property
+/// performs NO writes. Leaf names are deduped -- a redeclared property
 /// shadows the ancestor's, and the most-derived declaration wins for DeclaredIn.
 /// The type is parsed from the property Signature (a leading ':' + whitespace is
 /// trimmed, then the first type token is taken up to whitespace / ';' / 'read' /
@@ -487,8 +483,7 @@ type
 /// BRIDGING an unresolved ancestor edge (e.g. a type-alias ancestor the index left
 /// unlinked) up to the class that really declares the property (scope-aware,
 /// alias-following via ISymbolStore.ResolveTypeNameToClass); a type found that way
-/// is memoized back onto the property via MemoizePropertyType (no-op on a read-only
-/// store). If still unresolved, TypeName='unknown', Kind='unknown',
+/// stays in memory. If still unresolved, TypeName='unknown', Kind='unknown',
 /// and there is NO recursion (a type is never fabricated).
 /// The resulting type TOKEN is then resolved to a class through the SAME shared
 /// scope rule, scoped PER PROPERTY to the unit of the class that DECLARES that

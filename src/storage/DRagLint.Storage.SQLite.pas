@@ -454,9 +454,8 @@ type
         full scope load + a name lookup for the SAME (file, name) pair on every
         GetTransitiveAncestors call, and proptree makes one per class it visits --
         measured 39s for cxButtons.TcxButton against the 1.87 GB library index.
-        Safe to hold ACROSS QUERIES: nothing a query does (the only write on a
-        read path is MemoizePropertyType, which touches property signatures) can
-        change which class a type name resolves to.
+        Safe to hold ACROSS QUERIES: nothing a query does can change which class
+        a type name resolves to.
 
         NOT safe to hold across an INDEXING pass on the same instance, which is
         why ResolveUnitUseTargets clears it. `index --watch` builds one store
@@ -1184,6 +1183,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveLibraryTypeUseRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
+      /// <summary>2.16: stores the type of every property a class declares again without one (`property Caption;`) and whose
+      /// nearest declaring ancestor is a class of the library. FillBarePropertyTypes, before this pass, stores those with an
+      /// ancestor in this index.</summary>
+      /// <param name="AResolver">The resolver of the pass; without a library store it knows no such type and nothing is written.</param>
+      /// <remarks>Runs inside the transaction of the pass. The resolver itself gives these rows the same type, so no reference
+      /// changes its target. The form is that of MemoizePropertyType.</remarks>
+      procedure StoreLibraryPropertyTypes(AResolver: TCallResolver);
       /// <summary>B-31 (2026-10-23): the calls stage's SEVENTH stream. Offers
       /// every `type_use` ref spelled like an indexed type to
       /// TCallResolver.ResolveTypeUse and sets refs.symbol_id to the type when
@@ -24416,6 +24422,26 @@ begin
   if Result then NotePropertyRetyped(ASymbolId);
 end;
 
+procedure TSQLiteSymbolStore.StoreLibraryPropertyTypes(AResolver: TCallResolver);
+begin
+  if not AResolver.HasLibraryStore then Exit; { what an earlier run with a library stored stays }
+  var Stored, Known: Integer;
+  Stored:= 0;
+  Known := 0;
+  for var P: TSymbol in FindPropertyFillCandidates(0) do
+  begin
+    if (P.Signature <> '') and not P.Signature.StartsWith(PROP_TYPE_FROM_LIBRARY) then Continue;
+    var Text: string:= AResolver.LibraryPropertyType(P);
+    if Text <> '' then
+    begin
+      Inc(Known);
+      Text:= PROP_TYPE_FROM_LIBRARY + Text;
+    end;
+    if Text <> P.Signature then Inc(Stored, ExecWide(FConn, 'UPDATE symbols SET signature = ? WHERE id = ?', [Text, P.Id]));
+  end;
+  ResolveLog(Format('calls      property types: %d taken from the library, %d written', [Known, Stored]));
+end;
+
 procedure TSQLiteSymbolStore.NotePropertyRetyped(APropertyId: Int64);
 begin
   if FScopeWhole or (FScopeFiles.Count + FScopeRemovals = 0) then Exit; { no scoped pass follows, or a first index }
@@ -30171,6 +30197,7 @@ begin
       { 1.67 EXT-CATCH TYU-1: the library type-use stream, after the project type_use stream --
         it only sees a type_use that stream left unbound and whose name the project does not declare. }
       ResolveLibraryTypeUseRefs(Resolver, ScopeWhere, StaleWhere);
+      StoreLibraryPropertyTypes(Resolver);
       { 2026-09-23 (D13, resolver 1.8.0-alpha): the FIFTH stream -- bare writes,
         identity only. Same transaction, same all-or-nothing lifetime. }
       TMark:= TStopwatch.GetTimeStamp;

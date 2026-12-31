@@ -159,7 +159,8 @@ end;
 
 procedure TBinRoundTripORDER_ITEMTests.FilledRoundTrip;
 var
-  A, B: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -183,7 +184,8 @@ end;
 
 procedure TBinRoundTripORDER_ITEMTests.DefaultsOverwriteFilled;
 var
-  A, B: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -207,7 +209,8 @@ end;
 
 procedure TBinRoundTripORDER_ITEMTests.TruncatedStreamRaises;
 var
-  A, B: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
   S: TMemoryStream;
 begin
   A:= TmcORDER_ITEM.Create(nil);
@@ -233,7 +236,8 @@ end;
 
 procedure TBinRoundTripORDER_ITEMTests.FirstDiffNamesEachColumn;
 var
-  A, B: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
 
   { B differs from A in column pColumn only: FirstDiff names it; B is filled again for the next column }
   procedure Expect(const pColumn: string);
@@ -267,7 +271,8 @@ end;
 
 procedure TOrmObjectORDER_ITEMTests.ComponentRoundTrip;
 var
-  A, B: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -290,7 +295,8 @@ end;
 
 procedure TOrmObjectORDER_ITEMTests.AssignCopiesEveryColumn;
 var
-  A, B: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
   Diff: string;
 begin
   A:= TmcORDER_ITEM.Create(nil);
@@ -308,7 +314,9 @@ end;
 
 procedure TOrmObjectORDER_ITEMTests.AssignSharesNoObject;
 var
-  A, B, C: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
+  C: TmcORDER_ITEM;
   Diff: string;
 begin
   A:= TmcORDER_ITEM.Create(nil);
@@ -331,7 +339,9 @@ end;
 procedure TOrmObjectORDER_ITEMTests.AssignInterfaceIsDeepCopy;
 var
   Holder: TComponent;
-  A, B, C: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
+  C: TmcORDER_ITEM;
   Source: ImcORDER_ITEM;
   Diff: string;
 begin
@@ -357,7 +367,8 @@ end;
 
 procedure TOrmObjectORDER_ITEMTests.InitializeResetsEveryColumn;
 var
-  A, B: TmcORDER_ITEM;
+  A: TmcORDER_ITEM;
+  B: TmcORDER_ITEM;
   Diff: string;
 begin
   A:= TmcORDER_ITEM.Create(nil);

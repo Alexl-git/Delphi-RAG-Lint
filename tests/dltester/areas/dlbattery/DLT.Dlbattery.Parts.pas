@@ -49,6 +49,9 @@ type
     [Test] procedure LintAllKeepsTheLimit;
     /// <summary>A log that a dying child still has open is read. Control: the plain read of the RTL fails on it.</summary>
     [Test] procedure HeldLogIsRead;
+    /// <summary>A byte that is no UTF-8, and half a character at the end, read as U+FFFD; the text around them stays. Control: the strict reader of the
+    /// RTL raises on it, which ended a whole battery.</summary>
+    [Test] procedure WrongByteDoesNotEndTheRun;
   end;
 
 implementation
@@ -113,6 +116,22 @@ begin
     Writer.Free;
   end;
   Assert.AreEqual('', TDLBChild.ReadLog(Log + '.none'), 'no file');
+end;
+
+procedure TDLTDlbatteryPartsTest.WrongByteDoesNotEndTheRun;
+const
+  ANSI_BYTE = $E4;       { a umlaut in Windows-1252 }
+  HALF_CHARACTER = $C3;  { the first of two bytes }
+  REPLACED = #$FFFD;
+begin
+  var Log: string:= TPath.Combine(TDLTemp.NewTestDir('DlbParts', 'wrongbyte'), 'console.log');
+  TFile.WriteAllBytes(Log, TEncoding.ASCII.GetBytes('before ') + [ANSI_BYTE] + TEncoding.ASCII.GetBytes(' after') + [HALF_CHARACTER]);
+  Assert.WillRaise(
+    procedure
+    begin
+      TFile.ReadAllText(Log, TEncoding.UTF8);
+    end, EEncodingError, 'control');
+  Assert.AreEqual('before ' + REPLACED + ' after' + REPLACED, TDLBChild.ReadLog(Log));
 end;
 
 procedure TDLTDlbatteryPartsTest.PartIsReadOrRefused;

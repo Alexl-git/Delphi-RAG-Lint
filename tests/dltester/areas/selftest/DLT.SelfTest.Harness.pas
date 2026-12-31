@@ -36,6 +36,8 @@ type
     [Test] procedure ProcessTimeoutKills;
     /// <summary>Process route: a job closed during the run ends a healthy child with exit code 0 and without output; that is no clean result.</summary>
     [Test] procedure ProcessLostJobIsNoCleanEnd;
+    /// <summary>Closes the one job of this process that ends its programs when it is closed; what a stray CloseHandle of other code would do.</summary>
+    class procedure CloseTheJob; static;
   end;
 
 implementation
@@ -133,8 +135,7 @@ begin
   Assert.IsTrue(R.ElapsedMs < LONG_CHILD_MS div 2, Format('killed early (%d ms)', [R.ElapsedMs]));
 end;
 
-{ Closes the one job of this process that ends its programs when it is closed; what a stray CloseHandle of other code would do. }
-procedure CloseTheJob;
+class procedure TDLHarnessSelfTest.CloseTheJob;
 const
   HANDLE_STEP = 4;
   LAST_HANDLE = $4000;

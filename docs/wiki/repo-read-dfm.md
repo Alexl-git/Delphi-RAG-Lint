@@ -71,7 +71,7 @@ A field without a row in the repository gets no row for a label alone. A `Displa
 half of the fields state is stored when the repository has none (2.14); before, one different form was enough to
 store nothing.
 
-Limits: a dataset that a view model hands over at run time is not followed; a label that is a `TcxLabel` without a stored
+Limits: a dataset that a view model hands over at run time is not followed ([[repo-runtime-sources]] lists them); a label that is a `TcxLabel` without a stored
 width is measured by the length of its text; labels of another panel than the edit are not matched.
 
 **The table of a dataset** is `UpdateOptions.UpdateTableName`, else `TableName` (`Tools.DB` is `TOOLS`), else the one

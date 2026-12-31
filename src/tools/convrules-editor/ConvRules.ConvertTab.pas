@@ -119,6 +119,22 @@ type
     LowerBook     : TFunc<string, TTextLevel, string>;
   end;
 
+  /// <summary>What the tab and the worker of one run share; it lives as long as either of them, or an update that is still queued.</summary>
+  /// <remarks>Both flags only go from False to True. Closed is read and written on the UI thread.</remarks>
+  IRunLink = interface
+    ['{6ADD9F3A-5F67-4C80-BEBD-A83C35692103}']
+    /// <summary>Asks the worker to stop before the next unit.</summary>
+    procedure Cancel;
+    /// <summary>Whether Cancel was called.</summary>
+    /// <returns>The worker polls it.</returns>
+    function Cancelled: Boolean;
+    /// <summary>The tab goes away: a queued update must not touch it any more.</summary>
+    procedure Close;
+    /// <summary>Whether Close was called.</summary>
+    /// <returns>Every queued update asks first.</returns>
+    function Closed: Boolean;
+  end;
+
   /// <summary>The Convert tab: a checklist of rule books, a list of source
   /// units, Convert / Cancel, progress and a results grid.</summary>
   /// <remarks>
@@ -132,10 +148,13 @@ type
   /// deliver, is refused while FAnalyzing (and while FPrompting, see SourcesAddRefusal).
   /// A non-modal runner would break it.
   /// Cancel is honoured between units (never mid-unit). The host must not
-  /// close while Running is True: destroying the tab mid-run only raises the
-  /// cancel flag -- the worker then reads freed memory for its cancel poll and
-  /// its queued updates target freed controls, which is why the main form
-  /// refuses to close while a run is in progress rather than relying on this.
+  /// close while Running is True: a unit would be written with no restore and
+  /// no report, so the main form refuses. Where nobody can refuse (the program is
+  /// told to quit) the tab cancels the run, takes no more of its updates and waits
+  /// RUN_END_MS for the worker; one that still waits for the engine then keeps
+  /// what it uses, and the program ends without the end of the RTL
+  /// (DRagLint.Core.ThreadEnd). The worker knows no field of the tab: it asks
+  /// and tells through IRunLink.
   /// </remarks>
   TConvertTab = class(TPanel)  // dl:ok god-class@0c2d, high-response@0c2d -- REVIEWED 2026-09-29 a code-built panel: most methods are one control's builder or click handler; the decisions live in ConvRules.ConvertRun / ConvertRunner
     private
@@ -146,7 +165,9 @@ type
       FGlyphOk        : Boolean;            // engine reports glyph_stitch
       FProbed         : Boolean;            // the gates hold a real answer (R2: only an answered probe is kept)
       FRunning        : Boolean;
-      FCancelRequested: Boolean;            // written on the UI thread, polled by the worker
+      FCancelRequested: Boolean;            // UI thread: this run was cancelled
+      FLink           : IRunLink;           // to the worker of the current or last run
+      FWorker         : TThread;            // of the current or last run; the tab frees it
       FNotes          : TArray<string>;     // the current run's pre-flight notes (for the report)
       FRunRows        : TArray<TConvertRow>;// the current run's rows as they arrived (a re-run appends to them)
       FRunRowsFrom    : Integer;            // StartRun: the first FRunRows index of the run in progress (0, or a re-run's)
@@ -280,13 +301,17 @@ type
       /// <param name="ACells">Book, Unit, Status, Edits, Remaining, Backup, Backup .dfm, Note -- the grid's columns in order.</param>
       procedure AddResultRow(const ACells: array of string);
       procedure AddRow(const ARow: TConvertRow);
+      /// <summary>UI thread: stops the worker of the current or last run and waits RUN_END_MS for it at most.</summary>
+      procedure EndWorker;
       /// <summary>Worker thread: hands one finished row to the UI thread.</summary>
+      /// <param name="ALink">Of the run; the update is dropped when the tab is gone.</param>
       /// <param name="ARow">The row, copied into the queued call.</param>
       /// <param name="ADone">Rows so far; becomes the progress position.</param>
-      procedure QueueRow(const ARow: TConvertRow; ADone: Integer);
+      procedure QueueRow(const ALink: IRunLink; const ARow: TConvertRow; ADone: Integer);
       /// <summary>Worker thread: hands one run step to the UI thread (C16).</summary>
+      /// <param name="ALink">As in QueueRow.</param>
       /// <param name="AStep">The step, copied into the queued call.</param>
-      procedure QueueStep(const AStep: TRunStep);
+      procedure QueueStep(const ALink: IRunLink; const AStep: TRunStep);
       /// <summary>UI thread: writes the progress line for FLastStep, advanced by the time
       /// since it arrived, to the tab's line -- and to the status line when AToStatus.</summary>
       /// <param name="AToStatus">True only for a NEW step: the once-a-second tick must not
@@ -445,7 +470,43 @@ uses
   , ConvRules.Migrate  // A4: MigrateBookNotes, the D4 Preflight note
   , ConvRules.CapabilityProbe  // dl:unit ConvRules.CapabilityProbe accepted -- PROBE_SHOW_AFTER_MS is the probe's own window delay; it travels with the probe decisions the tab asks (ProbeCaseFor, ProbeStatusText)
   , ConvRules.ConvertEncoding  // the pre-run encoding question (owner ruling 2026-10-26)
+  , DRagLint.Core.ThreadEnd    // the worker of a run is waited for
   ;
+
+const
+  RUN_END_MS = 3000; // the program is told to quit during a run: so long it waits for the worker, which looks between two calls of the engine
+
+type
+  TRunLink = class(TInterfacedObject, IRunLink)
+  strict private
+    FCancelled: Boolean;
+    FClosed   : Boolean;
+  public
+    procedure Cancel;
+    function Cancelled: Boolean;
+    procedure Close;
+    function Closed: Boolean;
+  end;
+
+procedure TRunLink.Cancel;
+begin
+  FCancelled:= True;
+end;
+
+function TRunLink.Cancelled: Boolean;
+begin
+  Result:= FCancelled;
+end;
+
+procedure TRunLink.Close;
+begin
+  FClosed:= True;
+end;
+
+function TRunLink.Closed: Boolean;
+begin
+  Result:= FClosed;
+end;
 
 // A rule book's text at its detected encoding (UTF-16 / ANSI / UTF-8, BOM or none).
 function ReadBookText(const APath: string): string;
@@ -537,12 +598,25 @@ end;
 
 destructor TConvertTab.Destroy;
 begin
-  if FRunning then
-    FCancelRequested:= True; // see the class remarks: the host refuses to close mid-run
+  EndWorker; // see the class remarks: the host refuses to close mid-run
   FInherit.Free;
   FLibrary.Free;
   FEngineProbe.Free;
   inherited Destroy;
+end;
+
+procedure TConvertTab.EndWorker;
+begin
+  if FWorker = nil then
+    Exit;
+  FLink.Cancel;
+  FLink.Close;
+  FWorker.Terminate;
+  if WaitForThread(FWorker.Handle, RUN_END_MS) then
+    FWorker.Free
+  else
+    ThreadLeftBehind; // its object stays: the thread uses it
+  FWorker:= nil;
 end;
 
 function TConvertTab.NewButton(AParent: TWinControl; const ACaption: string; AAlign: TAlign; AOnClick: TNotifyEvent): TButton;
@@ -1460,29 +1534,37 @@ begin
   FResults.Items[FResults.Items.Count - 1].Data:= Pointer(Length(FRunRows)); // 1-based index into FRunRows; note rows keep nil (SelectedRunRow)
 end;
 
-procedure TConvertTab.QueueRow(const ARow: TConvertRow; ADone: Integer);
+procedure TConvertTab.QueueRow(const ALink: IRunLink; const ARow: TConvertRow; ADone: Integer);
 var
+  LLink: IRunLink;
   LRow : TConvertRow;
   LDone: Integer;
 begin
+  LLink:= ALink;
   LRow := ARow;
   LDone:= ADone;
   TThread.Queue(nil,
     procedure
     begin
+      if LLink.Closed then
+        Exit;
       AddRow(LRow);
       FProgress.Position:= LDone;
     end);
 end;
 
-procedure TConvertTab.QueueStep(const AStep: TRunStep);
+procedure TConvertTab.QueueStep(const ALink: IRunLink; const AStep: TRunStep);
 var
+  LLink: IRunLink;
   LStep: TRunStep;
 begin
+  LLink:= ALink;
   LStep:= AStep;
   TThread.Queue(nil,
     procedure
     begin
+      if LLink.Closed then
+        Exit;
       if LStep.Summary <> '' then
         FNotes:= FNotes + [LStep.Summary];
       FLastStep := LStep;
@@ -1618,6 +1700,8 @@ end;
 procedure TConvertTab.CancelClick(Sender: TObject);
 begin
   FCancelRequested  := True;
+  if FLink <> nil then
+    FLink.Cancel;
   FBtnCancel.Caption:= CAP_CANCELLING;
   FBtnCancel.Enabled:= False;
 end;
@@ -1949,6 +2033,9 @@ begin
   FRunCastLib:= ExistingCastLib(FHost.GetCastLib());
   var LCastLib: string:= FRunCastLib;
   FCancelRequested:= False;
+  EndWorker; // of the run before; it has nothing left to do (a re-run starts in its last update)
+  FLink:= TRunLink.Create;
+  var Link: IRunLink:= FLink; // for the worker's closure
   SetRunning(True);
   FProgress.Max     := Length(Job.Books) * Length(Job.Units);
   FProgress.Position:= 0;
@@ -1957,7 +2044,7 @@ begin
   else
     LStart:= Format('Converting %d unit(s) with %d book(s)...', [Length(Job.Units), Length(Job.Books)]);
   FHost.SetStatus(Trim(ALead + ' ' + LStart), False);
-  TThread.CreateAnonymousThread(
+  FWorker:= TThread.CreateAnonymousThread(
     procedure
     var
       LEng    : TEngineAdapter;
@@ -1985,20 +2072,20 @@ begin
           RunConversion(Job, LEng,
             procedure(const ARow: TConvertRow; ADone, ATotal: Integer)
             begin
-              QueueRow(ARow, ADone);
+              QueueRow(Link, ARow, ADone);
             end,
             function: Boolean
             begin
               // Polled once per unit, just before it (RunConversionUnits): the
               // poll that first answers True names the first unit never reached.
-              Result:= FCancelRequested;
+              Result:= Link.Cancelled;
               if Result and (LStopAt < 0) then
                 LStopAt:= LPolls;
               Inc(LPolls);
             end,
             procedure(const AStep: TRunStep)
             begin
-              QueueStep(AStep);
+              QueueStep(Link, AStep);
             end);
           // C16: the closing refresh is a step too (the runner never emits it).
           LStep:= Default(TRunStep);
@@ -2006,9 +2093,11 @@ begin
           LStep.UnitCount     := Length(Job.Units);
           LStep.BookCount     := Length(Job.Books);
           LStep.TotalElapsedMs:= LWatch.ElapsedMilliseconds;
-          QueueStep(LStep);
-          // Final refresh: restored units are back to their old text.
-          if LEng.IndexProject(Job.ProjectFile, Job.ProjectDb, LOut) = 0 then
+          QueueStep(Link, LStep);
+          // Final refresh: restored units are back to their old text. A program that ends does not wait for it.
+          if TThread.CheckTerminated then
+            LFinal:= 'not run'
+          else if LEng.IndexProject(Job.ProjectFile, Job.ProjectDb, LOut) = 0 then
             LFinal:= 'ok'
           else
           begin
@@ -2025,9 +2114,12 @@ begin
       TThread.Queue(nil,
         procedure
         begin
-          RunFinished(Job, LProblem, LStopAt, LFinal);
+          if not Link.Closed then
+            RunFinished(Job, LProblem, LStopAt, LFinal);
         end);
-    end).Start;
+    end);
+  FWorker.FreeOnTerminate:= False;
+  FWorker.Start;
 end;
 
 function TConvertTab.WriteReport(const ANotReached: TArray<string>; const AFinalIndex: string; out APath, AError: string): Boolean;

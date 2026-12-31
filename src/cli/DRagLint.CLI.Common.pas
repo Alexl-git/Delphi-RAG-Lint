@@ -611,13 +611,7 @@ type
     ToPersistent  : Boolean; // proptree: stop ancestor climb at TPersistent/TObject (default True)
     RefsAsLeaves  : Boolean; // proptree: TComponent-typed props are reference leaves, not expanded (default False)
     ExactOnly     : Boolean; // query: --exact, suppress the fuzzy fallback (INBOX 2.4)
-    // proptree write-back is AUTOMATIC by default: the resolving index is opened
-    // WRITABLE so a type recovered by the lazy ancestry-bridge is memoized back
-    // onto the property row (next query is a plain hit; self-limiting -- once
-    // written it never re-fires). --no-write-back forces a read-only (query_only)
-    // open that never mutates the DB. A writable open that fails falls back to
-    // read-only automatically (resolution still works; memoization skipped).
-    NoWriteBack   : Boolean; // proptree: force read-only, no memoization (default False = auto write-back)
+    NoWriteBack   : Boolean; // proptree: accepted for old scripts, without effect since 2.16: the verb only reads
     // proptree/2 (Task 2, R2): --min-visibility published|public filters emitted
     // leaves by EFFECTIVE (most-derived) visibility. '' (default/unset) = emit
     // ALL leaves, exactly as proptree/1 did (back-compat).
@@ -1290,23 +1284,6 @@ const
 /// </remarks>
 procedure ReportNotFoundFor(AJson: Boolean; const AMsg: string);
 
-/// <summary>Opens ADbPath WRITABLE with the same schema-current guard as OpenReadOnlyStore (proptree's write-back).</summary>
-/// <param name="ADbPath">The index to open.</param>
-/// <param name="AOk">False when the open failed or the schema is behind (line on stderr).</param>
-/// <returns>The store, or nil when the writable open threw (the caller falls back to read-only).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2, Writeln</para>
-/// <para>Returns: TSQLiteSymbolStore.Create(ADbPath, False); nil</para>
-/// <para>Catches: Exception (swallowed)</para>
-/// <para>Mutates: AOk (out)</para>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
-/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
-/// <seealso cref="System.SysUtils.Format"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function OpenWritableStore(const ADbPath: string; out AOk: Boolean): ISymbolStore;
 
 /// <summary>The one place a capped list says so (XERJ item 2): a text note, or `omitted` / `cap` keys in AJson.</summary>
 /// <param name="AOmitted">Rows the cap hid (a lower bound when AAtLeast).</param>
@@ -2516,36 +2493,6 @@ begin
   end
   else Writeln(AMsg);
 end; // procedure
-
-// WRITABLE open (same schema-current guard as OpenReadOnlyStore). Used by
-// proptree's default (automatic) write-back so a type recovered by the lazy
-// ancestry-bridge is memoized back into the index. Exception-safe: a writable
-// open that throws (read-only file, exclusive lock) returns AOk=False + nil so
-// the caller can fall back to a read-only open -- the ancestry RESOLUTION still
-// works, only the (best-effort) memoization is skipped. NOTE: a normal proptree
-// query now opens writable by default; --no-write-back forces read-only.
-function OpenWritableStore(const ADbPath: string; out AOk: Boolean): ISymbolStore;
-var
-  Found   : Integer;
-  Expected: Integer;
-begin
-  AOk:= False;
-  try
-    Result:= TSQLiteSymbolStore.Create(ADbPath, {AReadOnly=}False);
-  except  // dl:ok bare-except@db13 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
-    Result:= nil;
-    Exit; // writable open failed (locked / read-only file) -> caller falls back
-  end;
-  if Result.IsSchemaCurrent(Found, Expected) then AOk:= True
-  { ErrOutput for the same reason as OpenReadOnlyStore's twin above: proptree
-    opens WRITABLE by default, so this -- not that one -- is the line a stale
-    `proptree --db <old>` actually printed, and it printed it onto stdout. }
-  else
-  begin
-    AOk:= False;
-    Writeln(ErrOutput, Format('index schema v%d < v%d: run "drag-lint index <dir> --db <db>" to migrate', [Found, Expected]));
-  end;
-end;
 
 { XERJ item 2: the one place a capped list says so. AOmitted is the number of
   rows the cap hid (a lower bound when AAtLeast: the reader fetched cap + 1).

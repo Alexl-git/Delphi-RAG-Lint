@@ -69,6 +69,7 @@ type
 /// <para>With Defer (phase 2) these refusals follow name-taken: no-lazy-global (the section writes no global, so nothing
 /// marks a first use), global-read-elsewhere (a global it writes is not a lazy_candidate: another unit could read it before
 /// any routine here runs), effect-elsewhere (a statement is known to change something the section does not own),
+/// unread-code (a global stands in an include file or in a left-out branch of the unit, which the index did not read),
 /// reader-outside-routine / asm-reader (a use the call cannot be put in front of), parse-failed, and
 /// no-entry-point (nothing outside the section touches what it writes: the work would never run). Accepted, the routine gets a
 /// forward declaration after the implementation uses clause, each entry point calls it as its first statement, the section
@@ -99,7 +100,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Core.Model, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
-  DRagLint.Refactor.VerbShape, DRagLint.Refactor.Preview, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Lint.InitSections,
+  DRagLint.Refactor.VerbShape, DRagLint.Refactor.Preview, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.UnreadText, DRagLint.Storage.SQLite, DRagLint.Lint.InitSections,
   TreeSitter, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Effects;
 
 const
@@ -357,6 +358,23 @@ begin
   Result:= True;
 end;
 
+{ --defer: a use of one of the globals in the text of the unit that the index did not read; '' when there is none. }
+function UnreadUseOf(const pStore: ISymbolStore; const pConn: TFDConnection; const pPath: string; pFirst, pLast: Integer; const pGlobals: TArray<TSectionGlobal>): string;
+begin
+  Result:= '';
+  var FileId: Int64:= pStore.FindFileIdByPath(pPath);
+  var Unread: TUnreadText:= TUnreadText.Create(pConn);
+  try
+    for var G: TSectionGlobal in pGlobals do
+    begin
+      Result:= Unread.InRange(pConn, FileId, pPath, pFirst, pLast, G.Name, umAny);
+      if Result <> '' then Break;
+    end;
+  finally
+    Unread.Free;
+  end;
+end;
+
 { --defer: why the section cannot run later, '' when no such reason is known. pUnknown: the calls that may be one. }
 function KnownOutside(const pStore, pLibrary: ISymbolStore; const pPath: string; pFirst, pLast: Integer; const pGlobals: TArray<TSectionGlobal>;
   out pUnknown: TArray<TRoutineEffect>): string;
@@ -515,6 +533,12 @@ begin
       if TNameRegEx.Matches(FinalBody, '\{\$(IFDEF|IFNDEF|IF|IFOPT)\b', [roIgnoreCase]).Count <> TNameRegEx.Matches(FinalBody, '\{\$(ENDIF|IFEND)\b', [roIgnoreCase]).Count then
       begin
         Refuse(Result, 'unbalanced-ifdef', 'a conditional opens or closes across the finalization section''s edge');
+        Exit;
+      end;
+      var Unread: string:= UnreadUseOf(pStore, pConn, pPath, Source.LineOf(Impl.Index), Result.Line - 1, Result.Globals);
+      if Unread <> '' then
+      begin
+        Refuse(Result, 'unread-code', Unread + '; a routine that needs the work there would not start it');
         Exit;
       end;
       var Kind, Reason: string;

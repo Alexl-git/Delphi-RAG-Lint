@@ -2308,8 +2308,9 @@ type
     /// <summary>Memoize a resolved property type by writing ': '+ATypeName as the
     /// signature of property symbol ASymbolId (which previously carried an
     /// empty/typeless signature -- a bare inherited redeclaration such as
-    /// 'property Align;'). Lets a later proptree/type query read the type as a plain
-    /// hit instead of re-walking (and re-bridging) the ancestry every time.
+    /// 'property Align;'). Called while the index is made (2.16: no report writes).
+    /// A later proptree/type query reads the type as a plain hit instead of
+    /// re-walking (and re-bridging) the ancestry every time.
     /// No-op returning False on a read-only (query_only) handle, when ASymbolId&lt;=0,
     /// when ATypeName is blank, or when the row is not a property. Idempotent: once
     /// written, ParseTypeToken(signature) yields a type so the resolver never
@@ -4868,7 +4869,7 @@ type
     function DepthReparsed: Integer;
     /// <summary>1.71 PARWALK: extract files on worker threads; admission and every store write stay on
     /// the caller's thread, in walk order, so the rows are those of a one-thread run.</summary>
-    /// <param name="AWorkers">Requested threads, capped to the logical processors - 2; 1 or less = none.</param>
+    /// <param name="AWorkers">Requested threads, capped to the logical processors - 2, in a 32-bit program also to 8; 1 or less = none.</param>
     /// <param name="AQueueMB">Most source megabytes admitted but not stored yet; 0 = 32.</param>
     /// <remarks>Once, before the walk. With workers IndexFile may return before the file is stored: call
     /// Drain before reading the store or ending the file batch.</remarks>

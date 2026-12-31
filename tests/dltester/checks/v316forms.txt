@@ -1,0 +1,90 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV316ContainerTest.AlignOfTheClassIsSeen
+TDLTV316ContainerTest.AnchorsInADockedPanel
+TDLTV316ContainerTest.CodeThatHidesIsRefused
+TDLTV316ContainerTest.DockedInAFixedPanel
+TDLTV316ContainerTest.DockedInAnAnchoredPanel
+TDLTV316ContainerTest.DockedInsideABevel
+TDLTV316ContainerTest.DockedLabel
+TDLTV316ContainerTest.GroupBoxIsRefused
+TDLTV316ContainerTest.HiddenIsRefused
+TDLTV316ContainerTest.MeasurementSeesAWrongForm
+TDLTV316ContainerTest.MiddleIsRefused
+TDLTV316ContainerTest.MissingNumberIsSaidOnce
+TDLTV316ContainerTest.OneControlTakesTheAlign
+TDLTV316ContainerTest.OtherDesignSizeMovesNothing
+TDLTV316ContainerTest.OtherPlaceIsRefused
+TDLTV316ContainerTest.OwnSizeIsRefused
+TDLTV316ContainerTest.PanelFillsTheRest
+TDLTV316ContainerTest.PanelInAPanel
+TDLTV316ContainerTest.PanelInTheCorner
+TDLTV316ContainerTest.RaizePanelGoes
+TDLTV316ContainerTest.SkinnedPanelIsRefused
+TDLTV316ContainerTest.SplitterBesideIsRefused
+TDLTV316ContainerTest.TakesTheRoomIsRefused
+@TDLTV316FontSizesTest.Cut
+	.Number
+	.Sum
+@TDLTV316FontSizesTest.NotCut
+	.Fits
+	.SetTwice
+	.SmallerInCode
+@TDLTV316FontSizesTest.NotKnown
+	.FromAChangedFont
+	.HandedOn
+	.Member
+	.SetTwice
+@TDLTV316FontSizesTest.TooSmall
+	.FontOfTheForm
+	.MulDiv
+	.OwnFont
+	.With
+TDLTV316RealignRoomTest.FormGrowsUpToTheLimit
+@TDLTV316RealignRoomTest.Grows
+	.BehindALabelWithoutHeight
+	.CodeSetsTheOtherAxis
+	.FillGivesHeight
+	.FillMoves
+	.FromBelow
+	.NextOneMoves
+	.OneMoreUnderIt
+	.Splitted
+	.Stack
+	.TheOneAroundToo
+	.TwoInOne
+	.Wider
+@TDLTV316RealignRoomTest.Refuses
+	.CodeSetsThisAxis
+	.FillTooSmall
+	.FillWouldCut
+	.Form
+	.Left
+	.Page
+	.PlacesOfAnOtherStack
+	.Tied
+TDLTV316RealignRoomTest.SilentForms
+TDLTV316RealignRoomTest.WrittenFormsShowTheControls
+@TDLTV316StacksTest.Messages
+	.Below
+	.Both
+	.Bottom
+	.Column
+	.Far
+	.Framed
+	.Kind
+	.NotKnown
+	.Open
+	.OpenStack
+	.Row
+	.Shown
+@TDLTV316StacksTest.NotJudged
+	.Fits
+	.Hidden
+	.Moved
+	.Mystery
+	.Pane
+	.Scrolls
+	.Sized
+TDLTV316StacksTest.Stacks
+TDLTV316StacksTest.WhenTheWindowOpens

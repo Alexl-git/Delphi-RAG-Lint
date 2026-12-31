@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 899. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 900. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -929,6 +929,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-colour-pair-mixed`](dfm-colour-pair-mixed.md) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
 * [`dfm-command-no-ellipsis`](dfm-command-no-ellipsis.md) - A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
 * [`dfm-command-text-twice`](dfm-command-text-twice.md) - Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
+* [`dfm-control-cut-at-open`](dfm-control-cut-at-open.md) - A control ends outside its parent at the size the window opens with, so the user sees all of it only after making the window larger; lint-all only
 * [`dfm-control-never-on`](dfm-control-never-on.md) - A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
 * [`dfm-control-outside-parent`](dfm-control-outside-parent.md) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part, or a button does since the window frame of Windows 10 takes more room; lint-all only
 * [`dfm-control-overlap`](dfm-control-overlap.md) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only

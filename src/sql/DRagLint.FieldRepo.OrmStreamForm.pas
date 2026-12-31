@@ -19,6 +19,8 @@ const
   ORM_BASE_UNITS_META_KEY = 'base_units';
   /// <summary>The DL_META key of the stored --begin-end value; '' = off.</summary>
   ORM_BEGIN_END_META_KEY = 'begin_end';
+  /// <summary>First line of the routine through which a test unit sends an object with Writer and Reader (2.17).</summary>
+  ORM_MSTREAMS_HELPER = '{ sends pFrom through Writer and Reader into pTo; the result is the number of bytes Reader left }';
   /// <summary>The --stream-form value that writes both stream forms (the default until 2.9).</summary>
   ORM_STREAM_FORM_BOTH = 'both';
   /// <summary>The --stream-form value that writes the binary form only; the form of new units when a run names none (2.10).</summary>
@@ -39,8 +41,10 @@ type
   /// public base units are written when absent, and the services need no Spring4D. ofoKeepOld: neither the run nor the repository
   /// names a form, so update-orm leaves each existing unit in the form it has. ofoBeginEnd: one statement behind then, else and do
   /// stands between begin and end (2.11). ofoNewKey: Save of a _CLIENT unit takes the key 0 of a new row and gets the key from the reply
-  /// (2.12). ofoListDelete: the _SERVER units get List and Delete (2.14, gen-dataservice only).</summary>
-  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld, ofoBeginEnd, ofoNewKey, ofoListDelete);
+  /// (2.12). ofoListDelete: the _SERVER units get List and Delete (2.14, gen-dataservice only). ofoFieldLabels: the properties of the row
+  /// classes carry their labels as attributes; ofoNoFieldLabels: none does; neither: update-orm leaves each unit as it is (2.16).</summary>
+  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld, ofoBeginEnd, ofoNewKey, ofoListDelete, ofoFieldLabels,
+    ofoNoFieldLabels);
   /// <summary>The options of one run; [] = the output of 2.6.</summary>
   TOrmFormOptions = set of TOrmFormOption;
 
@@ -236,7 +240,7 @@ begin
   end;
   OldService:= not TRegEx.IsMatch(CodeOnly(pUnitText), '(?i)\b(?:msfBinary|' + ORM_FIELD_HELPER_UNIT + ')\b') and
     (OldObject or OrmHoldsOldForm(pUnitText));
-  Result:= pForm * [ofoBeginEnd, ofoNewKey];
+  Result:= pForm * [ofoBeginEnd, ofoNewKey, ofoFieldLabels, ofoNoFieldLabels];
   if not OldObject then
     Include(Result, ofoBinaryObjects);
   if not OldService then
@@ -514,6 +518,8 @@ procedure OrmTestWithoutMStreams(pLines: TStrings);
 
 begin
   Cut('  MStreams,', 1);
+  { the routine and the blank line behind it }
+  Cut(ORM_MSTREAMS_HELPER, 16);
   { two lines of documentation, [Test], the declaration }
   Cut('    /// <summary>A filled object reads back equal through the MStreams Writer / Reader', 4);
   for var I: Integer:= pLines.Count - 1 downto 0 do

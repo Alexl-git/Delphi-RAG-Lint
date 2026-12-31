@@ -19,8 +19,11 @@ TDLCrashGuardCases.AccessViolationIsKept
 TDLCrashGuardCases.AccessViolationIsKeptOfAnAsyncRun
 TDLCrashGuardCases.FixRunIsJudgedOnStdOut
 TDLCrashGuardCases.HelpTextIsNotACrash
+TDLCrashGuardCases.LostJobOfAnAsyncRunIsNoCleanEnd
 TDLCrashGuardCases.OutputFileIsJudged
 TDLCrashGuardCases.ReasonClassifiesRuns
+TDLCrashGuardCases.SilentRunIsNoResult
+TDLCrashGuardCases.SilentStubFailsTheTest
 TDLCrashGuardCases.StoreIsLimited
 TDLCrashGuardCases.StubCrashFailsTheTest
 TDLFbTurnCases.ChildOfTheHolderDoesNotWait
@@ -28,6 +31,17 @@ TDLFbTurnCases.DeadHolderGivesItBack
 TDLFbTurnCases.EmbedTakesTheTurn
 TDLFbTurnCases.ReleaseFromAnotherThread
 TDLFbTurnCases.SecondProcessWaitsAndSaysWho
+@TDLFbTurnCases.StoodStillIsRepeated
+	.LastTry
+	.NoFault
+	.OtherMessage
+	.SecondTry
+	.TooOften
+	.WithoutTheTurn
+TDLGuiWatchCases.DialogOfAProgram
+TDLGuiWatchCases.DialogOfTheTester
+TDLGuiWatchCases.HangingBodyIsLeftBehind
+TDLGuiWatchCases.WorkingProgramIsLeftAlone
 TDLHarnessSelfTest.ArgumentWithSpaceStaysOne
 TDLHarnessSelfTest.ParamStrRestoredAfterRun
 TDLHarnessSelfTest.ProcessCapturesExitAndStreams

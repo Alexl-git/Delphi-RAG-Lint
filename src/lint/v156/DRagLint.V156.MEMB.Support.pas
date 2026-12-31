@@ -317,7 +317,9 @@ type
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.Text"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure CheckInterface(const AArg, ACall: TTSNode; const AParam: TV154Param);
+    procedure CheckInterface(const AArg, ACall: TTSNode; const ACallee: TSymbol; const AParam: TV154Param);
+    function CalleeKeeps(const ACallee: TSymbol; const AParam: string): Boolean;
+    function BodyOf(const ACallee: TSymbol; out ASource: TBytes): TTSNode;
     /// <param name="ACall"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AFresh"><!-- drag-lint:auto type -->Boolean</param>
     /// <param name="AInterface"><!-- drag-lint:auto type -->Boolean</param>
@@ -924,31 +926,24 @@ end;
 function TMembRun.CalleeOnlyReads(const ACallee: TSymbol; const AParam: string): Boolean;
 var
   Key    : string;
-  Parsed : TParsedFile;
+  Source : TBytes;
   Routine, Use: TTSNode;
   Found  : TList<TTSNode>;
 begin
   Key:= Format('%d:%s', [ACallee.Id, LowerCase(AParam)]);
   if FReadOnly.TryGetValue(Key, Result) then Exit;
   Result:= False;
-  if (not ACallee.IsVirtual) and (ACallee.ImplStartLine > 0) then
+  Routine:= BodyOf(ACallee, Source);
+  if not Routine.IsNull then
   begin
-    Parsed:= TAstParseCache.Get(FCtx.Store.GetFilePath(ACallee.FileId));
-    if Parsed.Tree <> nil then
-    begin
-      Routine:= RoutineAt(Parsed.Tree.RootNode, ACallee.ImplStartLine, ACallee.ImplEndLine);
-      if (not Routine.IsNull) and SameText(LastName(Trim(NodeText(Routine.ChildByField('header').ChildByField('name'), Parsed.Src))), ACallee.Name) then
-      begin
-        Found:= TList<TTSNode>.Create;
-        try
-          AddUses(Routine, AParam, Parsed.Src, Found);
-          Result:= True;
-          for Use in Found do
-            if not ReadOnlyUse(Use, Parsed.Src) then Result:= False;
-        finally
-          Found.Free;
-        end;
-      end;
+    Found:= TList<TTSNode>.Create;
+    try
+      AddUses(Routine, AParam, Source, Found);
+      Result:= True;
+      for Use in Found do
+        if not ReadOnlyUse(Use, Source) then Result:= False;
+    finally
+      Found.Free;
     end;
   end;
   FReadOnly.Add(Key, Result);
@@ -992,14 +987,52 @@ begin
   if not After then Result:= '';
 end;
 
-procedure TMembRun.CheckInterface(const AArg, ACall: TTSNode; const AParam: TV154Param);
+{ The body of a routine that no descendant can replace; null when it cannot be read. }
+function TMembRun.BodyOf(const ACallee: TSymbol; out ASource: TBytes): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  if ACallee.IsVirtual or (ACallee.ImplStartLine <= 0) then Exit;
+  var Parsed: TParsedFile:= TAstParseCache.Get(FCtx.Store.GetFilePath(ACallee.FileId));
+  if Parsed.Tree = nil then Exit;
+  var Routine: TTSNode:= RoutineAt(Parsed.Tree.RootNode, ACallee.ImplStartLine, ACallee.ImplEndLine);
+  if Routine.IsNull or not SameText(LastName(Trim(NodeText(Routine.ChildByField('header').ChildByField('name'), Parsed.Src))), ACallee.Name) then Exit;
+  ASource:= Parsed.Src;
+  Result := Routine;
+end;
+
+{ 2.16: the callee puts the parameter into a variable of its own or into a field, on every way through it: that takes the reference which the
+  call does not take, and it is released with the variable. }
+function TMembRun.CalleeKeeps(const ACallee: TSymbol; const AParam: string): Boolean;
+const
+  MAY_BE_SKIPPED: array [0..5] of string = ('if', 'ifElse', 'case', 'try', 'exceptionHandler', 'lambda');
+begin
+  Result:= False;
+  var Source: TBytes;
+  var Routine: TTSNode:= BodyOf(ACallee, Source);
+  if Routine.IsNull then Exit;
+  var Found: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    AddUses(Routine, AParam, Source, Found);
+    for var Use: TTSNode in Found do
+    begin
+      if (Use.Parent.NodeType <> 'assignment') or not (Use.Parent.ChildByField('rhs') = Use) or InLoop(Use, Routine) then Continue;
+      var Up: TTSNode:= Use.Parent.Parent;
+      while not Up.IsNull and not SameNode(Up, Routine) and not MatchStr(Up.NodeType, MAY_BE_SKIPPED) do Up:= Up.Parent;
+      if SameNode(Up, Routine) then Exit(True);
+    end;
+  finally
+    Found.Free;
+  end;
+end;
+
+procedure TMembRun.CheckInterface(const AArg, ACall: TTSNode; const ACallee: TSymbol; const AParam: TV154Param);
 var
   Created: string;
 begin
   Created:= FreshClass(AArg);
   if Created <> '' then
   begin
-    if (AParam.Mode = pmConst) and ReferenceCounted(Created) then
+    if (AParam.Mode = pmConst) and ReferenceCounted(Created) and not CalleeKeeps(ACallee, AParam.Name) then
       Emit(RULE_CLASS_PASSED_AS_INTERFACE, SEVERITY_WARNING, Format('%s is created in the argument of the const interface parameter "%s" of %s: ' +
         'the call takes no reference, so the object leaks, or is freed early when the callee takes one', [Trim(Text(AArg)), AParam.Name,
         Trim(Text(CalleeName(ACall)))]), AArg);
@@ -1030,7 +1063,7 @@ begin
     if (Params.Params[I].Mode not in [pmValue, pmConst]) or Params.Params[I].IsUntyped then Continue;
     case Category(LastName(WithoutGenerics(Params.Params[I].TypeText)), Target.FileId) of
       tcClass: if AFresh then CheckFresh(Args[I], ACall, Target, Params.Params[I]);
-      tcInterface: if AInterface then CheckInterface(Args[I], ACall, Params.Params[I]);
+      tcInterface: if AInterface then CheckInterface(Args[I], ACall, Target, Params.Params[I]);
     end;
   end;
 end;

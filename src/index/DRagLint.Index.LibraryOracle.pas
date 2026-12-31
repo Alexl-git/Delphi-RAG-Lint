@@ -727,6 +727,15 @@ type
     /// </remarks>
     function RoutineResultText(const AName: string; const AUsesUnits: TArray<string>; const AScopeType: string;
       const AOwnUses: TArray<string> = nil): string;
+    /// <summary>2.16: the declared type of the one unit-level variable of the library that AName means at a site.</summary>
+    /// <param name="AName">A plain name.</param>
+    /// <param name="AUsesUnits">The units the site can see, lower case.</param>
+    /// <param name="AScopeType">The library ancestor of the enclosing class, '' for none; its member AName hides the variable.</param>
+    /// <param name="AOwnUses">The units of the file's own uses clauses.</param>
+    /// <returns>The type name; '' when no or more than one variable answers, the type is no plain name, or the site
+    /// means another type by that name than the unit of the variable does.</returns>
+    function VariableTypeText(const AName: string; const AUsesUnits: TArray<string>; const AScopeType: string;
+      const AOwnUses: TArray<string>): string;
     /// <summary>1.69 E-RENAME-RESIDUE: the type a member of a LIBRARY generic instance stands for at the site --
     /// the instance's type argument substituted for the generic parameter the member is declared with
     /// (`TList&lt;TItem&gt;` + `Items` / `First` -> `TItem`; AMember '' = the `indexed default` property).</summary>
@@ -854,6 +863,13 @@ type
     /// parameter.</returns>
     function MemberResultText(const ATypeText, AMember: string; const ATypeUses, ASiteUses: TArray<string>;
       AElement: Boolean): string;
+    /// <summary>2.16: the declared type of a property as the library writes it, also when the site cannot name that type
+    /// (`property Font;` in a unit without Vcl.Graphics). For display and storage; a name to resolve comes from MemberResultText.</summary>
+    /// <param name="ATypeText">The library class the property is looked up from.</param>
+    /// <param name="AProperty">The name of the property.</param>
+    /// <param name="ATypeUses">The lower-cased uses of the unit that wrote ATypeText.</param>
+    /// <returns>A type name; '' when the class or property is not exactly one, or the type is more than a name.</returns>
+    function PropertyTypeAsWritten(const ATypeText, AProperty: string; const ATypeUses: TArray<string>): string;
     /// <summary>Outcome counters since Create.</summary>
     property Stats: TOracleStats read FStats write FStats;
     /// <summary>149 RB2 item 3: the calling file's OWN uses (lower-cased, both sections), set by
@@ -2109,6 +2125,24 @@ begin
   end;
 end;
 
+function TLibraryOracle.VariableTypeText(const AName: string; const AUsesUnits: TArray<string>;
+  const AScopeType: string; const AOwnUses: TArray<string>): string;
+var
+  C, Declared, Meant: TLibCand;
+  Hit: TSymbol;
+  Why: string ;
+begin
+  Result:= '';
+  if Length(FStores) = 0 then Exit;
+  var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
+  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, AName, Hit) then Exit;
+  if (BareUnitLevel(AName, AUsesUnits, AOwnUses, C) <> 1) or (C.Kind <> skVarDecl) then Exit;
+  { the type is written in the unit of the variable: the text answers only where the site means the same type by it }
+  var Text: string:= Trim(C.Sig);
+  if IsValidIdent(Text) and PickType(Text, LibraryUses(C.Store, C.FileId), Declared, Why) and PickType(Text, Visible, Meant, Why)
+     and SameText(Declared.QName, Meant.QName) then Result:= Text;
+end;
+
 function SplitTopLevel(const AText: string): TArray<string>;
 begin
   Result:= [];
@@ -2431,7 +2465,7 @@ function TLibraryOracle.NamesSameType(const AText: string; const ADeclUses, ASit
 begin
   Result:= False;
   if (Length(FStores) = 0) or not IsValidIdent(AText, True) then Exit;
-  if CharInSet(TypeFamily(AText), ['n', 's']) then Exit(True);
+  if CharInSet(TypeFamily(AText), ['n', 's']) or MatchText(AText, ['Boolean', 'ByteBool', 'WordBool', 'LongBool']) then Exit(True);
   var Declared: string:= BindTypeName(AText, 0, ADeclUses, nil);
   Result:= (Declared <> '') and SameText(Declared, BindTypeName(AText, 0, ASiteUses, nil));
 end;
@@ -2467,6 +2501,19 @@ begin
     end;
   end;
   if NamesSameType(Text, TextUses, ASiteUses) then Result:= Text;
+end;
+
+function TLibraryOracle.PropertyTypeAsWritten(const ATypeText, AProperty: string; const ATypeUses: TArray<string>): string;
+var
+  C  : TLibCand;
+  Hit: TSymbol ;
+  Why: string  ;
+begin
+  Result:= '';
+  if (Length(FStores) = 0) or not PickType(ATypeText, ATypeUses + [IMPLICIT_ROOT_UNIT, 'sysinit'], C, Why)
+     or not DeclaringMember(C, AProperty, Hit) or (Hit.Kind <> skProperty) then Exit;
+  var Text: string:= MemberTypeText(Hit);
+  if IsValidIdent(Text, True) and not SameText(Text, 'array') then Result:= Text;
 end;
 
 function TLibraryOracle.TemplateNamesVisible(const ACands: TArray<TSymbol>; const AParams, ASiteUses,

@@ -77,6 +77,11 @@ type
     /// <param name="pSource">The form the code was read from; with its project index also the routines of the units it uses count.</param>
     /// <returns>The names; none for a form or class that inherits from another one of the project, which may declare them.</returns>
     function MissingFrom(const pCode: string; pSource: TFrFormCode): TArray<string>;
+    /// <summary>The names in some code that this form does not know and the project index knows from elsewhere: a component or member of
+    /// another form, or something of a unit this one does not use.</summary>
+    /// <param name="pCode">Stored event code of an unknown origin.</param>
+    /// <returns>The names; none without a project index, and none for a form or class that inherits from another one.</returns>
+    function NamesOfOthers(const pCode: string): TArray<string>;
     /// <summary>True when the form or its unit declares the name.</summary>
     /// <param name="pName">A component, a member of the form class or a name of the unit.</param>
     /// <returns>Case does not matter.</returns>
@@ -124,6 +129,15 @@ const
   VISUAL_PROPS: array [0..6] of string = ('Width', 'Height', 'TabOrder', 'Caption', 'ClientHeight', 'ClientWidth', 'Align');
   SQL_ROUTINE = 'SELECT DISTINCT F."path" FROM "symbols" S JOIN "files" F ON F."id" = S."file_id" JOIN "symbols" U ON U."id" = S."parent_id" ' +
     'WHERE S."name" = :N COLLATE NOCASE AND S."kind" IN (''procedure'', ''function'') AND U."kind" = ''unit'' AND S."impl_start_line" > 0 ORDER BY 1';
+
+  { what the project declares under a name: members and components of a class or form, and the names of a unit }
+  SQL_DECLARED = 'SELECT DISTINCT U."kind", F."path" FROM "symbols" S JOIN "files" F ON F."id" = S."file_id" JOIN "symbols" U ON U."id" = S."parent_id" ' +
+    'WHERE S."name" = :N COLLATE NOCASE AND (U."kind" = ''unit'' OR S."kind" = ''component'' OR (S."kind" IN (''field'', ''method'') ' +
+    { a member of another class says nothing: a class can have a method Exit or Format }
+    'AND U."name" COLLATE NOCASE IN (SELECT O."class_name" FROM "dfm_objects" O WHERE O."ordinal" = 0))) ORDER BY 1, 2';
+  KIND_UNIT = 'unit';
+  { the parameters of the field events are names of the handler itself }
+  EVENT_PARAMS: array[0..3] of string = ('Sender', 'Text', 'DisplayText', 'DataSet');
 
 { TFrUnitRoutines }
 
@@ -386,6 +400,39 @@ begin
         VIsKnown := VIsKnown or FFormUnit.HasWord(TPath.GetFileNameWithoutExtension(VFile));
     end;
     if not VIsKnown then
+      Result := Result + [VName];
+  end;
+end;
+
+function TFrFormCode.NamesOfOthers(const pCode: string): TArray<string>;
+var
+  VQuery: TFDQuery;
+  VName: string;
+  VIsElsewhere, VIsKnown: Boolean;
+begin
+  Result := nil;
+  if FIsInherited or (FIndex = nil) then
+    Exit;
+  for VName in EventOuterNames(pCode) do
+  begin
+    if Declares(VName) or MatchText(VName, EVENT_PARAMS) then
+      Continue;
+    VIsElsewhere := False;
+    VIsKnown := False;
+    VQuery := TFDQuery.Create(nil);
+    try
+      VQuery.Connection := FIndex;
+      OpenWide(VQuery, SQL_DECLARED, [VName]);
+      while not VQuery.Eof do
+      begin
+        VIsElsewhere := True;
+        VIsKnown := VIsKnown or (SameText(VQuery.Fields[0].AsString, KIND_UNIT) and FFormUnit.HasWord(TPath.GetFileNameWithoutExtension(VQuery.Fields[1].AsString)));
+        VQuery.Next;
+      end;
+    finally
+      VQuery.Free;
+    end;
+    if VIsElsewhere and not VIsKnown then
       Result := Result + [VName];
   end;
 end;

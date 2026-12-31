@@ -75,6 +75,12 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   `%ProgramData%\drag-lint-tests\crashes\av-<time>-p<pid>-<tag>\` (`DL_CRASH_KEEP=<folder>` for another place); the red
   check names it. At most 20 cases (the oldest goes), 3 per tester process, 50 MB of work files per case; `run.txt` names
   what was left out. Unit `DLT.CrashKeep`.
+* **An engine that ends with exit code 0 and writes nothing** (no text on either stream, no `--output` file) has given no
+  result. The test is red with `ENGINE WITHOUT OUTPUT` (`TDLCrashGuard.SilentReason`; 2.16). Asked of `index`, `lint`, `lint-all`,
+  `query` and `sql`, which always write; other verbs print rows only and can have none (`migrate-dbs` with nothing to do).
+* **A window test that stands still ends after three minutes** (2.16): no processor time and no program that came or went.
+  The red text has the texts of its windows and the folder `stuck\stuck-<time>-<pid>-<tag>\` beside `crashes\`, with
+  `windows.txt` and one picture per window (20 cases stay). `DLTESTER_STUCK_SEC` = the limit. Unit `DLT.GuiWatch`.
 * **`--exe <32-bit drag-lint.exe>` works.** The tester is a 64-bit program, so it reads an index with its own
   `sqlite3.dll` (`TDLCompanions.Sqlite64`), never with the one beside a 32-bit engine. A new test that loads a DLL, or gives
   one to a 64-bit test program, takes the folder from `TDLCompanions.Folder64`.

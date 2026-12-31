@@ -58,7 +58,7 @@ comment is text. A calculated field comes after the fields its body names; a cyc
   `begin .. end` block that may be the region without its markers; a local name, a parameter or an inline variable that
   hides a component the code uses; a calculation that calls `Exit` while the block of another field follows; a body with a compiler directive, an open comment or string, or non-ASCII text;
   a body that does not parse inside the handler; a macro for a field the dataset does not have.
-* Skipped: an event with stored code and no handler in the DFM. No handler is created and no event assigned: do that in
+* Skipped: an event with stored code and no handler in the DFM. No handler is created and no event assigned: [[repo-sync-events]] `--from-repository` does both in one step, or do that in
   the form designer and run again. A dataset without a resolvable table is skipped too.
 * Noted: hand code that can `Exit` before the region or assigns the same field; a region that can `Exit` before the hand
   code behind it; code the handler already holds by hand,

@@ -1464,7 +1464,14 @@
 #   2026-12-30 INT35 (2.15.0, hash only, no version step): Core.Indexer and Index.NonUnit word the lines about an include with a syntax error in another way; nothing that is extracted changes.
 #   The same sources (tests\lint-project and broken includes) indexed by the 2.14.0 code and by this one: 86 of 86 tables equal, 20 of them empty; files and schema_meta (times) left out.
 # superseded: 2.14.0|de8b90e318e3e32924fc59337d04d17de760c3152ce498754c569909950e49f9
-2.14.0|df84b2840ce19f42ca1779c423446c673bb191f9325623a4401489b5ed514fd2
+#   2026-12-31 2.14.0 -> 2.16.0 (INDEX316, ONE bump for 2.16): fields behind var in a class, exports with parameters, assembler asm, includes that begin with a bare declaration. The 2.16.0 resolver group rides the same re-parse.
+#   2026-12-31 INT36 (2.16.0, hash only, no version step): the INDEX316 sources merged with MEM316, FP316 and SPEED316. No index of 2.16.0 is in use yet; Virtual-TreeView and jcf-pascal-format indexed before and after SPEED316 hold the same rows.
+# superseded: 2.16.0|207b6201c74d1d3ab06de571ff13c7679fa57f0552edf7f47f948142289a54d0
+2.16.0|0b17466b551bd2508b241026111941aaf00aeff5b7f381366d7da45ae331825b
+# superseded: 2.14.0|44bedcf20f72025d79e467e87eff327fceee92f53defa7063ff4b48911cf7e5e
+#   2026-12-31 INT36 (2.16.0, hash only, no version step): MEM316 limits --workers of the 32-bit engine to 8 in Core.Indexer; nothing that is extracted changes.
+#   The same sources (tests\lint-project and broken includes) indexed by the 2.15.0 engine and by this one: 86 of 86 tables equal, 20 of them empty; files and schema_meta (times) left out.
+# superseded: 2.14.0|df84b2840ce19f42ca1779c423446c673bb191f9325623a4401489b5ed514fd2
 # superseded: 2.11.0|b8ba82ef8ff4cec7694fe0eb5b58f2be900736c392ea58cc6abb16d51452d384
 #   no version step: only the helper chosen for a cast changed in Index.CallResolver (resolver 2.12.0); src\index indexed with the engine before and after holds the same rows in every table but files and schema_meta.
 # superseded: 2.11.0|c2064105ca1bf91e8c5f202778de8d468a77226d45e079caa387036b56d33988

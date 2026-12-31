@@ -882,7 +882,16 @@ type
     function  IsDirty(const APath: string): Boolean;
     function  EditorLines(const APath: string): TArray<string>;
     function  ShownOf(AState: TObject): string;
+    procedure SendFormFindings(AState: TObject; const APath, AJson: string; AGen: Integer);
     procedure DocClosed(const APath: string);
+  public
+    /// <summary>Sends the client a set of findings of the proxy itself (2.16: the reason for missing project settings) as if DelphiLSP
+    /// had published it: with the findings of drag-lint attached, now and in every later set, until DelphiLSP publishes its own.</summary>
+    /// <param name="ABody">A textDocument/publishDiagnostics notification, JSON without a header.</param>
+    /// <returns>False when ABody is no such notification; nothing was sent then.</returns>
+    /// <remarks>Any thread; takes the client lock and then the lock of the sets, as every other publish.</remarks>
+    function PublishForServer(const ABody: string): Boolean;
+  private
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto -->C&gt;S: with MergeDiagnostics, didChange marks the document dirty and
@@ -1388,8 +1397,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FinishServerFrame: TBytes;
-    /// <summary>Ends both lanes and the full check: no further job is taken, the job that runs and its thread are waited for.</summary>
-    /// <param name="ATimeoutMs">How long to wait for all together.</param>
+    /// <summary>Ends both lanes, the full check and the watchers of the re-index runs: no further job is taken, the job that runs and the threads are waited for.</summary>
+    /// <param name="ATimeoutMs">How long to wait for the lanes and the full check together, and then for the watchers of each server.</param>
     /// <returns>False when a thread was still there then; the program must end without its finalization.</returns>
     /// <remarks>For the end of the process: afterwards queued work is never run. The engine stays valid for the relay
     /// pumps, which nobody joins.</remarks>
@@ -1709,6 +1718,7 @@ type
     FPath   : string;
     FText   : TArray<string>; { the text on disk the lines of FOurs belong to; nil = not known }
     FQuick  : string;         { the last subset (JSON array), in FText too }
+    FForm   : Boolean;        { 2.16: findings of its form file are at the client }
     FHeld   : THeldFindings;  { the last full set, shown until the next one; valid while FHasFull }
     FClosed : Boolean;        { the file was closed: a lint that still runs shows nothing }
   public
@@ -2468,6 +2478,10 @@ begin
     var Spent: UInt64:= GetTickCount64 - Start;
     if WaitForSingleObject(Thread.Handle, if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> WAIT_OBJECT_0 then Result:= False;
   end;
+  if not Result then Exit;
+  { no lane works any more, so no re-index starts; its watcher waits for a run that can take minutes }
+  for var Lane: TLane in Lanes do
+    if (Lane.FServer <> nil) and not Lane.FServer.StopWatchers(ATimeoutMs) then Result:= False;
 end;
 
 procedure TProxyMergeEngine.SendUnreadFiles;
@@ -4024,11 +4038,69 @@ begin
   if not HasFindings(Result) then Result:= '';
 end;
 
+{ 2.16: the findings the full check of APath has for its form file go to that file; '[]' only takes earlier ones away. Never on
+  the C>S thread. }
+procedure TProxyMergeEngine.SendFormFindings(AState: TObject; const APath, AJson: string; AGen: Integer);
+var
+  Count: Integer;
+begin
+  var St: TDiagState:= TDiagState(AState);
+  var Notif: TJSONObject:= TLspCompletion.FormFindings(APath, AJson, Count);
+  try
+    if Notif = nil then Exit;
+    FDiagLock.Enter;
+    try
+      if (St.FGen <> AGen) or ((Count = 0) and not St.FForm) then Exit;
+      St.FForm:= Count > 0;
+    finally
+      FDiagLock.Leave;
+    end;
+    if Assigned(FClientWriter) then FClientWriter(BuildFrame(TEncoding.UTF8.GetBytes(Notif.ToJSON)));
+  finally
+    Notif.Free;
+  end;
+end;
+
 { C>S: the file was closed. A full check of it ends; what is shown of ours goes, on the slow lane: this thread never writes to the client. }
+function TProxyMergeEngine.PublishForServer(const ABody: string): Boolean;
+begin
+  Result:= False;
+  var Uri, Method: string;
+  var Json:= TJSONObject.ParseJSONValue(ABody);
+  try
+    if (Json is not TJSONObject) or not Json.TryGetValue<string>('method', Method) or (Method <> METHOD_PUBLISH_DIAGNOSTICS) or
+      not Json.TryGetValue<string>('params.uri', Uri) then Exit;
+  finally
+    Json.Free;
+  end;
+  var Path: string:= TLSPServer.FileFromUri(Uri);
+  FClientLocker(
+    procedure
+    begin
+      var Obj: TObject;
+      var Frame: TBytes:= nil;
+      FDiagLock.Enter;
+      try
+        if not FDiagStates.TryGetValue(DocKey(Path), Obj) then
+        begin
+          Obj:= TDiagState.Create(Path);
+          FDiagStates.Add(DocKey(Path), Obj);
+        end;
+        TDiagState(Obj).FBody:= ABody;
+        Frame:= ComposePublish(ABody, TDiagState(Obj).FShown);
+      finally
+        FDiagLock.Leave;
+      end;
+      if Frame <> nil then FClientWriter(Frame);
+    end);
+  Result:= True;
+end;
+
 procedure TProxyMergeEngine.DocClosed(const APath: string);
 var
   Obj: TObject;
   St : TDiagState;
+  ClosedGen: Integer;
 begin
   FDiagLock.Enter;
   try
@@ -4036,6 +4108,7 @@ begin
     St:= TDiagState(Obj);
     St.FClosed:= True;
     Inc(St.FGen);
+    ClosedGen:= St.FGen;
   finally
     FDiagLock.Leave;
   end;
@@ -4044,6 +4117,7 @@ begin
     var
       Publish: TProc;
     begin
+      SendFormFindings(St, APath, '[]', ClosedGen);
       Publish:=
         procedure
         var
@@ -4273,6 +4347,7 @@ begin
       begin
         MergeErrLine(Format('drag-lint lsp --proxy: full-rules %s %d ms %d findings', [Job.Path, GetTickCount64 - Started, Count]));
         ApplyFullRules(Job, Items, True, Lines);
+        SendFormFindings(Job.State, Job.Path, Json, Job.Gen);
       end
       else
       begin

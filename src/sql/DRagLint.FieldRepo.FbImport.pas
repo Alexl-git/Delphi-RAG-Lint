@@ -125,7 +125,8 @@ function ImportFromFirebird(const pConnectionString: string; pTarget: TFDConnect
 /// CharacterSet=UTF8 are added when absent.</param>
 /// <param name="pDatabase">Receives the Database value only (never the password).</param>
 /// <returns>An OPEN connection; the caller owns Close/Free.</returns>
-/// <exception cref="EFDDBEngineException">The server refuses the connection (the half-made connection is freed).</exception>
+/// <exception cref="EFbOpenError">The database is not opened; the message names it and says why (FbOpenProblem). The exception of
+/// FireDAC is its inner exception; the half-made connection is freed.</exception>
 /// <exception cref="EFbConnStringError"><!-- drag-lint:auto exc -->via DRagLint.Sql.FbConnString.RequireFbConnectionSafe: %s is not allowed in --connection: this verb only reads a database and never creates, drops or re-opens one</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -396,6 +397,8 @@ begin
       { RG-DIALECT (v166 RG-C): a dialect 1 database answers FireDAC's SET BIND with a message about TIME }
       if FbDialectRefusal(E.Message, pDatabase) <> '' then
         Exception.RaiseOuterException(EFbConnStringError.Create(FbDialectRefusal(E.Message, pDatabase)));
+      if E is EFDDBEngineException then
+        Exception.RaiseOuterException(EFbOpenError.Create(FbOpenProblem(E.Message, pConnectionString)));
       raise;
     end;
   end;

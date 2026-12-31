@@ -11,7 +11,18 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.
   A `--wait` that is no whole number is an error (exit code 3); it also meant 5 seconds.
 
-## v2.16.0 -- unreleased
+### Forms
+- **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
+  becomes as large as its controls need when there is room around it, and what stands behind it moves. A control that fills the rest gives at most a quarter of its size.
+  The form grows only up to `--max-client-width` / `--max-client-height`. Reports have more findings than before: the ones that cannot be repaired are listed with the reason.
+- Form Check with a changed font also compares `dfm-control-cut-at-open`; it was left out.
+
+### Field repository
+- **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
+
+## v2.16.0 -- 2026-12-31
+
+The index of every project and library is made again once after this update.
 
 ### Command line
 - **Changed exit code, check your scripts:** `lint --fix --apply` and `lint-all --fix --apply` end with **1 instead of 0** when a change was refused or left out:
@@ -31,6 +42,69 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `FATAL` with exit code 3, sometimes after a whole build, and a copy of the file was left behind. With several files, none is changed.
 - **`undo-change` takes back more:** also `rename`, `document --apply` and `font-replace --apply`. These commands print the line to do it.
 - RAD Studio: the messages after a repair show what was written and what was refused; an engine error shows the line with the reason.
+
+### Language server
+- **Our language server in RAD Studio works for every project.** `lsp --proxy` gave DelphiLSP the settings of a project only when RAD Studio had
+  written `<Project>.delphilsp.json`, which it does not do while our server is selected: a new project had two entries as completion. Now
+  the settings are made from the `.dproj` when that file is missing, unusable or older than the project. No file is written and nothing is
+  compiled. Where it is not possible, a warning at the first line of the file says why.
+- Go to definition of a member (`List.Add`) leads to the member of the class of the value, in the project or the library, and no longer lists
+  every routine of that name.
+- Go to definition and Find references also answer when the caret stands directly behind the name.
+- Findings of a form that the full check of its unit reports stand at the form file, no longer at the same line number of the unit.
+
+### Index
+- **Fields behind `var` in a class or record** (`private var FOne: Integer;`) are fields. They were unit variables, so nothing found their class. A `class var` stays a variable.
+- **`exports Leak(P: Pointer) name 'LeakA', ...`**: a parameter list, or `resident`, no longer makes the rest of the list a syntax error; every name leads to its routine.
+- `function A: Integer; assembler asm ... end;`: the missing semicolon before `asm`, which Delphi accepts, no longer hides the routine behind it.
+- **An include file that begins inside a section of its unit** (`type`, `const`, `var` or `resourcestring` stands in the unit, the first declaration in the file) is read with that word in mind. Its first declarations were lost.
+- `TFoo.Create` no longer leads to `class constructor Create`, nor `Destroy` to `class destructor Destroy`: nobody calls those by name.
+- Calls and properties in the main block of a program and in `initialization` lead into the library, as those in a routine did: `List.Sorted := True`, `Grid.OnClick := Handler`.
+- `with Application do OnException := Form1.Caught;`: a `with` over a variable of the library finds its members.
+- **`property Align;`** (declared again without a type): the type is stored while the index is made, also when it comes from a class of the library. `proptree`
+  stored it while it ran; it only reads now, as every report does. `--no-write-back` is still accepted and changes nothing.
+
+### Forms
+- **form-remove-container** takes away containers with `Align` and `Anchors`, and containers whose controls have them: the controls get the values that keep them at the same pixels at every size of the form. When a place cannot be calculated, the answer says why. `TRzPanel` of Raize is new.
+- **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.
+- The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
+- **`dfm-control-outside-parent` counts stacks.** Controls with `alTop`, `alBottom`, `alLeft` or `alRight` are added up with their margins; what no longer fits into the parent is reported. Code that sets the text, colour or `Visible` of a control or its parent no longer silences the rule.
+- There are 901 rules, 434 on by default, 168 with a fix.
+- **New rule `dfm-control-cut-at-open`** (on): a control or stack ends outside its parent at the size the window opens with, although a larger window shows it.
+- `form-check` names every control that ends outside its parent by the numbers of the form file and has no finding, with the reason.
+
+### Field repository
+- `repo setup-like` takes the character set of the target connection from the form or data module that has the connection; `--charset <name|none>` states it. New text fields then have the class that connection asks for.
+- A Firebird database that cannot be opened: one message says which database, why, and what Firebird said. `repo compare-db` names both databases also then.
+- `repo gen-orm` / `repo update-orm --field-labels on` write the short and long label as an attribute of the property; `update-orm` and `check-all` name labels that no longer match.
+- `repo sync-events --from-repository` writes the field events of the repository into a form, handler and code in one step; a second run changes nothing. `--undo` takes the last run back. In RAD Studio: Field Repository > Write Field Events into Dataset..., Undo Field Events of This Form.
+- New: `repo runtime-sources` lists the data sources a program connects in code, for example through view models, and those nobody connects.
+- The demo with three tiers (`demos\OrderDesk\tiers`) compiles again with units that `repo gen-orm` and `repo gen-dataservice` write into empty folders. Since 2.15.0 `IThreadStorage` stands in `uMicThreadStorage`, and the demo did not know that. A test now writes the units anew and compares them.
+
+### Editor and engine
+- **`lint-all` takes 13 to 39 % less processor time** with the same findings: all rules read a syntax tree from one walk, compiled patterns are kept, and the check for Delphi 13 operators reads a unit once.
+- **The 32-bit engine can use 4 GB of addresses** instead of 2, so larger projects fit. Its findings are those of the 64-bit engine.
+- **A command that runs out of memory never looks finished.** It says `FATAL: out of memory` and ends with exit code 3, and the 32-bit engine names the 64-bit one. Before, `query find --decl-contains` could print a part of its matches with exit code 0, and other commands could end with 1, which means "nothing found".
+- `query find --decl-contains` needs less memory: 0.4 instead of 1.1 GB on the index of the whole library (32-bit), 0.5 instead of 1.3 GB (64-bit).
+- 32-bit engine: `index --workers` with a high number no longer ends with `Thread creation error`; it takes at most 8 workers.
+- 32-bit engine: `hover` and `check-init` on a large index are fast again. An index of 965 MB did not fit into 2 GB of addresses and was read piece by piece: a hover took 12 seconds, now 2.4.
+- **Programs end their own threads.** The settings program, the viewer, the editor for conversion rules, `lint-all` and `lsp --proxy` wait for their threads when they are closed, with a limit of a few seconds. Closing one during a run no longer leaves a thread behind that can end in an access violation.
+- `lsp --proxy`: a DelphiLSP that does not end after the editor has closed the session is ended after 30 seconds (120 seconds when the editor did not ask for a shutdown). Before, the proxy waited for it without a limit and stayed in memory.
+
+### Fewer wrong findings
+- **Names in include files and in left-out branches.** `unused-parameter`, `write-only-local`, `overwrite-before-read`, `unused-global`, `unused-private-member`, `unused-public-symbol`, `method-could-be-static` and `empty-procedure-body` no longer say "nobody uses this" when the name stands in a file taken in with `{$I ...}`, or in a branch of a conditional that this build leaves out. An include file that is not found can use anything, except one in front of the first declaration of the unit: that is a file of defines.
+- `dictionary-get-without-check` tells the fields of two classes of one unit apart when they have the same name. Before, a field of another type was reported as a dictionary, and a real one was missed.
+- `thread-not-waited-for` (off) sees a loop that waits for a Boolean the thread sets as its last act, and for `Finished`, and a form that cannot be closed while the thread runs (`CanClose := not FBusy`).
+- `review-marker-unused`: a check of one file without an index no longer calls a mark unused when its rule asks the index, such as `query-in-loop`, `member-hides-ancestor-member` or `lossy-cast` (21 rules). Without an index these rules find less, so the mark may be needed.
+- `doc-drift` knows that `Exception.RaiseOuterException(EMine.Create(...))` raises `EMine`.
+- `class-passed-as-interface` (off) is silent when the called routine puts the object into a variable or a field at once: that takes the reference.
+
+### Refactoring
+- `lazy-init --defer`, `narrow-param` and the fix of `redundant-cast` refuse (`unread-code`) when a name they depend on also stands in an include file or in a left-out branch, which the index has not read. Before, the edit could break another build. The rules `parameter-type-too-wide` and `redundant-cast`, which use the same plan, are silent there.
+
+### Known issues
+- `lsp`: a hover takes about 10 % more processor time than with 2.13.1. 2.15.0 has the same.
+- `check-init --max-seconds N` can run about a second longer than N on a large index. 2.15.0 has the same.
 
 ## v2.15.0 -- 2026-12-31
 

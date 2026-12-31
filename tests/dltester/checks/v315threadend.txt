@@ -15,6 +15,7 @@ TDLTV315ThreadEndDepthTest.WrongDepthIsRefused
 TDLTV315ThreadEndRuleTest.ClassOfAnUnusedUnit
 @TDLTV315ThreadEndRuleTest.MarkedLinesOnly
 	.channel
+	.flags
 	.handles
 	.objects
 	.pumps

@@ -33,7 +33,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
   write): the read-only open prepares its statements, every library opener attaches it, every
   read verb answers. Below `SCHEMA_READ_MIN` every opener refuses with one reason --
   `index schema vN is older than this engine reads (vMIN..vCUR); re-index it` -- never an
-  access violation. Writers (`index`, `uses-recover --apply`, proptree write-back) still
+  access violation. Writers (`index`, `uses-recover --apply`) still
   upgrade through `Migrate`. `schema --db <db>` prints the range (text line, JSON keys
   `engine_schema_version`, `engine_schema_read_min`, `schema_readable`). Invariant: every
   table or column added after `SCHEMA_READ_MIN` is additive and probed; a change that cannot

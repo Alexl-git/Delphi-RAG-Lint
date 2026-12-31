@@ -7,7 +7,8 @@ interface
 
 uses
   IuMicObject,
-  iLoggingServiceP;
+  iLoggingServiceP,
+  uMicThreadStorage;
 
 /// <summary>The test database, made anew from orderdesk.sql at the first call.</summary>
 /// <returns>The same storage each time; it lives until the program ends.</returns>
@@ -22,7 +23,6 @@ implementation
 uses
   System.IOUtils,
   FireDAC.Comp.Client,
-  uMicThreadStorage,
   uOrderDeskDb;
 
 var

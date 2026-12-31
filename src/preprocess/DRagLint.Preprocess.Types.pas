@@ -154,6 +154,9 @@ type
     Resolved: TBytes ;
     /// <summary>2.13: the declarations the IFs of this include's own text name, under this host.</summary>
     IfNames : TArray<TPPIfName>;
+    /// <summary>2.16: the word of the declaration section the host has open at the directive (type, const, var, resourcestring) when
+    /// the include begins with a declaration and no such word of its own (`type`, then an include with `TX = class`); else ''.</summary>
+    Section : string;
   end;
 
   /// <summary>INCR18: one ACTIVE {$I} / {$INCLUDE} directive a 'defines-only'

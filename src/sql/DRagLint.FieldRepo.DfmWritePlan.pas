@@ -23,6 +23,10 @@ uses
   DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.DfmWrite;
 
+const
+  /// <summary>How the warning begins that the class of text fields is not certain.</summary>
+  DFMW_TEXT_DOUBT = 'the class of CHAR and VARCHAR fields';
+
 type
   /// <summary>Raised for a selection that cannot be planned: no dataset, an unresolved one, an unknown field.</summary>
   /// <remarks>
@@ -548,6 +552,7 @@ type
     FModuleTargets: TArray<TLookupTarget>;
     FModulesRead: Boolean;
     FConnCharsets: IConnCharsetFinder;
+    FIsCharsetWanted: Boolean; // a dataset of FTextDoubts has a connection whose character set is not known
     FTextDoubts: TStringList; // the datasets whose text classes depend on an unknown character set
     FReads: TStringList; // file=hash of everything read from disk
     FGridTable: Boolean; // the repository has DL_GRID_COLUMNS
@@ -1397,8 +1402,10 @@ begin
   if SameText(pRow.OwnCharset, 'NONE') or (TextClassOf(pRow, CLASS_STRING) <> '') then
     Exit;
   VConn := FConnCharsets.Find(FForm, FDataset.Name);
+  if VConn.Kind = cckUnknown then
+    FIsCharsetWanted := True;
   FTextDoubts.Add(Format('%s %s (%s)', [ExtractFileName(FForm.FileName), FDataset.Name,
-    if VConn.Kind = cckUnknown then VConn.Why else 'the repository does not know the character set of a column']));
+    if VConn.Kind = cckUnknown then VConn.Why else 'connection ' + VConn.Name + ', but the character set of a column is not known']));
 end;
 
 { One warning per plan. }
@@ -1413,9 +1420,11 @@ begin
   VShown := Copy(FTextDoubts.ToStringArray, 0, SHOWN);
   if FTextDoubts.Count > SHOWN then
     VShown := VShown + [Format('and %d more', [FTextDoubts.Count - SHOWN])];
-  FWarnings.Add('the class of CHAR and VARCHAR fields (TStringField or TWideStringField) depends on the character set of the connection, '
+  FWarnings.Add(DFMW_TEXT_DOUBT + ' (TStringField or TWideStringField) depends on the character set of the connection'
+    + (if FIsCharsetWanted then ', ' else ' and of the column, ')
     + 'which is not known: new text fields get the class write-dfm gave them before 2.14, existing ones are not checked: '
-    + string.Join('; ', VShown) + '. State it with --charset <name|none>, or as CharacterSet in the Params of the TFDConnection');
+    + string.Join('; ', VShown) + (if FIsCharsetWanted then '. State it with --charset <name|none>, or as CharacterSet in the Params of the TFDConnection'
+      else '. Give --repo with a repository filled from the database or its script'));
 end;
 
 { The column behind a dataset field; '' = the dataset does not state it. }

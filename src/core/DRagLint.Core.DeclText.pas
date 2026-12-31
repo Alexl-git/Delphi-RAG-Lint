@@ -18,8 +18,7 @@
 
   The cache is per-FILE, not per-symbol, because the caller's access pattern is
   many symbols from few files. It is query-scoped: create one, ask it, free it.
-  Nothing here writes to the store, so a read-only handle (--no-write-back) is
-  unaffected. }
+  Nothing here writes to the store. }
 unit DRagLint.Core.DeclText;
 
 interface
@@ -44,6 +43,7 @@ type
   strict private
     FStore: ISymbolStore                     ;
     FLines: TDictionary<Int64, TArray<string>>;
+    FHeld : Integer; { lines in FLines }
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: nil;
     /// ReadSourceFileLines(Path).</returns>
@@ -134,6 +134,8 @@ begin
 end;
 
 function TDeclTextReader.LinesOf(AFileId: Int64): TArray<string>;
+const
+  MOST_LINES = 500_000; { of all files held, about 60 MB }
 var
   Path: string;
 begin
@@ -146,6 +148,7 @@ begin
       try
         Result:= ReadSourceFileLines(Path); { GitHub #16: BOM-aware }
       except // a pure query with no report channel; '' already means "unknown" to every caller
+        on EOutOfMemory do raise; { 2.16: no fault of the file; the answer would be short without a word }
         on E: Exception do
           { A source file that exists but cannot be READ -- locked by the IDE,
             permissions, a bad encoding -- must degrade the symbols in THAT
@@ -159,6 +162,13 @@ begin
   end;
   // Cached even when nil, so an unreadable file is attempted ONCE per query
   // rather than once per symbol declared in it.
+  { 2.16: the lines of a whole library took 1.1 GB. The callers ask file by file, so it costs little to start again. }
+  Inc(FHeld, Length(Result));
+  if FHeld > MOST_LINES then
+  begin
+    FLines.Clear;
+    FHeld:= Length(Result);
+  end;
   FLines.Add(AFileId, Result);
 end;
 

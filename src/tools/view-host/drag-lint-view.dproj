@@ -68,6 +68,7 @@
         <DCCReference Include="..\..\common\DRagLint.UI.CmdHelp.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.Model.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.ThreadEnd.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.EurekaLogStart.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.EurekaLogStarted.pas"/>
         <BuildConfiguration Include="Base">

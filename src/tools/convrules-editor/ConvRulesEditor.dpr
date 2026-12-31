@@ -58,6 +58,7 @@ uses
   , ConvRules.WorkList in 'ConvRules.WorkList.pas'
   , ConvRules.ConvertRun in 'ConvRules.ConvertRun.pas'
   , DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas'
+  , DRagLint.Core.ThreadEnd in '..\..\core\DRagLint.Core.ThreadEnd.pas'
   , ConvRules.ConvertRequest in 'ConvRules.ConvertRequest.pas'
   , ConvRules.ConvertBatch in 'ConvRules.ConvertBatch.pas'
   , ConvRules.ConvertRunner in 'ConvRules.ConvertRunner.pas'

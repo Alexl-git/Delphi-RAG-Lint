@@ -85,7 +85,8 @@ type
     Source: TFslPlace;
     /// <summary>The dataset to set up.</summary>
     Target: TFslPlace;
-    /// <summary>The BDE policy of the target form.</summary>
+    /// <summary>The BDE policy of the target form, and in Charset the character set of the connection of the dataset to set up;
+    /// '' = as the forms state it.</summary>
     Bde: TDfmwBdeRules;
   end;
 
@@ -137,6 +138,8 @@ type
     procedure StepFields;
     function FieldItems(const pPlan: TDfmwPlan): TArray<Integer>;
     function IsHiddenInSource(const pItem: TDfmwItem): Boolean;
+    procedure NoteTextDoubt(const pPlan: TDfmwPlan);
+    function IsClassOfConnection(const pClass: string): Boolean;
     procedure TakeSourceClass(var pPlan: TDfmwPlan; pItem: Integer);
     procedure StepColumns;
     procedure StepEvents;
@@ -211,7 +214,7 @@ function SetupLikeJournal(const pForm: string): string;
 /// <param name="pForm">The .dfm file of the target.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EFslRefused">There is no such run, a backup is missing, or a file was changed since.</exception>
-function UndoSetupLike(const pForm: string): TArray<string>;  // dl:ok doc-drift@0fbe -- REVIEWED 2026-12-30 LIKETHAT314: raised through Exception.RaiseOuterException, which the rule does not follow
+function UndoSetupLike(const pForm: string): TArray<string>;
 
 implementation
 
@@ -221,6 +224,7 @@ uses
   System.Hash,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.ConnCharset,
   DRagLint.FieldRepo.Migrate,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DfmReadInherit,
@@ -246,6 +250,7 @@ const
   JOURNAL_SCHEMA = 'repo-setup-like-undo/1';
   JOURNAL_EXTENSION = '.setup-like-undo.json';
   KEY_BREAK = '|';
+  CLASS_WIDE_STRING = 'TWideStringField';
   LINE_FEED = 10;
   BLANK = 32;
   SOURCE_CAPTION = 'DL_GRID_COLUMNS.CAPTION';
@@ -354,6 +359,9 @@ begin
   FOptions.Source.FileName := ExpandFileName(FOptions.Source.FileName);
   FOptions.Target.FileName := ExpandFileName(FOptions.Target.FileName);
   CheckFiles;
+  { asked here: a data module in another folder has no copy beside the working copy }
+  if FOptions.Bde.Charset = '' then
+    FOptions.Bde.Charset := NewConnCharsetFinder('').Find(LoadDfmForm(FOptions.Target.FileName), FTarget.Name).Name;
   FFolder := TPath.Combine(TPath.GetTempPath, 'dl-like-' + TGuid.NewGuid.ToString.Trim(['{', '}']));
   CreateFolderIfMissing(FFolder);
   CopyTarget;
@@ -816,6 +824,13 @@ begin
           Result := Result or SameText(VPair.Name, PROP_VISIBLE);
 end;
 
+{ True when a text class follows from the character set of the connection: TStringField with a narrow one, TWideStringField with any
+  one the planner gives it for. TStringField with UTF8 or none can also mean that the character set of the column is not known. }
+function TSetupLike.IsClassOfConnection(const pClass: string): Boolean;
+begin
+  Result := (FOptions.Bde.Charset <> '') and (SameText(pClass, CLASS_WIDE_STRING) or (ConnCharsetOf(FOptions.Bde.Charset).Kind = cckNarrow));
+end;
+
 { The repository knows the kind of value, the source the exact class: a TSmallintField stays one. Only between datasets of one
   class, which give the same classes for the same column. }
 procedure TSetupLike.TakeSourceClass(var pPlan: TDfmwPlan; pItem: Integer);
@@ -826,6 +841,12 @@ begin
   VClass := FSource.Fields[SourceIndex(FieldNameOfBlock(pPlan.Items[pItem].Block))].FieldClass;
   if SameText(VOld, VClass) then
     Exit;
+  if IsStringClass(VOld) and IsStringClass(VClass) and IsClassOfConnection(VOld) then
+  begin
+    Note(Format('%s is a %s where the source has a %s: the connection has the character set %s', [pPlan.Items[pItem].Component, VOld, VClass,
+      UpperCase(FOptions.Bde.Charset)]));
+    Exit;
+  end;
   if not SameText(FSource.DatasetClass, FTarget.DatasetClass) then
   begin
     Note(Format('%s is a %s where the source has a %s: the datasets are of different classes', [pPlan.Items[pItem].Component, VOld, VClass]));
@@ -834,6 +855,26 @@ begin
   pPlan.Items[pItem].FieldClass := VClass;
   pPlan.Items[pItem].Block[0] := pPlan.Items[pItem].Block[0].Replace(': ' + VOld, ': ' + VClass);
   pPlan.ChangeSet.Changes[pItem].NewValue := VClass + pPlan.ChangeSet.Changes[pItem].NewValue.Substring(Length(VOld));
+end;
+
+{ One warning when a new text field has the class of the source although the target connection can ask for the other one. }
+procedure TSetupLike.NoteTextDoubt(const pPlan: TDfmwPlan);
+var
+  VLine: string;
+  VItem: TDfmwItem;
+  VIsText, VIsDoubt: Boolean;
+begin
+  VIsText := False;
+  for VItem in pPlan.Items do
+    VIsText := VIsText or ((VItem.Action = dwaInsert) and IsStringClass(VItem.FieldClass));
+  { without a repository the planner knows no column, so it cannot say this itself }
+  VIsDoubt := (FOptions.RepoPath = '') and (FOptions.Bde.Charset <> '') and (ConnCharsetOf(FOptions.Bde.Charset).Kind <> cckNarrow);
+  for VLine in pPlan.Warnings do
+    VIsDoubt := VIsDoubt or VLine.StartsWith(DFMW_TEXT_DOUBT);
+  if VIsText and VIsDoubt then
+    Note('new text fields have the class of the source (TStringField or TWideStringField); a connection with another character set asks for the other one. '
+      + (if FOptions.Bde.Charset = '' then 'The character set is not known: state it with --charset <name|none>, or as CharacterSet in the Params of the TFDConnection'
+        else 'The character set of a column is not known: give --repo with a repository filled from the database or its script'));
 end;
 
 procedure TSetupLike.StepFields;
@@ -869,6 +910,7 @@ begin
   finally
     VRepo.Free;
   end;
+  NoteTextDoubt(VPlan);
   VIsFirst := FTarget.Fields = nil;
   VChosen := nil;
   for VI in FieldItems(VPlan) do

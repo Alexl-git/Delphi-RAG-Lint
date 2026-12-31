@@ -370,6 +370,9 @@ begin
   if pUnit.TryGetValue<TJSONArray>('uses', VArray) then
     for VItem in VArray do
       VTexts := VTexts + ['uses ' + VItem.Value];
+  if pUnit.TryGetValue<TJSONArray>('labels', VArray) then
+    for VItem in VArray do
+      VTexts := VTexts + [VItem.Value];
   Result := string.Join('; ', VTexts);
   if Result = '' then
     Result := 'run repo update-orm to see the difference';

@@ -18,6 +18,9 @@ type
   /// </remarks>
   EFbConnStringError = class(Exception);
 
+  /// <summary>Raised when a Firebird database is not opened; the message names the database and the reason (FbOpenProblem).</summary>
+  EFbOpenError = class(Exception);
+
 const
   /// <summary>FireDAC parameters that create, drop or re-open a database in another mode, or pull in a stored definition.</summary>
   FB_FORBIDDEN_KEYS: array[0..4] of string = ('OpenMode', 'CreateDatabase', 'DropDatabase', 'ConnectionDef', 'ConnectionDefName');
@@ -75,13 +78,34 @@ procedure RequireFbConnectionSafe(const pConnection: string);
 /// </remarks>
 function FbDialectRefusal(const pServerMessage, pDatabase: string): string;
 
+/// <summary>Which database a connection string means, for a message.</summary>
+/// <param name="pConnection">'Database=..;Server=..;User_Name=..;Password=..' pairs.</param>
+/// <returns>'C:\data\x.fdb', 'host:C:\data\x.fdb' or 'host/3051:C:\data\x.fdb'; '' without a Database. Never user or password.</returns>
+/// <remarks>Pure and thread-safe.</remarks>
+function FbPlaceOf(const pConnection: string): string;
+
+/// <summary>One line that says which database was not opened and why.</summary>
+/// <param name="pServerMessage">The message of the exception the connect raised.</param>
+/// <param name="pConnection">The --connection value.</param>
+/// <returns>The place, the reason in plain words, then what Firebird said; without a known reason only the place and what
+/// Firebird said. The caller masks a password Firebird may repeat.</returns>
+/// <remarks>Without a Server the file itself is asked (missing, no right to read, open in another program), so that the reason does
+/// not depend on the language of Windows. The file is opened for reading and closed again; nothing is written. Since 2.16.</remarks>
+function FbOpenProblem(const pServerMessage, pConnection: string): string;
+
 implementation
 
 uses
+  Winapi.Windows,
+  System.IOUtils,
+  System.RegularExpressions,
   System.StrUtils;
 
 const
   KEY_LINE_BREAK = 'line break';
+  KEY_DATABASE = 'Database';
+  KEY_SERVER = 'Server';
+  KEY_PORT = 'Port';
 
 function FbForbiddenKey(const pConnection: string): string;
 var
@@ -116,6 +140,91 @@ begin
     '(in dialect 1 a DATE holds a time, a NUMERIC of more than 9 digits is a DOUBLE PRECISION and "..." is a string, ' +
     'so a dialect 3 rebuild would change the data); migrate a COPY to dialect 3 first (gfix -sql_dialect 3 after ' +
     'reviewing those columns)';
+end;
+
+{ The value of one key; the last one counts, as in the parameters of FireDAC. }
+function LastValueOf(const pConnection, pKey: string): string;
+var
+  VPair: string;
+  VEqual: Integer;
+begin
+  Result := '';
+  for VPair in pConnection.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    VEqual := Pos('=', VPair);
+    if (VEqual > 0) and SameText(Trim(Copy(VPair, 1, VEqual - 1)), pKey) then
+      Result := Trim(Copy(VPair, VEqual + 1, MaxInt));
+  end;
+end;
+
+function FbPlaceOf(const pConnection: string): string;
+var
+  VServer, VPort: string;
+begin
+  Result := LastValueOf(pConnection, KEY_DATABASE);
+  VServer := LastValueOf(pConnection, KEY_SERVER);
+  VPort := LastValueOf(pConnection, KEY_PORT);
+  if (Result <> '') and (VServer <> '') then
+    Result := VServer + (if VPort = '' then '' else '/' + VPort) + ':' + Result;
+end;
+
+{ Why this PC cannot read a database file; '' = it can, or Windows gives a reason that is not known here. }
+function FileProblem(const pFile: string): string;
+var
+  VHandle: THandle;
+  VError: DWORD;
+begin
+  if TDirectory.Exists(pFile) then
+    Exit('this is a folder, not a database file');
+  if not TFile.Exists(pFile) then
+    Exit(if TDirectory.Exists(ExtractFilePath(pFile)) then 'there is no such file' else 'the folder does not exist');
+  VHandle := CreateFile(PChar(pFile), GENERIC_READ, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, 0, 0);
+  if VHandle <> INVALID_HANDLE_VALUE then
+  begin
+    CloseHandle(VHandle);
+    Exit('');
+  end;
+  VError := GetLastError;
+  case VError of
+    ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION: Result := 'the file is open in another program, for example a Firebird server: name the server with Server=';
+    ERROR_ACCESS_DENIED: Result := 'you have no right to read the file';
+  else
+    Result := '';
+  end;
+end;
+
+{ The texts are those of firebird.msg, which is English on every PC. }
+function ReasonOf(const pServerMessage, pServer: string): string;
+begin
+  if ContainsText(pServerMessage, 'network request') then
+    Result := Format('the server %s does not answer: check its name and port, and that Firebird runs there', [pServer])
+  else if ContainsText(pServerMessage, 'user name and password') then
+    Result := 'the user name or the password is wrong'
+  else if ContainsText(pServerMessage, 'not a valid database') then
+    Result := 'the file is no Firebird database'
+  else if ContainsText(pServerMessage, 'on-disk structure') then
+    Result := 'the file is of another Firebird version than the one that opens it'
+  else if ContainsText(pServerMessage, 'I/O error') and (pServer <> '') then
+    Result := 'the server cannot open the file; the path counts on the server, not on this PC'
+  else
+    Result := '';
+end;
+
+function FbOpenProblem(const pServerMessage, pConnection: string): string;
+var
+  VDatabase, VServer, VReason, VSaid: string;
+begin
+  VDatabase := LastValueOf(pConnection, KEY_DATABASE);
+  if VDatabase = '' then
+    Exit('the connection names no Database');
+  VServer := LastValueOf(pConnection, KEY_SERVER);
+  VSaid := Trim(TRegEx.Replace(TRegEx.Replace(pServerMessage, '^(\[[^\]]*\])+', ''), '\s+', ' '));
+  VReason := '';
+  if (VServer = '') and TRegEx.IsMatch(VDatabase, '^([A-Za-z]:|\\\\)') then
+    VReason := FileProblem(VDatabase);
+  if VReason = '' then
+    VReason := ReasonOf(VSaid, VServer);
+  Result := FbPlaceOf(pConnection) + ' cannot be opened: ' + (if VReason = '' then '' else VReason + '. Firebird: ') + VSaid;
 end;
 
 end.

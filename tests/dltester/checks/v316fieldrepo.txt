@@ -1,0 +1,37 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV316DbMessages.C1_CompareNamesBoth
+TDLV316DbMessages.F1_TheFileItself
+TDLV316DbMessages.F2_WhatFirebirdSays
+TDLV316DbMessages.F3_UnknownReason
+TDLV316DbMessages.P1_Place
+@TDLV316FieldLabelsTest.L1_CompilesAndReadsBack
+	.win32
+	.win64
+TDLV316FieldLabelsTest.L2_OffByDefault
+TDLV316FieldLabelsTest.L3_KeepsWhatTheUnitHas
+TDLV316FieldLabelsTest.L4_ChangedLabelIsNamed
+TDLV316FieldLabelsTest.L5_Saved
+TDLV316FieldLabelsTest.L6_Refused
+TDLV316FieldLabelsTest.L7_EditedRegionStays
+@TDLV316RuntimeSourcesTest.S1_Kinds
+	.call
+	.data module
+	.interface
+	.nil
+	.own
+	.parameter
+	.two lines
+	.view model
+TDLV316RuntimeSourcesTest.S2_CountsAndOpen
+TDLV316RuntimeSourcesTest.S3_Json
+TDLV316RuntimeSourcesTest.S4_ChangedSince
+TDLV316RuntimeSourcesTest.S5_NoIndexAndNoWrite
+TDLV316SetupCharset.C1_Stated
+TDLV316SetupCharset.C2_NotStated
+TDLV316SetupCharset.C3_ModuleInAnotherFolder
+TDLV316SetupCharset.C4_PlanId
+TDLV316SetupCharset.C5_WrongValue
+TDLV316SetupCharset.C6_ColumnNotKnown
+TDLV316SetupCharset.C7_SecondRunIsEmpty
+TDLV316SetupCharset.D1_Dialog

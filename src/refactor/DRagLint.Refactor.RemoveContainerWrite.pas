@@ -1,6 +1,6 @@
 unit DRagLint.Refactor.RemoveContainerWrite;
 
-{ drag-lint 2.14: makes the new form file and the new unit from a plan of DRagLint.Refactor.RemoveContainer, proves them, writes both or none, and takes
+{ drag-lint 2.14 (2.16: Align, Anchors): makes the new form file and the new unit from a plan of DRagLint.Refactor.RemoveContainer, proves them, writes both or none, and takes
   the last run back. Bytes that are not part of the plan stay as they are: line ends, code page and layout. }
 
 interface
@@ -42,7 +42,7 @@ function WriteContainerGated(const pOutputs: TArray<TDfmwOutput>; pRequest: TGat
 /// <param name="pJournal">The file of that run; it is removed afterwards.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EContainerWrite">There is no such run, a backup is missing, or a file was changed since. Nothing was written.</exception>
-function UndoContainer(const pJournal: string): TArray<string>;  // dl:ok doc-drift@6a6f -- raised with Exception.RaiseOuterException, which the rule does not see
+function UndoContainer(const pJournal: string): TArray<string>;
 
 implementation
 
@@ -61,6 +61,10 @@ const
   CARRIAGE_RETURN = 13;
   { where a new property goes: before the first of them, which is where Delphi has it }
   AFTER_FONT: array[0..5] of string = ('ParentFont', 'ParentShowHint', 'PopupMenu', 'ShowHint', 'TabOrder', 'Visible');
+  { these new ones follow the place of the control }
+  WITH_PLACE: array[0..2] of string = ('Align', 'Anchors', 'AutoSize');
+  PLACE_LINES: array[0..3] of string = ('Left', 'Top', 'Width', 'Height');
+
 
 type
   TByteEdit = record
@@ -84,6 +88,7 @@ type
     function Find(const pName: string): Integer;
     function PropOf(pObject: Integer; const pName: string): Integer;
     procedure RemoveShell(pObject: Integer);
+    function PlaceOfNew(const pItem: TDfmwObject; const pName: string): Integer;
     procedure Change(const pChange: TContainerChange; pStep: Integer);
     function Merged: TBytes;
   public
@@ -214,6 +219,22 @@ begin
   end;
 end;
 
+{ Where the line of a new property starts. }
+function TFormWriter.PlaceOfNew(const pItem: TDfmwObject; const pName: string): Integer;
+begin
+  Result:= -1;
+  if MatchText(pName, WITH_PLACE) then
+    for var Prop in pItem.Props do
+      if MatchText(Prop.Name, PLACE_LINES) then
+        Result:= NextLine(Prop.ValueEnd);
+  if Result >= 0 then
+    Exit;
+  Result:= NextLine(pItem.Props[High(pItem.Props)].ValueEnd);
+  for var Prop in pItem.Props do
+    if MatchText(Prop.Name, AFTER_FONT) or StartsText('On', Prop.Name) then
+      Exit(LineStart(Prop.Start));
+end;
+
 { pStep = how far the line moves to the left, 0 for a control that is not in the container. }
 procedure TFormWriter.Change(const pChange: TContainerChange; pStep: Integer);
 begin
@@ -232,21 +253,14 @@ begin
     var From:= LineStart(Prop.Start);
     { the blanks in front go with the line }
     for var I:= FEdits.Count - 1 downto 0 do
-      if (FEdits[I].Pos >= From) and (FEdits[I].Pos < Prop.ValueEnd) then
+      if (FEdits[I].Pos >= From) and (FEdits[I].Pos < Prop.ValueEnd) and (FEdits[I].Len > 0) then
         FEdits.Delete(I);
     Add(From, NextLine(Prop.ValueEnd) - From, '');
     Exit;
   end;
   if Item.Props = nil then
     Fail(Item.Start, 'the control has no properties');
-  var Last:= Item.Props[High(Item.Props)];
-  var Before:= NextLine(Last.ValueEnd);
-  for var Prop in Item.Props do
-    if MatchText(Prop.Name, AFTER_FONT) or StartsText('On', Prop.Name) then
-    begin
-      Before:= LineStart(Prop.Start);
-      Break;
-    end;
+  var Before:= PlaceOfNew(Item, pChange.Prop);
   CheckStart(Item.Props[0].Start);
   var Indent:= Item.Props[0].Start - LineStart(Item.Props[0].Start) - pStep;
   var LineEnd:= NextLine(Item.Props[0].Start);

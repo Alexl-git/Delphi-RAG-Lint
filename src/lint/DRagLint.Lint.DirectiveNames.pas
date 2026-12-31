@@ -20,6 +20,9 @@ type
     /// <summary>1-based line of the directive in the asking file; for a name inside an include file the line of the
     /// include directive.</summary>
     Line: Integer;
+    /// <summary>True when it stands in the condition of an IF or ELSEIF directive: the compiler reads its type or size there, the program
+    /// reads no value.</summary>
+    InCondition: Boolean;
   end;
 
   /// <summary>An include directive whose file was not found.</summary>
@@ -61,6 +64,12 @@ type
     /// <param name="ATo">Last line.</param>
     /// <returns>True when it stands there.</returns>
     function Has(const AName: string; AFrom, ATo: Integer): Boolean;
+    /// <summary>As Has, without the names that stand only in the condition of a directive.</summary>
+    /// <param name="AName">The name, without qualifiers; case does not count.</param>
+    /// <param name="AFrom">First line.</param>
+    /// <param name="ATo">Last line.</param>
+    /// <returns>True when an include file of the range names it.</returns>
+    function HasInFile(const AName: string; AFrom, ATo: Integer): Boolean;
   end;
 
 implementation
@@ -95,7 +104,7 @@ type
       FOther  : TList<THiddenName>;   { the words of the left-out branches }
       FUnread : TList<TUnreadInclude>;
     function Find(const AName, ABeside: string; out APath: string): Boolean;
-    class procedure Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>); static;
+    class procedure Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>; AInCondition: Boolean = False); static;
     function IsLeftOut(ALine: Integer): Boolean;
     procedure Take(const AArgument, ABeside: string; ALine: Integer);
     procedure Walk(const AFile: string; AHostLine: Integer);
@@ -142,10 +151,11 @@ begin
   Result:= False;
 end;
 
-class procedure THiddenNameReader.Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>);
+class procedure THiddenNameReader.Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>; AInCondition: Boolean);
 begin
   var One: THiddenName;
   One.Line:= ALine;
+  One.InCondition:= AInCondition;
   for var M: TMatch in TRegEx.Matches(AText, '''[^'']*''|[A-Za-z_]\w*') do
     if not M.Value.StartsWith('''') then
     begin
@@ -156,8 +166,8 @@ end;
 
 function THiddenNameReader.IsLeftOut(ALine: Integer): Boolean;
 begin
-  for var Region: TPpRegionRow in FLeftOut do
-    if not Region.Active and (Region.StartLine < ALine) and (ALine < Region.EndLine) then Exit(True);
+  for var I: Integer:= 0 to High(FLeftOut) do { by index: asked for every word of the file, and a copy of a row copies its texts }
+    if not FLeftOut[I].Active and (FLeftOut[I].StartLine < ALine) and (ALine < FLeftOut[I].EndLine) then Exit(True);
   Result:= False;
 end;
 
@@ -206,7 +216,7 @@ begin
     if M.Value.StartsWith('{$') or M.Value.StartsWith('(*$') then
     begin
       if M.Groups.Count <= Group + 1 then Continue;
-      if MatchText(M.Groups[Group].Value, ['IF', 'ELSEIF']) then Note(M.Groups[Group + 1].Value, Place, FNames)
+      if MatchText(M.Groups[Group].Value, ['IF', 'ELSEIF']) then Note(M.Groups[Group + 1].Value, Place, FNames, True)
       else if MatchText(M.Groups[Group].Value, ['I', 'INCLUDE']) then Take(M.Groups[Group + 1].Value, AFile, Place);
     end
     else if M.Value = ';' then FInUses:= False
@@ -261,6 +271,13 @@ function THiddenNames.Has(const AName: string; AFrom, ATo: Integer): Boolean;
 begin
   for var One: THiddenName in Names do
     if InRange(One.Line, AFrom, ATo) and SameText(One.Name, AName) then Exit(True);
+  Result:= False;
+end;
+
+function THiddenNames.HasInFile(const AName: string; AFrom, ATo: Integer): Boolean;
+begin
+  for var One: THiddenName in Names do
+    if not One.InCondition and InRange(One.Line, AFrom, ATo) and SameText(One.Name, AName) then Exit(True);
   Result:= False;
 end;
 

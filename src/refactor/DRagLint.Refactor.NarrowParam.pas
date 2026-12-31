@@ -147,7 +147,8 @@ type
 /// meaning (ambiguous-type-name); every use is `p.m` read, written or called, or a nil test, with no `with` in the body
 /// (with-body, other-use, no-member-use); each m has a first declaring class in the chain (member-not-in-chain), is
 /// not overloaded (overloaded-member), and an index binding agrees with it (binding-mismatch); the narrow type is not generic (generic-ancestor) and is in scope
-/// or its unit can be added without a cycle (uses-cycle).
+/// or its unit can be added without a cycle (uses-cycle); and no include file and no left-out branch takes the routine as a value or
+/// declares a used member again in a class below the narrow one (unread-code).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ParamTooWide.CollectParamTooWide (DRagLint.Lint.ParamTooWide.pas), DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas)</para>
 /// <para>Calls: DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create, DRagLint.Refactor.NarrowParam.TNarrowPlanner.Run</para>
@@ -247,7 +248,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
-  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Refactor.Preview;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.UnreadText, DRagLint.Storage.SQLite, DRagLint.Refactor.Preview;
 
 const
   CExitOk      = 0;
@@ -306,12 +307,14 @@ type
     FStray    : TDictionary<string, Integer>;  // lowercase name -> StrayReferences' answer
     FAccessors: TDictionary<string, Boolean>;  // every name after `read` / `write` in the index's files; nil = not read yet
     FCurrent  : TDictionary<string, Boolean>;  // 1.68 LINTPERF: lowercase path -> exists and IsFileCurrent, read and hashed once per run
+    FUnread   : TUnreadText;
     function SourceOf(const pPath: string): TMaskedSource;
     function Prepared(const pSql: string): TFDQuery;
     function ClassesNamed(const pName: string): TArray<TChainClass>;
     function ChainOf(const pClass: TChainClass; out pMissing: string): TArray<TChainClass>;
     class function MemberRows(const pClass: TChainClass; const pName: string; out pOverload: Boolean): Integer; static;
     function Scalar(const pSql: string; const pParams: array of const): Int64;
+    function UnreadDoubt(const pRoutine: string; const pChain: TArray<TChainClass>; pDeepest: Integer; const pMembers: TArray<string>): string;
     function IsCallPosition(pFileId: Int64; pLine, pCol: Integer): Boolean;
     function StrayReferences(const pName: string): Integer;
     function CheckRoutine(const pR: TRoutineRow; const pParam: TParamRow; out pVerdict: TVerdict): Boolean;
@@ -387,10 +390,12 @@ begin
   FCallPos:= TObjectDictionary<Int64, TDictionary<Int64, Boolean>>.Create([doOwnsValues]);
   FStray  := TDictionary<string, Integer>.Create;
   FCurrent:= TDictionary<string, Boolean>.Create;
+  FUnread := TUnreadText.Create(FConn);
 end;
 
 destructor TNarrowPlanner.Destroy;
 begin
+  FUnread.Free;
   FCurrent.Free;
   FStray.Free;
   FCallPos.Free;
@@ -907,6 +912,32 @@ begin
   FCurrent.Add(Key, Result);
 end;
 
+{ What the index did not read and what would make the new type wrong: a class below the narrow one that declares a used member in an include
+  file or a left-out branch, or a place there that takes the routine as a value. '' when there is none. }
+function TNarrowPlanner.UnreadDoubt(const pRoutine: string; const pChain: TArray<TChainClass>; pDeepest: Integer; const pMembers: TArray<string>): string;
+begin
+  for var I: Integer:= 0 to pDeepest - 1 do
+  begin
+    var Q: TFDQuery:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= pChain[I].Conn;
+      Q.SQL.Text:= 'SELECT f.path, s.start_line, s.end_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = :i';
+      Q.ParamByName('i').AsLargeInt:= pChain[I].Id;
+      Q.Open;
+      if Q.Eof then Continue;
+      for var Member: string in pMembers do
+      begin
+        Result:= FUnread.InRange(pChain[I].Conn, pChain[I].FileId, Q.Fields[0].AsString, Q.Fields[1].AsInteger, Q.Fields[2].AsInteger, Member, umDeclared);
+        if Result <> '' then Exit(Format('%s; %s may declare its own', [Result, pChain[I].Name]));
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+  Result:= FUnread.InProject(pRoutine, umValue);
+  if Result <> '' then Result:= Result + '; a method pointer there names the old parameter type';
+end;
+
 procedure TNarrowPlanner.Decide(const pR: TRoutineRow; const pParam: TParamRow);  // dl:ok cyclomatic-complexity@d649, too-many-exit-points@92e5 -- one branch per named refusal, documented on the public function (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged); REVIEWED 2026-12-15 v169 INT-ROLL7: one condition replaced by FileCurrent; shape and reason unchanged
 var
   V: TVerdict;
@@ -1045,6 +1076,12 @@ begin
     if Length(ClassesNamed(Narrow.Name)) > 1 then
     begin
       AddRefused(pR, pParam, 'ambiguous-type-name', Format('%s names more than one class', [Narrow.Name]));
+      Exit;
+    end;
+    var Doubt: string:= UnreadDoubt(pR.Name, Chain, Deepest, Members.ToArray);
+    if Doubt <> '' then
+    begin
+      AddRefused(pR, pParam, 'unread-code', Doubt);
       Exit;
     end;
     var Add: string;

@@ -11,7 +11,8 @@ uses
   uMicServerDataService,
   iLoggingServiceP,
   FireDAC.Comp.Client,
-  System.SysUtils;
+  System.SysUtils,
+  uMicThreadStorage;
 
 type
   /// <summary>A data service that also lists and deletes the rows of its table.</summary>

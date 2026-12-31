@@ -482,6 +482,11 @@ if Service.Delete(Rows[0]) then ...
 - **Known limits:** the client units have no List and no Delete (they have `DeleteByKey`); the registration unit registers `IDataService` only, so
   resolve the class, or register `IListDataService` yourself.
 
+### Labels in the row classes: `--field-labels on` (2.16)
+
+`gen-orm` and `update-orm` can write the short and the long label of a column as an attribute of its property. `update-orm` and
+`check-all` then name every label that is no longer the one of the repository. See [[repo-field-marks]].
+
 ### `begin` and `end` around one statement: `--begin-end on` (2.11)
 
 Two lint rules ask for opposite things: `redundant-begin-end` (in the profile `style`) for `if A then B;`, `missing-begin-end` (off by
@@ -683,6 +688,9 @@ changed to `Low` by the control, so a one-value enumeration fails `FirstDiffName
 Since 1.66 regions 10 / 11 write and read a `TDate` / `TTime` column through `TDateTime(fX)`: without the cast
 `WriteB(fX)` is ambiguous between the `Double` and `TDateTime` overloads of MStreams (E2251) and `Read(fX)` matches none
 (E2250).
+2.17: a new test unit declares one variable per line and keeps the save-and-load part of `NullSurvivesLoadSave` in a routine of
+its own, so `duplicate-code` (on by default) and `grouped-declaration` have no finding in it. A unit that is in the folder
+already keeps the form it has; delete the file to get the new form.
 1.67: the object fixture `TOrmObject<T>Tests` (MStreams / Component round trip, Assign and the interface Assign as a deep
 copy, Initialize) and `Test.ServerLoad.<T>.pas` (SERVER Load miss / NULL). The SERVER tests need a unit `uOrmTestDb` in the test
 project: `OrmTestThreadStorage: IThreadStorage` (a TEST database: the tests save, update and delete one row per table) and

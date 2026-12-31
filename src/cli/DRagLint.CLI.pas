@@ -24,6 +24,7 @@ implementation
 
 uses
   DRagLint.CLI.ClosedPipe, DRagLint.Core.CmdArgs, DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
+  DRagLint.CLI.MemoryWatch { 2.16: out of memory never ends with an exit code of an answer },
   DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
   DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
@@ -98,6 +99,7 @@ uses
   , DRagLint.CLI.Bookmarks { bookmarks-strip / bookmarks-restore (E-BOOKMARKS phase 2) }
   , DRagLint.MCP.Server
   , DRagLint.LSP.Server
+  , DRagLint.Core.ThreadEnd // ThreadLeftBehind
   , DRagLint.LSP.Proxy // v1.7 Task 1: `lsp --proxy` relay in front of DelphiLSP  // dl:unit DRagLint.LSP.Proxy accepted -- lsp_bits_32, lsp_bits_64, lsp_merge_budget_default_ms belong to the interface of that unit; this unit only reads or sets them there
   , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Doc.Facts
@@ -904,7 +906,7 @@ begin
   Result.Direction          := '';        // per-verb default applied in DoCallGraph/DoReverseCallTree (empty = unset)
   Result.ToPersistent       := True;       // proptree: stop ancestor climb at TPersistent/TObject unless --no-to-persistent
   Result.RefsAsLeaves       := False;      // proptree: expand TComponent refs (legacy); --refs-as-leaves treats them as leaves
-  Result.NoWriteBack        := False;      // proptree: auto write-back ON; --no-write-back forces read-only
+  Result.NoWriteBack        := False;      // proptree: without effect
   Result.MinVisibility      := '';        // proptree: --min-visibility unset = emit ALL leaves (back-compat)
   Result.FromBlockFile      := '';        // convert-reemit: --from-block <file>
   if ParamCount > 0 then Result.Command:= ParamStr(1); { LoadConfigDefaults keys on the verb }
@@ -1660,7 +1662,7 @@ begin
     end
     else if A = '--no-to-persistent' then Result.ToPersistent:= False // proptree: climb past TPersistent/TObject
     else if A = '--refs-as-leaves' then Result.RefsAsLeaves:= True // proptree: TComponent-typed props are reference leaves
-    else if A = '--no-write-back' then Result.NoWriteBack:= True // proptree: force read-only (no memoization)
+    else if A = '--no-write-back' then Result.NoWriteBack:= True // proptree: accepted, without effect
     else if (A = '--min-visibility') and (i < ParamCount) then
     begin
       Inc(i);
@@ -2233,6 +2235,7 @@ begin
     else if (A = '--to-dataset') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--to-view') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--undo') and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--from-repository') and (Result.Command = 'repo') then { 2.16 FIELDREPO316: switch of repo sync-events, read from ParamStr }
     else if (A = '--offers-only') and (Result.Command = 'repo') then { 2.14 SUGGEST315: switch of repo suggest-by-name, read from ParamStr }
     { 2.9 FEV29-C: repo sync-events; read from ParamStr }
     else if (A = '--to-server') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
@@ -2501,6 +2504,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--field-events') and (i < ParamCount) then Inc(i) { 2.9 FEV29-B: read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--base-units') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--begin-end') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--field-labels') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
@@ -3276,6 +3280,8 @@ begin
             ProxyCtl.StandDownComplete;
             ProxyCtl.Free;
           end;
+          { an error of the relay goes past the line below: the program then ends by the exit procedure }
+          if DRagLint.LSP.Proxy.LspProxyJobStillRuns and not IsInProcessHost then ThreadLeftBehind;
         end;
         if DRagLint.LSP.Proxy.LspProxyJobStillRuns and not IsInProcessHost then
           TerminateProcess(GetCurrentProcess, Cardinal(Result));  // dl:ok halt-in-library@1a95 -- REVIEWED 2026-12-27 R2: a merge job still runs on its thread; Halt would finalize the units beside it
@@ -3508,6 +3514,7 @@ begin
   AnswerFromCommandLine; { 2.13: the code page of a file without an open index }
   if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
     DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
+  BeginMemoryWatch;
   try
     Result:= RunCommand(pCommand, Watch);
   finally
@@ -3532,6 +3539,7 @@ begin
     ResetDfmaRunCaches;
     ResetSchemaFacts;
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
+    if not MatchText(pCommand, ['lsp', 'serve']) then Result:= EndMemoryWatch(Result); { 2.16: a server answers its requests one by one and goes on }
     Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
 end;
@@ -3549,6 +3557,8 @@ begin
     if (Result = 0) and not MatchText(Command, ['lsp', 'serve']) and StdoutReaderGone then Result:= EndOnClosedPipe;
   except
     on TClosedPipe do Result:= EndOnClosedPipe; { a write before or behind the command }
+    { 2.16: the clean-up needs memory too; unhandled it would end with 1, which means "nothing found" }
+    on E: EOutOfMemory do Result:= EndMemoryWatch(3);
   end;
 end;
 

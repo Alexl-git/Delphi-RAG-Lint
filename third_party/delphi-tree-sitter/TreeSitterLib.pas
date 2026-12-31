@@ -171,6 +171,15 @@ typedef struct TSInputEdit {
   TSPoint new_end_point;
 } TSInputEdit;
 *)
+  /// <summary>TSInputEdit of the C interface: a change of the text a tree was made from.</summary>
+  TSInputEdit = record
+    StartByte  : UInt32 ;
+    OldEndByte : UInt32 ;
+    NewEndByte : UInt32 ;
+    StartPoint : TSPoint;
+    OldEndPoint: TSPoint;
+    NewEndPoint: TSPoint;
+  end;
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (TreeSitter.pas), declaration (TreeSitterLib.pas)</para>
@@ -591,6 +600,10 @@ void ts_parser_print_dot_graphs(TSParser *self, int fd);
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ts_tree_copy(const self: PTSTree): PTSTree; cdecl; external ModuleName delayed;
+/// <summary>Moves the nodes of a tree to where they stand after a change of the text; the tree is not parsed again.</summary>
+/// <param name="self">The tree.</param>
+/// <param name="edit">The change.</param>
+procedure ts_tree_edit(self: PTSTree; const [Ref] edit: TSInputEdit); cdecl; external ModuleName delayed;
 (*
 /**
  * Delete the syntax tree, freeing all of the memory that it used.

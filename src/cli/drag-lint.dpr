@@ -57,6 +57,14 @@ program drag_lint;
   --------------------------------------------------------------------------- }
 {$MAXSTACKSIZE 67108864}
 
+{ 2.16 LARGE ADDRESSES: Windows gives a 32-bit program 4 GB of addresses instead of 2 when its header says that it can use them. Audited: no
+  code of the engine, of the RTL heap, of SQLite and of the tree-sitter libraries takes an address for a signed number
+  (DLTester DLT.V316mem runs the 32-bit engine with everything below 2 GB taken). KEEP IT SO: no Integer(Pointer), no address compared
+  or subtracted as a signed number. }
+{$IFDEF CPU32BITS}
+  {$SETPEFLAGS $0020} { IMAGE_FILE_LARGE_ADDRESS_AWARE }
+{$ENDIF}
+
 uses
   DRagLint.CLI.HeapMM in 'DRagLint.CLI.HeapMM.pas', { 2.1 PARWALK2: MUST stay first (before System.SysUtils): process-heap memory manager when the walk runs workers }
   {$IFDEF DL_EUREKALOG} { ENGINEEL26: lane/test builds only (-NoStage); never the release engine }
@@ -407,6 +415,7 @@ uses
   DRagLint.V314.OrmDrift in '..\lint\v314\DRagLint.V314.OrmDrift.pas',
   DRagLint.V314.RepoQueryRules in '..\lint\v314\DRagLint.V314.RepoQueryRules.pas',
   DRagLint.V315.ThreadWaits in '..\lint\v315\DRagLint.V315.ThreadWaits.pas',
+  DRagLint.V316.UnseenText in '..\lint\v316\DRagLint.V316.UnseenText.pas',
   DRagLint.V315.ThreadEnds in '..\lint\v315\DRagLint.V315.ThreadEnds.pas',
   DRagLint.V315.ThreadRules in '..\lint\v315\DRagLint.V315.ThreadRules.pas',
   DRagLint.V312.StyleProof in '..\lint\v312\DRagLint.V312.StyleProof.pas',
@@ -747,6 +756,7 @@ uses
   DRagLint.Refactor.FormRealignApply in '..\refactor\DRagLint.Refactor.FormRealignApply.pas',
   DRagLint.Refactor.RemoveContainerCode in '..\refactor\DRagLint.Refactor.RemoveContainerCode.pas',
   DRagLint.Refactor.RemoveContainer in '..\refactor\DRagLint.Refactor.RemoveContainer.pas',
+  DRagLint.Refactor.RemoveContainerPlace in '..\refactor\DRagLint.Refactor.RemoveContainerPlace.pas',
   DRagLint.Refactor.RemoveContainerWrite in '..\refactor\DRagLint.Refactor.RemoveContainerWrite.pas',
   DRagLint.CLI.FormRemoveContainer in 'DRagLint.CLI.FormRemoveContainer.pas',
   DRagLint.Report.FormRealignHtml in '..\report\DRagLint.Report.FormRealignHtml.pas',
@@ -773,10 +783,12 @@ uses
   DRagLint.Visual.ClassFacts in '..\visual\DRagLint.Visual.ClassFacts.pas',
   DRagLint.Visual.Merge in '..\visual\DRagLint.Visual.Merge.pas',
   DRagLint.Visual.LoadScale in '..\visual\DRagLint.Visual.LoadScale.pas',
+  DRagLint.Visual.Stacks in '..\visual\DRagLint.Visual.Stacks.pas',
   DRagLint.Visual.Simulate in '..\visual\DRagLint.Visual.Simulate.pas',
   DRagLint.V300.VisualRun in '..\lint\v300\DRagLint.V300.VisualRun.pas',
   DRagLint.V300.VisualCut in '..\lint\v300\DRagLint.V300.VisualCut.pas',
   DRagLint.V300.VisualOutside in '..\lint\v300\DRagLint.V300.VisualOutside.pas',
+  DRagLint.V300.VisualOutsideCode in '..\lint\v300\DRagLint.V300.VisualOutsideCode.pas',
   DRagLint.V300.VisualLoad in '..\lint\v300\DRagLint.V300.VisualLoad.pas',
   DRagLint.V300.VisualOverlap in '..\lint\v300\DRagLint.V300.VisualOverlap.pas',
   DRagLint.V300.VisualIdeas in '..\lint\v300\DRagLint.V300.VisualIdeas.pas',
@@ -794,6 +806,7 @@ uses
   DRagLint.V311.LayoutRules in '..\lint\v311\DRagLint.V311.LayoutRules.pas',
   DRagLint.V311.UiRulesB in '..\lint\v311\DRagLint.V311.UiRulesB.pas',
   DRagLint.V312.LoadedFonts in '..\lint\v312\DRagLint.V312.LoadedFonts.pas',
+  DRagLint.V312.FontSizeInCode in '..\lint\v312\DRagLint.V312.FontSizeInCode.pas',
   DRagLint.V312.FontSizeRules in '..\lint\v312\DRagLint.V312.FontSizeRules.pas',
   DRagLint.V313.ComponentNames in '..\lint\v313\DRagLint.V313.ComponentNames.pas',
   DRagLint.V313.OldBevels in '..\lint\v313\DRagLint.V313.OldBevels.pas',
@@ -894,6 +907,8 @@ uses
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
   DRagLint.FieldRepo.OrmNames in '..\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.OrmStreamForm in '..\sql\DRagLint.FieldRepo.OrmStreamForm.pas',
+  DRagLint.FieldRepo.OrmFieldLabels in '..\sql\DRagLint.FieldRepo.OrmFieldLabels.pas',
+  DRagLint.FieldRepo.RuntimeSources in '..\sql\DRagLint.FieldRepo.RuntimeSources.pas',
   DRagLint.FieldRepo.OrmPublicBase in '..\sql\DRagLint.FieldRepo.OrmPublicBase.pas',
   DRagLint.FieldRepo.OrmHeaders in '..\sql\DRagLint.FieldRepo.OrmHeaders.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\sql\DRagLint.FieldRepo.DataServiceGen.pas',
@@ -943,6 +958,7 @@ uses
   DRagLint.LSP.HeldFindings in '..\lsp\DRagLint.LSP.HeldFindings.pas',
   DRagLint.Core.LiveDocs in '..\core\DRagLint.Core.LiveDocs.pas',
   DRagLint.LSP.Completion in '..\lsp\DRagLint.LSP.Completion.pas',
+  DRagLint.LSP.Proxy.MakeSettings in '..\lsp\DRagLint.LSP.Proxy.MakeSettings.pas',
   DRagLint.LSP.Proxy.Settings in '..\lsp\DRagLint.LSP.Proxy.Settings.pas',
   DRagLint.LSP.Proxy.Facts in '..\lsp\DRagLint.LSP.Proxy.Facts.pas',
   DRagLint.LSP.Proxy in '..\lsp\DRagLint.LSP.Proxy.pas',
@@ -999,6 +1015,7 @@ uses
   DRagLint.Refactor.BuildOutputs in '..\refactor\DRagLint.Refactor.BuildOutputs.pas',
   DRagLint.Refactor.UnitDirectives in '..\refactor\DRagLint.Refactor.UnitDirectives.pas',
   DRagLint.Refactor.RedundantCast in '..\refactor\DRagLint.Refactor.RedundantCast.pas',
+  DRagLint.Refactor.UnreadText in '..\refactor\DRagLint.Refactor.UnreadText.pas',
   DRagLint.Refactor.NarrowParam in '..\refactor\DRagLint.Refactor.NarrowParam.pas',
   DRagLint.Refactor.ScratchGate in '..\refactor\DRagLint.Refactor.ScratchGate.pas',
   DRagLint.Refactor.GateBaselineCache in '..\refactor\DRagLint.Refactor.GateBaselineCache.pas',
@@ -1269,6 +1286,7 @@ uses
   DRagLint.CLI.RuleWatch in 'DRagLint.CLI.RuleWatch.pas',
   DRagLint.CLI.Unreadable in 'DRagLint.CLI.Unreadable.pas',
   DRagLint.CLI.ApplyResult in 'DRagLint.CLI.ApplyResult.pas',
+  DRagLint.CLI.MemoryWatch in 'DRagLint.CLI.MemoryWatch.pas',
   DRagLint.CLI.JsonGuard in 'DRagLint.CLI.JsonGuard.pas',
   DRagLint.CLI.DbArg in 'DRagLint.CLI.DbArg.pas',
   DRagLint.CLI.JsonAnswers in 'DRagLint.CLI.JsonAnswers.pas',
@@ -1337,6 +1355,7 @@ uses
   DRagLint.CLI.RepoEventGlobals in 'DRagLint.CLI.RepoEventGlobals.pas',
   DRagLint.CLI.RepoOrmRead in 'DRagLint.CLI.RepoOrmRead.pas',
   DRagLint.CLI.RepoEventSync in 'DRagLint.CLI.RepoEventSync.pas',
+  DRagLint.CLI.RepoRuntimeSources in 'DRagLint.CLI.RepoRuntimeSources.pas',
   DRagLint.CLI.RepoSetupLike in 'DRagLint.CLI.RepoSetupLike.pas',
   DRagLint.CLI.RepoNameSuggest in 'DRagLint.CLI.RepoNameSuggest.pas',
   DRagLint.CLI.RepoPreview in 'DRagLint.CLI.RepoPreview.pas', { v315 PREVIEW315 }

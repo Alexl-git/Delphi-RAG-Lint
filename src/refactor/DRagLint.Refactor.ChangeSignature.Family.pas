@@ -168,12 +168,39 @@ type
   /// <summary>The answer of FindCsTarget.</summary>
   TCsTargetAnswer = (ctaFound, ctaBadRequest, ctaNone, ctaSeveral);
 
+const
+  /// <summary>The extension of an include file.</summary>
+  INCLUDE_EXT = '.inc';
+  /// <summary>TCsPlace.Why of a line in a conditional.</summary>
+  WHY_IN_BRANCH = 'stands in a branch of a conditional that the index did not read';
+  /// <summary>TCsPlace.Why of a line in an include file.</summary>
+  WHY_IN_INCLUDE = 'stands in an include file, and the index does not say what it means there';
+  /// <summary>TCsPlace.Why of a line in an include file without rows.</summary>
+  WHY_IN_LEFT_OUT = 'stands in an include file that only a branch left out of this build takes in';
+
 /// <summary>The include files that only left-out branches take in: the index has no row for them.</summary>
 /// <param name="pConn">The connection of the project index.</param>
 /// <returns>One entry for each file: its path, the files.id of the source that takes it in and the line of the directive there. A file that
 /// is not found is not listed.</returns>
 /// <remarks>Reads each indexed Pascal file. A file such an include takes in itself is listed too.</remarks>
 function LeftOutIncludes(const pConn: TFDConnection): TArray<TCsPlace>;
+
+/// <summary>The Pascal files of an index that are on this disk, include files among them.</summary>
+/// <param name="pConn">The connection of the index.</param>
+/// <returns>files.id and path of each, in the order of the paths.</returns>
+function IndexedSources(const pConn: TFDConnection): TArray<TCsPlace>;
+
+/// <summary>The places and the declaration lines of a name that the index holds in one file.</summary>
+/// <param name="pConn">The connection of the index.</param>
+/// <param name="pFileId">files.id.</param>
+/// <param name="pName">The bare name.</param>
+/// <param name="pKnown">Is emptied, then gets `line:column` for a reference and `line` for a declaration, both 1-based.</param>
+procedure LoadKnownPlaces(const pConn: TFDConnection; pFileId: Int64; const pName: string; pKnown: TDictionary<string, Boolean>);
+
+/// <summary>Which lines stand in a conditional.</summary>
+/// <param name="pLines">The lines of a source.</param>
+/// <returns>One answer for each line, True also for the lines with the directives themselves.</returns>
+function LinesInConditionals(const pLines: TArray<string>): TArray<Boolean>;
 
 /// <summary>The first place in a range of lines that the index did not read: code of a branch left out of this build, or an include
 /// directive, whose text has its rows elsewhere.</summary>
@@ -258,7 +285,6 @@ const
   CStrTypes: array[0..10] of string = ('string', 'ansistring', 'unicodestring', 'widestring', 'shortstring', 'char',
     'ansichar', 'widechar', 'pchar', 'pansichar', 'pwidechar');
   CBoolTypes: array[0..3] of string = ('boolean', 'bytebool', 'wordbool', 'longbool');
-  CIncludeExt = '.inc';
   CMaxFamily = 256;  // a family wider than this is refused: no reviewer reads such a plan
   CLibScopes: array[0..17] of string = ('System', 'System.Win', 'Winapi', 'Vcl', 'Vcl.Imaging', 'Vcl.Samples',
     'Vcl.Shell', 'Vcl.Touch', 'Data', 'Data.Win', 'Datasnap', 'Web', 'Soap', 'Xml', 'Bde', 'FireDAC', 'FMX', 'REST');
@@ -279,7 +305,6 @@ begin
   end;
 end;
 
-{ The places and the declaration lines of the name that the index holds in one file, as `line:column` and `line`. }
 procedure LoadKnownPlaces(const pConn: TFDConnection; pFileId: Int64; const pName: string; pKnown: TDictionary<string, Boolean>);
 begin
   pKnown.Clear;
@@ -297,7 +322,6 @@ begin
   end;
 end;
 
-{ For each line: does it stand in a conditional, or is it a directive of one? }
 function LinesInConditionals(const pLines: TArray<string>): TArray<Boolean>;
 const
   CDirective = '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
@@ -353,7 +377,6 @@ begin
           Exit(Format('%s:%d stands in a branch left out of this build', [ExtractFileName(Path), L]));
 end;
 
-{ The Pascal files of the index, include files among them. }
 function IndexedSources(const pConn: TFDConnection): TArray<TCsPlace>;
 begin
   Result:= nil;
@@ -364,7 +387,7 @@ begin
       var Place: TCsPlace:= Default(TCsPlace);
       Place.FileId:= Files.Fields[0].AsLargeInt;
       Place.Path:= Files.Fields[1].AsString;
-      if MatchText(ExtractFileExt(Place.Path), ['.pas', '.dpr', '.dpk', CIncludeExt]) and TFile.Exists(Place.Path) then Result:= Result + [Place];
+      if MatchText(ExtractFileExt(Place.Path), ['.pas', '.dpr', '.dpk', INCLUDE_EXT]) and TFile.Exists(Place.Path) then Result:= Result + [Place];
       Files.Next;
     end;
   finally
@@ -414,9 +437,6 @@ end;
 function UnreadUses(const pConn: TFDConnection; const pName: string; pDirectives: Boolean): TArray<TCsPlace>;
 const
   CAsks = '(?:\{|\(\*)\$(?:IF|ELSEIF)\b';
-  CInBranch  = 'stands in a branch of a conditional that the index did not read';
-  CInInclude = 'stands in an include file, and the index does not say what it means there';
-  CInLeftOut = 'stands in an include file that only a branch left out of this build takes in';
 var
   Word: TNameRegEx;
   Known: TDictionary<string, Boolean>;
@@ -455,11 +475,11 @@ begin
     for var Source: TCsPlace in IndexedSources(pConn) do
     begin
       LoadKnownPlaces(pConn, Source.FileId, pName, Known);
-      var IsInclude: Boolean:= SameText(ExtractFileExt(Source.Path), CIncludeExt);
-      Read(Source, IsInclude, if IsInclude then CInInclude else CInBranch);
+      var IsInclude: Boolean:= SameText(ExtractFileExt(Source.Path), INCLUDE_EXT);
+      Read(Source, IsInclude, if IsInclude then WHY_IN_INCLUDE else WHY_IN_BRANCH);
     end;
     Known.Clear;
-    for var Source: TCsPlace in LeftOutIncludes(pConn) do Read(Source, True, CInLeftOut);
+    for var Source: TCsPlace in LeftOutIncludes(pConn) do Read(Source, True, WHY_IN_LEFT_OUT);
   finally
     Known.Free;
   end;
@@ -968,7 +988,7 @@ begin
     while not Q.Eof do
     begin
       Ids.AddOrSetValue(LowerCase(Q.Fields[1].AsString), Q.Fields[0].AsLargeInt);
-      if SameText(ExtractFileExt(Q.Fields[1].AsString), CIncludeExt) then FHosts.Add(Q.Fields[0].AsLargeInt, TList<Int64>.Create);
+      if SameText(ExtractFileExt(Q.Fields[1].AsString), INCLUDE_EXT) then FHosts.Add(Q.Fields[0].AsLargeInt, TList<Int64>.Create);
       Q.Next;
     end;
     FreeAndNil(Q);

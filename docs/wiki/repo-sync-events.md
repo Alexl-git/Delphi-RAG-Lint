@@ -30,6 +30,43 @@ drag-lint repo sync-events --from OrderForm.dfm --dataset Query1 --to OrderForm.
 
 Without `--dataset` the source form among the targets is a usage error (exit 2), and so is a dataset the form does not have.
 
+## From the repository into a form (2.16)
+
+The code can be in the repository already, from another form or from an earlier run. Then no source form is needed:
+
+```
+drag-lint repo sync-events --from-repository --to OrderPick.dfm --dataset Query1 --project App.dproj
+source repository: 4 events: 2 client, 0 server, 2 both (0 set by hand)
+target client OrderPick.dfm
+direction repo-to-dfm, 4 changes, 0 blocked, 0 unchecked
+...
+```
+
+One run gives the form everything an event needs: the line in the DFM, the declaration, the method and its code. A second run has
+no change and writes no byte. When the code in the repository changed, only that region is a change. A handler you wrote yourself is
+named and stays.
+
+* `--dataset` names the dataset of the form that gets the events; without it every dataset does.
+* Events of the dataset itself (`BeforePost`, ...) are not written this way. Use `--from` for them.
+* The form is a client form unless you name it with `--to-server`. A warning names the events that only the other side gets.
+* Nobody knows which form the code came from. With `--project` and an index the names in the code are looked up: a control of another
+  form, or a routine of a unit this form does not use, makes the change unchecked and is named. Without an index a warning says that
+  the names are not checked. A form that inherits from another one is not checked either.
+
+**In RAD Studio:** select the dataset and choose **drag-lint > Field Repository > Write Field Events into Dataset...**. The list shows
+the changes, **OK** writes them and loads the form again. **Undo Field Events of This Form** in the same menu takes the last run back.
+The form must be saved.
+
+## Take a run back (2.16)
+
+```
+drag-lint repo sync-events --undo --to OrderPick.dfm --repo App.dlrepo
+```
+
+The form and its unit get the bytes they had before the last run that wrote them, with `--from` or `--from-repository`. When you changed
+one of them since, nothing is written and the message names it. What went into the repository stays there. The file
+`OrderPick.dfm.sync-events-undo.json` beside the form belongs to this; the backups stay.
+
 ## What goes where
 
 The side of an event decides ([[repo-event-side]]):

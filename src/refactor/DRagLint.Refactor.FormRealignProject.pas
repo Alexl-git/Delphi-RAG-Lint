@@ -45,7 +45,7 @@ type
     After: TRealignPicture;
   end;
 
-/// <summary>The rules whose findings form-realign repairs; of dfm-control-outside-parent only the buttons at the border of a window. Form Check has more
+/// <summary>The rules whose findings form-realign repairs. Form Check has more
 /// rules; a report of the plan says that they were not looked at.</summary>
 /// <returns>Rule ids.</returns>
 function RealignRules: TArray<string>;
@@ -117,12 +117,15 @@ type
     Sentence: string;
     { the code gives it a size that is not smaller than the one of the form file, so what fits into it in the file fits there too }
     NotSmaller: Boolean;
+    { raOnlyWide or raOnlyHigh when the code changes one axis only }
+    Only: TRealignAllowances;
   end;
 
   THost = class(TInterfacedObject, IRealignHost)
   strict private
     FRun: TVisualRun; { not owned }
     FOverlaps: IVisualLabelOverlaps;
+    FRooms: IVisualRoomSeeker;
     FIndex: TIndexReader;
     FWrites: TObjectDictionary<string, TList<TPlaceWrite>>; { by the lower-case path of the unit }
     FChanged: TDictionary<string, Boolean>;                 { units that are newer than the index }
@@ -136,7 +139,8 @@ type
     function SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
     function IsNotSmaller(const pForm: TVisualForm; const pWrite: TPlaceWrite; const pObj: TVisualObject): Boolean;
     function HomesOf(const pForm: TVisualForm; const pWrite: TPlaceWrite): TArray<TVisualObject>;
-    function CodeObstacle(const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
+    function CodeObstacle(const pObj: TVisualObject; pAllow: TRealignAllowances): TRealignRefusal;
+    procedure AddContainers(const pForm: TVisualForm; const pNeeds: TList<TRealignNeed>);
     procedure AddOverlaps(const pForm: TVisualForm; const pNeeds: TList<TRealignNeed>);
     function HeirObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
   public
@@ -148,7 +152,7 @@ type
     function Needs(const pForm: TVisualForm): TArray<TRealignNeed>;
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
     function FormObstacle(const pForm: TVisualForm): TRealignRefusal;
-    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
+    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pAllow: TRealignAllowances): TRealignRefusal;
     function NarrowWays(const pForm: TVisualForm; const pObj: TVisualObject): TArray<TRealignWay>;
   end;
 
@@ -201,6 +205,7 @@ begin
   inherited Create;
   FRun:= pRun;
   FOverlaps:= TV300VisualOverlapRules.LabelOverlapsOf(pRun);
+  FRooms:= TV300VisualOutsideRules.RoomSeekerOf(pRun);
   FIndex:= TIndexReader.Create(pCtx.Store);
   FWrites:= TObjectDictionary<string, TList<TPlaceWrite>>.Create([doOwnsValues]);
   FChanged:= TDictionary<string, Boolean>.Create;
@@ -364,6 +369,17 @@ begin
     Result:= pWrite.Name + ' of ' + pControl.ObjName;
 end;
 
+{ The axis a write is about; [] when it can change both. }
+function AxisOf(const pWrite: TPlaceWrite): TRealignAllowances;
+begin
+  if MatchStr(pWrite.Name, ['left', 'width', 'clientwidth']) then
+    Result:= [raOnlyWide]
+  else if MatchStr(pWrite.Name, ['top', 'height', 'clientheight']) then
+    Result:= [raOnlyHigh]
+  else
+    Result:= [];
+end;
+
 function THost.FormObstacle(const pForm: TVisualForm): TRealignRefusal;
 begin
   Result:= TRealignRefusal.None;
@@ -407,8 +423,10 @@ begin
           Continue;
         end;
         Placed.NotSmaller:= IsNotSmaller(pForm, Write, Placed.Obj);
+        Placed.Only:= AxisOf(Write);
         FPlaced.Add(Placed);
         Placed.NotSmaller:= False;
+        Placed.Only:= [];
       end;
   end;
   for var Pair in FWrites do
@@ -444,7 +462,7 @@ begin
 end;
 
 { Code that places the control, one beside it, or a frame around it: the numbers of the form file are not the last word there. }
-function THost.CodeObstacle(const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
+function THost.CodeObstacle(const pObj: TVisualObject; pAllow: TRealignAllowances): TRealignRefusal;
 begin
   Result:= TRealignRefusal.None;
   if (FSized <> '') and DependsOnForm(pObj) then
@@ -453,7 +471,7 @@ begin
   begin
     if (if Placed.Home <> nil then Placed.Home else Placed.Obj.Parent) = pObj.Parent then
       Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
-    if (Placed.Home <> nil) or (pLargerIsFine and Placed.NotSmaller) then
+    if (Placed.Home <> nil) or (raLarger in pAllow) and Placed.NotSmaller or (Placed.Only * pAllow <> []) then
       Continue;
     var Up:= pObj.Parent;
     while (Up <> nil) and (Up <> Placed.Obj) do
@@ -488,9 +506,9 @@ begin
   end;
 end;
 
-function THost.ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
+function THost.ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pAllow: TRealignAllowances): TRealignRefusal;
 begin
-  Result:= CodeObstacle(pObj, pLargerIsFine);
+  Result:= CodeObstacle(pObj, pAllow);
   if not Result.Refused then
     Result:= HeirObstacle(pForm, pObj);
   if Result.Refused or (pObj.Facts.Role not in [vrLabel, vrStaticText]) or (pObj.Flag('AutoSize') = vaNo) or not SameText(pObj.Align, 'alNone') then
@@ -546,7 +564,7 @@ end;
 
 function RealignRules: TArray<string>;
 begin
-  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP, RULE_SCALED_AT_LOAD, RULE_OUTSIDE_PARENT];
+  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP, RULE_SCALED_AT_LOAD, RULE_OUTSIDE_PARENT, RULE_CUT_AT_OPEN];
 end;
 
 function BothWays(pAcross, pDown: Integer): TRealignWay;
@@ -635,6 +653,31 @@ begin
   end;
 end;
 
+{ What dfm-control-outside-parent and dfm-control-cut-at-open find: the container has to grow. }
+procedure THost.AddContainers(const pForm: TVisualForm; const pNeeds: TList<TRealignNeed>);
+begin
+  for var Room in FRooms.Wanted(pForm) do
+  begin
+    var Need:= Default(TRealignNeed);
+    Need.Rule:= Room.Rule;
+    Need.Obj:= Room.Obj;
+    Need.Text:= Room.Text;
+    Need.Container:= Room.Parent;
+    Need.NoWay:= Room.Why;
+    if Room.Why = '' then
+    begin
+      var Way:= Default(TRealignWay);
+      Way.Grow[raAcross]:= Room.Across;
+      Way.Grow[raDown]:= Room.Down;
+      for var Axis:= Low(TRealignAxis) to High(TRealignAxis) do
+        if Way.Grow[Axis] > 0 then
+          Include(Way.Axes, Axis);
+      Need.Ways:= [Way];
+    end;
+    pNeeds.Add(Need);
+  end;
+end;
+
 { A form that its Delphi multiplies when it is loaded, and that stays so: a text that has its room then needs no repair. Asked for every form anew. }
 procedure THost.LeaveOutWhatLoadingCures(const pForm: TVisualForm);
 begin
@@ -705,6 +748,7 @@ begin
       end;
     end;
     AddOverlaps(pForm, Found);
+    AddContainers(pForm, Found);
     Result:= Found.ToArray;
   finally
     Found.Free;

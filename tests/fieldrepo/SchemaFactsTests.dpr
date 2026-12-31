@@ -460,7 +460,7 @@ const
     'G GEN_ORDERS_ID'#10;
   EXPECT_EDGE =
     'C Mixed$Case.B dom= t=8 s=1 l=4 c=0 sc=-3 n=0 d='#10 +
-    'C Mixed$Case.C dom= t=7 s=2 l=2 c=0 sc=-1 n=0 d='#10 +
+    'C Mixed$Case.C dom= t=8 s=2 l=4 c=0 sc=-1 n=0 d='#10 +
     'C Mixed$Case.Col$A dom= t=37 s=0 l=40 c=10 sc=0 n=0 d='#10 +
     'C Mixed$Case.D dom= t=261 s=1 l=8 c=0 sc=0 n=0 d='#10 +
     'C Mixed$Case.E dom= t=27 s=0 l=8 c=0 sc=0 n=0 d='#10 +

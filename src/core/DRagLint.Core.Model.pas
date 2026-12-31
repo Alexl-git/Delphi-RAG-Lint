@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.15.0';
+  DRAGLINT_VERSION = '2.17.0';
   /// <summary>The one-line product description shown by --help, --version, info
   /// and the IDE about box (owner decision 2026-12-24).</summary>
   DRAGLINT_DESCRIPTION = 'Code intelligence for Delphi: explains, checks, documents and refactors your projects.';
@@ -413,7 +413,10 @@ const
   { 2.13.0 -> 2.14.0 (2026-12-30, INDEX315: ONE bump for 2.14; the resolver version and the schema version stay): a unit, program or
     library with a stop text under a condition in its head keeps its symbols; source for Delphi for .NET has no rows in a folder index;
     a list line of a form with #9 or another #nn in it is one string row; conditional defines of a folder index (adef= of the fingerprint). }
-  DRAGLINT_EXTRACTOR_VERSION = '2.14.0';
+  { 2.14.0 -> 2.16.0 (2026-12-31, INDEX316: ONE bump for 2.16, with DRAGLINT_RESOLVER_VERSION 2.16.0; no schema version change): a var
+    section in a class or record makes fields, not variables; exports with a parameter list; asm behind a directive without a semicolon;
+    an include file that begins with a bare declaration is read in the const, type or var section its host has open there. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.16.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -768,7 +771,11 @@ const
   { 2.12.0 -> 2.13.0 (2026-12-29, INT33, ONE bump for the 2.13 resolver group, riding the 2.13.0 extractor bump): casts to compiler
     types link to System; a strong alias (TSame = type TBase) is another type in the overload choice; for..in over a string, an array
     or a set calls no enumerator; republished properties and members of generic ancestors give their type; unit aliases of a project. }
-  DRAGLINT_RESOLVER_VERSION = '2.13.0';
+  { 2.13.0 -> 2.16.0 (2026-12-31, INDEX316, ONE bump for the 2.16 resolver group, riding the 2.16.0 extractor bump): a class constructor
+    or destructor is no target of Create or Destroy; members in the main block of a program and in an initialization; with over a
+    variable of the library; and the type of a property that is declared again without one is stored from the library, too, behind
+    PROP_TYPE_FROM_LIBRARY, so no report writes it later. }
+  DRAGLINT_RESOLVER_VERSION = '2.16.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -4610,6 +4617,9 @@ const
   /// edtF1 and DataBinding one such ref each; the written member and a leading Self get none). The resolver
   /// binds it to the symbol of the read / member-access ref on the same token; usages counts it as a write.</summary>
   REF_KIND_WRITE_THROUGH = 'write-through';
+  /// <summary>2.16: how symbols.signature begins for `property Font;` when a class of the LIBRARY gives it the type; behind it
+  /// stands the type as the library writes it. A type from an ancestor in the same index is stored as `: T`, one blank.</summary>
+  PROP_TYPE_FROM_LIBRARY = ':  ';
   /// <summary>E-IS-NEVER-TRUE: symbols.directives of a class declared `class sealed`; '' on any
   /// other class. A sealed class has no descendants, so what it does not implement nobody below it
   /// can, the fact is-never-true stands on.</summary>

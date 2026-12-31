@@ -130,8 +130,10 @@ end;
 procedure TDLTV313indexIncludesTest.CheckRepairs;
 begin
   var Said: string:= Ask(['lint', FFx.P(UNIT_MAIN), '--enable', 'overwrite-before-read', '--fix']);
-  { body.inc reads Seen; the routine without an include has the same store }
-  FRec.Add('repair-dead-store-with-include', FFx.Text(UNIT_MAIN).Contains('Seen := 1;') and Said.Contains('takes in an include file at line'), Copy(Said, 1, SHOWN_OUT));
+  { body.inc reads Seen: no finding (2.16), so nothing to refuse. calm.inc does not name Loud: a finding, and the repair refuses. The routine without an
+    include has the same store }
+  FRec.Add('repair-dead-store-with-include', FFx.Text(UNIT_MAIN).Contains('Seen := 1;') and FFx.Text(UNIT_MAIN).Contains('Loud := 1;') and
+    Said.Contains('takes in an include file at line'), Copy(Said, 1, SHOWN_OUT));
   FRec.Add('repair-control-dead-store', not FFx.Text(UNIT_MAIN).Contains('Twice := 1;'), Copy(Said, 1, SHOWN_OUT));
   Index;
   Said:= Ask(['lint', FFx.P(UNIT_MAIN), '--enable', 'field-name-prefix', '--fix', '--fix-naming']);

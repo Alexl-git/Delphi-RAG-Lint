@@ -414,9 +414,17 @@ begin
   FJob:= CreateJobObject(nil, nil);
   var Info: TJobObjectExtendedLimitInformation:= Default(TJobObjectExtendedLimitInformation);
   Info.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-  { The 32-bit engine: a total of 4 GB and more does not fit the field, and Windows refuses a cut-off one. It is not needed there either: the total is
-    2 GB and more for each process, and a 32-bit process cannot have more than 2 GB. }
-  if (FSetup.MemoryLimit > 0) {$IFDEF CPU32BITS} and (FSetup.MemoryLimit <= High(NativeUInt)) {$ENDIF} then
+  { The 32-bit engine: a total of 4 GB and more does not fit the field, and Windows refuses a cut-off one. Each process gets its share as its own limit
+    then (2.16: a process of it can have 4 GB). }
+  {$IFDEF CPU32BITS}
+  if FSetup.MemoryLimit > High(NativeUInt) then
+  begin
+    Info.BasicLimitInformation.LimitFlags:= Info.BasicLimitInformation.LimitFlags or JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+    Info.ProcessMemoryLimit:= NativeUInt(Min(FSetup.MemoryLimit div FSetup.Jobs, High(NativeUInt)));
+  end
+  else
+  {$ENDIF}
+  if FSetup.MemoryLimit > 0 then
   begin
     Info.BasicLimitInformation.LimitFlags:= Info.BasicLimitInformation.LimitFlags or JOB_OBJECT_LIMIT_JOB_MEMORY;
     Info.JobMemoryLimit:= NativeUInt(FSetup.MemoryLimit);

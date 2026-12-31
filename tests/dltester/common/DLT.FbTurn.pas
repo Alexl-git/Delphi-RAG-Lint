@@ -37,6 +37,14 @@ type
     class procedure Release(const pWho: string = '');
     /// <summary>True while this process itself holds the turn.</summary>
     class function Held: Boolean;
+    /// <summary>May this process use Firebird now: it holds the turn, or the tester that started it does.</summary>
+    class function IsMine: Boolean;
+    /// <summary>Did a program fail because another Firebird program of the PC stood still?</summary>
+    /// <param name="pOutput">What the program wrote.</param>
+    /// <returns>True for exactly the message "Timeout when waiting callback from other process".</returns>
+    /// <remarks>Measured 2026-12-31: creating a database fails with it after 15.7 s while a second program with an embedded Firebird stands
+    /// still, and works again when that one goes on.</remarks>
+    class function StoodStill(const pOutput: string): Boolean;
     /// <summary>Child mode for the self test: takes the turn, writes the ready file, keeps it until killed (2 minutes at most).</summary>
     /// <param name="pExitCode">0.</param>
     /// <returns>True when this process was started for that; the caller must exit.</returns>
@@ -142,7 +150,7 @@ end;
 class procedure TDLFbTurn.Take;
 begin
   var Name: string:= TurnName;
-  if Assigned(GTurn) or SameText(GetEnvironmentVariable(ENV_HELD), Name) then
+  if Assigned(GTurn) or IsMine then
     Exit;
   var LimitS: Integer:= StrToIntDef(GetEnvironmentVariable(ENV_LIMIT), DEFAULT_LIMIT_S);
   var Watch: TStopwatch:= TStopwatch.StartNew;
@@ -182,6 +190,16 @@ end;
 class function TDLFbTurn.Held: Boolean;
 begin
   Result:= Assigned(GTurn);
+end;
+
+class function TDLFbTurn.IsMine: Boolean;
+begin
+  Result:= SameText(GetEnvironmentVariable(ENV_HELD), TurnName);
+end;
+
+class function TDLFbTurn.StoodStill(const pOutput: string): Boolean;
+begin
+  Result:= pOutput.Contains('Timeout when waiting callback from other process');
 end;
 
 class function TDLFbTurn.HandleCommandLine(out pExitCode: Integer): Boolean;

@@ -75,7 +75,8 @@ end;
 procedure TServerLoadCUSTOMERTests.LoadMissLeavesObjectUnchanged;
 var
   Holder: TComponent;
-  A, Expected: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  Expected: TmcCUSTOMER;
   Service: IDataService<ImcCUSTOMER>;
   Diff: string;
 begin
@@ -97,10 +98,20 @@ begin
   end;
 end;
 
+{ saves pFilled, sets the nullable columns of its row NULL, loads the row into pLoaded and saves that }
+procedure SaveNullsAndReload(const pService: IDataService<ImcCUSTOMER>; pFilled, pLoaded: TmcCUSTOMER);
+begin
+  Assert.IsTrue(pService.Save(pFilled), 'Save of the filled row failed');
+  OrmTestThreadStorage.DataBase.ExecSQL(SQL_SET_NULL, [pFilled.CUSTOMER_ID]);
+  Assert.IsTrue(pService.Load(pLoaded), 'Load of the row failed');
+  Assert.IsTrue(pService.Save(pLoaded), 'Save of the loaded row failed');
+end;
+
 procedure TServerLoadCUSTOMERTests.NullSurvivesLoadSave;
 var
   Holder: TComponent;
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
   Service: IDataService<ImcCUSTOMER>;
   Lost: string;
 begin
@@ -112,10 +123,7 @@ begin
     TOrmFixtureCUSTOMER.Fill(B);
     Service:= TDataService_CUSTOMER_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
     try
-      Assert.IsTrue(Service.Save(A), 'Save of the filled row failed');
-      OrmTestThreadStorage.DataBase.ExecSQL(SQL_SET_NULL, [A.CUSTOMER_ID]);
-      Assert.IsTrue(Service.Load(B), 'Load of the row failed');
-      Assert.IsTrue(Service.Save(B), 'Save of the loaded row failed');
+      SaveNullsAndReload(Service, A, B);
       Lost:= FirstLostNull(A);
       Assert.AreEqual('', Lost, 'Load + Save wrote a value into the NULL column ' + Lost);
     finally

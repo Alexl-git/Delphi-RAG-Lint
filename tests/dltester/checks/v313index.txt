@@ -38,7 +38,7 @@
 @TDLTV313indexPreprocessTest.V313indexPreprocessCheck
 	.bare-include-control-after
 	.bare-include-control-with-type
-	.bare-include-known-gap-type-is-lost
+	.bare-include-type-is-read
 	.elseif-constant
 	.elseif-second-constant
 	.enum-before-the-switch

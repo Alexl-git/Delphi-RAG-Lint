@@ -1149,10 +1149,7 @@ end;
 
 procedure CollectNodesOfType(const N: TTSNode; const AType: string; AOut: TList<TTSNode>);
 begin
-  if N.IsNull then Exit;
-  if N.NodeType = AType then AOut.Add(N);
-  for var I:= 0 to N.NamedChildCount - 1 do
-    CollectNodesOfType(N.NamedChild(I), AType, AOut);
+  N.AddNamedOfType(AType, AOut);
 end;
 
 function FindDefProcAt(const ARoot: TTSNode; ARow: Integer): TTSNode;
