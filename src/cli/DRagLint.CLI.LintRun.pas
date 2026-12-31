@@ -2841,6 +2841,21 @@ begin
   for var Line: string in ALoose.WrittenLines(ABackup) do Writeln(ErrOutput, 'drag-lint: ' + Line);
 end;
 
+{ How many edits repeat an earlier one: a parameter is reported at its declaration and at its implementation, and each finding plans
+  the whole rename. The writer finds the second one done already and counts it as skipped, but nothing is left out. }
+function RepeatedEdits(const AEdits: TArray<TTextEdit>): Integer;
+begin
+  Result:= 0;
+  var Seen:= TDictionary<string, Boolean>.Create;
+  try
+    for var Edit: TTextEdit in AEdits do
+      if (Edit.Kind = tekReplaceInLine) and (Edit.ExpectText <> '') and not SameText(Edit.ExpectText, Edit.Text) and
+        not Seen.TryAdd(Format('%s|%d|%d|%d|%s', [LowerCase(Edit.FilePath), Edit.Line, Edit.Col, Edit.EndCol, Edit.Text]), True) then Inc(Result);
+  finally
+    Seen.Free;
+  end;
+end;
+
 { How many multi-project renames were planned and then dropped. }
 function DroppedRenames(const APlans: TArray<TTargetPlan>): Integer;
 begin
@@ -4313,7 +4328,7 @@ begin
               FixWrite.State:= fwsRefused;
             end
             else SayUnbuilt(Loose, not AArgs.NoBackup);
-            if Unwritten > 0 then LeftUndone:= True;
+            if Unwritten > RepeatedEdits(Edits) then LeftUndone:= True;
           end;
           KeepForUndo(Before);
         end;
@@ -4435,6 +4450,7 @@ begin
       var ApplySkipped: Integer;
       var Touched: Integer;
       var LeftOutEdits: Integer:= 0;
+      var Repeated: Integer:= 0;
       var Before: TArray<TDfmwOutput>:= FilesOfEdits(Edits);
       if GateWrite then
       begin
@@ -4459,6 +4475,8 @@ begin
         Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
         if (Touched = 0) and (ApplySkipped > 0) then FixWrite.State:= fwsRefused { 2.14: the writer said why on stderr; nothing is applied }
         else SayUnbuilt(Loose, not AArgs.NoBackup);
+        Repeated:= Min(ApplySkipped, RepeatedEdits(Edits));
+        Dec(ApplySkipped, Repeated);
         if ApplySkipped > 0 then LeftUndone:= True;
       end;
       KeepForUndo(Before);
@@ -4468,7 +4486,7 @@ begin
         overstated the work whenever anything was refused -- it printed
         "autofix: applied 11 fix(es) across 0 file(s), 22 skipped", which is
         self-contradictory on its face: eleven fixes applied to no files. }
-      var Written: Integer:= Length(Edits) - ApplySkipped - LeftOutEdits;
+      var Written: Integer:= Length(Edits) - ApplySkipped - LeftOutEdits - Repeated;
       if LeftOutEdits > 0 then
         DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(FixWrite.LeftOut)]);
       if ApplySkipped > 0 then
