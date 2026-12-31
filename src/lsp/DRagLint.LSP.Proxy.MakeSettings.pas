@@ -74,6 +74,7 @@ uses
   Winapi.Windows,
   DRagLint.Core.Encoding,
   DRagLint.Core.JobObject,
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.StudioEnv,
   DRagLint.Project.DefineProfile,
   DRagLint.Project.Resolver;

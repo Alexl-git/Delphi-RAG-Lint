@@ -3801,7 +3801,7 @@ end; // function
 { Whether a character of a line can be part of a name. }
 function InName(const AText: string; ACol: Integer): Boolean;
 begin
-  Result:= (ACol >= 0) and (ACol < Length(AText)) and (CharInSet(AText.Chars[ACol], ['A'..'Z', 'a'..'z', '0'..'9', '_']) or (AText.Chars[ACol] > #127));
+  Result:= (ACol >= 0) and (ACol < Length(AText)) and IsNameChar(AText.Chars[ACol]);
 end;
 
 { 2.16: the end of a name belongs to it. A caret behind the last letter (Go<caret>( ) is how a name looks that was just typed,

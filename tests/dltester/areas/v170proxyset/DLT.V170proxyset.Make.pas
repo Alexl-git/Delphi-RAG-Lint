@@ -47,6 +47,8 @@ type
     /// <summary>RAD Studio shows no window/showMessage: the reason stands on every file concerned as a finding, the message
     /// comes once, and the finding goes when the file is closed or settings arrive.</summary>
     [Test] procedure M9_TheReasonStandsAtTheFile;
+    /// <summary>A single file with no project around it is no trouble: the client gets nothing, the relay stays as it is.</summary>
+    [Test] procedure MA_ASingleFileIsNoTrouble;
     /// <summary>An unusable file (another RAD Studio) gives way to the .dproj.</summary>
     [Test] procedure M7_UnusableFileGivesWay;
   end;
@@ -322,6 +324,15 @@ begin
   Assert.AreEqual<Integer>(1, Length(Said));
   Assert.Contains(Said[0], 'AlphaMain.pas');
   Assert.Contains(Said[0], NO_FINDINGS);
+end;
+
+procedure TDLV316MadeFeedTest.MA_ASingleFileIsNoTrouble;
+begin
+  FDemo.Put('Single\Alone.pas', 'unit Alone; interface implementation end.');
+  Assert.AreEqual('', Doc('didOpen', 'Single\Alone.pas'));
+  Assert.Contains(FNote, 'no .dproj', 'control: the trace says it');
+  Assert.AreEqual('', FFeed.Trouble);
+  Assert.AreEqual<Integer>(0, Length(FFeed.ForClient));
 end;
 
 { TDLV316MakeTest }

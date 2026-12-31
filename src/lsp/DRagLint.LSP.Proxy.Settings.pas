@@ -35,6 +35,8 @@ type
 
   /// <summary>One `.delphilsp.json`, or one .dproj settings are made from, read and judged.</summary>
   TProxyProjectConfig = class
+  strict private
+    FRetryAt: UInt64;
   public
     /// <summary>Full path of the file.</summary>
     Path: string;  // dl:ok public-field@4449 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
@@ -42,8 +44,6 @@ type
     Stamp: TDateTime;  // dl:ok public-field@c7dc -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's main source (.dpr / .dpk) the settings name.</summary>
     ProjectFile: string;  // dl:ok public-field@642e -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
-    /// <summary>GetTickCount64 from which a failed making is tried again; 0 = only when the file changes.</summary>
-    RetryAt: UInt64;
     /// <summary>The `settings` object as JSON text; '' when the file is not usable, and for a .dproj until they were made.</summary>
     Settings: string;  // dl:ok public-field@6468 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's units as the file writes their paths, the main source first.</summary>
@@ -62,6 +62,8 @@ type
     /// <param name="AFile">Full path; letter case does not matter.</param>
     /// <returns>True for a unit of the project or its main source.</returns>
     function Lists(const AFile: string): Boolean;
+    /// <summary>GetTickCount64 from which a failed making is tried again; 0 = only when the file changes.</summary>
+    property RetryAt: UInt64 read FRetryAt write FRetryAt;
   end;
 
   /// <summary>Watches the client's messages and says when DelphiLSP must get project settings.</summary>
@@ -89,6 +91,7 @@ type
     FSentDproj : TDateTime; { write time of the .dproj the settings in force belong to }
     FMaker     : TSettingsMaker;
     FTrouble   : string;
+    FNoProject : Boolean;          { the last search met neither a settings file nor a project }
     FToldReason: string;           { the last reason the client got as a message }
     FWarned    : TList<string>;    { the documents (URI as the client writes it) that carry the reason as a finding }
     FForClient : TArray<string>;
@@ -97,6 +100,7 @@ type
     procedure TakeBackAll;
     function Made(AConfig: TProxyProjectConfig): TProxyProjectConfig;
     function Load(const APath: string): TProxyProjectConfig;
+    function ListedIn(const ADir, AFile: string; ADecided: Boolean; var ANearest: TProxyProjectConfig; var AWhyNot: string): TProxyProjectConfig;
     function Pick(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
     function FrameForFile(const AFile: string; AOpened: Boolean; out ANote: string): TBytes;
   public
@@ -150,7 +154,7 @@ type
     /// default): only files RAD Studio wrote count.</summary>
     property Maker: TSettingsMaker read FMaker write FMaker;
     /// <summary>After Observe: what the user should be told, because the file he is in has no settings and DelphiLSP
-    /// will answer next to nothing. '' when there is nothing to tell.</summary>
+    /// will answer next to nothing. '' when there is nothing to tell, also for a single file with no project around it.</summary>
     property Trouble: string read FTrouble;
     /// <summary>After Observe: the notifications to write to the client, as JSON bodies without a header; empty when there is
     /// nothing new.</summary>
@@ -402,6 +406,26 @@ begin
   AWhyNot:= AWhyNot + (if AWhyNot = '' then '' else '; ') + AConfig.Path + ' is not used: ' + AConfig.Problem;
 end;
 
+{ The usable project of one folder that lists AFile, else nil. Before a folder decided (ADecided), the only project there becomes
+  the nearest one (ANearest), and AWhyNot says why none can be taken. }
+function TProxySettingsFeed.ListedIn(const ADir, AFile: string; ADecided: Boolean; var ANearest: TProxyProjectConfig; var AWhyNot: string): TProxyProjectConfig;
+begin
+  Result:= nil;
+  var Projects:= TDirectory.GetFiles(ADir, '*' + PROJECT_EXT);
+  var Failed:= False;
+  for var Name in Projects do
+  begin
+    var Config:= Load(Name);
+    if (Config = nil) or not Config.Lists(AFile) then Continue;
+    if Config.Problem = '' then Exit(Config);
+    if not ADecided then AddProblem(Config, AWhyNot);
+    Failed:= True;
+  end;
+  if (ANearest <> nil) or ADecided or Failed or (Length(Projects) = 0) then Exit;
+  if Length(Projects) = 1 then ANearest:= Load(Projects[0])
+  else if AWhyNot = '' then AWhyNot:= 'none of the projects in ' + ADir + ' lists it';
+end;
+
 function TProxySettingsFeed.Pick(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
 var
   Current, Nearest, Config: TProxyProjectConfig;
@@ -433,19 +457,8 @@ begin
       end;
       if Assigned(FMaker) then
       begin
-        var Projects:= TDirectory.GetFiles(Dir, '*' + PROJECT_EXT);
-        var Failed:= False;
-        for var Name in Projects do
-        begin
-          Config:= Load(Name);
-          if (Config = nil) or not Config.Lists(AFile) then Continue;
-          if Config.Problem = '' then Exit(Config);
-          if not Decided then AddProblem(Config, AWhyNot);
-          Failed:= True;
-        end;
-        if (Here = nil) and not Decided and not Failed and (Length(Projects) > 0) then
-          if Length(Projects) = 1 then Here:= Load(Projects[0])
-          else if AWhyNot = '' then AWhyNot:= 'none of the projects in ' + Dir + ' lists it';
+        Config:= ListedIn(Dir, AFile, Decided, Here, AWhyNot);
+        if Config <> nil then Exit(Config);
       end;
       if not Decided then
       begin
@@ -460,7 +473,8 @@ begin
   if IsProjectSource(AFile) then Result:= nil
   else if FSentPath <> '' then Result:= Current
   else Result:= Nearest;
-  if (Result = nil) and (AWhyNot = '') then AWhyNot:= 'no ' + CONFIG_EXT + (if Assigned(FMaker) then ' and no .dproj' else '') + ' found for it';
+  FNoProject:= (Result = nil) and (AWhyNot = '');
+  if FNoProject then AWhyNot:= 'no ' + CONFIG_EXT + (if Assigned(FMaker) then ' and no .dproj' else '') + ' found for it';
 end;
 
 { AConfig when it can be used, else nil with the reason. }
@@ -519,7 +533,7 @@ begin
             (if FSentPath = '' then 'It answers without the project''s search path'
              else 'It keeps the settings of ' + FSentPath) +
             '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on AND its own server is the one selected for Pascal, not this one.';
-    if FSentPath = '' then
+    if (FSentPath = '') and not FNoProject then
       FTrouble:= 'drag-lint: no code completion from Delphi here, because the settings of the project are not known: ' + WhyNot +
                  '. Save the unit in a project, or let RAD Studio write the settings file once (wiki page lsp-proxy-merge).';
     Exit;
