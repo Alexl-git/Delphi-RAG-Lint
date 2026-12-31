@@ -210,7 +210,7 @@ const
   MAX_PATH_LONG = 32767;
   SCOPE_DELETE_TRIES = 2;
   REMNANT_NAMES = 3; { files Remnant names before `+N more` }
-  LONG_PATH_PREFIX = '\\?\';  // dl:ok hardcoded-absolute-path@938a -- REVIEWED 2026-12-09 HYGFIX: the Win32 extended-length prefix, not a location
+  LONG_PATH_PREFIX = '\\?\';
   CLEANUP_SWITCH = '--dltester-cleanup';
   CLEANUP_WAIT_MS = 600000;
   { The exit cleaner has time: 30 s, for a file a virus scanner or a child's child lets go late. }

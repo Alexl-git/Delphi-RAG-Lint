@@ -70,6 +70,9 @@ type
     Collation: string;
     /// <summary>The enumeration type of a column the repository marks as one; '' otherwise (2.14).</summary>
     EnumType: string;
+    /// <summary>The mark for sensitive data (repo sensitive): personal, health, financial, secret or other; '' = not marked and
+    /// in a repository before schema 15 (2.15).</summary>
+    Sensitive: string;
   end;
 
   /// <summary>The schema facts of one field repository at the time it was read.</summary>
@@ -165,6 +168,9 @@ type
     /// <summary>The keys and indexes of the tables (2.14).</summary>
     /// <returns>Never nil.</returns>
     function Keys: ISchemaKeys;
+    /// <summary>True when a column has a mark for sensitive data (2.15).</summary>
+    /// <returns>False in a repository before schema 15.</returns>
+    function HasSensitive: Boolean;
   end;
 
 /// <summary>Reads the schema facts of a repository.</summary>
@@ -215,7 +221,7 @@ const
     'SELECT F."TABLE_NAME", F."FIELD_NAME", F."FIELD_TYPE", F."FIELD_SUBTYPE", F."FIELD_SCALE", F."CHAR_LENGTH", ' +
     'F."NULL_FLAG", F."DEFAULTVAL", F."TRIGGERED", F."SEQUENCE_NAME", F."PRIMARY_KEY", F."ISCALCULATED", F."ISLOOKUP", ' +
     'F."FIELD_KIND", D."FIELD_TYPE", D."FIELD_SUBTYPE", D."FIELD_SCALE", D."CHAR_LENGTH", D."NULL_FLAG", D."DEFAULT_SOURCE", ' +
-    '%s, D."FIELD_PRECISION", %s, F."DOMAIN_NAME", D."CHECK_SOURCE", %s, %s, %s, %s ' +
+    '%s, D."FIELD_PRECISION", %s, F."DOMAIN_NAME", D."CHECK_SOURCE", %s, %s, %s, %s, %s ' +
     'FROM "DL_FIELDS_INFO" F LEFT JOIN "DL_DOMAINS" D ON D."DOMAIN_NAME" = F."DOMAIN_NAME" ORDER BY 1, 2';
   SQL_GENERATORS = 'SELECT "GENERATOR_NAME" FROM "DL_GENERATORS"';
   SQL_CHECKS = 'SELECT "TABLE_NAME", "CHECK_SOURCE" FROM "DL_CONSTRAINTS" WHERE TRIM(COALESCE("CHECK_SOURCE", '''')) <> '''' ORDER BY "CONSTRAINT_NAME"';
@@ -258,6 +264,7 @@ const
   C_DOM_COLLATION = 26;
   C_ISENUM = 27;
   C_ENUMTYPE = 28;
+  C_SENSITIVE = 29;
 
 type
   TSchemaFacts = class(TInterfacedObject, ISchemaFacts)
@@ -291,6 +298,7 @@ type
     function ChecksOf(const pTable: string): TArray<string>;
     function EnumCodesOf(const pEnumType: string): TArray<Integer>;
     function Keys: ISchemaKeys;
+    function HasSensitive: Boolean;
   end;
 
 function HasColumn(pRepo: TFDConnection; const pTable, pColumn: string): Boolean;
@@ -404,6 +412,7 @@ begin
     Result.Collation := UpperCase(Trim(pQuery.Fields[C_DOM_COLLATION].AsString));
   if (not pQuery.Fields[C_ISENUM].IsNull) and pQuery.Fields[C_ISENUM].AsBoolean then
     Result.EnumType := Trim(pQuery.Fields[C_ENUMTYPE].AsString);
+  Result.Sensitive := Trim(pQuery.Fields[C_SENSITIVE].AsString);
 end;
 
 { ---- TSchemaFacts ---- }
@@ -479,7 +488,8 @@ begin
     end;
     VQuery.Open(Format(SQL_COLUMNS, [ColumnOrNull(pRepo, 'F', T_FIELDS, 'FIELD_PRECISION'), ColumnOrNull(pRepo, 'F', T_FIELDS, 'COMPUTED_SOURCE'),
       ColumnOrNull(pRepo, 'F', T_FIELDS, COL_COLLATION), ColumnOrNull(pRepo, 'D', T_DOMAINS, COL_COLLATION),
-      ColumnOrNull(pRepo, 'F', T_FIELDS, 'ISENUM'), ColumnOrNull(pRepo, 'F', T_FIELDS, 'ENUMTYPE')]));
+      ColumnOrNull(pRepo, 'F', T_FIELDS, 'ISENUM'), ColumnOrNull(pRepo, 'F', T_FIELDS, 'ENUMTYPE'),
+      ColumnOrNull(pRepo, 'F', T_FIELDS, 'SENSITIVE')]));
     while not VQuery.Eof do
     begin
       VFact := FactOf(VQuery, VGenerators);
@@ -606,6 +616,16 @@ function TSchemaFacts.EnumCodesOf(const pEnumType: string): TArray<Integer>;
 begin
   if not FEnums.TryGetValue(UpperCase(pEnumType), Result) then
     Result := nil;
+end;
+
+function TSchemaFacts.HasSensitive: Boolean;
+var
+  VColumn: TSchemaColumn;
+begin
+  for VColumn in FColumns do
+    if VColumn.Sensitive <> '' then
+      Exit(True);
+  Result := False;
 end;
 
 function TSchemaFacts.Keys: ISchemaKeys;

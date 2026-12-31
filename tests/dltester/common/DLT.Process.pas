@@ -19,6 +19,9 @@ const
   DLT_DEFAULT_TIMEOUT_MS = 600000;
 
 type
+  /// <summary>A handle of a running child was closed by other code of the tester: the child was ended or its result is unknown.</summary>
+  EDLLostChild = class(Exception);
+
   /// <summary>What one child process produced.</summary>
   TDLProcResult = record
     /// <summary>The child's exit code; -1 when it was killed on timeout.</summary>
@@ -435,6 +438,7 @@ var
   Limit  : TJobExtendedLimit;
   HOut, HErr, HIn: THandle;
   Code   : DWORD;
+  JobLost: Boolean;
   Sw     : TStopwatch;
 begin
   Result:= Default(TDLProcResult);
@@ -492,11 +496,12 @@ begin
           Result.TimedOut:= True;
           Result.ExitCode:= -1;
         end
-        else if GetExitCodeProcess(Pi.hProcess, Code) then Result.ExitCode:= Integer(Code);
+        else if GetExitCodeProcess(Pi.hProcess, Code) and (Code <> STILL_ACTIVE) then Result.ExitCode:= Integer(Code)
+        else raise EDLLostChild.CreateFmt('the tester lost the handle of %s (%s): no result, and no clean end', [pExe, SysErrorMessage(GetLastError)]);
         Result.ElapsedMs:= Sw.ElapsedMilliseconds;
         var Created, Exited, Kernel, User: TFileTime;
         if GetProcessTimes(Pi.hProcess, Created, Exited, Kernel, User) then
-          Result.CpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;  // dl:ok magic-literal@17ab -- REVIEWED 2026-12-11 INT-1683: 32 = bit width of FILETIME.dwHighDateTime; the shift IS the FILETIME layout
+          Result.CpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;
       finally
         CloseHandle(Pi.hThread);
         CloseHandle(Pi.hProcess);
@@ -508,8 +513,10 @@ begin
     end;
   finally
     TDLProcessLog.Add('RUN', Job, Result.ElapsedMs, CmdLine);
-    CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
+    JobLost:= not CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
   end;
+  { closed by somebody else during the run: Windows ended the program with exit code 0 and without output }
+  if JobLost then raise EDLLostChild.CreateFmt('the job of %s was closed during the run: exit code %d says nothing', [pExe, Result.ExitCode]);
   Result.StdOut:= WithRulesJoined(pArgs, ReadAndDrop(OutPath));
   Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
   Result.StdErr:= Result.StdErr + TDLCrashKeep.Keep(CrashCase(pExe, CmdLine, pWorkDir, Result));
@@ -654,7 +661,7 @@ begin
   FEndMs:= FSw.ElapsedMilliseconds;
   if GetExitCodeProcess(FProc, Code) then FExitCode:= Integer(Code);
   if GetProcessTimes(FProc, Created, Exited, Kernel, User) then
-    FCpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;  // dl:ok magic-literal@f7f5 -- REVIEWED 2026-12-18 ASYNCPROC: 32 = bit width of FILETIME.dwHighDateTime, as in RunStdIn
+    FCpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;
   if TDLCrashKeep.IsCase(FExe, FExitCode) then TDLCrashKeep.Keep(CrashCase(FExe, FCommandLine, FWorkDir, Outcome));
 end;
 

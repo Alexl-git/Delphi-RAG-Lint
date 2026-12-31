@@ -1261,11 +1261,11 @@ begin
   Assert.Contains(VRun.Both, 'the repository is schema 13: the events of 1 datasets (BeforePost, ...) are not read (run repo migrate --apply)');
   VFields := Scalar('demo.dlrepo', SQL_FIELD_ROWS);
   VOld := TFile.ReadAllBytes(PathOf('demo.dlrepo'));
-  Assert.Contains(Repo(['migrate']).StdOut, 'v13 -> v14: create DL_DATASET_EVENTS, ');
+  Assert.Contains(Repo(['migrate']).StdOut, 'v13 -> v15: add DL_FIELDS_INFO.LONG_LABEL, SENSITIVE, create DL_DATASET_EVENTS, ');
   Assert.AreEqual(TEncoding.ANSI.GetString(VOld), TEncoding.ANSI.GetString(TFile.ReadAllBytes(PathOf('demo.dlrepo'))), 'the dry run');
   VRun := Repo(['migrate', '--apply']);
   Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
-  Assert.AreEqual('14', Scalar('demo.dlrepo', 'PRAGMA user_version'));
+  Assert.AreEqual('15', Scalar('demo.dlrepo', 'PRAGMA user_version'));
   Assert.AreEqual(VFields, Scalar('demo.dlrepo', SQL_FIELD_ROWS));
   Assert.Contains(VFields, 'EVMARK_VALIDATE');
   Assert.AreEqual<Integer>(0, Repo(['check']).ExitCode);

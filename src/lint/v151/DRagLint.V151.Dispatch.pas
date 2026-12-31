@@ -333,6 +333,7 @@ uses
   , DRagLint.V311.SystemCalls
   , DRagLint.V314.GapRules
   , DRagLint.V314.RepoValueRules
+  , DRagLint.V315.SensitiveFields
   , DRagLint.V314.RepoQueryRules
   , DRagLint.V315.ThreadRules
   , DRagLint.V200.RuleSec2
@@ -556,6 +557,7 @@ begin
     Lane('SYSCALLS', TV311SystemCallRules.Catalog, TV311SystemCallRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('GAPS314', TV314GapRules.Catalog, TV314GapRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('REPOVALUES', TV314RepoValueRules.Catalog, TV314RepoValueRules.CheckFile, TV314RepoValueRules.CheckDfm, NoBytesCheck, TV314RepoValueRules.CheckProject),
+    Lane('SENSITIVE315', TV315SensitiveRules.Catalog, TV315SensitiveRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('REPOQUERIES', TV314RepoQueryRules.Catalog, TV314RepoQueryRules.CheckFile, TV314RepoQueryRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // 2.15: thread-not-waited-for (OFF).
     Lane('THREADEND', TV315ThreadRules.Catalog, TV315ThreadRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
@@ -666,10 +668,9 @@ end;
 { The rules of a group that raised, one at a time: the rule that raises is recorded as skipped (NoteRuleSkipped: stderr, a row of the
   JSON answer, exit code 2), the others keep their findings. A group that does not ask which rule is wanted raises every time;
   it is recorded as a whole. What is no fault of a rule, such as an index that is too old, ends the run. AFile is '' for a
-  project check. Call it from the except block of the first run. }
+  project check. Called behind the except block of the first run, not in it: see TRuleGuard.MendStack. }
 function RetryLane(const ALane: TLaneEntry; const AFile: string; ACause: Exception; const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
 begin
-  if TRuleGuard.MustPass(ACause, AFile) then raise Exception(AcquireExceptionObject);
   var Ids: TArray<string>:= ALane.Ids;
   var Failed: TArray<string>:= nil;
   var Causes: TObjectList<Exception>:= TObjectList<Exception>.Create(True);
@@ -689,6 +690,31 @@ begin
     Causes.Free;
   end;
 end;
+
+{ The findings of a group on one file (or the project, AFile = ''). When ACall raises, its rules run one at a time (RetryLane). }
+function LaneFindings(const ALane: TLaneEntry; const AFile: string; const ACall: TFunc<TArray<TLintFinding>>;
+  const AOne: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
+begin
+  var Cause: Exception:= nil;
+  try
+    Exit(ACall());
+  except
+    on X: Exception do
+    begin
+      if TRuleGuard.MustPass(X, AFile) then raise;
+      Cause:= Exception(AcquireExceptionObject);
+    end;
+  end;
+  try
+    var Before: TRuleWatchMark:= RuleWatchEnter([RULE_BUDGET_LANE_PREFIX + ALane.Name], AFile); { what a run without a usable stack leaves out }
+    TRuleGuard.MendStack;
+    RuleWatchRestore(Before);
+    Result:= RetryLane(ALane, AFile, Cause, AOne);
+  finally
+    Cause.Free;
+  end;
+end;
+
 { ACtx for one rule: what the run filters out stays out. }
 function OnlyRule(const ACtx: TV151FileCtx; const AId: string): TV151FileCtx;
 begin
@@ -813,19 +839,23 @@ begin
     begin
       if not LaneWanted(E, ACtx) then Continue;
       var T0: Int64:= LaneStamp;
-      try
-        RaiseTestFault(E, '');
-        Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(ACtx); end);
-      except
-        on X: Exception do Result:= Result + RetryLane(E, ACtx.Path, X, function(AId: string): TArray<TLintFinding>
-          begin
-            Result:= Budgeted(E.Name, function: TArray<TLintFinding>
-              begin
-                RaiseTestFault(E, AId);
-                Result:= E.OnFile(OnlyRule(ACtx, AId));
-              end);
-          end);
-      end;
+      Result:= Result + LaneFindings(E, ACtx.Path,
+        function: TArray<TLintFinding>
+        begin
+          Result:= Budgeted(E.Name, function: TArray<TLintFinding>
+            begin
+              RaiseTestFault(E, '');
+              Result:= E.OnFile(ACtx);
+            end);
+        end,
+        function(AId: string): TArray<TLintFinding>
+        begin
+          Result:= Budgeted(E.Name, function: TArray<TLintFinding>
+            begin
+              RaiseTestFault(E, AId);
+              Result:= E.OnFile(OnlyRule(ACtx, AId));
+            end);
+        end);
       ChargeLane(GFileCost, E.Name, T0);
     end;
     Result:= V151Narrow(Result, ACtx.NarrowRule) + CheckRawBytes(ACtx, ACtx.Path) + CheckDfm(ACtx);
@@ -843,12 +873,10 @@ begin
   begin
     if not LaneWanted(E, ACtx) then Continue;
     var T0: Int64:= LaneStamp;
-    try
-      Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(ACtx); end);
-    except
-      on X: Exception do Result:= Result + RetryLane(E, ACtx.DfmPath, X, function(AId: string): TArray<TLintFinding>
+    Result:= Result + LaneFindings(E, ACtx.DfmPath,
+      function: TArray<TLintFinding> begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(ACtx); end); end,
+      function(AId: string): TArray<TLintFinding>
         begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(OnlyRule(ACtx, AId)); end); end);
-    end;
     ChargeLane(GFileCost, E.Name, T0);
   end;
   Result:= V151Narrow(Result, ACtx.NarrowRule);
@@ -874,12 +902,10 @@ begin
   begin
     if not LaneWanted(E, ACtx) then Continue;
     var T0: Int64:= LaneStamp;
-    try
-      Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(ACtx, AFilePath, Bytes); end);
-    except
-      on X: Exception do Result:= Result + RetryLane(E, AFilePath, X, function(AId: string): TArray<TLintFinding>
+    Result:= Result + LaneFindings(E, AFilePath,
+      function: TArray<TLintFinding> begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(ACtx, AFilePath, Bytes); end); end,
+      function(AId: string): TArray<TLintFinding>
         begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(OnlyRule(ACtx, AId), AFilePath, Bytes); end); end);
-    end;
     ChargeLane(GFileCost, E.Name, T0);
   end;
   Result:= V151Narrow(Result, ACtx.NarrowRule);
@@ -904,12 +930,8 @@ begin
       if not ProjectLaneWanted(E, ACtx) or LeftOut(E.Name) then Continue;
       var T0: Int64:= LaneStamp;
       var Before: TRuleWatchMark:= RuleWatchEnter([RULE_BUDGET_LANE_PREFIX + E.Name], '');
-      try
-        Result:= Result + E.OnProj(ACtx);
-      except
-        on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
-          begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
-      end;
+      Result:= Result + LaneFindings(E, '', function: TArray<TLintFinding> begin Result:= E.OnProj(ACtx); end,
+        function(AId: string): TArray<TLintFinding> begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
       RuleWatchRestore(Before);
       ChargeLane(GProjCost, E.Name, T0);
     end;
@@ -924,12 +946,15 @@ class function TV151Dispatch.RuleByRule(const AIds: TArray<string>; const ARun: 
 begin
   Result:= nil;
   for var Id: string in AIds do
+  begin
     try
       for var F: TLintFinding in ARun(Id) do
         if SameText(F.RuleId, Id) then Result:= Result + [F];
     except
       on X: Exception do AFailed(Id, X);
     end;
+    TRuleGuard.MendStack;
+  end;
 end;
 
 class procedure TV151Dispatch.SetProfiling(AOn: Boolean);

@@ -1750,6 +1750,7 @@ begin
           { the merged run cannot say which query raised: this file's queries run one by one below }
           on E: Exception do if TRuleGuard.MustPass(E, AFilePath) then raise;
         end;
+      TRuleGuard.MendStack;
       for var RunNo: Integer:= 0 to High(ToRun) do
       begin
         R:= ToRun[RunNo];
@@ -1762,6 +1763,7 @@ begin
         except
           on E: Exception do NoteRuleSkipped([R.Id], AFilePath, E);
         end;
+        TRuleGuard.MendStack;
         var F: TLintFinding;
         for F in QFindings do
         begin
@@ -2058,6 +2060,7 @@ begin
           on E: Exception do
             if not TSourceFile.Report(F, E.ClassName + ': ' + E.Message) then NoteRuleSkipped(['query rules'], F, E);
         end;
+        TRuleGuard.MendStack;
       end;
     end;
     Result:= All.ToArray;
