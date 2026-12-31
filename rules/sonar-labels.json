@@ -163,6 +163,7 @@
   "dfm-conflicting-shortcut": {"type": "reliability"},
   "dfm-control-field-type-mismatch": {"type": "reliability"},
   "dfm-control-never-on": {"type": "maintainability"},
+  "dfm-control-cut-at-open": {"type": "reliability"},
   "dfm-control-outside-parent": {"type": "reliability"},
   "dfm-control-overlap": {"type": "reliability"},
   "dfm-controls-same-place": {"type": "reliability"},

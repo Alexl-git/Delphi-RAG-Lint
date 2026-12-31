@@ -2317,7 +2317,7 @@ Described in:
 * [Colours for light and dark (rules)](../../docs/wiki/visual-colours.md)
 * [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
-* [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
+* [Controls that reach outside their parent (rules)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
 * [Forgotten events, incomplete Assign, replaced objects: five rules](../../docs/wiki/class-contract-rules.md)
 * [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)

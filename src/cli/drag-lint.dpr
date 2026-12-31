@@ -783,6 +783,7 @@ uses
   DRagLint.Visual.ClassFacts in '..\visual\DRagLint.Visual.ClassFacts.pas',
   DRagLint.Visual.Merge in '..\visual\DRagLint.Visual.Merge.pas',
   DRagLint.Visual.LoadScale in '..\visual\DRagLint.Visual.LoadScale.pas',
+  DRagLint.Visual.Stacks in '..\visual\DRagLint.Visual.Stacks.pas',
   DRagLint.Visual.Simulate in '..\visual\DRagLint.Visual.Simulate.pas',
   DRagLint.V300.VisualRun in '..\lint\v300\DRagLint.V300.VisualRun.pas',
   DRagLint.V300.VisualCut in '..\lint\v300\DRagLint.V300.VisualCut.pas',
