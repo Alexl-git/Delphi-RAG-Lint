@@ -1492,8 +1492,8 @@
     "version": "2.14.0"
   },
   "features/target-compiler.md": {
-    "hash": "d374b2fa202ce9cbc403bb97e6dcd66273f1a9d9d8a61f25a8a187b6aa586d82",
-    "version": "2.15.0"
+    "hash": "962ee47e2e3f95ccbd890a0f3e131e024f9c8abe3b839d414c436f441ce736f2",
+    "version": "2.16.0"
   },
   "features/team-export.md": {
     "hash": "0bbebf5d888e0fbe6d3a55f924f7fe7f3e935f0a7e4e61aee034411f9f093328",
@@ -2040,7 +2040,7 @@
     "version": "2.14.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "acdc6068843c6408b869a87d1fb264c75a14d6f4c3a3b44763748133ded5ba97",
+    "hash": "f1f3ddc581d618a014ce0cab5b567e5acb6fa79a674c0b7b100703809d83f26d",
     "version": "2.16.0"
   },
   "features/v300-visual-overlap.md": {

@@ -53,7 +53,7 @@ Panel76 (TRzPanel) lies wholly outside its parent Panel71 (TRzPanel), client are
 
 ## Cut when the window opens
 
-Since 2.16, rule `dfm-control-cut-at-open`, ON. In a window that the user can enlarge the rest can be reached, but until then it is missing:
+Since 2.16, rule `dfm-control-cut-at-open`, ON. The user reaches the rest only by making the window larger:
 
 ```text
 dxDBEdit1 (TcxDBTextEdit) reaches 13 px past the right edge of its parent frmCADFNotes (TfrmCADFNotes), client area 776 x 72 px, when the window opens. The user sees that part only after making the window larger.
