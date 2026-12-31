@@ -165,6 +165,7 @@ uses
   System.RegularExpressions,
   DLT.Compiler,
   DLT.FbScratch,
+  DLT.Companions,
   DLT.Paths;
 
 const
@@ -358,7 +359,7 @@ begin
     if TFile.Exists(TPath.Combine(D, 'sqlite3.dll')) then
     begin
       for var N: string in ['sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll'] do
-        TFile.Copy(TPath.Combine(D, N), TPath.Combine(TPath.GetDirectoryName(pExe), N), True);
+        TDLCompanions.CopyShared(TPath.Combine(D, N), TPath.Combine(TPath.GetDirectoryName(pExe), N));
       Exit;
     end;
 end;
@@ -411,7 +412,7 @@ end;
 
 class function TT4e3.FbScratch(const pWork: string; out pEmbed: string): string;
 begin
-  Result:= TDLFbScratch.SchemaDb(pWork, pEmbed);
+  Result:= TDLFbScratch.For64Bit(TDLFbScratch.SchemaDb(pWork, pEmbed)); { the callers start 64-bit test programs }
 end;
 
 end.

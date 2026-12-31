@@ -33,6 +33,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.FbScratch,
   DLT.T3s1.Common,
   DLT.T3s3.Common,
   System.StrUtils,
@@ -46,7 +47,6 @@ uses
 
 const
   Rule = 'used-as-enum';
-  FbHomes: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl-hyg:ok an installed Firebird 4 the runner copies files FROM (read only); nothing is written there, the embedded copy lives in the scratch folder  // dl:ok hardcoded-absolute-path@f07e -- REVIEWED 2026-12-05 DTEST3: the installed Firebird 4 home the runner copies files from read-only (its New-FirebirdEmbed source); nothing is written there, the embedded copy lives in the scratch folder
 
 /// <summary>The first candidate of an enum-candidates answer whose identity matches (exact or, with a leading "*", by suffix).</summary>
 function Cand(pJ: TJSONValue; const pIdentity: string): TJSONObject;
@@ -95,34 +95,6 @@ end;
 function ScoreOf(pO: TJSONValue): Double;
 begin
   Result:= StrToFloatDef(C4Str(pO, 'score'), 0, TFormatSettings.Invariant);
-end;
-
-/// <summary>An installed Firebird 4 home (with plugins\engine13.dll); '' when none (the runner's New-FirebirdEmbed source).</summary>
-function FbHome: string;
-begin
-  Result:= '';
-  for var H: string in FbHomes do
-    if TFile.Exists(H + '\plugins\engine13.dll') then
-      Exit(H);
-end;
-
-/// <summary>The runner's New-FirebirdEmbed: a private embedded Firebird 4 in a scratch folder (client, engine13, isql, a conf with Providers = Engine13).</summary>
-procedure MakeEmbed(const pHome, pTarget: string);
-begin
-  for var D: string in [pTarget, pTarget + '\plugins', pTarget + '\intl', pTarget + '\tzdata'] do
-    TDirectory.CreateDirectory(D);
-  for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
-    TFile.Copy(pHome + '\' + N, pTarget + '\' + N, True);
-  for var F: string in TDirectory.GetFiles(pHome) do
-    if TRegEx.IsMatch(ExtractFileName(F), '^(icu|msvcp|vcruntime|zlib)', [roIgnoreCase]) then
-      TFile.Copy(F, pTarget + '\' + ExtractFileName(F), True);
-  TFile.Copy(pHome + '\plugins\engine13.dll', pTarget + '\plugins\engine13.dll', True);
-  for var F: string in TDirectory.GetFiles(pHome + '\intl') do
-    TFile.Copy(F, pTarget + '\intl\' + ExtractFileName(F), True);
-  for var F: string in TDirectory.GetFiles(pHome + '\tzdata') do
-    TFile.Copy(F, pTarget + '\tzdata\' + ExtractFileName(F), True);
-  TFile.WriteAllText(pTarget + '\firebird.conf', 'Providers = Engine13'#13#10'ServerMode = Super'#13#10'DefaultDbCachePages = 256'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(pTarget + '\databases.conf', '', TEncoding.ASCII);
 end;
 
 /// <summary>The database section of the runner (E1-D0 .. E1-D8) against a database the twin creates in the embedded copy.</summary>
@@ -264,10 +236,10 @@ begin
 end;
 
 /// <summary>The database section of the runner with FIREBIRD and PATH pointing at the embedded copy for its spawned calls only (restored afterwards).</summary>
-procedure RunDatabase(pRec: TC4Rec; pFx: TC4Fx; const pDb, pHome: string; pStatus: TJSONObject);
+procedure RunDatabase(pRec: TC4Rec; pFx: TC4Fx; const pDb: string; pStatus: TJSONObject);
 begin
   var Embed: string:= pFx.P('fb');
-  MakeEmbed(pHome, Embed);
+  TDLFbScratch.Embed(Embed);
   var OldFb: string:= GetEnvironmentVariable('FIREBIRD');
   var OldPath: string:= GetEnvironmentVariable('PATH');
   SetEnvironmentVariable('FIREBIRD', PChar(Embed));
@@ -295,10 +267,9 @@ begin
     try
       CheckCandidates(FRec, Fx, Db, J);
       CheckRepo(FRec, Fx, Db, J);
-      var Home: string:= FbHome;
-      FNoFb:= Home = '';
+      FNoFb:= TDLFbScratch.Home = '';
       if not FNoFb then
-        RunDatabase(FRec, Fx, Db, Home, Cand(J, 'FIELD:STATUS'));
+        RunDatabase(FRec, Fx, Db, Cand(J, 'FIELD:STATUS'));
     finally
       J.Free;
     end;

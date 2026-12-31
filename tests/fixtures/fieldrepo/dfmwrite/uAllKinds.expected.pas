@@ -30,7 +30,7 @@ type
     memOrdersBIG: TStringField;
     memOrdersDESCR: TMemoField;
     memOrdersFLAG: TBooleanField;
-    memOrdersPRICE: TBCDField;
+    memOrdersPRICE: TCurrencyField;
     memOrdersSUMQ: TAggregateField;
     memOrdersTOOLID: TIntegerField;
     memOrdersTOTAL: TFloatField;

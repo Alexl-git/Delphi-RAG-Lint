@@ -48,13 +48,13 @@ uses
   System.Classes,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.FbScratch,
   DLT.Paths,
   DLT.Process,
   DLT.T2c4.Common,
   DLT.T3s1.Common;
 
 const
-  FB_CANDIDATES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl:ok hardcoded-absolute-path@4f6e -- REVIEWED 2026-12-22 FIELDIMPTAIL24B: installed-Firebird probe, nothing is written there
   EXIT_OK = 0;
   ISQL_TIMEOUT_MS = 120000;
   SOURCE_VALUE = 7;
@@ -66,35 +66,9 @@ const
     + 'CREATE TABLE B_LOW (ID BIGINT NOT NULL, NOTE VARCHAR(5), CONSTRAINT PK_B_LOW PRIMARY KEY (ID));'#13#10
     + 'CREATE TABLE C_EMPTY (ID BIGINT NOT NULL, NOTE VARCHAR(5), CONSTRAINT PK_C_EMPTY PRIMARY KEY (ID));'#13#10;
 
-function FbHome: string;
-begin
-  Result:= '';
-  for var C: string in FB_CANDIDATES do
-    if TFile.Exists(TPath.Combine(C, 'plugins\engine13.dll')) then
-      Exit(C);
-end;
-
 function Conn(const pFile: string): string;
 begin
   Result:= 'Database=' + pFile + ';User_Name=SYSDBA;Password=masterkey';  // dl:ok hardcoded-connection-string@22dd -- REVIEWED 2026-12-22 FIELDIMPTAIL24B: private embedded Firebird scratch database with the test SYSDBA login
-end;
-
-procedure NewEmbed(const pSrc, pTarget: string);
-begin
-  for var D: string in [pTarget, TPath.Combine(pTarget, 'plugins'), TPath.Combine(pTarget, 'intl'), TPath.Combine(pTarget, 'tzdata')] do
-    TDirectory.CreateDirectory(D);
-  for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
-    TFile.Copy(TPath.Combine(pSrc, N), TPath.Combine(pTarget, N), True);
-  for var F: string in TDirectory.GetFiles(pSrc) do
-    if TRegEx.IsMatch(TPath.GetFileName(F), '^(icu|msvcp|vcruntime|zlib)', [roIgnoreCase]) then
-      TFile.Copy(F, TPath.Combine(pTarget, TPath.GetFileName(F)), True);
-  TFile.Copy(TPath.Combine(pSrc, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(pSrc, 'intl')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'intl\' + TPath.GetFileName(F)), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(pSrc, 'tzdata')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'tzdata\' + TPath.GetFileName(F)), True);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'firebird.conf'), 'Providers = Engine13'#13#10'ServerMode = Super'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'databases.conf'), '', TEncoding.ASCII);
 end;
 
 function RunIsql(const pIsql, pWork, pDb, pSql: string): string;
@@ -125,8 +99,7 @@ end;
 procedure TDLV240fieldimptail24bSeqMax.SetupFixture;
 begin
   FRan:= False;
-  var Fb: string:= FbHome;
-  FSkipped:= Fb = '';
+  FSkipped:= TDLFbScratch.Home = '';
   if FSkipped then
     Exit;
   var Fx: TC4Fx:= TC4Fx.Create('v240fit24b');
@@ -134,7 +107,7 @@ begin
   try
     var Work: string:= Fx.Work;
     var Embed: string:= TPath.Combine(Work, 'fb');
-    NewEmbed(Fb, Embed);
+    TDLFbScratch.Embed(Embed);
     SetEnvironmentVariable('FIREBIRD', PChar(Embed));
     var Isql: string:= TPath.Combine(Embed, 'isql.exe');
     var Seed: string:= TPath.Combine(Work, 'seed');

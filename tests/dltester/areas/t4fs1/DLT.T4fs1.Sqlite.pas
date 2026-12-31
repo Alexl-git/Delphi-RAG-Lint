@@ -83,7 +83,7 @@ end;
 function Proc(const pName: string): Pointer;
 begin
   if Lib = 0 then
-    raise ET4fSqlite.Create('sqlite3.dll not found beside ' + ParamStr(0));
+    raise ET4fSqlite.Create('cannot load ' + TDLPaths.ExeDir + '\sqlite3.dll');
   Result:= GetProcAddress(GLib, PAnsiChar(AnsiString(pName)));  // dl:ok lossy-cast@564c -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
   if Result = nil then
     raise ET4fSqlite.Create('sqlite3.dll has no ' + pName);
