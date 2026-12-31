@@ -11,7 +11,7 @@
     "what": "`drag-lint repo write-dfm --dfm <form.dfm> --direction repo-to-dfm` prints the property changes that bring the persistent fields of a text DFM in line with the field repository and, with `--dataset <Name> --names <FIELD,...>|all`, the fields to add or remove, including their declarations in the unit. `--apply` or `--select` writes with a backup; bytes outside a change stay, and the new text is checked by Delphi's reader first. In a FireDAC dataset a new field gets the class a form stated, else the class FireDAC gives the column, and a field with a class FireDAC refuses is named.",
     "when": "Use it when a form should follow the field repository (a caption, size or lookup changed there) instead of editing every form by hand.",
     "example": "```text\ndrag-lint repo write-dfm --dfm OrderForm.dfm --dataset qOrders --names all --direction repo-to-dfm --repo plan.dlrepo\ndataset OrderForm.dfm qOrders (TFDQuery) <- ORDERS: 2 data, 0 calc, 0 lookup, 0 internal-calc, 0 aggregate\ndirection repo-to-dfm, 2 changes, 2 blocked, 0 unchecked\n[1] delete OrderForm.dfm qOrdersID: TIntegerField; FieldName = 'ID' -> \n  BLOCKED: the DFM names 'ID': tvOrdersID.DataBinding.FieldName\n```\n\nprints the property changes and the fields it would add or remove, and blocks a removal that another component still names; repeat with `--apply` to write them.",
-    "flags": "`--dfm <file.dfm>[;...]`; `--dataset <Name>` with `--names <FIELD,...>|all`; `--direction repo-to-dfm`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` (it must hold the plan id of the dry run) or `--dry-run`; `--json`."
+    "flags": "`--dfm <file.dfm>[;...]`; `--dataset <Name>` with `--names <FIELD,...>|all`; `--charset <name|none>` (character set of the connection, when the DFM does not state it); `--direction repo-to-dfm`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` (it must hold the plan id of the dry run) or `--dry-run`; `--json`."
   },
   "wikiPage": "repo-write-dfm",
   "surfaces": [
@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "repo",
       "sub": "write-dfm",
-      "usage": "drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "usage": "drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] [--charset <name|none>] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
       "flags": [
         {
           "name": "--dfm",
@@ -34,6 +34,11 @@
           "name": "--names",
           "arg": "<FIELD,...>|all",
           "summary": "comma list of names the command is limited to."
+        },
+        {
+          "name": "--charset",
+          "arg": "<name|none>",
+          "summary": "character set of the FireDAC connection (UTF8, WIN1252, none ...), which decides between TStringField and TWideStringField; default: the CharacterSet the DFM states for the connection."
         },
         {
           "name": "--direction",
@@ -65,7 +70,7 @@
         }
       ],
       "helpOrder": 122,
-      "help": ["  drag-lint repo write-dfm      --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (the property changes that bring the persistent fields of a text DFM in line with the repository, and with --names the fields of one dataset to add or remove, declarations in the unit included; a field event the repository holds code for and the form lacks becomes an unchecked new handler (DFM + method), a dataset without OnCalcFields gets one for the calculated fields the repository holds code for (2.9, unchecked), a graphical row (FIELD_KIND 10) whose grid column the form lacks an unchecked new TcxGridDBColumn with its GRID_* handlers, and a removed field takes the grid / layout items bound to it as linked unchecked changes; every byte outside a change stays, the new text is checked by Delphi's own reader first, each changed file gets a backup; what cannot be settled is BLOCKED with the reason; the repository is only read; no --apply = dry run; a --select file needs the # plan line of its dry run; a binary DFM is refused; the project setting fieldrepo.bde (full | readonly | none, read per form: --project, else the _D-RAG at or above the form, else at or above the repository) closes BDE datasets and the plan names the policy and its source; exit 1 plan / write failure, a changed plan or a bad fieldrepo.bde value, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67). 2.14: a new field of a FireDAC dataset gets the class a form stated (repo read-dfm), else the class FireDAC gives the column by default; an existing field with a class that write-dfm wrote before 2.14 and FireDAC refuses is named in a warning and offered as an unchecked class change (form, unit, properties)."]
+      "help": ["  drag-lint repo write-dfm      --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] [--charset <name|none>] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (the property changes that bring the persistent fields of a text DFM in line with the repository, and with --names the fields of one dataset to add or remove, declarations in the unit included; a field event the repository holds code for and the form lacks becomes an unchecked new handler (DFM + method), a dataset without OnCalcFields gets one for the calculated fields the repository holds code for (2.9, unchecked), a graphical row (FIELD_KIND 10) whose grid column the form lacks an unchecked new TcxGridDBColumn with its GRID_* handlers, and a removed field takes the grid / layout items bound to it as linked unchecked changes; every byte outside a change stays, the new text is checked by Delphi's own reader first, each changed file gets a backup; what cannot be settled is BLOCKED with the reason; the repository is only read; no --apply = dry run; a --select file needs the # plan line of its dry run; a binary DFM is refused; the project setting fieldrepo.bde (full | readonly | none, read per form: --project, else the _D-RAG at or above the form, else at or above the repository) closes BDE datasets and the plan names the policy and its source; exit 1 plan / write failure, a changed plan or a bad fieldrepo.bde value, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67). 2.14: a new field of a FireDAC dataset gets the class a form stated (repo read-dfm), else the class FireDAC gives the column by default; an existing field with a class that write-dfm wrote before 2.14 and FireDAC refuses is named in a warning and offered as an unchecked class change (form, unit, properties). The class of a CHAR / VARCHAR field (TStringField or TWideStringField) depends on the character set of the connection too: --charset, else the CharacterSet in the Params of the TFDConnection the dataset names (form, ancestor form, data module); not known = as before 2.14, existing text fields are not checked, one warning says why."]
     }
   ],
   "audience": "both",
@@ -73,6 +78,10 @@
     {
       "ask": "Why does a dataset stop with 'Type mismatch for field, expecting: BCD actual: FMTBcd', and how do I repair the form?",
       "command": "drag-lint repo write-dfm --dfm <form.dfm> --direction repo-to-dfm --repo <file>   (then --select the ids of the class changes)"
+    },
+    {
+      "ask": "Which class does a VARCHAR field need, TStringField or TWideStringField?",
+      "command": "drag-lint repo write-dfm --dfm <form.dfm> --charset <name|none> --direction repo-to-dfm --repo <file>"
     },
     {
       "ask": "How do I bring the fields of a form in line with the repository?",
@@ -101,6 +110,6 @@
     "date": "2026-12-30",
     "by": "ENGINE",
     "build": "2.14.0",
-    "surfaceHash": "4c6f2c66b4cdb218a3a0a8d1364d7ed09c249e3bec538d3d8d741df7448e20d0"
+    "surfaceHash": "95f669002a81c1bfe53f6ed59a4cfe0b460c7b5a4fee4f4c46ddc60cc6a10ef4"
   }
 }

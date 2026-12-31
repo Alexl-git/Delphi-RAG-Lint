@@ -29,7 +29,7 @@ const
 /// </remarks>
 function IsRepoDfmWriteSub(const pSub: string): Boolean;
 
-/// <summary>Runs `repo write-dfm --dfm FILE[;...] [--dataset NAME [--names A,B|all]] --direction repo-to-dfm
+/// <summary>Runs `repo write-dfm --dfm FILE[;...] [--dataset NAME [--names A,B|all]] [--charset CS] --direction repo-to-dfm
 /// [--apply | --select FILE]`.</summary>
 /// <param name="pSub">The sub-verb, for messages.</param>
 /// <param name="pPath">The repository file (already resolved from --repo / --project); opened read-only.</param>
@@ -91,6 +91,7 @@ uses
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DfmReadPlan,
+  DRagLint.FieldRepo.ConnCharset,
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.Project.Settings;
@@ -105,10 +106,14 @@ const
   BDE_POLICY_TEXT: array[TDfmwBdePolicy] of string = ('full', 'readonly', 'none');
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
 
+const
+  FLAG_CHARSET = '--charset';
+
 type
   TRunOptions = record
     Files: TArray<string>;
     Dataset: string;
+    Charset: string; // --charset: character set of the connection (2.14)
     Fields: TArray<string>;
     SelectFile: string;
     Write: Boolean;
@@ -496,6 +501,7 @@ begin
   VRules := BdeRulesOf(pOptions, pPath, Result.Bde);
   VRepo := OpenRepository(pPath, True);
   try
+    VRules.Charset := pOptions.Charset;
     Result.Plan := PlanDfmWriteWithRules(VRepo, pOptions.Files, pOptions.Dataset, pOptions.Fields, VRules);
   finally
     VRepo.Free;
@@ -515,6 +521,7 @@ begin
   Result.Json := pJson;
   Result.Files := CommandLineList('--dfm', ';');
   Result.Dataset := CommandLineValue('--dataset');
+  Result.Charset := CommandLineValue(FLAG_CHARSET);
   Result.Fields := CommandLineList('--names', ',');
   Result.SelectFile := CommandLineValue('--select');
   Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
@@ -524,7 +531,9 @@ begin
   else if not SameText(VDirection, FrDirectionName(fdRepoToDfm)) then
     pError := 'give --direction ' + FrDirectionName(fdRepoToDfm) + ' (there is no default direction)'
   else if (Result.SelectFile <> '') and (not TFile.Exists(Result.SelectFile)) then
-    pError := 'the --select file does not exist: ' + Result.SelectFile;
+    pError := 'the --select file does not exist: ' + Result.SelectFile
+  else
+    pError := CharsetOptionError(CommandLineFlag(FLAG_CHARSET), Result.Charset);
 end;
 
 { 2 for a bad selection or --select file, 1 for everything that failed while planning or writing. }

@@ -1,0 +1,30 @@
+{
+  "id": "index-defines",
+  "title": "Conditional symbols of a library index (--define)",
+  "group": "indexing",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.14.0",
+  "summary": "index of a folder reads the sources with your conditional symbols: `--define NAME[=n]`, or \"defines\" of a manifest section",
+  "intro": "Read this when a library compiles only with a symbol of its own, or when parts of a library are missing in its index because they stand under a symbol that you never named.",
+  "help": {
+    "what": "`drag-lint index <folder> --define NAME` or `--define NAME=3` reads the sources with this conditional symbol, beside those of the compiler. The key `\"defines\"` of a library or folder section in the manifest does the same for every run. The index remembers the symbols: a later run over the folder or over one file uses them again.",
+    "when": "Use it for a library that needs a symbol of its own, or whose index lacks parts that stand under a symbol. A project needs none of it: its project file names the symbols.",
+    "example": "```text\ndrag-lint index C:\\Libs\\Reports --db Reports.sqlite --define USE_X --define LEVEL=3\n```",
+    "flags": "`--define <NAME[=n]>` can be repeated; other symbols than last time read every file again, and `--rebuild` without it drops them. With `--project` or `--all` it is an error (exit 2) with an explanation."
+  },
+  "wikiPage": "index-defines",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "index"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-30",
+    "by": "ENGINE",
+    "build": "2.14.0",
+    "surfaceHash": "8218a4a6ad9ba3e8176f3a4b141c4c257387ecc99454d42014e2fbe72c90e658"
+  }
+}

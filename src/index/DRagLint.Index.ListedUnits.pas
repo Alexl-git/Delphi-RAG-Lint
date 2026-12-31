@@ -18,8 +18,10 @@ function MissingListedUnits(const pClosure: TClosureResult; const pLibraryFolder
 
 /// <summary>One such unit as a line for a reader.</summary>
 /// <param name="pUnit">The unit.</param>
-/// <returns>For example: unit uMain: file not found: sub\uMain.pas</returns>
-function MissingUnitLine(const pUnit: TListedUnit): string;
+/// <param name="pUnreadable">2.14: the file of that unit in the library, when the library could read nothing from it
+/// (ISymbolStore.UnreadableUnitFile); '' = there is none.</param>
+/// <returns>For example: unit uMain: file not found: sub\uMain.pas. A file that is there and was not readable is not called missing.</returns>
+function MissingUnitLine(const pUnit: TListedUnit; const pUnreadable: string = ''): string;
 
 implementation
 
@@ -45,8 +47,9 @@ begin
   end;
 end;
 
-function MissingUnitLine(const pUnit: TListedUnit): string;
+function MissingUnitLine(const pUnit: TListedUnit; const pUnreadable: string): string;
 begin
+  if pUnreadable <> '' then Exit(Format('unit %s: found in the library, but nothing could be read from it: %s', [pUnit.UnitName, pUnreadable]));
   Result:= Format(if pUnit.InFile <> '' then 'unit %s: file not found: %s' else 'unit %s: not found in the project, on its search path or in the library',
     [pUnit.UnitName, pUnit.InFile]);
 end;

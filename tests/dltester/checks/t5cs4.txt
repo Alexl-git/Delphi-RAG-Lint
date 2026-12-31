@@ -253,6 +253,7 @@ TDLT5cs4ReportGlueTests.UnitNameOfMemberQName
 	.C08
 	.C09
 	.C10
+	.C100
 	.C11
 	.C12
 	.C13
@@ -337,6 +338,11 @@ TDLT5cs4ReportGlueTests.UnitNameOfMemberQName
 	.C92
 	.C93
 	.C94
+	.C95
+	.C96
+	.C97
+	.C98
+	.C99
 @TDLT5cs4V152TtideMenuTest.T5cs4V152TtideMenuCheck
 	.C01
 	.C02
@@ -401,6 +407,10 @@ TDLT5cs4ReportGlueTests.UnitNameOfMemberQName
 	.C61
 	.C62
 	.C63
+	.C64
+	.C65
+	.C66
+	.C67
 @TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck
 	.C01
 	.C02

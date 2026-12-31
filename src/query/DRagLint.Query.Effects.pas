@@ -15,6 +15,7 @@ uses
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
+  , DRagLint.Query.Effects.Maker
   ;
 
 type
@@ -77,7 +78,7 @@ type
     TPlaceRow = record
       Kind, Name, Receiver, Target, TargetKind: string;
       Line, Col: Integer;
-      SymbolId, EdgeTo: Int64;
+      FileId, SymbolId, EdgeTo: Int64;
       IsCertain, IsAddress: Boolean;
     end;
   strict private
@@ -87,6 +88,7 @@ type
     FKnown  : TDictionary<Int64, TRoutineEffect>;
     FBodies : TDictionary<Int64, TRoutineEffect>;
     FSources: TDictionary<string, TArray<string>>;
+    FMaker  : TMakerCheck;
     function LinesOf(const AStore: ISymbolStore; AFileId: Int64): TArray<string>;
     function CallsOf(AId: Int64): TArray<TCall>;
     function RowsIn(AFileId: Int64; ALine, ACol, AEndLine, AEndCol: Integer): TArray<TPlaceRow>;
@@ -105,6 +107,14 @@ type
     function OfLibraryName(const AName: string): TRoutineEffect;
     function OfUnbound(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;
     function OfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;
+    function BehindName(const ARow: TPlaceRow): string;
+    function MakersOf(const ARow: TPlaceRow; out AStore: ISymbolStore): TArray<TSymbol>;
+    function MadeClass(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AMakerStore: ISymbolStore; const AMakers: TArray<TSymbol>;
+      out AStore: ISymbolStore): TSymbol;
+    function OfLibraryMaker(const AMaker: TSymbol): TRoutineEffect;
+    function OfMaker(const ARow: TPlaceRow; const AMade: TSymbol; const AMadeStore, AMakerStore: ISymbolStore;
+      const AMakers: TArray<TSymbol>; const AOwn: TArray<string>): TRoutineEffect;
+    function WritesForeign(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const ARoot: string): string;
     function OutsideOfWrite(const ARow: TPlaceRow; const AOwn: TArray<string>): TRoutineEffect;
     function OutsideOfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AOwn: TArray<string>): TRoutineEffect;
   public
@@ -153,7 +163,10 @@ type
     /// <param name="AOwn">The variables that belong to the code.</param>
     /// <returns>One entry for each name in source order: eaYes for a change of something else, eaNotKnown for a call that may be
     /// one. Name, Line and Col are set. A value only filled in on first use is left out.</returns>
-    /// <remarks>A method that only changes the object of an own variable, and a constructor that only fills its object, are left out.</remarks>
+    /// <remarks>A method that only changes the object of an own variable, and a constructor that only fills its object, are left out.
+    /// A constructor of the library counts like one of the project. One that writes a global or class variable, changes an object the
+    /// new one does not hold, or gives Self to other code is eaYes (see TMakerCheck).
+    /// So is a virtual method called on a variable of somebody else, when the one of its declared class writes a field.</remarks>
     function OutsideOf(AFileId: Int64; ALine, AEndLine: Integer; const AOwn: TArray<string>): TArray<TRoutineEffect>;
     /// <summary>The facts a rule about a CALL of the routine has to judge by.</summary>
     /// <param name="ARoutine">The called routine as the index binds it.</param>
@@ -228,8 +241,6 @@ const
   SQL_READ = 'reads SQL ';
   { more implementations than this are not joined: the answer is "not known" }
   MAX_BODIES = 400;
-  LOCK_TAKE: array[0..7] of string = ('Enter', 'Acquire', 'Lock', 'LockList', 'BeginRead', 'BeginWrite', 'ReadLock', 'WriteLock');
-  LOCK_GIVE: array[0..7] of string = ('Leave', 'Release', 'Unlock', 'UnlockList', 'EndRead', 'EndWrite', 'ReadUnlock', 'WriteUnlock');
   VARIABLES = [skLocalVar, skParam, skField, skVarDecl];
   ROUTINES = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
   { a name of these kinds is only read }
@@ -291,10 +302,12 @@ begin
   FKnown  := TDictionary<Int64, TRoutineEffect>.Create;
   FBodies := TDictionary<Int64, TRoutineEffect>.Create;
   FSources:= TDictionary<string, TArray<string>>.Create;
+  FMaker  := TMakerCheck.Create(AStore, ALibrary);
 end;
 
 destructor TEffects.Destroy;
 begin
+  FMaker.Free;
   FSources.Free;
   FBodies.Free;
   FKnown.Free;
@@ -396,14 +409,10 @@ end;
 class function TEffects.IsPairedLock(const ACall: TCall; const ACalls: TArray<TCall>): Boolean;
 begin
   Result:= False;
-  for var LPair: Integer:= 0 to High(LOCK_TAKE) do
-  begin
-    var LOther: string:= if SameText(ACall.Name, LOCK_TAKE[LPair]) then LOCK_GIVE[LPair]
-      else if SameText(ACall.Name, LOCK_GIVE[LPair]) then LOCK_TAKE[LPair] else '';
-    if LOther = '' then Continue;
+  var LOther: string:= LockPartner(ACall.Name);
+  if LOther <> '' then
     for var LCall: TCall in ACalls do
       if SameText(LCall.Name, LOther) and SameText(LCall.Receiver, ACall.Receiver) then Exit(True);
-  end;
 end;
 
 { Did the index stage see this call and leave it out of the stored fact of a routine without a proven effect? For a callee
@@ -687,6 +696,7 @@ begin
       LRow.Receiver  := LQuery.Fields[2].AsString;
       LRow.Target    := LQuery.Fields[3].AsString;
       LRow.TargetKind:= LQuery.Fields[4].AsString;
+      LRow.FileId    := AFileId;
       LRow.Line      := LQuery.Fields[5].AsInteger;
       LRow.Col       := LQuery.Fields[6].AsInteger;
       LRow.SymbolId  := LQuery.Fields[7].AsLargeInt;
@@ -784,19 +794,169 @@ begin
   Result.Witness:= 'it gets a new value here';
 end;
 
+{ The rest of the line behind a name, comments and strings blanked. }
+function TEffects.BehindName(const ARow: TPlaceRow): string;
+begin
+  var LLines: TArray<string>:= LinesOf(FStore, ARow.FileId);
+  Result:= if (ARow.Line < 1) or (ARow.Line > Length(LLines)) then '('
+    else Copy(MaskLinePreservingColumns(LLines[ARow.Line - 1]), ARow.Col + Length(ARow.Name), MaxInt);
+end;
+
+{ The constructors a call can run; nil when the name is none. AStore: the index that holds them. }
+function TEffects.MakersOf(const ARow: TPlaceRow; out AStore: ISymbolStore): TArray<TSymbol>;
+begin
+  Result:= nil;
+  AStore:= FStore;
+  if ARow.IsAddress then Exit;
+  if ARow.EdgeTo > 0 then
+  begin
+    var LCallee: TSymbol:= FStore.GetSymbolById(ARow.EdgeTo);
+    if ARow.IsCertain and (LCallee.Kind = skConstructor) then Result:= [LCallee];
+    Exit;
+  end;
+  if (ARow.SymbolId > 0) or (ARow.Target = '') or not Assigned(FLibrary) then Exit;
+  AStore:= FLibrary;
+  var LArguments: Integer:= TMakerCheck.ArgumentCount(BehindName(ARow));
+  var LAll: TArray<TSymbol>:= nil;
+  for var LFound: TSymbol in FLibrary.FindSymbolsByQualifiedName(ARow.Target) do
+    if LFound.Kind = skConstructor then
+    begin
+      LAll:= LAll + [LFound];
+      if TMakerCheck.TakesArguments(LFound.Signature, LArguments) then Result:= Result + [LFound];
+    end;
+  if Result = nil then Result:= LAll;
+end;
+
+{ The class in front of .Create; Id = 0 when it is not known, or when the name is a variable. A class without a constructor of its
+  own is bound to that of an ancestor, but its AfterConstruction runs. }
+function TEffects.MadeClass(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AMakerStore: ISymbolStore; const AMakers: TArray<TSymbol>;
+  out AStore: ISymbolStore): TSymbol;
+begin
+  Result:= Default(TSymbol);
+  AStore:= FStore;
+  var LName: string:= WithoutTypeArgs(ARow.Receiver);
+  LName:= Trim(Copy(LName, LastDelimiter('.', LName) + 1, MaxInt));
+  if LName = '' then Exit;
+  for var LOther: TPlaceRow in ARows do
+    if SameText(LOther.Name, LName) and (LOther.Line = ARow.Line) and (LOther.SymbolId > 0) and (LOther.Col < ARow.Col) then
+    begin
+      Result:= FStore.GetSymbolById(LOther.SymbolId);
+      if Result.Kind <> skClass then Result:= Default(TSymbol);
+      Exit;
+    end;
+  for var LMaker: TSymbol in AMakers do
+  begin
+    var LClass: TSymbol:= AMakerStore.GetSymbolById(LMaker.ParentId);
+    if (Result.Id = 0) and SameText(LClass.Name, LName) then
+    begin
+      Result:= LClass;
+      AStore:= AMakerStore;
+    end;
+  end;
+  if (Result.Id > 0) or not Assigned(FLibrary) then Exit;
+  for var LOther: TPlaceRow in ARows do
+    if SameText(LOther.Name, LName) and (LOther.Line = ARow.Line) and (LOther.Target <> '') then
+      for var LFound: TSymbol in FLibrary.FindSymbolsByQualifiedName(LOther.Target) do
+        if LFound.Kind = skClass then
+        begin
+          AStore:= FLibrary;
+          Exit(LFound);
+        end;
+end;
+
+{ The stored fact of a constructor of the library, read as JudgeBody reads that of the project. }
+function TEffects.OfLibraryMaker(const AMaker: TSymbol): TRoutineEffect;  // dl:ok too-many-exit-points@4864 -- guards of the harmless cases before the refusal
+begin
+  if SameText(AMaker.QualifiedName, 'System.TObject.Create') then Exit(NoChange); { an empty body }
+  var LFacts: TSymbolFacts:= FLibrary.GetSymbolFacts(AMaker.Id);
+  if not LFacts.Present or (LFacts.EffectFree = NOT_COMPUTED) then Exit(NotKnown('what ' + AMaker.QualifiedName + ' of the library changes is not known'));
+  if LFacts.EffectFree = PROVEN_FREE then Exit(NoChange);
+  var LSum: TEffectSummary:= TEffectSummary.Decode(LFacts.EffectSummary);
+  if StartsStr(SQL_READ, LFacts.EffectWitness) or IsGapWitness(LFacts.EffectWitness) or (LSum.Flags = [efUnknown]) then Exit(NotKnown(LFacts.EffectWitness));
+  if (efGlobal in LSum.Flags) or ((efHeap in LSum.Flags) and (efUnknown not in LSum.Flags)) then
+  begin
+    Result:= NoChange;
+    Result.Changes:= eaYes;
+    Result.Places:= [epElsewhere];
+    Result.Witness:= LFacts.EffectWitness;
+    Exit;
+  end;
+  if LSum.Params <> nil then Exit(NotKnown('it changes what it is given: ' + LFacts.EffectWitness));
+  Result:= if efUnknown in LSum.Flags then NotKnown('a part of ' + AMaker.QualifiedName + ' is not known') else NoChange;
+end;
+
+{ TFoo.Create(..): the new object is nobody else's yet, so what is written into it is no change; what it does to others is. }
+function TEffects.OfMaker(const ARow: TPlaceRow; const AMade: TSymbol; const AMadeStore, AMakerStore: ISymbolStore;
+  const AMakers: TArray<TSymbol>; const AOwn: TArray<string>): TRoutineEffect;
+begin
+  Result:= if AMakers = nil then NotKnown('which constructor runs is not known') else NoChange;
+  for var LMaker: TSymbol in AMakers do
+  begin
+    var LEffect: TRoutineEffect:= if AMakerStore = FStore then OfBody(LMaker) else OfLibraryMaker(LMaker);
+    if LEffect.Changes = eaYes then
+    begin
+      Exclude(LEffect.Places, epOwnObject);
+      if LEffect.Places = [] then LEffect:= if LEffect.Gap = '' then NoChange else NotKnown(LEffect.Gap)
+      else if LEffect.Places = [epParameter] then LEffect:= NotKnown('it changes what it is given: ' + LEffect.Witness);
+    end;
+    if (LEffect.Changes = eaYes) or (Result.Changes = eaNo) then Result:= LEffect;
+    if Result.Changes = eaYes then Exit;
+  end;
+  if AMade.Id = 0 then Exit(if Result.Changes = eaNo then NotKnown('which class is made is not known') else Result);
+  var LUnread: string;
+  var LOutside: string:= FMaker.Outside(AMadeStore, AMade, AMakerStore, AMakers, TMakerCheck.ArgumentsAreFixed(BehindName(ARow), AOwn), LUnread);
+  if LOutside <> '' then
+  begin
+    Result:= NoChange;
+    Result.Changes:= eaYes;
+    Result.Places:= [epElsewhere];
+    Result.Witness:= LOutside;
+  end
+  else if LUnread = '' then Exit
+  { without the source nothing tells a constructor that puts Self into a list from one that does not }
+  else if (AMakerStore = FLibrary) and (OfLibraryName(ARow.Target).Changes = eaYes) then
+  begin
+    Result:= NoChange;
+    Result.Changes:= eaYes;
+    Result.Places:= [epElsewhere];
+    Result.Witness:= 'nothing shows that it only fills its own fields: ' + LUnread;
+  end
+  else if Result.Changes = eaNo then Result:= NotKnown('making ' + AMade.Name + ': ' + LUnread);
+end;
+
+{ `Names.Add('x')` with a variable of somebody else: what the method writes into that object, '' when nothing is known. }
+function TEffects.WritesForeign(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const ARoot: string): string;
+begin
+  Result:= '';
+  var LIsVariable: Boolean:= False;
+  for var LOther: TPlaceRow in ARows do
+    if (LOther.Line = ARow.Line) and (LOther.SymbolId > 0) and SameText(LOther.Name, ARoot) then
+      LIsVariable:= FStore.GetSymbolById(LOther.SymbolId).Kind in [skVarDecl, skField];
+  if not LIsVariable then Exit;
+  var LMethods: TArray<TSymbol>:= nil;
+  var LStore: ISymbolStore:= FStore;
+  if ARow.EdgeTo > 0 then LMethods:= [FStore.GetSymbolById(ARow.EdgeTo)]
+  else if (ARow.Target <> '') and Assigned(FLibrary) then
+  begin
+    LStore:= FLibrary;
+    for var LFound: TSymbol in FLibrary.FindSymbolsByQualifiedName(ARow.Target) do
+      if (LFound.Kind = skMethod) and TMakerCheck.TakesArguments(LFound.Signature, TMakerCheck.ArgumentCount(BehindName(ARow))) then LMethods:= LMethods + [LFound];
+  end;
+  if (LMethods <> nil) and (LMethods[0].Kind = skMethod) and (LStore.GetSymbolById(LMethods[0].ParentId).Kind = skClass) then
+    Result:= FMaker.WritesObject(LStore, LMethods);
+end;
+
 function TEffects.OutsideOfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AOwn: TArray<string>): TRoutineEffect;  // dl:ok too-many-exit-points@5b31 -- REVIEWED 2026-12-30 EFFECTS314: one Exit per kind of name in the order they are tried; joined into one expression the order is lost
 begin
   if ARow.Kind = KIND_WRITE then Exit(OutsideOfWrite(ARow, AOwn));
   var LIsPlain: Boolean;
   var LRoot: string:= RootOf(ARow.Receiver, LIsPlain);
   var LIsOwn: Boolean:= LIsPlain and (LRoot <> '') and MatchText(LRoot, AOwn);
-  var LIsMaker: Boolean:= False;
-  if (ARow.EdgeTo > 0) and ARow.IsCertain and not ARow.IsAddress then
-  begin
-    var LCallee: TSymbol:= FStore.GetSymbolById(ARow.EdgeTo);
-    LIsMaker:= LCallee.Kind = skConstructor;
-    Result:= if LIsMaker then OfBody(LCallee) else OfRow(ARow, ARows);
-  end
+  var LMakerStore, LMadeStore: ISymbolStore;
+  var LMakers: TArray<TSymbol>:= MakersOf(ARow, LMakerStore);
+  var LMade: TSymbol:= if (LMakers <> nil) or SameText(ARow.Name, 'Create') then MadeClass(ARow, ARows, LMakerStore, LMakers, LMadeStore) else Default(TSymbol);
+  if (LMakers <> nil) or (LMade.Id > 0) then Result:= OfMaker(ARow, LMade, LMadeStore, LMakerStore, LMakers, AOwn)
+  else if (ARow.EdgeTo > 0) and ARow.IsCertain and not ARow.IsAddress then Result:= OfRow(ARow, ARows)
   else
   begin
     { a name in front of a dot is judged with what follows it; a type is no call }
@@ -806,11 +966,22 @@ begin
         if StartsText(ARow.Name + '.', LOther.Receiver + '.') then Exit(NoChange);
     Result:= OfRow(ARow, ARows);
   end;
+  if (Result.Changes = eaNotKnown) and LIsPlain and not LIsOwn and (LRoot <> '') then
+  begin
+    var LWrites: string:= WritesForeign(ARow, ARows, LRoot);
+    if LWrites <> '' then
+    begin
+      Result:= NoChange;
+      Result.Changes:= eaYes;
+      Result.Places:= [epElsewhere];
+      Result.Witness:= LWrites;
+    end;
+  end;
   if Result.Changes <> eaYes then Exit;
   if Result.OnlyCache then Exit(NoChange);
   { a file or a folder is looked at or written: which one the fact does not say }
   if StartsStr(TOUCHES, Result.Witness) then Exit(NotKnown(Result.Witness));
-  if LIsOwn or LIsMaker then Exclude(Result.Places, epOwnObject);
+  if LIsOwn then Exclude(Result.Places, epOwnObject);
   if Result.Places = [] then Exit(if Result.Gap = '' then NoChange else NotKnown(Result.Gap));
   if Result.Places = [epParameter] then Exit(NotKnown('it changes what it is given: ' + Result.Witness));
 end;
