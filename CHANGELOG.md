@@ -43,8 +43,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **An engine that is done answers no more:** `document --apply --reindex` left the listener of its control pipe open while the
   program ended, so `status` and `shutdown` could still reach a run whose work was over. It is closed first now.
 - **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters
-  of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
-  In a newer project with a declared page, an index of 2.13 gets the page of its binary forms with letters at the next run.
+  of a binary form are the letters the author typed: search finds them and reports show them.
 
 ### Field Repository: generated units
 - **List and Delete in the data services:** `repo gen-dataservice --list-delete` writes server units with `List('WHERE CITY = :CITY ORDER BY NAME',
