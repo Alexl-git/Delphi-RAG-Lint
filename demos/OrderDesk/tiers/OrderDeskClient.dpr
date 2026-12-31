@@ -96,14 +96,46 @@ begin
   end;
 end;
 
+{ two users want the same customer: the first gets it, the second reads who has it }
+procedure ShowLock(pClient: TRowClient);
+var
+  Second: TRowClient;
+  Mine: ImcCUSTOMER;
+  Other: ImcCUSTOMER;
+  Lock: string;
+  NoLock: string;
+begin
+  Mine:= TmcCUSTOMER.Create(nil);
+  Mine.CUSTOMER_ID:= CUSTOMER_KEY;
+  if not pClient.Edit('CUSTOMER', Mine, Lock) then
+    Exit;
+  Second:= TRowClient.Create('Ben');
+  try
+    Other:= TmcCUSTOMER.Create(nil);
+    Other.CUSTOMER_ID:= CUSTOMER_KEY;
+    try
+      Second.Edit('CUSTOMER', Other, NoLock);
+    except
+      on E: ERowLocked do
+        Writeln('Ben cannot edit the customer: ', E.Message);
+    end;
+  finally
+    Second.Free;
+  end;
+  Mine.CITY:= 'Bath';
+  pClient.SaveAndExit('CUSTOMER', Mine, Lock);
+  Writeln('Ann saved the customer and left it');
+end;
+
 procedure Run;
 var
   Client: TRowClient;
 begin
-  Client:= TRowClient.Create;
+  Client:= TRowClient.Create('Ann');
   try
     SaveOrder(Client);
     ShowCustomer(Client, CUSTOMER_KEY);
+    ShowLock(Client);
     ShowOrder(Client);
     ShowCustomer(Client, MISSING_KEY);
   finally

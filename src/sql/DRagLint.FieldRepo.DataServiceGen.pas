@@ -123,6 +123,9 @@ type
     NewKeyReply: Boolean;
     /// <summary>2.14: True (--list-delete; gen-dataservice): the _SERVER units get List and Delete. Not a setting: a unit that has them keeps them.</summary>
     ListDelete: Boolean;
+    /// <summary>2.17: True (--row-lock; gen-dataservice): the _SERVER units get the lock on one record, List and Delete with it. Not a setting: a unit that
+    /// has it keeps it. A table without a key gets List and Delete only and is named in the output.</summary>
+    RowLock: Boolean;
     /// <summary>2.9: stored field events in the generated units (--field-events on|off); gen-orm, update-orm, gen-dataservice.
     /// feLeave = not given: no event code is added, and what a unit has stays.</summary>
     FieldEvents: TFieldEventMode;
@@ -213,6 +216,7 @@ uses
   DRagLint.FieldRepo.OrmNewKey,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmListService,
+  DRagLint.FieldRepo.OrmLockService,
   DRagLint.FieldRepo.OrmSensitive,
   DRagLint.FieldRepo.OrmStorage,
   DRagLint.FieldRepo.OrmAdopt,
@@ -361,6 +365,43 @@ begin
     Result:= 'the index';
 end;
 
+{ which class the service of a table derives from. A unit with List and Delete (2.14) or with the lock (2.17) keeps it without the option }
+procedure ChooseService(pGen: TOrmGenerator; const pTable, pServerFile: string; pForm: TOrmFormOptions; pSkipped: TStrings);
+begin
+  var Before: string:= if TFile.Exists(pServerFile) then ReadSourceFileText(pServerFile) else '';
+  pGen.ListService:= (pForm * [ofoListDelete, ofoRowLock] <> []) or OrmHasListService(Before);
+  pGen.LockService:= (ofoRowLock in pForm) or OrmHasLockService(Before);
+  if not pGen.LockService or pGen.TableHasKey(pTable) then
+    Exit;
+  pGen.LockService:= False;
+  if pSkipped <> nil then
+    pSkipped.Add(OrmIdentifier(pTable) + ': no lock, the table has no key; its service has List and Delete only');
+end;
+
+{ 2.17: the class with the lock, and the script of its table; what exists is kept }
+procedure PlanLockFiles(pGen: TOrmGenerator; const pServerDir: string; const pSearchDirs: TArray<string>; const pResolver: TOrmUnitResolver;
+  pPlan: TList<TOrmFileChange>);
+var
+  Lines: TStringList;
+begin
+  Lines:= TStringList.Create;
+  try
+    if BaseUnitWhere(ORM_LOCK_UNIT, ORM_LOCK_CLASS, [pServerDir] + pSearchDirs, pResolver) = '' then
+    begin
+      pGen.GenerateLockUnit(Lines);
+      pPlan.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_LOCK_UNIT + ORM_FILE_EXT), Lines));
+    end;
+    var Script: string:= TPath.Combine(pServerDir, ORM_LOCK_SQL_FILE);
+    if TFile.Exists(Script) then
+      Exit;
+    Lines.Clear;
+    GenerateLockTableSql(Lines);
+    pPlan.Add(OrmPlanFile(Script, Lines));
+  finally
+    Lines.Free;
+  end;
+end;
+
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@5ded, data-clump@0574 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-parameters 11, the reason stands; REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one; REVIEWED 2026-12-24 SELFLZ26: the entry points of the generator verbs share the trailing optional arguments of the command line
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
   const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string;
@@ -400,6 +441,7 @@ begin
     if (StorageProblem <> '') and (pSkipped <> nil) then
       pSkipped.Add(StorageProblem);
     var ListNeeded: Boolean:= False;
+    var LockNeeded: Boolean:= False;
     Tables:= if Length(pTables) = 0 then Gen.TableNames else pTables;
     GenerateDIServerObjectStart(DIText);
     GenerateDIClientObjectStart(DITextClient);
@@ -411,9 +453,9 @@ begin
         Continue;
       PasText.Clear;
       var ServerFile: string:= TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT);
-      { 2.14: a unit with List and Delete keeps them }
-      Gen.ListService:= (ofoListDelete in pForm) or TFile.Exists(ServerFile) and OrmHasListService(ReadSourceFileText(ServerFile));
+      ChooseService(Gen, T, ServerFile, pForm, pSkipped);
       ListNeeded:= ListNeeded or Gen.ListService;
+      LockNeeded:= LockNeeded or Gen.LockService;
       Gen.GenerateNewServerObject(T, PasText);
       L.Add(OrmPlanFile(ServerFile, PasText));
       AddServerRegistration(DIText, DIText2, TblName);
@@ -492,6 +534,8 @@ begin
       Gen.GenerateListUnit(PasText);
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_LIST_UNIT + ORM_FILE_EXT), PasText));
     end;
+    if LockNeeded then
+      PlanLockFiles(Gen, pServerDir, pSearchDirs, pResolver, L);
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pServerDir] + pSearchDirs, pResolver, L);
     PlanColumnValuesUnit([pServerDir] + pSearchDirs, pResolver, L);
@@ -515,7 +559,7 @@ begin
     pOut.Add(Format('repo %s: give %s <existing folder>', [pSub, pFlag]));
 end;
 
-function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>; const pBinds: TArray<TOrmDomainBind>;  // dl:ok too-many-exit-points@324c -- REVIEWED 2026-12-24 SELFLZ26: one refusal exit per sub-verb
+function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>; const pBinds: TArray<TOrmDomainBind>;  // dl:ok too-many-exit-points@8549 -- 2026-12-31 INT37: read again, one Exit per sub-verb and per refusal
   pSkipped: TStrings; out pPlan: TArray<TOrmFileChange>; pOut: TStrings): Boolean;
 begin
   Result:= False;
@@ -552,7 +596,8 @@ begin
         { 2.14: the server units alone; a folder that is named must exist, and the key of the reply is read by a client }
         if not PublicBase and ((pOptions.ClientDir <> '') or (ofoNewKey in pOptions.Form)) and
           not RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut) then
-          Exit;        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
+          Exit;
+        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
           [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind, pBinds, pOptions.Form);
         if not PublicBase and (pOptions.ClientDir = '') and not pOptions.Json then
           pOut.Add('no --client-dir: only the server units are written');
@@ -702,7 +747,7 @@ begin
   if MatchText(pOptions.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'gen-orm-tests']) then
     for C in pPlan do
       if C.Kind = ockNew then
-        pOut.Add('add to project: ' + C.FileName);
+        pOut.Add((if SameText(ExtractFileExt(C.FileName), '.sql') then 'run once in your database: ' else 'add to project: ') + C.FileName);
   Run:= Default(TOrmRunInfo);
   Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run)]) else 'dry run';
   WarnTail:= if Warned > 0 then Format(', %d warned', [Warned]) else '';
@@ -791,6 +836,8 @@ begin
     Include(pOptions.Form, ofoNewKey);
   if pOptions.ListDelete then
     Include(pOptions.Form, ofoListDelete);
+  if pOptions.RowLock then
+    Include(pOptions.Form, ofoRowLock);
   { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
     as NULL, where the legacy one ends in an error. 2.11: a form the command line names stays (WarnOfLegacySave) }
   if (ofoPublicBase in pOptions.Form) and not pOptions.SaveFormNamed then

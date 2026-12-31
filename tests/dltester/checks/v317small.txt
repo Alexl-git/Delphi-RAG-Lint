@@ -9,6 +9,9 @@ TDLTV317FlagsTest.IdeRelease_Seconds_Holds
 	.word
 	.zero
 @TDLTV317FlagsTest.Sql_Timeout_IsRefused
+	.negative
+	.word
+	.zero
 @TDLTV317FlagsTest.Timeout_Zero_IsRefused
 	.typefacts
 	.verify-edit

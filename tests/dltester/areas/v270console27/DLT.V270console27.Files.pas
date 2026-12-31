@@ -122,7 +122,7 @@ begin
         Writer.WriteBuffer(LINE[1], Length(LINE));
         if Share = fmShareExclusive then
         begin
-          Closes := TThread.CreateAnonymousThread(procedure
+          Closes := TThread.CreateAnonymousThread(procedure  // dl:ok exception-escapes-thread@0ecc -- closing a file; a writer left open shows in the assert on WaitLog (INT37)
             begin
               Sleep(CLOSED_MS);
               FreeAndNil(Writer);

@@ -1512,7 +1512,7 @@ begin
       Result.HoldSeconds:= StrToIntDef(ParamStr(i), 0);
       { 0 stands for "not given": a typed 0, a negative or a word used to hold for the default time }
       if Result.HoldSeconds < 1 then
-        raise Exception.CreateFmt('--seconds must be a whole number of seconds, 1 or more, got: %s', [ParamStr(i)]);
+        raise Exception.CreateFmt('--seconds must be a whole number of seconds, 1 or more, got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception@6c49 -- INT37: ParseArgs answers every bad argument with Exception; the caller prints the message and ends with code 3
     end
     else if A = '--resume' then Result.Resume:= True
     else if A = '--status' then Result.StatusOnly:= True
@@ -2501,6 +2501,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--clean-uses') then { 2.18: update-orm switch, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--new-key-reply') then { 2.12: update-orm / gen-dataservice switch, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--list-delete') then { 2.14: gen-dataservice switch, read by CLI.Repo }
+    else if (Result.Command = 'repo') and (A = '--row-lock') then { 2.17: gen-dataservice switch, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--timestamp-bind') and (i < ParamCount) then Inc(i) { 2.5 ORMBINDTS25 }

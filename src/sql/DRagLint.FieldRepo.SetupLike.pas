@@ -436,7 +436,7 @@ var
 begin
   FOldDfm := TSourceFile.ReadAllBytes(FOptions.Target.FileName);
   FOldPas := TSourceFile.ReadAllBytes(TargetPas);
-  for VUnit in UsedUnitsOf(TSourcePage.ByteText(FOldPas, 0, Length(FOldPas))) do
+  for VUnit in UsedUnitsOf(TSourceFile.DecodeText(FOldPas, TargetPas)) do
   begin
     VFrom := TPath.Combine(ExtractFilePath(FOptions.Target.FileName), VUnit);
     if TFile.Exists(VFrom + EXT_DFM) and TFile.Exists(VFrom + EXT_PAS) then

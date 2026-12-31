@@ -234,7 +234,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 102] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 104] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     { 2.11: the key of a client service as text }
     ('FormatDateTime', 'System.SysUtils'), ('FloatToStr', 'System.SysUtils'), ('BoolToStr', 'System.SysUtils'),
@@ -283,7 +283,9 @@ const
     ('EMicStreamError', 'uMicBinaryStream'),
     { 2.14: the class with List and Delete }
     ('TMicServerListService', 'uMicServerListService'), ('IListDataService', 'uMicServerListService'), ('TEnumerable', 'System.Generics.Collections'),
-    ('EDatabaseError', 'Data.DB'), ('TDataSet', 'Data.DB'), ('TFunc', 'System.SysUtils'));
+    ('EDatabaseError', 'Data.DB'), ('TDataSet', 'Data.DB'), ('TFunc', 'System.SysUtils'),
+    { 2.17: the class with the lock on a record }
+    ('TMicServerLockService', 'uMicServerLockService'), ('ILockDataService', 'uMicServerLockService'));
 
   { a member access whose type (helper, inline setter) must be in scope although no identifier names it }
   MEMBER_NEEDS: array [0 .. 11] of array [0 .. 1] of string = (
