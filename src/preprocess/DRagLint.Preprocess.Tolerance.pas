@@ -127,7 +127,7 @@ function NeutralizeMultilineStrings(const AUtf8: TBytes): TBytes;
 /// <remarks>Runs always. The length and every line break stay, so all positions do. Of a packed set the index then holds the text without the word packed.</remarks>
 procedure RewriteUnknownForms(var ABytes: TBytes; const ASource: TBytes);
 
-/// <summary>2.15: blanks text that is no Pascal right before or right behind the word interface of a unit, when it stands in a
+/// <summary>2.14: blanks text that is no Pascal right before or right behind the word interface of a unit, when it stands in a
 /// conditional branch that is on. A library stops the build that way where the compiler has no MESSAGE FATAL: an IFNDEF of
 /// its own symbol with a sentence in it. The rest of the unit is good, and without this the parser loses all of it.</summary>
 /// <param name="ABytes">The preprocessed source as UTF-8; edited in place. The length and every line break stay.</param>

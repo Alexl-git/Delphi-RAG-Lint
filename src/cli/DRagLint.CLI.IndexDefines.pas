@@ -1,6 +1,6 @@
 unit DRagLint.CLI.IndexDefines;
 
-/// <summary>2.15: the conditional defines of an index that has no project file: `index <folder> --define NAME`, and "defines" of a library
+/// <summary>2.14: the conditional defines of an index that has no project file: `index <folder> --define NAME`, and "defines" of a library
 /// or folder section in the manifest.</summary>
 /// <remarks>A library is compiled with symbols its sources do not set (EUREKALOG, USE_X). Without them the index holds the branches that
 /// nobody compiles. A project names its symbols in its project file, so none of this is for a project. The names become a part of the

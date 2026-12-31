@@ -16,9 +16,9 @@ unit DRagLint.Index.NonUnit;
 /// such as JvExVCL's <c>WARNINGHEADER</c>): never valid Delphi;</para>
 /// <para>4. a .pas file whose first word is not a unit / program / library / package header (a bare
 /// <c>var .. begin .. end;</c> script);</para>
-/// <para>5. (2.15) source for Delphi for .NET, by two different signs in the text that the build reads (IsDotNetSource); it is counted in
+/// <para>5. (2.14) source for Delphi for .NET, by two different signs in the text that the build reads (IsDotNetSource); it is counted in
 /// other-platform=, not in skipped-non-unit=.</para>
-/// Since 2.15 this unit also holds the counts of what an index run could not read (TLeftOutCounts).
+/// Since 2.14 this unit also holds the counts of what an index run could not read (TLeftOutCounts).
 /// An include directive ({$I} / {$INCLUDE}) declines rule 4 when it stands before the first word, and rule 3 when
 /// it stands right before a section keyword (uses, type, implementation, ...): the include may supply the header or
 /// the interface keyword. Include directives are otherwise skipped (JvExVCL's {$I jvcl.inc} before WARNINGHEADER). Comments, other directives and string literals are skipped. Pure; thread-safe.</remarks>
@@ -29,7 +29,7 @@ type
   /// <summary>Why a file is not a compilation unit; nukNone = it is (or may be) one.</summary>
   TNonUnitKind = (nukNone, nukIncFragment, nukTemplate, nukUnitWithoutInterface, nukHeadless, nukOtherPlatform);
 
-  /// <summary>2.15: what an index run could not read, by its reason. IIndexer.LeftOut counts over the life of the indexer; Since gives one run.</summary>
+  /// <summary>2.14: what an index run could not read, by its reason. IIndexer.LeftOut counts over the life of the indexer; Since gives one run.</summary>
   /// <remarks>parse-errors= on the summary line stays the number of files with a syntax error that counts: ParseErrors here.</remarks>
   TLeftOutCounts = record
     /// <summary>Files with a syntax error, in the project or folder and in library files.</summary>
@@ -64,19 +64,19 @@ type
 /// <remarks>Call it only for a file whose parse had tree errors: a clean .inc would be nukIncFragment too.</remarks>
 function ClassifyNonUnit(const pPath, pSource: string): TNonUnitKind;
 
-/// <summary>2.15: is this source written for Delphi for .NET?</summary>
+/// <summary>2.14: is this source written for Delphi for .NET?</summary>
 /// <param name="pResolved">The text after the preprocessor: in a unit for both platforms such names stand in a branch that is off.</param>
 /// <returns>True with two different signs or more: a unit or package Borland.Delphi / Borland.Vcl, a namespace that only .NET has
 /// (System.Drawing, System.Runtime.InteropServices ...: DotNetName), an attribute [assembly: ...] or [DllImport ...].</returns>
 /// <remarks>One sign proves nothing. The unit scopes of Delphi XE2 and later (System.Classes, System.Net) are no signs. Comments and strings are not read.</remarks>
 function IsDotNetSource(const pResolved: string): Boolean;
 
-/// <summary>2.15: is this the name of a unit, package or namespace that only Delphi for .NET has?</summary>
+/// <summary>2.14: is this the name of a unit, package or namespace that only Delphi for .NET has?</summary>
 /// <param name="pWord">A name with its dots.</param>
 /// <returns>The name in lower case; '' when it is not.</returns>
 function DotNetName(const pWord: string): string;
 
-/// <summary>2.15: does the first word of the text say that it is a unit?</summary>
+/// <summary>2.14: does the first word of the text say that it is a unit?</summary>
 /// <param name="pSource">The text of the file.</param>
 /// <returns>True for a file that begins, after comments and directives, with the word unit.</returns>
 function HasUnitHead(const pSource: string): Boolean;

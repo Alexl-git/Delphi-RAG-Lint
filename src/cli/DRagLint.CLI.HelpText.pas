@@ -1342,8 +1342,6 @@ begin
   Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
   Writeln('       see wiki page: Format-Whole-Project-with-YADF');
-  Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
-  Writeln('       see wiki page: inc-indexing');
   Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
   Writeln('       see wiki page: index-build-config');
   Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
@@ -1607,8 +1605,6 @@ begin
     Writeln('       see wiki page: conditional-index');
     Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
     Writeln('       see wiki page: Format-Whole-Project-with-YADF');
-    Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
-    Writeln('       see wiki page: inc-indexing');
     Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
     Writeln('       see wiki page: index-build-config');
     Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');

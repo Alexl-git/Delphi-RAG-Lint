@@ -23,4 +23,4 @@ Other symbols mean other branches, so a run with a new list reads every file aga
 `index --all` reads the section with these symbols. It works for folder sections and for library sections (`"source": "registry-libraries"`). A run by hand that writes to the index file of such a section uses its `"defines"` too, unless you type `--define`.
 
 ## Projects
-A project names its symbols in its project file, per configuration, and `--build-config` picks the configuration. Therefore `--define` with `--project` or with `--all` is an error with an explanation, and `"defines"` of a project section is not used and gives a warning. Before 2.15 `index` took `--define` without a word and did nothing with it.
+A project names its symbols in its project file, per configuration, and `--build-config` picks the configuration. Therefore `--define` with `--project` or with `--all` is an error with an explanation, and `"defines"` of a project section is not used and gives a warning. Before 2.14 `index` took `--define` without a word and did nothing with it.

@@ -764,11 +764,11 @@
     "version": "2.12.0"
   },
   "features/index-defines.md": {
-    "hash": "6b3ee85479bc7e8116fea17e9ef0bead9ff317c0bba1f5592b5b38395b3f3914",
+    "hash": "0e7b2ff3fc19dc54789400d4d20c219199cf095321d9ad085ca3170ad3f78f8e",
     "version": "2.14.0"
   },
   "features/index-not-readable.md": {
-    "hash": "15495604de902efe76492446d8d46cc0b9b6f4971af77198c3b0ff339737afd0",
+    "hash": "cf5e5e181248d0840f666f323ee26226bc6f8921431379aea14e91d81ba78966",
     "version": "2.14.0"
   },
   "features/index-workers.md": {
@@ -1472,7 +1472,7 @@
     "version": "2.11.0"
   },
   "features/target-bds-library-path.md": {
-    "hash": "04fa882e509ed5304a87984fffc925142cf23d138adb318f2946aa4f150ed09c",
+    "hash": "07f6fe99eeab066a493eba42cb07ae808039321a9c8f99c08fe204df10d9647b",
     "version": "2.14.0"
   },
   "features/target-compiler.md": {
@@ -1648,15 +1648,15 @@
     "version": "2.11.0"
   },
   "features/v1511-cli-fixes.md": {
-    "hash": "764f0783cbdfebd710f5e57dbabcd4d8f554ac645623e415f9824468b9f94472",
-    "version": "2.12.0"
+    "hash": "092d3f62e7404de793c6cc0a342541ab5b9cbdaf802af90b73bfe7e5eceb1ed1",
+    "version": "2.14.0"
   },
   "features/v1511-cyc-fixes.md": {
     "hash": "27af184a816cd1fb0233487dcd6adf0b835e7474095037710b6b92333e51b748",
     "version": "2.14.0"
   },
   "features/v1511-ext-fixes.md": {
-    "hash": "e8ca3f4da4a0699372664c6e6bae3f58e75d5884574fb6994bdcd3c20559a7ac",
+    "hash": "76fa3d6497aba531107743de0026fc63e3c43f5f5320d5f04c9eef5a662f68f0",
     "version": "2.14.0"
   },
   "features/v1511-inc2-fixes.md": {
@@ -1664,7 +1664,7 @@
     "version": "2.14.0"
   },
   "features/v1511-res-fixes.md": {
-    "hash": "2229da67364df31e29dba8f8dea1bc963fb6954d5d8c95b3c9bc0402ab240f70",
+    "hash": "0eae718f28ba97193a73baf928da2efca6b4c1e84a850c589537bebf970150eb",
     "version": "2.14.0"
   },
   "features/v152-atla-rules.md": {
@@ -1696,7 +1696,7 @@
     "version": "2.8.0"
   },
   "features/v152-extr-resolve.md": {
-    "hash": "cdd1ba12e0324b10bd21dcfe375f66b40e466a9a19b3ac318d8bb7c067067790",
+    "hash": "b69f69d515a6388a569b7ee5f1c558add04d4dc392930a13e07825979ba7fb42",
     "version": "2.14.0"
   },
   "features/v152-extract-constant.md": {

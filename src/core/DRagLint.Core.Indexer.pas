@@ -15,7 +15,7 @@ uses
   , DRagLint.Core    .Interfaces
   , DRagLint.Core.IndexPages    { 2.13: the code page of each file }
   , DRagLint.Index   .IgnoreFiles
-  , DRagLint.Index.NonUnit      { 2.5 LIBNONUNIT25: script samples, templates, include fragments; 2.15: TLeftOutCounts }
+  , DRagLint.Index.NonUnit      { 2.5 LIBNONUNIT25: script samples, templates, include fragments; 2.14: TLeftOutCounts }
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
   , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }
@@ -243,8 +243,8 @@ type
       end;
       TFileExtract = record
         Parse      : TParseResult               ;
-        NonUnit    : TNonUnitKind               ; { 2.15: what the file is instead of a unit; only asked when the parse has an error }
-        UnitHead   : Boolean                    ; { 2.15: no symbols, though the text begins with unit }
+        NonUnit    : TNonUnitKind               ; { 2.14: what the file is instead of a unit; only asked when the parse has an error }
+        UnitHead   : Boolean                    ; { 2.14: no symbols, though the text begins with unit }
         RefCount   : Integer                    ; { refs the parse emitted, patch placeholders included }
         Sites      : TArray<TPPIncludeSite>     ; { N-06: depth-0+ include sites the preprocess met }
         Probes     : TArray<TPPIncludeProbe>    ; { INCRPP: the include directives the preprocess tried }
@@ -413,7 +413,7 @@ type
       FParseErrorFiles: Integer                            ;
       { 2.5 LIBNONUNIT25: files a folder walk stored as non-units (DRagLint.Index.NonUnit). Backs IIndexer.SkippedNonUnitFiles. }
       FSkippedNonUnit : Integer                            ;
-      { 2.15: what could not be read, by reason (LeftOut), whether the files read now are library files, and the lowercased
+      { 2.14: what could not be read, by reason (LeftOut), whether the files read now are library files, and the lowercased
         paths of the files with a syntax error: an include is judged by the units that read it. }
       FLeftOut        : TLeftOutCounts                     ;
       FLibraryFiles   : Boolean                            ;
@@ -2276,7 +2276,7 @@ end;
 function TIndexer.ParseErrorFiles: Integer;
 begin
   Drain;
-  if not FDeferIncReports then FlushDeferredIncReports; { 2.15: a project run has no end of a walk }
+  if not FDeferIncReports then FlushDeferredIncReports; { 2.14: a project run has no end of a walk }
   Result:= FParseErrorFiles;
 end;
 
@@ -4214,7 +4214,7 @@ begin
     if DotNetName(Item.UnitName) <> '' then Exit(True);
 end;
 
-{ 2.15: what a file is that has a syntax error, and whether a file without symbols says that it is a unit. The text before the
+{ 2.14: what a file is that has a syntax error, and whether a file without symbols says that it is a unit. The text before the
   preprocessor decides, because it still holds the include directives. The text behind it decides about two things: a unit whose head
   was repaired (BlankHeadJunk) is one, and names of .NET count only where the compiler reads them. }
 class procedure TIndexer.JudgeFile(const AJob: TFileJob; var AOut: TFileExtract);
@@ -5090,7 +5090,7 @@ begin
   end;
 end;
 
-{ 2.15: counts a file that is no unit and says so. }
+{ 2.14: counts a file that is no unit and says so. }
 procedure TIndexer.CountNonUnit(const AFilePath: string; AKind: TNonUnitKind);
 begin
   if AKind = nukOtherPlatform then
@@ -5105,14 +5105,14 @@ begin
   if AKind = nukUnitWithoutInterface then NoteUnreadable(AFilePath, 'the text behind the unit name is not the word interface');
 end;
 
-{ 2.15: a unit that is there, but an index holds nothing of it. Without a word every question about it says "not found". }
+{ 2.14: a unit that is there, but an index holds nothing of it. Without a word every question about it says "not found". }
 procedure TIndexer.NoteUnreadable(const AFilePath, AReason: string);
 begin
   FLeftOut.Unreadable:= FLeftOut.Unreadable + [AFilePath + '|' + AReason];
   Writeln('    WARNING: this unit was found, but nothing could be read from it: ' + AReason);
 end;
 
-{ 2.15: is an include with a syntax error of its own no source of its own? AText says why: units read it, at least one of them without
+{ 2.14: is an include with a syntax error of its own no source of its own? AText says why: units read it, at least one of them without
   an error, or no unit reads it. An include that only units with an error read keeps its error: it may be the cause. }
 function TIndexer.IsIncludePart(const AFilePath: string; out AText: string): Boolean;
 begin

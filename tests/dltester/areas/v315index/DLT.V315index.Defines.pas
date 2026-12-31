@@ -1,6 +1,6 @@
 unit DLT.V315index.Defines;
 
-/// <summary>2.15 INDEX315: the conditional defines of an index without a project file: --define, and "defines" of a manifest section.</summary>
+/// <summary>2.14 INDEX315: the conditional defines of an index without a project file: --define, and "defines" of a manifest section.</summary>
 /// <remarks>Category v315index. The source has a routine per branch; the routines in the index say which branches were read.</remarks>
 
 interface

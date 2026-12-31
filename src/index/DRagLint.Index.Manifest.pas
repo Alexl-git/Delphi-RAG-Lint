@@ -214,7 +214,7 @@ type
     /// <remarks>Such an index is built by hand (index &lt;source folder&gt; --target-compiler 5): `index --all` leaves it alone,
     /// because the registry names no library path for it.</remarks>
     TargetCompiler: string;
-    /// <summary>Manifest key "defines" (2.15): conditional symbols the files of a library or folder section are read with, as NAME or
+    /// <summary>Manifest key "defines" (2.14): conditional symbols the files of a library or folder section are read with, as NAME or
     /// NAME=number, beside those of the compiler. Example: a library that is compiled only with its own symbol.</summary>
     /// <remarks>Not for a project section: its project file names the symbols (a run says so). Another list reads every file of the section again.</remarks>
     Defines: TArray<string>;

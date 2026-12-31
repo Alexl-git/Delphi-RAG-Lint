@@ -77,7 +77,7 @@ type
     /// engine does not build a library for yet (anything but the default Studio);
     /// the path still resolves, `index --all` leaves the section out.</summary>
     SkipBuild: Boolean;
-    /// <summary>2.15: the section's "defines", as the manifest has them (TIndexSection.Defines).</summary>
+    /// <summary>2.14: the section's "defines", as the manifest has them (TIndexSection.Defines).</summary>
     Defines: TArray<string>;
   end; // record
 

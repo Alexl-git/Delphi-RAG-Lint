@@ -182,7 +182,7 @@ uses
   , System.Hash
   , System.IOUtils
   , DRagLint.CLI.LibraryFresh { 1.68 LIBFRESH: index --all --fresh orchestrator }
-  , DRagLint.CLI.IndexDefines { 2.15: --define and "defines" of a section }
+  , DRagLint.CLI.IndexDefines { 2.14: --define and "defines" of a section }
   , DRagLint.Index.NonUnit   { TLeftOutCounts }
   , DRagLint.CLI.LibraryReady { library-first resolve: readiness probe + platform choice (plan 2026-10-28) }
   , DRagLint.CLI.LibraryMarker { the project DB's library_resolve_state marker: JSON, decision table, notice }  // dl:unit DRagLint.CLI.LibraryMarker accepted -- libstate_bound, libstate_pending belong to the interface of that unit; this unit only reads or sets them there
@@ -522,7 +522,7 @@ begin
   Writeln(ErrOutput, 'index: ' + IndexDefinesText(ABuild));
 end;
 
-{ 2.15: the "defines" of a library or folder section. }
+{ 2.14: the "defines" of a library or folder section. }
 function SectionDefineList(const AItem: TPlanSection): TArray<string>;
 begin
   Result:= nil;
@@ -538,7 +538,7 @@ begin
   Writeln(Format('defines: %s, from section %s', [string.Join(', ', Result), AItem.Name]));
 end;
 
-{ 2.15: the extra defines of a run over a folder or one file: typed, else those of the manifest section that owns the index, else those the
+{ 2.14: the extra defines of a run over a folder or one file: typed, else those of the manifest section that owns the index, else those the
   index was built with, so that a renewal does not read other branches. --rebuild without --define drops the stored ones. }
 function RunDefines(const AArgs: TArgs; const AManifest: TIndexManifest; const ADb, AStored: string): TArray<string>;
 begin
@@ -2078,7 +2078,7 @@ begin
   pLines:= nil;
 end;
 
-{ 2.15: the file of a listed unit that the library has read without a result; '' = the library does not know it, or knows its symbols. }
+{ 2.14: the file of a listed unit that the library has read without a result; '' = the library does not know it, or knows its symbols. }
 function UnreadableLibraryUnit(const ALibraryDb, AUnitName: string): string;
 begin
   Result:= '';
@@ -2088,7 +2088,7 @@ begin
   if Lib <> nil then Result:= Lib.UnreadableUnitFile(AUnitName);
 end;
 
-{ 2.15: what the summary line only counts: where the parse errors are, what was left out, and the units that gave nothing. }
+{ 2.14: what the summary line only counts: where the parse errors are, what was left out, and the units that gave nothing. }
 procedure WriteLeftOut(const ALeftOut: TLeftOutCounts);
 const
   MAX_NAMED = 20;
@@ -2213,7 +2213,7 @@ begin
     DParser.EmitUsageRefs:= (AItem.Mode <> smLibrary);
     Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
     Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
-    Indexer.SetLibraryFiles(AItem.Mode = smLibrary); { 2.15 }
+    Indexer.SetLibraryFiles(AItem.Mode = smLibrary); { 2.14 }
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
     // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
@@ -4938,7 +4938,7 @@ begin
   { v0.40.5 Tier 1: register the Firebird SQL parser alongside Delphi/DFM. }
   Indexer:= TIndexer.Create(Store, [Parser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], AArgs.Docs);
   Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
-  Indexer.SetLibraryFiles(IsLibraryDbForProjectRefusal(LibrarySectionDbs(CwdManifest), ResolvedDb)); { 2.15 }
+  Indexer.SetLibraryFiles(IsLibraryDbForProjectRefusal(LibrarySectionDbs(CwdManifest), ResolvedDb)); { 2.14 }
   Indexer.SetDepthCheck(AArgs.DeepExplicit, DP.EmitUsageRefs); { 2.4 IDXFLAGS24: --deep over a shallow parse re-parses }
 
   // PP-Task-9: enable the in-process directive preprocessor by default so
@@ -5429,7 +5429,7 @@ begin
     var OversizeBeforeTick: Integer:= Length(Indexer.OversizeSkipped); // GH #26: same delta rule
     var ParseErrBeforeTick: Integer:= Indexer.ParseErrorFiles; // v1511 D02: same delta rule
     var NonUnitBeforeTick: Integer:= Indexer.SkippedNonUnitFiles; // 2.5 LIBNONUNIT25: same delta rule
-    var LeftOutBeforeTick: TLeftOutCounts:= Indexer.LeftOut;     // 2.15: same delta rule
+    var LeftOutBeforeTick: TLeftOutCounts:= Indexer.LeftOut;     // 2.14: same delta rule
     if AArgs.Watch then Writeln(Format('[%s] Indexing tick (interval=%ds)...', [FormatDateTime('hh:nn:ss', NowLocal), Interval]))
     else if not AArgs.ResolveOnly then Writeln('Indexing...');
     { --resolve-only: re-derive the edges from parses the index ALREADY holds,

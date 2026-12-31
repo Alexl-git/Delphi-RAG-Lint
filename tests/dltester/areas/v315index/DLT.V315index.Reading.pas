@@ -1,6 +1,6 @@
 unit DLT.V315index.Reading;
 
-/// <summary>2.15 INDEX315: stop texts in the head of a unit, units without a symbol, files for .NET, include files, list lines of a form,
+/// <summary>2.14 INDEX315: stop texts in the head of a unit, units without a symbol, files for .NET, include files, list lines of a form,
 /// and the counts of the summary line.</summary>
 /// <remarks>Category v315index.</remarks>
 
@@ -18,8 +18,8 @@ type
   strict private
     FRec: TC4Rec;
     procedure CheckRows(const ARows: TArray<string>; const AAnswer: string);
-    procedure WriteHeads(AFx: TC4Fx);
-    procedure WriteOthers(AFx: TC4Fx);
+    class procedure WriteHeads(AFx: TC4Fx); static;
+    class procedure WriteOthers(AFx: TC4Fx); static;
     procedure CheckFolder(AFx: TC4Fx);
     procedure CheckLibrary(AFx: TC4Fx);
     procedure CheckForm(AFx: TC4Fx);
@@ -38,6 +38,7 @@ type
 implementation
 
 uses
+  System.RegularExpressions,
   System.SysUtils;
 
 const
@@ -106,7 +107,7 @@ function Telling(const AText: string): string;
 begin
   Result:= '';
   for var Line: string in AText.Split([#10]) do
-    if Line.Contains('->') or Line.Contains('DIAG') or Line.Contains('INCLUDE') or Line.Contains('NONUNIT') or Line.Contains('PLATFORM') or Line.StartsWith('Done') then
+    if TRegEx.IsMatch(Line, '->|DIAG|INCLUDE|NONUNIT|PLATFORM|^Done') then
       Result:= Result + Line.Trim + ' / ';
 end;
 
@@ -124,7 +125,7 @@ begin
 end;
 
 { A library stops its compiler with plain text under a condition that a normal build sets off. }
-procedure TDLTV315indexReadingTest.WriteHeads(AFx: TC4Fx);
+class procedure TDLTV315indexReadingTest.WriteHeads(AFx: TC4Fx);
 begin
   AFx.Put('src\Before.pas', Lines(['unit Before;', '', '{$IFNDEF MYLIB}', '  !!! Define MYLIB in your project !!!', '{$ENDIF}', '', 'interface', '']) + Tail);
   AFx.Put('src\Quoted.pas', Lines(['unit Quoted;', '{$IFNDEF MYLIB}', '  {$IFDEF NOPE}', '  xx', '  {$ELSE}', '  ! only with "MYLIB" (it can''t be built) ;', '  {$ENDIF}', '{$ENDIF}', 'interface']) + Tail);
@@ -136,7 +137,7 @@ begin
   AFx.Put('src\Plain.pas', Lines(['unit Plain;', 'WARNINGHEADER', 'interface']) + Tail);
 end;
 
-procedure TDLTV315indexReadingTest.WriteOthers(AFx: TC4Fx);
+class procedure TDLTV315indexReadingTest.WriteOthers(AFx: TC4Fx);
 begin
   AFx.Put('src\Net.pas', Lines(['unit Net;', 'interface', 'uses', '  System.Drawing;', 'type', '  TNet = class', '  end;', 'implementation',
     '[assembly: AssemblyTitle(''x'')]', '[assembly: AssemblyVersion(''1.0'')]', 'end.']));

@@ -580,7 +580,7 @@ begin
   end;
 end;
 
-{ 2.15: the rows of a list. Delphi reads strings and #nn codes that touch ('CODE'#9'10') as ONE string; the grammar
+{ 2.14: the rows of a list. Delphi reads strings and #nn codes that touch ('CODE'#9'10') as ONE string; the grammar
   gives a node for each part. So string nodes with nothing between them are one element. }
 procedure EmitDfmListItems(const AState: TDfmState; const AList: TTSNode; AObjOrd, AParent, ADepth: Integer);
 var

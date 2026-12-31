@@ -1213,7 +1213,7 @@ begin
     else if Length(Sel.Rows) > 0 then
     begin
       AStore.BeginFileBatch;
-      AIndexer.SetLibraryFiles(True); { 2.15: their parse errors are not the project's }
+      AIndexer.SetLibraryFiles(True); { 2.14: their parse errors are not the project's }
       try
         for var R: TProjectCopyRow in Sel.Rows do
           try

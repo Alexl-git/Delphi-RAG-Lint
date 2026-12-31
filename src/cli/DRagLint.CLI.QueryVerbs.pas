@@ -3170,7 +3170,7 @@ begin
     begin
       var SkOk: Boolean;
       var SkStore: ISymbolStore:= OpenReadOnlyStore(SkDb, SkOk, {AQuiet=}True);
-      { 2.15: the name is that of a unit whose file is in the index, without a symbol: that is not "there is no such unit" }
+      { 2.14: the name is that of a unit whose file is in the index, without a symbol: that is not "there is no such unit" }
       var Mute: string:= if SkOk and (AArgs.Name <> '') then SkStore.UnreadableUnitFile(AArgs.Name) else '';
       if Mute <> '' then Writeln(ErrOutput, Format('note: the file of unit %s was found, but nothing could be read from it: %s', [AArgs.Name, Mute]));
       var SkNote: string:= if SkOk then OversizeSkippedNote(SkStore) else '';
