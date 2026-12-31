@@ -505,9 +505,9 @@ begin
   try
     S.Open(FDemo, 'Alpha');
     var Until_: UInt64:= TThread.GetTickCount64 + WARM_MS;
-    while not S.Trace.Contains(FINDING) and (TThread.GetTickCount64 < Until_) do Sleep(200);
+    while not S.Trace.Contains(FINDING) and (TThread.GetTickCount64 < Until_) do TThread.Sleep(200);
     S.Complete(FDemo, 'Alpha', 'n', 'nil', WARM_MS); { a request for the file: the reason goes out again }
-    Sleep(1000);
+    TThread.Sleep(1000);
     var Sets: TArray<string>:= S.Trace.Split(['"method":"textDocument/publishDiagnostics"']);
     var Last: string:= Sets[High(Sets)];
     Assert.IsTrue(Length(Sets) > 1, 'control: something is shown');
