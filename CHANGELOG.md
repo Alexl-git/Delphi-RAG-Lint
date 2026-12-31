@@ -14,6 +14,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `form-check --scale` no longer changes the stored outer size of a form (`Width`, `Height`): measured with Delphi 13.
 
 ### Editor and engine
+- `index`: an include file with a syntax error of its own is still not counted in `parse-errors=`, but the line no longer calls it no error: whether it is one inside its unit is not known, and `lint` reports the place.
+- `thread-not-waited-for` (off): a thread class of a library is no longer taken for a class of the same name in a project unit that the file does not use.
 - Language server with `--full-rules` (the way the VS Code extension starts it), and the DelphiLSP proxy with the same option: after a save the findings
   of the unit no longer disappear until the full check has answered. The old ones stay, at their lines in the new text; one whose line was changed or that
   the quick check knows to be repaired goes at once. Findings of an older text are no longer shown at wrong lines (the proxy did that after a save), and a
