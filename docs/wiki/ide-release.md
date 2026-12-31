@@ -93,7 +93,7 @@ has no such option:
 
 | Flag | Meaning |
 |---|---|
-| `--seconds N` | hold length; default 120; a value below 1 (or not a number) means 120, a value above 3600 is capped at 3600 |
+| `--seconds N` | hold length; default 120; a value below 1 or not a whole number is refused (exit code 3; up to 2.16 it silently meant 120), a value above 3600 is capped at 3600 |
 | `--owner NAME` | (1.59) the hold, or the resume, is NAME's: 1-64 characters of `A-Z a-z 0-9 . _ -`, not starting with a dot; without it the hold is the `unowned` one |
 | `--resume` | clear the hold immediately -- only the named owner's (or the unowned one); other owners' holds stay |
 | `--all` | with `--resume`: clear every owner's hold |

@@ -732,8 +732,8 @@
     "version": "2.11.0"
   },
   "features/ide-release.md": {
-    "hash": "4904f5ebf49035701cda03d4c37c246e69e371d349cee22ea1e8697f9e7b5e40",
-    "version": "2.11.0"
+    "hash": "810a8ef139231f8101d07b544ffce7ce992a1ce977c0a0e73fa834d015188fb2",
+    "version": "2.16.0"
   },
   "features/ide-theme-and-fonts.md": {
     "hash": "fd6d24205f1729ef5d54876b732c04db90c829f0fb9a3ec3643133ba82c730e2",
@@ -2104,8 +2104,8 @@
     "version": "2.13.0"
   },
   "features/verify-edit.md": {
-    "hash": "f3b5ae630c5779b09916120678405817894f178206293dcc0c1b4146c7e0120a",
-    "version": "2.4.0"
+    "hash": "1463ba44ed11a29c7b88b2a69e297be2f9e227812ae090e40ee19af1231be35f",
+    "version": "2.16.0"
   },
   "features/vscode-extension.md": {
     "hash": "93f08e8c497ca64ee868b4a9f9604b9c128fba3c85391d7387bcd5c81ac674d7",

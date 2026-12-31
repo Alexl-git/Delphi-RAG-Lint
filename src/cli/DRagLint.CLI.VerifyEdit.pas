@@ -1012,6 +1012,12 @@ begin
     Writeln(ErrOutput, 'ERROR: ', VERB, ': name one unit, or give --stdin and one unit per line');
     Exit(EXIT_UNCHECKED);
   end;
+  var Wait: string:= OptionValue('--timeout-ms', '');
+  if (Wait <> '') and (StrToIntDef(Wait, 0) < 1) then
+  begin
+    Writeln(ErrOutput, 'ERROR: ', VERB, ': --timeout-ms must be a whole number of milliseconds, 1 or more, got: ', Wait);
+    Exit(EXIT_UNCHECKED);
+  end;
   if not ReadOptions(pArgs, VERB, pArgs.ProjectPath, (if Length(pArgs.DbPaths) > 0 then pArgs.DbPaths[0] else ''), Opts) then Exit(EXIT_UNCHECKED);
   if not ExplicitDbsExist(pArgs, VERB) then Exit(EXIT_UNCHECKED);
   Opts.Json:= FromStdIn or pArgs.AsJson or SameText(pArgs.Format, 'json');
