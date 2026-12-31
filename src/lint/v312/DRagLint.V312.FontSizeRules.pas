@@ -136,7 +136,7 @@ type
     Where: TArray<string>; { forms and units }
   end;
 
-  TCheck = class  // dl:ok high-response@62d0 -- 2026-12-28 FONTSIZE312: four rules share one pass over the form; two classes would read it twice
+  TCheck = class
   strict private
     FCtx: TV151ProjectCtx;
     FHold: IVisualRunHold;

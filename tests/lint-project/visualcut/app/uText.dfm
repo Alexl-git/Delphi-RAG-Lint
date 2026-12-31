@@ -165,7 +165,7 @@ object TextForm: TTextForm
     AutoSize = False
     Caption = 'Customer number of the last order'
   end
-  object OkFontInCode: TLabel
+  object HitFontInCode: TLabel
     Left = 8
     Top = 300
     Width = 60

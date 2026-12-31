@@ -53,8 +53,8 @@
 	.Stored
 @TDLV314treerepGridsTest.NotMeasured
 	.InfoPower
-	.JediUltim
 	.OldDevExpress
+	.OldDevExpressTree
 TDLV314treerepGridsTest.OtherEditsStayUnknown
 @TDLV314treerepGridsTest.Rows
 	.JediDraws
@@ -69,6 +69,8 @@ TDLV314treerepGridsTest.OtherEditsStayUnknown
 	.JediFills
 	.JediFits
 	.JediNoTitles
+	.JediUltimCut
+	.JediUltimFits
 	.JediWraps
 @TDLV314treerepGridsTest.ValueList
 	.Cut
