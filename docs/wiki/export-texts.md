@@ -73,14 +73,16 @@ Each form lists what its own file writes. A button that `TOrdersForm` takes from
 ## What is no text for the user
 
 These rows are marked, not left out, because the program can be wrong: names of fields and tables, fonts, SQL, formats, values a control
-stores, settings, addresses, numbers, and the caption `Label1` that RAD Studio wrote. A property it does not know counts as a text unless
+stores, settings, addresses, numbers, lines of a log, and the caption `Label1` that RAD Studio wrote. A property it does not know counts as a text unless
 its value looks like a name. A password in a connection is written as `<masked>`.
 
 ## Limits
 
 - Not read: `.fmx` forms, report files outside of the form file.
 - The items of a `TTreeView` or `TListView` are stored in binary. They are not in the table; each such list is named, and the exit code is 2.
-- A text the program puts together while it runs is there in its parts only.
+- A text put together with variables is one row with `{1}`, `{2}` for them; the note names them. What a loop builds, or a file or the database holds, is not there.
+- Code in a branch this build does not compile (`{$IFDEF}`) is not read.
+- Where a text of the code goes is followed by names. When that is not clear, it counts as a text and the note says `place on the screen not known`.
 
 See also: [form-check](form-check) (`--text-growth` shows which texts no longer fit when they get longer), [font-report](font-report),
 [Source code page](source-code-page).
