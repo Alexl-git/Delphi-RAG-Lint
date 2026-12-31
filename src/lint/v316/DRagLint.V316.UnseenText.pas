@@ -10,12 +10,13 @@ type
   /// <summary>Takes back findings that say "nobody uses this" about a name that stands in text the rule did not read: a file taken in with
   /// an include directive, or a branch of a conditional that this build leaves out.</summary>
   /// <remarks>Rules: unused-parameter, write-only-local, overwrite-before-read, method-could-be-static, empty-procedure-body (the text of the
-  /// routine counts); unused-global, unused-private-member (the text of the unit); unused-public-symbol and unused-global for a name of the
+  /// routine counts; for overwrite-before-read only its include files, the rule reads the branches itself); unused-global, unused-private-member (the text of the unit); unused-public-symbol and unused-global for a name of the
   /// interface section (every file of the index that names the unit; a routine that "is only referenced within its own unit": every other file). A finding
   /// whose name does not stand there is kept, so an include file alone silences nothing, except for method-could-be-static and
   /// empty-procedure-body: they speak of the whole body. method-could-be-static stays when the unread part names nothing that the read part of
   /// the routine does not name too. An include file that is not found can name anything, but not one in front of the
-  /// first declaration of the unit: that is a file of defines.</remarks>
+  /// first declaration of the unit: that is a file of defines. A name in the condition of a directive is no use for write-only-local and
+  /// overwrite-before-read: no value is read there.</remarks>
   TUnseenText = class
   public
     /// <summary>Filters the findings of a lint run.</summary>
@@ -47,11 +48,13 @@ const
   RULE_PUBLIC = 'unused-public-symbol';
   RULE_GLOBAL = 'unused-global';
   RULE_STATIC = 'method-could-be-static';
+  RULE_STORE = 'overwrite-before-read';
   { parts of the two messages }
   IN_INTERFACE = '(interface section)';
   OWN_UNIT_ONLY = 'only referenced within its own unit';
   { the name is looked for in the routine of the finding }
-  ROUTINE_RULES: array [0..2] of string = ('unused-parameter', 'write-only-local', 'overwrite-before-read');
+  ROUTINE_RULES: array [0..2] of string = ('unused-parameter', 'write-only-local', RULE_STORE);
+  VALUE_RULES: array [0..1] of string = ('write-only-local', RULE_STORE);
   { the finding speaks of the whole body }
   BODY_RULES: array [0..1] of string = (RULE_STATIC, 'empty-procedure-body');
   UNIT_RULES: array [0..1] of string = (RULE_GLOBAL, 'unused-private-member');
@@ -158,6 +161,13 @@ begin
 end;
 
 function TUnseenFile.Disproves(const AFinding: TLintFinding): Boolean;
+
+  { write-only-local and overwrite-before-read ask who reads the VALUE: SizeOf(X) in the condition of a directive does not (p312_if) }
+  function IsHidden(const AName: string; AFirst, ALast: Integer): Boolean;
+  begin
+    Result:= if MatchText(AFinding.RuleId, VALUE_RULES) then FHidden.HasInFile(AName, AFirst, ALast) else FHidden.Has(AName, AFirst, ALast);
+  end;
+
 begin
   if not FHasAny then Exit(False);
   var First: Integer:= 1;
@@ -168,7 +178,8 @@ begin
   if not MatchText(AFinding.RuleId, BODY_RULES) then
   begin
     var Name: string:= NameIn(AFinding);
-    Result:= (Name <> '') and (FHidden.Has(Name, First, Last) or IsUsedIn(LeftOut(First, Last), Name));
+    { overwrite-before-read has judged the branches itself, by the place of the store: only a read behind it counts (w52_f) }
+    Result:= (Name <> '') and (IsHidden(Name, First, Last) or (not SameText(AFinding.RuleId, RULE_STORE) and IsUsedIn(LeftOut(First, Last), Name)));
   end
   else
   begin

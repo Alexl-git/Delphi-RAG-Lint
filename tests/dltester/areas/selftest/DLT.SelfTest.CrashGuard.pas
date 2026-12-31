@@ -211,7 +211,7 @@ end;
 
 procedure TDLCrashGuardCases.SilentStubFailsTheTest;
 const
-  SILENT: array[0..2] of string = ('/c', 'exit', '0');
+  SILENT: array[0..3] of string = ('lint-all', '/c', 'exit', '0');
 begin
   var Saved: string:= GetEnvironmentVariable('DL_CRASH_KEEP');
   var Dir: string:= StubFolder;
@@ -233,7 +233,8 @@ begin
     finally
       P.Free;
     end;
-    Assert.AreEqual(0, TDLProcess.Run(Stub, ['/c', 'echo', 'done'], Dir).ExitCode, 'control: one word of output');
+    Assert.AreEqual(0, TDLProcess.Run(Stub, ['lint-all', '/c', 'echo', 'done'], Dir).ExitCode, 'control: one word of output');
+    Assert.AreEqual(0, TDLProcess.Run(Stub, ['migrate-dbs', '/c', 'exit', '0'], Dir).ExitCode, 'control: a verb that prints rows only');
   finally
     DropStub(Dir, Saved);
   end;

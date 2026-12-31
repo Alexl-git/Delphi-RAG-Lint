@@ -302,6 +302,7 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.HeldFindings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Completion.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.MakeSettings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Settings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Facts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.pas"/>
