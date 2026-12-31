@@ -559,7 +559,7 @@ begin
     pOut.Add(Format('repo %s: give %s <existing folder>', [pSub, pFlag]));
 end;
 
-function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>; const pBinds: TArray<TOrmDomainBind>;  // dl:ok too-many-exit-points@324c -- REVIEWED 2026-12-24 SELFLZ26: one refusal exit per sub-verb
+function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>; const pBinds: TArray<TOrmDomainBind>;  // dl:ok too-many-exit-points@8549 -- 2026-12-31 INT37: read again, one Exit per sub-verb and per refusal
   pSkipped: TStrings; out pPlan: TArray<TOrmFileChange>; pOut: TStrings): Boolean;
 begin
   Result:= False;
@@ -596,7 +596,8 @@ begin
         { 2.14: the server units alone; a folder that is named must exist, and the key of the reply is read by a client }
         if not PublicBase and ((pOptions.ClientDir <> '') or (ofoNewKey in pOptions.Form)) and
           not RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut) then
-          Exit;        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
+          Exit;
+        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
           [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind, pBinds, pOptions.Form);
         if not PublicBase and (pOptions.ClientDir = '') and not pOptions.Json then
           pOut.Add('no --client-dir: only the server units are written');
