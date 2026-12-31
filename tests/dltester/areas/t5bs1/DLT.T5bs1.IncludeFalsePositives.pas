@@ -88,6 +88,19 @@ begin
       Inc(Result);
 end;
 
+/// <summary>Number of index lines that show the parse error of an include which units read as code.</summary>
+/// <remarks>Since extractor 2.14.0 such an include is a part of its units: the index run names its error on an INCLUDE: line and counts it in
+/// include-parts=, no longer as DIAG: in parse-errors=. The includes here are really broken, and the units that read them show no error, so the
+/// line must say that it is not known, not that it is no error (2.15). The check ids keep their older wording (PARITY.tsv). An include of a uses clause gets
+/// neither line; lint still reports the error (checks 02, 03, 10, 11, 18).</remarks>
+function IncludeNote(const pScen: TScen; const pInc: string): Integer;
+begin
+  Result:= 0;
+  for var L: string in pScen.Lines do
+    if L.Contains('INCLUDE:') and L.Contains(pInc) and L.Contains('parse error') and L.Contains('is not known') and not L.Contains('no error') then
+      Inc(Result);
+end;
+
 /// <summary>Index of the first line holding "leaf ->" (-1 when none).</summary>
 function ProgressAt(const pScen: TScen; const pLeaf: string): Integer;
 begin
@@ -125,10 +138,10 @@ begin
         Prog:= L;
       end;
     FRec.Add(IDS[3], ProgN = 1, IntToStr(ProgN));
-    FRec.Add(IDS[4], IndexDiag(F0, 'FragUses.inc') = 0, IntToStr(IndexDiag(F0, 'FragUses.inc')));
+    FRec.Add(IDS[4], IndexDiag(F0, 'FragUses.inc') + IncludeNote(F0, 'FragUses.inc') = 0, IntToStr(IndexDiag(F0, 'FragUses.inc') + IncludeNote(F0, 'FragUses.inc')));
     FRec.Add(IDS[5], (ProgN = 1) and Prog.Contains(', 0 errors'), Prog);
-    FRec.Add(IDS[6], IndexDiag(F1, 'FragBroken.inc') = 1, IntToStr(IndexDiag(F1, 'FragBroken.inc')));
-    FRec.Add(IDS[7], IndexDiag(F2, 'FragBothUses.inc') = 1, IntToStr(IndexDiag(F2, 'FragBothUses.inc')));
+    FRec.Add(IDS[6], IncludeNote(F1, 'FragBroken.inc') = 1, IntToStr(IncludeNote(F1, 'FragBroken.inc')));
+    FRec.Add(IDS[7], IncludeNote(F2, 'FragBothUses.inc') = 1, IntToStr(IncludeNote(F2, 'FragBothUses.inc')));
     FRec.Add(IDS[8], FileLintErrors(Fx, F0, 'frag', 'FragUses.inc') = 0);
     FRec.Add(IDS[9], FileLintErrors(Fx, F1, 'fragcode', 'FragBroken.inc') = ONE_PLACE);
     FRec.Add(IDS[10], FileLintErrors(Fx, F2, 'fragboth', 'FragBothUses.inc') = ONE_PLACE);
@@ -137,7 +150,7 @@ begin
     var Fob: TScen:= Scenario(Fx, 'fragordboth', ['--enable', 'parser-error,syntax-error']);
     FRec.Add(IDS[11], (ProgressAt(Ord1, 'OrdHost.pas') >= 0) and (ProgressAt(Ord1, 'OrdUses.inc') >= 0));
     FRec.Add(IDS[12], (ProgressAt(Fob, 'AOrdBothUses.pas') >= 0) and (ProgressAt(Fob, 'AOrdBothUses.pas') < ProgressAt(Fob, 'COrdBothCode.pas')));
-    FRec.Add(IDS[13], IndexDiag(Ord1, 'OrdUses.inc') = 0, IntToStr(IndexDiag(Ord1, 'OrdUses.inc')));
+    FRec.Add(IDS[13], IndexDiag(Ord1, 'OrdUses.inc') + IncludeNote(Ord1, 'OrdUses.inc') = 0, IntToStr(IndexDiag(Ord1, 'OrdUses.inc') + IncludeNote(Ord1, 'OrdUses.inc')));
     var Op: string:= '';
     var OpN: Integer:= 0;
     for var L: string in Ord1.Lines do
@@ -147,8 +160,8 @@ begin
         Op:= L;
       end;
     FRec.Add(IDS[14], (OpN = 1) and Op.Contains(', 0 errors'), Op);
-    FRec.Add(IDS[15], IndexDiag(OrdC, 'OrdBroken.inc') = 1, IntToStr(IndexDiag(OrdC, 'OrdBroken.inc')));
-    FRec.Add(IDS[16], IndexDiag(Fob, 'BOrdBoth.inc') = 1, IntToStr(IndexDiag(Fob, 'BOrdBoth.inc')));
+    FRec.Add(IDS[15], IncludeNote(OrdC, 'OrdBroken.inc') = 1, IntToStr(IncludeNote(OrdC, 'OrdBroken.inc')));
+    FRec.Add(IDS[16], IncludeNote(Fob, 'BOrdBoth.inc') = 1, IntToStr(IncludeNote(Fob, 'BOrdBoth.inc')));
     FRec.Add(IDS[17], ParseErrs(Fob.Finds, 'BOrdBoth.inc') = ONE_PLACE, IntToStr(ParseErrs(Fob.Finds, 'BOrdBoth.inc')));
     var Un: TScen:= Scenario(Fx, 'unusedinc', ['--rule', 'unused-unit-in-uses']);
     var UnB: Integer:= 0;

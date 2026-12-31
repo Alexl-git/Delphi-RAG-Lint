@@ -1,7 +1,7 @@
 unit DLT.T4e8.TexteditEncoding;
 
 /// <summary>Twin of run_textedit_encoding.ps1: the text-edit helpers keep a file's encoding and line ending. EncodingHarness.dpr
-/// (dcc64 -CC -U core;refactor;preprocess;report -NS System) drives TTextEditApplier.Apply ('edit') and PrependConvertComment
+/// (dcc64 -CC -U core;refactor;preprocess;report;index -NS System) drives TTextEditApplier.Apply ('edit') and PrependConvertComment
 /// ('stamp') on byte-exact inputs (T1..T6, S1..S4: UTF-8 with / without BOM, LF-only, ANSI controls); `allow --apply` on a
 /// UTF-8+BOM and on an ANSI+CRLF unit (A1, A2) keeps the BOM / bytes and changes only line 1.</summary>
 /// <remarks>FIXDCC: build through TT4e8.BuildRun (gated, scratch). The runner has no rsvars gate (a failed build exits 1); the
@@ -180,7 +180,7 @@ begin
       var Src: string:= TDLPaths.Repo('src');
       var B, R: TDLProcResult;
       var Ok: Boolean:= TT4e8.BuildRun(Fx, TDLPaths.Repo('tests\autotest\fixtures\textedit'), 'EncodingHarness.dpr',
-        '-CC -U"' + Src + '\core;' + Src + '\refactor;' + Src + '\preprocess;' + Src + '\report" -NS"System"', False, [], B, R);
+        '-CC -U"' + Src + '\core;' + Src + '\refactor;' + Src + '\preprocess;' + Src + '\report;' + Src + '\index" -NS"System"', False, [], B, R);
       FRec.Add(C_B, Ok, TT4e8.Tail(B.StdOut, TAIL_LINES));
       if not Ok then
       begin

@@ -300,6 +300,7 @@
         <DCCReference Include="..\mcp\DRagLint.MCP.ClientConfig.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Server.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.HeldFindings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Completion.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Settings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Facts.pas"/>
@@ -1099,10 +1100,12 @@
         <DCCReference Include="..\visual\DRagLint.Visual.WindowSize.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.ClassFacts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Merge.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.LoadScale.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualRun.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualCut.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOutside.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualLoad.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOverlap.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualIdeas.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FormCode.pas"/>
@@ -1510,6 +1513,7 @@
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplit.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplitApply.pas"/>
     <DCCReference Include="..\core\DRagLint.Core.EditorArgs.pas"/>
+    <DCCReference Include="..\core\DRagLint.Core.ThreadEnd.pas"/>
   </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

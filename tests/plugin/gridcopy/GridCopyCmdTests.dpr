@@ -25,7 +25,8 @@ uses
   DRagLint.Core.SourcePages in '..\..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\..\src\core\DRagLint.Core.FormText.pas',
-  DRagLint.Core.StallJudge in '..\..\..\src\core\DRagLint.Core.StallJudge.pas';
+  DRagLint.Core.StallJudge in '..\..\..\src\core\DRagLint.Core.StallJudge.pas',
+  DRagLint.Core.ThreadEnd in '..\..\..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 const
   LIST_JSON = '{"views":[{"name":"tvMain","class":"TcxGridDBTableView","item_class":"TcxGridDBColumn","columns":3},' +

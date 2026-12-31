@@ -97,8 +97,29 @@ behaviour is in [lsp](lsp.md).
 
 `drag-lint lsp --full-rules` runs `drag-lint lint "file" --json` on save, so the
 editor shows the same findings as the CLI, including `dl:ok` review markers.
-Without the flag the server keeps its small built-in check set unchanged. It
+Without the flag the server keeps its small built-in check set unchanged.
 With `lsp --proxy --merge-diagnostics` it applies to the merged set (see above).
+
+### From a save to the new findings
+
+The full check of a saved unit takes some seconds. What the editor shows until its
+answer is there (2.15), the same in `lsp --full-rules` and in `lsp --proxy
+--merge-diagnostics --full-rules`:
+
+| Event | What is shown |
+|---|---|
+| Edit | Nothing is sent: the editor moves what it shows with the text. When something has to be sent while the editor has unsaved text (the answer of a running check, findings of DelphiLSP), each finding goes to its line in that text. One whose first or last line was changed is left out. |
+| Save | The findings of the last full check stay, each at its line in the saved text. One whose first or last line was changed or deleted goes at once. What the quick check can judge is judged anew at once: a repaired finding goes, a new one comes. The answer of the full check then replaces all of it. |
+| Another save while the check runs | That check is ended and its answer is never shown. |
+| Close | All findings go and a running check is ended. When the unit is opened again, nothing old is shown. |
+| The check fails | Nothing newer will come, so the old findings go. The quick check stays, with the notice `full-check-missing`. |
+
+A line keeps its place only when it is the same line, character by character. A message
+that names another line in its text may name the old one until the check has answered.
+Until 2.14 `lsp --full-rules` took the findings away for the time of the check, and the
+proxy left them at the line numbers of the text before the save.
+
+Guard: `tests\battery.bat run --run DLT.V315lspend.Held`.
 
 ## VS Code extension: DelphiLSP proxy (1.6.8)
 

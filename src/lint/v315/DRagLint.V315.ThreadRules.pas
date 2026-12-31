@@ -33,6 +33,7 @@ implementation
 uses
   System.SysUtils
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Lint.InReach
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   , DRagLint.V315.ThreadEnds
   ;
@@ -45,14 +46,24 @@ const
   MSG_TASK = '%s: %s. When the program ends first, the thread pool waits for the task only in the finalization of System.Threading, after this unit was ' +
     'finalized: the program hangs that long, and the task uses what is freed. %s';
 
-{ Teaches pClasses a class of another unit of the project. }
-procedure LearnFromIndex(const pUnit: TV210Unit; const pClass: string; const pClasses: TThreadClasses);
+{ Teaches pClasses a class of another unit of the project. pFiles: the unit itself, then each unit read so far. A base class need be in
+  reach only of the unit of its descendant. }
+procedure LearnFromIndex(const pUnit: TV210Unit; const pClass: string; const pClasses: TThreadClasses; const pFiles: TList<Int64>);
 begin
-  if (pUnit.Ctx.Store = nil) or not pUnit.Ctx.Store.IsDescendantOf(pClass, 'TThread', pUnit.Ctx.FileId) then Exit;
-  var Declared: TArray<TSymbol>:= pUnit.Ctx.Store.FindSymbolsByNameOfKinds(pClass, [skClass]);
-  if Length(Declared) <> 1 then Exit; { two classes of one name: which one is meant is not known }
+  if pUnit.Ctx.Store = nil then Exit;
+  var Named: TArray<TSymbol>:= pUnit.Ctx.Store.FindSymbolsByNameOfKinds(pClass, [skClass]);
+  var Declared: TArray<TSymbol>:= nil;
+  var Reader: Int64:= 0;
+  for var FileId: Int64 in pFiles do
+    if Declared = nil then
+    begin
+      Reader:= FileId;
+      Declared:= InReach(pUnit.Ctx.Store, FileId, Named);
+    end;
+  if (Length(Declared) <> 1) or not pUnit.Ctx.Store.IsDescendantOf(pClass, 'TThread', Reader) then Exit; { two classes of one name: which one is meant is not known }
   var Parsed: TParsedFile:= TAstParseCache.Get(pUnit.Ctx.Store.GetFilePath(Declared[0].FileId));
   if Parsed.Tree = nil then Exit;
+  pFiles.Add(Declared[0].FileId);
   var Other: TV210Unit:= TV210Unit.Create(Default(TV151FileCtx), Parsed.Src, Parsed.Tree.RootNode);
   try
     pClasses.Learn(Other);
@@ -63,18 +74,21 @@ end;
 
 procedure ScanThreadEnds(const pUnit: TV210Unit; const pOut: TList<TLintFinding>);
 begin
+  var Files: TList<Int64>:= TList<Int64>.Create;
   var Classes: TThreadClasses:= TThreadClasses.Create(
     procedure(const pClass: string; const pClasses: TThreadClasses)
     begin
-      LearnFromIndex(pUnit, pClass, pClasses);
+      LearnFromIndex(pUnit, pClass, pClasses, Files);
     end);
   try
+    Files.Add(pUnit.Ctx.FileId);
     Classes.Learn(pUnit);
     for var Thread: TLooseThread in LooseThreads(pUnit, Classes) do
       pOut.Add(pUnit.Finding(RULE_THREAD_ENDS, V210_WARNING, Format(if Thread.Gap = tgTask then MSG_TASK else MSG_THREAD,
         [Thread.Starter, GapText(Thread), RepairText(Thread)]), Thread.Place));
   finally
     Classes.Free;
+    Files.Free;
   end;
 end;
 

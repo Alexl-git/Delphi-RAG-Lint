@@ -8,13 +8,15 @@ unit noinc;
   file of the same index run. Without it, "viainc.pas parses" could be
   achieved by simply defining everything everywhere. }
 
+{ The breaker stands behind a declaration: since 2.14.0 a stop text at the head of a unit is read as text and is no error. }
+
 interface
+
+procedure Gamma;
 
 {$IFNDEF FEATURE_X}
   !! Error: FEATURE_X must NOT be defined here
 {$ENDIF}
-
-procedure Gamma;
 
 implementation
 

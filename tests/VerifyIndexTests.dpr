@@ -337,7 +337,9 @@ uses
   DRagLint.Report.CycleEdge in '..\src\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.CyclePlan in '..\src\report\DRagLint.Report.CyclePlan.pas',
   DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas',
-  DRagLint.FieldRepo.SchemaKeys in '..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas';
+  DRagLint.FieldRepo.SchemaKeys in '..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas',
+  DRagLint.Core.ThreadEnd in '..\src\core\DRagLint.Core.ThreadEnd.pas',
+  DRagLint.LSP.HeldFindings in '..\src\lsp\DRagLint.LSP.HeldFindings.pas';
 
 var
   Failed: Integer = 0;

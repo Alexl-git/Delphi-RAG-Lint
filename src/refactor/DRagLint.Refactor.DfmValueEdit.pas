@@ -28,6 +28,9 @@ type
     IsNumber: Boolean;
     /// <summary>True when the new value is a name such as clWindow; the old one is a name or a number, as the text form writes it.</summary>
     IsWord: Boolean;
+    /// <summary>Not '': the property is not in the file yet. It is written before the property of this name, which is on Line; NewValue is True or False,
+    /// OldValue is not used.</summary>
+    Before: string;
   end;
 
   /// <summary>The file cannot be changed as asked; the message says why, without the file name.</summary>
@@ -69,6 +72,9 @@ const
   LAST_BLANK = Ord(' ');
   LAST_ASCII = 127;
   LINE_FEED = 10;
+  CARRIAGE_RETURN = 13;
+  WORD_FALSE = 'False';
+  WORD_TRUE = 'True';
   WIDE_CHAR_SIZE = 2;
 
 type
@@ -124,6 +130,7 @@ type
     function ValueStart(pLine: Integer; const pProp: string): Integer;
     function ValueFinish(pStart: Integer; const pEdit: TDfmValueEdit): Integer;
     function Literal(const pEdit: TDfmValueEdit; const pOld: TBytes): TBytes;
+    function NewLine(const pEdit: TDfmValueEdit): TPatch;
   public
     constructor Create(const pBytes: TBytes);
     { takes the page from the file }
@@ -288,11 +295,32 @@ begin
   Result:= Ascii(DfmStringLiteral(Numbers).Trim);
 end;
 
+{ A property that is not there yet, as a line before another one, with its indent and line end. }
+function TDfmText.NewLine(const pEdit: TDfmValueEdit): TPatch;
+begin
+  if ValueStart(pEdit.Line, pEdit.Before) < 0 then
+    RefuseValue(pEdit, pEdit.Before + ' is not on that line');
+  Result.Start:= FLines[pEdit.Line - 1];
+  Result.Finish:= Result.Start;
+  var Pos:= Result.Start;
+  while (At(Pos) = LAST_BLANK) or (At(Pos) = Ord(#9)) do
+    Inc(Pos);
+  Result.Bytes:= Copy(FBytes, Result.Start, Pos - Result.Start) + Ascii(pEdit.Prop + ' = ' + pEdit.NewValue);
+  if At(Result.Start - 2) = CARRIAGE_RETURN then
+    Result.Bytes:= Result.Bytes + [Byte(CARRIAGE_RETURN)];
+  Result.Bytes:= Result.Bytes + [Byte(LINE_FEED)];
+end;
+
 function TDfmText.Apply(const pEdits: TArray<TDfmValueEdit>): TBytes;
 begin
   var Patches: TArray<TPatch>:= nil;
   for var Edit in pEdits do
   begin
+    if Edit.Before <> '' then
+    begin
+      Patches:= Patches + [NewLine(Edit)];
+      Continue;
+    end;
     var Patch: TPatch;
     Patch.Start:= ValueStart(Edit.Line, Edit.Prop);
     if Patch.Start < 0 then
@@ -323,6 +351,7 @@ type
   public
     constructor Create(const pBytes: TBytes; pStart: Integer; pPage: TEncoding);
     function Find(const pProp: string; pOrdinal: Integer; out pFound: TFormPart): Integer;
+    function NewProp(const pEdit: TDfmValueEdit; const pNext: TFormPart): TPatch;
     function Apply(const pText: TDfmText; const pEdits: TArray<TDfmValueEdit>): TArray<TPatch>;
   end;
 
@@ -358,6 +387,8 @@ begin
   FPos:= pProp.Start;
   var Kind:= TValueType(FBytes[Take(1)]);
   case Kind of
+    vaFalse: Result:= WORD_FALSE;
+    vaTrue: Result:= WORD_TRUE;
     vaInt8: Result:= IntToStr(Int8(FBytes[FPos]));
     vaInt16: Result:= IntToStr(PSmallInt(@FBytes[FPos])^);
     vaInt32: Result:= IntToStr(PInteger(@FBytes[FPos])^);
@@ -398,9 +429,13 @@ begin
   Result:= Result + Bytes;
 end;
 
-{ A name such as clWindow. }
+{ A name such as clWindow; True and False have a kind of their own. }
 function StreamWord(const pValue: string): TBytes;
 begin
+  if SameText(pValue, WORD_FALSE) then
+    Exit(TBytes.Create(Ord(vaFalse)));
+  if SameText(pValue, WORD_TRUE) then
+    Exit(TBytes.Create(Ord(vaTrue)));
   Result:= [Byte(Ord(vaIdent)), Byte(Length(pValue))];
   Result:= Result + Ascii(pValue);
 end;
@@ -423,16 +458,31 @@ begin
     Result:= Result or (Part.Start = pProp.Start);
 end;
 
+{ A property that is not there yet, before the name of another one: a name is its length and its letters. }
+function TDfmStream.NewProp(const pEdit: TDfmValueEdit; const pNext: TFormPart): TPatch;
+begin
+  Result.Start:= pNext.Start - Length(pNext.Name) - 1;
+  Result.Finish:= Result.Start;
+  Result.Bytes:= [Byte(Length(pEdit.Prop))];
+  Result.Bytes:= Result.Bytes + Ascii(pEdit.Prop) + StreamWord(pEdit.NewValue);
+end;
+
 function TDfmStream.Apply(const pText: TDfmText; const pEdits: TArray<TDfmValueEdit>): TArray<TPatch>;
 begin
   Result:= nil;
   for var Edit in pEdits do
   begin
     var Prop: TFormPart;
-    if Find(Edit.Prop, pText.Ordinal(Edit.Line, Edit.Prop), Prop) <> pText.Ordinal(0, Edit.Prop) then
+    var Name:= if Edit.Before <> '' then Edit.Before else Edit.Prop;
+    if Find(Name, pText.Ordinal(Edit.Line, Name), Prop) <> pText.Ordinal(0, Name) then
       RefuseValue(Edit, 'the binary form and its text form do not have the same properties');
     if Prop.Finish = 0 then
       RefuseValue(Edit, 'the property is not in the binary form');
+    if Edit.Before <> '' then
+    begin
+      Result:= Result + [NewProp(Edit, Prop)];
+      Continue;
+    end;
     if Decoded(Prop) <> Edit.OldValue then
       RefuseValue(Edit, 'the value is not ' + QuotedStr(Edit.OldValue));
     var Patch: TPatch;

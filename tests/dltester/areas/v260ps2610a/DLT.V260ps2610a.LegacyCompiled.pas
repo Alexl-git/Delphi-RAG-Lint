@@ -78,7 +78,7 @@ const
     (Name: 'T32_completionform'; Units: PLUGIN_CORE; Switches: IDE; Judge: juOk),
     (Name: 'T33_signatureform'; Units: PLUGIN; Switches: IDE; Judge: juOk),
     (Name: 'T34_save_setting'; Units: PLUGIN_CORE; Switches: TEST_REG; Judge: juOk),
-    (Name: 'T40_compile_parser'; Units: 'core;diagnostics;preprocess;parser;config;storage'; Switches: ''; Judge: juExit),
+    (Name: 'T40_compile_parser'; Units: 'core;diagnostics;preprocess;parser;config;storage;index'; Switches: ''; Judge: juExit),
     (Name: 'T43_refactorform'; Units: PLUGIN_CORE; Switches: IDE; Judge: juExit),
     (Name: 'T47_regcolors'; Units: PLUGIN; Switches: ''; Judge: juOk),
     (Name: 'T48_diag_cache'; Units: PLUGIN; Switches: ''; Judge: juOk),

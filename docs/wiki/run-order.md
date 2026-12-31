@@ -22,7 +22,7 @@ drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64]
 | `end` | everything after it returns, to the end of the process |
 | `--project <file>` | the program. A `.dpr` needs no `.dproj` |
 | `--platform`, `--config` | the build whose conditional code counts. Without them, the ones the project has as active |
-| `--define A;B` | more conditional symbols. Name those that your build script passes to the compiler. EurekaLog and other libraries come compiled with symbols of their own; name them too if their uses clauses depend on them |
+| `--define A;B` | more conditional symbols. Name those that your build script passes to the compiler. Some libraries come compiled with symbols of their own; name them too if their uses clauses depend on them |
 | `--depth N` | how many calls deep the content of a step is followed, 1 to 10. Without it 3 |
 | `--own` | leaves out the steps of library units. The numbers stay, so you see where the gaps are |
 | `--json` | the steps as JSON, schema `run-order/1` |

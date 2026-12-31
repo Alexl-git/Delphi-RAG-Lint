@@ -39,6 +39,9 @@ type
     [Test] procedure MessagesSayWhatAndHow;
     /// <summary>One file without an index gives the same lines where the thread class is declared in it.</summary>
     [Test] procedure WithoutIndex;
+    /// <summary>A class of the project says nothing about a class of that name from a library: the file does not use its unit. A base class that only
+    /// the unit of its descendant uses is still found.</summary>
+    [Test] procedure ClassOfAnUnusedUnit;
     /// <summary>The rule is off: a lint-all without --enable reports none.</summary>
     [Test] procedure OffByDefault;
     /// <summary>`run-order end` marks exactly the marked lines of all units of the program.</summary>
@@ -156,6 +159,41 @@ begin
   for var Name: string in ALONE do
     Assert.AreEqual(MarkedLines([Name]), FindingLines(TDLEngine.Run(['lint', TPath.Combine(FWork, 'src\' + Name + '.pas'), '--rule', RULE, '--json', '--library-db',
       'none', '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut, Name, Texts), Name);
+end;
+
+// positive-control: uNear uses the class of the project itself, uFar one whose base class stands in a unit it does not use
+procedure TDLTV315ThreadEndRuleTest.ClassOfAnUnusedUnit;
+const
+  THREAD_UNIT = 'unit %s;'#13#10'interface'#13#10'uses System.Classes%s;'#13#10'type'#13#10'  %s = class(%s)'#13#10'  protected'#13#10'    procedure Execute; override;'#13#10 +
+    '%s  end;'#13#10'implementation'#13#10'%sprocedure %2:s.Execute;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10;
+  FREES_ITSELF: array[0..1] of string = ('  public'#13#10'    constructor Create;'#13#10,
+    'constructor %s.Create;'#13#10'begin'#13#10'  inherited Create(False);'#13#10'  FreeOnTerminate:= True;'#13#10'end;'#13#10);
+  USER_UNIT = 'unit %s;'#13#10'interface'#13#10'procedure Go;'#13#10'implementation'#13#10'uses %s;'#13#10'procedure Go;'#13#10'begin'#13#10'  %s.Create;'#13#10'end;'#13#10'end.'#13#10;
+  START_LINE = 8;
+var
+  Texts: string;
+begin
+  var Home: string:= TPath.Combine(FWork, 'reach');
+  var Own: string:= TPath.Combine(Home, 'own');
+  var Shared: string:= TPath.Combine(Home, 'lib');
+  TDirectory.CreateDirectory(Own);
+  TDirectory.CreateDirectory(Shared);
+  var LibraryDb: string:= TPath.Combine(Home, 'lib.sqlite');
+  var Db: string:= TPath.Combine(Home, 'own.sqlite');
+  TFile.WriteAllText(TPath.Combine(Shared, 'uLibPump.pas'), Format(THREAD_UNIT, ['uLibPump', '', 'TPump', 'TThread', '', '']), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Own, 'uStranger.pas'), Format(THREAD_UNIT, ['uStranger', '', 'TPump', 'TThread', FREES_ITSELF[0], Format(FREES_ITSELF[1],
+    ['TPump'])]), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Own, 'uBase.pas'), Format(THREAD_UNIT, ['uBase', '', 'TBasePump', 'TThread', '', '']), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Own, 'uMid.pas'), Format(THREAD_UNIT, ['uMid', ', uBase', 'TMidPump', 'TBasePump', FREES_ITSELF[0], Format(FREES_ITSELF[1],
+    ['TMidPump'])]), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Own, 'uLibUser.pas'), Format(USER_UNIT, ['uLibUser', 'uLibPump', 'TPump']), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Own, 'uNear.pas'), Format(USER_UNIT, ['uNear', 'uStranger', 'TPump']), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Own, 'uFar.pas'), Format(USER_UNIT, ['uFar', 'uMid', 'TMidPump']), TEncoding.ASCII);
+  TDLEngine.Run(['index', Shared, '--db', LibraryDb], FWork);
+  TDLEngine.Run(['index', Own, '--db', Db, '--library-db', LibraryDb], FWork);
+  var Found: string:= TDLEngine.Run(['lint-all', '--quiet', '--db', Db, '--json', '--library-db', LibraryDb, '--config', TPath.Combine(FWork, 'empty.json'),
+    '--rules-dir', TDLPaths.Repo('rules'), '--enable', RULE], FWork).StdOut;
+  Assert.AreEqual(Format('uFar:%.4d uNear:%0:.4d', [START_LINE]), FindingLines(Found, '', Texts));
 end;
 
 // positive-control: MarkedLinesOnly sees the findings of the same project with the rule named
