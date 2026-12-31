@@ -536,10 +536,12 @@ begin
   var Name:= pClass;
   for var I:= 1 to MOST_PARENTS do
   begin
-    if not FParents.TryGetValue(Name, Name) then
+    var Parent: string;
+    if not FParents.TryGetValue(Name, Parent) then
       Exit(False);
-    if Name = WHY_DEVELOPER then
+    if Parent = WHY_DEVELOPER then
       Exit(True);
+    Name:= Parent;
   end;
   Result:= False;
 end;
