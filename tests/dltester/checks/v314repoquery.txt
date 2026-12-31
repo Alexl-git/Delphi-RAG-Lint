@@ -10,8 +10,8 @@ TDLTV314RepoQueryTest.JoinsInForm
 TDLTV314RepoQueryTest.OneUnitAlone
 TDLTV314RepoQueryTest.OrmUnits
 TDLTV314RepoQueryTest.QueryTexts
+TDLTV314RepoQueryTest.SearchMessages
 TDLTV314RepoQueryTest.SearchesInCode
 TDLTV314RepoQueryTest.SearchesInForm
-TDLTV314RepoQueryTest.SearchMessages
 TDLTV314RepoQueryTest.SilentWithoutIndexFacts
 TDLTV314RepoQueryTest.SilentWithoutRepository

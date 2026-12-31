@@ -740,8 +740,10 @@ columns also hold codes and names, and `TBytes` would change the type of a prope
 * For binary data declare the column `VARBINARY(n)` or `BINARY(n)`: `ALTER TABLE T ALTER COLUMN C TYPE VARBINARY(n)` keeps the stored bytes.
   Then `repo refresh-schema` shows `VAR_TYPE: string -> TBytes` and `repo update-orm` names the column; your own code that uses the property
   as text must change, and client and server are built together.
-* `VAR_TYPE` set to `TBytes` by hand on a `CHARACTER SET OCTETS` column does not last: the next `refresh-schema` proposes `string` again.
-* `DEFAULT CHARACTER SET OCTETS` of a `CREATE DATABASE` in a script is not read. Name the character set, or `VARBINARY(n)`, at the column.
+* `VAR_TYPE` set to `TBytes` by hand on a `CHARACTER SET OCTETS` column stays; up to 2.13 the next `refresh-schema` proposed `string` again.
+* A script (`--ddl`) with `CREATE DATABASE ... DEFAULT CHARACTER SET x` or `ALTER DATABASE SET DEFAULT CHARACTER SET x` gives `x` to the text columns after it
+  that name none (2.15); without that line their character set is unknown. The same reader takes `DECIMAL` up to 9 digits for an `INTEGER` and only
+  `NUMERIC` up to 4 digits for a `SMALLINT`, as Firebird stores them; up to 2.14 a short `DECIMAL` was a `SMALLINT`, and the next `refresh-schema` shows the difference once.
 
 **Date and time defaults (2.5).** Region 3 (`Initialize`) of `u<T>.PAS` writes an ISO column or domain default as a constant
 that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:05'` is
@@ -1269,3 +1271,5 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
 ## Help on the command line
 
 `dl-field-repo.exe` and `dl-field-repo-std.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.
+
+**Services that are written already (2.15).** `repo update-orm ... --server-dir <folder> --list-delete` gives them List and Delete: the class derives from `TMicServerListService`, gets `NewRow`, the unit uses `uMicServerListService` (written when the folder has none). A unit whose class does not derive from `TMicServerDataService` is named as REFUSED and stays.

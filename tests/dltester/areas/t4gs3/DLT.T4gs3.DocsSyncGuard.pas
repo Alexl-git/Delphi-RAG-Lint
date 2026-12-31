@@ -166,7 +166,7 @@ begin
   Result[1].Verb:= 'gen-dataservice';
   Result[1].Flags:= ['--legacy-exit-codes', '--fix-callers', '--include-edited', '--overwrite-edited', '--tests-dir'];
   Result[2].Verb:= 'update-orm';
-  Result[2].Flags:= ['--list-delete', '--fix-callers', '--include-edited', '--tests-dir'];
+  Result[2].Flags:= ['--fix-callers', '--include-edited', '--tests-dir'];
   Result[3].Verb:= 'upgrade-orm-headers';
   Result[3].Flags:= ['--new-key-reply', '--list-delete', '--legacy-exit-codes', '--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[4].Verb:= 'adopt-regions';

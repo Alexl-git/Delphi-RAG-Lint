@@ -1290,7 +1290,7 @@ begin
   Result.ReindexReason:= ReindexTargetProblem(pView, pOpts, pStore, Result.ReindexProject);
   if Result.ReindexReason <> '' then Exit;
   var Dir:= BuildScratchDir;
-  var Exe:= ParamStr(0);
+  var Exe:= EngineExePath;
   var TimedOut:= False;
   var Code:= -1;
   var Watch:= TStopwatch.StartNew;
@@ -2153,7 +2153,7 @@ end;
 // The exe the --part all children run: this engine, or the DRAGLINT_CYCLEFIX_ALL_CHILD test seam.
 function ChildExe(const pOpts: TCycleFixOptions): string;
 begin
-  Result:= ParamStr(0);
+  Result:= EngineExePath; { not ParamStr(0): in a host the child would be the host again }
   if IsUnderTemp(pOpts.Project) and (GetEnvironmentVariable(CEnvAllChild) <> '') then
     Result:= GetEnvironmentVariable(CEnvAllChild);
 end;
@@ -2714,7 +2714,7 @@ begin
   var Code:= -1;
   TimedOut:= False; { read below even when RunBounded raised before assigning its out param }
   try
-    Code:= RunBounded('re-index of the stale files', ReindexCmd(ParamStr(0), Proj, pOpts),
+    Code:= RunBounded('re-index of the stale files', ReindexCmd(EngineExePath, Proj, pOpts),
       Dir + 'reindex-before.log', CReindexTimeoutMs, TimedOut);
   except
     on ECycleFixCancelled do raise; { nothing written yet: RunCycleFix reports it }

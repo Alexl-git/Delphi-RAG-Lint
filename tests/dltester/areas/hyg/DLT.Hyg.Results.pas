@@ -32,7 +32,7 @@ type
     [Test] procedure RunEndCarriesCounts;
     /// <summary>Past the threshold the file is renamed results-&lt;date&gt;.tsv; only 3 are kept.</summary>
     [Test] procedure RotationKeepsLastThree;
-    /// <summary>The run takes DLTESTER_RESULTS out of its environment: a tester that a test starts writes no rows into this run's file.</summary>
+    /// <summary>After the start of a run DLTESTER_RESULTS names another file: a tester that a test starts writes no rows into this run's file.</summary>
     [Test] procedure ResultsPathStaysWithTheRun;
   end;
 
@@ -83,19 +83,21 @@ procedure THygResultsTests.ResultsPathStaysWithTheRun;
 const
   VAR_NAME = 'DLTESTER_RESULTS';
 begin
-  Assert.AreEqual('', GetEnvironmentVariable(VAR_NAME), 'the logger of this run has taken it');
   var Base: string:= TDLTemp.NewTestDir('HygResults', 'taken');
   var Mine: string:= TDLResultsWriter.DefaultPath(Base);
+  var Children: string:= GetEnvironmentVariable(VAR_NAME);
+  Assert.AreNotEqual('', Children, 'set by the logger of this run');
+  Assert.AreNotEqual(Mine, Children, 'the file of this run');
   var Given: string:= TPath.Combine(Base, 'given.tsv');
+  var Others: string:= TPath.Combine(Base, 'others.tsv');
   SetEnvironmentVariable(VAR_NAME, PChar(Given));
   try
-    Assert.AreEqual(Given, TDLResultsWriter.TakePath(Base));
-    Assert.AreEqual('', GetEnvironmentVariable(VAR_NAME), 'no child inherits it');
-    Assert.AreEqual(Given, TDLResultsWriter.DefaultPath(Base), 'the run itself still knows it');
+    Assert.AreEqual(Given, TDLResultsWriter.TakePath(Base, Others));
+    Assert.AreEqual(Others, GetEnvironmentVariable(VAR_NAME), 'what a child inherits');
+    Assert.AreEqual(Given, TDLResultsWriter.DefaultPath(Base), 'the run itself still knows its file');
   finally
-    { back to the file of this run; without one, back to the default }
-    SetEnvironmentVariable(VAR_NAME, if Mine.StartsWith(Base, True) then nil else PChar(Mine));
-    TDLResultsWriter.TakePath(Base);
+    SetEnvironmentVariable(VAR_NAME, PChar(Mine));
+    TDLResultsWriter.TakePath(Base, Children);
   end;
   Assert.AreEqual(Mine, TDLResultsWriter.DefaultPath(Base));
 end;

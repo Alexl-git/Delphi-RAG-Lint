@@ -527,6 +527,9 @@ begin
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
+        { 2.15: the units that get List and Delete are the server units }
+        if pOptions.ListDelete and not RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut) then
+          Exit;
         pPlan:= PlanUpdateOrm(pConn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, pTables, pSkipped, pOptions.SaveForm,
           pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask,
           pOptions.Resolver, pOptions.TimeStampBind, pBinds, pOptions.Form);

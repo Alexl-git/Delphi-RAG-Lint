@@ -24,6 +24,7 @@ uses
   uMicNextNumber in 'server\uMicNextNumber.PAS',
   uMicThreadStorage in 'server\uMicThreadStorage.PAS',
   uMicServerDataService in 'server\uMicServerDataService.PAS',
+  uMicServerListService in 'server\uMicServerListService.PAS',
   uCUSTOMER_SERVER in 'server\uCUSTOMER_SERVER.PAS',
   uORDERS_SERVER in 'server\uORDERS_SERVER.PAS',
   uORDER_ITEM_SERVER in 'server\uORDER_ITEM_SERVER.PAS',
@@ -37,7 +38,8 @@ uses
   Test.ServerLoad.CUSTOMER in 'tests\Test.ServerLoad.CUSTOMER.pas',
   Test.ServerLoad.ORDERS in 'tests\Test.ServerLoad.ORDERS.pas',
   Test.ServerLoad.ORDER_ITEM in 'tests\Test.ServerLoad.ORDER_ITEM.pas',
-  Test.RowHandler in 'Test.RowHandler.pas';
+  Test.RowHandler in 'Test.RowHandler.pas',
+  Test.ListDelete in 'Test.ListDelete.pas';
 
 procedure Run;
 var

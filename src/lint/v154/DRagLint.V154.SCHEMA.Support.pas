@@ -88,6 +88,10 @@ type
 /// </remarks>
 function FactsOf(const ACtx: TV151FileCtx): ISchemaFacts;
 
+/// <summary>Drops the schema facts kept for the process; the next FactsOf reads the repository again.</summary>
+/// <remarks>Thread-safe. For the end of a run: in a host the next run can come within the same second as a change of the repository.</remarks>
+procedure ResetSchemaFacts;
+
 /// <summary>True when the unit can hold anything the lane looks at.</summary>
 /// <param name="AFile">The .pas file.</param>
 /// <returns>False when no field or SQL member is named in it.</returns>
@@ -431,6 +435,18 @@ begin
     TMonitor.Exit(GLock);
   end;
   if ACtx.Narrowed or (ACtx.NarrowRule <> '') then ReportSchemaRun(Note, IsQuiet);
+end;
+
+procedure ResetSchemaFacts;
+begin
+  TMonitor.Enter(GLock);
+  try
+    GFacts    := nil;
+    GFactsKey := '';
+    GWhereTick:= 0;
+  finally
+    TMonitor.Exit(GLock);
+  end;
 end;
 
 function MayUseFields(const AFile: string): Boolean;

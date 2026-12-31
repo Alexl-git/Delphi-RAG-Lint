@@ -49,6 +49,7 @@
         <DCCReference Include="server\uMicNextNumber.PAS"/>
         <DCCReference Include="server\uMicThreadStorage.PAS"/>
         <DCCReference Include="server\uMicServerDataService.PAS"/>
+        <DCCReference Include="server\uMicServerListService.PAS"/>
         <DCCReference Include="server\uCUSTOMER_SERVER.PAS"/>
         <DCCReference Include="server\uORDERS_SERVER.PAS"/>
         <DCCReference Include="server\uORDER_ITEM_SERVER.PAS"/>

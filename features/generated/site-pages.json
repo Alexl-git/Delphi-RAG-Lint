@@ -544,8 +544,8 @@
     "version": "2.13.1"
   },
   "features/field-repository.md": {
-    "hash": "fd966c107777ae0f96368b01360cf0a277cd1cea7edb25b8898018c2eb5f9dd8",
-    "version": "2.14.0"
+    "hash": "c2e7d11ee6ac80494d421b8ab17dd18035b7b21ecd4e1c96db99058590f88af9",
+    "version": "2.15.0"
   },
   "features/fieldrepo-describe.md": {
     "hash": "06ab955708a249d93e379a2e5a71f3ba0ae4251561e9e17a8663b9f6975ef7c0",
@@ -1268,12 +1268,12 @@
     "version": "2.14.0"
   },
   "features/repo-read-dfm.md": {
-    "hash": "63803f407661835626a081bb6116ec9dc199b16ec06e2b5dfae88f2bb1b6b6d8",
-    "version": "2.14.0"
+    "hash": "7d9480ccce94c4d2d052ae2d1fec4da679d5033d3e14fc68e8d2a55f4c0219df",
+    "version": "2.15.0"
   },
   "features/repo-read-grid.md": {
-    "hash": "9f8b7c8fab8d42ca320b818b512448fa5a6d10658dc475d780ded996c68b2fab",
-    "version": "2.14.0"
+    "hash": "2fd02669133f4988c270db3ed6fada12d99dda06d7b4dd83d6a5c33ec34f06bb",
+    "version": "2.15.0"
   },
   "features/repo-read-origins.md": {
     "hash": "cb01579db5d899a4738b7c7ee9d54cf5bcc9d5c5abd7a8456fb1b774d7003a1b",
@@ -1308,8 +1308,8 @@
     "version": "2.14.0"
   },
   "features/repo-write-grid.md": {
-    "hash": "dcd77887d0d38c5eb1aa3b4dc8e700fe11a4639f5ef9330117b51c096b3302f2",
-    "version": "2.14.0"
+    "hash": "9aff0b4f3343948a50f7895ce3bf9460cb16ca3f47f6eb36f01878252ae04e0a",
+    "version": "2.15.0"
   },
   "features/rescan-this-unit.md": {
     "hash": "f1456165cc69215a104940a6c293ffbdfff55a840aa58cae13322e50849f22bc",

@@ -247,6 +247,7 @@ uses
   DLT.Companions,
   DLT.CrashKeep,
   DLT.GuiStop,
+  DLT.ProcessLog,
   DLT.RuleCounts,
   DLT.WorkDir;
 
@@ -511,6 +512,7 @@ begin
       if HIn <> INVALID_HANDLE_VALUE then CloseHandle(HIn);
     end;
   finally
+    TDLProcessLog.Add('RUN', Job, Result.ElapsedMs, CmdLine);
     JobLost:= not CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
   end;
   { closed by somebody else during the run: Windows ended the program with exit code 0 and without output }
@@ -638,7 +640,11 @@ begin
     Kill;
     CloseHandle(FProc);
   end;
-  if FJob <> 0 then CloseHandle(FJob); { KILL_ON_JOB_CLOSE: a straggler dies here }
+  if FJob <> 0 then
+  begin
+    TDLProcessLog.Add('ASYNC', FJob, FEndMs, FCommandLine);
+    CloseHandle(FJob); { KILL_ON_JOB_CLOSE: a straggler dies here }
+  end;
   if FOutPath <> '' then Winapi.Windows.DeleteFile(PChar(FOutPath));
   if FErrPath <> '' then Winapi.Windows.DeleteFile(PChar(FErrPath));
   inherited;

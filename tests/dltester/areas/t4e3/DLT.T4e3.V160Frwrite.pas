@@ -1,7 +1,8 @@
 unit DLT.T4e3.V160Frwrite;
 
 /// <summary>Twin of run_v160_FRWRITE.ps1 : GridWriteTests.exe (built gated) plus repo write-grid on the gridwrite and gridviews fixtures (dry run, --json, usage errors, --apply, banded / layout views, --columns property rows against the pinned 1.61 golden) and the written forms built (gated, DevExpress) and loaded; 49 checks -> 49 tests.</summary>
-/// <remarks>Port of run_v160_FRWRITE.ps1 (DTEST4E slice 3): every compile goes through the dcc gate (DLT.T4e.Dcc), each check of the runner is one test (id = the runner's check name), a check after a fatal red step ("exit" in the runner) is red with "not reached". The engine is the lane's private copy (TDLPaths.EngineExe), always on scratch files. Red unit-test steps are fatal like the runner's exit 1 (build, test exe, SKIP line, SUMMARY, fail=0, engine, pinned golden); CLI and form checks never stop it. The runner's -SkipBuild / -SkipForm are not set. P1 compares the engine output with the pinned golden after the runner's Norm; its JSON compare (Strip) is done on a key-sorted canonical form (the runner compares ConvertTo-Json of a hashtable, whose key order is not significant either). An exception inside a step is recorded red (ABORT) and ends the sequence like the runner's uncaught error. Category t4e3.</remarks>
+/// <remarks>Port of run_v160_FRWRITE.ps1 (DTEST4E slice 3): every compile goes through the dcc gate (DLT.T4e.Dcc), each check of the runner is one test (id = the runner's check name), a check after a fatal red step ("exit" in the runner) is red with "not reached". The engine is the lane's private copy (TDLPaths.EngineExe), always on scratch files. Red unit-test steps are fatal like the runner's exit 1 (build, test exe, SKIP line, SUMMARY, fail=0, engine, pinned golden); CLI and form checks never stop it. The runner's -SkipBuild / -SkipForm are not set.
+/// P1 compares the engine output with the pinned golden after the runner's Norm; since 2.15 the two pinned JSON files say width 0 for the new columns of ID and PRICE: DISPLAY_WIDTH is a number of characters (measured: 12 characters are 76 pixels in a TDBGrid and in a TcxGrid, Tahoma 8, 96 PPI, with no Width stated; Width = 12 shows 12 and 20 pixels); its JSON compare (Strip) is done on a key-sorted canonical form (the runner compares ConvertTo-Json of a hashtable, whose key order is not significant either). An exception inside a step is recorded red (ABORT) and ends the sequence like the runner's uncaught error. Category t4e3.</remarks>
 
 interface
 
@@ -456,12 +457,12 @@ begin
     if TT4e3.Rx(L, '^  tvOrdersQTY\|') then
       Qty:= Qty + L;  // dl:ok concat-in-loop@3350 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   pSeq.Add((Qty <> '') and TT4e3.Rx(After, TRegEx.Escape(Qty.TrimRight([#13]))), Qty);
-  pSeq.Add(TT4e3.Rx(After, '(?ms)^  tvOrdersQTY\|.*^  tvOrdersPRICE\|TcxGridDBColumn\|PRICE\|caption=Price\|width=72\|editor=TcxSpinEditProperties\|text=>x\|draw=\|published=TRUE\r?$.*^  tvOrdersID\|TcxGridDBColumn\|ID\|caption=Id\|width=40\|')
+  pSeq.Add(TT4e3.Rx(After, '(?ms)^  tvOrdersQTY\|.*^  tvOrdersPRICE\|TcxGridDBColumn\|PRICE\|caption=Price\|width=72\|editor=TcxSpinEditProperties\|text=>x\|draw=\|published=TRUE\r?$.*^  tvOrdersID\|TcxGridDBColumn\|ID\|caption=Id\|width=(?!40\|)\d+\|')
     and TT4e3.Rx(After, '(?m)^  tvOrdersTOTAL\|TcxGridDBColumn\|TOTAL\|caption=Total\|') and TT4e3.Rx(After, '(?m)^  tvOrdersSTATUS_NAME\|TcxGridDBColumn\|STATUS_NAME\|caption=Status\|'), After);
   pSeq.Add(TT4e3.Rx(After, '(?m)^  tvOrdersSTATUS_ICON\|TcxGridDBColumn\|\|caption=State\|width=24\|editor=\|text=>x\|draw=tvOrdersSTATUS_ICONCustomDrawCell\|published=TRUE\r?$')
     and TT4e3.Rx(After, '(?m)^  tvOrdersLABEL_TEXT\|TcxGridDBColumn\|\|caption=Label\|width=80\|editor=\|text=tvOrdersLABEL_TEXTGetDisplayText><x>\|draw=\|published=TRUE\r?$'), After);
   pSeq.Add(TT4e3.Rx(After, '(?ms)^DBGrid1\|.*?^  0\|ID\|caption=ID\|width=40\r?$\s+^  1\|QTY\|caption=Qty\|')
-    and TT4e3.Rx(After, '(?ms)^DBGrid2\|.*?^  0\|ID\|caption=Id\|width=40\r?$'), After);
+    and TT4e3.Rx(After, '(?ms)^DBGrid2\|.*?^  0\|ID\|caption=Id\|width=(?!40\r?$)\d+\r?$'), After);
   var Vb: string:= BuildViews(NewViews('vload0'));
   pSeq.Add(TT4e3.Rx(Vb, 'LOADED$') and TT4e3.Rx(Vb, '(?m)^bvOrders\|TcxGridDBBandedTableView\|bands=1\|items=1\r?$')
     and TT4e3.Rx(Vb, '(?m)^  bvOrdersID\|TcxGridDBBandedColumn\|ID\|band=0\|') and TT4e3.Rx(Vb, '(?m)^lvOrders\|TcxGridDBLayoutView\|items=1\r?$')
