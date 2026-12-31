@@ -3,6 +3,23 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.15.0 -- unreleased
+
+### Forms
+- **Forms that Delphi 5 multiplies when it loads them.** Delphi 5 and older multiply every control of a form when `TextHeight` does not fit the font. The new rule `dfm-scaled-at-load` (off) finds such forms: an error names the controls that leave the window, a warning says that they come closer to its edge or get too small for their texts. Silent for Delphi 13, which was measured not to use the value.
+- **form-check draws and judges the form after loading** for a project of Delphi 5 or older (the index knows it, or `--target-compiler 5`), and says by how much it is multiplied. `--font-as "Missing=Installed"` measures an installed font in the place of a missing one. The rules for cut texts, overlaps and controls outside their parent judge the loaded form in `lint-all` too.
+- **form-realign** writes `Scaled = False` into a form that Delphi 5 multiplies, text or binary, and then repairs its cut texts; `--target-compiler` is new. A text that has its room after loading is left alone.
+- **font-replace** warns when the `TextHeight` that stays makes the Delphi of the project multiply the form.
+- `form-check --scale` no longer changes the stored outer size of a form (`Width`, `Height`): measured with Delphi 13.
+
+### Editor and engine
+- Language server with `--full-rules` (the way the VS Code extension starts it), and the DelphiLSP proxy with the same option: after a save the findings
+  of the unit no longer disappear until the full check has answered. The old ones stay, at their lines in the new text; one whose line was changed or that
+  the quick check knows to be repaired goes at once. Findings of an older text are no longer shown at wrong lines (the proxy did that after a save), and a
+  newer save, or closing the unit, now also ends a check of the older text that was still running.
+- The engine no longer leaves a thread behind when it ends. The proxy, the control channel and the data modules wait for their threads, each with a time
+  limit; in the rare case that one does not end in time, the program ends without the clean-up that crashed such a thread.
+
 ## v2.14.0 -- 2026-12-31
 
 ### Search and answers
