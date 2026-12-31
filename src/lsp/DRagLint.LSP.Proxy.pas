@@ -105,8 +105,8 @@ type
     /// </remarks>
     TraceFile: string;
     /// <summary>1.70: give DelphiLSP the settings of the open file's project (its
-    /// `.delphilsp.json`) while the client sends none, as RAD Studio does not for a
-    /// registered server. The CLI sets it unless --no-project-settings is given; a
+    /// `.delphilsp.json`, or made from its .dproj when that file is missing or older) while the client
+    /// sends none, as RAD Studio does not for a registered server. The CLI sets it unless --no-project-settings is given; a
     /// zeroed record relays only.</summary>
     /// <remarks>The message is traced as `P&gt;S`, every decision as a `NOTE` line and on
     /// stderr. DelphiLSP's replies are relayed unchanged either way. See TProxySettingsFeed.</remarks>
@@ -270,6 +270,7 @@ uses
   , DRagLint.Core.ThreadEnd { CallOffAndWait }
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
   , DRagLint.LSP.TypeFacts { TextHash: the settings key of a stored fact }
+  , DRagLint.LSP.Proxy.MakeSettings { MakeProjectSettings }
   , DRagLint.LSP.Proxy.Settings { TProxySettingsFeed: the project settings DelphiLSP gets from us }
   , DRagLint.LSP.Proxy.Merge { TFrameInterceptor, TProxyMergeEngine -- implementation-only: Merge's interface uses this unit }  // dl:ok circular-uses@5b36 -- implementation-only cycle forced by the P0 contract: Merge's interface takes TLspProxyOptions from this unit, this unit installs TProxyMergeEngine from Merge's implementation uses; it compiles
   ;
@@ -293,6 +294,7 @@ var
   { 1.70: nil without AOptions.ProjectSettings. Assigned once by RunLspProxy before the pumps
     start; used on the C>S pump only. Not freed while a pump may be inside it, like the merge engine. }
   GSettingsFeed: TProxySettingsFeed = nil;
+  GTroubleSaid : string = '';  { the last window/showMessage about missing settings; C>S pump only }
   { 2.2 LSPS8: nil unless AOptions.TypeFacts is set. Assigned once by RunLspProxy before the pumps start, never freed
     (the pumps are unjoined daemons). }
   GFacts: TProxyFactsCollector = nil;
@@ -735,6 +737,18 @@ end;
 
 procedure StdErrLine(const AText: string); forward;
 
+{ A complete window/showMessage notification, type warning. }
+function WarningFrame(const AText: string): TBytes;
+begin
+  var Text:= TJSONString.Create(AText);
+  try
+    var Body:= TEncoding.UTF8.GetBytes('{"jsonrpc":"2.0","method":"window/showMessage","params":{"type":2,"message":' + Text.ToJSON + '}}');
+    Result:= TEncoding.ASCII.GetBytes('Content-Length: ' + IntToStr(Length(Body)) + #13#10#13#10) + Body;
+  finally
+    Text.Free;
+  end;
+end;
+
 { 1.70: writes the project settings DelphiLSP needs for this client message, before it. FAIL OPEN:
   an exception costs the settings, never the message. Runs on the C>S pump, the only writer to
   DelphiLSP. Returns False only when DelphiLSP closed its end. }
@@ -751,6 +765,12 @@ begin
     Frame:= GSettingsFeed.Observe(ABuf, ATotal, Note);
   except
     on E: Exception do Note:= 'drag-lint lsp --proxy: project settings not sent (' + E.ClassName + ': ' + E.Message + ').';
+  end;
+  { the user sees no stderr: said once in his editor for each reason }
+  if (GSettingsFeed.Trouble <> '') and (GSettingsFeed.Trouble <> GTroubleSaid) then
+  begin
+    GTroubleSaid:= GSettingsFeed.Trouble;
+    WriteToClient(WarningFrame(GTroubleSaid));
   end;
   if Note <> '' then
   begin
@@ -1135,6 +1155,7 @@ begin
   GAnswerer   := nil;
   GFinisher   := nil;
   GSettingsFeed:= nil;
+  GTroubleSaid := '';
   TInterlocked.Exchange(GShutdownSeen, 0);
   GFacts:= nil;
   GChildOpen:= True;
@@ -1154,7 +1175,12 @@ begin
     Exit(EXIT_SPAWN_FAILED);
   end;
 
-  if AOptions.ProjectSettings then GSettingsFeed:= TProxySettingsFeed.Create;  // never freed, like MergeEngine below: the unjoined C>S pump may still be inside it at return; lives until process exit
+  if AOptions.ProjectSettings then
+  begin
+    GSettingsFeed:= TProxySettingsFeed.Create;  // never freed, like MergeEngine below: the unjoined C>S pump may still be inside it at return; lives until process exit
+    GSettingsFeed.Maker:= MakeProjectSettings;
+    GLockClientWrites:= True;                   { its warning goes to the client from the C>S pump }
+  end;
 
   { Merge plan P0, criterion 19: with every merge flag off NOTHING is
     constructed and GInterceptor stays nil. The engine is deliberately never

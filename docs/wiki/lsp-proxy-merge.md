@@ -201,29 +201,49 @@ options and the unit list. RAD Studio sends it to its own DelphiLSP right after 
 initialize options name no project, and a server registered with `drag-lint-switch` gets empty options and no such message.
 Without it, completion after `Ta` gave 2 items; with it, 1183 (measured 2026-12-16).
 
-`lsp --proxy` therefore sends the message itself, with the `settings` of the project's `<Project>.delphilsp.json`:
+`lsp --proxy` therefore sends the message itself, with the `settings` of the project's `<Project>.delphilsp.json`, or with
+settings it makes from the `.dproj` when that file is missing, unusable or older than the `.dproj` (2.16):
 
 * **When:** before the first Pascal file the client opens, when the file in use belongs to another project, and when
-  the `.delphilsp.json` changed on disk.
-* **Which project:** the one whose `.delphilsp.json` lists the file. A file that no project lists keeps the current
-  project; if there is none yet, the nearest folder upwards that holds a `.delphilsp.json` decides. A `.dpr` or `.dpk` is
+  the `.delphilsp.json` or the `.dproj` changed on disk.
+* **Which project:** the one whose `.delphilsp.json` or `.dproj` lists the file. A file that no project lists keeps the current
+  project; if there is none yet, the nearest folder upwards that holds a `.delphilsp.json` or exactly one `.dproj` decides. A `.dpr` or `.dpk` is
   used only with its own file.
 * **The client wins:** once the client sends settings with `dccOptions` or `settingsFile` (as the VS Code extension does),
   the proxy sends none for the rest of the session.
-* **No usable file:** nothing is sent and the proxy is a plain relay. One line on stderr, and in the trace as `NOTE`, says why:
-  no file found, not readable, no compiler options, or stale (its project is gone or is in another folder, or another RAD
-  Studio version wrote it).
-* **A file older than the `.dproj`** is still used, and the line says that it is older: recent project options may be missing.
+* **No settings possible:** nothing is sent and the proxy is a plain relay. One line on stderr, and in the trace as `NOTE`, says why,
+  and the editor gets the reason once as a warning (`window/showMessage`), because completion is then almost empty.
+* **A file older than the `.dproj`** is used only when settings cannot be made from the `.dproj`, and the line says that it is older.
 
-RAD Studio writes the file when **Generate LSP Config** is on in its Code Insight options **and its own server is the one
-selected for Pascal**. While the proxy is selected it writes none (seen in RAD Studio 13, 2.13): a project without the file
-gets two entries (`nil`, `not`) as completion, no hover and no definition, and a file from before stays as it was. For a new
-project, or one with new options: `drag-lint-switch --delphi --off`, open the project once in RAD Studio, close it, then `--on`. Keep that option on when you use
-the proxy in the IDE, and check the `NOTE` lines of `--trace <file>` when completion looks too short. A message the proxy
+### Settings made from the .dproj (2.16)
+
+No file is written: a `.delphilsp.json` that RAD Studio wrote is never changed, and none is created. The settings live in the proxy.
+
+* **What DelphiLSP needs** (measured with 37.0, one field left out at a time): `project`, `dllname` and `dccOptions`; without any of the
+  three it answers nothing. `browsingPaths` adds the documentation text to a hover. All nine fields RAD Studio writes are sent.
+* **Where the compiler options come from:** from RAD Studio's own build rules. The proxy asks `msbuild` for the command line of the
+  compiler and gives it a text file in the place of the compiler, which Windows refuses to start, so nothing is compiled, no file of the project is written and no build event runs.
+  It takes about a second, once for each state of the `.dproj`, and stops after 20 seconds. The options were equal to those
+  RAD Studio wrote for every project compared, except for `-LU` (the packages), which is added.
+* **Platform and configuration:** the ones the `.dproj` names as active; Win32 and Win64 only. A change made in RAD Studio counts when the
+  project was saved.
+* **Not made, with the reason in the message:** the main source is missing, RAD Studio 13 is not found, `msbuild` reports an error, or the
+  project brings build steps of its own that would run here (a target tied to a step other than an ordinary build step, `InitialTargets`,
+  a changed `...DependsOn` list, an import from a folder that is not known). Opening a unit must not start a program a project file names.
+
+RAD Studio writes its file when **Generate LSP Config** is on in its Code Insight options **and its own server is the one
+selected for Pascal**. While the proxy is selected it writes none (seen in RAD Studio 13, 2.13). Until 2.15 a new project therefore
+had two entries (`nil`, `not`) as completion, no hover and no definition; since 2.16 nothing has to be done for it. Where settings cannot
+be made: `drag-lint-switch --delphi --off`, open the project once in RAD Studio, close it, then `--on`. Check the `NOTE` lines of `--trace <file>` when completion looks too short. A message the proxy
 sent is in the trace as `P>S`. `--no-project-settings` switches all of this off. DelphiLSP's answers are relayed unchanged
 either way.
 
 Guard: `tests\dltester\areas\v170proxyset`.
+
+## Findings of a form (2.16)
+
+With `--merge-diagnostics --full-rules` the full check of a unit also reads its form. Those findings are published for the `.dfm` / `.fmx`
+file, with the lines of that file, and are taken away when the unit is closed. Before, they stood at the same line numbers of the unit.
 
 ## VS Code switch
 

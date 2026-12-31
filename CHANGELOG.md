@@ -3,6 +3,18 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.16.0 -- unreleased
+
+### Language server
+- **Our language server in RAD Studio works for every project.** `lsp --proxy` gave DelphiLSP the settings of a project only when RAD Studio had
+  written `<Project>.delphilsp.json`, which it does not do while our server is selected: a new project had two entries as completion. Now
+  the settings are made from the `.dproj` when that file is missing, unusable or older than the project. No file is written and nothing is
+  compiled. Where it is not possible, the editor shows the reason once.
+- Go to definition of a member (`List.Add`) leads to the member of the class of the value, in the project or the library, and no longer lists
+  every routine of that name.
+- Go to definition and Find references also answer when the caret stands directly behind the name.
+- Findings of a form that the full check of its unit reports stand at the form file, no longer at the same line number of the unit.
+
 ## v2.15.0 -- unreleased
 
 ### Forms

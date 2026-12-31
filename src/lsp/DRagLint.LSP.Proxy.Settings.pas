@@ -13,7 +13,11 @@ unit DRagLint.LSP.Proxy.Settings;
 
   So the proxy sends that notification, with the `settings` object of the
   `<Project>.delphilsp.json` beside the project. The file holds exactly what RAD
-  Studio would send. }
+  Studio would send.
+
+  2.16 LSP316: RAD Studio writes that file only while its OWN server is the one in use. Where it is missing, not
+  usable or older than the .dproj, the settings are made from the .dproj (Maker, DRagLint.LSP.Proxy.MakeSettings)
+  and stay in memory: no `.delphilsp.json` is ever written or changed here. }
 
 interface
 
@@ -23,7 +27,13 @@ uses
   ;
 
 type
-  /// <summary>One `.delphilsp.json`, read and judged.</summary>
+  /// <summary>Makes the `settings` object of a project that has no usable `.delphilsp.json`.</summary>
+  /// <param name="AProject">The .dproj, full path.</param>
+  /// <param name="AWhyNot">Why there are none; '' when there are.</param>
+  /// <returns>JSON text, or ''.</returns>
+  TSettingsMaker = reference to function(const AProject: string; out AWhyNot: string): string;
+
+  /// <summary>One `.delphilsp.json`, or one .dproj settings are made from, read and judged.</summary>
   TProxyProjectConfig = class
   public
     /// <summary>Full path of the file.</summary>
@@ -32,7 +42,7 @@ type
     Stamp: TDateTime;  // dl:ok public-field@c7dc -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's main source (.dpr / .dpk) the settings name.</summary>
     ProjectFile: string;  // dl:ok public-field@642e -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
-    /// <summary>The `settings` object as JSON text; '' when the file is not usable.</summary>
+    /// <summary>The `settings` object as JSON text; '' when the file is not usable, and for a .dproj until they were made.</summary>
     Settings: string;  // dl:ok public-field@6468 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's units as the file writes their paths, the main source first.</summary>
     Units: TArray<string>;  // dl:ok public-field@0cf6 -- REVIEWED 2026-12-16 LSPV4: a plain data holder, filled once by ReadConfig in this unit
@@ -73,6 +83,11 @@ type
     FLastNote  : string;
     FLastLook  : UInt64;    { tick of the last search for FLastFile }
     FRetryMs   : Cardinal;
+    FSentProject: string;   { its main source }
+    FSentDproj : TDateTime; { write time of the .dproj the settings in force belong to }
+    FMaker     : TSettingsMaker;
+    FTrouble   : string;
+    function Made(AConfig: TProxyProjectConfig): TProxyProjectConfig;
     function Load(const APath: string): TProxyProjectConfig;
     function Pick(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
     function FrameForFile(const AFile: string; AOpened: Boolean; out ANote: string): TBytes;
@@ -90,7 +105,9 @@ type
     /// <remarks>
     /// A file belongs to the project whose settings list it. A file no project lists keeps
     /// the settings DelphiLSP has; when it has none, the nearest folder upwards that holds a
-    /// `.delphilsp.json` decides. A .dpr / .dpk is taken only with its own file.
+    /// `.delphilsp.json` decides. A .dpr / .dpk is taken only with its own file. With a Maker a .dproj counts
+    /// like a settings file (one that lists the file; as the nearest, only when it is alone in its folder), and it
+    /// also takes the place of its own `.delphilsp.json` when that is older or not usable.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.FeedSettings (DRagLint.LSP.Proxy.pas)</para>
     /// <para>Calls: DRagLint.LSP.Proxy.Settings.LocalPath, DRagLint.LSP.Proxy.Settings.StringValue, DRagLint.LSP.Proxy.Settings.TProxySettingsFeed.FrameForFile, DRagLint.LSP.Proxy.Settings.ValueStart, System.StrUtils.IndexStr</para>
@@ -121,6 +138,12 @@ type
     /// again, in milliseconds; a didOpen searches at once. Default 2000: a search per keystroke would
     /// slow the relay, most on a network drive.</summary>
     property RetryMs: Cardinal read FRetryMs write FRetryMs;
+    /// <summary>Makes the settings of a project without a usable file; called once per state of the .dproj. nil (the
+    /// default): only files RAD Studio wrote count.</summary>
+    property Maker: TSettingsMaker read FMaker write FMaker;
+    /// <summary>After Observe: what the user should be told, because the file he is in has no settings and DelphiLSP
+    /// will answer next to nothing. '' when there is nothing to tell.</summary>
+    property Trouble: string read FTrouble;
   end;
 
 implementation
@@ -133,10 +156,12 @@ uses
   , System.JSON
   , System.NetEncoding
   , System.StrUtils
+  , DRagLint.LSP.Proxy.MakeSettings
   ;
 
 const
   CONFIG_EXT  = '.delphilsp.json';
+  PROJECT_EXT = '.dproj';
   FILE_SCHEME = 'file:///';
   { The compiler DLLs of the one Studio the proxy starts (TStudioEnv is pinned to 37.0). }
   RETRY_DEFAULT_MS = 2000;
@@ -227,6 +252,21 @@ begin
   Result:= Files.Contains(LowerCase(AFile));
 end;
 
+{ The write time of a file, 0 when it is gone. }
+function AgeOf(const APath: string): TDateTime;
+begin
+  if (APath = '') or not FileAge(APath, Result) then Result:= 0;
+end;
+
+{ Fills AConfig from its .dproj: which files it has. The settings are made later, when a file of it is opened. }
+procedure ReadProject(AConfig: TProxyProjectConfig);
+begin
+  var Members:= ReadProjectMembers(AConfig.Path);
+  AConfig.ProjectFile:= Members.MainSource;
+  AConfig.Units:= [Members.MainSource] + Members.Units;
+  for var Name in AConfig.Units do AConfig.Files.Add(LowerCase(Name));
+end;
+
 { Fills AConfig from its file; what makes the file unusable goes to Problem. }
 procedure ReadConfig(AConfig: TProxyProjectConfig);
 var
@@ -234,7 +274,6 @@ var
   Settings: TJSONObject;
   Units   : TJSONArray;
   Text    : string;
-  DprojAge: TDateTime;
 begin
   Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(AConfig.Path));
   try
@@ -270,7 +309,6 @@ begin
       for var Item in Units do
         if Item.TryGetValue<string>('file', Text) and AConfig.Files.Add(LowerCase(LocalPath(Text))) then
           AConfig.Units:= AConfig.Units + [LocalPath(Text)];
-    AConfig.OlderThanProject:= FileAge(ChangeFileExt(AConfig.ProjectFile, '.dproj'), DprojAge) and (DprojAge > AConfig.Stamp);
     AConfig.Settings:= Settings.ToJSON;
   finally
     Root.Free;
@@ -300,19 +338,45 @@ var
 begin
   if not FileAge(APath, Stamp) then Exit(nil);
   Key:= LowerCase(APath);
-  if FConfigs.TryGetValue(Key, Result) and SameDateTime(Result.Stamp, Stamp) then Exit;
-  Result:= TProxyProjectConfig.Create;
-  FConfigs.AddOrSetValue(Key, Result);
-  Result.Path := APath;
-  Result.Stamp:= Stamp;
+  if not (FConfigs.TryGetValue(Key, Result) and SameDateTime(Result.Stamp, Stamp)) then
+  begin
+    Result:= TProxyProjectConfig.Create;
+    FConfigs.AddOrSetValue(Key, Result);
+    Result.Path := APath;
+    Result.Stamp:= Stamp;
+    try
+      if EndsText(PROJECT_EXT, APath) then ReadProject(Result) else ReadConfig(Result);
+    except
+      on E: Exception do Result.Problem:= 'it cannot be read (' + E.Message + ')';
+    end;
+  end;
+  { the .dproj can change while its settings file stays as it is }
+  Result.OlderThanProject:= (Result.ProjectFile <> '') and (AgeOf(ChangeFileExt(Result.ProjectFile, PROJECT_EXT)) > Stamp);
+end;
+
+{ AConfig with its settings, made now when it is a .dproj that has none yet; a failure goes to Problem, so it is tried once
+  per state of the file. }
+function TProxySettingsFeed.Made(AConfig: TProxyProjectConfig): TProxyProjectConfig;
+var
+  WhyNot: string;
+begin
+  Result:= AConfig;
+  if (AConfig = nil) or (AConfig.Problem <> '') or (AConfig.Settings <> '') or not Assigned(FMaker) then Exit;
   try
-    ReadConfig(Result);
+    AConfig.Settings:= FMaker(AConfig.Path, WhyNot);
+    if AConfig.Settings = '' then AConfig.Problem:= WhyNot;
   except
-    on E: Exception do Result.Problem:= 'it cannot be read (' + E.Message + ')';
+    on E: Exception do AConfig.Problem:= 'its settings could not be made (' + E.Message + ')';
   end;
 end;
 
 { The config AFile belongs to (see Observe's remarks), or nil with the reason. }
+{ Adds why a file is not used to the reasons found before it. }
+procedure AddProblem(AConfig: TProxyProjectConfig; var AWhyNot: string);
+begin
+  AWhyNot:= AWhyNot + (if AWhyNot = '' then '' else '; ') + AConfig.Path + ' is not used: ' + AConfig.Problem;
+end;
+
 function TProxySettingsFeed.Pick(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
 var
   Current, Nearest, Config: TProxyProjectConfig;
@@ -342,6 +406,22 @@ begin
         if Config.Lists(AFile) then Exit(Config);
         if (Here = nil) or (Config.Stamp > Here.Stamp) then Here:= Config;
       end;
+      if Assigned(FMaker) then
+      begin
+        var Projects:= TDirectory.GetFiles(Dir, '*' + PROJECT_EXT);
+        var Failed:= False;
+        for var Name in Projects do
+        begin
+          Config:= Load(Name);
+          if (Config = nil) or not Config.Lists(AFile) then Continue;
+          if Config.Problem = '' then Exit(Config);
+          if not Decided then AddProblem(Config, AWhyNot);
+          Failed:= True;
+        end;
+        if (Here = nil) and not Decided and not Failed and (Length(Projects) > 0) then
+          if Length(Projects) = 1 then Here:= Load(Projects[0])
+          else if AWhyNot = '' then AWhyNot:= 'none of the projects in ' + Dir + ' lists it';
+      end;
       if not Decided then
       begin
         Nearest:= Here;
@@ -355,7 +435,7 @@ begin
   if IsProjectSource(AFile) then Result:= nil
   else if FSentPath <> '' then Result:= Current
   else Result:= Nearest;
-  if (Result = nil) and (AWhyNot = '') then AWhyNot:= 'no ' + CONFIG_EXT + ' found for it';
+  if (Result = nil) and (AWhyNot = '') then AWhyNot:= 'no ' + CONFIG_EXT + (if Assigned(FMaker) then ' and no .dproj' else '') + ' found for it';
 end;
 
 { AConfig when it can be used, else nil with the reason. }
@@ -363,13 +443,20 @@ function Usable(AConfig: TProxyProjectConfig; var AWhyNot: string): TProxyProjec
 begin
   Result:= AConfig;
   if (Result = nil) or (Result.Problem = '') then Exit;
-  AWhyNot:= Result.Path + ' is not used: ' + Result.Problem;
+  AddProblem(Result, AWhyNot);
   Result:= nil;
 end;
 
 function TProxySettingsFeed.ConfigFor(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
 begin
-  Result:= Usable(Pick(AFile, AWhyNot), AWhyNot);
+  Result:= Pick(AFile, AWhyNot);
+  { an old file of RAD Studio is kept for the case that the .dproj gives nothing }
+  if (Result <> nil) and Result.OlderThanProject and Assigned(FMaker) then
+  begin
+    var Fresh:= Made(Load(ChangeFileExt(Result.ProjectFile, PROJECT_EXT)));
+    if (Fresh <> nil) and (Fresh.Problem = '') then Result:= Fresh;
+  end;
+  Result:= Usable(Made(Result), AWhyNot);
   if Result <> nil then AWhyNot:= '';
 end;
 
@@ -390,11 +477,13 @@ var
 begin
   ANote := '';
   Result:= nil;
+  FTrouble:= '';
   { the file the user is already in: every keystroke ends here, unless its settings changed on disk }
   if not AOpened and SameText(AFile, FLastFile) then
   begin
     if GetTickCount64 - FLastLook < FRetryMs then Exit;
-    if (FSentPath <> '') and FileAge(FSentPath, Stamp) and SameDateTime(Stamp, FSentStamp) then Exit;
+    if (FSentPath <> '') and FileAge(FSentPath, Stamp) and SameDateTime(Stamp, FSentStamp) and
+       SameDateTime(FSentDproj, AgeOf(ChangeFileExt(FSentProject, PROJECT_EXT))) then Exit;
   end;
   FLastFile:= AFile;
   FLastLook:= GetTickCount64;
@@ -405,12 +494,17 @@ begin
             (if FSentPath = '' then 'It answers without the project''s search path'
              else 'It keeps the settings of ' + FSentPath) +
             '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on AND its own server is the one selected for Pascal, not this one.';
+    if FSentPath = '' then
+      FTrouble:= 'drag-lint: no code completion from Delphi in ' + ExtractFileName(AFile) + ', because its project settings are not known: ' + WhyNot +
+                 '. Save the unit in a project, or let RAD Studio write the settings file once (wiki page lsp-proxy-merge).';
     Exit;
   end;
+  FSentProject:= Config.ProjectFile;
+  FSentDproj:= AgeOf(ChangeFileExt(Config.ProjectFile, PROJECT_EXT));
   if SameText(Config.Path, FSentPath) and SameDateTime(Config.Stamp, FSentStamp) then Exit;
   FSentPath := Config.Path;
   FSentStamp:= Config.Stamp;
-  ANote:= PREFIX + 'project settings sent to DelphiLSP: ' + Config.Path + ' (for ' + AFile + ')' +
+  ANote:= PREFIX + 'project settings sent to DelphiLSP: ' + (if EndsText(PROJECT_EXT, Config.Path) then 'made from ' else '') + Config.Path + ' (for ' + AFile + ')' +
           (if Config.OlderThanProject then '; the file is OLDER than the .dproj, so recent project options may be missing' else '');
   Body:= TEncoding.UTF8.GetBytes('{"jsonrpc":"2.0","method":"workspace/didChangeConfiguration","params":{"settings":' + Config.Settings + '}}');
   Result:= TEncoding.ASCII.GetBytes('Content-Length: ' + IntToStr(Length(Body)) + #13#10#13#10) + Body;
@@ -424,6 +518,7 @@ var
 begin
   ANote := '';
   Result:= nil;
+  FTrouble:= '';
   if FClientOwns then Exit;
   Method:= StringValue(AFrame, ALen, 'method');
   if (Method = 'initialize') or (Method = 'workspace/didChangeConfiguration') then

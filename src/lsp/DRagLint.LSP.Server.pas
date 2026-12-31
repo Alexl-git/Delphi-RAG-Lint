@@ -314,6 +314,7 @@ type
       FCountStopped : Boolean            ; { it was cancelled, or its file closed }
       FFullRulesSuperseded: Boolean      ; { the last RunFullRulesLint child was discarded because a newer save, or the closing, of the same file was waiting }
       FReadBehind   : Boolean            ; { 2.15: a full check runs: messages are read on behind the first one that has to wait }
+      FFormShown    : TDictionary<string, Boolean>; { 2.16: lower(path) of a unit whose form file has findings at the client }
       FHeld         : TDictionary<string, THeldFindings>; { 2.15: lower(path) of an open file -> the answer of its last full check, shown until the next one }
       FStartProject : string             ; { C15: explicit --project the CLI was started with, or '' }
       FStartPlatform: string             ; { C15: explicit --platform the CLI was started with, or '' }
@@ -2103,6 +2104,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IdentifierAtPosition(const APath: string; ALine, ACol: Integer): string;
+      function OnName(const APath: string; ALine0, ACol0: Integer): Integer;
+      function BoundDefinition(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; AInto: TJSONArray): Boolean;
+      procedure SendFormFindings(const APath, AJson: string);
       /// <summary>151 CF: the parse tree of ASource for APath, reused from the last call when
       /// the path and the preprocessed bytes are identical, else parsed and cached.</summary>
       /// <param name="ASource">UTF-8 source of APath (overlay or disk).</param>
@@ -3160,6 +3164,7 @@ begin
   FOpenDocs      := TDictionary<string, string>.Create;
   FPublishedTarget:= TDictionary<string, Integer>.Create;
   FFixDiags      := TDictionary<string, string>.Create;
+  FFormShown     := TDictionary<string, Boolean>.Create;
   FHeld          := TDictionary<string, THeldFindings>.Create;
   FProxyPaths    := TList<string>.Create;
   FPending := TObjectList<TJSONObject>.Create({AOwnsObjects=}True);
@@ -3211,6 +3216,7 @@ begin
   FPublishedTarget.Free;
   FFixDiags.Free;
   FHeld.Free;
+  FFormShown.Free;
   FStopEvent.Free;
   FProxyPaths.Free;
   FWorkLock.Free;
@@ -3793,6 +3799,42 @@ begin
   Result:= Arr;
 end; // function
 
+{ Whether a character of a line can be part of a name. }
+function InName(const AText: string; ACol: Integer): Boolean;
+begin
+  Result:= (ACol >= 0) and (ACol < Length(AText)) and (CharInSet(AText.Chars[ACol], ['A'..'Z', 'a'..'z', '0'..'9', '_']) or (AText.Chars[ACol] > #127));
+end;
+
+{ 2.16: the end of a name belongs to it. A caret behind the last letter (Go<caret>( ) is how a name looks that was just typed,
+  and DelphiLSP answers there; the tree has the next node at that column. Any other column comes back as it is. }
+function TLSPServer.OnName(const APath: string; ALine0, ACol0: Integer): Integer;
+begin
+  Result:= ACol0;
+  var Lines: TArray<string>:= TLiveDocuments.ReadLines(APath);
+  if (ALine0 < 0) or (ALine0 > High(Lines)) then Exit;
+  if not InName(Lines[ALine0], ACol0) and InName(Lines[ALine0], ACol0 - 1) then Dec(Result);
+end;
+
+{ 2.16: the member behind a dot (List.Add: the Add of the type of List, wherever it is declared), with its overloads. False, and
+  nothing added, when there is no dot or the type is not known: the caller then lists the namesakes. }
+function TLSPServer.BoundDefinition(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; AInto: TJSONArray): Boolean;
+begin
+  var Lines: TArray<string>:= TLiveDocuments.ReadLines(APath);
+  if (ALine0 < 0) or (ALine0 > High(Lines)) then Exit(False);
+  var First: Integer:= ACol0;
+  while InName(Lines[ALine0], First - 1) do Dec(First);
+  if not Lines[ALine0].Substring(0, First).TrimRight.EndsWith('.') then Exit(False);
+  var Found:= TTypeAtResolver.Resolve(AStores, APath, ALine0 + 1, ACol0 + 1);
+  Result:= Found.HasResolved and not Found.ByNameOnly and not Found.Ambiguous and not Found.OwnerTypeFallback and (Found.Resolved.Id > 0) and
+    SameText(Found.Resolved.Name, AIdent) and (Found.ResolvedStoreIndex >= 0) and (Found.ResolvedStoreIndex <= High(AStores));
+  if not Result then Exit;
+  var Store: ISymbolStore:= AStores[Found.ResolvedStoreIndex];
+  AInto.AddElement(LocationFromSymbol(Found.Resolved, Store));
+  if Found.Resolved.ParentId <= 0 then Exit;
+  for var Sym: TSymbol in Store.FindSymbolsByExactName(AIdent) do
+    if (Sym.ParentId = Found.Resolved.ParentId) and (Sym.Id <> Found.Resolved.Id) then AInto.AddElement(LocationFromSymbol(Sym, Store));
+end;
+
 procedure TLSPServer.HandleDefinition(const AId: TJSONValue; const AParams: TJSONObject);
 { S0: a thin envelope over ComputeDefinition, which features reach through
   ILspServerContext.Definition -- one body, so the two cannot disagree. }
@@ -3846,8 +3888,9 @@ begin
   try
     Path:= APath;
     if Length(FStores) = 0 then Exit(Arr);
-    Ident:= IdentifierAtPosition(Path, ALine0, ACol0);
-    var Local: TJSONObject:= if Ident <> '' then LocalDefinition(Path, ALine0, ACol0) else nil;
+    var Col0: Integer:= OnName(Path, ALine0, ACol0);
+    Ident:= IdentifierAtPosition(Path, ALine0, Col0);
+    var Local: TJSONObject:= if Ident <> '' then LocalDefinition(Path, ALine0, Col0) else nil;
     if Local <> nil then
       Arr.AddElement(Local)
     else if Ident <> '' then
@@ -3860,6 +3903,7 @@ begin
         same symbol jumped into the RTL. Measured on the guard fixture: Apply in
         an unowned unit returned FarAwayLib.pas and never LooseUnit.pas. }
       var DefStores: TArray<ISymbolStore>:= StoresForFile(Path);
+      if BoundDefinition(DefStores, Path, Ident, ALine0, Col0, Arr) then Exit(Arr);
       var DefShadow: ICopyShadow:= LoadShadow(DefStores); { 1.67 COND-READ: F12 lands once, on the project copy }
       for var StIdx:= 0 to High(DefStores) do
       begin
@@ -3989,7 +4033,8 @@ begin
     Path       := APath;
     IncludeDecl:= AIncludeDecl;
     if Length(FStores) = 0 then Exit(Arr);
-    Ident:= IdentifierAtPosition(Path, ALine0, ACol0);
+    var Col0: Integer:= OnName(Path, ALine0, ACol0);
+    Ident:= IdentifierAtPosition(Path, ALine0, Col0);
     if Ident <> '' then
     begin
       { v0.40.3: iterate every store for both callers and declarations.
@@ -3997,7 +4042,7 @@ begin
       var RefStores: TArray<ISymbolStore>:= StoresForFile(Path);
       { 1.52 FUSCOPE: scope symbol (the default) answers the symbol the position is
         BOUND to; nothing bound falls through to the name answer below (scope project). }
-      if (FUsagesScope = usSymbol) and AddBoundReferences(Arr, RefStores, Path, Ident, ALine0, ACol0, IncludeDecl) then
+      if (FUsagesScope = usSymbol) and AddBoundReferences(Arr, RefStores, Path, Ident, ALine0, Col0, IncludeDecl) then
       begin
         DedupeLocations(Arr);
         Exit(Arr);
@@ -6367,10 +6412,11 @@ begin
   ASym  := Default(TSymbol);
   AStore:= nil;
   if Length(FStores) = 0 then Exit;
-  var Ident: string:= IdentifierAtPosition(APath, ALine0, ACol0);
+  var Col0: Integer:= OnName(APath, ALine0, ACol0);
+  var Ident: string:= IdentifierAtPosition(APath, ALine0, Col0);
   { An intrinsic has no indexed symbol; hover renders it from a table. }
   if (Ident = '') or IsCompilerIntrinsic(Ident) then Exit;
-  if not SelectSymbolAt(StoresForFile(APath), APath, Ident, ALine0, ACol0, Selection) then Exit;
+  if not SelectSymbolAt(StoresForFile(APath), APath, Ident, ALine0, Col0, Selection) then Exit;
   { The owner-type floor names a TYPE, not the symbol under the cursor. }
   if Selection.HaveOwnerFloor then Exit;
   { Several same-named symbols and no way to choose, or a name no index holds: Sel is an arbitrary one of them. }
@@ -8093,6 +8139,7 @@ begin
     if Own = nil then ShowOwn(); { the child did not start }
     if Full <> nil then
     begin
+      SendFormFindings(APath, LintJson);
       { C1: replace the lint subset (every source='drag-lint' entry) by the full
         `lint --json` set; the store's compiler findings (source='dcc') stay. }
       var Quick: string:= Own.ToJSON;
@@ -8443,6 +8490,7 @@ begin
   FCtxCache.Remove(LowerCase(ClosedPath)); // LSP-1 CORE: same bound for the context memo
   FOpenDocs.Remove(LowerCase(ClosedPath));
   FHeld.Remove(LowerCase(ClosedPath));
+  SendFormFindings(ClosedPath, '[]');
   { INBOX-lsp-hover-unindexed-file: the ephemeral index exists only to answer
     hovers in ONE file. Once that buffer is gone it is dead weight holding a
     temp database open, so it is evicted with the overlay and for the same
@@ -8450,6 +8498,21 @@ begin
   if (ClosedPath <> '') and SameText(ClosedPath, FEphemFile) then DropEphemeralStore;
   PublishEmptyDiagnostics(ClosedUri); // stale Problems entries: the client keeps the last publish until told otherwise
 end; // procedure
+
+{ The findings the full check of APath has for its form file go to that file; an empty list only takes earlier ones away. }
+procedure TLSPServer.SendFormFindings(const APath, AJson: string);
+var
+  Count: Integer;
+begin
+  var Notif: TJSONObject:= TLspCompletion.FormFindings(APath, AJson, Count);
+  try
+    if (Notif = nil) or ((Count = 0) and not FFormShown.ContainsKey(LowerCase(APath))) then Exit;
+    if Count > 0 then FFormShown.AddOrSetValue(LowerCase(APath), True) else FFormShown.Remove(LowerCase(APath));
+    SendRawNotification(Notif);
+  finally
+    Notif.Free;
+  end;
+end;
 
 procedure TLSPServer.PublishEmptyDiagnostics(const AUri: string);
 var
@@ -8509,6 +8572,7 @@ begin
         TProjectProfileCache.Forget(DelPath);
         if (DelPath <> '') and SameText(DelPath, FEphemFile) then DropEphemeralStore;
         FHeld.Remove(LowerCase(DelPath));
+        SendFormFindings(DelPath, '[]');
         PublishEmptyDiagnostics(DelUri);
         Continue;
       end;

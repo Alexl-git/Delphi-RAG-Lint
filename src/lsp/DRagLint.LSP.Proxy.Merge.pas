@@ -883,6 +883,7 @@ type
     function  IsDirty(const APath: string): Boolean;
     function  EditorLines(const APath: string): TArray<string>;
     function  ShownOf(AState: TObject): string;
+    procedure SendFormFindings(AState: TObject; const APath, AJson: string; AGen: Integer);
     procedure DocClosed(const APath: string);
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -1713,6 +1714,7 @@ type
     FPath   : string;
     FText   : TArray<string>; { the text on disk the lines of FOurs belong to; nil = not known }
     FQuick  : string;         { the last subset (JSON array), in FText too }
+    FForm   : Boolean;        { 2.16: findings of its form file are at the client }
     FHeld   : THeldFindings;  { the last full set, shown until the next one; valid while FHasFull }
     FClosed : Boolean;        { the file was closed: a lint that still runs shows nothing }
   public
@@ -4019,11 +4021,35 @@ begin
   if not HasFindings(Result) then Result:= '';
 end;
 
+{ 2.16: the findings the full check of APath has for its form file go to that file; '[]' only takes earlier ones away. Never on
+  the C>S thread. }
+procedure TProxyMergeEngine.SendFormFindings(AState: TObject; const APath, AJson: string; AGen: Integer);
+var
+  Count: Integer;
+begin
+  var St: TDiagState:= TDiagState(AState);
+  var Notif: TJSONObject:= TLspCompletion.FormFindings(APath, AJson, Count);
+  try
+    if Notif = nil then Exit;
+    FDiagLock.Enter;
+    try
+      if (St.FGen <> AGen) or ((Count = 0) and not St.FForm) then Exit;
+      St.FForm:= Count > 0;
+    finally
+      FDiagLock.Leave;
+    end;
+    if Assigned(FClientWriter) then FClientWriter(BuildFrame(TEncoding.UTF8.GetBytes(Notif.ToJSON)));
+  finally
+    Notif.Free;
+  end;
+end;
+
 { C>S: the file was closed. A full check of it ends; what is shown of ours goes, on the slow lane: this thread never writes to the client. }
 procedure TProxyMergeEngine.DocClosed(const APath: string);
 var
   Obj: TObject;
   St : TDiagState;
+  ClosedGen: Integer;
 begin
   FDiagLock.Enter;
   try
@@ -4031,6 +4057,7 @@ begin
     St:= TDiagState(Obj);
     St.FClosed:= True;
     Inc(St.FGen);
+    ClosedGen:= St.FGen;
   finally
     FDiagLock.Leave;
   end;
@@ -4039,6 +4066,7 @@ begin
     var
       Publish: TProc;
     begin
+      SendFormFindings(St, APath, '[]', ClosedGen);
       Publish:=
         procedure
         var
@@ -4268,6 +4296,7 @@ begin
       begin
         MergeErrLine(Format('drag-lint lsp --proxy: full-rules %s %d ms %d findings', [Job.Path, GetTickCount64 - Started, Count]));
         ApplyFullRules(Job, Items, True, Lines);
+        SendFormFindings(Job.State, Job.Path, Json, Job.Gen);
       end
       else
       begin

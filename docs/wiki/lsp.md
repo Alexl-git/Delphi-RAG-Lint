@@ -26,8 +26,8 @@ width differs. Any value other than 32 or 64 exits 3.
 
 `--proxy` relays every LSP message between the IDE and RAD Studio's own
 DelphiLSP, so the compiler front end keeps answering. It also gives DelphiLSP the
-settings of the open file's project (`<Project>.delphilsp.json`) when the client sends
-none; `--no-project-settings` switches that off. Details:
+settings of the open file's project (`<Project>.delphilsp.json`; made from the `.dproj` when that is
+missing or old, 2.16) when the client sends none; `--no-project-settings` switches that off. Details:
 [lsp-proxy-merge](lsp-proxy-merge.md#project-settings-for-delphilsp-170). The merge flags let
 drag-lint add to those answers:
 
@@ -218,6 +218,18 @@ On a parameter, a local variable, an inline `var` / `const`, a loop variable or 
 `textDocument/definition` answers one place: its own declaration, in the nearest block that has one (2.13). It is read from the text in the
 editor, so it is right before a save and without an index. A member after a dot, a name inside a `with` that may mean a member, and every
 other name are looked up in the index as before.
+
+## Definition of a member
+
+`List.Add` leads to the `Add` of the class of `List` (2.16), with its overloads, in the project or in the platform library. Before, every
+routine of that name was listed, the whole library included. When the type of the value is not known, all of that name are still
+listed. The caret may also stand directly behind the last letter of a name; there the answer was empty before. The same holds for
+`textDocument/references`.
+
+## Findings of a form
+
+The full check (`--full-rules`) of a unit also reads its form. Those findings are published for the `.dfm` / `.fmx` file, with the lines of
+that file, and are taken away when the unit is closed (2.16). Before, they stood at the same line numbers of the unit.
 
 ## Completion: what comes first
 
