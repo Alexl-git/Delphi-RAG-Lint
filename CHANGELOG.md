@@ -6,7 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.15.0 -- unreleased
 
 ### Forms
-- `dfm-input-no-label` (off) no longer reports a field with a label whose size is not in the form file, as DevExpress labels and labels made by code have it. Since 2.14.0 such fields were reported wrongly. The label now has the size of its text.
+- `dfm-input-no-label` (off) no longer reports a field with a label whose size is not in the form file, as DevExpress labels and labels made by code have it. 2.14.0 reported many of them wrongly. The label now has the size of its text.
 - **Forms that Delphi 5 multiplies when it loads them.** Delphi 5 and older multiply every control of a form when `TextHeight` does not fit the font. The new rule `dfm-scaled-at-load` (off) finds such forms: an error names the controls that leave the window, a warning says that they come closer to its edge or get too small for their texts. Silent for Delphi 13, which was measured not to use the value.
 - **form-check draws and judges the form after loading** for a project of Delphi 5 or older (the index knows it, or `--target-compiler 5`), and says by how much it is multiplied. `--font-as "Missing=Installed"` measures an installed font in the place of a missing one. The rules for cut texts, overlaps and controls outside their parent judge the loaded form in `lint-all` too.
 - **form-realign** writes `Scaled = False` into a form that Delphi 5 multiplies, text or binary, and then repairs its cut texts; `--target-compiler` is new. A text that has its room after loading is left alone.
