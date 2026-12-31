@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.18.0 -- unreleased
+
+### Translation
+- **`import-texts` takes a translated table back.** `export-texts --language de` adds the columns `translation_de`, `state_de` and `was_de`; the import checks each row: the values `%s` and `%d` (it says how to write them in another order, `%1:d von %0:s`), the parts `{1}`, a `&` twice, a formula, date or number the spreadsheet made of a text, lost letters, passwords. The good rows are kept in one text file for each language, `_DL-REPO\<project>.de.po`, which looks like a PO file and can be merged; the others are named with row, reason and text, with `--report` also in a table. A preview without `--apply`, `--undo` takes the last import back. The file was not yet opened with a real PO program. Page: docs/wiki/import-texts.md.
+- **`check-texts` says which translations are out of date** after the program changed, exit code 1 when something is open. A text in a statement or a list has no name; when it is changed, its old translation is offered, never taken by itself. Page: docs/wiki/check-texts.md.
+
 ## v2.17.0 -- unreleased
 
 ### Translation

@@ -1,0 +1,50 @@
+{
+  "id": "check-texts",
+  "title": "check-texts",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.18.0",
+  "summary": "Says which kept translations are new, outdated, only offered or gone after the program changed",
+  "intro": "Read this when a translated program changes. check-texts compares the kept translations of one language with the texts of today and lists each one that no longer fits, with the old text, the new one and the translation. It reads only, and its exit code tells a build server whether something is open.",
+  "help": {
+    "what": "`drag-lint check-texts --project <x.dproj> --language de` lists the translations whose text was changed, renamed or removed, and counts the new texts.",
+    "when": "Use it before a release, or in a build, to see whether the translation is complete.",
+    "example": "```text\ndrag-lint check-texts --project App.dproj --language de\n```",
+    "flags": "Give `--project` and `--language`. `--repo <repository>` also compares the texts of the field repository; without it they are counted as not seen."
+  },
+  "wikiPage": "check-texts",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "check-texts",
+      "usage": "drag-lint check-texts --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "summary": "the project; the translations are kept beside it."
+        },
+        {
+          "name": "--language",
+          "arg": "<code>",
+          "summary": "the language, like de or pt-BR."
+        },
+        {
+          "name": "--repo",
+          "arg": "<repository>",
+          "summary": "also the texts of this field repository; read-only."
+        }
+      ],
+      "helpOrder": 144,
+      "help": ["  drag-lint check-texts        --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]", "                               which translations kept by import-texts are out of date (read-only, no index): OUTDATED, RENAMED, OFFERED and GONE are listed with old text, new text and translation, new ones are counted", "                               Exit 0 = every text for the user has a valid translation; 1 = something is new, outdated or only offered, or the file is damaged; 2 = usage, or a source was not read to its end; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which translations are out of date?",
+      "command": "drag-lint check-texts --project <App.dproj> --language de"
+    }
+  ]
+}

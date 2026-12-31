@@ -1,0 +1,76 @@
+{
+  "id": "import-texts",
+  "title": "import-texts",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.18.0",
+  "summary": "Reads a translated table back, checks each row and keeps the good translations in one text file for each language",
+  "intro": "Read this when a translated table of export-texts comes back. import-texts checks every row before it takes it: a translation of \"%s of %d\" with the values in the wrong order would stop the program with an error. Good rows are kept in one text file for each language beside the project; the others are listed with row, reason and text. It shows a preview first and can be undone.",
+  "help": {
+    "what": "`drag-lint import-texts --project <x.dproj> --language de --from texts.csv` shows which translations can be taken and which are refused, with the reason. With `--apply` the good ones are written into `_DL-REPO\\<project>.de.po`, a PO-like text file.",
+    "when": "Use it when the translator sends the table back, and again after each round. An old translation of a changed text is not taken before somebody changes or confirms it.",
+    "example": "```text\ndrag-lint export-texts --project App.dproj --language de --skip-marked --output texts.csv\ndrag-lint import-texts --project App.dproj --language de --from texts.csv\ndrag-lint import-texts --project App.dproj --language de --from texts.csv --apply\n```",
+    "flags": "Give `--project`, `--language` and `--from <table.csv>`. `--repo` is needed when the table was made with it. `--report <file.csv>` also writes the refused rows and warnings into a table. `--clear-empty` deletes a kept translation whose cell is empty, `--remove-gone` those whose text is gone. `--undo` instead of `--from` takes the last import back. Nothing is written without `--apply`."
+  },
+  "wikiPage": "import-texts",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "import-texts",
+      "usage": "drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "summary": "the project; the translations are kept beside it."
+        },
+        {
+          "name": "--language",
+          "arg": "<code>",
+          "summary": "the language, like de or pt-BR."
+        },
+        {
+          "name": "--from",
+          "arg": "<table.csv>",
+          "summary": "the table, saved as CSV UTF-8 or Unicode text."
+        },
+        {
+          "name": "--repo",
+          "arg": "<repository>",
+          "summary": "the field repository the table was made with; read-only."
+        },
+        {
+          "name": "--report",
+          "arg": "<file.csv>",
+          "summary": "also write refused rows and warnings into a table."
+        },
+        {
+          "name": "--clear-empty",
+          "summary": "an empty translation deletes the kept one."
+        },
+        {
+          "name": "--remove-gone",
+          "summary": "delete translations whose text is no longer in the program."
+        },
+        {
+          "name": "--undo",
+          "summary": "take the last import back."
+        },
+        {
+          "name": "--apply",
+          "summary": "write; without it a preview."
+        }
+      ],
+      "helpOrder": 143,
+      "help": ["  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]", "                               the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\\<project>.<code>.po, a PO-like text file (preview without --apply)", "                               Refused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.", "                               An outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.", "                               PO-like: the file has the form of the gettext tools, but it was not yet opened with a real PO program.", "                               Exit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Are the placeholders in these translations right?",
+      "command": "drag-lint import-texts --project <App.dproj> --language de --from texts.csv"
+    }
+  ]
+}

@@ -98,7 +98,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..34] of TSelfParsing = (
+  SELF_PARSING: array[0..36] of TSelfParsing = (
     (Verb: 'run-order'; Rel: 'src\cli\DRagLint.CLI.RunOrder.pas'; ConstName: 'RUN_ORDER_FLAG_NAMES'; TypeName: 'TRunOrderFlag'; MinCount: 8),
     (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
@@ -112,6 +112,8 @@ const
     (Verb: 'component-report'; Rel: 'src\cli\DRagLint.CLI.ComponentReport.pas'; ConstName: 'COMPONENT_REPORT_FLAG_NAMES'; TypeName: 'TComponentReportFlag'; MinCount: 12),
     (Verb: 'font-report'; Rel: 'src\cli\DRagLint.CLI.FontReport.pas'; ConstName: 'FONT_REPORT_FLAG_NAMES'; TypeName: 'TFontReportFlag'; MinCount: 6),
     (Verb: 'export-texts'; Rel: 'src\cli\DRagLint.CLI.ExportTexts.pas'; ConstName: 'EXPORT_TEXTS_FLAG_NAMES'; TypeName: 'TExportTextsFlag'; MinCount: 6),
+    (Verb: 'import-texts'; Rel: 'src\cli\DRagLint.CLI.ImportTexts.pas'; ConstName: 'IMPORT_TEXTS_FLAG_NAMES'; TypeName: 'TImportTextsFlag'; MinCount: 9),
+    (Verb: 'check-texts'; Rel: 'src\cli\DRagLint.CLI.ImportTexts.pas'; ConstName: 'CHECK_TEXTS_FLAG_NAMES'; TypeName: 'TCheckTextsFlag'; MinCount: 3),
     (Verb: 'codemap'; Rel: 'src\cli\DRagLint.CLI.CodeMap.pas'; ConstName: 'CODE_MAP_FLAG_NAMES'; TypeName: 'TCodeMapFlag'; MinCount: 10),
     (Verb: 'form-check'; Rel: 'src\cli\DRagLint.CLI.FormCheck.pas'; ConstName: 'FORM_CHECK_FLAG_NAMES'; TypeName: 'TFormCheckFlag'; MinCount: 6),
     (Verb: 'format-method'; Rel: 'src\cli\DRagLint.CLI.FormatMethod.pas'; ConstName: 'FORMAT_METHOD_FLAG_NAMES'; TypeName: 'TFormatMethodFlag'; MinCount: 12),

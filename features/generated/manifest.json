@@ -32796,6 +32796,56 @@
       }
     },
     {
+      "id": "check-texts",
+      "title": "check-texts",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.18.0",
+      "summary": "Says which kept translations are new, outdated, only offered or gone after the program changed",
+      "intro": "Read this when a translated program changes. check-texts compares the kept translations of one language with the texts of today and lists each one that no longer fits, with the old text, the new one and the translation. It reads only, and its exit code tells a build server whether something is open.",
+      "help": {
+        "what": "`drag-lint check-texts --project <x.dproj> --language de` lists the translations whose text was changed, renamed or removed, and counts the new texts.",
+        "when": "Use it before a release, or in a build, to see whether the translation is complete.",
+        "example": "```text\ndrag-lint check-texts --project App.dproj --language de\n```",
+        "flags": "Give `--project` and `--language`. `--repo <repository>` also compares the texts of the field repository; without it they are counted as not seen."
+      },
+      "wikiPage": "check-texts",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "check-texts",
+          "usage": "drag-lint check-texts --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr|x.dpk>",
+              "summary": "the project; the translations are kept beside it."
+            },
+            {
+              "name": "--language",
+              "arg": "<code>",
+              "summary": "the language, like de or pt-BR."
+            },
+            {
+              "name": "--repo",
+              "arg": "<repository>",
+              "summary": "also the texts of this field repository; read-only."
+            }
+          ],
+          "helpOrder": 144,
+          "help": ["  drag-lint check-texts        --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]", "                               which translations kept by import-texts are out of date (read-only, no index): OUTDATED, RENAMED, OFFERED and GONE are listed with old text, new text and translation, new ones are counted", "                               Exit 0 = every text for the user has a valid translation; 1 = something is new, outdated or only offered, or the file is damaged; 2 = usage, or a source was not read to its end; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which translations are out of date?",
+          "command": "drag-lint check-texts --project <App.dproj> --language de"
+        }
+      ]
+    },
+    {
       "id": "circular-dependency-report",
       "title": "Circular Dependency Report (worked example)",
       "group": "graphs-reports",
@@ -34650,14 +34700,14 @@
         "what": "`drag-lint export-texts --project <x.dproj> --output texts.csv` writes one row for each text of the forms, the field repository and the code. A text that probably is none for the user is marked with the reason, never left out.",
         "when": "Use it before a translation, to see how many texts there are and where; to check the wording of a whole application; or to compare two versions by their keys and hashes.",
         "example": "```text\ndrag-lint export-texts --project App.dproj --repo App.dlrepo --output texts.csv\n```\n\nOpen texts.csv in Excel and filter the column no_user_text for empty cells: these are the texts for the translator.",
-        "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--repo <repository>` adds the labels, hints and value texts of the field repository. `--output <file>` writes the file; without it the table goes to the console. `--separator semicolon` is for an Excel that expects semicolons. `--skip-marked` leaves out what probably is no text for the user."
+        "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--repo <repository>` adds the labels, hints and value texts of the field repository. `--output <file>` writes the file; without it the table goes to the console. `--separator semicolon` is for an Excel that expects semicolons. `--skip-marked` leaves out what probably is no text for the user. `--language de` adds the kept translations and their state; `--only-open` then shows only what is new, outdated or offered."
       },
       "wikiPage": "export-texts",
       "surfaces": [
         {
           "type": "cli",
           "verb": "export-texts",
-          "usage": "drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]",
+          "usage": "drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked] [--language <code>] [--only-open]",
           "flags": [
             {
               "name": "--project",
@@ -34687,10 +34737,19 @@
             {
               "name": "--skip-marked",
               "summary": "leave out the texts that probably are none for the user."
+            },
+            {
+              "name": "--language",
+              "arg": "<code>",
+              "summary": "add the columns translation_, state_ and was_ of this language, with what import-texts kept; needs --project."
+            },
+            {
+              "name": "--only-open",
+              "summary": "with --language: only the texts that are new, outdated or offered."
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]", "                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)", "                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.", "                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.", "                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.", "                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.", "                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.", "                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).", "                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag."]
+          "help": ["  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked] [--language <code>] [--only-open]", "                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)", "                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.", "                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.", "                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.", "                               --language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.", "                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.", "                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.", "                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).", "                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -35199,6 +35258,82 @@
         "build": "2.3.0",
         "surfaceHash": "68edf21445f9755beb7984afb0f306fad03bfbfcf398e4e5e81c536fbc7e927a"
       }
+    },
+    {
+      "id": "import-texts",
+      "title": "import-texts",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.18.0",
+      "summary": "Reads a translated table back, checks each row and keeps the good translations in one text file for each language",
+      "intro": "Read this when a translated table of export-texts comes back. import-texts checks every row before it takes it: a translation of \"%s of %d\" with the values in the wrong order would stop the program with an error. Good rows are kept in one text file for each language beside the project; the others are listed with row, reason and text. It shows a preview first and can be undone.",
+      "help": {
+        "what": "`drag-lint import-texts --project <x.dproj> --language de --from texts.csv` shows which translations can be taken and which are refused, with the reason. With `--apply` the good ones are written into `_DL-REPO\\<project>.de.po`, a PO-like text file.",
+        "when": "Use it when the translator sends the table back, and again after each round. An old translation of a changed text is not taken before somebody changes or confirms it.",
+        "example": "```text\ndrag-lint export-texts --project App.dproj --language de --skip-marked --output texts.csv\ndrag-lint import-texts --project App.dproj --language de --from texts.csv\ndrag-lint import-texts --project App.dproj --language de --from texts.csv --apply\n```",
+        "flags": "Give `--project`, `--language` and `--from <table.csv>`. `--repo` is needed when the table was made with it. `--report <file.csv>` also writes the refused rows and warnings into a table. `--clear-empty` deletes a kept translation whose cell is empty, `--remove-gone` those whose text is gone. `--undo` instead of `--from` takes the last import back. Nothing is written without `--apply`."
+      },
+      "wikiPage": "import-texts",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "import-texts",
+          "usage": "drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr|x.dpk>",
+              "summary": "the project; the translations are kept beside it."
+            },
+            {
+              "name": "--language",
+              "arg": "<code>",
+              "summary": "the language, like de or pt-BR."
+            },
+            {
+              "name": "--from",
+              "arg": "<table.csv>",
+              "summary": "the table, saved as CSV UTF-8 or Unicode text."
+            },
+            {
+              "name": "--repo",
+              "arg": "<repository>",
+              "summary": "the field repository the table was made with; read-only."
+            },
+            {
+              "name": "--report",
+              "arg": "<file.csv>",
+              "summary": "also write refused rows and warnings into a table."
+            },
+            {
+              "name": "--clear-empty",
+              "summary": "an empty translation deletes the kept one."
+            },
+            {
+              "name": "--remove-gone",
+              "summary": "delete translations whose text is no longer in the program."
+            },
+            {
+              "name": "--undo",
+              "summary": "take the last import back."
+            },
+            {
+              "name": "--apply",
+              "summary": "write; without it a preview."
+            }
+          ],
+          "helpOrder": 143,
+          "help": ["  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]", "                               the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\\<project>.<code>.po, a PO-like text file (preview without --apply)", "                               Refused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.", "                               An outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.", "                               PO-like: the file has the form of the gettext tools, but it was not yet opened with a real PO program.", "                               Exit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Are the placeholders in these translations right?",
+          "command": "drag-lint import-texts --project <App.dproj> --language de --from texts.csv"
+        }
+      ]
     },
     {
       "id": "interface-implementors",
