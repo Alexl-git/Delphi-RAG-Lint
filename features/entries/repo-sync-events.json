@@ -11,7 +11,7 @@
     "what": "`drag-lint repo sync-events --from <form.dfm> --to <a.dfm;b.dfm> --to-server <dm.dfm> --repo <file>` prints one plan: the event code that goes from the source form into the repository, and per target the new handlers, a missing OnCalcFields, and the generated regions whose code changed. The side of an event (`repo event-side`) decides whether a client form or a server module gets it. `--apply` writes the plan, `--select` parts of it, with backups. Events of the dataset itself (BeforePost, OnNewRecord, ...) are offered too, but never checked: choose them with `--select`. A handler written by hand is named and stays. With `--server-project` it also lists server code that sets a field past a client-only check.",
     "when": "Use it after you wrote or changed field events on one form and the other forms and the server have to follow.",
     "example": "```\text\ndrag-lint repo sync-events --from OrderForm.dfm --to OrderList.dfm --to-server ServerDm.dfm --repo orders.dlrepo\n[8] insert ServerDm.dfm Query1QTY OnValidate:  -> Query1QTYValidate\n  DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides)\n  needs change 1\n```\n\nshows that the server module gets the check of QTY; repeat with `--apply` to write it.",
-    "flags": "`--from <form.dfm>` is the source, `--dataset <name>` one dataset of it (then the same form can be a target: its other datasets get the events); `--to <form.dfm>[;...]` client targets, `--to-server <dm.dfm>[;...]` server targets, `--targets <file>` a list of both. `--server-project <X.dproj>` marks its units as server and checks its code. `--repo <file>` or `--project <project file>` names the repository. `--apply`, `--select <id file>` or `--dry-run`; `--json`."
+    "flags": "`--from <form.dfm>` is the source; `--from-repository` takes the stored code instead, and `--undo --to <form.dfm>` takes the last run on a form back; `--dataset <name>` one dataset of it (then the same form can be a target: its other datasets get the events); `--to <form.dfm>[;...]` client targets, `--to-server <dm.dfm>[;...]` server targets, `--targets <file>` a list of both. `--server-project <X.dproj>` marks its units as server and checks its code. `--repo <file>` or `--project <project file>` names the repository. `--apply`, `--select <id file>` or `--dry-run`; `--json`."
   },
   "wikiPage": "repo-sync-events",
   "surfaces": [
@@ -20,12 +20,20 @@
       "verb": "repo",
       "sub": "sync-events",
       "example": "drag-lint repo sync-events --from OrderForm.dfm --to OrderList.dfm --to-server ServerDm.dfm --repo App.dlrepo",
-      "usage": "drag-lint repo sync-events --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "usage": "drag-lint repo sync-events (--from <form.dfm> | --from-repository) [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
       "flags": [
         {
           "name": "--from",
           "arg": "<form.dfm>",
           "summary": "the form whose field events are taken; it is only read, unless --dataset is given and it is a target too."
+        },
+        {
+          "name": "--from-repository",
+          "summary": "2.16: no source form: every named form gets the field events the repository holds for the tables of its datasets. --dataset then names the one dataset of the form that gets them."
+        },
+        {
+          "name": "--undo",
+          "summary": "2.16: give each form of --to and --to-server and its unit the bytes they had before the last run; refused when one was changed since. The repository stays as it is."
         },
         {
           "name": "--dataset",
@@ -81,12 +89,26 @@
         }
       ],
       "helpOrder": 122,
-      "help": ["  drag-lint repo sync-events    --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)"]
+      "help": ["  drag-lint repo sync-events    (--from <form.dfm> | --from-repository) [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (2.16: --from-repository takes the code the repository holds instead of a source form, so one run gives a form handler, declaration, event and code, and a second run changes nothing; repo sync-events --undo --to <form.dfm>[;...] [--dry-run] takes the last run on each form back; 2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Write Field Events into Dataset...",
+      "steps": ["Save the form and select the dataset", "Choose drag-lint > Field Repository > Write Field Events into Dataset...", "Check the list: every change is a handler with its code, or the generated region of a handler whose code changed; a handler you wrote yourself is named and stays", "Press OK: the form is loaded again with the events assigned; run it again and there is no difference"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Undo Field Events of This Form",
+      "steps": ["Open the form that got the events; it must be saved and unchanged since", "Choose drag-lint > Field Repository > Undo Field Events of This Form: the form and its unit are as they were before the last run"]
     }
   ],
   "audience": "both",
   "related": ["repo-event-side", "repo-write-dfm"],
   "questions": [
+    {
+      "ask": "How do I put the stored event code of the repository into a form, handler and code in one step?",
+      "command": "drag-lint repo sync-events --from-repository --to <form.dfm> --repo <file>"
+    },
     {
       "ask": "How do I get the field events of one form into my other forms and the server?",
       "command": "drag-lint repo sync-events --from <form.dfm> --to <a.dfm;b.dfm> --to-server <dm.dfm> --repo <file>"
@@ -97,9 +119,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.13.1",
-    "surfaceHash": "5114a5ff2584e519db05bbd533526d63093735b3e4dd909d984987fc8d3289e7"
+    "build": "2.16.0",
+    "surfaceHash": "5bfd7ba3eded8234c518d70bbbcc5fa349ea9aa8f84bb8330aca800d278d55c0"
   }
 }

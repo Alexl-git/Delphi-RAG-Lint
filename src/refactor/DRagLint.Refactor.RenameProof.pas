@@ -346,6 +346,8 @@ function RenameUngatedSeam(const pEdits: TArray<TRenameEdit>): Boolean;
 implementation
 
 uses
+  DRagLint.FieldRepo.DfmWrite { TDfmwOutput },
+  DRagLint.Refactor.LastChange { undo-change },
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -3393,7 +3395,11 @@ begin
   Req.AlsoProjects:= pOpts.AlsoProjects;
   Req.Header  := Format('[%s] rename --apply: %d edit(s)', [FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), Length(pEdits)]);
   Req.LogDir  := FreshScratchName('_build');
+  var Files: TArray<string>:= nil;
+  for var F: TGateFile in Req.Files do Files:= Files + [F.Path];
+  var Before: TArray<TDfmwOutput>:= FilesBefore(Files);
   Result:= ApplyGated(Req);
+  if Result.Applied then KeepForUndo(Before);
   try
     if not GScratchCited and TDirectory.Exists(Req.LogDir) then TDirectory.Delete(Req.LogDir, True);
   except

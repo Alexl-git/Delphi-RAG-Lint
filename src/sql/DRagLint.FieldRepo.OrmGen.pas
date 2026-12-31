@@ -110,6 +110,8 @@ type
     FDocSummary: TStringList;
     FDocRemarks: TStringList;
     FNotNull: Boolean;
+    FShortLabel: string;
+    FLongLabel: string;
     FFbType: Integer;
     FOctets: Boolean;
     FScale: Integer;
@@ -197,6 +199,10 @@ type
     property DOC_REMARKS: TStringList read FDocRemarks;  // dl:ok property-accessor-name@a9a7 -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
     /// <summary>1.67 ORM167: NULL_FLAG = 1 (NOT NULL); LoadTable sets it after Create.</summary>
     property NotNull: Boolean read FNotNull write FNotNull;
+    /// <summary>2.16: DISPLAY_LABEL; '' = none. LoadTable sets it after Create.</summary>
+    property ShortLabel: string read FShortLabel write FShortLabel;
+    /// <summary>2.16: LONG_LABEL; '' = none, and below schema 15.</summary>
+    property LongLabel: string read FLongLabel write FLongLabel;
     /// <summary>2.5 ORMDATESAVE25: FIELD_TYPE (RDB$FIELD_TYPE); LoadTable sets it after Create. 0 when the repository has none for
     /// the column.</summary>
     property FbType: Integer read FFbType write FFbType;
@@ -379,6 +385,9 @@ type
     FFormChanges: TArray<string>;
     { 2.12: --new-key-reply; pText has region CL-NEWKEY; why no client unit may take a key of 0 }
     FNewKeyWanted: Boolean;
+    { 2.16: the labels as attributes: what the run asks for (neither = as the unit has it), and what the unit in work gets }
+    FLabelForm: TOrmFormOptions;
+    FWithLabels: Boolean;
     FNewKey: Boolean;
     FNewKeyRefusal: string;
     { 2.14: List and Delete in the _SERVER unit; the unit that declares IThreadStorage, '' = the one of the table of names }
@@ -1612,6 +1621,8 @@ type
     CallerFixes: TArray<string>;
     /// <summary>update-orm --stream-form (2.7): one line per thing removed or rewritten for the binary form.</summary>
     FormChanges: TArray<string>;
+    /// <summary>update-orm (2.16): one line per property whose label in the unit is not the one of the repository (OrmFieldLabelChanges).</summary>
+    LabelChanges: TArray<string>;
     /// <summary>update-orm (2.12): one line per NextID that read its number without fetching it and now draws it.</summary>
     NumberFixes: TArray<string>;
     /// <summary>update-orm (2.10): the unit holds the older stream form and keeps it, because nothing names a form.</summary>
@@ -2053,6 +2064,7 @@ uses
   DRagLint.FieldRepo.OrmBlocks,
   DRagLint.FieldRepo.OrmNewKey,  // dl:unit DRagLint.FieldRepo.OrmNewKey accepted -- the id of the region belongs to the unit that inserts it; the generator fills it
   DRagLint.FieldRepo.OrmPublicBase,
+  DRagLint.FieldRepo.OrmFieldLabels,
   DRagLint.FieldRepo.OrmStorage,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -3377,13 +3389,14 @@ const
   FC_SCALE = 20;
   FC_COMPUTED = 21;
   FC_IDENTITY = 22;
+  FC_LONG_LABEL = 23;
 
   SQL_CHARSET =
     'COALESCE(NULLIF(TRIM(CHARSET), ''''), (SELECT D.CHARSET FROM DL_DOMAINS D WHERE D.DOMAIN_NAME = DL_FIELDS_INFO.DOMAIN_NAME))';
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s, FIELD_SCALE, %s, %s ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s, FIELD_SCALE, %s, %s, %s ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -3430,7 +3443,8 @@ begin
     OpenWide(Q, Format(SQL_FIELDS, [if SchemaVersion > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL',
       if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL',
       if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_COMPUTED_SOURCE else 'NULL',
-      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_IDENTITY_TYPE else 'NULL']), [pTableName]);
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_IDENTITY_TYPE else 'NULL',
+      if SchemaVersion >= REPO_SCHEMA_VERSION_MARKS then REPO_COL_LONG_LABEL else 'NULL']), [pTableName]);
     while not Q.Eof do
     begin
       { calculated / lookup fields have no real column: they never enter the list (TableTools 2026-05-19) }
@@ -3446,6 +3460,8 @@ begin
           Q.Fields[FC_SIZE].AsInteger,
           SummaryOfRow,
           RemarksOfRow);
+        Field.ShortLabel:= Q.Fields[FC_LABEL].AsString.Trim;
+        Field.LongLabel:= Q.Fields[FC_LONG_LABEL].AsString.Trim;
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
         Field.ReadOnly:= Q.Fields[FC_COMPUTED].AsString.Trim <> '';
@@ -5121,6 +5137,8 @@ begin
     Result.AddOrSetValue(Name, ORM_COLUMN_VALUES_UNIT);
   if FStorageUnit <> '' then
     Result.AddOrSetValue('IThreadStorage', FStorageUnit);
+  Result.AddOrSetValue(ORM_FIELD_LABEL_NAME, ORM_FIELD_LABELS_UNIT);
+  Result.AddOrSetValue(ORM_FIELD_LABEL_ROUTINE, ORM_FIELD_LABELS_UNIT);
   Result.AddOrSetValue(IDENTITY_ROUTINE, ORM_NEXT_NUMBER_UNIT);
   Result.AddOrSetValue(SEQUENCE_ROUTINE, ORM_NEXT_NUMBER_UNIT);
   Result.AddOrSetValue(INTEGER_ROUTINE, ORM_NEXT_NUMBER_UNIT);
@@ -6022,6 +6040,8 @@ begin
       { v240 ORMGEN24: a record column regions 16 / 17 stream by hand (DefineProperties) stays published and needs no
         marker: rtti-unavailable is silent when DefineProperties names the property. Without regions 16 / 17
         (FNoByteStream) the rule warns (value lost from the stream), as it should }
+      if FWithLabels and (OrmFieldLabelLine(CurField.ShortLabel, CurField.LongLabel) <> '') then
+        Target.Add('    ' + OrmFieldLabelLine(CurField.ShortLabel, CurField.LongLabel));
       Target.Add(SS);
       { 2.6 ORMBIND26: the stored value of a converted column is public, not published: the component stream has it already }
       if CurField.Bind.Converted then
@@ -7474,11 +7494,13 @@ begin
   end;
 end;
 
-{ ofoNewKey and ofoListDelete are no stream form: the rest of the generator asks whether FForm is empty }
+{ ofoNewKey, ofoListDelete and the labels are no stream form: the rest of the generator asks whether FForm is empty }
 procedure TOrmGenerator.SetForm(pValue: TOrmFormOptions);
 begin
   FNewKeyWanted:= ofoNewKey in pValue;
-  FForm:= pValue - [ofoNewKey, ofoListDelete];
+  FLabelForm:= pValue * [ofoFieldLabels, ofoNoFieldLabels];
+  FWithLabels:= ofoFieldLabels in pValue;
+  FForm:= pValue - [ofoNewKey, ofoListDelete, ofoFieldLabels, ofoNoFieldLabels];
 end;
 
 function TOrmGenerator.NewKeyColumn: string;
@@ -7628,6 +7650,7 @@ begin
   Text:= WithNewKey;
   Regions:= TrustedRegions(Text);
   FNewKey:= False;
+  FWithLabels:= (ofoFieldLabels in FLabelForm) or ((FLabelForm = []) and OrmHasFieldLabels(Text));
   for Region in Regions do
     FNewKey:= FNewKey or (Region.Id = ORM_NEW_KEY_REGION);
   if FKeepSaveForm then
@@ -7710,7 +7733,7 @@ begin
           begin
             Result:= '';
           end;
-        AddOnly:= ORM_REGION_UNITS + [ORM_COLUMN_VALUES_UNIT, ORM_NEXT_NUMBER_UNIT];
+        AddOnly:= ORM_REGION_UNITS + [ORM_COLUMN_VALUES_UNIT, ORM_NEXT_NUMBER_UNIT, ORM_FIELD_LABELS_UNIT];
         { 2.10: the units of the column types; a unit whose first bytes column is new did not compile }
         var TypeUnits: TStringList:= TStringList.Create;
         try
@@ -7739,6 +7762,8 @@ begin
       end;
       { 2.7 ORMBIN27: the units of the old form go without an index too, on the evidence of the generator's table }
       var Drop: TArray<string>:= if FForm <> [] then ['MStreams', ORM_STREAM_UNIT] else nil;
+      if ofoNoFieldLabels in FLabelForm then
+        Drop:= Drop + [ORM_FIELD_LABELS_UNIT];
       if (Drop <> nil) and (AddOnly <> nil) then
         KnowBaseUnit(Result, Map);
       Result:= OrmRefreshUses(Result, Resolver, Map, FUsesChanges, AddOnly, Drop);
@@ -8068,6 +8093,7 @@ var
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;
       Change.FormChanges:= Gen.FormChanges;
+      Change.LabelChanges:= OrmFieldLabelChanges(OldL, NewL);
       Change.FormKept:= (ofoKeepOld in pForm) and OrmHoldsOldForm(NewL);
       SetPlan:= SetPlan + [Change];
       var OldRoutines: string:= Gen.OldRoutinesNote(pFile, NewL, T);
@@ -8162,6 +8188,7 @@ var
         Change.Regions:= L[At].Regions;
         Change.UsesChanges:= L[At].UsesChanges;
         Change.FormChanges:= L[At].FormChanges;
+        Change.LabelChanges:= L[At].LabelChanges;
         Change.FormKept:= L[At].FormKept;
         L[At]:= Change;
       end;
@@ -8392,6 +8419,7 @@ begin
       PlanFieldHelperUnit([pCodeDir, pServerDir], pResolver, L);
     PlanColumnValuesUnit([pCodeDir, pServerDir], pResolver, L);
     PlanNextNumberUnit([pCodeDir, pServerDir], pResolver, L, Gen.StorageUnit);
+    PlanHelperUnit(ORM_FIELD_LABELS_UNIT, [pCodeDir], pResolver, L);
     PlanEnumHelperUnit(Gen, pCodeDir, L);
     Result:= L.ToArray;
   finally
@@ -9113,6 +9141,7 @@ begin
     end;
     if L.Count > 0 then
       PlanEnumHelperUnit(Gen, pCodeDir, L);
+    PlanHelperUnit(ORM_FIELD_LABELS_UNIT, [pCodeDir], pResolver, L);
     { 2.7 ORMBIN27: the base units of the row classes, on request }
     if (L.Count > 0) and (ofoPublicBase in pForm) then
       PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pCodeDir], pResolver, L, pSkipped, ORM_STORAGE_UNIT);

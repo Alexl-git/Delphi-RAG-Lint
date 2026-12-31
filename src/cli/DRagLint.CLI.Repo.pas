@@ -109,6 +109,7 @@ uses
   DRagLint.CLI.RepoPreview, { 2.14 PREVIEW315: preview-change }
   DRagLint.CLI.RepoSetupLike, { 2.14 LIKETHAT314: setup-like }
   DRagLint.CLI.RepoNameSuggest, { 2.14 SUGGEST315: suggest-by-name }
+  DRagLint.CLI.RepoRuntimeSources, { 2.16 FIELDREPO316: runtime-sources } // dl:unit DRagLint.CLI.RepoRuntimeSources accepted -- the sub-verb list is the dispatch table of the repo verb RepoRuntimeSources implements
   DRagLint.CLI.RepoEventSync, { 2.9 FEV29-C: sync-events } // dl:unit DRagLint.CLI.RepoEventSync accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSync implements
   DRagLint.CLI.RepoFieldMarks, { 2.15 SCHEMA315: long-label, sensitive } // dl:unit DRagLint.CLI.RepoFieldMarks accepted -- the sub-verb list is the dispatch table of the repo verb
   DRagLint.CLI.RepoEventSide, { 2.9 FEV29-A: event-side } // dl:unit DRagLint.CLI.RepoEventSide accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSide implements
@@ -141,7 +142,7 @@ const
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS + REPO_NAMESUGGEST_SUBS + REPO_PREVIEW_SUBS + REPO_FIELDMARK_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS + REPO_NAMESUGGEST_SUBS + REPO_PREVIEW_SUBS + REPO_FIELDMARK_SUBS + REPO_RUNTIMESOURCES_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -674,6 +675,7 @@ begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
     if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units', '--begin-end']) then Exit(ParamStr(I));
     if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--field-events') then Exit(ParamStr(I));
+    if not MatchText(pSub, ['gen-orm', 'update-orm']) and SameText(ParamStr(I), '--field-labels') then Exit(ParamStr(I));
     if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--new-key-reply') then Exit(ParamStr(I));
     if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--list-delete') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
@@ -757,6 +759,13 @@ begin
   Opt.StreamForm:= string.Join(',', CommandLineValues('--stream-form'));
   Opt.BaseUnits:= string.Join(',', CommandLineValues('--base-units'));
   Opt.BeginEnd:= string.Join(',', CommandLineValues('--begin-end'));
+  { 2.16: the labels as attributes of the row classes }
+  Opt.FieldLabels:= string.Join(',', CommandLineValues('--field-labels'));
+  if (CommandLineValues('--field-labels') <> nil) and not MatchText(Opt.FieldLabels, ['on', 'off']) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --field-labels takes on or off');
+    Exit(EXIT_FAIL);
+  end;
   { 2.12: opt-in per run; client and server have to agree about the reply }
   Opt.NewKeyReply:= CommandLineFlag('--new-key-reply');
   Opt.ListDelete:= CommandLineFlag('--list-delete');
@@ -768,7 +777,7 @@ begin
   end;
   if Opt.FieldEvents = feOn then
     Opt.Globals:= EventGlobalFinder(CommandLineValue('--db', ''));
-  var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits + Opt.BeginEnd <> '');
+  var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits + Opt.BeginEnd + Opt.FieldLabels <> '');
   Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or Savable);
   if Opt.SaveSetting and SameText(pSub, 'gen-orm-tests') then
   begin
@@ -777,7 +786,7 @@ begin
   end;
   if Opt.SaveSetting and (Opt.TimeStampBind = '') and not Savable then
   begin
-    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting), --domain-bind, --stream-form, --base-units or --begin-end');
+    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting), --domain-bind, --stream-form, --base-units, --begin-end or --field-labels');
     Exit(EXIT_FAIL);
   end;
   Lines:= TStringList.Create;
@@ -932,6 +941,7 @@ begin
   if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
   if IsRepoRegenBuildSub(pSub) then Exit(RunRepoRegenBuildVerb); { v165 RG-B: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
+  if IsRepoRuntimeSourcesSub(pSub) then Exit(RunRepoRuntimeSourcesVerb(ResolveUsageDb(pProject), pJson)); { 2.16 FIELDREPO316: reads the project index, no repository }
   if IsRepoPreviewSub(pSub) then { 2.14 PREVIEW315 }
   begin
     var RepoFile: string;

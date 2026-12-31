@@ -1687,19 +1687,10 @@ begin
     end;
 end;
 { What the note of a failed run must add: the run wrote files before it failed. '' otherwise. }
-function WrittenAnyway(AExit: Integer; const APlan: TReloadPlan): string;
+function WrittenAnyway(AFailed: Boolean; const APlan: TReloadPlan): string;
 begin
-  Result:= if (AExit <> 0) and APlan.Any then ' -- files were changed on disk before it failed' else '';
+  Result:= if AFailed and APlan.Any then ' -- files were changed on disk before it failed' else '';
   if Length(APlan.Keep) > 0 then Result:= Result + ' -- ' + KeptNote(APlan.Keep);
-end;
-
-{ The first non-blank line of a failed run's output -- usually the engine's
-  own ERROR line, which says more than an exit code does. }
-function FirstOutputLine(const AOutput: string): string;
-begin
-  Result:= '';
-  for var Line: string in AOutput.Split([#13#10, #10]) do
-    if (Line.Trim <> '') and not Line.Trim.StartsWith('(loaded defaults') then Exit(Line.Trim);
 end;
 
 const
@@ -1764,22 +1755,19 @@ begin
         Plan:= ReloadAfterRun(Before);
         Summary:= if UsesUnit <> '' then UsesFixSummary(AOutput, UsesUnit) else AutofixSummary(AOutput);
         DLT('autofix', Format('%s -> exit=%d summary=[%s]', [Title, AExit, Summary]));
-        if AExit <> 0 then
-        begin
-          DLT('autofix', Title + ' non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
-          Summary:= Format('FAILED (exit %d): %s', [AExit, FirstOutputLine(AOutput)]);
-        end
-        else if Summary = '' then Summary:= 'finished, but the engine printed no autofix summary';
+        if AExit <> 0 then DLT('autofix', Title + ' non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
+        var Failed: Boolean;
+        Summary:= FixRunSummary(AExit, Summary, AOutput, Failed);
         var OptOut: string:= AutofixOptOutRules(AOutput);
-        if (AExit = 0) and (OptOut <> '') then
+        if not Failed and (OptOut <> '') then
           Summary:= Summary + ' -- naming fixes not opted in: ' + OptOut + ' (add them to "autofix" in drag-lint-lint.json)';
-        var Extra: string:= WrittenAnyway(AExit, Plan);
+        var Extra: string:= WrittenAnyway(Failed, Plan);
         ShowFixResultInPanels(FilePath, Title + ': ' + Summary + Extra);
         SetDragLintNote(Title + ': ' + Summary + Extra);
         PostIdeMessage('drag-lint: ' + Title + ': ' + Summary + Extra);
         { a rename refused AFTER other fixes on the line were written leaves the
           refusal as the summary, but the file on disk has still changed }
-        if Plan.Any or ((AExit = 0) and (AutofixApplied(Summary) or ((UsesUnit = '') and AutofixAppliedInOutput(AOutput)))) then
+        if Plan.Any or (not Failed and (AutofixApplied(Summary) or ((UsesUnit = '') and AutofixAppliedInOutput(AOutput)))) then
           EnqueueReindexThenRelint('');
       except
         on E: Exception do DLT('autofix', 'fix job OnDone failed: ' + E.ClassName + ': ' + E.Message);
@@ -1814,13 +1802,10 @@ begin
       try
         Plan:= ReloadAfterRun(Before);
         DLT('verbjob', Format('%s -> exit=%d', [Title, AExit]));
-        if AExit = 0 then Summary:= 'done'
-        else
-        begin
-          DLT('verbjob', Title + ' non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
-          Summary:= Format('FAILED (exit %d): %s', [AExit, FirstOutputLine(AOutput)]);
-        end;
-        Summary:= Summary + WrittenAnyway(AExit, Plan);
+        if AExit <> 0 then DLT('verbjob', Title + ' non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
+        var Failed: Boolean;
+        Summary:= VerbRunSummary(AExit, AOutput, Failed);
+        Summary:= Summary + WrittenAnyway(Failed, Plan);
         SetDragLintNote(Title + ': ' + Summary);
         PostIdeMessage('drag-lint: ' + Title + ': ' + Summary);
         if (AExit = 0) or Plan.Any then EnqueueReindexThenRelint('');
@@ -1883,7 +1868,7 @@ begin
         if AExit <> 0 then
         begin
           DLT('autofix', Title + ' preview non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
-          Note:= Format('FAILED (exit %d): %s -- nothing written', [AExit, FirstOutputLine(AOutput)]);
+          Note:= Format('FAILED (exit %d): %s -- nothing written', [AExit, FailureLine(AOutput)]);
         end
         else
           case RenamePreviewAction(Preview) of
@@ -1935,7 +1920,7 @@ function CycleFixNote(AExit: Integer; const AOutput: string): string;
 begin
   Result:= CycleFixSummary(AOutput);
   if (AExit <> 0) and SameText(Result, CycleFixSummary('')) then
-    Result:= Format('FAILED (exit %d): %s', [AExit, FirstOutputLine(AOutput)]);
+    Result:= Format('FAILED (exit %d): %s', [AExit, FailureLine(AOutput)]);
 end;
 
 { Show ANote for AFilePath on the panels, the status strip and the Messages pane. }

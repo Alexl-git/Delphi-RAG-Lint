@@ -48,6 +48,13 @@ function FieldRepoCalcGenArgs(const pDfm, pDataset: string; pApply: Boolean): st
 /// <remarks>Pure.</remarks>
 function FieldRepoEventGenArgs(const pDfm, pView: string; pApply: Boolean): string;  // dl:ok unused-public-symbol@57d6 -- test seam: run_v161_FR2MENU.ps1 checks it in a console build outside the plugin index
 
+/// <summary>The arguments of `repo sync-events --from-repository` for one dataset of a form: handler and code in one step.</summary>
+/// <param name="pDfm">The form's .dfm; quoted.</param>
+/// <param name="pDataset">--dataset value; '' = every dataset of the form.</param>
+/// <returns>'--from-repository --to "f.dfm"' plus ' --dataset "x"' when asked; a dry run.</returns>
+/// <remarks>Pure.</remarks>
+function FieldRepoFieldEventArgs(const pDfm, pDataset: string): string;
+
 /// <summary>What the menu does with the outcome of the in-process apply of a write-dfm plan.</summary>
 /// <param name="pOutcome">faoApplied, faoFailed or faoFallback (DragLint.Plugin.FormApply).</param>
 /// <param name="pTitle">The dialog title of the run ('drag-lint: ...').</param>
@@ -203,6 +210,7 @@ const
   SUB_FIELD_USAGE = 'field-usage';
   SUB_GEN_CALC = 'gen-calc';
   SUB_GEN_EVENTS = 'gen-events';
+  SUB_SYNC_EVENTS = 'sync-events';
   SUB_LOOKUP_SOURCE = 'lookup-source';
   JSON_FLAG = '--json';
   NOT_WRITTEN_DIRTY = 'the form has unsaved changes now: nothing written';
@@ -215,6 +223,8 @@ const
   SUGGEST_CMD_ID = 'field-repository-18-suggest-by-name'; { 2.14 SUGGEST315 }
   SUB_SUGGEST = 'suggest-by-name';
   PREVIEW_CHANGE_CMD_ID = 'field-repository-19-preview-change'; { 2.14 PREVIEW315 }
+  FIELD_EVENTS_CMD_ID = 'field-repository-20-field-events'; { 2.16 FIELDREPO316 }
+  UNDO_FIELD_EVENTS_CMD_ID = 'field-repository-21-undo-field-events';
   { v162 FR3-MENU: the lookup report row }
   LOOKUP_SOURCE_CMD_ID = 'field-repository-16-lookup-source';
 
@@ -304,6 +314,12 @@ function FieldRepoEventGenArgs(const pDfm, pView: string; pApply: Boolean): stri
 begin
   Result:= '--dfm "' + pDfm + '" --unit "' + ChangeFileExt(pDfm, '.pas') + '" --to "' + pView + '"';
   if pApply then Result:= Result + ' --apply';
+end;
+
+function FieldRepoFieldEventArgs(const pDfm, pDataset: string): string;
+begin
+  Result:= '--from-repository --to "' + pDfm + '"';
+  if pDataset <> '' then Result:= Result + ' --dataset "' + pDataset + '"';
 end;
 
 function InProcessApplyVerdict(pOutcome: TFaOutcome; const pTitle, pMessage: string; out pText: string): Boolean;
@@ -793,7 +809,7 @@ begin
         var
           Notice: string;
         begin
-          Notice:= if (SubVerb = SUB_WRITE_DFM) or (SubVerb = SUB_WRITE_GRID) or (SubVerb = SUB_SETUP_LIKE) then AfterWrite(Form, pExitCode, Before) else '';
+          Notice:= if (SubVerb = SUB_WRITE_DFM) or (SubVerb = SUB_WRITE_GRID) or (SubVerb = SUB_SETUP_LIKE) or (SubVerb = SUB_SYNC_EVENTS) then AfterWrite(Form, pExitCode, Before) else '';
           if Notice = '' then ShowRunResult(Form.Title, pExitCode, ApplyLog(pOutput, SUMMARY_LINES))
           else IdeShowMessage(Form.Title + (if pExitCode = 0 then '' else ' -- exit ' + IntToStr(pExitCode)) + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + ApplyLog(pOutput, SUMMARY_LINES));
         end);
@@ -1243,15 +1259,15 @@ end;
 
 { ---- 2.14 LIKETHAT314: repo setup-like ---- }
 
-{ Takes the last run on the form back and shows the form as it is on disk then. }
-procedure UndoSetupLike(const pForm: TFormContext);
+{ Takes the last run of a verb on the form back and shows the form as it is on disk then. }
+procedure UndoLastRun(const pForm: TFormContext; const pSub: string);
 var
   Form: TFormContext;
   Before: string;
 begin
   Form:= pForm;
   Before:= DiskStamp(Form.Dfm);
-  RunCliAsync(FieldRepoCommandLine(Form.Exe, SUB_SETUP_LIKE, Form.Project, SlUndoArgs(Form.Dfm)),
+  RunCliAsync(FieldRepoCommandLine(Form.Exe, pSub, Form.Project, SlUndoArgs(Form.Dfm)),
     procedure(pExitCode: Integer; const pOutput: string)
     begin
       Form.Guarded(
@@ -1288,6 +1304,42 @@ begin
       if ModuleIsDirty(OpenModuleOf(Form.Dfm)) then Form.Show(NOT_WRITTEN_DIRTY)
       else ApplySelection(Form, SUB_SETUP_LIKE, Args, Plan);
     end);
+end;
+
+{ ---- 2.16 FIELDREPO316: repo sync-events --from-repository ---- }
+
+{ The field events the repository holds for a dataset of the form: handler, declaration, event and code as one plan. A form that
+  is up to date gives an empty plan. }
+procedure InvokeFieldEvents(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if ResolveForm('Write Field Events into Dataset', Form) then
+    ForDataset(Form,
+      procedure(const pForm: TFormContext; const pDataset: string)
+      var
+        Target: TFormContext;
+        Args: string;
+      begin
+        Target:= pForm;
+        Args:= FieldRepoFieldEventArgs(Target.Dfm, pDataset);
+        RunFormStep(Target, SUB_SYNC_EVENTS, Args + ' ' + JSON_FLAG,
+          procedure(const pOutput: string)
+          var
+            Plan: TFsPlan;
+          begin
+            if not PlanOf(Target, pOutput, Plan) or not Confirmed(Target, Plan) then Exit;
+            if ModuleIsDirty(OpenModuleOf(Target.Dfm)) then Target.Show(NOT_WRITTEN_DIRTY)
+            else ApplySelection(Target, SUB_SYNC_EVENTS, Args, Plan);
+          end);
+      end);
+end;
+
+procedure InvokeUndoFieldEvents(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if ResolveForm('Undo Field Events of This Form', Form) then UndoLastRun(Form, SUB_SYNC_EVENTS);
 end;
 
 { ---- 2.14 PREVIEW315: repo preview-change ---- }
@@ -1344,7 +1396,7 @@ begin
     end;
   case AskSetupLike(Form.Dfm, Form.Selected, Lister, ApplyIdeTheme, Request) of
     slaPlan: PlanSetupLike(Form, Request);
-    slaUndo: UndoSetupLike(Form);
+    slaUndo: UndoLastRun(Form, SUB_SETUP_LIKE);
   end;
 end;
 { ---- 2.14 SUGGEST315: repo suggest-by-name ---- }
@@ -1406,6 +1458,16 @@ end;
 procedure InvokeLookupSource(Sender: TObject);
 begin
   Cmd152NotYetAvailable(LOOKUP_SOURCE_CMD_ID);
+end;
+
+procedure InvokeFieldEvents(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(FIELD_EVENTS_CMD_ID);
+end;
+
+procedure InvokeUndoFieldEvents(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(UNDO_FIELD_EVENTS_CMD_ID);
 end;
 
 procedure InvokePreviewChange(Sender: TObject);
@@ -1505,6 +1567,8 @@ begin
   RegisterRow('field-repository-17-setup-like', 'Set Up Dataset and Grid Like Another One...', True, InvokeSetupLike);  { 2.14; same literal rule }
   RegisterRow('field-repository-18-suggest-by-name', 'Suggest Captions and Widths by Column Name...', True, InvokeSuggestByName);  { 2.14; same literal rule }
   RegisterRow('field-repository-19-preview-change', 'Preview a Change of a Field...', True, InvokePreviewChange);  { 2.14; same literal rule }
+  RegisterRow('field-repository-20-field-events', 'Write Field Events into Dataset...', True, InvokeFieldEvents);  { 2.16; same literal rule }
+  RegisterRow('field-repository-21-undo-field-events', 'Undo Field Events of This Form', True, InvokeUndoFieldEvents);  { 2.16; same literal rule }
 end;
 
 initialization

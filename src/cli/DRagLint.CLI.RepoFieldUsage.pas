@@ -49,6 +49,11 @@ function IsRepoFieldUsageSub(const pSub: string): Boolean;
 /// </remarks>
 function RunRepoFieldUsageVerb(const pSub, pProject: string; pJson: Boolean): Integer;
 
+/// <summary>The project index a read-only repo verb asks: --db when given, else the one the manifest names for --project.</summary>
+/// <param name="pProject">The --project value; '' = none.</param>
+/// <returns>The file, which may not exist; '' = none found or more than one.</returns>
+function ResolveUsageDb(const pProject: string): string;
+
 implementation
 
 uses

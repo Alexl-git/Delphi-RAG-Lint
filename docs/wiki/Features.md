@@ -668,6 +668,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
 | [data (plug-in data modules)](data-modules) | `data` | experimental |
+| [Data sources that the program connects at run time](repo-runtime-sources) | `repo runtime-sources` |  |
 | [Database regeneration: plan, build and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build`; `repo ddl`; procedure: `docs\wiki\repo-regen-db.md` |  |
 | [Dataset homes for tables without a database table](tt1-dataset-homes) | `repo read-dfm`; `repo migrate`; `repo check`; `repo write-grid` |  |
 | [Datasets of an inherited form or data module](repo-read-dfm-ancestor) | `repo read-dfm` |  |
@@ -698,7 +699,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: read hand-edited ORM units back](repo-read-orm) | `repo read-orm` |  |
 | [Field repository: set up a dataset and its grid like another one](repo-setup-like) | `repo setup-like`; drag-lint > Field Repository > Set Up Dataset and Grid Like Another One... |  |
 | [Field repository: suggest captions and widths by column name](repo-suggest-by-name) | `repo suggest-by-name`; drag-lint > Field Repository > Suggest Captions and Widths by Column Name... |  |
-| [Field repository: the events of one form in every form and server module](repo-sync-events) | `repo sync-events` |  |
+| [Field repository: the events of one form in every form and server module](repo-sync-events) | `repo sync-events`; drag-lint > Field Repository > Write Field Events into Dataset...; drag-lint > Field Repository > Undo Field Events of This Form |  |
 | [Field repository: which side runs a field event](repo-event-side) | `repo event-side` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo import-fields`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; `repo gen-orm-tests`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
 | [Generate grid column event handlers from the field repository](repo-gen-events) | `repo gen-events` |  |

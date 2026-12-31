@@ -78,5 +78,14 @@ TDLV290Fev29cTest.H7_NoTable
 	.one
 	.two
 TDLV290Fev29cTest.H9_TwoCodes
+@TDLV290Fev29cTest.R1_SecondRunChangesNothing
+	.win32 text
+	.win64 binary
+TDLV290Fev29cTest.R2_ChangedInRepository
+TDLV290Fev29cTest.R3_HandWritten
+TDLV290Fev29cTest.R4_Undo
+TDLV290Fev29cTest.R5_NameOfAnotherForm
+TDLV290Fev29cTest.R6_OneDataset
+TDLV290Fev29cTest.R7_UsageAndSide
 TDLV290Fev29cTest.W1_WriteDfmOffersCalc
 TDLV290Fev29cTest.W2_WriteDfmRefusesBinary

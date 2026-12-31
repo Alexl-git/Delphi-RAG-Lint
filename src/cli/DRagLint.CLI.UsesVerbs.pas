@@ -2842,6 +2842,7 @@ begin
 
     if AArgs.Apply then
     begin
+      RequireWritable([SrcPath]);
       var Backup: string:= KeepBackupOf(SrcPath);
       TFile.WriteAllBytes(SrcPath, EncodedLines(Work));
       if WantJson then Writeln(ItemsToJson)

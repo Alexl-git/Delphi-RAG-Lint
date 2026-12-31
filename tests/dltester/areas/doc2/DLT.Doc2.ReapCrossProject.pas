@@ -167,10 +167,10 @@ begin
   Result:= True;
 end;
 
-{ A whole-run refusal (stale index) writes nothing; a per-declaration REFUSED is an answer (B7). }
+{ A whole-run refusal (stale index) writes nothing; a per-declaration REFUSED is an answer (B7), exit code 1 since 2.16. }
 function Ran(const pR: TDLProcResult): Boolean;
 begin
-  Result:= (pR.ExitCode = 0) and not pR.Both.Contains('NOTHING was rendered or written');
+  Result:= (pR.ExitCode = Ord(pR.Both.Contains('declaration(s) REFUSED'))) and not pR.Both.Contains('NOTHING was rendered or written');
 end;
 
 constructor TReapScenario.Create(pRec: TD2Rec; const pWork: string);
