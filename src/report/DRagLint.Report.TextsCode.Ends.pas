@@ -153,7 +153,8 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions;
+  System.RegularExpressions,
+  DRagLint.Core.NameRegEx;
 
 const
   WHY_LOG = 'log line';

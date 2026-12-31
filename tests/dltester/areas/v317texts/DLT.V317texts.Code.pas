@@ -99,6 +99,9 @@ type
     /// <summary>2000 pieces in one chain are one text.</summary>
     [Test]
     procedure LongChain;
+    /// <summary>A word with letters outside of ASCII is no name or key, so it stays a text in an unknown place.</summary>
+    [Test]
+    procedure OtherLetters;
   end;
 
 implementation
@@ -261,6 +264,21 @@ begin
   var Found:= TextsOf([TPath.Combine(FWork, 'uGone.pas'), TPath.Combine(FWork, 'uTexts.pas')]);
   try
     Assert.AreEqual('The order is gone', Found.Items[0].Text);
+  finally
+    Found.Free;
+  end;
+end;
+
+procedure TDLTV317CodeTextsTest.OtherLetters;
+begin
+  var Path:= TPath.Combine(FWork, 'uLetters.pas');
+  TDLWorkDir.WriteAsciiCrlf(Path, 'unit uLetters;'#10'interface'#10'const'#10'  A = ''gr''#$F6#$DF''er'';'#10'  B = ''groesser'';'#10'implementation'#10'end.'#10);
+  var Found:= TextsOf([Path]);
+  try
+    Assert.AreEqual(2, Integer(Found.Items.Count));
+    Assert.AreEqual('gr'#$F6#$DF'er', Found.Items[0].Text);
+    Assert.AreEqual('', Found.Items[0].NoText);
+    Assert.AreEqual('one word, seen nowhere on the screen', Found.Items[1].NoText, 'control');
   finally
     Found.Free;
   end;

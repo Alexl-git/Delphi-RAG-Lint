@@ -24,6 +24,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   TreeSitter,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.V154.SqlText,
@@ -861,6 +862,9 @@ end;
 function IsPlainWord(const pText: string): Boolean;
 begin
   var Text:= pText.Trim;
+  for var Ch in Text do
+    if Ch > #127 then { names, keys and codes have plain letters; a word with others is written for people }
+      Exit(False);
   Result:= TRegEx.IsMatch(Text, '^[A-Za-z0-9_$%@#*~^|\\/.,;:<>=+()\[\]{}"''-]+$') and not TRegEx.IsMatch(Text, '^[A-Z]?[a-z]{2,}(''[a-z]+)?[.:!?]+$|^[A-Z][a-z]+$|^[A-Z][a-z]+(-[A-Za-z]+)+[.:!?]*$');
 end;
 

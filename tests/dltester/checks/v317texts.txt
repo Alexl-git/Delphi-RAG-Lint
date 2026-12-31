@@ -1,0 +1,71 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV317CodeTextsTest.DefaultValueOnce
+TDLTV317CodeTextsTest.JoinedText
+TDLTV317CodeTextsTest.KeysStay
+TDLTV317CodeTextsTest.LongChain
+@TDLTV317CodeTextsTest.MarkedText
+	.Attribute
+	.CaseLabel
+	.Compared
+	.DataFilter
+	.DateFormat
+	.Developer
+	.Field
+	.File
+	.Font
+	.Key
+	.KeyConst
+	.Log
+	.LogByVariable
+	.NoLetters
+	.OwnDeveloperClass
+	.Sql
+	.SqlLine
+	.SqlPart
+	.UnknownWord
+TDLTV317CodeTextsTest.MissingFile
+TDLTV317CodeTextsTest.OtherLetters
+TDLTV317CodeTextsTest.PlaceAndProperty
+TDLTV317CodeTextsTest.RowsInOrder
+@TDLTV317CodeTextsTest.ShownText
+	.Caption
+	.Choice
+	.ConstInAMessage
+	.ConstList
+	.ConstOfAnotherUnit
+	.DisplayLabel
+	.Exception
+	.FileFilter
+	.Hint
+	.Manual
+	.Message
+	.MessageWithTitle
+	.NotKnown
+	.OneWordInAMessage
+	.OwnMessageRoutine
+	.Placeholders
+	.PropertyWithSetter
+	.ResourceString
+	.ResourceStringOfTwoPieces
+	.ResultOfAFunction
+	.Text
+	.Variable
+TDLV317TextRulesTest.HashOfAText
+TDLV317TextRulesTest.Keys
+TDLV317TextRulesTest.ReasonsByProperty
+TDLV317TextRulesTest.ReasonsByText
+TDLV317TextsTest.BinaryForm
+TDLV317TextsTest.BinaryList
+TDLV317TextsTest.DamagedForm
+TDLV317TextsTest.EveryStringOnce
+TDLV317TextsTest.InheritedFormsAndFrames
+TDLV317TextsTest.KeysStay
+TDLV317TextsTest.ListsAndItems
+TDLV317TextsTest.MarkedNotHidden
+TDLV317TextsTest.NoPassword
+TDLV317TextsTest.NothingIsWritten
+TDLV317TextsTest.Refusals
+TDLV317TextsTest.Repository
+TDLV317TextsTest.TableForExcel
+TDLV317TextsTest.TextsOfForms
