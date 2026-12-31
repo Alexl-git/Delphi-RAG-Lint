@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V316cli.Arguments,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V316cli.Refused,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V316cli.Whole,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V316cli.Undo;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

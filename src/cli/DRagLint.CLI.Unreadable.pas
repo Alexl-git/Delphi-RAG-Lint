@@ -47,6 +47,12 @@ function RefusedForUnreadable(const pError: Exception): Boolean;
 /// <remarks>Says that nothing was written only for an EWriteProtected: it is raised before the first write.</remarks>
 function RefusedForWriteProtection(const pError: Exception): Boolean;
 
+/// <summary>Reports a change of several files that stopped at a failed write (EWriteStopped).</summary>
+/// <param name="pError">The exception that reached the top of the command.</param>
+/// <param name="pExit">The exit code: 2 when every file has its old text again, 3 when one has not; 0 for another exception.</param>
+/// <returns>True when the error line is written (one JSON object on stderr under --json).</returns>
+function StoppedByFailedWrite(const pError: Exception; out pExit: Integer): Boolean;
+
 /// <summary>Starts the watch for one request of a server: every request has its own retries, and a file that was held during an earlier
 /// one is read again.</summary>
 /// <param name="pSkips">True: the request answers over many files and goes on without an unreadable one. False: it needs its files (a
@@ -361,6 +367,20 @@ begin
   if not Result then Exit;
   GRefused:= True;
   WriteCliError(CLI_ERR_WRITE_PROTECTED, Why, GJson or CommandLineWantsJson, 'file', Path);
+end;
+
+function StoppedByFailedWrite(const pError: Exception; out pExit: Integer): Boolean;
+const
+  EXIT_REFUSED = 2;
+  EXIT_BROKEN  = 3;
+begin
+  pExit := 0;
+  Result:= pError is EWriteStopped;
+  if not Result then Exit;
+  var Stopped: EWriteStopped:= EWriteStopped(pError);
+  pExit:= if Stopped.Restored then EXIT_REFUSED else EXIT_BROKEN;
+  GRefused:= Stopped.Restored;
+  WriteCliError(CLI_ERR_WRITE_FAILED, Stopped.Message.Split([#13, #10])[0], GJson or CommandLineWantsJson, 'file', Stopped.Path);
 end;
 
 function RefusedForUnreadable(const pError: Exception): Boolean;

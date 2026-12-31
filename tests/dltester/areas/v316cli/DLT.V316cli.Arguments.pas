@@ -33,6 +33,8 @@ type
     procedure StrayWord_IsRefused(const pCommand: string);
     /// <summary>With --json the error is one JSON object on stderr that names the word.</summary>
     [Test] procedure StrayWord_Json;
+    /// <summary>A file name that a blank cut in two and that is not there: the message names the file, not only the rest of it.</summary>
+    [Test] procedure CutFileName_IsNamed;
     /// <summary>Control: a command that takes a file or a folder without a flag still does.</summary>
     [Test] procedure CommandWithAWord_StillReadsIt;
   end;
@@ -86,6 +88,13 @@ begin
   Assert.AreEqual(EXIT_UNKNOWN, Run.ExitCode, Run.Both);
   Assert.Contains(Run.StdErr, '"error":"unknown-flag"');
   Assert.Contains(Run.StdErr, STRAY);
+end;
+
+procedure TDLTV316ArgumentsTest.CutFileName_IsNamed;
+begin
+  var Run:= TDLEngine.Run(['outline', '--in', 'no such.pas', 'more', '--db', TSmallProgram.INDEX], FWork);
+  Assert.AreEqual(EXIT_UNKNOWN, Run.ExitCode, Run.Both);
+  Assert.Contains(Run.StdErr, 'there is no file no such.pas');
 end;
 
 procedure TDLTV316ArgumentsTest.CommandWithAWord_StillReadsIt;

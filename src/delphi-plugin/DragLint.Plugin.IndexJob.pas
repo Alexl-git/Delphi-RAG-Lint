@@ -63,7 +63,8 @@ function BuildProjectIndexCmdLine(const AExePath, AProjectFile, ADbPath,
 /// <param name="pProject">The project file.</param>
 /// <param name="pDb">Its index.</param>
 /// <param name="pPlatform">Win32 or Win64.</param>
-/// <returns>The text of the file; a step that fails ends it.</returns>
+/// <returns>The text of the file; a step that fails ends it. Exit code 1 of `document` is no failure: some comments were refused, the
+/// others are written, so the index is read again, and the batch ends with 1.</returns>
 /// <remarks>The index is always read by project: the engine refuses to read a folder into the index of a project.</remarks>
 function AutoDocumentBatch(const pExe, pProject, pDb, pPlatform: string): string;
 
@@ -287,8 +288,11 @@ const
 begin
   var Index: string:= BuildProjectIndexCmdLine(pExe, pProject, pDb, pPlatform);
   Result:= '@echo off' + sLineBreak + Index + OR_STOP + sLineBreak +
-    Format('"%s" document --project "%s" --apply --db "%s"', [pExe, pProject, pDb]) + OR_STOP + sLineBreak +
-    Index + sLineBreak;
+    Format('"%s" document --project "%s" --apply --db "%s"', [pExe, pProject, pDb]) + sLineBreak +
+    'set DL_DOCUMENT=%ERRORLEVEL%' + sLineBreak +
+    'if not %DL_DOCUMENT%==0 if not %DL_DOCUMENT%==1 exit /b %DL_DOCUMENT%' + sLineBreak +
+    Index + OR_STOP + sLineBreak +
+    'exit /b %DL_DOCUMENT%' + sLineBreak;
 end;
 
 function ProjectIndexCoalesceKey(const ADbPath: string): string;

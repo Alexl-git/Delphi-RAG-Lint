@@ -16,6 +16,15 @@ type
   /// <remarks>The command line turns an unhandled one into error[write-protected] and exit 2 instead of FATAL.</remarks>
   EWriteProtected = class(EInOutError);
 
+  /// <summary>A write failed after the change had begun, for example because the disk is full. Path names the file, the message says
+  /// why and in which state the files are now.</summary>
+  /// <remarks>The command line turns an unhandled one into error[write-failed].</remarks>
+  EWriteStopped = class(EInOutError)
+  public
+    /// <summary>True when every file of the change has its old bytes again.</summary>
+    Restored: Boolean;
+  end;
+
 /// <summary>Why an existing file cannot be written now.</summary>
 /// <param name="APath">The file.</param>
 /// <returns>One sentence that names the file and what to do; '' when it can be written or is not there.</returns>
@@ -34,6 +43,12 @@ procedure RequireWritable(const APaths: TArray<string>);
 /// <returns>The file when it is there and cannot be written; '' for every other error.</returns>
 function FailedWriteOf(const AError: Exception; out AReason: string): string;
 
+/// <summary>Compares the bytes of two files or texts.</summary>
+/// <param name="ALeft">The one.</param>
+/// <param name="ARight">The other.</param>
+/// <returns>True for the same length and the same bytes.</returns>
+function SameBytes(const ALeft, ARight: TBytes): Boolean;
+
 /// <summary>The newest backup of a file.</summary>
 /// <param name="APath">The file.</param>
 /// <returns>The path of the backup with the highest number; '' when there is none.</returns>
@@ -46,7 +61,15 @@ function NewestBackup(const APath: string): string;
 /// <exception cref="EFCreateError">Raised when the backup cannot be written; the caller has then written nothing yet.</exception>
 /// <remarks>When the newest backup already holds these bytes it is used again. In a console program a line on stderr names the backup
 /// when it is not the plain `.bak`.</remarks>
-function KeepBackup(const APath: string; const AOldBytes: TBytes): string;
+function KeepBackup(const APath: string; const AOldBytes: TBytes): string; overload;
+
+/// <summary>As the other KeepBackup, and says whether the file is new.</summary>
+/// <param name="APath">The file that is about to be rewritten.</param>
+/// <param name="AOldBytes">Its bytes before that.</param>
+/// <param name="AIsNew">False when an older backup already holds these bytes.</param>
+/// <returns>The path of the backup.</returns>
+/// <exception cref="EFCreateError">Raised when the backup cannot be written; half a backup is deleted.</exception>
+function KeepBackup(const APath: string; const AOldBytes: TBytes; out AIsNew: Boolean): string; overload;
 
 /// <summary>Keeps a copy of a file as it is on disk now; else as KeepBackup.</summary>
 /// <param name="APath">The file; it must exist.</param>
@@ -134,11 +157,23 @@ end;
 
 function KeepBackup(const APath: string; const AOldBytes: TBytes): string;
 begin
+  var IsNew: Boolean;
+  Result:= KeepBackup(APath, AOldBytes, IsNew);
+end;
+
+function KeepBackup(const APath: string; const AOldBytes: TBytes; out AIsNew: Boolean): string;
+begin
   var Number: Integer:= NewestNumber(APath);
-  var Kept: Boolean:= (Number > 0) and SameBytes(TSourceFile.ReadAllBytes(BackupName(APath, Number)), AOldBytes);
-  if not Kept then Inc(Number);
+  AIsNew:= (Number = 0) or not SameBytes(TSourceFile.ReadAllBytes(BackupName(APath, Number)), AOldBytes);
+  if AIsNew then Inc(Number);
   Result:= BackupName(APath, Number);
-  if not Kept then TFile.WriteAllBytes(Result, AOldBytes);
+  if AIsNew then
+    try
+      TFile.WriteAllBytes(Result, AOldBytes);
+    except
+      if TFile.Exists(Result) then TFile.Delete(Result); { a full disk leaves half of it, which would pass for a backup }
+      raise;
+    end;
   if IsConsole and (Number >= SECOND_BACKUP) then
     Writeln(ErrOutput, Format('drag-lint: note: the backup of %s is %s; the older backups are kept', [ExtractFileName(APath), ExtractFileName(Result)]));
 end;

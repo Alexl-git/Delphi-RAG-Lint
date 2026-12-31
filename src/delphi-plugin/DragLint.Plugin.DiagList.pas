@@ -299,6 +299,13 @@ function AutofixSummary(const AOutput: string): string;
 /// <remarks>The notes of `lint` come before the reason, so the first line alone hid it.</remarks>
 function FailureLine(const pOutput: string): string;
 
+/// <summary>What a finished `document --apply`, `allow --apply` or another verb that writes tells the user.</summary>
+/// <param name="pExit">The exit code. Since engine 2.16 `document` gives 1 when it refused some comments and wrote the others.</param>
+/// <param name="pOutput">Full stdout+stderr of the run.</param>
+/// <param name="pFailed">False for exit code 0, and for 1 with a `doc: ... REFUSED` line.</param>
+/// <returns>'done', 'not everything was written: reason', or 'FAILED (exit N): reason'.</returns>
+function VerbRunSummary(pExit: Integer; const pOutput: string; out pFailed: Boolean): string;
+
 /// <summary>What a finished repair (`lint --fix --apply`, `uses-fix`) tells the user.</summary>
 /// <param name="pExit">The exit code. Since engine 2.16 it is 1 also when the engine did not write a change it was asked for, such as
 /// a refused rename; older engines gave 0 for that.</param>
@@ -631,9 +638,24 @@ begin
   end;
 end;
 
-function FixRunSummary(pExit: Integer; const pSummary, pOutput: string; out pFailed: Boolean): string;
 const
   EXIT_NOT_ALL_WRITTEN = 1;
+
+function VerbRunSummary(pExit: Integer; const pOutput: string; out pFailed: Boolean): string;
+begin
+  pFailed:= pExit <> 0;
+  if not pFailed then Exit('done');
+  if pExit = EXIT_NOT_ALL_WRITTEN then
+    for var Line: string in pOutput.Split([#13#10, #10]) do
+      if Line.StartsWith('doc: ') and Line.Contains('REFUSED') then
+      begin
+        pFailed:= False;
+        Exit('not everything was written: ' + Line.Trim);
+      end;
+  Result:= Format('FAILED (exit %d): %s', [pExit, FailureLine(pOutput)]);
+end;
+
+function FixRunSummary(pExit: Integer; const pSummary, pOutput: string; out pFailed: Boolean): string;
 begin
   pFailed:= (pExit <> 0) and ((pExit <> EXIT_NOT_ALL_WRITTEN) or (pSummary = ''));
   if pFailed then Exit(Format('FAILED (exit %d): %s', [pExit, FailureLine(pOutput)]));

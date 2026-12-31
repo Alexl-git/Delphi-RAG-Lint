@@ -2835,6 +2835,12 @@ end;
 { 2.4 DLAUTOFIX24: the FixOwnerKey of every targeted finding an edit of AEdits belongs to -- an OWNED edit names
   its finding; an unowned one (naming, doc-drift, raise-bare-exception, the per-file fixers) is matched by
   (file, line) to the fixable findings, as the --json rows have always done. }
+{ The files are written, without a build: says so and names the backups. }
+procedure SayUnbuilt(const ALoose: TLooseCheck; ABackup: Boolean);
+begin
+  for var Line: string in ALoose.WrittenLines(ABackup) do Writeln(ErrOutput, 'drag-lint: ' + Line);
+end;
+
 { How many multi-project renames were planned and then dropped. }
 function DroppedRenames(const APlans: TArray<TTargetPlan>): Integer;
 begin
@@ -3139,7 +3145,6 @@ begin
   Result.Unbuilt := pArgs.NoCompileGate;
   Result.Platform:= pArgs.CheckPlatform;
   Result.RsVars  := pArgs.CycleRsVars;
-  Result.Backup  := not pArgs.NoBackup;
 end;
 
 { One taint path as the --json `path` array: hop 0 = source, last = sink. Shared by `path` and
@@ -4306,7 +4311,8 @@ begin
             begin { 2.14: the writer said why on stderr; nothing is applied }
               GateRefused:= True;
               FixWrite.State:= fwsRefused;
-            end;
+            end
+            else SayUnbuilt(Loose, not AArgs.NoBackup);
             if Unwritten > 0 then LeftUndone:= True;
           end;
           KeepForUndo(Before);
@@ -4451,7 +4457,8 @@ begin
       else
       begin
         Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
-        if (Touched = 0) and (ApplySkipped > 0) then FixWrite.State:= fwsRefused; { 2.14: the writer said why on stderr; nothing is applied }
+        if (Touched = 0) and (ApplySkipped > 0) then FixWrite.State:= fwsRefused { 2.14: the writer said why on stderr; nothing is applied }
+        else SayUnbuilt(Loose, not AArgs.NoBackup);
         if ApplySkipped > 0 then LeftUndone:= True;
       end;
       KeepForUndo(Before);

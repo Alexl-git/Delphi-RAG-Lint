@@ -20,6 +20,11 @@ Use it on one symbol or unit; `document-all` covers every indexed unit.
 ## Pitfalls
 - Reindex first: the comment is written from what the index holds.
 
+## A comment is refused
+
+`REFUSED Unit.Name ...` means that the stored comment names something this index cannot see. That comment stays as it is, the others are written, and
+since 2.16 a run with `--apply` ends with exit code 1. A preview ends with 0.
+
 ## Take it back
 
 Since 2.16: `drag-lint undo-change --in <U.pas>` gives every file of the change its old bytes ([undo-change](undo-change)); the run prints this command. A write-protected file refuses the change with exit code 2, and nothing is written.

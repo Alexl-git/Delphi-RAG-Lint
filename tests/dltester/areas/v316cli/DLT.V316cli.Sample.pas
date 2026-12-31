@@ -86,9 +86,9 @@ end;
 
 class function TSmallProgram.Text(const pFolder, pFile: string): string;
 begin
-  Result:= '';
-  for var One: Byte in TFile.ReadAllBytes(TPath.Combine(pFolder, pFile)) do
-    Result:= Result + Char(One);
+  var Bytes: TBytes:= TFile.ReadAllBytes(TPath.Combine(pFolder, pFile));
+  SetLength(Result, Length(Bytes));
+  for var I: Integer:= 0 to High(Bytes) do Result[I + 1]:= Char(Bytes[I]);
 end;
 
 class procedure TSmallProgram.Protect(const pFolder, pFile: string; pOn: Boolean);

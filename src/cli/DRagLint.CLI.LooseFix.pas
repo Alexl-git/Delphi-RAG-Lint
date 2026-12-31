@@ -26,8 +26,14 @@ type
     Platform: string;
     /// <summary>--rsvars, or '' for the installed RAD Studio.</summary>
     RsVars: string;
-    /// <summary>A .bak is written beside each file.</summary>
-    Backup: Boolean;
+  end;
+
+  /// <summary>A file that is written without a build.</summary>
+  TUnbuiltFile = record
+    /// <summary>The file.</summary>
+    Path: string;
+    /// <summary>Why nothing was compiled.</summary>
+    Why: string;
   end;
 
   /// <summary>What may be written, and what to say about it.</summary>
@@ -36,14 +42,21 @@ type
     Edits: TArray<TTextEdit>;
     /// <summary>The repairs that stay out.</summary>
     Held: TArray<THeldFix>;
-    /// <summary>One line for each file.</summary>
+    /// <summary>What to say before the write: compiled, refused or held.</summary>
     Lines: TArray<string>;
+    /// <summary>The files that are written unbuilt.</summary>
+    Unbuilt: TArray<TUnbuiltFile>;
     /// <summary>True when a unit that compiled does not compile with its repairs: nothing is written to it.</summary>
     Failed: Boolean;
     /// <summary>The reason a repair is held for.</summary>
     /// <param name="pOwner">The owner key of the repair.</param>
     /// <returns>'' when it is not held.</returns>
     function ReasonOf(const pOwner: string): string;
+    /// <summary>What to say about the unbuilt files once they are written.</summary>
+    /// <param name="pBackup">True when the run keeps backups.</param>
+    /// <returns>One NotCompiledLine for each file, with the name the backup really has.</returns>
+    /// <remarks>Call it after the write: before it no backup is there, and the write may still be refused.</remarks>
+    function WrittenLines(pBackup: Boolean): TArray<string>;
   end;
 
 const
@@ -77,6 +90,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
+  DRagLint.Core.BackupFile { NewestBackup },
   DRagLint.Core.CodeTokens,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Model,
@@ -114,6 +128,22 @@ begin
   Result:= '';
   for var Fix: THeldFix in Held do
     if SameText(Fix.Owner, pOwner) then Exit(Fix.Reason);
+end;
+
+function TLooseCheck.WrittenLines(pBackup: Boolean): TArray<string>;
+begin
+  Result:= nil;
+  for var One: TUnbuiltFile in Unbuilt do
+  begin
+    var Backup: string:= if pBackup then NewestBackup(One.Path) else '';
+    Result:= Result + [NotCompiledLine(One.Why, if Backup = '' then nil else [Backup])];
+  end;
+end;
+
+function UnbuiltFile(const pPath, pWhy: string): TUnbuiltFile;
+begin
+  Result.Path:= pPath;
+  Result.Why := pWhy;
 end;
 
 function HeldFix(const pOwner, pReason: string): THeldFix;
@@ -242,11 +272,11 @@ procedure CheckFile(const pFile: TLooseFile; const pOptions: TLooseOptions; var 
 begin
   var Path: string:= pFile.State.Path;
   var UnitName: string:= ExtractFileName(Path);
-  var Backups: TArray<string>:= if pOptions.Backup then [Path + '.bak'] else nil;
+
   if pOptions.Unbuilt then
   begin
     pCheck.Edits:= pCheck.Edits + pFile.Edits;
-    pCheck.Lines:= pCheck.Lines + [NotCompiledLine(NO_PROJECT + ' (--no-compile-gate)', Backups)];
+    pCheck.Unbuilt:= pCheck.Unbuilt + [UnbuiltFile(Path, NO_PROJECT + ' (--no-compile-gate)')];
     Exit;
   end;
   var Why: string:= if SameText(ExtractFileExt(Path), '.pas') then CompilerProblem(pOptions.RsVars) else 'only a unit can be compiled by itself';
@@ -270,7 +300,7 @@ begin
   var HeldBefore: Integer:= Length(pCheck.Held);
   var Harmless: TArray<TTextEdit>:= pFile.OnlyHarmless(pCheck.Held);
   pCheck.Edits:= pCheck.Edits + Harmless;
-  if Harmless <> nil then pCheck.Lines:= pCheck.Lines + [NotCompiledLine(NO_PROJECT, Backups)];
+  if Harmless <> nil then pCheck.Unbuilt:= pCheck.Unbuilt + [UnbuiltFile(Path, NO_PROJECT)];
   if Length(pCheck.Held) > HeldBefore then
     pCheck.Lines:= pCheck.Lines + [Format('repairs that change code were not written to %s: %s, and %s. Give --project <X.dproj>, or --no-compile-gate to write them unbuilt.',
       [UnitName, NO_PROJECT, Why])];

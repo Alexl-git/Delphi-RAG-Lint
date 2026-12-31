@@ -1802,13 +1802,10 @@ begin
       try
         Plan:= ReloadAfterRun(Before);
         DLT('verbjob', Format('%s -> exit=%d', [Title, AExit]));
-        if AExit = 0 then Summary:= 'done'
-        else
-        begin
-          DLT('verbjob', Title + ' non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
-          Summary:= Format('FAILED (exit %d): %s', [AExit, FailureLine(AOutput)]);
-        end;
-        Summary:= Summary + WrittenAnyway(AExit <> 0, Plan);
+        if AExit <> 0 then DLT('verbjob', Title + ' non-zero exit; output: ' + Copy(AOutput, 1, CLogExcerptChars));
+        var Failed: Boolean;
+        Summary:= VerbRunSummary(AExit, AOutput, Failed);
+        Summary:= Summary + WrittenAnyway(Failed, Plan);
         SetDragLintNote(Title + ': ' + Summary);
         PostIdeMessage('drag-lint: ' + Title + ': ' + Summary);
         if (AExit = 0) or Plan.Any then EnqueueReindexThenRelint('');

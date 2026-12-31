@@ -489,6 +489,7 @@ begin
   Writeln('  outline, ambiguous-calls, query name-like|type-usage|unit-usage.');
   Writeln('  lint / lint-all use the opposite polarity: 1 = findings survived (see --fail-on).');
   Writeln('  With --fix --apply they end with 1 when a change was refused or left out, 0 when all of them were written.');
+  Writeln('  So do document and document-all with --apply when a comment was refused.');
   Writeln('  A source file that cannot be opened (locked) is named on stderr and in the --json document; such a run exits 2,');
   Writeln('  never 0. A settings file that cannot be read ends the run: error[unreadable-settings], exit 2, nothing linted.');
   Writeln('  A rule that raises costs only its own findings for that unit: named on stderr and in --json (rule-skipped-error); a run');
@@ -2429,7 +2430,8 @@ begin
     { 1.53 SETTINGS-CORE: settings key/value words and --local are read from ParamStr by DRagLint.CLI.Settings }
     else if (Result.Command = 'settings') and ((A = '--local') or not A.StartsWith('--')) then begin end
     else if (A <> '') and not A.StartsWith('--') and MatchStr(Result.Command, NO_BARE_WORD) then
-      raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + BARE_WORD_NOTE)
+      raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + BARE_WORD_NOTE
+        + (if (Result.InFile <> '') and not TFile.Exists(Result.InFile) then ', and there is no file ' + Result.InFile + ' (a name with a blank needs quotes)' else ''))
     else if ((Result.Path = '') or Result.PathFromConfig) and (not A.StartsWith('--')) then
     begin
       Result.Path          := A;
@@ -3448,7 +3450,9 @@ begin
         WriteUnknownOption(BadFlag);
         Exit(EXIT_UNKNOWN_OPTION);
       end;
-      if RefusedForWriteProtection(E) then Exit(2); { 2.16: nor is a write-protected one }
+      var WriteExit: Integer;
+      if StoppedByFailedWrite(E, WriteExit) then Exit(WriteExit); { 2.16: a full disk is no fault of the engine }
+      if RefusedForWriteProtection(E) then Exit(2); { 2.16: nor is a write-protected file }
       if RefusedForUnreadable(E) then Exit(2); { 2.7 LOCK27: a locked file is no fault of the engine either }
       if E is ETextNotWritten then
       begin
