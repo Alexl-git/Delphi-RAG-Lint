@@ -1,7 +1,10 @@
 unit DLT.Ps2509.PipemodConformance;
 
 /// <summary>Twin of run_pipemod_conformance.ps1 (1.67 lane PIPEMOD-CONF), out-of-process half: the SAME conformance check list (C-HELLO .. C-MEM) run by tests\pipemod\PipeModConformance.exe against each data module's exe, per kind.</summary>
-/// <remarks>The runner's -InProc fake half is the twin DLT.Pipemod.Conformance (area pipemod). This twin covers the runner's exe mode: one test per kind (fake-exe, csv-exe, excel-exe, paradox-exe, firebird). Each kind builds the suite (tests\pipemod\build_pipemod_conformance.bat Win64) and the module (its build_*.bat) when the exe is not there yet (env DL_PS2509_REBUILD=1 rebuilds both, as the runner always did), runs the suite with --kind K --scratch S --results R --exe E, and passes only when the suite exits 0 AND at least the runner's floor of checks ran (a vacuous run fails): fake 130, csv 105, paradox 80, excel 66. A module exe can be replaced with env DL_PS2509_FAKE_EXE / _CSV_EXE / _EXCEL_EXE (the runner's -Exe). paradox needs an installed BDE (32-bit registry view) and builds the Win32 PdxTests helper; without BDE it SKIPs, as the runner (exit 77), and also while a foreign program uses the BDE (DLT.BdeGate). firebird has no fixture in the suite yet: SKIP, as the runner. Category ps2509.</remarks>
+/// <remarks>The runner's -InProc fake half is the twin DLT.Pipemod.Conformance (area pipemod). This twin covers the runner's exe mode: one test per kind (fake-exe, csv-exe, excel-exe, paradox-exe, firebird).
+/// Each kind builds the suite (tests\pipemod\build_pipemod_conformance.bat Win64) and the module (its build_*.bat) when the exe is not there yet or is of another product version (env DL_PS2509_REBUILD=1 rebuilds both, as the runner always did), and is red when the version is still wrong after the build.
+/// It runs the suite with --kind K --scratch S --results R --exe E, and passes only when the suite exits 0 AND at least the runner's floor of checks ran (a vacuous run fails): fake 130, csv 105, paradox 80, excel 66.
+/// A module exe can be replaced with env DL_PS2509_FAKE_EXE / _CSV_EXE / _EXCEL_EXE (the runner's -Exe). paradox needs an installed BDE (32-bit registry view) and builds the Win32 PdxTests helper; without BDE it SKIPs, as the runner (exit 77), and also while a foreign program uses the BDE (DLT.BdeGate). firebird has no fixture in the suite yet: SKIP, as the runner. Category ps2509.</remarks>
 
 interface
 
@@ -42,6 +45,7 @@ uses
   System.RegularExpressions,
   Win.Registry,
   Winapi.Windows,
+  DLT.Companions,
   DLT.Compiler,
   DLT.BdeGate,
   DLT.Ps2602b.Common,
@@ -88,13 +92,13 @@ begin
   begin
     Exe:= TDLPaths.Repo(MODULES_REL + pKind + '\' + pPlatform + '\Debug\dl-data-' + pKind + '.exe');
     var Built: Boolean:= True;
-    if Rebuild or not TFile.Exists(Exe) then
+    if Rebuild or not TDLCompanions.IsOfThisVersion(Exe) then
     begin
-      Built:= BuildWith(TDLPaths.Repo(MODULES_REL + pKind + '\build_' + pKind + '.bat'), pBatArgs, pKind);
+      Built:= BuildWith(TDLPaths.Repo(MODULES_REL + pKind + '\build_' + pKind + '.bat'), pBatArgs, pKind) and TDLCompanions.IsOfThisVersion(Exe);
     end;
     if not Built then
     begin
-      FRec.Add(Id, False, 'FAIL build of dl-data-' + pKind + ' (' + pPlatform + ')');
+      FRec.Add(Id, False, 'FAIL build of dl-data-' + pKind + ' (' + pPlatform + '), or it does not print version ' + TDLCompanions.ProductVersion);
       Exit;
     end;
   end;
@@ -176,15 +180,15 @@ begin
   FWork:= NewShortWork('ps2509conf'); { the BDE makes no net file in a deep folder }
   FSuite:= TDLPaths.Repo(SUITE_REL);
   var Ok: Boolean:= True;
-  if (GetEnvironmentVariable('DL_PS2509_REBUILD') = '1') or not TFile.Exists(FSuite) then
+  if (GetEnvironmentVariable('DL_PS2509_REBUILD') = '1') or not TDLCompanions.IsOfThisVersion(FSuite) then
   begin
-    Ok:= BuildWith(TDLPaths.Repo(SUITE_BAT_REL), 'Win64', 'suite');
+    Ok:= BuildWith(TDLPaths.Repo(SUITE_BAT_REL), 'Win64', 'suite') and TDLCompanions.IsOfThisVersion(FSuite);
   end;
   if not Ok or not TFile.Exists(FSuite) then
   begin
     for var Id: string in [ID_FAKE, ID_CSV, ID_EXCEL, ID_PARADOX] do
     begin
-      FRec.Add(Id, False, 'FAIL build of PipeModConformance (' + FSuite + ')');
+      FRec.Add(Id, False, 'FAIL build of PipeModConformance (' + FSuite + '), or it does not print version ' + TDLCompanions.ProductVersion);
     end;
     FRec.Add(ID_FIREBIRD, True, 'SKIP: no fixture descriptor / module for kind firebird in this suite yet (its lane adds them; FB4 needed at run time)');
     Exit;
