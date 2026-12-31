@@ -27,7 +27,7 @@ type
     /// <summary>lint-all reports the marked lines of the unit and no other.</summary>
     /// <param name="pUnit">The unit: uDict and uDictOnly have equally named fields of several classes, uCounter names that only an include file or a
     /// left-out branch uses, uRaise exceptions raised through RaiseOuterException, uKeep
-    /// objects handed to a const interface parameter.</param>
+    /// objects handed to a const interface parameter, uHead a file of defines that is not found.</param>
     [Test]
     [TestCase('fields', 'uDict')]
     [TestCase('inherited', 'uDictOnly')]
@@ -35,6 +35,7 @@ type
     [TestCase('outer', 'uRaise')]
     [TestCase('table', 'uTable')]
     [TestCase('kept', 'uKeep')]
+    [TestCase('head', 'uHead')]
     procedure MarkedLinesOnly(const pUnit: string);
     /// <summary>lint of the one file with the index agrees for the rules that a file run evaluates.</summary>
     [Test] procedure OneFileAgrees;
@@ -51,7 +52,7 @@ uses
 const
   AREA = 'v316fewer';
   FIXTURE = 'tests\lint-project\fewerwrong';
-  UNITS: array[0..5] of string = ('uDict', 'uDictOnly', 'uCounter', 'uRaise', 'uTable', 'uKeep');
+  UNITS: array[0..6] of string = ('uDict', 'uDictOnly', 'uCounter', 'uRaise', 'uTable', 'uKeep', 'uHead');
   { a file run leaves these to lint-all }
   LINT_ALL_ONLY: array[0..1] of string = ('unused-global', 'unused-public-symbol');
 

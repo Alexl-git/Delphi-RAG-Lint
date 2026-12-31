@@ -85,6 +85,7 @@ begin
   FOnlyInBranch := FSum + Sum;
   HelpBranch;
   OnlyInBranch;
+  Writeln(uHead.UsedElsewhere, LIMIT_IN_BRANCH);
   {$ENDIF}
 end;
 

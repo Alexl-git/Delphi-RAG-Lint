@@ -69,6 +69,7 @@ type
 /// <para>With Defer (phase 2) these refusals follow name-taken: no-lazy-global (the section writes no global, so nothing
 /// marks a first use), global-read-elsewhere (a global it writes is not a lazy_candidate: another unit could read it before
 /// any routine here runs), effect-elsewhere (a statement is known to change something the section does not own),
+/// unread-code (a global stands in an include file or in a left-out branch of the unit, which the index did not read),
 /// reader-outside-routine / asm-reader (a use the call cannot be put in front of), parse-failed, and
 /// no-entry-point (nothing outside the section touches what it writes: the work would never run). Accepted, the routine gets a
 /// forward declaration after the implementation uses clause, each entry point calls it as its first statement, the section

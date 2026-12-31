@@ -260,7 +260,8 @@ type
 /// and the libraries (ambiguous-type-name), a non-generic (generic-type), non-procedural one, since a procedural value
 /// without a cast may be CALLED (procedural-type); the operand does not name an overloaded routine (overloaded-operand);
 /// neither the type nor the operand is declared under a conditional (conditional-decl); no `with` precedes it in its
-/// routine (with-body); every ancestor of the enclosing class is indexed (unresolved-ancestor).
+/// routine (with-body); every ancestor of the enclosing class is indexed (unresolved-ancestor); and no include file and no
+/// left-out branch in reach declares the type or the first name of the operand again (unread-code).
 /// <para>A target the project does not declare is an identity by NAME only when the operand's type text is that very
 /// name and the name is `string`, a class, record, interface, enum or non-procedural alias the indexes declare under
 /// one qualified name, or (v162) an intrinsic scalar such as Integer or PChar that no index declares as a type or a

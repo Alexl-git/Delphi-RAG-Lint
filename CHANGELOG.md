@@ -3,6 +3,18 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.16.0 -- unreleased
+
+### Fewer wrong findings
+- **Names in include files and in left-out branches.** `unused-parameter`, `write-only-local`, `overwrite-before-read`, `unused-global`, `unused-private-member`, `unused-public-symbol`, `method-could-be-static` and `empty-procedure-body` no longer say "nobody uses this" when the name stands in a file taken in with `{$I ...}`, or in a branch of a conditional that this build leaves out. An include file that is not found can use anything.
+- `dictionary-get-without-check` tells the fields of two classes of one unit apart when they have the same name. Before, a field of another type was reported as a dictionary, and a real one was missed.
+- `thread-not-waited-for` (off) sees a loop that waits for a Boolean the thread sets as its last act, and for `Finished`.
+- `doc-drift` knows that `Exception.RaiseOuterException(EMine.Create(...))` raises `EMine`.
+- `class-passed-as-interface` (off) is silent when the called routine puts the object into a variable or a field at once: that takes the reference.
+
+### Refactoring
+- `lazy-init --defer`, `narrow-param` and the fix of `redundant-cast` refuse (`unread-code`) when a name they depend on also stands in an include file or in a left-out branch, which the index has not read. Before, the edit could break another build. The rules `parameter-type-too-wide` and `redundant-cast`, which use the same plan, are silent there.
+
 ## v2.15.0 -- unreleased
 
 ### Forms

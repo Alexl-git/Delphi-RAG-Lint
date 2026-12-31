@@ -147,7 +147,8 @@ type
 /// meaning (ambiguous-type-name); every use is `p.m` read, written or called, or a nil test, with no `with` in the body
 /// (with-body, other-use, no-member-use); each m has a first declaring class in the chain (member-not-in-chain), is
 /// not overloaded (overloaded-member), and an index binding agrees with it (binding-mismatch); the narrow type is not generic (generic-ancestor) and is in scope
-/// or its unit can be added without a cycle (uses-cycle).
+/// or its unit can be added without a cycle (uses-cycle); and no include file and no left-out branch takes the routine as a value or
+/// declares a used member again in a class below the narrow one (unread-code).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ParamTooWide.CollectParamTooWide (DRagLint.Lint.ParamTooWide.pas), DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas)</para>
 /// <para>Calls: DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create, DRagLint.Refactor.NarrowParam.TNarrowPlanner.Run</para>

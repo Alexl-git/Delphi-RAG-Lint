@@ -10,9 +10,11 @@ type
   /// <summary>Takes back findings that say "nobody uses this" about a name that stands in text the rule did not read: a file taken in with
   /// an include directive, or a branch of a conditional that this build leaves out.</summary>
   /// <remarks>Rules: unused-parameter, write-only-local, overwrite-before-read, method-could-be-static, empty-procedure-body (the text of the
-  /// routine counts); unused-global, unused-private-member (the text of the unit); unused-public-symbol (every file of the index). A finding
+  /// routine counts); unused-global, unused-private-member (the text of the unit); unused-public-symbol and unused-global for a name of the
+  /// interface section (every file of the index; a routine that "is only referenced within its own unit": every other file). A finding
   /// whose name does not stand there is kept, so an include file alone silences nothing, except for method-could-be-static and
-  /// empty-procedure-body: they speak of the whole body. An include file that is not found can name anything.</remarks>
+  /// empty-procedure-body: they speak of the whole body. An include file that is not found can name anything, but not one in front of the
+  /// interface section: that is a file of defines.</remarks>
   TUnseenText = class
   public
     /// <summary>Filters the findings of a lint run.</summary>
@@ -28,6 +30,7 @@ implementation
 uses
   System.Classes,
   System.Generics.Collections,
+  System.Math,
   System.RegularExpressions,
   System.StrUtils,
   System.SysUtils,
@@ -40,11 +43,15 @@ uses
 
 const
   RULE_PUBLIC = 'unused-public-symbol';
+  RULE_GLOBAL = 'unused-global';
+  { parts of the two messages }
+  IN_INTERFACE = '(interface section)';
+  OWN_UNIT_ONLY = 'only referenced within its own unit';
   { the name is looked for in the routine of the finding }
   ROUTINE_RULES: array [0..2] of string = ('unused-parameter', 'write-only-local', 'overwrite-before-read');
   { the finding speaks of the whole body }
   BODY_RULES: array [0..1] of string = ('method-could-be-static', 'empty-procedure-body');
-  UNIT_RULES: array [0..1] of string = ('unused-global', 'unused-private-member');
+  UNIT_RULES: array [0..1] of string = (RULE_GLOBAL, 'unused-private-member');
 
 type
   { The unread text of one source file. }
@@ -54,6 +61,7 @@ type
     FLines : TStringList;
     FHidden: THiddenNames;
     FHasAny: Boolean; { a directive that can hide text stands in the file }
+    FHead  : Integer; { line of the word interface; 0 = none }
     function LeftOut(AFirst, ALast: Integer): string;
   public
     constructor Create(const APath: string);
@@ -70,7 +78,15 @@ begin
   if not FileExists(APath) then Exit;
   FLines.Text:= TSourceFile.ReadAllText(APath, TSourcePage.Machine);
   FHasAny:= TRegEx.IsMatch(FLines.Text, '(\{|\(\*)\$(if|i\s|include)', [roIgnoreCase]);
-  if FHasAny then FHidden:= THiddenNames.OfFile(APath);
+  if not FHasAny then Exit;
+  FHidden:= THiddenNames.OfFile(APath);
+  var Head: TRegEx:= TRegEx.Create('^\s*interface\b', [roIgnoreCase]);
+  for var I: Integer:= 0 to FLines.Count - 1 do
+    if Head.IsMatch(FLines[I]) then
+    begin
+      FHead:= I + 1;
+      Break;
+    end;
 end;
 
 destructor TUnseenFile.Destroy;
@@ -103,7 +119,7 @@ begin
   var Last: Integer:= FLines.Count;
   var IsUnit: Boolean:= MatchText(AFinding.RuleId, UNIT_RULES);
   if not IsUnit and not RoutineRows(FPath, AFinding.StartLine, First, Last) then Exit(False);
-  if FHidden.UnreadIn(First, Last) <> '' then Exit(True);
+  if FHidden.UnreadIn(Max(First, FHead), Last) <> '' then Exit(True);
   if MatchText(AFinding.RuleId, BODY_RULES) then
   begin
     for var Hidden: THiddenName in FHidden.Names do
@@ -123,7 +139,8 @@ begin
   try
     for var Finding: TLintFinding in AFindings do
     begin
-      var IsPublic: Boolean:= (AStore is TSQLiteSymbolStore) and SameText(Finding.RuleId, RULE_PUBLIC);
+      var IsPublic: Boolean:= (AStore is TSQLiteSymbolStore) and (SameText(Finding.RuleId, RULE_PUBLIC) or
+        SameText(Finding.RuleId, RULE_GLOBAL) and Finding.Message.Contains(IN_INTERFACE));
       var IsMine: Boolean:= IsPublic or MatchText(Finding.RuleId, ROUTINE_RULES) or MatchText(Finding.RuleId, BODY_RULES) or
         MatchText(Finding.RuleId, UNIT_RULES);
       if not IsMine or (Finding.FilePath = '') then
@@ -143,7 +160,7 @@ begin
         Continue;
       end;
       if Project = nil then Project:= TUnreadText.Create((AStore as TSQLiteSymbolStore).GetConnection);
-      if Project.InProject(Source.NameIn(Finding), umUse) = '' then Kept.Add(Finding);
+      if Project.InProject(Source.NameIn(Finding), umUse, if Finding.Message.Contains(OWN_UNIT_ONLY) then Finding.FilePath else '') = '' then Kept.Add(Finding);
     end;
     Result:= Kept.ToArray;
   finally

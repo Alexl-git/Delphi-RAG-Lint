@@ -56,9 +56,10 @@ type
     /// <summary>The first use of a name in unread text anywhere in the project.</summary>
     /// <param name="pName">The bare name.</param>
     /// <param name="pKind">Which uses count.</param>
+    /// <param name="pNotIn">A file whose own text does not count; '' = every file counts.</param>
     /// <returns>'' when there is none, else the name, the file, the line and why the index does not hold it.</returns>
     /// <remarks>The first call reads every Pascal file of the index.</remarks>
-    function InProject(const pName: string; pKind: TUnreadMention): string;
+    function InProject(const pName: string; pKind: TUnreadMention; const pNotIn: string = ''): string;
     /// <summary>The first use of a name in unread text within some lines of one file, the include files taken in there included.</summary>
     /// <param name="pConn">The index that holds the file: the one of the project or a library index.</param>
     /// <param name="pFileId">files.id in that index.</param>
@@ -191,7 +192,7 @@ begin
   Result:= IsDeclared = (pKind = umDeclared);
 end;
 
-function TUnreadText.InProject(const pName: string; pKind: TUnreadMention): string;
+function TUnreadText.InProject(const pName: string; pKind: TUnreadMention; const pNotIn: string): string;
 begin
   Result:= '';
   LoadProject;
@@ -202,6 +203,7 @@ begin
   for var At: Integer in Lines do
   begin
     var Line: TUnreadLine:= FProject[At];
+    if (pNotIn <> '') and SameText(Line.Place.Path, pNotIn) then Continue;
     for var Hit: TMatch in Word.Matches(Line.Code) do
     begin
       if not IsMention(Line.Code, pName, pKind, Hit.Index) then Continue;

@@ -48,6 +48,10 @@ Each message says what to do about its case. In short:
   `Value` of a task, `TerminateThread`, also inside `with FPump do`
 - a wait with a time limit in a loop that ends only when the thread has ended
 - the thread sets an event or counts down, and something in the unit waits for that event or counter
+- the thread sets a Boolean as its last act, and a loop in the unit goes on until it has that value (2.16):
+  `while FBusy do Sleep(10)`, `repeat .. until FCopier.Done`, or `Finished` of the thread object. A loop that
+  something else can end too, such as `while FBusy and (Rounds < 100) do`, is a wait with a time limit. A flag
+  that is set before the work is done says nothing about the end
 - the thread is handed on: as an argument, into a list, as a result, into another variable, or it gives
   itself to somebody in its constructor. Then other code may wait for it
 - an anonymous thread or a task that is created and never started
