@@ -127,8 +127,8 @@ end;
 
 function TDLV210xsupverbTest.PlanArgs(const pName, pClass, pBase, pMembers: string; const pMode: array of string): TArray<string>;
 begin
-  Result:= ['extract-superclass', '--class', pClass, '--name', pBase, '--members', pMembers,
-    '--db', TPath.Combine(TPath.Combine(FDir, pName), 'xv.sqlite'), '--output-encoding', 'utf8'];
+  Result:= ['extract-superclass', '--class', pClass, '--name', pBase, '--db', TPath.Combine(TPath.Combine(FDir, pName), 'xv.sqlite'), '--output-encoding', 'utf8'];
+  if pMembers <> '' then Result:= Result + ['--members', pMembers];
   for var M: string in pMode do Result:= Result + [M];
 end;
 
@@ -266,6 +266,8 @@ begin
   Assert.AreEqual(2, Cli('main', PlanArgs('main', UNIT_GOLD, 'TGoldBase', GOLD_MEMBERS, ['--plan', '--apply']), Output), 'two modes: ' + Output);
   Assert.AreEqual(2, Cli('main', PlanArgs('main', UNIT_GOLD, 'TGoldBase', GOLD_MEMBERS, ['--apply']), Output), '--apply without --project: ' + Output);
   Assert.AreEqual(2, Cli('main', PlanArgs('main', UNIT_GOLD, 'TGoldBase', '', ['--plan']), Output), 'no members: ' + Output);
+  { ParamStr drops an empty value, so --db becomes the members and the file a word without a flag: refused since 2.16 }
+  Assert.AreEqual(3, Cli('main', ['extract-superclass', '--class', UNIT_GOLD, '--name', 'TGoldBase', '--members', '', '--db', 'xv.sqlite', '--plan'], Output), 'empty members: ' + Output);
   Assert.AreEqual(Before, THashSHA2.GetHashStringFromFile(Src), 'nothing written');
 end;
 
