@@ -21,6 +21,7 @@ uses
   uMicNextNumber in 'server\uMicNextNumber.PAS',
   uMicThreadStorage in 'server\uMicThreadStorage.PAS',
   uMicServerDataService in 'server\uMicServerDataService.PAS',
+  uMicServerListService in 'server\uMicServerListService.PAS',
   uCUSTOMER_SERVER in 'server\uCUSTOMER_SERVER.PAS',
   uORDERS_SERVER in 'server\uORDERS_SERVER.PAS',
   uORDER_ITEM_SERVER in 'server\uORDER_ITEM_SERVER.PAS',

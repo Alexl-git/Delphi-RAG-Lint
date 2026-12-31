@@ -54,6 +54,8 @@ type
     /// <summary>TMyQuery = class(TFDQuery) and TMyMem = class(TFDMemTable), known from the index of the project, get the classes of
     /// FireDAC; without an index the dataset is planned as before.</summary>
     [Test] procedure O2_OwnDescendant;
+    /// <summary>read-dfm stores the class a form states on an own descendant of TFDQuery, once the index of the project knows it (2.15).</summary>
+    [Test] procedure O3_OwnDescendantIsRead;
     /// <summary>Two calculated fields that need each other are named, also when the repository has one of them.</summary>
     [Test] procedure L1_LoopIsNamed;
     /// <summary>Calculated fields that read each other in one direction give no warning.</summary>
@@ -251,7 +253,7 @@ end;
 procedure TDLV314ClassTest.M1_EveryTypeAsMeasured;
 const
   WITH_SIZE = ';TBCDField;TBytesField;TVarBytesField;TStringField;TWideStringField;';
-  ACCEPTED_TOO: array[0..3] of string = ('DECIMAL(1,0)', 'DECIMAL(2,0)', 'DECIMAL(4,0)', 'BLOB SUB_TYPE TEXT CHARACTER SET UTF8');
+  ACCEPTED_TOO: array[0..0] of string = ('BLOB SUB_TYPE TEXT CHARACTER SET UTF8');
   DEFAULT_SIZES: array[0..4] of string = ('TBCDField=4', 'TBytesField=16', 'TVarBytesField=16', 'TStringField=20', 'TWideStringField=20');
 var
   VTypes: TArray<TArray<string>>;
@@ -277,8 +279,7 @@ begin
   begin
     VBlock := FieldBlock(VText, 'qC' + VI.ToString);
     VClass := Found(VBlock, '^object \w+: (\w+)');
-    { DECIMAL up to 4 digits: the import of a DDL file takes it for a SMALLINT, Firebird makes it an INTEGER; both classes open it.
-      A text blob in UTF8: narrow and wide memo open it. }
+    { A text blob in UTF8: narrow and wide memo open it. }
     if (VClass <> VTypes[VI][1]) and not (MatchStr(VTypes[VI][0], ACCEPTED_TOO) and ContainsStr(' ' + VTypes[VI][3] + ' ', ' ' + VClass + ' ')) then
       VWrong := VWrong + NL + VTypes[VI][0] + ': ' + VClass + ', FireDAC gives ' + VTypes[VI][1]
     else if ContainsStr(WITH_SIZE, ';' + VClass + ';') then
@@ -452,6 +453,26 @@ begin
   Make('uOldQ', 'TMyQuery', ['ID TIntegerField', 'PRICE TBCDField|Size = 2'], '');
   Assert.Contains(Write('uOldQ', 'ID,PRICE'), 'uOldQ.dfm q: field classes that FireDAC refuses');
 end;
+
+procedure TDLV314ClassTest.O3_OwnDescendantIsRead;
+const
+  OWN_UNIT = 'unit uOwn;' + NL + 'interface' + NL + 'uses FireDAC.Comp.Client;' + NL + 'type' + NL + '  TMyQuery = class(TFDQuery)' + NL + '  end;' + NL
+    + 'implementation' + NL + 'end.' + NL;
+var
+  VR: TDLRunResult;
+begin
+  Start(DDL_MONEY);
+  TFile.WriteAllText(TPath.Combine(FDir, 'uOwn.pas'), OWN_UNIT, TEncoding.ASCII);
+  Make('uRead', 'TMyQuery', ['ID TIntegerField', 'RATE TFloatField'], '');
+  ReadForm('uRead');
+  Assert.DoesNotContain(Cell('RATE', 'FIELD_PROPS'), 'ClassName', 'control: no index');
+  TDirectory.CreateDirectory(TPath.Combine(FDir, '_D-RAG'));
+  VR := TDLEngine.Run(['index', FDir, '--db', TPath.Combine(FDir, '_D-RAG\own.sqlite')], FDir);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  ReadForm('uRead');
+  Assert.AreEqual('ClassName = TFloatField', Cell('RATE', 'FIELD_PROPS'));
+end;
+
 
 procedure TDLV314ClassTest.O1_OlderFormIsRepaired;
 var

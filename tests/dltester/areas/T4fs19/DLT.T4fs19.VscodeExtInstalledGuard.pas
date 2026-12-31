@@ -267,6 +267,28 @@ begin
   TFile.SetLastWriteTime(pFx.P(pDir + '\drag-lint.cmd'), Now - pAgeMinutes / MinutesPerDay);
 end;
 
+/// <summary>The engine the extension copies from: third_party\dll-win64 of the MAIN work tree, as the retired runner took it. A version
+/// built in a lane work tree is not deployed yet, and no extension can have a copy of it. Without a deployed file: the engine under test.</summary>
+/// <remarks>Reads the .git file of a linked work tree (gitdir: main\.git\worktrees\name); the battery's PATH has no git.</remarks>
+function DeployedEngine: string;
+const
+  KEY = 'gitdir:';
+  LINKED = '/.git/worktrees/';
+begin
+  var Main: string:= TDLPaths.Repo('');
+  var Link: string:= TDLPaths.Repo('.git');
+  if TFile.Exists(Link) then
+  begin
+    var Dir: string:= TFile.ReadAllText(Link).Replace(KEY, '').Trim.Replace('\', '/');
+    var At: Integer:= Dir.IndexOf(LINKED);
+    if At > 0 then
+      Main:= Dir.Substring(0, At).Replace('/', '\');
+  end;
+  Result:= TPath.Combine(Main, 'third_party\dll-win64\drag-lint.exe');
+  if not TFile.Exists(Result) then
+    Result:= TDLPaths.EngineExe;
+end;
+
 procedure TDLT4fs19VscodeInstalledTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -368,7 +390,7 @@ begin
       FRec.Add(IdRealNoVsix, True, 'arm not taken (vsix built)');
       FRec.Add(IdRealTree, Length(R.Fails) = 0, Semi(R.Fails));
     end;
-    var E: TGuardRes:= TestEngineCopies(RealUser, TDLPaths.EngineExe);
+    var E: TGuardRes:= TestEngineCopies(RealUser, DeployedEngine);
     FRec.Add(IdRealEngine, Length(E.Fails) = 0, string.Join('; ', E.Fails));
   end;
 end;

@@ -43,6 +43,9 @@ type
     [Test] procedure OldStorageIsNamed;
     /// <summary>The server units have no finding of any rule but those that hold for each base unit.</summary>
     [Test] procedure ListUnitIsClean;
+    /// <summary>2.15: update-orm --list-delete gives services that are written already List and Delete; the program that calls them
+    /// compiles and runs, and a second run changes nothing.</summary>
+    [Test] procedure UpdateOrmAddsListDelete;
   end;
 
 implementation
@@ -245,6 +248,23 @@ begin
     Json.Free;
   end;
   Assert.AreEqual('', Copy(Left, 1, SHOWN_LEN));
+end;
+
+procedure TDLV314Units.UpdateOrmAddsListDelete;
+begin
+  RowClasses;
+  Services([]);
+  Assert.DoesNotContain(FRig.Fx.Text(UNITS + '\uCUSTOMER_SERVER.PAS'), 'TMicServerListService', 'control');
+  var Update: TArray<string>:= ['update-orm', '--code-dir', FRig.Fx.P(SHARED), '--server-dir', FRig.Fx.P(UNITS), '--list-delete', '--no-manifest',
+    '--no-backup', '--apply'];
+  FRig.Verb(REPO, Update);
+  var Once: string:= FRig.Fx.Text(UNITS + '\uCUSTOMER_SERVER.PAS');
+  Assert.Contains(Once, 'class(TMicServerListService<ImcCUSTOMER>');
+  Assert.Contains(Once, 'function NewRow: ImcCUSTOMER; override;');
+  FRig.Verb(REPO, Update);
+  Assert.AreEqual(Once, FRig.Fx.Text(UNITS + '\uCUSTOMER_SERVER.PAS'), 'a second run');
+  Assert.AreEqual('', Copy(CompileProgram(FRig.Fx, WIN64_BITS, 'ListDelete', FRig.Fx.P(SHARED) + ';' + FRig.Fx.P(UNITS), 'out'), 1, SHOWN_LEN));
+  Assert.Contains(StartOnFirebird(FRig.Fx, 'out', 'ListDelete', SCRIPT), 'ALL OK');
 end;
 
 initialization

@@ -114,6 +114,7 @@ implementation
 uses
   DLT.Beeps,
   DLT.CrashKeep,
+  DLT.FbTurn,
   Vcl.Themes,
   System.IOUtils,
   System.Generics.Collections,
@@ -129,7 +130,7 @@ begin
   inherited Create;
   var Run: TDLTempRun:= TDLTemp.BeginRun;
   var Exe: string:= ExtractFileName(ParamStr(0));
-  FResults:= TDLResultsWriter.Create(TDLResultsWriter.TakePath(Run.Base), Run.RunId, Exe);
+  FResults:= TDLResultsWriter.Create(TDLResultsWriter.TakePath(Run.Base, TPath.Combine(Run.Root, 'children.tsv')), Run.RunId, Exe);
   FProgress:= TDLProgress.Create(Run.RunId, Exe);
   FProgressPath:= TPath.Combine(Run.Root, 'progress.json');
   FRunWatch:= TStopwatch.StartNew;
@@ -272,6 +273,7 @@ end;
 
 procedure TDLRunLogger.OnEndTestFixture(const pThreadId: TThreadID; const pResults: IFixtureResult);
 begin
+  TDLFbTurn.Release(pResults.Fixture.FullName);
   TDLTemp.Run.LeaveFixture((pResults.FailureCount + pResults.ErrorCount) > 0);
   if TStyleManager.IsCustomStyleActive then TStyleManager.TrySetStyle(TStyleManager.SystemStyleName, False);
 end;

@@ -111,6 +111,21 @@ function FieldRepoIndexArgs(const pProjectDb, pLibraryDb: string): string;
 /// <remarks>Pure. One folder is enough: a project can have server units and no client units.</remarks>
 function OrmTwinScope(const pServerDir, pClientDir: string; out pNote: string): Boolean;
 
+/// <summary>OrmTwinScope of Generate DataService Units, which writes the server units: that folder is needed.</summary>
+/// <param name="pServerDir">Folder of the _SERVER units; '' = the user chose none.</param>
+/// <param name="pClientDir">Folder of the _CLIENT units; '' = no client units are written.</param>
+/// <param name="pNote">'' with both folders; else what is left out, or why the run stops.</param>
+/// <returns>True = run; False = stop and show pNote.</returns>
+/// <remarks>Pure.</remarks>
+function DataServiceScope(const pServerDir, pClientDir: string; out pNote: string): Boolean;
+
+/// <summary>The title of the folder question for the _SERVER or _CLIENT units.</summary>
+/// <param name="pKind">'_SERVER' or '_CLIENT'.</param>
+/// <param name="pNeeded">The run stops without this folder.</param>
+/// <returns>The title; it offers to leave the units out only when the folder is not needed.</returns>
+/// <remarks>Pure.</remarks>
+function TwinFolderCaption(const pKind: string; pNeeded: Boolean): string;
+
 /// <summary>The lines of a generator dry run worth a message box: the diff lines
 /// ('--- ', '+++ ', '@@', '-', '+') are dropped.</summary>
 /// <param name="pOutput">The verb's stdout.</param>
@@ -239,6 +254,19 @@ begin
   if not Result then pNote:= 'stopped: no folder chosen for the _SERVER units and none for the _CLIENT units. Nothing was changed.'
   else if pClientDir = '' then pNote:= '_SERVER units only: no folder chosen for the _CLIENT units'
   else if pServerDir = '' then pNote:= '_CLIENT units only: no folder chosen for the _SERVER units';
+end;
+
+function DataServiceScope(const pServerDir, pClientDir: string; out pNote: string): Boolean;
+begin
+  Result:= pServerDir <> '';
+  pNote:= '';
+  if not Result then pNote:= 'stopped: no folder chosen for the _SERVER units, which are written there. Nothing was changed.'
+  else if pClientDir = '' then pNote:= '_SERVER units only: no folder chosen for the _CLIENT units';
+end;
+
+function TwinFolderCaption(const pKind: string; pNeeded: Boolean): string;
+begin
+  Result:= 'Folder of the ' + pKind + ' units ' + (if pNeeded then '(needed)' else '(Cancel: leave them out)');
 end;
 
 function FieldRepoRunSummary(const pOutput: string; pMaxLines: Integer): string;
@@ -457,16 +485,18 @@ begin
   if Result then pDir:= Dir;
 end;
 
-{ Asks for the folders of the _SERVER and _CLIENT units; a cancelled one stays '' and pTitle says so. False = none chosen, the user was told. }
-function PickTwinFolders(const pCommand, pProject: string; out pServerDir, pClientDir: string; var pTitle: string): Boolean;
+{ Asks for the folders of the _SERVER and _CLIENT units; a cancelled one stays '' and pTitle says so. pServerNeeded: the run stops
+  without the first one. False = stopped, the user was told. }
+function PickTwinFolders(const pCommand, pProject: string; pServerNeeded: Boolean; out pServerDir, pClientDir: string; var pTitle: string): Boolean;
 var
   Note: string;
 begin
   pServerDir:= '';
   pClientDir:= '';
-  if PickFolder('Folder of the _SERVER units (Cancel: leave them out)', pProject, GServerDir) then pServerDir:= GServerDir;
-  if PickFolder('Folder of the _CLIENT units (Cancel: leave them out)', pProject, GClientDir) then pClientDir:= GClientDir;
-  Result:= OrmTwinScope(pServerDir, pClientDir, Note);
+  if PickFolder(TwinFolderCaption('_SERVER', pServerNeeded), pProject, GServerDir) then pServerDir:= GServerDir;
+  if (not pServerNeeded or (pServerDir <> '')) and PickFolder(TwinFolderCaption('_CLIENT', False), pProject, GClientDir) then
+    pClientDir:= GClientDir;
+  Result:= if pServerNeeded then DataServiceScope(pServerDir, pClientDir, Note) else OrmTwinScope(pServerDir, pClientDir, Note);
   if not Result then IdeShowMessage(pCommand + ' ' + Note)
   else if Note <> '' then pTitle:= pTitle + ' (' + Note + ')';
 end;
@@ -499,7 +529,7 @@ begin
     Title:= Sub;
     if IdeMessageDlg('Also update the _SERVER and _CLIENT units?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     begin
-      if not PickTwinFolders('Generate / Update ORM Source', Project, ServerDir, ClientDir, Title) then Exit;
+      if not PickTwinFolders('Generate / Update ORM Source', Project, False, ServerDir, ClientDir, Title) then Exit;
     end;
   end;
   RunDryThenApply('repo ' + Title,
@@ -521,7 +551,7 @@ begin
     Exit;
   end;
   Title:= 'repo gen-dataservice';
-  if not PickTwinFolders('Generate DataService Units', Project, ServerDir, ClientDir, Title) then Exit;
+  if not PickTwinFolders('Generate DataService Units', Project, True, ServerDir, ClientDir, Title) then Exit;
   RunDryThenApply(Title,
     FieldRepoCommandLine(Exe, 'gen-dataservice', Project, Trim(FieldRepoGenArgs('', ServerDir, ClientDir, Tables, False) + ' ' + ProjectIndexArgs)), '', '--apply');
 end;

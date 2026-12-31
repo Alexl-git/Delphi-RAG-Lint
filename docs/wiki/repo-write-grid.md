@@ -128,3 +128,5 @@ field, other vendors' grids.
 
 Tests (unit tests on the bytes, the CLI on a schema-6 repository, banded / layout views, and the
 written form compiled and loaded; 1.62: `--columns` and the placed band-less column) and a second test (the dialog's model: the composed DFM text equals the applied bytes for every tick combination).
+
+**Widths (2.15).** `DISPLAY_WIDTH` of a field is a number of characters (`TField.DisplayWidth`). A column gets a `Width` only from the `WIDTH` stored for that grid column, or, for an unbound entry, from its `DISPLAY_WIDTH`, which holds pixels.

@@ -190,7 +190,8 @@ begin
 end;
 
 { every row of the schema tables a --ddl run writes, as text (DL_META left out: it carries time stamps) }
-{ The rows of a repository. VISIBLE of a new field row is True since 2.13.1 and was False before: a row that has pNewVisible reads 'new row' there. }
+{ The rows of a repository. VISIBLE of a new field row is True since 2.13.1 and was False before: a row that has pNewVisible reads 'new row' there.
+  LONG_LABEL and SENSITIVE came with schema 15 (2.15): empty they are left out, as in an older file, a value is shown. }
 function SchemaDump(const pFile, pNewVisible: string): string;
 const
   TABLES: array[0..3] of string = ('DL_FIELDS_INFO', 'DL_CONSTRAINTS', 'DL_GENERATORS', 'DL_DATASETS_INFO');
@@ -213,7 +214,8 @@ begin
         for var i := 0 to VQuery.FieldCount - 1 do
           if SameText(VQuery.Fields[i].FieldName, 'VISIBLE') and SameText(VQuery.Fields[i].AsString, pNewVisible) then
             VLine := VLine + '|new row'
-          else if not SameText(VQuery.Fields[i].FieldName, 'DESCRIPTION') then
+          else if not SameText(VQuery.Fields[i].FieldName, 'DESCRIPTION') and not (VQuery.Fields[i].AsString.IsEmpty and
+            (SameText(VQuery.Fields[i].FieldName, 'LONG_LABEL') or SameText(VQuery.Fields[i].FieldName, 'SENSITIVE'))) then
             VLine := VLine + '|' + VQuery.Fields[i].AsString;
         Result := Result + VLine + sLineBreak;
         VQuery.Next;
@@ -427,7 +429,8 @@ begin
   VRun := Engine(FWork, ['repo', 'import-fields', '--kind', 'firebird', '--conn-file', VConnFile, '--repo', VMissing,
     '--apply']);
   Rec('H6', (VRun.Code = 2) and VRun.Err.Contains('REFUSED ' + CAP_MISSING + ' firebird') and
-    VRun.Err.Contains(FB_ALTERNATIVE) and not TFile.Exists(VMissing), Format('exit %d: %s', [VRun.Code, VRun.Both]));
+    VRun.Err.Contains(FB_ALTERNATIVE) and not TFile.Exists(VMissing), Format('exit %d: %s', [VRun.Code, VRun.Both]) +
+    (if TFile.Exists(TDLPaths.Repo(FIREBIRD_EXE)) then '' else ' MISSING-INPUT ' + FIREBIRD_EXE + ' is not built: DLBattery builds it, unless --no-build'));
 
   { H7: the fake without the cap }
   VRun := WithEnv(FAULTS_ENV, '{"no_field_meta":true}', FWork, ['repo', 'import-fields', '--kind', 'fake',

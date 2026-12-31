@@ -52,6 +52,8 @@ type
     [Test] procedure Extract_RefusesHalfOfAConditional;
     /// <summary>The new routine would stand outside the conditional of the selection.</summary>
     [Test] procedure Extract_RefusesTheInsideOfAConditional;
+    /// <summary>An in-process verb starts as a new process does: what a lint before it left in the parse cache does not count.</summary>
+    [Test] procedure Extract_RefusesAfterALintLeftPreprocessingOn;
     /// <summary>The heading of a method stands in the interface section, which does not see what only the implementation has.</summary>
     /// <param name="pType">The type of the variable.</param>
     /// <param name="pExit">The exit code.</param>
@@ -138,6 +140,8 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  DRagLint.Diagnostics.ParseCache,
+  DRagLint.Preprocess.Types,
   DLT.Engine,
   DLT.WorkDir;
 
@@ -263,6 +267,12 @@ procedure TDLV311StressTest.Extract_RefusesHalfOfAConditional;
 begin
   Put('Halves', 'unit Halves;~interface~implementation~procedure Go;~begin~  Beep;~  {$IFDEF ONE}~  Beep;~  {$ENDIF}~  Beep;~end;~end.~');
   Apply(['extract-method', '--in', FFile, '--from-line', '6', '--to-line', '8', '--name', 'Taken', '--apply', '--no-compile-gate'], EXIT_REFUSED, 'conditional');
+end;
+
+procedure TDLV311StressTest.Extract_RefusesAfterALintLeftPreprocessingOn;
+begin
+  TAstParseCache.SetPreprocess(True, Default(TDefineProfile));  { what an in-process lint leaves behind }
+  Extract_RefusesTheInsideOfAConditional;
 end;
 
 procedure TDLV311StressTest.Extract_RefusesTheInsideOfAConditional;
