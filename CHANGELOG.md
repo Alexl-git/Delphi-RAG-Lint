@@ -34,6 +34,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Refactorings
 - **`change-signature` says what an argument would lose:** the refusal names the call and what it changes, or that this is not known. An argument whose calls are proved to change nothing can now be dropped or moved, also when it is a property with a getter or a call without brackets.
 - **`lazy-init --defer` asks what the start-up code changes.** It refuses when a statement is known to change something outside of the section, and names each call whose effect is not known.
+  Making an object is no such change: a section with only `Words := TStringList.Create;` is planned. A constructor that writes a global or class
+  variable, puts the object into the list of another one or gives `Self` away is refused, also through `inherited Create`, an overridden method or
+  `AfterConstruction`.
 - **Changes are written in the code page of the project.** Repairs, `rename`, the other refactorings, documentation comments, fonts and the field
   repository write a source or form file in its declared page, byte for byte the same outside the change. 2.13 left such files alone. A letter that
   the page does not have is refused with the file, the line and the letter, and nothing is written.
