@@ -2226,6 +2226,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
+      /// <summary>Tells the watchers of the re-index runs this server has started to end, and waits for them. The runs themselves go on.</summary>
+      /// <param name="ATimeoutMs">How long to wait for all together.</param>
+      /// <returns>False when one was still there then: the server must not be freed and the program must end without its finalization.</returns>
+      /// <remarks>For the end of a process that does not free the server. The thread that uses the server must have ended, so that no new run starts.</remarks>
+      function StopWatchers(ATimeoutMs: Cardinal): Boolean;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.CLI.Unreadable.BeginRequestWatch, DRagLint.CLI.Unreadable.NoteRequestError, DRagLint.Core.ControlChannel.BeatBegin, DRagLint.Core.ControlChannel.TControlChannel.BeginWork, DRagLint.Core.ControlChannel.TControlChannel.EndWork, DRagLint.LSP.Server.TLSPServer.DispatchMessage, DRagLint.LSP.Server.TLSPServer.FlushPending, DRagLint.LSP.Server.TLSPServer.QueueUnreadFiles, DRagLint.LSP.Server.TLSPServer.ReadMessageGuarded, DRagLint.LSP.Server.TLSPServer.SendError, DRagLint.LSP.Server.TLSPServer.StandDownTaken, System.Generics.Collections.TQueue.Dequeue, System.JSON.TJSONObject.GetValue, System.StrUtils.MatchText</para>
@@ -3179,6 +3184,18 @@ begin
   FContext:= TLspServerContextAdapter.Create(Self);
   FDeferred:= TQueue<TJSONObject>.Create;
 end; // constructor
+
+function TLSPServer.StopWatchers(ATimeoutMs: Cardinal): Boolean;
+begin
+  FStopEvent.SetEvent;
+  Result:= True;
+  var Start: UInt64:= GetTickCount64;
+  for var Watcher: TThread in FReindexThreads do
+  begin
+    var Spent: UInt64:= GetTickCount64 - Start;
+    if WaitForSingleObject(Watcher.Handle, if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> WAIT_OBJECT_0 then Result:= False;
+  end;
+end;
 
 destructor TLSPServer.Destroy;
 begin

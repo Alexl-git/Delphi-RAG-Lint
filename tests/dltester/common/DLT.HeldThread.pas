@@ -40,6 +40,8 @@ type
     Pid: Cardinal;
     /// <summary>Its main thread.</summary>
     MainThread: Cardinal;
+    /// <summary>The writing end of its standard input, for a step; closed when the step has told the program to end. 0 in HoldIn.</summary>
+    Input: THandle;
     /// <summary>Threads of its own code that have started so far, the main thread not counted.</summary>
     Seen: Integer;
     /// <summary>One line for a message.</summary>
@@ -49,7 +51,7 @@ type
 
   /// <summary>Works the program while it runs, some times a second.</summary>
   /// <param name="ARun">What is known so far.</param>
-  /// <returns>True once it has told the program to end; it is not called again then.</returns>
+  /// <returns>True once it has told the program to end; it is not called again then, and the standard input of the program is closed.</returns>
   /// <remarks>It must not send a message or wait for the program in another way: the program may stand still until this returns.</remarks>
   TDLHeldStep = reference to function(const ARun: TDLHeldRun): Boolean;
 
@@ -223,6 +225,12 @@ begin
   end;
 end;
 
+procedure CloseInput(var ARun: TDLHeldRun);
+begin
+  if ARun.Input <> 0 then CloseHandle(ARun.Input);
+  ARun.Input:= 0;
+end;
+
 { The debug loop; Process and Out.Pid are set. Ends the program at the limit. }
 procedure Loop(var ARun: TDbgRun; const AStep: TDLHeldStep);
 var
@@ -247,6 +255,7 @@ begin
     begin
       Told:= GetTickCount64;
       Last:= Told + END_MS;
+      CloseInput(ARun.Out);
     end;
     var Since: UInt64:= if Told > ARun.HeldAt then Told else ARun.HeldAt;
     var Waits: Boolean:= ARun.Out.Held and not ARun.Out.Released and (ARun.Stop <> nil);
@@ -301,20 +310,19 @@ end;
 
 function RunHeld(const AExe, AArgs, AFolder: string; AWanted: Integer; const AStep: TDLHeldStep; AAtItsEnd: Boolean): TDLHeldRun;
 var
-  Run  : TDbgRun;
-  Info : TProcessInformation;
-  Input: THandle;
+  Run : TDbgRun;
+  Info: TProcessInformation;
 begin
   Run:= Default(TDbgRun);
   Run.Wanted:= AWanted;
   Run.AtItsEnd:= AAtItsEnd;
-  Start(AExe, AArgs, AFolder, DEBUG_ONLY_THIS_PROCESS, Info, Input);
+  Start(AExe, AArgs, AFolder, DEBUG_ONLY_THIS_PROCESS, Info, Run.Out.Input);
   Run.Process:= Info.hProcess;
   Run.Out.Pid:= Info.dwProcessId;
   try
     Loop(Run, AStep);
   finally
-    CloseHandle(Input);
+    CloseInput(Run.Out);
     CloseHandle(Info.hThread);
     CloseHandle(Info.hProcess);
   end;
@@ -341,11 +349,10 @@ end;
 
 function RunFree(const AExe, AArgs, AFolder: string; const AStep: TDLHeldStep): TDLHeldRun;
 var
-  Info : TProcessInformation;
-  Input: THandle;
+  Info: TProcessInformation;
 begin
   Result:= Default(TDLHeldRun);
-  Start(AExe, AArgs, AFolder, 0, Info, Input);
+  Start(AExe, AArgs, AFolder, 0, Info, Result.Input);
   Result.Pid:= Info.dwProcessId;
   Result.MainThread:= Info.dwThreadId;
   try
@@ -357,6 +364,7 @@ begin
       begin
         Told:= GetTickCount64;
         Last:= Told + END_MS;
+        CloseInput(Result);
       end;
     Result.Ms:= GetTickCount64 - Began;
     if Told > 0 then Result.EndMs:= GetTickCount64 - Told;
@@ -364,7 +372,7 @@ begin
     if Result.Hung then TerminateProcess(Info.hProcess, 1)
     else GetExitCodeProcess(Info.hProcess, Result.ExitCode);
   finally
-    CloseHandle(Input);
+    CloseInput(Result);
     CloseHandle(Info.hThread);
     CloseHandle(Info.hProcess);
   end;

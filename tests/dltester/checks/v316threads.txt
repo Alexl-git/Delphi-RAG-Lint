@@ -6,6 +6,8 @@ TDLTV316threadsEndsTest.Editor_Held
 TDLTV316threadsEndsTest.Editor_Often
 TDLTV316threadsEndsTest.LintAll_Held
 TDLTV316threadsEndsTest.LintAll_Often
+TDLTV316threadsEndsTest.Proxy_ReindexWatcher
+TDLTV316threadsEndsTest.Proxy_RelayError
 TDLTV316threadsEndsTest.Viewer_Held
 TDLTV316threadsEndsTest.Viewer_Often
 TDLTV316threadsEndsTest.Wait_ServesTheThread

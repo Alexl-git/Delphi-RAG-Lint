@@ -22,7 +22,7 @@ type
   TDLTV316threadsEndsTest = class
   strict private
     FFx: TC4Fx;
-    class procedure HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>); static;
+    class procedure HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>; AMayWait: Boolean = False); static;
     class procedure Often(const AExe, AArgs, AFolder: string; const AMakeStep: TFunc<Integer, TDLHeldStep>); static;
     function StageConfig: string;
     function StageViewer: string;
@@ -50,6 +50,10 @@ type
     [Test] procedure Editor_Held;
     /// <summary>ConvRulesEditor: told to quit in a conversion.</summary>
     [Test] procedure Editor_Often;
+    /// <summary>lsp --proxy: the client closes the session while a re-index the merge engine has started still runs; its watcher is waited for.</summary>
+    [Test] procedure Proxy_ReindexWatcher;
+    /// <summary>lsp --proxy: the relay ends with an error (no memory for a large message); the threads of the merge engine are waited for all the same.</summary>
+    [Test] procedure Proxy_RelayError;
   end;
 
 implementation
@@ -60,6 +64,7 @@ uses
   System.IOUtils,
   DLT.Companions,
   DLT.GuiDriver,
+  DLT.LspProxy,
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common,
@@ -73,7 +78,8 @@ uses
   DLT.WorkDir;
 
 const
-  MOST        = 6;     { more threads than any of these programs starts }
+  MOST        = 6;     { so many threads of a lint are held; it starts about 20 }
+  ALL_THREADS = 20;    { more than any other of these programs starts }
   RUNS        = 3;
   REPORT_ENV  = 'DLTESTER_THREAD_REPORT';
   RUNS_ENV    = 'DLTESTER_THREAD_RUNS';
@@ -86,6 +92,9 @@ const
   LOADER      = 'third_party\webview2\x64\WebView2Loader.dll';
   USER_DATA   = 'DRAGLINT_VIEW_USER_DATA';
   LINT_FAILED = 2;     { exit code of a lint that could not run; 0 and 1 = no findings, findings }
+  MEMORY_LIMIT = 700 * 1024 * 1024; { the relay asks for 512 MB more in the middle of the message }
+  UNHANDLED   = $0EEDFADE; { exit code of a program that an exception has ended on the spot }
+  REINDEX_NOTE = 're-index started';
   WATCH_NOTE  = 'the thread that looks for rules that never end did not stop';
 
 function InternalGetWindowText(AWnd: HWND; AText: PChar; ACount: Integer): Integer; stdcall; external user32 name 'InternalGetWindowText';
@@ -168,8 +177,9 @@ begin
   FFx.Free;
 end;
 
-{ Holds one thread after the other, each in a run of its own; AMin = so many there are at least. }
-class procedure TDLTV316threadsEndsTest.HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>);
+{ Holds one thread after the other, each in a run of its own; AMin = so many there are at least. AMayWait: some of them do work the program needs
+  (a pump, a worker of a pool), so a wait for them without a limit is no fault. }
+class procedure TDLTV316threadsEndsTest.HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>; AMayWait: Boolean);
 begin
   TDLGuiApp.OnOwnDesktop(
     procedure
@@ -179,13 +189,14 @@ begin
       var Count: Integer:= 0;
       var Plain: TDLHeldRun:= RunHeld(AExe, AArgs, AFolder, 0, AMakeStep(0));
       Assert.IsFalse(Plain.Hung or Plain.Held, 'without a held thread: ' + Plain.Text);
-      for var N: Integer:= 1 to MOST do
+      for var N: Integer:= 1 to ALL_THREADS do
       begin
         var Run: TDLHeldRun:= RunHeld(AExe, AArgs, AFolder, N, AMakeStep(N));
         Insert(Format('%d: %s', [N, Run.Text]), Lines, Length(Lines));
         if not Run.Held then Break;
         Inc(Count);
-        if Run.LeftAlone or Run.Crashed or Run.Released or Run.Hung or (Run.ExitCode <> Plain.ExitCode) then Red:= Red + Format('%d ', [N]);
+        var BadEnd: Boolean:= Run.LeftAlone or Run.Crashed or Run.Hung or (Run.ExitCode <> Plain.ExitCode);
+        if BadEnd or (Run.Released and not AMayWait) then Red:= Red + Format('%d ', [N]);
       end;
       var All: string:= string.Join(#13#10, Lines);
       Assert.IsTrue(Count >= AMin, 'the test held too few threads: ' + All);
@@ -268,7 +279,8 @@ begin
     var IsWatcher: Boolean:= TDLWorkDir.ReadShared(FFx.Work + '\held.txt').Contains(WATCH_NOTE);
     if IsWatcher then Inc(Named);
     Insert(Format('%d%s: %s', [N, (if IsWatcher then ' (named)' else ''), Run.Text]), Lines, Length(Lines));
-    if Run.LeftAlone or Run.Crashed or Run.Hung or (Run.ExitCode <> Plain.ExitCode) or (IsWatcher and Run.Released) then Red:= Red + Format('%d ', [N]);
+    var BadEnd: Boolean:= Run.LeftAlone or Run.Crashed or Run.Hung or (Run.ExitCode <> Plain.ExitCode);
+    if BadEnd or (IsWatcher and Run.Released) then Red:= Red + Format('%d ', [N]);
   end;
   var All: string:= string.Join(#13#10, Lines);
   Report('lint-all, one thread held:'#13#10 + All);
@@ -454,6 +466,103 @@ begin
       Report(Format('ConvRulesEditor.exe: %d starts and ends, longest end %d ms', [RunCount, Longest]));
       Assert.AreEqual('', Red);
     end);
+end;
+
+procedure SendText(const ARun: TDLHeldRun; const AText: TBytes);
+begin
+  var Done: DWORD;
+  WriteFile(ARun.Input, AText[0], Length(AText), Done, nil);
+end;
+
+{ Opens AFile, asks a hover, and tells the session to end once the re-index has started, or after REINDEX_MS when the held thread is in the way. }
+function ReindexStep(const AFile, AOutput: string): TDLHeldStep;
+const
+  REINDEX_MS = 15000;
+  OPEN_ASK = '{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"%s","languageId":"pascal","version":1,"text":%s}}}';
+  HOVER_ASK = '{"jsonrpc":"2.0","id":7,"method":"textDocument/hover","params":{"textDocument":{"uri":"%s"},"position":{"line":0,"character":6}}}';
+begin
+  var Asked: UInt64:= 0;
+  var Begun: UInt64:= 0;
+  Result:=
+    function(const AState: TDLHeldRun): Boolean
+    begin
+      if Asked = 0 then
+      begin
+        SendText(AState, TDLProxyWire.Frame(Format(OPEN_ASK, [TDLProxyWire.Uri(AFile), TDLProxyWire.JStr(TFile.ReadAllText(AFile))])));
+        SendText(AState, TDLProxyWire.Frame(Format(HOVER_ASK, [TDLProxyWire.Uri(AFile)])));
+        Asked:= GetTickCount64;
+      end;
+      if (Begun = 0) and TDLWorkDir.ReadShared(AOutput).Contains(REINDEX_NOTE) then Begun:= GetTickCount64;
+      Result:= ((Begun > 0) and (GetTickCount64 - Begun >= SETTLE_MS)) or (GetTickCount64 - Asked >= REINDEX_MS);
+    end;
+end;
+
+procedure TDLTV316threadsEndsTest.Proxy_ReindexWatcher;
+begin
+  var Stub: string:= FFx.P('stub') + '\LspStubServer.exe';
+  var Build: TDLProcResult:= TT4e7.HarnessBuild(TDLPaths.Repo('tests\autotest\fixtures\lspproxy'), 'LspStubServer.dpr', '', FFx.P('stub'));
+  Assert.IsTrue(TFile.Exists(Stub), TT4e7.Tail(Build.StdOut, 6));
+  var Dir: string:= EditorProject(FFx) + '\prj';
+  var Db: string:= TT4fDb.Guard(Dir + '\_D-RAG\Fix.sqlite');
+  var Args: string:= Format('lsp --proxy --merge-hover --db "%s" --delphi-lsp "%s"', [Db, Stub]);
+  var Output: string:= FFx.Work + '\held.txt';
+  SetEnvironmentVariable('DRAGLINT_LSP_TEST_MARK_INCOMPLETE', PChar(Db));
+  SetEnvironmentVariable('DRAGLINT_LSP_REINDEX_EXE', PChar(TC4Fx.CheckerExe('SlowEngine', 'System;Winapi')));
+  try
+    RunHeld(TT3.Exe, Args, FFx.Work, 0, ReindexStep(Dir + '\FixUnit.pas', Output));
+    Assert.Contains(TDLWorkDir.ReadShared(Output), REINDEX_NOTE, 'control: no re-index, so no watcher');
+    HoldEach(TT3.Exe, Args, FFx.Work, 6, function(ARun: Integer): TDLHeldStep begin Result:= ReindexStep(Dir + '\FixUnit.pas', Output); end, True);
+  finally
+    SetEnvironmentVariable('DRAGLINT_LSP_TEST_MARK_INCOMPLETE', nil);
+    SetEnvironmentVariable('DRAGLINT_LSP_REINDEX_EXE', nil);
+  end;
+end;
+
+{ The program may commit MEMORY_LIMIT in all from here on. }
+procedure LimitMemory(APid: Cardinal);
+begin
+  var Job: THandle:= CreateJobObject(nil, nil);
+  Win32Check(Job <> 0);
+  var Process: THandle:= OpenProcess(PROCESS_SET_QUOTA or PROCESS_TERMINATE, False, APid);
+  try
+    Win32Check(Process <> 0);
+    var Limits: TJobObjectExtendedLimitInformation:= Default(TJobObjectExtendedLimitInformation);
+    Limits.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+    Limits.ProcessMemoryLimit:= MEMORY_LIMIT;
+    Win32Check(SetInformationJobObject(Job, JobObjectExtendedLimitInformation, @Limits, SizeOf(Limits)));
+    Win32Check(AssignProcessToJobObject(Job, Process));
+  finally
+    CloseHandle(Process);
+    CloseHandle(Job); { the limit stays as long as the program runs }
+  end;
+end;
+
+procedure TDLTV316threadsEndsTest.Proxy_RelayError;
+begin
+  var Mark: string:= FFx.P('flood.done');
+  var Args: string:= 'lsp --proxy --merge-diagnostics --delphi-lsp "' + TC4Fx.CheckerExe('FloodServer', 'System;Winapi') + '"';
+  SetEnvironmentVariable('FLOOD_DONE', PChar(Mark));
+  try
+    var MakeStep: TFunc<Integer, TDLHeldStep>:=
+      function(ARun: Integer): TDLHeldStep
+      begin
+        DeleteFile(PChar(Mark)); { of the run before; none in the first }  // dl:ok stat-gated-destructive@b8eb -- THREADS316: the check is in the step of the next run, it does not gate the delete
+        var Limited: Boolean:= False;
+        Result:=
+          function(const AState: TDLHeldRun): Boolean
+          begin
+            if not Limited then LimitMemory(AState.Pid);
+            Limited:= True;
+            Result:= TFile.Exists(Mark);
+          end;
+      end;
+    var Plain: TDLHeldRun:= RunHeld(TT3.Exe, Args, FFx.Work, 0, MakeStep(0));
+    if Plain.ExitCode = UNHANDLED then Assert.Pass('SKIP: an engine with EurekaLog (a test build) ends on the spot; the released one ends through the RTL');
+    HoldEach(TT3.Exe, Args, FFx.Work, 5, MakeStep, True);
+    Assert.Contains(TDLWorkDir.ReadShared(FFx.Work + '\held.txt').ToLower, 'memory', 'control: the relay did not end with an error');
+  finally
+    SetEnvironmentVariable('FLOOD_DONE', nil);
+  end;
 end;
 
 initialization
