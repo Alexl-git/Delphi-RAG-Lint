@@ -87,7 +87,8 @@ type
     /// <param name="pPath">The log.</param>
     /// <returns>'' when there is no such file.</returns>
     /// <exception cref="EFOpenError">The file is there and cannot be opened.</exception>
-    /// <remarks>Closing the job ends a tree, but Windows does not wait for it: a plain read then failed and ended the whole battery.</remarks>
+    /// <remarks>Closing the job ends a tree, but Windows does not wait for it: a plain read then failed and ended the whole battery.
+    /// So did one byte that is no UTF-8 (a program that writes ANSI, or half a character of a line being written): it reads as U+FFFD.</remarks>
     class function ReadLog(const pPath: string): string; static;
     /// <summary>Quotes one argument for a Windows command line (MSVC rules).</summary>
     /// <param name="pArg">The raw argument.</param>
@@ -283,7 +284,13 @@ begin
     var B: TBytes;
     SetLength(B, S.Size);
     if Length(B) > 0 then S.ReadBuffer(B[0], Length(B));
-    Result:= TEncoding.UTF8.GetString(B);
+    { TEncoding.UTF8 raises on a wrong byte; without that flag Windows puts U+FFFD in its place }
+    var Lenient: TEncoding:= TMBCSEncoding.Create(CP_UTF8, 0, 0);
+    try
+      Result:= Lenient.GetString(B);
+    finally
+      Lenient.Free;
+    end;
   finally
     S.Free;
   end;
