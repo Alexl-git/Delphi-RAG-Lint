@@ -29,7 +29,7 @@ type
     class procedure Build(const pDir: string);
     function CopyOfTiers(const pName: string): string;
     class procedure BuildTiers(const pDir: string);
-    procedure Generate(const pDir: string);
+    class procedure Generate(const pDir: string);
     function Skipped: Boolean;
   public
     /// <summary>Looks for the library and makes the scratch folder.</summary>
@@ -223,7 +223,7 @@ begin
 end;
 
 { Runs the first commands under "Write the units again". }
-procedure TDLTV313OrderDeskTest.Generate(const pDir: string);
+class procedure TDLTV313OrderDeskTest.Generate(const pDir: string);
 const
   HEADING = '## Write the units again';
   FENCE = '```';
