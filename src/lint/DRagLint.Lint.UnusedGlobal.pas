@@ -587,6 +587,7 @@ var
   function IsForTheLinker(const ASym: TSymbol): Boolean;
   const
     LINKED_KINDS: array[0..3] of string = ('function', 'procedure', 'const', 'var');
+    MAX_ASCII = #127; { a byte above it is no letter of a linker name }
   begin
     if not SameText(ASym.Section, SECTION_IMPL) or not MatchStr(KindOf[ASym.Id], LINKED_KINDS) then Exit(False);
     var Bytes: string:= LinkedObjects(ASym);
@@ -599,7 +600,7 @@ var
     while (P > 0) and not Result do
     begin
       Result:= ((P = 1) or not CharInSet(Bytes[P - 1], ['A'..'Z', 'a'..'z']))
-        and ((P + Length(Name) > Length(Bytes)) or not CharInSet(Bytes[P + Length(Name)], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+        and ((P + Length(Name) > Length(Bytes)) or (Bytes[P + Length(Name)] > MAX_ASCII) or not IsNameChar(Bytes[P + Length(Name)]));
       P:= Pos(Name, Bytes, P + 1);
     end;
   end;
