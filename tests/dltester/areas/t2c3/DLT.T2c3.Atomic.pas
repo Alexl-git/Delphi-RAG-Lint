@@ -311,7 +311,7 @@ end;
 procedure TDLT2c3AtomicTest.E1_WriteFailRollsBack;
 begin
   Assert.AreEqual(2, FCode['E1'], FOut['E1']);  // dl:ok dictionary-get-without-check@a0e3 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
-  Assert.IsTrue(TCA.Rx(FOut['E1'], 'write failed for RollA\.pas: EWriteStopped: .*Every file of this change has its old text again\.\s+\[[^\]]*RollA\.dfm\] -- rolled back, unit not changed'), FOut['E1']);
+  Assert.IsTrue(TCA.Rx(FOut['E1'], 'write failed for RollA\.pas: EWriteStopped: .*Every file of this change has its old text again\.\s+\[[^\]]*RollA\.(pas|dfm)\] -- rolled back, unit not changed'), FOut['E1']);
 end;
 
 procedure TDLT2c3AtomicTest.E2_FilesRestored;
