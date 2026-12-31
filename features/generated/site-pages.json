@@ -812,7 +812,7 @@
     "version": "2.12.0"
   },
   "features/lazy-init.md": {
-    "hash": "710b35abc1326d07f793ba4bb4904776d80b70eec943c0d2cbd2dd6eb2f3c244",
+    "hash": "04fcce952e7a344f62059708768d8feb0d49c2016f1b948066dccd8c5cbfcfa2",
     "version": "2.14.0"
   },
   "features/library-drift-check.md": {

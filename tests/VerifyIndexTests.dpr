@@ -328,6 +328,7 @@ uses
   DRagLint.Lint.EffectFilter in '..\src\lint\DRagLint.Lint.EffectFilter.pas',
   DRagLint.Lint.EffectRules in '..\src\lint\DRagLint.Lint.EffectRules.pas',
   DRagLint.Query.Effects in '..\src\query\DRagLint.Query.Effects.pas',
+  DRagLint.Query.Effects.Maker in '..\src\query\DRagLint.Query.Effects.Maker.pas',
   DRagLint.Refactor.RedundantCast in '..\src\refactor\DRagLint.Refactor.RedundantCast.pas',
   DRagLint.Convert.GlyphExpr in '..\src\report\DRagLint.Convert.GlyphExpr.pas',
   DRagLint.Convert.PropCache in '..\src\report\DRagLint.Convert.PropCache.pas',
