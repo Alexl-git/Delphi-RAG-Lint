@@ -194,6 +194,7 @@ end;
 function SchemaDump(const pFile, pNewVisible: string): string;
 const
   TABLES: array[0..3] of string = ('DL_FIELDS_INFO', 'DL_CONSTRAINTS', 'DL_GENERATORS', 'DL_DATASETS_INFO');
+  SCHEMA_15: array[0..1] of string = ('LONG_LABEL', 'SENSITIVE'); { the old engine has no such column: a run on a DDL script leaves it empty }
 var
   VConn: TFDConnection;
   VQuery: TFDQuery;
@@ -213,6 +214,7 @@ begin
         for var i := 0 to VQuery.FieldCount - 1 do
           if SameText(VQuery.Fields[i].FieldName, 'VISIBLE') and SameText(VQuery.Fields[i].AsString, pNewVisible) then
             VLine := VLine + '|new row'
+          else if MatchText(VQuery.Fields[i].FieldName, SCHEMA_15) and VQuery.Fields[i].IsNull then Continue
           else if not SameText(VQuery.Fields[i].FieldName, 'DESCRIPTION') then
             VLine := VLine + '|' + VQuery.Fields[i].AsString;
         Result := Result + VLine + sLineBreak;
