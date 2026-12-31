@@ -179,7 +179,7 @@
 	.TRec.V1
 	.TRec.V2
 	.TRec.W1
-	.exactly 21 field rows (no duplicates)
+	.exactly 23 field rows (no duplicates)
 	.index exits 0
 	.params X1,X2,S1,S2 = 4 rows
 	.symbol rows were read
