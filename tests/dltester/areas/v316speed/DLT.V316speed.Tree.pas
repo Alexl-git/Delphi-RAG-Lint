@@ -154,7 +154,7 @@ end;
 
 procedure TDLTV316speedTreeTest.NodesOfATypeAsInAWalk;
 const
-  TYPES: array[0..4] of string = ('defProc', 'exprCall', 'identifier', 'if', 'noSuchType');
+  TYPES: array[0..5] of string = ('defProc', 'exprCall', 'identifier', 'if', 'kEnd' { the last node of a routine }, 'noSuchType');
 begin
   var Tree: TTSTree:= SampleTree(1);
   var Routines: TList<TTSNode>:= TList<TTSNode>.Create;
