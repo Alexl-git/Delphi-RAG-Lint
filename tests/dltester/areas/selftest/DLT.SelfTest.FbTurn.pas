@@ -44,6 +44,11 @@ type
     [TestCase('WithoutTheTurn', '1,1,Timeout,False,True')]
     [TestCase('OtherMessage', '1,1,Lock,True,False')]
     procedure StoodStillIsRepeated(pFaults, pStarts: Integer; const pSaid: string; pHasTurn, pIsTimeout: Boolean);
+    /// <summary>The half-made database that a failed create leaves is removed before the repeat, also when only a script names it (isql -i). A
+    /// database that was there before stays.</summary>
+    [Test] procedure HalfMadeDatabaseOfAScriptIsRemoved;
+    /// <summary>The programs of the PC that have a DLL loaded are named with process number and file; this process is left out.</summary>
+    [Test] procedure ProgramsWithADllAreNamed;
   end;
 
 implementation
@@ -206,6 +211,31 @@ begin
   var R: TDLProcResult:= TDLProcess.Run(Child, [Count, pFaults.ToString, if pIsTimeout then TIME_OUT else OTHER, TPath.ChangeExtension(FReady, '.fdb')]);
   Assert.AreEqual(pStarts, Integer(TFile.GetSize(Count)), 'starts');
   Assert.Contains(R.StdOut, pSaid);
+end;
+
+procedure TDLFbTurnCases.HalfMadeDatabaseOfAScriptIsRemoved;
+const
+  TIME_OUT = 'Timeout when waiting callback from other process.';
+begin
+  var Child: string:= TC4Fx.CheckerExe('FbStandsChild', 'Winapi;System;System.Win', 'dcc64');
+  var Count: string:= TPath.ChangeExtension(FReady, '.count');
+  var Script: string:= TPath.ChangeExtension(FReady, '.sql');
+  var Older: string:= TPath.Combine(TPath.GetDirectoryName(FReady), 'older.fdb');
+  TFile.WriteAllText(Script, TPath.ChangeExtension(FReady, '.fdb'));
+  TFile.WriteAllText(Older, 'whole');
+  TDLFbTurn.Take;
+  var R: TDLProcResult:= TDLProcess.Run(Child, [Count, '1', TIME_OUT, Script]);
+  Assert.Contains(R.StdOut, 'created');
+  Assert.IsTrue(TFile.Exists(Older), 'a database from before was removed');
+end;
+
+procedure TDLFbTurnCases.ProgramsWithADllAreNamed;
+begin
+  StartHolder;
+  var Named: string:= TDLFbTurn.ProgramsWith(['kernel32.dll']);
+  Assert.Contains(Named, Format('pid %d %s', [GetProcessId(FChild), ParamStr(0)]));
+  Assert.IsFalse(Named.Contains(Format('pid %d ', [GetCurrentProcessId])), 'this process itself');
+  Assert.AreEqual('', TDLFbTurn.ProgramsWith(['no-such-library.dll']));
 end;
 
 initialization  TDUnitX.RegisterTestFixture(TDLFbTurnCases);
