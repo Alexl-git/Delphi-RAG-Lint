@@ -8,6 +8,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Translation
 - **`export-texts` writes every text a program can show into one table that Excel opens**: captions, hints and lists of the forms (text and binary, inherited forms, frames, components of other makers), labels, long labels, captions and value texts of the field repository, and the texts in the code. Each text has its place, a key that stays when other texts change, and a hash that shows later that it was changed itself. Names of fields, SQL, fonts and settings are marked, not hidden; passwords are masked in every column, also when only the name beside them says that they are one. The note names what must stay in a translation (`keep %s, %d`). Read-only, without an index, nothing is sent anywhere. Page: docs/wiki/export-texts.md.
 
+### Command line
+- **An empty value is refused**, for example `--members ""`: exit code 3 (`repo` commands 1), and the message names the option. Before, the empty value was dropped and the option behind it became the value. `--enable ""` and `--disable ""` still mean none.
+- **`check-init --max-seconds` keeps its limit** for a field with many readers. One walk over the callers did not look at the clock and took more than a second longer on a large index.
+- **`lint-all --jobs` leaves no scan process behind** when it is ended at the moment it starts one.
+- **`sql` stopped by its time cap** says `stopped after 10 s, no complete answer` (exit code 2 as before). With `--json`, stdout now has an object with `error` and
+  `message` and no `rows`; it was empty, which a script could read as "no rows".
+- **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.
+  A `--wait` that is no whole number is an error (exit code 3); it also meant 5 seconds.
+- **A time of 0 is refused**, also a negative one or a word: `ide-release --seconds` and `--timeout-ms` of `sql`, `verify-edit`, `verify-index` and `typefacts`. Before, the default time was used without a word.
+
 ### Forms
 - **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
   becomes as large as its controls need when there is room around it, and what stands behind it moves. A control that fills the rest gives at most a quarter of its size.

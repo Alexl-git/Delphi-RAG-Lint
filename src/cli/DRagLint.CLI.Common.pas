@@ -124,7 +124,8 @@ type
     ExeDir          : string        ; // --exe-dir <folder>: `stop-now` asks only engines whose exe is in this folder (2.6)
     ExeDirSet       : Boolean       ; // --exe-dir was given, whatever its value: an empty one is refused, never read as "every engine"
     GainSince       : string        ; // --since <yyyy-mm-dd>: `gain` skips usage-log lines older than this
-    WaitSeconds     : Integer       ; // --wait N: `stop-now` graceful deadline per engine (default 5)
+    WaitSeconds     : Integer       ; // --wait N: `stop-now` graceful deadline per engine; read it only when WaitGiven (0 = ask once, do not wait)
+    WaitGiven       : Boolean       ; // --wait was given; without it the default of 5 s holds
     ForceKill       : Boolean       ; // --force: `stop-now` escalates to TerminateProcess -- only after a refusal
     SqlQuery        : string        ; // --query "SELECT ...": the one statement `sql` runs
     TimeoutMs       : Integer       ; // --timeout-ms N: `sql` wall-clock cap (default 10000)

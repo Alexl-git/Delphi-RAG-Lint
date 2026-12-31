@@ -806,6 +806,9 @@ begin
   Opts.Sample:= FlagInt('--sample', 0);
   Opts.Seed:= FlagInt('--seed', 0);
   Opts.WarmupMs:= FlagInt('--warmup-ms', -1);
+  var Wait: string;
+  if FlagValue('--timeout-ms', Wait) and (StrToIntDef(Wait, 0) < 1) then
+    Exit(Fail('--timeout-ms must be a whole number of milliseconds, 1 or more, got: ' + Wait));
   FlagValue('--delphi-lsp-config', Opts.ConfigPath);
   if Opts.Sample < 0 then raise EVerifyUsage.Create('--sample must be at least 1');
   Result:= RunVerifyIndex(Opts);

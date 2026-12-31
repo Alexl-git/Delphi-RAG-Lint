@@ -20,6 +20,8 @@ type
     [Test] procedure DllsFitTheTester;
     /// <summary>A 32-bit child gets the x86 half of the private Firebird, a 64-bit child the root; the tester keeps its own values. Control: a root without the x86 engine changes nothing.</summary>
     [Test] procedure ChildGetsItsFirebird;
+    /// <summary>A program that is started while FIREBIRD names a private Firebird waits for the turn, however old the copy is. Control: without it there is no turn.</summary>
+    [Test] procedure ProgramWithAFirebirdTakesTheTurn;
     /// <summary>No area makes a private Firebird of its own: only TDLFbScratch.Embed knows what the 32-bit engine needs. Control: DLT.FbScratch itself is found.</summary>
     [Test] procedure OneUnitMakesTheFirebird;
     /// <summary>A file that is held for a moment is copied; a held target with the same bytes is left; one held for longer, a held target with other bytes, and one that is not there, is an error that names it.</summary>
@@ -38,6 +40,7 @@ uses
   System.Classes,
   System.IOUtils,
   DLT.Companions,
+  DLT.FbTurn,
   DLT.Paths,
   DLT.Process,
   DLT.Temp;
@@ -109,6 +112,31 @@ begin
     Assert.AreEqual(Root, GetEnvironmentVariable('FIREBIRD'), 'the tester''s own FIREBIRD');
     Assert.AreEqual(OldPath, GetEnvironmentVariable('PATH'), 'the tester''s own PATH');
   finally
+    SetEnvironmentVariable('FIREBIRD', if OldRoot = '' then nil else PChar(OldRoot));
+  end;
+end;
+
+procedure TDLCompanionCases.ProgramWithAFirebirdTakesTheTurn;
+begin
+  var Root: string:= TDLTemp.NewTestDir(FIXTURE, 'fbturn');
+  TDirectory.CreateDirectory(TPath.Combine(Root, 'plugins'));
+  TFile.WriteAllText(TPath.Combine(Root, 'plugins\engine13.dll'), 'x');
+  var OldRoot: string:= GetEnvironmentVariable('FIREBIRD');
+  { a mutex of this test: the real turn of the PC is not touched }
+  SetEnvironmentVariable(TDLFbTurn.ENV_NAME, PChar(Format('Local\dltester-companions-%d', [GetCurrentProcessId])));
+  try
+    SetEnvironmentVariable('FIREBIRD', nil);
+    FirebirdOf(Windows64('cmd.exe'));
+    Assert.IsFalse(TDLFbTurn.Held, 'control: no private Firebird');
+    SetEnvironmentVariable('FIREBIRD', PChar(Root));
+    FirebirdOf(Windows64('cmd.exe'));
+    Assert.IsTrue(TDLFbTurn.Held, 'Run');
+    TDLFbTurn.Release; { as the end of a fixture does }
+    FirebirdOfAsync(Windows64('cmd.exe'));
+    Assert.IsTrue(TDLFbTurn.Held, 'TDLAsyncProcess');
+  finally
+    TDLFbTurn.Release;
+    SetEnvironmentVariable(TDLFbTurn.ENV_NAME, nil);
     SetEnvironmentVariable('FIREBIRD', if OldRoot = '' then nil else PChar(OldRoot));
   end;
 end;

@@ -300,7 +300,7 @@ const
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
     (Name: 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';       Purpose: 'test hook: delay per indexed file'),
     (Name: 'DRAGLINT_TEST_LINT_FILE_DELAY_MS';        Purpose: 'test hook: delay per linted file'),
-    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, cut/<n>, memory/<n> or phase/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end, raises in a project-wide pass'),
+    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, held/<n>, cut/<n>, memory/<n> or phase/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end, raises in a project-wide pass'),
     (Name: 'DRAGLINT_TEST_LINT_SCAN_MB';              Purpose: 'test hook: lint-all --jobs: memory limit per scan process in MB'),
     (Name: 'DRAGLINT_TEST_MAX_PIECE_CHARS';           Purpose: 'test hook: longest piece of text (characters) a document writer may emit at once'),
     (Name: 'DRAGLINT_TEST_METRIC_ALGO_BUMP';          Purpose: 'test hook: bumps the routine-metric marker hash version'),
@@ -1511,6 +1511,9 @@ begin
     begin
       Inc(i);
       Result.HoldSeconds:= StrToIntDef(ParamStr(i), 0);
+      { 0 stands for "not given": a typed 0, a negative or a word used to hold for the default time }
+      if Result.HoldSeconds < 1 then
+        raise Exception.CreateFmt('--seconds must be a whole number of seconds, 1 or more, got: %s', [ParamStr(i)]);
     end
     else if A = '--resume' then Result.Resume:= True
     else if A = '--status' then Result.StatusOnly:= True
@@ -1528,7 +1531,10 @@ begin
     else if (A = '--wait') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0);
+      Result.WaitSeconds:= StrToIntDef(ParamStr(i), -1);
+      if Result.WaitSeconds < 0 then
+        raise Exception.CreateFmt('--wait must be a whole number of seconds, 0 or more (0 = ask once, do not wait), got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception@1ad0 -- ParseArgs' contract: every bad argument raises Exception, DoRun maps it to exit 3 (cf. --merge-budget-ms)
+      Result.WaitGiven:= True;
     end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin
@@ -1545,6 +1551,7 @@ begin
     begin
       Inc(i);
       Result.TimeoutMs:= StrToIntDef(ParamStr(i), 0);
+      if Result.TimeoutMs < 1 then Result.TimeoutMs:= -1; // given and no time; 0 = not given
     end
     else if (A = '--term') and (i < ParamCount) then
     begin
@@ -2837,6 +2844,8 @@ begin
   SetVerbOptions(VerbOptions);
   SetClosedPipeAction(if MatchText(ParamStr(1), ['lsp', 'serve']) then cpaError else cpaStop);
   BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
+  { 2.17: ParamStr leaves an empty value out and the next option became the value. The repo commands end with 1 for a bad argument. }
+  if EmptyValueRefused(ValueOptions) then Exit(if SameText(ParamStr(1), 'repo') then 1 else EXIT_UNKNOWN_OPTION);
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
   if (ParamStr(1) = '--selftest-schema') then Exit(DoSelfTestSchema(ParamStr(SELFTEST_SCHEMA_DB_ARG)));
   { PR #8 (extractor 1.27.0): preprocess for the Delphi the environment names. $BDS (or

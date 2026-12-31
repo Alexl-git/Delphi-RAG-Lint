@@ -244,7 +244,6 @@ implementation
 uses
   DLT.Beeps,
   System.Classes,
-  System.Diagnostics,
   System.Generics.Collections,
   Winapi.CommCtrl,
   Winapi.Messages,
@@ -252,7 +251,8 @@ uses
   DUnitX.TestFramework,
   DLT.GuiStop,
   DLT.GuiWatch,
-  DLT.Process;
+  DLT.Process,
+  DLT.UnderLoad;
 
 const
   PROP_PREFIX = 'dl:';
@@ -334,16 +334,8 @@ begin
 end;
 
 function Poll(const pCond: TFunc<Boolean>): Boolean;
-var
-  Watch: TStopwatch;
 begin
-  Watch := TStopwatch.StartNew;
-  repeat
-    Result := pCond();
-    if Result then
-      Exit;
-    Sleep(POLL_MS);  // dl:ok sleep-in-vcl@003d -- REVIEWED 2026-12-23 MENUENTER25: the test driver is a console program without a VCL user interface
-  until Watch.ElapsedMilliseconds > WAIT_MS;
+  Result := TDLUnderLoad.WaitUntil('window of a program under test', pCond, WAIT_MS, POLL_MS);
 end;
 
 { The visible drop-down window of process pPid; 0 = none. }

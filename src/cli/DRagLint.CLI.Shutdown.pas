@@ -51,7 +51,7 @@ function DoIdeRelease(const AArgs: TArgs): Integer;
 /// indexes; ExeDir (--exe-dir, 2.6) keeps only engines whose exe lies directly
 /// in that folder -- every other engine is sent nothing at all, not even a
 /// status request; DryRun lists and changes nothing; WaitSeconds bounds the graceful
-/// wait per engine (default 5); ForceKill escalates to TerminateProcess ONLY
+/// wait per engine when WaitGiven (default 5; 0 asks once and does not wait); ForceKill escalates to TerminateProcess ONLY
 /// for an engine that refused (busy) or did not answer, and says so.</param>
 /// <returns>0 when every engine asked exited (or none was reachable); 1 when
 /// at least one refused, did not answer, or did not exit in time; 2 when the
@@ -81,7 +81,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
-  Winapi.Windows, System.SysUtils, System.JSON, System.StrUtils,
+  Winapi.Windows, System.SysUtils, System.Math, System.JSON, System.StrUtils,
   System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt,
   TreeSitter, DRagLint.Core.EngineHold, DRagLint.Core.ControlChannel;
 
@@ -372,9 +372,7 @@ begin
       Exit(EXIT_STOPNOW_REFUSED);
     end;
   end;
-  WaitMs:= AArgs.WaitSeconds * MS_PER_SECOND;
-  if AArgs.WaitSeconds <= 0 then WaitMs:= CONTROL_DEFAULT_WAIT_MS;
-  if WaitMs > CONTROL_MAX_WAIT_MS then WaitMs:= CONTROL_MAX_WAIT_MS;
+  WaitMs:= if AArgs.WaitGiven then Min(AArgs.WaitSeconds, CONTROL_MAX_WAIT_MS div MS_PER_SECOND) * MS_PER_SECOND else CONTROL_DEFAULT_WAIT_MS;
   SetLength(Wanted, Length(AArgs.DbPaths));
   for I:= 0 to High(AArgs.DbPaths) do Wanted[I]:= ExpandFileName(AArgs.DbPaths[I]);
 
@@ -469,7 +467,9 @@ begin
       if (Length(Fields) > 0) and SameText(Fields[0], CONTROL_REPLY_EXITING) then
       begin
         Gone:= WaitGone(Row.Pid, WaitMs);
-        if Gone then
+        if (WaitMs = 0) and not Gone then { --wait 0: it has closed its stores and is leaving; nobody asked to see the end }
+          Writeln(Format('  pid %d: exiting (stores closed); not waited for (--wait 0)', [Row.Pid]))
+        else if Gone then
           Writeln(Format('  pid %d: exiting (stores closed); exited after %.2f s', [Row.Pid, (GetTickCount64 - T0) / MS_PER_SECOND]))  // dl:ok locale-sensitive-conversion@eeea -- REVIEWED 2026-11-22 SLZ-S02: locale-sensitive-conversion human-facing console text; the user locale decimal separator is acceptable for display
         else
         begin

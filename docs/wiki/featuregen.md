@@ -56,6 +56,11 @@ build check in the battery. An engine without its `rules` folder stops every com
 path -- never a pass. When only the plugin index is missing or stale, `check` fails with the command
 that builds it, notes which checks did not run, and still runs the prose and staleness checks.
 
+`featuregen.exe` itself refuses (message, exit code 1, nothing done) when a source it is built from
+(`src\tools\featuregen\*.pas` / `*.dpr`, the console model unit) is newer than the exe, `FEATUREGEN_EXE`
+included. Every command but `check` also refuses a registry entry with a key, surface type or example kind
+the build does not know (`check` reports those itself): it would drop it from the generated outputs.
+
 ## Docs-drift checks (C1-C4)
 
 `check --level full` also judges the PROSE a reader sees -- each entry's text and its wiki page --
