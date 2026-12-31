@@ -1285,7 +1285,7 @@ end;
 
 { True when the local AName can get another value between AFrom and AUpto. It keeps its value where it is an index, an operand or the right
   side of an assignment; every other place counts as a write. }
-function TBnRun.MayWriteIndex(const ANode: TTSNode; const AName: string; AFrom, AUpto: Cardinal; AInner: Boolean): Boolean;  // dl:ok too-many-exit-points -- one guard per syntax shape, each a one-line answer
+function TBnRun.MayWriteIndex(const ANode: TTSNode; const AName: string; AFrom, AUpto: Cardinal; AInner: Boolean): Boolean;  // dl:ok too-many-exit-points@74ac -- one guard per syntax shape, each a one-line answer
 begin
   Result:= False;
   if ANode.NodeType = 'identifier' then
@@ -1372,7 +1372,7 @@ begin
 end;
 
 { True when evaluating ANode can run code that is not in it: a call, or a name this unit does not declare as data. }
-function TBnRun.RunsForeignCode(const ANode: TTSNode): Boolean;  // dl:ok too-many-exit-points -- one guard per syntax shape, each a one-line answer
+function TBnRun.RunsForeignCode(const ANode: TTSNode): Boolean;  // dl:ok too-many-exit-points@6b62 -- one guard per syntax shape, each a one-line answer
 var
   Info: TDeclInfo;
 begin
@@ -1392,7 +1392,7 @@ end;
 { 2.18: A[Length(A)] reads or writes behind the last element, whatever the length is. Arrays only: S[Length(S)] is the last character of a
   string, and an array[1..N] ends with that index too. Silent for an address (@A[Length(A)] marks the end), and for an assignment whose
   right side can lengthen the array before the element is written. }
-procedure TBnRun.CheckPastEnd(const N, AIndex: TTSNode; const AArr: string; const AInfo: TDeclInfo);  // dl:ok too-many-exit-points -- one guard per syntax shape, each a one-line answer
+procedure TBnRun.CheckPastEnd(const N, AIndex: TTSNode; const AArr: string; const AInfo: TDeclInfo);  // dl:ok too-many-exit-points@d84f -- one guard per syntax shape, each a one-line answer
 var
   Fn: string;
   Offset: Integer;

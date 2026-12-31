@@ -17,7 +17,6 @@ type
     FWork: string;
     procedure Settings(const pJson: string);
     function Lines(const pArgs: TArray<string>): string;
-    function Marked(const pMark: string): string;
   public
     /// <summary>Writes the unit and its index into a work folder.</summary>
     [Setup] procedure Setup;
@@ -138,7 +137,7 @@ begin
 end;
 
 { The lines that end with one of these marks. }
-function TDLTV318BodiesTest.Marked(const pMark: string): string;
+function Marked(const pMark: string): string;
 begin
   Result:= '';
   for var I: Integer:= 0 to High(SOURCE) do

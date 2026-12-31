@@ -1898,7 +1898,7 @@ begin
   try
     Seen.Add(ASym.Id, True);
     var Frontier: TArray<Int64>:= [ASym.Id];
-    for var Hop: Integer:= 0 to CREF_RAISE_MAX_HOPS do
+    for var Hop: Integer:= 1 to CREF_RAISE_MAX_HOPS do { the limit of CalleeRaisesType }
     begin
       var Next: TArray<Int64>:= nil;
       for var Id: Int64 in Frontier do

@@ -4099,7 +4099,7 @@ var
 
   { 2.18: Stream.Read(Buffer, Count) and Stream.Write(..) return at most Count: a Count of 32 bits makes a result that fits in 32 bits,
     also where the compiler takes the overload that returns NativeInt. }
-  function ReturnsAtMost32Bits(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points -- one guard per syntax shape, each a one-line answer
+  function ReturnsAtMost32Bits(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@53ad -- one guard per syntax shape, each a one-line answer
   begin
     Result:= False;
     if (Reader = nil) or (N.NodeType <> 'exprCall') then Exit;

@@ -415,8 +415,9 @@ begin
   Result:= nil;
   if not TFile.Exists(AProgramPath) then Exit;
   var Text: string:= StripPasCommentsKeepLayout(TSourceFile.ReadAllText(AProgramPath));
+  var WithPath: TRegEx:= TRegEx.Create('([A-Za-z_][\w\.]*)\s+in\s+''', [roIgnoreCase]);
   for var Clause: TMatch in TRegEx.Matches(Text, '\b(?:uses|contains|requires)\b\s*(.*?);', [roIgnoreCase, roSingleLine]) do
-    for var Item: TMatch in TRegEx.Matches(Clause.Groups[1].Value, '([A-Za-z_][\w\.]*)\s+in\s+''', [roIgnoreCase]) do
+    for var Item: TMatch in WithPath.Matches(Clause.Groups[1].Value) do
       Result:= Result + [Item.Groups[1].Value];
 end;
 
