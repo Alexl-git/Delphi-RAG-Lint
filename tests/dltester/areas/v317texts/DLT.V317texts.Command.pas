@@ -49,6 +49,8 @@ type
     [Test] procedure BinaryForm;
     /// <summary>Labels, long labels, captions of grids and values, messages, with the longest length.</summary>
     [Test] procedure Repository;
+    /// <summary>A repository of schema 1 has fewer columns: what it has is read.</summary>
+    [Test] procedure OldRepository;
     /// <summary>UTF-8 with its mark, quotes, a formula guarded, other separators.</summary>
     [Test] procedure TableForExcel;
     /// <summary>A form that cannot be read costs its own texts: it is named and the exit code is 2.</summary>
@@ -385,6 +387,19 @@ begin
   Same('repo:value/TState.osOpen/ESTRING', 'Open');
   Same('repo:value/TState.osOpen/CAPTION', 'Not yet shipped');
   Same('repo:message/UQ_ORDERS/MESSAGE_STRING', 'This order exists');
+end;
+
+procedure TDLV317TextsTest.OldRepository;
+begin
+  CreateRepository(P(REPO_FILE), 1);
+  var Repo: TFDConnection:= OpenRepository(P(REPO_FILE), False);
+  try
+    Repo.ExecSQL('INSERT INTO DL_FIELDS_INFO (TABLE_NAME, FIELD_NAME, DISPLAY_LABEL) VALUES (''ORDERS'', ''QTY'', ''Quantity'')');
+  finally
+    Repo.Free;
+  end;
+  Read(['--repo', P(REPO_FILE)]);
+  Same('repo:field/ORDERS.QTY/DISPLAY_LABEL', 'Quantity');
 end;
 
 { ---------- the table ---------- }
