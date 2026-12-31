@@ -1530,7 +1530,10 @@ begin
     else if (A = '--wait') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0);
+      Result.WaitSeconds:= StrToIntDef(ParamStr(i), -1);
+      if Result.WaitSeconds < 0 then
+        raise Exception.CreateFmt('--wait must be a whole number of seconds, 0 or more (0 = ask once, do not wait), got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception@1ad0 -- ParseArgs' contract: every bad argument raises Exception, DoRun maps it to exit 3 (cf. --merge-budget-ms)
+      Result.WaitGiven:= True;
     end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin

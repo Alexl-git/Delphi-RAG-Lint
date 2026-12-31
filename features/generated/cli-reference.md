@@ -3672,7 +3672,7 @@ Described in [Symbol Slice](../../docs/wiki/Symbol-Slice.md).
 Table-by-table reference of the SQLite index file: every table, column, key, writer pass and schema version 23 to 27.
 
 ```text
-drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)
+drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3706,7 +3706,7 @@ drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [
 | --- | --- | --- | --- |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--exe-dir` | `<folder>` | ask only engines whose drag-lint.exe lies directly in this folder; every other engine is sent nothing. |  |
-| `--wait` | `<sec>` | seconds to wait for the engines to stand down. |  |
+| `--wait` | `<sec>` | seconds to wait for the engines to stand down; default 5, 0 asks once and does not wait. |  |
 | `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 | `--force` |  | proceed even when the safety check would refuse (a running instance, an existing registration). |  |
 

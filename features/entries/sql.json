@@ -11,14 +11,14 @@
     "what": "`drag-lint sql --query \"SELECT ...\"` runs one read-only SQL statement against an index database and prints the result set, for the questions that have no verb of their own, such as a join across symbols, refs and files. Exactly one statement is allowed; an authorizer refuses ATTACH, PRAGMA, DDL and writes. The row cap is 200 and the time cap 10000 ms.",
     "when": "Use it when no verb answers your question: ask `drag-lint schema --db <index>` for the table and column names, then write the query.",
     "example": "```text\ndrag-lint sql --query \"select path from files\" --db src\\cli\\_D-RAG\\drag-lint.sqlite --limit 3 --format json\n{ \"schema\": \"sql/1\", \"columns\": [ { \"name\": \"path\", \"type\": \"WideMemo\" } ], \"rows\": [ [ \"...\\\\src\\\\ai\\\\DRagLint.Ai.Credentials.pas\" ], ... ], \"row_count\": 3, \"truncated\": true, \"total_rows\": 910, \"row_limit\": 3, ... }\n```\n\nprints at most 3 file paths as JSON (rows are positional arrays, matched to `columns`), and says `truncated` and the `total_rows` when it cut the list.",
-    "flags": "`--query \"SELECT ...\"` or `--in <q.sql>` gives the statement; `--db <file.sqlite>` names the index; `--format text|json` or `--json`; `--limit N` sets the row cap (`--limit 0` is every row; with `--output` there is no cap unless you give one); `--timeout-ms N` sets the time cap; `--output <file>` writes the result to a file."
+    "flags": "`--query \"SELECT ...\"` or `--in <q.sql>` gives the statement; `--db <file.sqlite>` names the index; `--format text|json` or `--json`; `--limit N` sets the row cap (`--limit 0` is every row; with `--output` there is no cap unless you give one); `--timeout-ms N` sets the time cap (default 10000; a statement it stops has no answer and ends with 2); `--output <file>` writes the result to a file."
   },
   "wikiPage": "sql",
   "surfaces": [
     {
       "type": "cli",
       "verb": "sql",
-      "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)",
+      "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)",
       "flags": [
         {
           "name": "--query"
@@ -56,7 +56,7 @@
         }
       ],
       "helpOrder": 53,
-      "help": ["  drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)"]
+      "help": ["  drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)"]
     }
   ],
   "audience": "both",
@@ -82,9 +82,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.11.0",
-    "surfaceHash": "dcd99ec57a49268a963ebd7556f5b32a418dc5cf98520fa44dc8a32551cd582e"
+    "build": "2.17.0",
+    "surfaceHash": "c0a699b46e00ac55358e91b3dbcc9f05993727c35118baf8cc84c7d3baabd892"
   }
 }

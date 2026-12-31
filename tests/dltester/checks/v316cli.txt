@@ -20,6 +20,15 @@ TDLTV316RefusedTest.RefusedRename_EndsWithOne
 	.lint json
 TDLTV316RefusedTest.WriteProtected_NothingIsHalfWritten
 TDLTV316RefusedTest.WriteProtected_WithBuildCheck
+TDLTV316SqlStopTest.NoRows_IsAnAnswer
+@TDLTV316SqlStopTest.Stopped_SaysNoCompleteAnswer
+	.between two steps
+	.inside one call
+@TDLTV316StopNowTest.WaitThatIsNoNumber_IsRefused
+	.a word
+	.negative
+TDLTV316StopNowTest.WaitZero_BusyRun_GoesOn
+TDLTV316StopNowTest.WaitZero_IdleEngine_IsNotWaitedFor
 TDLTV316UndoTest.ChangedSince_IsKept
 TDLTV316UndoTest.Document
 TDLTV316UndoTest.FontReplace

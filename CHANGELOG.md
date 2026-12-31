@@ -6,6 +6,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.17.0 -- unreleased
 
 ### Command line
+- **`sql` stopped by its time cap** says `stopped after 10 s, no complete answer` (exit code 2 as before). With `--json`, stdout now has an object with `error` and
+  `message` and no `rows`; it was empty, which a script could read as "no rows".
+- **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.
+  A `--wait` that is no whole number is an error (exit code 3); it also meant 5 seconds.
 - **A time of 0 is refused**, also a negative one or a word: `ide-release --seconds` and `--timeout-ms` of `verify-edit`, `verify-index` and `typefacts`. Before, the default time was used without a word.
 
 ### Forms
