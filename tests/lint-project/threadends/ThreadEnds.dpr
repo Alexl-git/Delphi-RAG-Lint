@@ -8,7 +8,9 @@ uses
   uPumps in 'uPumps.pas',
   uChannel in 'uChannel.pas',
   uSession in 'uSession.pas',
-  uFlags in 'uFlags.pas';
+  uFlags in 'uFlags.pas',
+  uGathered in 'uGathered.pas',
+  uOutside in 'uOutside.pas';
 
 begin
 end.
