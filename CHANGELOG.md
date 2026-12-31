@@ -3,6 +3,14 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.18.0 -- unreleased
+
+### Field repository
+- **`repo update-orm --clean-uses`** takes the units nothing needs out of the uses clauses of existing units. It finds the index of `--project` itself and stops when there is none;
+  until now the lists stayed long without `--db`, and only one line said so. The dry run lists every unit, `repo restore --run` takes a run back. The output ends with a count.
+- `repo update-orm` with an index keeps a unit of your own that runs code when the program starts (initialization, finalization, class constructor) and names it; it was taken out.
+- `repo runtime-sources` and `repo field-usage` with `--project` also find an index that stands beside the project (`_D-RAG\<project>.sqlite`) when no settings file names it.
+
 ## v2.17.0 -- unreleased
 
 ### Command line
