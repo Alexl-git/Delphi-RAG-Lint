@@ -14851,6 +14851,68 @@
       ]
     },
     {
+      "verb": "export-texts",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-texts",
+      "title": "export-texts",
+      "about": "Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays",
+      "wikiPage": "export-texts",
+      "usage": "export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]",
+      "summary": "every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)\nColumns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.\nkey names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.\nno_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.\nA form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.\nA text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.\nNot read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).\nExit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project whose own units and forms are read; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "help": "read every Delphi file below a folder instead of a project.",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--repo",
+          "arg": "<repository>",
+          "help": "also the texts of this field repository; it is opened read-only.",
+          "kind": "value"
+        },
+        {
+          "name": "--output",
+          "arg": "<file.csv>",
+          "help": "write to a file (UTF-8 with byte order mark) instead of stdout; a file of the project is refused.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--separator",
+          "arg": "comma|semicolon|tab",
+          "help": "what stands between the cells; comma without it.",
+          "kind": "enum",
+          "values": ["comma", "semicolon", "tab"]
+        },
+        {
+          "name": "--skip-marked",
+          "help": "leave out the texts that probably are none for the user.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--root"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "font-replace",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",

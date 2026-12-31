@@ -8,7 +8,8 @@ unit DRagLint.Report.Texts;
 interface
 
 uses
-  System.Generics.Collections;
+  System.Generics.Collections,
+  DRagLint.Parser.SecretMask;
 
 type
   /// <summary>Where a text comes from.</summary>
@@ -76,12 +77,14 @@ type
   private
     FItems: TList<TUserText>;
     FKeys: TDictionary<string, Integer>; { how often a key was asked for, lower case }
+    FMask: TSecretMask;
   public
     /// <summary>An empty list.</summary>
     constructor Create;
     /// <summary>Frees the list.</summary>
     destructor Destroy; override;
-    /// <summary>Adds a text. An empty text is left out. A key that is there already gets ~2, ~3 and so on behind it.</summary>
+    /// <summary>Adds a text. An empty text is left out. A key that is there already gets ~2, ~3 and so on behind it. The table goes to other
+    /// people, so a text with NoText that holds a password is replaced by MASKED_VALUE, also in the hash of its key.</summary>
     /// <param name="pText">The text with its key.</param>
     procedure Add(const pText: TUserText);
     /// <summary>The texts in the order they were added.</summary>
@@ -137,7 +140,7 @@ function CodeTextKey(pKind: TTextKind; const pUnit, pOwner, pText: string): stri
 
 /// <summary>Why a text probably is none for the user, judged by the text alone.</summary>
 /// <param name="pText">The decoded text.</param>
-/// <returns>'' = it can be one. Else `no letters`, `file or address`, `GUID`, `SQL`, `registry key`.</returns>
+/// <returns>'' = it can be one. Else `no letters`, `file or address`, `GUID`, `SQL`, `registry key`, `connection`.</returns>
 /// <remarks>Pure. A single word is never judged here: `Save` is a text, and `ORDER_NO` can be one.</remarks>
 function NoTextReason(const pText: string): string;
 
@@ -177,10 +180,12 @@ begin
   inherited Create;
   FItems:= TList<TUserText>.Create;
   FKeys:= TDictionary<string, Integer>.Create;
+  FMask:= TSecretMask.Create;
 end;
 
 destructor TTextList.Destroy;
 begin
+  FMask.Free;
   FKeys.Free;
   FItems.Free;
   inherited;
@@ -191,12 +196,17 @@ begin
   if pText.Text = '' then
     Exit;
   var Row:= pText;
+  if (Row.NoText <> '') and FMask.IsSecretValue(Row.Text) then
+  begin
+    Row.Text:= MASKED_VALUE;
+    Row.Key:= Row.Key.Replace(TextHash(pText.Text), TextHash(MASKED_VALUE));
+  end;
   var Times:= 0;
-  FKeys.TryGetValue(LowerCase(pText.Key), Times);
+  FKeys.TryGetValue(LowerCase(Row.Key), Times);
   Inc(Times);
-  FKeys.AddOrSetValue(LowerCase(pText.Key), Times);
+  FKeys.AddOrSetValue(LowerCase(Row.Key), Times);
   if Times > 1 then
-    Row.Key:= Format('%s~%d', [pText.Key, Times]);
+    Row.Key:= Format('%s~%d', [Row.Key, Times]);
   FItems.Add(Row);
 end;
 
@@ -240,10 +250,10 @@ end;
 function IsGuid(const pText: string): Boolean;
 const
   GUID_LENGTH = 38;
-var
-  Id: TGUID;
 begin
-  Result:= (pText.Length = GUID_LENGTH) and pText.StartsWith('{') and TryStringToGUID(pText, Id);
+  Result:= (pText.Length = GUID_LENGTH) and pText.StartsWith('{') and pText.EndsWith('}');
+  for var Ch in pText do
+    Result:= Result and CharInSet(Ch, ['{', '}', '-', '0'..'9', 'A'..'F', 'a'..'f']);
 end;
 
 { `C:\x`, `\\server\x`, `http://x`, `*.txt`, `readme.txt`; a sentence with an address in it is a text. }
@@ -278,6 +288,8 @@ begin
     Result:= 'GUID'
   else if StartsText('Software\', Text) or StartsText('HKEY_', Text) then
     Result:= 'registry key'
+  else if ContainsText(Text, 'password=') or ContainsText(Text, 'pwd=') then
+    Result:= 'connection'
   else if IsAddress(Text) then
     Result:= 'file or address'
   else if IsSql(Text) then

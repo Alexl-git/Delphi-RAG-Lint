@@ -1,0 +1,452 @@
+unit DRagLint.Report.TextsForm;
+
+{ drag-lint 2.17, translation helper, lane TRANSA317: the texts of the form files. Every string a .dfm writes gives a row, also names of
+  fields and fonts: those are marked, because a list of properties that hold texts is never complete for components of other makers.
+  A form lists only what its own file writes. What it takes from its ancestor form or from the file of a frame is listed there, with the
+  forms that show it too. }
+
+interface
+
+uses
+  DRagLint.Report.Texts;
+
+/// <summary>The texts of the .dfm files, text or binary.</summary>
+/// <returns>A new source.</returns>
+/// <remarks>A form that was not read, or not to its end, is named with TSourceFile.Report, and so is a list of a tree view or list view
+/// that the form stores in binary: its texts are not in the table.</remarks>
+function FormTextSource: ITextSource;
+
+/// <summary>Why the text of a property probably is none for the user.</summary>
+/// <param name="pObject">The name of the component; '' = none.</param>
+/// <param name="pProp">The property as the form writes it, dotted, with `.Strings` for a list.</param>
+/// <param name="pText">The decoded text.</param>
+/// <returns>'' for a text of the user, else a few words.</returns>
+/// <remarks>Pure. The name of the property is judged first, then the text.</remarks>
+function FormNoText(const pObject, pProp, pText: string): string;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.StrUtils,
+  System.Generics.Collections,
+  DRagLint.Core.Encoding,
+  DRagLint.Core.Model,
+  DRagLint.Parser.SecretMask,
+  DRagLint.Report.FormSource,
+  DRagLint.Report.FormTree;
+
+type
+  TFormTextSource = class(TInterfacedObject, ITextSource)
+  public
+    procedure Collect(const pInput: TTextInput; const pTexts: TTextList);
+  end;
+
+  { A text and what it is compared by in the forms it comes from. }
+  TFoundText = record
+    Row: TUserText;
+    ObjectKey: string;
+    PropPath: string;
+  end;
+
+  { The own texts of one form. }
+  TFormTexts = class
+  strict private
+    FForm: TFormFile;
+    FUnit: string;
+    FPaths: TArray<string>;      { of each row of the form: Columns[FieldName=QTY].Title.Caption }
+    FNoName: TArray<Boolean>;    { an item on the way has nothing that names it }
+    FItemNos: TArray<Integer>;
+    FFound: TList<TFoundText>;
+    FByKey: TDictionary<string, string>;
+    function ItemName(pRow: Integer): string;
+    procedure ReadPaths;
+    function PlaceOf(pObject: Integer): string;
+    procedure AddText(pRow: Integer; const pText, pNoText: string; pInList: Boolean);
+    procedure AddList(pRow: Integer);
+    procedure ReadTexts;
+    function Values(pList: Integer): TArray<Integer>;
+  public
+    constructor Create(const pForm: TFormFile);
+    destructor Destroy; override;
+    { The text this file writes for a property; False = it writes none. }
+    function Find(const pObjectKey, pPropPath: string; out pText: string): Boolean;
+    property Found: TList<TFoundText> read FFound;
+  end;
+
+  { All forms: what a text replaces, and which other forms show it. }
+  TFormSet = class
+  strict private
+    FTree: TFormTree;
+    FTexts: TObjectDictionary<TFormFile, TFormTexts>;
+    function Replaced(const pForm: TFormFile; const pObjectKey, pPropPath: string; pLevel: Integer; out pFrom, pText: string): Boolean;
+    function Heirs(const pForm: TFormFile; const pFound: TFoundText): string;
+  public
+    constructor Create(const pFiles: TArray<string>);
+    destructor Destroy; override;
+    procedure AddTo(const pTexts: TTextList);
+  end;
+
+const
+  KIND_STRING = 'string';
+  KIND_LIST = 'list';
+  KIND_COLLECTION = 'collection';
+  KIND_ITEM = 'item';
+  KIND_BINARY = 'binary';
+  MAX_LEVELS = 50; { a frame that lies on itself would never end }
+  { the endings a list of lines has in a form file }
+  LIST_ENDINGS: array[0..2] of string = ('.Strings', '.UTF8W', '.UTF8');
+  { what names an item of a collection, the best first }
+  ITEM_NAMES: array[0..5] of string = ('Name', 'FieldName', 'DataBinding.FieldName', 'ItemName', 'ParamName', 'Value');
+  { properties that hold a text for the user whatever it looks like: Caption, AlternateCaption, SimpleText .. }
+  TEXT_ENDINGS: array[0..12] of string = ('Caption', 'Hint', 'Text', 'Title', 'DisplayLabel', 'Lines', 'Memo', 'Items', 'Description', 'Prompt', 'NullString',
+    'DisplayName', 'Categories');
+  { properties that hold a name of the database }
+  DATA_ENDINGS: array[0..15] of string = ('Field', 'Fields', 'FieldName', 'FieldNames', 'TableName', 'IndexName', 'IndexDefs', 'DatabaseName', 'ProcName',
+    'ParamName', 'GeneratorName', 'ProcedureName', 'Origin', 'LookupResultField', 'AliasName', 'SessionName');
+  FORMAT_PROPS: array[0..7] of string = ('DisplayFormat', 'EditFormat', 'EditMask', 'Format', 'FormatStr', 'Mask', 'DateFormat', 'TimeFormat');
+  { properties that are settings of the program }
+  SETTING_PROPS: array[0..42] of string = ('Name', 'SkinName', 'StyleName', 'NativeStyle', 'Version', 'UserName', 'DriverName', 'DriverID', 'HelpKeyword',
+    'HelpFile', 'HelpContext', 'FileName', 'InitialDir', 'DefaultExt', 'Params', 'Category', 'ToolbarName', 'OldName', 'ItemName', 'ProgID', 'ServerName',
+    'Host', 'RegistryPath', 'IniFileName', 'IniSection', 'Section', 'StorageName', 'ImageName', 'Provider', 'ProviderName', 'LibraryName', 'VendorLib', 'BuildNumber',
+    'ServiceName', 'LoadedState', 'PasswordChar', 'ColorSchemeName', 'ImageClass', 'Keywords', 'TraceName', 'LogName', 'PreviewDialogStyle', 'Pattern');
+  { what a control stores for a choice, not what it shows }
+  VALUE_PROPS: array[0..5] of string = ('Value', 'ValueChecked', 'ValueUnchecked', 'ValueGrayed', 'EditValue', 'DefaultExpression');
+  SECRET_REASON = 'password or connection';
+  CODE_PROPS: array[0..3] of string = ('ScriptText', 'Script', 'ScriptLanguage', 'Expression');
+
+{ ---------- is it a text? ---------- }
+
+{ `Properties.Items.Strings` gives Items. }
+function LastName(const pProp: string): string;
+begin
+  Result:= pProp;
+  for var Ending in LIST_ENDINGS do
+    if EndsText(Ending, Result) then
+      Result:= Result.Substring(0, Result.Length - Ending.Length);
+  Result:= Result.Substring(Result.LastIndexOf('.') + 1);
+end;
+
+function EndsWithOneOf(const pName: string; const pEndings: array of string): Boolean;
+begin
+  Result:= False;
+  for var Ending in pEndings do
+    Result:= Result or EndsText(Ending, pName);
+end;
+
+{ By the name of the property alone. }
+function PropReason(const pProp: string): string;
+begin
+  var Name:= LastName(pProp);
+  if EndsText('Font.Name', pProp) or EndsText('FontName', pProp) then
+    Result:= 'font'
+  else if ContainsText(pProp, 'SQL') then
+    Result:= 'SQL'
+  else if EndsWithOneOf(Name, DATA_ENDINGS) then
+    Result:= 'name in the database'
+  else if MatchText(Name, FORMAT_PROPS) then
+    Result:= 'format'
+  else if MatchText(Name, CODE_PROPS) then
+    Result:= 'program code'
+  else if MatchText(Name, VALUE_PROPS) then
+    Result:= 'stored value'
+  else if MatchText(Name, SETTING_PROPS) or EndsText('ClassName', Name) then
+    Result:= 'setting'
+  else if TSecretMask.IsSecretKey(Name) then
+    Result:= SECRET_REASON
+  else
+    Result:= '';
+end;
+
+function FormNoText(const pObject, pProp, pText: string): string;
+begin
+  Result:= PropReason(pProp);
+  if Result <> '' then
+    Exit;
+  Result:= NoTextReason(pText);
+  if Result <> '' then
+    Exit;
+  var Name:= LastName(pProp);
+  { the name, Label1 or pnlTop, is the caption until somebody writes one; a button named Save can show Save }
+  if MatchText(Name, ['Caption', 'Text']) and SameText(pText, pObject) and LooksLikeName(pText) then
+    Result:= 'name of the component'
+  else if SameText(Name, 'Filter') and not pText.Contains('|') then
+    Result:= 'filter of a data set'
+  else if not EndsWithOneOf(Name, TEXT_ENDINGS) and LooksLikeName(pText) then
+    Result:= 'looks like a name';
+end;
+
+{ ---------- one form ---------- }
+
+constructor TFormTexts.Create(const pForm: TFormFile);
+begin
+  inherited Create;
+  FForm:= pForm;
+  FUnit:= ChangeFileExt(ExtractFileName(pForm.Path), '');
+  FFound:= TList<TFoundText>.Create;
+  FByKey:= TDictionary<string, string>.Create;
+  ReadPaths;
+  ReadTexts;
+end;
+
+destructor TFormTexts.Destroy;
+begin
+  FByKey.Free;
+  FFound.Free;
+  inherited;
+end;
+
+function TFormTexts.Find(const pObjectKey, pPropPath: string; out pText: string): Boolean;
+begin
+  Result:= FByKey.TryGetValue(LowerCase(pObjectKey + '/' + pPropPath), pText);
+end;
+
+{ What names an item of a collection: FieldName=QTY; '' = nothing does. }
+function TFormTexts.ItemName(pRow: Integer): string;
+begin
+  Result:= '';
+  var Best:= Length(ITEM_NAMES);
+  for var I:= pRow + 1 to High(FForm.Rows) do
+  begin
+    var Row:= FForm.Rows[I];
+    if Row.Depth <= FForm.Rows[pRow].Depth then
+      Break;
+    var Rank:= IndexText(Row.Name, ITEM_NAMES);
+    if (Row.Parent <> pRow) or (Rank < 0) or (Rank >= Best) or (Row.ValueText = '') or MatchStr(Row.ValueKind, [KIND_LIST, KIND_COLLECTION, KIND_BINARY]) then
+      Continue;
+    Best:= Rank;
+    Result:= Row.Name + '=' + Row.ValueText;
+  end;
+end;
+
+{ A parent stands before its children. }
+procedure TFormTexts.ReadPaths;
+begin
+  var Count:= Length(FForm.Rows);
+  SetLength(FPaths, Count);
+  SetLength(FNoName, Count);
+  SetLength(FItemNos, Count);
+  var Inside: TArray<Integer>; { how many items each row has so far }
+  SetLength(Inside, Count);
+  for var I:= 0 to Count - 1 do
+  begin
+    var Row:= FForm.Rows[I];
+    if Row.Parent < 0 then
+    begin
+      FPaths[I]:= Row.Name;
+      Continue;
+    end;
+    FPaths[I]:= FPaths[Row.Parent];
+    FNoName[I]:= FNoName[Row.Parent];
+    FItemNos[I]:= FItemNos[Row.Parent];
+    if FForm.Rows[Row.Parent].ValueKind = KIND_ITEM then
+    begin
+      FPaths[I]:= FPaths[I] + '.' + Row.Name;
+      Continue;
+    end;
+    Inc(Inside[Row.Parent]);
+    FItemNos[I]:= Inside[Row.Parent];
+    if Row.ValueKind <> KIND_ITEM then
+      Continue; { a line of a list }
+    var Name:= ItemName(I);
+    FNoName[I]:= FNoName[I] or (Name = '');
+    FPaths[I]:= Format('%s[%s]', [FPaths[I], Name]);
+  end;
+end;
+
+{ TMainForm > Panel1 > Button1: TButton }
+function TFormTexts.PlaceOf(pObject: Integer): string;
+begin
+  if pObject = 0 then
+    Exit(FForm.Objects[0].ClassName);
+  var Row:= FForm.Objects[pObject];
+  Result:= if Row.ClassName = '' then Row.Name else Row.Name + ': ' + Row.ClassName;
+  var Up:= FForm.Parents[pObject];
+  while Up > 0 do
+  begin
+    Result:= FForm.Objects[Up].Name + ' > ' + Result;
+    Up:= FForm.Parents[Up];
+  end;
+  Result:= FForm.Objects[0].ClassName + ' > ' + Result;
+end;
+
+procedure TFormTexts.AddText(pRow: Integer; const pText, pNoText: string; pInList: Boolean);
+begin
+  if pText = '' then
+    Exit;
+  var Source:= FForm.Rows[pRow];
+  var Found:= Default(TFoundText);
+  Found.ObjectKey:= FForm.Keys[Source.ObjectOrdinal];
+  Found.PropPath:= FPaths[pRow];
+  Found.Row.Kind:= if pInList then tkFormList else tkForm;
+  Found.Row.Text:= if pNoText = SECRET_REASON then MASKED_VALUE else pText;
+  Found.Row.NoText:= pNoText;
+  Found.Row.Key:= FormTextKey(FUnit, Found.ObjectKey, FPaths[pRow] + (if pInList or FNoName[pRow] then '#' + TextHash(Found.Row.Text) else ''));
+  Found.Row.Place:= PlaceOf(Source.ObjectOrdinal);
+  Found.Row.FilePath:= FForm.Path;
+  Found.Row.Line:= Source.StartLine;
+  Found.Row.Prop:= FPaths[pRow];
+  Found.Row.ItemNo:= FItemNos[pRow];
+  FFound.Add(Found);
+  if not pInList and not FNoName[pRow] then
+    FByKey.AddOrSetValue(LowerCase(Found.ObjectKey + '/' + Found.PropPath), pText);
+end;
+
+{ The lines of a list. }
+function TFormTexts.Values(pList: Integer): TArray<Integer>;
+begin
+  Result:= nil;
+  for var I:= pList + 1 to High(FForm.Rows) do
+    if FForm.Rows[I].Depth <= FForm.Rows[pList].Depth then
+      Break
+    else if FForm.Rows[I].ValueKind = KIND_STRING then
+      Result:= Result + [I];
+end;
+
+{ One row for each line; a list that is no text for the user, an SQL statement, is one row. }
+procedure TFormTexts.AddList(pRow: Integer);
+begin
+  var Prop:= FPaths[pRow];
+  var Reason:= PropReason(Prop);
+  var Lines: TArray<string>:= nil;
+  for var I in Values(pRow) do
+    if Reason = '' then
+      AddText(I, FForm.Rows[I].ValueText, FormNoText('', Prop, FForm.Rows[I].ValueText), True)
+    else
+      Lines:= Lines + [FForm.Rows[I].ValueText];
+  if Lines <> nil then
+    AddText(pRow, string.Join(sLineBreak, Lines), Reason, False);
+end;
+
+procedure TFormTexts.ReadTexts;
+begin
+  for var I:= 0 to High(FForm.Rows) do
+  begin
+    var Row:= FForm.Rows[I];
+    if (Row.ObjectOrdinal < 0) or (Row.ObjectOrdinal > High(FForm.Objects)) then
+      Continue;
+    if Row.ValueKind = KIND_LIST then
+      AddList(I)
+    else if (Row.ValueKind = KIND_STRING) and ((Row.Parent < 0) or (FForm.Rows[Row.Parent].ValueKind = KIND_ITEM)) then
+      AddText(I, Row.ValueText, FormNoText(if Row.Parent < 0 then FForm.Objects[Row.ObjectOrdinal].Name else '', FPaths[I], Row.ValueText), False)
+    else if (Row.ValueKind = KIND_BINARY) and MatchText(Row.Name, ['Items.NodeData', 'Items.ItemData', 'Items.Data']) then
+      TSourceFile.Report(FForm.Path, Format('only partly read: line %d, the texts of %s are stored in binary and are not in the table',
+        [Row.StartLine, PlaceOf(Row.ObjectOrdinal)]));
+  end;
+end;
+
+{ ---------- all forms ---------- }
+
+constructor TFormSet.Create(const pFiles: TArray<string>);
+begin
+  inherited Create;
+  FTree:= TFormTree.Create(pFiles);
+  FTexts:= TObjectDictionary<TFormFile, TFormTexts>.Create([doOwnsValues]);
+  NameFormGaps(FTree.Gaps, nil);
+  for var Form in FTree.Forms do
+    if Length(Form.Objects) > 0 then
+      FTexts.Add(Form, TFormTexts.Create(Form));
+end;
+
+destructor TFormSet.Destroy;
+begin
+  FTexts.Free;
+  FTree.Free;
+  inherited;
+end;
+
+{ The text a property has before this file writes its own: in the innermost frame the object lies in, else in the ancestor form. }
+function TFormSet.Replaced(const pForm: TFormFile; const pObjectKey, pPropPath: string; pLevel: Integer; out pFrom, pText: string): Boolean;
+begin
+  Result:= False;
+  if (pLevel > MAX_LEVELS) or (Length(pForm.Objects) = 0) then
+    Exit;
+  for var I:= High(pForm.Objects) downto 0 do
+  begin
+    var Source:= pForm.Sources[I];
+    var Scope:= pForm.Keys[I];
+    var Inner: string;
+    if I = 0 then
+      Inner:= pObjectKey
+    else if SameText(pObjectKey, Scope) then
+      Inner:= ''
+    else if StartsText(Scope + '.', pObjectKey) then
+      Inner:= pObjectKey.Substring(Scope.Length + 1)
+    else
+      Continue;
+    if Source = nil then
+      Continue;
+    var Texts: TFormTexts;
+    if FTexts.TryGetValue(Source, Texts) and Texts.Find(Inner, pPropPath, pText) then
+    begin
+      pFrom:= ChangeFileExt(ExtractFileName(Source.Path), '');
+      Exit(True);
+    end;
+    if Replaced(Source, Inner, pPropPath, pLevel + 1, pFrom, pText) then
+      Exit(True);
+  end;
+end;
+
+{ The other forms that show this text because they take it from here. }
+function TFormSet.Heirs(const pForm: TFormFile; const pFound: TFoundText): string;
+const
+  MAX_NAMES = 3;
+begin
+  var Names: TArray<string>:= nil;
+  for var Heir in FTree.HeirsOf(pForm, pFound.ObjectKey) do
+  begin
+    var Own: string;
+    var Texts: TFormTexts;
+    if FTexts.TryGetValue(Heir.Form, Texts) and Texts.Find(Heir.Key, pFound.PropPath, Own) then
+      Continue;
+    var Name:= Heir.Form.Objects[0].ClassName;
+    if not MatchText(Name, Names) then
+      Names:= Names + [Name];
+  end;
+  if Names = nil then
+    Exit('');
+  Result:= 'also shown by ' + (if Length(Names) <= MAX_NAMES then string.Join(', ', Names) else Format('%d other forms', [Length(Names)]));
+end;
+
+procedure TFormSet.AddTo(const pTexts: TTextList);
+begin
+  for var Form in FTree.Forms do
+  begin
+    var Texts: TFormTexts;
+    if not FTexts.TryGetValue(Form, Texts) then
+      Continue;
+    for var Found in Texts.Found do
+    begin
+      var Row:= Found.Row;
+      var From, Old: string;
+      if (Row.Kind = tkForm) and (Row.NoText = '') and Replaced(Form, Found.ObjectKey, Found.PropPath, 0, From, Old) then
+        Row.Note:= Format('replaces "%s" of %s', [Old, From]);
+      if Row.NoText = '' then
+      begin
+        var Others:= Heirs(Form, Found);
+        if Others <> '' then
+          Row.Note:= Row.Note + (if Row.Note = '' then '' else '; ') + Others;
+      end;
+      pTexts.Add(Row);
+    end;
+  end;
+end;
+
+{ ---------- the source ---------- }
+
+procedure TFormTextSource.Collect(const pInput: TTextInput; const pTexts: TTextList);
+begin
+  var Forms:= TFormSet.Create(pInput.Files);
+  try
+    Forms.AddTo(pTexts);
+  finally
+    Forms.Free;
+  end;
+end;
+
+function FormTextSource: ITextSource;
+begin
+  Result:= TFormTextSource.Create;
+end;
+
+end.
