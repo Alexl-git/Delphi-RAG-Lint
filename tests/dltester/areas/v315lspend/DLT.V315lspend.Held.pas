@@ -116,6 +116,7 @@ const
   PUBLISH = 'textDocument/publishDiagnostics';
   INIT    = '{"processId":null,"rootUri":null,"capabilities":{}}';
   WAIT_MS = 60000;
+  LOOK_MS = 50;
   SOON_MS = 600;
   RUN_MS  = 4000;
   CHILD_VARS: array[0..4] of string = ('DRAGLINT_FULLRULES_CHILD_EXE', 'STUB_MODE', 'STUB_JSON_FILE', 'STUB_SLEEP_MS', 'STUB_MARKER');
@@ -393,7 +394,11 @@ begin
   Assert.AreEqual('mixed-case-hex@9 zz-full@10', Next, 'the first save');
   Edit(Longer(2));
   Save(Longer(2));
-  for var One: string in ReadUntil(SET_2) + Rest do Assert.AreEqual(SET_2, One, 'after the second save');
+  var Sets: TArray<string>:= ReadUntil(SET_2);
+  { the held findings answer at once; the running check is looked at every 200 ms, and an end of the session before that look says nothing }
+  var Last: UInt64:= GetTickCount64 + WAIT_MS;
+  while not FPipe.StdErr.Contains('superseded') and (GetTickCount64 < Last) do Sleep(LOOK_MS);
+  for var One: string in Sets + Rest do Assert.AreEqual(SET_2, One, 'after the second save');
   Assert.Contains(FPipe.StdErr, 'superseded', 'the check of the first save was ended');
 end;
 

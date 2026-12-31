@@ -1,0 +1,120 @@
+{
+  "id": "repo-field-marks",
+  "title": "Field repository: long labels and sensitive fields",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.15.0",
+  "summary": "A long caption for a field, and a mark for fields with personal or secret data that warns where such data leaves the program",
+  "intro": "Read this when 40 characters are too few for the caption of a field, or when you want to know where personal or secret data goes. The two commands list and set both texts; the page also explains the step of the repository to schema 15 and the way back.",
+  "help": {
+    "what": "`drag-lint repo long-label --set \"TABLE.FIELD=text\"` gives a field a long caption of up to 220 characters beside the short one of 40; forms and grids keep the short one. `drag-lint repo sensitive --set TABLE.FIELD=personal` marks a field as personal, health, financial, secret or other. `--list` prints what is set. A marked field gives warnings in `repo gen-dataservice` and `repo update-orm` when a generated unit returns it in a list or writes it to the log, and in the lint rule schema-sensitive-field-exposed for your own code.",
+    "when": "Use the long label for hints and wide forms. Use the marks before you add logs, exports or a data service to a program that holds data about persons.",
+    "example": "```text\ndrag-lint repo sensitive --set CUSTOMER.NAME=personal --repo App.dlrepo\nCUSTOMER.NAME = personal\ndrag-lint repo gen-dataservice --list-delete --code-dir gen --server-dir gen --repo App.dlrepo\ngen\\uCUSTOMER_SERVER.PAS: WARNING, List returns sensitive fields in every row: NAME (personal)\n```\n\nshows that the generated service hands out the name of every customer; the generated code is not changed by the mark.",
+    "flags": "`--repo <file>` or `--project <project file>` names the repository. `--list` prints the fields that have the text, `--table <T>` of one table, `--json` as one JSON document. `--set <TABLE.FIELD>=<value>` stores it (repeatable, all or none); an empty long label or the kind none takes it away. Both need repository schema 15: `repo migrate --apply`."
+  },
+  "wikiPage": "repo-field-marks",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "long-label",
+      "example": "drag-lint repo long-label --list --repo App.dlrepo",
+      "usage": "drag-lint repo long-label (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<text> [--set ...]",
+      "flags": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "summary": "the repository file; give this or --project."
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "the project file the repository is found from; give this or --repo."
+        },
+        {
+          "name": "--list",
+          "summary": "print every field that has a long label, with its short one."
+        },
+        {
+          "name": "--table",
+          "arg": "<T>",
+          "summary": "with --list: only the fields of this table."
+        },
+        {
+          "name": "--json",
+          "summary": "with --list: one JSON document with the list fields."
+        },
+        {
+          "name": "--set",
+          "arg": "<TABLE.FIELD>=<text>",
+          "summary": "store the long label, one line of at most 220 characters; an empty text takes it away. Repeatable; all or none."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo long-label     (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<text> [--set ...]   (2.15; the long caption of a field, up to 220 characters, beside the short DISPLAY_LABEL that forms and grids keep using; an empty text takes it away; nothing falls back to the short one; several --set are written together or not at all; --set needs repository schema 15 (repo migrate --apply); exit 1 repository missing or older, 2 usage, unknown field or a text that is too long)"]
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "sensitive",
+      "example": "drag-lint repo sensitive --list --repo App.dlrepo",
+      "usage": "drag-lint repo sensitive (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<kind> [--set ...]",
+      "flags": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "summary": "the repository file; give this or --project."
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "the project file the repository is found from; give this or --repo."
+        },
+        {
+          "name": "--list",
+          "summary": "print every marked field with its kind."
+        },
+        {
+          "name": "--table",
+          "arg": "<T>",
+          "summary": "with --list: only the fields of this table."
+        },
+        {
+          "name": "--json",
+          "summary": "with --list: one JSON document with the list fields."
+        },
+        {
+          "name": "--set",
+          "arg": "<TABLE.FIELD>=<kind>",
+          "summary": "mark the field: personal, health, financial, secret or other; none takes the mark away. Repeatable; all or none."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo sensitive      (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<kind> [--set ...]   (2.15; marks a field as personal | health | financial | secret | other, none takes the mark away; gen-dataservice and update-orm then name each unit whose List returns the field and each that writes it to the log, the lint rule schema-sensitive-field-exposed finds it in your own code; generated code does not change; several --set are written together or not at all; --set needs repository schema 15 (repo migrate --apply); exit 1 repository missing or older, 2 usage, unknown field or kind)"]
+    }
+  ],
+  "audience": "both",
+  "related": ["field-repository", "fieldrepo-describe"],
+  "questions": [
+    {
+      "ask": "Which fields of my database hold personal or secret data?",
+      "command": "drag-lint repo sensitive --list --repo <file>"
+    },
+    {
+      "ask": "How do I give a field a caption longer than 40 characters?",
+      "command": "drag-lint repo long-label --set \"TABLE.FIELD=text\" --repo <file>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-30",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-31",
+    "by": "ENGINE",
+    "build": "2.15.0",
+    "surfaceHash": "5d740af8271a4e361209aaf512edfd9a546f2ef14c3eefb01186a56767e9a55f"
+  }
+}

@@ -32,11 +32,14 @@ type
     [Test] procedure RunEndCarriesCounts;
     /// <summary>Past the threshold the file is renamed results-&lt;date&gt;.tsv; only 3 are kept.</summary>
     [Test] procedure RotationKeepsLastThree;
+    /// <summary>The run takes DLTESTER_RESULTS out of its environment: a tester that a test starts writes no rows into this run's file.</summary>
+    [Test] procedure ResultsPathStaysWithTheRun;
   end;
 
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -74,6 +77,27 @@ begin
   Result:= [];
   for var L: string in TFile.ReadAllLines(pPath) do
     if L <> '' then Result:= Result + [L];
+end;
+
+procedure THygResultsTests.ResultsPathStaysWithTheRun;
+const
+  VAR_NAME = 'DLTESTER_RESULTS';
+begin
+  Assert.AreEqual('', GetEnvironmentVariable(VAR_NAME), 'the logger of this run has taken it');
+  var Base: string:= TDLTemp.NewTestDir('HygResults', 'taken');
+  var Mine: string:= TDLResultsWriter.DefaultPath(Base);
+  var Given: string:= TPath.Combine(Base, 'given.tsv');
+  SetEnvironmentVariable(VAR_NAME, PChar(Given));
+  try
+    Assert.AreEqual(Given, TDLResultsWriter.TakePath(Base));
+    Assert.AreEqual('', GetEnvironmentVariable(VAR_NAME), 'no child inherits it');
+    Assert.AreEqual(Given, TDLResultsWriter.DefaultPath(Base), 'the run itself still knows it');
+  finally
+    { back to the file of this run; without one, back to the default }
+    SetEnvironmentVariable(VAR_NAME, if Mine.StartsWith(Base, True) then nil else PChar(Mine));
+    TDLResultsWriter.TakePath(Base);
+  end;
+  Assert.AreEqual(Mine, TDLResultsWriter.DefaultPath(Base));
 end;
 
 procedure THygResultsTests.LineHasEightColumnsInOrder;
