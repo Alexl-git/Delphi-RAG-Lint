@@ -614,6 +614,26 @@ begin
   end;
 end;
 
+{ 2.15: --field-marks adds LONG_LABEL and SENSITIVE of a schema 15 repository. Without it the attributes stay the frozen list that
+  the SDK reader and FDGridProvider know. }
+function WantsFieldMarks: Boolean;
+var
+  VI: Integer;
+begin
+  Result := False;
+  for VI := 1 to ParamCount do
+    Result := Result or SameText(ParamStr(VI), '--field-marks');
+end;
+
+procedure AddFieldMarks(var pField: TDescField; pRow: TRow);
+var
+  VKey: string;
+begin
+  for VKey in [REPO_COL_LONG_LABEL, REPO_COL_SENSITIVE] do
+    if RowHas(pRow, VKey) then
+      pField.Add(VKey, RowStr(pRow, VKey), 'field');
+end;
+
 function BuildField(pRow: TRow; const pKind: string; pOrder: Integer; pGrid: TObjectList<TRow>;
   pOverlay: TRow; pDomains: TRow): TDescField;
 var
@@ -652,6 +672,8 @@ begin
       Result.Add('UNBOUND_KIND', if VUnboundKind = '' then 'graphic' else VUnboundKind, 'field');
     end;
   AddEvents(Result, pRow, pOverlay);
+  if WantsFieldMarks then
+    AddFieldMarks(Result, pRow);
 end;
 
 { The description of one table: the JSON object text, or the text listing. }
@@ -757,7 +779,12 @@ begin
         VSb.Append('" width=');
         for var Item in VField.Attrs do
           if Item.Key = 'WIDTH' then VSb.Append(Item.Value);
-        VSb.Append(' offer=').Append(VField.Offer).Append(#10);
+        VSb.Append(' offer=').Append(VField.Offer);
+        if WantsFieldMarks then
+          for var Mark in VField.Attrs do
+            if MatchStr(Mark.Key, [REPO_COL_LONG_LABEL, REPO_COL_SENSITIVE]) then
+              VSb.Append(' ').Append(Mark.Key.ToLower).Append('="').Append(Mark.Value).Append('"');
+        VSb.Append(#10);
         AppendEventLines(VSb, VSides, VField.Name);
       end;
       AppendEventLines(VSb, VSides, '');

@@ -7,6 +7,8 @@ unit DRagLint.FieldRepo.Migrate;
   1.71 -- lane LOOKUPCACHE: schema 12 makes one column longer: its table is copied into a new one of the same name.
   2.9 -- lane FEV29-A: schema 13 adds DL_EVENT_SIDES; its rows are derived from the stored events.
   2.9 -- lane FEV29-C: schema 14 adds DL_DATASET_EVENTS, empty: `repo read-dfm` fills it.
+  2.15 -- lane SCHEMA315: schema 15 adds DL_FIELDS_INFO.LONG_LABEL and SENSITIVE, empty; the row counts are compared before the
+  commit; UndoMigration goes back to 14.
   No table, column or value is dropped or renamed; event code of layout type Field moves into the event columns. }
 
 interface
@@ -37,6 +39,14 @@ type
     BackupFile: string;
     /// <summary>The plan line of the dry run (also set after an apply).</summary>
     Plan: string;
+    /// <summary>Tables the file had before, and the rows in them (without DL_META); an apply that leaves other counts is rolled
+    /// back.</summary>
+    KeptTables, KeptRows: Integer;
+    /// <summary>UndoMigration only: fields with a LONG_LABEL and fields with a SENSITIVE mark; the older schema has no place for
+    /// them, they stay in the backup file only.</summary>
+    LongLabels, SensitiveFields: Integer;
+    /// <summary>UndoMigration only: the schema of the file, when there is nothing to undo; 0 otherwise.</summary>
+    NothingToUndo: Integer;
   end;
 
 /// <summary>Plans or applies the migration of a repository file to REPO_SCHEMA_VERSION.</summary>
@@ -71,6 +81,18 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MigrateRepository(const pFileName: string; pApply: Boolean): TFrMigrateResult;
+
+/// <summary>Plans or applies the way back from schema 15 to schema 14, for an older drag-lint.</summary>
+/// <param name="pFileName">Repository file.</param>
+/// <param name="pApply">False = dry run (the file is opened read-only); True = write.</param>
+/// <returns>The result; NothingToUndo holds the schema of a file that is not schema 15. LongLabels and SensitiveFields count
+/// what the older schema cannot hold.</returns>
+/// <exception cref="ERepoError">The file is missing, or a row count changed (rolled back).</exception>
+/// <exception cref="ERepoSchemaError">The file is not a repository of a known schema.</exception>
+/// <remarks>An apply first writes `&lt;repo&gt;.before-undo-&lt;yyyymmdd-hhnnss&gt;.txt`, the text backup in schema 15, then drops
+/// the two columns in ONE transaction. Every other value stays, also one entered after the migration. A file that came from
+/// a schema before 14 ends at 14; its before-migrate backup holds the older one.</remarks>
+function UndoMigration(const pFileName: string; pApply: Boolean): TFrMigrateResult;
 
 implementation
 
@@ -209,13 +231,57 @@ begin
       Result := Result + [VTable];
 end;
 
-procedure ApplyMigration(pConn: TFDConnection; pFrom: Integer);
+{ The row counts of the tables of schema pVersion, in table order. }
+function RowCounts(pConn: TFDConnection; pVersion: Integer): TArray<Integer>;
+var
+  VTable: TRepoTable;
+begin
+  Result := nil;
+  for VTable in RepoTablesFor(pVersion) do
+    Result := Result + [RepoRowCount(pConn, VTable.Name)];
+end;
+
+{ Raises unless every table of schema pVersion still has pBefore rows. pMoved = Field events that went into columns. DL_META is
+  not compared: it gets the version. }
+procedure CheckRowCounts(pConn: TFDConnection; pVersion: Integer; const pBefore: TArray<Integer>; pMoved: Integer);
+var
+  VI, VWant, VNow: Integer;
+  VTables: TArray<TRepoTable>;
+begin
+  VTables := RepoTablesFor(pVersion);
+  for VI := 0 to High(VTables) do
+  begin
+    if VTables[VI].Name = REPO_META_TABLE then
+      Continue;
+    VWant := pBefore[VI] - (if VTables[VI].Name = REPO_TABLE_LAYOUT_EVENTS then pMoved else 0);
+    VNow := RepoRowCount(pConn, VTables[VI].Name);
+    if VNow <> VWant then
+      raise ERepoError.CreateFmt('%s has %d rows instead of %d: nothing was changed', [VTables[VI].Name, VNow, VWant]);
+  end;
+end;
+
+procedure CountKept(const pCounts: TArray<Integer>; pVersion: Integer; var pResult: TFrMigrateResult);
+var
+  VI: Integer;
+  VTables: TArray<TRepoTable>;
+begin
+  VTables := RepoTablesFor(pVersion);
+  pResult.KeptTables := Length(VTables) - 1;
+  pResult.KeptRows := 0;
+  for VI := 0 to High(VTables) do
+    if VTables[VI].Name <> REPO_META_TABLE then
+      Inc(pResult.KeptRows, pCounts[VI]);
+end;
+
+procedure ApplyMigration(pConn: TFDConnection; pFrom, pMoved: Integer);
 var
   VTable, VWide: TRepoTable;
   VCol: TRepoColumn;
+  VBefore: TArray<Integer>;
 begin
   pConn.StartTransaction;
   try
+    VBefore := RowCounts(pConn, pFrom);
     for VTable in WidenedTables(pFrom) do
       WidenTable(pConn, pFrom, VTable.Name); // has the added columns too
     for VTable in AlteredTables(pFrom) do
@@ -226,7 +292,9 @@ begin
       pConn.ExecSQL(RepoTableDdl(VTable));
     MigrateRepoRows(pConn, pFrom);
     pConn.ExecSQL('PRAGMA user_version = ' + IntToStr(REPO_SCHEMA_VERSION));
-    StoreEventSides(pConn, DeriveEventSides(pConn)); // needs the table, the moved Field events and the new user_version
+    if pFrom < REPO_SCHEMA_VERSION_EVENT_SIDES then // a file that has the table keeps its rows as they are
+      StoreEventSides(pConn, DeriveEventSides(pConn)); // needs the table, the moved Field events and the new user_version
+    CheckRowCounts(pConn, pFrom, VBefore, pMoved);
     pConn.Commit;
   except
     pConn.Rollback;
@@ -286,13 +354,71 @@ begin
     Result.CalcRows := VRows.CalcRows;
     Result.AlignmentRows := VRows.AlignmentRows;
     Result.EventRows := VRows.EventRows;
-    Result.EventSideRows := Length(DeriveEventSides(VConn));
+    if VFrom < REPO_SCHEMA_VERSION_EVENT_SIDES then
+      Result.EventSideRows := Length(DeriveEventSides(VConn));
     Result.Plan := PlanText(VFrom, Result);
+    CountKept(RowCounts(VConn, VFrom), VFrom, Result);
     if not pApply then
       Exit;
     Result.BackupFile := pFileName + '.before-migrate-' + FormatDateTime('yyyymmdd-hhnnss', Now) + '.txt';
     BackupRepository(VConn, Result.BackupFile);
-    ApplyMigration(VConn, VFrom);
+    ApplyMigration(VConn, VFrom, VRows.EventRows);
+    Result.Applied := True;
+  finally
+    VConn.Free;
+  end;
+end;
+
+{ Drops what schema 15 added: columns only. An index or trigger somebody made on one of them stops it, and nothing changes. }
+procedure ApplyUndo(pConn: TFDConnection; pTo: Integer);
+var
+  VBefore: TArray<Integer>;
+  VTable: TRepoTable;
+  VCol: TRepoColumn;
+begin
+  pConn.StartTransaction;
+  try
+    VBefore := RowCounts(pConn, pTo);
+    for VTable in AlteredTables(pTo) do
+      for VCol in VTable.Columns do
+        pConn.ExecSQL('ALTER TABLE ' + QuoteRepoIdent(VTable.Name) + ' DROP COLUMN ' + QuoteRepoIdent(VCol.Name));
+    pConn.ExecSQL('PRAGMA user_version = ' + IntToStr(pTo));
+    SetRepoMeta(pConn, REPO_META_SCHEMA_VERSION, IntToStr(pTo));
+    CheckRowCounts(pConn, pTo, VBefore, 0);
+    pConn.Commit;
+  except
+    pConn.Rollback;
+    raise;
+  end;
+end;
+
+function UndoMigration(const pFileName: string; pApply: Boolean): TFrMigrateResult;
+const
+  TARGET = REPO_SCHEMA_VERSION_MARKS - 1;
+  SQL_FILLED = 'SELECT COUNT(*) FROM "DL_FIELDS_INFO" WHERE COALESCE("%s", '''') <> ''''';
+var
+  VConn: TFDConnection;
+  VFrom: Integer;
+begin
+  Result := Default(TFrMigrateResult);
+  VConn := OpenRepository(pFileName, not pApply);
+  try
+    VFrom := RepoSchemaVersion(VConn);
+    if VFrom <> REPO_SCHEMA_VERSION_MARKS then
+    begin
+      Result.NothingToUndo := VFrom;
+      Exit;
+    end;
+    Result.LongLabels := VConn.ExecSQLScalar(Format(SQL_FILLED, [REPO_COL_LONG_LABEL]));
+    Result.SensitiveFields := VConn.ExecSQLScalar(Format(SQL_FILLED, [REPO_COL_SENSITIVE]));
+    CountKept(RowCounts(VConn, TARGET), TARGET, Result);
+    Result.Plan := Format('v%d -> v%d: drop DL_FIELDS_INFO.%s (%d filled), %s (%d filled), user_version %1:d', [VFrom, TARGET,
+      REPO_COL_LONG_LABEL, Result.LongLabels, REPO_COL_SENSITIVE, Result.SensitiveFields]);
+    if not pApply then
+      Exit;
+    Result.BackupFile := pFileName + '.before-undo-' + FormatDateTime('yyyymmdd-hhnnss', Now) + '.txt';
+    BackupRepository(VConn, Result.BackupFile);
+    ApplyUndo(VConn, TARGET);
     Result.Applied := True;
   finally
     VConn.Free;

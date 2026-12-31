@@ -85,3 +85,11 @@ function Pin14(const pPlan7: string): string;
 begin
   Result := Pin13(pPlan7).Replace(' -> v13: ', ' -> v14: ').Replace('user_version 13', 'user_version 14').Replace('DL_EVENT_SIDES, ', 'DL_EVENT_SIDES, DL_DATASET_EVENTS, ');
 end;
+
+{ The same plan as the schema-15 build prints it: schema 15 adds two columns to DL_FIELDS_INFO, after those of the older schemas
+  (2.15, SCHEMA315). A text backup of schema 15 has the trailers of schema 14. }
+function Pin15(const pPlan7: string): string;
+begin
+  Result := Pin14(pPlan7).Replace(' -> v14: ', ' -> v15: ').Replace('user_version 14', 'user_version 15').Replace(
+    ', add DL_DATASETS_INFO.', ', LONG_LABEL, SENSITIVE, add DL_DATASETS_INFO.');
+end;

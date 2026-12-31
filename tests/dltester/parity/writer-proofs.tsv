@@ -67,6 +67,7 @@ verb:repo gen-orm-tests	no-source	the units are its own from the first byte
 verb:repo gen-param-array	case	repo gen-param-array
 verb:repo gen-wiki	no-source	writes wiki pages into a folder of its own
 verb:repo import-fields	no-source	writes the repository
+verb:repo long-label	no-source	writes the repository
 verb:repo migrate	no-source	writes the repository
 verb:repo read-dfm	no-source	writes the repository
 verb:repo read-grid	no-source	writes the repository
@@ -78,6 +79,7 @@ verb:repo regen-build	no-source	writes a new database
 verb:repo renumber-regions	case	repo renumber-regions
 verb:repo restore	case	repo restore --run
 verb:repo seed-fb	no-source	writes the repository
+verb:repo sensitive	no-source	writes the repository
 verb:repo setup-like	case	repo setup-like
 verb:repo suggest-by-name	no-source	writes the repository
 verb:repo sync-events	case	repo sync-events
