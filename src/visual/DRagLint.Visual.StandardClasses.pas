@@ -133,7 +133,7 @@ type
   end;
 
 const
-  STANDARD_PROPS: array[0..24] of TPropsOfClass = (
+  STANDARD_PROPS: array[0..27] of TPropsOfClass = (
     (ClsName: 'TLabel'; Props: 'AutoSize=True,WordWrap=False,Caption=,Layout=tlTop,Alignment=taLeftJustify,ShowAccelChar=True'),
     (ClsName: 'TDBText'; Props: 'AutoSize=False,WordWrap=False'),
     (ClsName: 'TStaticText'; Props: 'AutoSize=True,BorderStyle=sbsNone,Caption='),
@@ -158,7 +158,10 @@ const
     (ClsName: 'TPageControl'; Props: ''),
     (ClsName: 'TTabSheet'; Props: ''),
     (ClsName: 'TBevel'; Props: ''),
-    (ClsName: 'TShape'; Props: ''));
+    (ClsName: 'TShape'; Props: ''),
+    (ClsName: 'TSplitter'; Props: 'Align=alLeft'),
+    (ClsName: 'TStatusBar'; Props: 'Align=alBottom'),
+    (ClsName: 'TToolBar'; Props: 'Align=alTop,AutoSize=False'));
 
 var
   GAncestors: TDictionary<string, string>;

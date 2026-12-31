@@ -746,6 +746,7 @@ uses
   DRagLint.Refactor.FormRealignApply in '..\refactor\DRagLint.Refactor.FormRealignApply.pas',
   DRagLint.Refactor.RemoveContainerCode in '..\refactor\DRagLint.Refactor.RemoveContainerCode.pas',
   DRagLint.Refactor.RemoveContainer in '..\refactor\DRagLint.Refactor.RemoveContainer.pas',
+  DRagLint.Refactor.RemoveContainerPlace in '..\refactor\DRagLint.Refactor.RemoveContainerPlace.pas',
   DRagLint.Refactor.RemoveContainerWrite in '..\refactor\DRagLint.Refactor.RemoveContainerWrite.pas',
   DRagLint.CLI.FormRemoveContainer in 'DRagLint.CLI.FormRemoveContainer.pas',
   DRagLint.Report.FormRealignHtml in '..\report\DRagLint.Report.FormRealignHtml.pas',

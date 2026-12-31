@@ -11,6 +11,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **form-check draws and judges the form after loading** for a project of Delphi 5 or older (the index knows it, or `--target-compiler 5`), and says by how much it is multiplied. `--font-as "Missing=Installed"` measures an installed font in the place of a missing one. The rules for cut texts, overlaps and controls outside their parent judge the loaded form in `lint-all` too.
 - **form-realign** writes `Scaled = False` into a form that Delphi 5 multiplies, text or binary, and then repairs its cut texts; `--target-compiler` is new. A text that has its room after loading is left alone.
 - **font-replace** warns when the `TextHeight` that stays makes the Delphi of the project multiply the form.
+- **form-remove-container** takes away containers with `Align` and `Anchors`, and containers whose controls have them: the controls get the values that keep them at the same pixels at every size of the form. When a place cannot be calculated, the answer says why. `TRzPanel` of Raize is new.
 - `form-check --scale` no longer changes the stored outer size of a form (`Width`, `Height`): measured with Delphi 13.
 
 ### Editor and engine

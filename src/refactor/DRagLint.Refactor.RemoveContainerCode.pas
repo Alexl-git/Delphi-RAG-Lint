@@ -119,6 +119,8 @@ type
     procedure LookAtWalk(const pText: TCodeText; pAt: Integer);
     function WhatIsPlaced(const pText: TCodeText; pAt: Integer): string;
     procedure Take(const pNames: TContainerNames);
+    procedure LookAtDocked(const pText: TCodeText; const pName: string; pIsOwn: Boolean);
+    function UsersOf(const pNames: TContainerNames): TArray<TCodeText>;
   public
     /// <summary>Prepares the questions; no file is read yet.</summary>
     /// <param name="pUnits">The .pas and .dpr files of the project.</param>
@@ -134,6 +136,11 @@ type
     /// <param name="pNames">The names of the form.</param>
     /// <returns>By file; nil = none.</returns>
     function InOtherUnits(const pNames: TContainerNames): TArray<TContainerObstacle>;
+    /// <summary>The places where the program can move, hide or resize a control that shares its room with others by Align.</summary>
+    /// <param name="pNames">The names of the form.</param>
+    /// <param name="pDocked">These controls.</param>
+    /// <returns>In the unit of the form and in the units that use it; nil = none.</returns>
+    function WhereDockedMove(const pNames: TContainerNames; const pDocked: TArray<string>): TArray<TContainerObstacle>;
   end;
 
 const
@@ -167,6 +174,9 @@ const
   CHILD_MEMBERS: array[0..23] of string = ('left', 'top', 'align', 'anchors', 'setbounds', 'boundsrect', 'parent', 'margins', 'alignwithmargins', 'taborder',
     'bringtofront', 'sendtoback', 'clienttoparent', 'parenttoclient', 'parentfont', 'parentcolor', 'parentbackground', 'parentshowhint', 'parentbidimode',
     'parentdoublebuffered', 'manualdock', 'dock', 'getparentcomponent', 'hasparent');
+  { of a docked control: the ones beside it move }
+  DOCK_MEMBERS: array[0..18] of string = ('left', 'top', 'width', 'height', 'clientwidth', 'clientheight', 'visible', 'hide', 'show', 'align', 'anchors', 'autosize',
+    'constraints', 'setbounds', 'boundsrect', 'margins', 'alignwithmargins', 'wordwrap', 'free');
   { each of them looks for controls without a name, or asks for their order }
   WALKERS: array[0..23] of string = ('controlcount', 'componentcount', 'findcomponent', 'findchildcontrol', 'getchildren', 'controlatpos', 'windowfrompoint',
     'childwindowfrompoint', 'findvclwindow', 'finddragtarget', 'findcontrol', 'findnextcontrol', 'selectfirst', 'gettaborderlist', 'gettabcontrollist',
@@ -677,6 +687,47 @@ begin
       else if Text.Has(UnitName) then
         ReadOther(Text);
     end;
+  Result:= FFound.ToArray;
+end;
+
+procedure TContainerCode.LookAtDocked(const pText: TCodeText; const pName: string; pIsOwn: Boolean);
+begin
+  for var At in pText.PlacesOf(LowerCase(pName)) do
+  begin
+    var Through: Boolean:= (pText[At - 1] = '.') and (pText[At - 2] <> WORD_SELF);
+    if pText.IsDeclared(At) or not pIsOwn and not Through then
+      Continue; { another unit has controls of the same name }
+    var After:= pText[At + 1];
+    if After = '.' then
+    begin
+      if MatchStr(pText[At + 2], DOCK_MEMBERS) then
+        Add(pText, At, Format('the code uses %s of %s, and the controls docked beside it follow', [pText[At + 2], pName]));
+    end
+    else if not MatchStr(After, ['=', '<>']) and not MatchStr(pText[At - 1], ['=', '<>']) then
+      Add(pText, At, Format('the code hands on %s; when it changes its size or hides, the controls docked beside it follow', [pName]));
+  end;
+end;
+
+{ The texts of the other units that use the unit of the form. }
+function TContainerCode.UsersOf(const pNames: TContainerNames): TArray<TCodeText>;
+begin
+  Result:= nil;
+  var UnitName:= LowerCase(ChangeFileExt(ExtractFileName(pNames.UnitPath), ''));
+  UnitName:= UnitName.Substring(UnitName.LastIndexOf('.') + 1);
+  for var Path in FUnits do
+    if not SameText(Path, pNames.UnitPath) and TextOf(Path).Has(UnitName) then
+      Result:= Result + [TextOf(Path)];
+end;
+
+function TContainerCode.WhereDockedMove(const pNames: TContainerNames; const pDocked: TArray<string>): TArray<TContainerObstacle>;
+begin
+  Take(pNames);
+  for var Name in pDocked do
+  begin
+    LookAtDocked(TextOf(pNames.UnitPath), Name, True);
+    for var Text in UsersOf(pNames) do
+      LookAtDocked(Text, Name, False);
+  end;
   Result:= FFound.ToArray;
 end;
 

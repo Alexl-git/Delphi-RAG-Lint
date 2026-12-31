@@ -1886,6 +1886,8 @@ uses
   DLT.Area.V313ormui in 'areas\v313ormui\DLT.Area.V313ormui.pas',
   DLT.V314ormcont.Container in 'areas\v314ormcont\DLT.V314ormcont.Container.pas',
   DLT.Area.V314ormcont in 'areas\v314ormcont\DLT.Area.V314ormcont.pas',
+  DLT.V316forms.Container in 'areas\v316forms\DLT.V316forms.Container.pas',
+  DLT.Area.V316forms in 'areas\v316forms\DLT.Area.V316forms.pas',
   DLT.V314datasvc.Rows in 'areas\v314datasvc\DLT.V314datasvc.Rows.pas',
   DLT.V314datasvc.Units in 'areas\v314datasvc\DLT.V314datasvc.Units.pas',
   DLT.V314datasvc.Files in 'areas\v314datasvc\DLT.V314datasvc.Files.pas',
