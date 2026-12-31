@@ -2212,6 +2212,7 @@ begin
     else if (A = '--to-dataset') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--to-view') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--undo') and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--offers-only') and (Result.Command = 'repo') then { 2.14 SUGGEST315: switch of repo suggest-by-name, read from ParamStr }
     { 2.9 FEV29-C: repo sync-events; read from ParamStr }
     else if (A = '--to-server') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--targets') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
