@@ -334,6 +334,7 @@ uses
   , DRagLint.V314.GapRules
   , DRagLint.V314.RepoValueRules
   , DRagLint.V314.RepoQueryRules
+  , DRagLint.V315.ThreadRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -556,6 +557,8 @@ begin
     Lane('GAPS314', TV314GapRules.Catalog, TV314GapRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('REPOVALUES', TV314RepoValueRules.Catalog, TV314RepoValueRules.CheckFile, TV314RepoValueRules.CheckDfm, NoBytesCheck, TV314RepoValueRules.CheckProject),
     Lane('REPOQUERIES', TV314RepoQueryRules.Catalog, TV314RepoQueryRules.CheckFile, TV314RepoQueryRules.CheckDfm, NoBytesCheck, NoProjectCheck),
+    // 2.15: thread-not-waited-for (OFF).
+    Lane('THREADEND', TV315ThreadRules.Catalog, TV315ThreadRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('OWNFAULT', TV300OwnFaultRules.Catalog, NoFileCheck, NoFileCheck, TV300OwnFaultRules.CheckRawBytes, TV300OwnFaultRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),

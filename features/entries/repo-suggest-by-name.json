@@ -1,0 +1,98 @@
+{
+  "id": "repo-suggest-by-name",
+  "title": "Field repository: suggest captions and widths by column name",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.14.0",
+  "summary": "repo suggest-by-name: suggests a first caption and width for columns that have none, from columns of the same name in other tables; you choose what is written",
+  "intro": "Read this when a new table or column is in the field repository and has no caption or width yet. repo suggest-by-name looks at the columns of the same name in other tables and suggests their value. A column name is no guarantee, so nothing is chosen for you, and an accepted value belongs to that one column.",
+  "help": {
+    "what": "`drag-lint repo suggest-by-name --repo <file>` lists a first caption and width for each column that has none. A value is offered when at least two other tables have it on a column of the same name and type and no table differs. Otherwise the values are only shown, each with its tables. Formats are never suggested. Nothing is chosen by default: `--select <id file>` writes the values you name, with a text backup, and stores where each came from. `--undo` takes the last run back. In RAD Studio the menu item Field Repository > Suggest Captions and Widths by Column Name shows the same list with check boxes.",
+    "when": "Use it after new tables or columns came into the repository, for example after `repo refresh-schema --apply`, which names this command when there is something to offer.",
+    "example": "```text\ndrag-lint repo suggest-by-name --repo Shop.dlrepo --table RETURNS\n[1] update DL_FIELDS_INFO RETURNS|OPERID DISPLAY_LABEL:  -> Operator\n  offered: 2 tables agree: ORDERS, PARTS\n```\n\nshows that two other tables call the column OPERID \"Operator\"; put the `# plan` line and `1` into a file and give it with `--select`.",
+    "flags": "`--repo <file>` or `--project <project file>` names the repository. `--table <T,...>` and `--field <F,...>` choose what is filled, `--offers-only` leaves out what is only shown. `--select <id file>` writes, `--undo` takes the last run back, `--dry-run` writes nothing; `--json`."
+  },
+  "wikiPage": "repo-suggest-by-name",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "suggest-by-name",
+      "example": "drag-lint repo suggest-by-name --repo Shop.dlrepo --table RETURNS",
+      "usage": "drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]",
+      "flags": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "summary": "the field repository."
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "finds the repository of the project instead of --repo."
+        },
+        {
+          "name": "--table",
+          "arg": "<T,...>",
+          "summary": "fill these tables only; the values still come from every table."
+        },
+        {
+          "name": "--field",
+          "arg": "<F,...>",
+          "summary": "fill these columns only."
+        },
+        {
+          "name": "--offers-only",
+          "summary": "leave out the values that are only shown."
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>",
+          "summary": "write the values of this file: the # plan line of the dry run and one id per line, or all for every offered value; give the same filters as in the dry run."
+        },
+        {
+          "name": "--apply",
+          "summary": "may stand beside --select; alone it is refused, because no value is chosen by default."
+        },
+        {
+          "name": "--undo",
+          "summary": "take the last run back; given again, the run before it. A value changed since then stays."
+        },
+        {
+          "name": "--dry-run",
+          "summary": "write nothing, whatever else is given."
+        },
+        {
+          "name": "--json",
+          "summary": "one JSON document: repository, changeSet (each change with offer, choice, note, tables, otherTypeTables), plan, applied, backup."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.14; a first caption (DISPLAY_LABEL) and width (DISPLAY_WIDTH) for columns that have none, from columns of the same name in other tables; a value is offered when at least two other tables have it on a column of the same type and no table differs, everything else is only shown with its tables; formats are never suggested; no value is chosen by default, so --apply needs --select; --select <id file> has the # plan line of the dry run and the ids, or all for every offered value; a written value belongs to the column, nothing is inherited or shared, and DL_FIELD_PROVENANCE keeps its source (ORIGIN_KIND name); a text backup first; repo suggest-by-name --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back, again the one before it; a value changed since stays; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Suggest Captions and Widths by Column Name...",
+      "steps": ["Open the project; the field repository belongs to it", "Choose drag-lint > Field Repository > Suggest Captions and Widths by Column Name...", "Give the tables to fill, or leave the field empty for every table; then only the offered values are listed", "Check the values you want: of several values for one column only one stays checked, and Check all takes the offered ones only", "Press Apply (repo suggest-by-name --select); repo suggest-by-name --undo takes the run back"]
+    }
+  ],
+  "audience": "both",
+  "related": ["repo-setup-like", "repo-write-dfm"],
+  "questions": [
+    {
+      "ask": "How do I get a first caption for the columns of a new table?",
+      "command": "drag-lint repo suggest-by-name --repo <file> --table <T>"
+    },
+    {
+      "ask": "How do I take accepted suggestions back?",
+      "command": "drag-lint repo suggest-by-name --undo --repo <file>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "by": "ENGINE",
+    "build": "2.14.0",
+    "surfaceHash": "51f5683d39747e6d58f75360c792761924fdfd4a58f5717b7f4a84d3e03c7d8b"
+  }
+}

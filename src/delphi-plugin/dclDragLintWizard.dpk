@@ -222,6 +222,7 @@ contains
   DragLint.Plugin.FieldSelectDialog in 'DragLint.Plugin.FieldSelectDialog.pas',
   DragLint.Plugin.SetupLikeModel in 'DragLint.Plugin.SetupLikeModel.pas',
   DragLint.Plugin.SetupLikeDialog in 'DragLint.Plugin.SetupLikeDialog.pas',
+  DragLint.Plugin.PreviewChange in 'DragLint.Plugin.PreviewChange.pas',
   DragLint.Plugin.GridPropDiff.Model in 'DragLint.Plugin.GridPropDiff.Model.pas',
   DragLint.Plugin.GridPropDiff.Form in 'DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DragLint.Plugin.Cmd.FindUsagesScope in 'DragLint.Plugin.Cmd.FindUsagesScope.pas',

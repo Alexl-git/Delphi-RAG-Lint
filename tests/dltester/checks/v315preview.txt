@@ -1,0 +1,117 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV315CommandTest.Caption
+TDLV315CommandTest.Checks
+TDLV315CommandTest.LongerType
+TDLV315CommandTest.NewNotNull
+TDLV315CommandTest.NothingIsWritten
+TDLV315CommandTest.Page
+TDLV315CommandTest.Refusals
+TDLV315CommandTest.Rename
+TDLV315CommandTest.ShorterType
+TDLV315CommandTest.TextForm
+TDLV315CommandTest.WithoutIndex
+TDLV315DatabaseTest.CaptionAndPassword
+TDLV315DatabaseTest.NewCheck
+TDLV315DatabaseTest.NoRowInTheWay
+TDLV315DatabaseTest.NothingIsWritten
+TDLV315DatabaseTest.Rename
+TDLV315DatabaseTest.RowsInTheWay
+TDLV315DatabaseTest.ShorterType
+TDLV315DatabaseTest.WiderType
+TDLV315PreviewDialogTest.D1_EngineKnowsTheWords
+@TDLV315PreviewDialogTest.D2_Problem
+	.caption goes
+	.check goes
+	.no kind
+	.no name
+	.no table
+	.no type
+	.not null
+	.not null maybe
+	.nothing
+	.type
+	.width is no number
+TDLV315PreviewDialogTest.D3_Arguments
+TDLV315PreviewDialogTest.D4_KindChanges
+@TDLV315PreviewDialogTest.D5_Layout
+	.144
+	.192
+	.96
+TDLV315RulesTest.DefaultFillsTheRow
+TDLV315RulesTest.EveryCell
+TDLV315RulesTest.Overall
+TDLV315RulesTest.OwnCaption
+@TDLV315RulesTest.Verdict
+	.bigint code
+	.bigint object
+	.caption code
+	.caption event
+	.caption sql
+	.caption view
+	.check read
+	.check write
+	.format event
+	.narrower object
+	.narrower read
+	.narrower write
+	.no check read
+	.no rows
+	.not null insert
+	.not null read
+	.not null write
+	.nullable insert
+	.nullable read
+	.other read
+	.rename bound
+	.rename field
+	.rename index
+	.rename insert without
+	.rename key
+	.rename name
+	.rename orm
+	.rename sql
+	.rename view
+	.rows
+	.rows not tested
+	.wider object
+	.wider read
+@TDLV315SqlTest.Uses_
+	.alias of another table
+	.alias of the table
+	.any case
+	.comma join
+	.computed table
+	.count
+	.ddl
+	.ddl of a computed table
+	.ddl of another table
+	.delete
+	.derived table
+	.inner select of another table
+	.inner select of the table
+	.insert from select
+	.insert into another table
+	.insert with a computed list
+	.insert with it
+	.insert without a list
+	.insert without it
+	.longer name
+	.one table
+	.only a parameter
+	.only in a string
+	.other table
+	.piece
+	.plain name in a join
+	.quoted name
+	.quoted other case
+	.result name
+	.star
+	.star of another alias
+	.star of the alias
+	.two statements
+	.update
+	.update both
+	.update or insert
+	.update reads
+	.update second

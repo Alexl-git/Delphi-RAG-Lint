@@ -62,4 +62,10 @@ What a call does is not always known: a virtual method, or a routine in no index
 preview and the result name it with its line (`check line 12  RegisterThing: not known whether other code needs this before the first use`;
 `not_known` in JSON, `notes` in `--preview-json`). Read these lines before you apply. With the library index in the run more is known.
 
+Making an object (`Words := TStringList.Create`) is no change of something else: the constructor, the inherited ones and what they call on the
+object only fill the new object. `--defer` reads their source, in the project and in the library, and refuses with `effect-elsewhere` when one
+of them writes a global or class variable, changes an object the new one does not hold, or gives `Self` (or one of its methods) to other
+code, such as a global list. An owner counts only when it is not `nil`. A library class whose source cannot be read stays refused when its
+constructor is known to write something.
+
 Not thread-safe: the guard is a plain Boolean set before the work. A unit first used from two threads at once must call the routine from the application's start. Effects other units rely on without touching the globals (a registration, a print) move to the first use too: read the plan before `--apply`.
