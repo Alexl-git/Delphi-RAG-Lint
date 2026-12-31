@@ -317,9 +317,7 @@ end;
 
 procedure CmpCollect(const ANode: TTSNode; const AType: string; AList: TList<TTSNode>);
 begin
-  if ANode.IsNull then Exit;
-  if ANode.NodeType = AType then AList.Add(ANode);
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CmpCollect(ANode.NamedChild(I), AType, AList);
+  ANode.AddNamedOfType(AType, AList);
 end;
 
 function CmpFinding(const AFile, ARule, ASeverity, AMessage: string; const AFrom, ATo: TTSNode): TLintFinding;

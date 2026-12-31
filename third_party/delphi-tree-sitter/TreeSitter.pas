@@ -4,6 +4,7 @@ interface
 
 uses
   SysUtils
+  , System.Generics.Collections
   , TreeSitterLib
   ;
 
@@ -1051,6 +1052,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function NamedChild(AIndex: Integer): TTSNode;
+      /// <summary>Adds this node and every named node below it that has a type, in the order of a walk (a node before its children).</summary>
+      /// <param name="AType">The type, e.g. exprCall; letter case counts.</param>
+      /// <param name="AInto">List to add to; must not be nil. The caller owns it.</param>
+      /// <remarks>The same as a recursive walk over NamedChild that compares NodeType, in a fraction of the time once the tree has
+      /// its table of nodes (2.16). A null node adds nothing.</remarks>
+      procedure AddNamedOfType(const AType: string; const AInto: TList<TTSNode>);
       /// <returns><!-- drag-lint:auto -->TTSNode -- Observed:
       /// ts_node_next_named_sibling(Self).</returns>
       /// <remarks>
@@ -1219,10 +1226,17 @@ type
 /// <remarks>Call it once, before the first parse of the process. The heap is locked, so any thread may parse and free.</remarks>
 function UseOwnHeapForTrees: Boolean;
 
+/// <summary>How many named nodes stand in the table that NamedChild reads for a tree.</summary>
+/// <param name="ATree">The tree; nil is allowed.</param>
+/// <returns>0 as long as the tree has no table: it was asked for fewer named children than it has nodes, or two other trees had a
+/// table made after it.</returns>
+/// <remarks>For tests and measurements. Ask in the thread that walks the tree.</remarks>
+function NodeTableSize(ATree: TTSTree): Integer;
+
 implementation
 
 uses
-  Winapi.Windows, System.Generics.Collections;
+  Winapi.Windows;
 
 { 1.69 PERF-INDEX3: node-type names by address. ts_node_type returns a pointer into the grammar's static
   name table, so one address always means one name; converting it on every NodeType call cost two heap
@@ -1275,6 +1289,10 @@ end;
     children -- the implementation section of a unit with thousands of routines, a long block. From index
     DIRECT_CHILDREN on, the node's whole list is read with one cursor walk and kept.
   * Parents. ts_node_parent descends from the ROOT on every call, scanning the children of each level.
+  * 2.16 SPEED316: the named nodes of the whole tree, once it was asked for as many named children as it has nodes.
+    Close to a hundred lint rules walk the tree of a file one after the other; one walk fills this table and NamedChild
+    reads it for all of them. A tree that is walked once (the indexer) never gets one. At most TREE_TABLES trees of a
+    thread have a table at a time, so a run that holds many trees does not hold many tables.
 
   PER TREE: every TTSTree owns one TNodeLists and frees it with itself, so a list can never outlive its tree or
   answer for another one. Only the thread that asks a tree first may use its lists (Owner); any other thread
@@ -1287,8 +1305,21 @@ const
   PARENT_SLOTS    = 1024;
   PARENT_MISSES   = 4096; { 2.10 R6: after so many misses every answer is kept (a long else-if or + chain) }
   ID_ALIGN_SHIFT  = 3;    { node ids are pointer-aligned }
+  ID_HIGH_SHIFT   = 20;   { brings the memory page of a node id into its place in the table }
+  TREE_TABLES     = 2;    { a rule compares two units at most, the others read one }
 
 type
+  { A named node without its tree. The nodes stand in the order of a walk: a node, then all that is below it. }
+  PTableNode = ^TTableNode;
+  TTableNode = record
+    Context: array[1..4] of UInt32; { as in TTSNode }
+    Id     : Pointer;
+    First  : Integer; { place of the first named child in FKids }
+    Count  : Integer; { named children }
+    Last   : Integer; { index of the last node below this one; its own when there is none }
+    Kind   : Integer; { place of the type name in GTypeNames, -1 = not kept there }
+  end;
+
   PChildSlot = ^TChildSlot;
   TChildSlot = record
     Id  : Pointer        ; { nil = empty }
@@ -1309,9 +1340,29 @@ type
     { Every parent asked for after PARENT_MISSES misses, so no node is asked twice. The slots alone lose a node to any other
       with the same place, and who shares a place depends on the addresses: one source took 16 s in one run, 45 s in the next. }
     FAsked   : TDictionary<Pointer, TTSNode>;
+    FNodes   : TArray<TTableNode>; { nil = no table }
+    FKids    : TArray<Integer>;    { the named children of each node, as indexes in FNodes }
+    FOfType  : TDictionary<string, TArray<Integer>>; { the nodes of a type in the order of a walk, read at the first question }
+    FPlaces  : TArray<Integer>;    { index in FNodes + 1 by node id, open addressing; 0 = free }
+    FCalls   : Int64;              { named children asked for without a table }
+    FTableAt : Int64;              { that many calls make the table; 0 = not looked up yet }
+    FParent  : PTableNode;         { the node whose child was asked for last, nil = none }
+    function PlaceOf(AId: Pointer): Integer;
+    function NodeAt(AIndex: Integer; ATree: PTSTree): TTSNode;
+    function OfType(const AType: string; ATree: PTSTree): TArray<Integer>;
+    function Find(const ANode: TTSNode): PTableNode;
+    procedure MakeTable(const ARoot: TTSNode);
   public
     Owner: Cardinal; { the thread that may use this object; 0 = nobody asked yet }
+    { The node NamedChild answered last, nil = none. A walk asks it for its type and its number of children next; both stand here,
+      and the node of the tree itself, which is seldom in the processor cache, is not touched. }
+    Answered: PTableNode;
     destructor Destroy; override;
+    procedure DropTable;
+    { Adds what a walk from ANode finds of the type; False when there is no table to read it from. }
+    function AddOfType(const ANode: TTSNode; const AType: string; const AInto: TList<TTSNode>): Boolean;
+    function TableSize: Integer;
+    function NamedChild(const ANode: TTSNode; AIndex: Integer): TTSNode;
     function Child(const ANode: TTSNode; AIndex: Integer; ANamed: Boolean): TTSNode;
     function Parent(const ANode: TTSNode): TTSNode;
   end;
@@ -1326,6 +1377,7 @@ threadvar
   TLastTree : PTSTree   ;
   TLastLists: Pointer   ; { TNodeLists of TLastTree, nil = this thread uses the native calls on it }
   TLastEpoch: Integer   ;
+  TTables   : array[0..TREE_TABLES - 1] of PTSTree; { the trees of this thread with a table, the newest first; one may be freed by now }
 
 { ANode's children (named ones only with ANamed) in order, from one cursor walk. }
 function ReadChildren(const ANode: TTSNode; ANamed: Boolean): TArray<TTSNode>;
@@ -1366,8 +1418,194 @@ end;
 
 destructor TNodeLists.Destroy;
 begin
+  FOfType.Free;
   FAsked.Free;
   inherited;
+end;
+
+procedure TNodeLists.DropTable;
+begin
+  FNodes  := nil;
+  FPlaces := nil;
+  FKids   := nil;
+  FreeAndNil(FOfType);
+  FParent := nil;
+  Answered:= nil;
+  FCalls := 0; { it is made again when the tree is asked as often again }
+end;
+
+{ Notes that ATree got a table and takes the table of the tree that had its turn longest ago. A tree of another thread, or
+  one freed meanwhile, is not in GLists with this thread as its owner and is left alone. }
+procedure NoteTable(ATree: PTSTree);
+begin
+  var Oldest: PTSTree:= TTables[TREE_TABLES - 1];
+  for var I: Integer:= TREE_TABLES - 1 downto 1 do TTables[I]:= TTables[I - 1];
+  TTables[0]:= ATree;
+  if (Oldest = nil) or (Oldest = ATree) then Exit;
+  TMonitor.Enter(GListsLock);
+  try
+    var Lists: TNodeLists;
+    if GLists.TryGetValue(Oldest, Lists) and (Lists.Owner = GetCurrentThreadId) then Lists.DropTable;
+  finally
+    TMonitor.Exit(GListsLock);
+  end;
+end;
+
+{ The place of a node in FPlaces, or the free place where its search ends. }
+function TNodeLists.PlaceOf(AId: Pointer): Integer;
+begin
+  var Mask: Integer:= High(FPlaces);
+  Result:= Integer((NativeUInt(AId) shr ID_ALIGN_SHIFT) xor (NativeUInt(AId) shr ID_HIGH_SHIFT)) and Mask;
+  while (FPlaces[Result] <> 0) and (FNodes[FPlaces[Result] - 1].Id <> AId) do Result:= (Result + 1) and Mask;
+end;
+
+{ Every named node that is reached from the root by named children, from one walk. }
+procedure TNodeLists.MakeTable(const ARoot: TTSNode);
+var
+  Cursor: TTSTreeCursor;
+  Count : Integer; { nodes so far }
+  Kids  : Integer; { places given away in FKids }
+
+  function Put(const ANode: TTSNode): Integer;
+  begin
+    if Count = Length(FNodes) then SetLength(FNodes, Count + Count div 2);
+    Result:= Count;
+    Inc(Count);
+    var P: PTableNode:= @FNodes[Result];
+    Move(ANode.context, P.Context, SizeOf(P.Context));
+    P.Id:= ANode.id;
+    var Name: PAnsiChar:= ts_node_type(ANode);
+    TypeName(Name); { keeps it when it is new }
+    P.Kind:= TypeSlot(Name);
+    if GTypeKeys[P.Kind] <> Name then P.Kind:= -1;
+    P.First:= Kids;
+    P.Count:= ts_node_named_child_count(ANode);
+    P.Last := Result;
+    Inc(Kids, P.Count);
+    while Kids > Length(FKids) do SetLength(FKids, Kids + Kids div 2);
+  end;
+
+  { The named nodes below FNodes[AIndex], where the cursor stands; it stands there again at the end. As deep as the tree, which CheckNesting
+    keeps in bounds for the walks of the rules. }
+  procedure ReadBelow(AIndex: Integer);
+  begin
+    if (FNodes[AIndex].Count = 0) or not Cursor.GotoFirstChild then Exit;
+    var Place: Integer:= FNodes[AIndex].First;
+    repeat
+      var Kid: TTSNode:= Cursor.CurrentNode;
+      if not ts_node_is_named(Kid) then Continue;
+      var Index: Integer:= Put(Kid);
+      FKids[Place]:= Index;
+      Inc(Place);
+      ReadBelow(Index);
+    until not Cursor.GotoNextSibling;
+    Cursor.GotoParent;
+    FNodes[AIndex].Last:= Count - 1;
+  end;
+
+const
+  LEAST_NODES = 64;
+begin
+  SetLength(FNodes, LEAST_NODES + ts_node_descendant_count(ARoot) div 2); { about every second node is a named one }
+  SetLength(FKids, Length(FNodes));
+  Count:= 0;
+  Kids := 0;
+  Cursor:= TTSTreeCursor.Create(ARoot);
+  try
+    ReadBelow(Put(ARoot));
+  finally
+    Cursor.Free;
+  end;
+  SetLength(FNodes, Count);
+  SetLength(FKids, Kids);
+  var Places: Integer:= LEAST_NODES;
+  while Places < Count * 2 do Places:= Places * 2;
+  SetLength(FPlaces, Places);
+  for var I: Integer:= 0 to Count - 1 do FPlaces[PlaceOf(FNodes[I].Id)]:= I + 1;
+end;
+
+function TNodeLists.NodeAt(AIndex: Integer; ATree: PTSTree): TTSNode;
+begin
+  var P: PTableNode:= @FNodes[AIndex];
+  Move(P.Context, Result.context, SizeOf(Result.context));
+  Result.id  := P.Id;
+  Result.tree:= ATree;
+end;
+
+function TNodeLists.OfType(const AType: string; ATree: PTSTree): TArray<Integer>;
+begin
+  if FOfType = nil then FOfType:= TDictionary<string, TArray<Integer>>.Create;
+  if FOfType.TryGetValue(AType, Result) then Exit;
+  Result:= nil;
+  var Found: Integer:= 0;
+  for var I: Integer:= 0 to High(FNodes) do
+  begin
+    var Kind: Integer:= FNodes[I].Kind;
+    if Kind >= 0 then
+    begin
+      if GTypeNames[Kind] <> AType then Continue;
+    end
+    else if TypeName(ts_node_type(NodeAt(I, ATree))) <> AType then Continue;
+    if Found = Length(Result) then SetLength(Result, Found * 2 + DIRECT_CHILDREN);
+    Result[Found]:= I;
+    Inc(Found);
+  end;
+  SetLength(Result, Found);
+  FOfType.Add(AType, Result);
+end;
+
+function TNodeLists.AddOfType(const ANode: TTSNode; const AType: string; const AInto: TList<TTSNode>): Boolean;
+begin
+  if FNodes = nil then Exit(False);
+  var Top: PTableNode:= Find(ANode);
+  if Top = nil then Exit(False);
+  Result:= True;
+  var From: Integer:= FPlaces[PlaceOf(ANode.id)] - 1;
+  var List: TArray<Integer>:= OfType(AType, ANode.tree);
+  var I: Integer;
+  TArray.BinarySearch<Integer>(List, From, I); { the first one at or behind the node }
+  while (I < Length(List)) and (List[I] <= Top.Last) do
+  begin
+    AInto.Add(NodeAt(List[I], ANode.tree));
+    Inc(I);
+  end;
+end;
+
+{ ANode in the table; nil for an unnamed node and what stands below one. }
+function TNodeLists.Find(const ANode: TTSNode): PTableNode;
+begin
+  if (Answered <> nil) and (Answered.Id = ANode.id) then Exit(Answered); { a walk goes on with the child it got }
+  var Index: Integer:= FPlaces[PlaceOf(ANode.id)];
+  if Index = 0 then Result:= nil else Result:= @FNodes[Index - 1];
+end;
+
+{ Named child AIndex of ANode: from the table, or by the native call as long as there is none. }
+function TNodeLists.NamedChild(const ANode: TTSNode; AIndex: Integer): TTSNode;
+begin
+  if FNodes = nil then
+  begin
+    if FTableAt = 0 then FTableAt:= Int64(ts_node_descendant_count(ts_tree_root_node(ANode.tree))) + 1;
+    Inc(FCalls);
+    if FCalls > FTableAt then
+    begin
+      MakeTable(ts_tree_root_node(ANode.tree));
+      NoteTable(ANode.tree);
+    end;
+  end;
+  if FNodes <> nil then
+  begin
+    if (FParent = nil) or (FParent.Id <> ANode.id) then FParent:= Find(ANode);
+    if FParent <> nil then
+    begin
+      if Cardinal(AIndex) >= Cardinal(FParent.Count) then Exit(Default(TTSNode));
+      Answered:= @FNodes[FKids[FParent.First + AIndex]];
+      Move(Answered.Context, Result.context, SizeOf(Result.context));
+      Result.id  := Answered.Id;
+      Result.tree:= ANode.tree;
+      Exit;
+    end;
+  end;
+  Result:= if AIndex >= DIRECT_CHILDREN then Child(ANode, AIndex, {ANamed=}True) else ts_node_named_child(ANode, AIndex);
 end;
 
 function TNodeLists.Parent(const ANode: TTSNode): TTSNode;
@@ -1406,6 +1644,27 @@ begin
   TLastTree := ATree;
   TLastLists:= Result;
   TLastEpoch:= Epoch;
+end;
+
+{ ANode when it is the node this thread got from NamedChild last, else nil. Makes no thread the owner of a tree. }
+function JustAnswered(const ANode: TTSNode): PTableNode; inline;
+begin
+  Result:= nil;
+  if (TLastTree <> ANode.tree) or (TLastLists = nil) or (TLastEpoch <> GTreeEpoch) then Exit;
+  Result:= TNodeLists(TLastLists).Answered;
+  if (Result <> nil) and (Result.Id <> ANode.id) then Result:= nil;
+end;
+
+function TNodeLists.TableSize: Integer;
+begin
+  Result:= Length(FNodes);
+end;
+
+function NodeTableSize(ATree: TTSTree): Integer;
+begin
+  Result:= 0;
+  var Lists: TNodeLists:= ListsOf(ATree.TreeNilSafe);
+  if Lists <> nil then Result:= Lists.TableSize;
 end;
 
 { Called by TTSTree for the tree it was given and, before that tree is deleted, for the tree it frees. }
@@ -1713,17 +1972,24 @@ end;
 function TTSNodeHelper.NamedChild(AIndex: Integer): TTSNode;
 begin
   if not Assigned(Self.id) then Exit(Default(TTSNode)); { 2.4 RAWBYTESAV24: null node in, null answer out (the DLL would read nil^) }
-  if AIndex >= DIRECT_CHILDREN then
-  begin
-    var Lists: TNodeLists:= ListsOf(Self.tree);
-    if Lists <> nil then Exit(Lists.Child(Self, AIndex, {ANamed=}True));
-  end;
+  var Lists: TNodeLists:= ListsOf(Self.tree);
+  if Lists <> nil then Exit(Lists.NamedChild(Self, AIndex));
   Result:= ts_node_named_child(Self, AIndex);
 end;
 
 function TTSNodeHelper.NamedChildCount: Integer;
 begin
-  Result:= ts_node_named_child_count(Self);
+  var Here: PTableNode:= JustAnswered(Self);
+  Result:= if Here <> nil then Here.Count else Integer(ts_node_named_child_count(Self));
+end;
+
+procedure TTSNodeHelper.AddNamedOfType(const AType: string; const AInto: TList<TTSNode>);
+begin
+  if not Assigned(Self.id) then Exit;
+  var Lists: TNodeLists:= ListsOf(Self.tree);
+  if (Lists <> nil) and Lists.AddOfType(Self, AType, AInto) then Exit;
+  if NodeType = AType then AInto.Add(Self);
+  for var I: Integer:= 0 to NamedChildCount - 1 do NamedChild(I).AddNamedOfType(AType, AInto);
 end;
 
 function TTSNodeHelper.NextNamedSibling: TTSNode;
@@ -1739,6 +2005,8 @@ end;
 function TTSNodeHelper.NodeType: string;
 begin
   if not Assigned(Self.id) then Exit(''); { 2.4 RAWBYTESAV24: null node in, null answer out (the DLL would read nil^) }
+  var Here: PTableNode:= JustAnswered(Self);
+  if (Here <> nil) and (Here.Kind >= 0) then Exit(GTypeNames[Here.Kind]);
   Result:= TypeName(ts_node_type(Self));
 end;
 
