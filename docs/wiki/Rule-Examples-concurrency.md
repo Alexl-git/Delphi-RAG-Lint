@@ -441,7 +441,7 @@ begin
   try
     TFile.WriteAllText('mail.txt', 'Hello', TEncoding.UTF8);
   except
-    on E: EInOutError do OutputDebugString(PChar(E.Message));
+    on E: Exception do OutputDebugString(PChar(E.Message));
   end;
 end;
 
@@ -470,7 +470,7 @@ begin
   try
     TFile.WriteAllText('mail.txt', 'Hello', TEncoding.UTF8);
   except
-    on E: EInOutError do OutputDebugString(PChar(E.Message));
+    on E: Exception do OutputDebugString(PChar(E.Message));
   end;
 end;
 
