@@ -3825,7 +3825,7 @@ begin
   if not Lines[ALine0].Substring(0, First).TrimRight.EndsWith('.') then Exit(False);
   var Found:= TTypeAtResolver.Resolve(AStores, APath, ALine0 + 1, ACol0 + 1);
   var Guessed: Boolean:= Found.ByNameOnly or Found.Ambiguous or Found.OwnerTypeFallback;
-  var InStore: Boolean:= (Found.ResolvedStoreIndex >= 0) and (Found.ResolvedStoreIndex <= High(AStores)) and (Found.Resolved.Id > 0);
+  var InStore: Boolean:= InRange(Found.ResolvedStoreIndex, 0, High(AStores)) and (Found.Resolved.Id > 0);
   Result:= Found.HasResolved and not Guessed and InStore and SameText(Found.Resolved.Name, AIdent);
   if not Result then Exit;
   var Store: ISymbolStore:= AStores[Found.ResolvedStoreIndex];
