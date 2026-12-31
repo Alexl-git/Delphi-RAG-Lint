@@ -78,6 +78,7 @@ Build and maintain the per-project and library indexes.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Auto-Document Whole Project](Auto-Document-Whole-Project) | drag-lint > Generate & Export > Auto-Document Whole Project... |  |
+| [Conditional symbols of a library index (--define)](index-defines) | `index` |  |
 | [Conditional-define-aware indexing](conditional-index) | `index`; `hover`; `resolve-dbs`; `migrate-dbs`; `mcp get_symbol_doc`; `mcp find_symbol`; `lsp textDocument/hover`; `lsp textDocument/definition` |  |
 | [Custom attributes in the index](Index-DB-Schema) | `sql` |  |
 | [Include-file indexing and IF evaluation](inc-indexing) | `index` |  |
@@ -103,6 +104,7 @@ Build and maintain the per-project and library indexes.
 | [Source files in another code page](source-code-page) | `index`; `info` |  |
 | [Stable symbol ids on an incremental index](symbol-id-reuse) | `index` |  |
 | [verify-index](verify-index) | `verify-index` | internal |
+| [What an index run could not read](index-not-readable) | `index` |  |
 
 ## Search and navigation
 

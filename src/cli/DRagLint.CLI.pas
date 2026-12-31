@@ -139,6 +139,7 @@ uses
   , DRagLint.CLI.MigrateDbs { migrate-dbs verb + the manifest pair rule (v1511 SPLIT) }
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
+  , DRagLint.CLI.IndexDefines { 2.14: DefineRefusal }
   , DRagLint.CLI.IndexRules { 2.9 QRULE29: rule-check, the rules on the index }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
@@ -2974,6 +2975,13 @@ begin
       begin
         Writeln(ErrOutput, 'ERROR: --rebuild and --recompile are mutually exclusive ' +
           '(--rebuild clears every indexed file from the DB first; --recompile updates it in place).');
+        Exit(2);
+      end;
+      { 2.14: --define was read for other verbs and had no effect here }
+      var NoDefine: string:= DefineRefusal(Args.PpDefines, Args.IndexAll, if Args.ProjectPath <> '' then Args.ProjectPath else Args.Path);
+      if NoDefine <> '' then
+      begin
+        Writeln(ErrOutput, 'ERROR: index: ' + NoDefine);
         Exit(2);
       end;
       var WarmMode: string:= Args.RuleCacheWarm;

@@ -1355,6 +1355,7 @@
         <DCCReference Include="DRagLint.CLI.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Shutdown.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRunMark.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexDefines.pas"/>
         <DCCReference Include="DRagLint.CLI.Schema.pas"/>
         <DCCReference Include="DRagLint.CLI.Export.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesReport.pas"/>

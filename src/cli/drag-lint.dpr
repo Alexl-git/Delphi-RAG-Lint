@@ -1270,6 +1270,7 @@ uses
   DRagLint.CLI.Wiki in 'DRagLint.CLI.Wiki.pas',
   DRagLint.CLI.Shutdown in 'DRagLint.CLI.Shutdown.pas',
   DRagLint.CLI.IndexRunMark in 'DRagLint.CLI.IndexRunMark.pas',
+  DRagLint.CLI.IndexDefines in 'DRagLint.CLI.IndexDefines.pas',
   DRagLint.CLI.Schema in 'DRagLint.CLI.Schema.pas',
   DRagLint.CLI.Export in 'DRagLint.CLI.Export.pas',
   DRagLint.CLI.UsesReport in 'DRagLint.CLI.UsesReport.pas',

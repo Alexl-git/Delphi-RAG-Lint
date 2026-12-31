@@ -1833,6 +1833,7 @@ drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line end
 | `--scan-libraries-win` |  | scan the Win32 and Win64 library and browsing paths of the install. |  |
 | `--scan-libraries-all` |  | scan all library and browsing paths of every installed platform. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--define` | `<NAME[=n]>` | a conditional symbol the sources of a folder are read with; repeatable. Not with --project or --all. |  |
 | `--resolve-only` |  | run only the resolve pass over the files already parsed; no parsing. |  |
 | `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
@@ -1863,6 +1864,8 @@ Described in:
 * [Include-file indexing and IF evaluation](../../docs/wiki/inc-indexing.md)
 * [index](../../docs/wiki/index.md)
 * [Index a project against its active build config](../../docs/wiki/index-build-config.md)
+* [Conditional symbols of a library index (--define)](../../docs/wiki/index-defines.md)
+* [What an index run could not read](../../docs/wiki/index-not-readable.md)
 * [Index on several extraction threads](../../docs/wiki/index-workers.md)
 * [Rebuild platform libraries from scratch (index --all --fresh)](../../docs/wiki/Maintenance.md)
 * [Programs without a .dproj: .cfg and .dof](../../docs/wiki/Old-program-options.md)
