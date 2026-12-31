@@ -9524,7 +9524,7 @@ begin
         if (not Have) or Ambig then Exit; { unresolved / cross-file -> conservative }
         CPath := AStore.GetFilePath(RSym.FileId);
         if (CPath = '') or (not TFile.Exists(CPath)) then Exit;
-        CPF := TAstParseCache.Get(CPath);
+        CPF := TAstParseCache.GetCallee(CPath);
         if CPF.Tree = nil then Exit;
         { v154 LINTPERF: the callee file's routines are collected once per Check, not per callee (22 ms each on a 1.6 MB
           unit). The nodes live as long as the parse cache's tree; nothing clears that cache inside a Check. }
