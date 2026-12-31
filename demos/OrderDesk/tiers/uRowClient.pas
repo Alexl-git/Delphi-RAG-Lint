@@ -105,13 +105,18 @@ function TRowClient.Send(const pTable, pAction: string; const pRow: IMicObject; 
 var
   Request: TMemoryStream;
   Response: IHTTPResponse;
+  Headers: TNetHeaders;
 begin
+  Headers:= [TNetHeader.Create(HEADER_USER, TNetEncoding.URL.Encode(FUser))];
+  { a header without a value is an error }
+  if pLock <> '' then
+    Headers:= Headers + [TNetHeader.Create(HEADER_LOCK, pLock)];
   Request:= TMemoryStream.Create;
   try
     Check(pRow.WriteTo(Request));
     Request.Position:= 0;
     Response:= FHttp.Post(Format('http://%s:%d/%s/%s', [SERVER_ADDRESS, SERVER_PORT, pTable, pAction]), Request, nil,
-      [TNetHeader.Create(HEADER_USER, TNetEncoding.URL.Encode(FUser)), TNetHeader.Create(HEADER_LOCK, pLock)]);
+      Headers);
   finally
     Request.Free;
   end;

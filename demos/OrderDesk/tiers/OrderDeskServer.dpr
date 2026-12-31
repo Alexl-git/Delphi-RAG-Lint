@@ -23,7 +23,6 @@ uses
   uMicServerDataService in 'server\uMicServerDataService.PAS',
   uMicServerListService in 'server\uMicServerListService.PAS',
   uMicServerLockService in 'server\uMicServerLockService.PAS',
-  uMicServerLockService in 'server\uMicServerLockService.PAS',
   uCUSTOMER_SERVER in 'server\uCUSTOMER_SERVER.PAS',
   uORDERS_SERVER in 'server\uORDERS_SERVER.PAS',
   uORDER_ITEM_SERVER in 'server\uORDER_ITEM_SERVER.PAS',
