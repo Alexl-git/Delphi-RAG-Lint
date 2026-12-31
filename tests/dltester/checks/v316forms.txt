@@ -40,6 +40,31 @@ TDLTV316ContainerTest.TakesTheRoomIsRefused
 	.MulDiv
 	.OwnFont
 	.With
+TDLTV316RealignRoomTest.FormGrowsUpToTheLimit
+@TDLTV316RealignRoomTest.Grows
+	.BehindALabelWithoutHeight
+	.CodeSetsTheOtherAxis
+	.FillGivesHeight
+	.FillMoves
+	.FromBelow
+	.NextOneMoves
+	.OneMoreUnderIt
+	.Splitted
+	.Stack
+	.TheOneAroundToo
+	.TwoInOne
+	.Wider
+@TDLTV316RealignRoomTest.Refuses
+	.CodeSetsThisAxis
+	.FillTooSmall
+	.FillWouldCut
+	.Form
+	.Left
+	.Page
+	.PlacesOfAnOtherStack
+	.Tied
+TDLTV316RealignRoomTest.SilentForms
+TDLTV316RealignRoomTest.WrittenFormsShowTheControls
 @TDLTV316StacksTest.Messages
 	.Below
 	.Both

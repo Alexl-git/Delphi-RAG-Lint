@@ -632,8 +632,8 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "94ba6f0e7138861fbb14d172da5ade372b5aba56eeee8414974354e239f829a2",
-    "version": "2.14.0"
+    "hash": "c321cb57006e2539eac379c70c5ba818da7f1172b1f5165fd92058e6257419c3",
+    "version": "2.16.0"
   },
   "features/form-remove-container.md": {
     "hash": "96ca673e73e544c9efa963b01da3a01cbd50f36e924a21aa63890300238a6efa",
@@ -2040,8 +2040,8 @@
     "version": "2.14.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "f1f3ddc581d618a014ce0cab5b567e5acb6fa79a674c0b7b100703809d83f26d",
-    "version": "2.16.0"
+    "hash": "2c33a3b6377b3aa68b7cbae1db373df5ac3d3dfb5fc9622536c45ebafd49b879",
+    "version": "2.17.0"
   },
   "features/v300-visual-overlap.md": {
     "hash": "fdefa8417d27d1765256883d31fc02d3c47def3d193b1b4575610b6453f53264",

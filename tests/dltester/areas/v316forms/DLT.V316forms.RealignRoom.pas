@@ -1,0 +1,300 @@
+unit DLT.V316forms.RealignRoom;
+
+/// <summary>form-realign makes a container larger when controls in it end outside (dfm-control-outside-parent, dfm-control-cut-at-open) and there is room around it; the VCL
+/// then shows every control the finding was about.</summary>
+/// <remarks>The forms are written by the test. A control whose name starts with Hit ends outside its parent before the repair. Category v316forms.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>Plan, write, open, undo.</summary>
+  [TestFixture]
+  [Category('v316forms')]
+  TDLTV316RealignRoomTest = class
+  strict private
+    FWork: string;
+    FPlan: string;
+    procedure AddForm(const pName, pHead, pBody: string; const pCode: string = '');
+    function Realign(const pFolder: string; const pMore: TArray<string>): string;
+    procedure Index(const pFolder: string);
+  public
+    /// <summary>Writes the forms, indexes them once and makes the preview.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Removes the work folder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>The numbers of each container that has room around it.</summary>
+    [Test]
+    [TestCase('Stack', 'Stack|Table.Height: 100 -> 120', '|')]
+    [TestCase('FromBelow', 'Below|Table.Height: 100 -> 120', '|')]
+    [TestCase('FillGivesHeight', 'Fill|Table.Height: 100 -> 120', '|')]
+    [TestCase('FillMoves', 'Fill|Memo.Height: 300 -> 280', '|')]
+    [TestCase('NextOneMoves', 'Next|After.Top: 104 -> 124', '|')]
+    [TestCase('Wider', 'Wide|Box.Width: 200 -> 220', '|')]
+    [TestCase('TwoInOne', 'Two|Box.Height: 100 -> 120', '|')]
+    [TestCase('TheOneAroundToo', 'Nested|Outer.Height: 110 -> 119', '|')]
+    [TestCase('BehindALabelWithoutHeight', 'Label|Table.Height: 100 -> 136', '|')]
+    [TestCase('OneMoreUnderIt', 'Under|Table.Height: 100 -> 120', '|')]
+    [TestCase('CodeSetsTheOtherAxis', 'Wider|Table.Height: 100 -> 120', '|')]
+    [TestCase('Splitted', 'Both|Table.Height: 100 -> 120', '|')]
+    procedure Grows(const pForm, pSaid: string);
+    /// <summary>What is not repaired, with the reason: a fill that would lose more than a quarter or whose own controls would be cut, a control that is tied to the side or starts
+    /// before the left edge, a page, the form without a limit, and a stack with a control of unknown size whose stored places are not those of the stack.</summary>
+    [Test]
+    [TestCase('FillTooSmall', 'Small|not repaired: the form would have to become', '|')]
+    [TestCase('FillWouldCut', 'Cuts|not repaired: the change would make a new finding', '|')]
+    [TestCase('PlacesOfAnOtherStack', 'Odd|not repaired: the size of a control of the stack is not known', '|')]
+    [TestCase('CodeSetsThisAxis', 'Higher|not repaired: the code of uHigher.pas decides', '|')]
+    [TestCase('Tied', 'Tied|not repaired: it is tied to the bottom edge', '|')]
+    [TestCase('Left', 'Left|not repaired: it is tied to the left edge', '|')]
+    [TestCase('Page', 'Page|is no group box, panel', '|')]
+    [TestCase('Form', 'Open|not repaired: the form would have to become 13 px wider, and no limit', '|')]
+    procedure Refuses(const pForm, pSaid: string);
+    /// <summary>A container that code sizes has no finding, and a container with room for all none either.</summary>
+    [Test] procedure SilentForms;
+    /// <summary>With a limit the form grows.</summary>
+    [Test] procedure FormGrowsUpToTheLimit;
+    /// <summary>--apply: the VCL shows every Hit control inside its parent; before it did not. --undo gives each form its old bytes.</summary>
+    [Test] procedure WrittenFormsShowTheControls;
+  end;
+
+implementation
+
+uses
+  System.Classes,
+  System.IOUtils,
+  System.StrUtils,
+  System.SysUtils,
+  Vcl.ComCtrls,
+  Vcl.Controls,
+  Vcl.ExtCtrls,
+  Vcl.Forms,
+  Vcl.StdCtrls,
+  DLT.OwnStation,
+  DLT.Paths,
+  DLT.Process,
+  DLT.WorkDir;
+
+type
+  TOpenForm = class(TForm)
+  end;
+
+const
+  AREA = 'v316room';
+  APP = 'app';
+  LIVE = 'live';
+  LIBRARY_NAME = 'lib';
+  EOL = #13#10;
+  NO_BEVEL = 'BevelOuter = bvNone' + EOL;
+  { a dialog does not grow: what ends outside is never seen }
+  DIALOG = '  BorderStyle = bsDialog' + EOL;
+  SIZE = '  ClientWidth = 640' + EOL + '  ClientHeight = 400' + EOL;
+
+function Control(const pName, pClass: string; const pPlace: TArray<Integer>; const pMore: string = ''): string;
+const
+  NAMES: array[0..3] of string = ('Left', 'Top', 'Width', 'Height');
+begin
+  Result:= Format('object %s: %s', [pName, pClass]) + EOL;
+  for var I:= 0 to High(pPlace) do
+    Result:= Result + Format('  %s = %d', [NAMES[I], pPlace[I]]) + EOL;
+  Result:= Result + (if pMore = '' then '' else pMore + EOL) + 'end' + EOL;
+end;
+
+function Docked(const pName, pAlign: string; const pPlace: TArray<Integer>; const pBody: string = ''): string;
+begin
+  Result:= Control(pName, 'TPanel', pPlace, 'Align = ' + pAlign + EOL + NO_BEVEL + pBody);
+end;
+
+{ Three rows of 40 pixels in 100, behind pFirst, which is pUsed pixels high. pStep: the distance the file stores between two rows. }
+function Table(const pFirst: string = ''; pUsed: Integer = 0; pStep: Integer = 40): string;
+begin
+  Result:= Docked('Table', 'alTop', [0, 0, 640, 100], pFirst + Docked('Row1', 'alTop', [0, pUsed, 640, 40]) + Docked('Row2', 'alTop', [0, pUsed + pStep, 640, 40]) +
+    Docked('Row3', 'alTop', [0, pUsed + pStep + pStep, 640, 40], Control('HitThree', 'TEdit', [8, 8, 100, 30], 'AutoSize = False')));
+end;
+
+{ A label at the top without a stored height, as a cxLabel with AutoSize has it. }
+function TopLabel: string;
+begin
+  Result:= Control('Title', 'TLabel', [0, 0], 'Align = alTop' + EOL + 'Caption = ''Rows''');
+end;
+
+function Box(const pPlace: TArray<Integer>; const pBody: string; const pName: string = 'Box'): string;
+begin
+  Result:= Control(pName, 'TPanel', pPlace, NO_BEVEL + pBody);
+end;
+
+function Button(const pName: string; pLeft, pTop: Integer; const pMore: string = ''): string;
+begin
+  Result:= Control(pName, 'TButton', [pLeft, pTop, 75, 25], pMore);
+end;
+
+procedure TDLTV316RealignRoomTest.AddForm(const pName, pHead, pBody, pCode: string);
+begin
+  var Path:= TPath.Combine(FWork, APP + '\u' + pName);
+  TFile.WriteAllText(Path + '.dfm', Format('object %s: T%0:s', [pName]) + EOL + '  Left = 0' + EOL + '  Top = 0' + EOL + pHead + SIZE + '  Font.Charset = DEFAULT_CHARSET' + EOL + '  Font.Height = -11' + EOL +
+    '  Font.Name = ''Tahoma''' + EOL + '  Font.Style = []' + EOL + '  PixelsPerInch = 96' + EOL + '  TextHeight = 13' + EOL + pBody + 'end' + EOL);
+  TFile.WriteAllText(Path + '.pas', Format('unit u%s;', [pName]) + EOL + 'interface' + EOL + 'uses System.Classes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls;' + EOL + 'type' + EOL +
+    Format('  T%s = class(TForm)', [pName]) + EOL + '    Table, Outer: TPanel;' + EOL + '    procedure FormCreate(Sender: TObject);' + EOL + '  end;' + EOL + 'implementation' + EOL +
+    Format('procedure T%s.FormCreate(Sender: TObject);', [pName]) + EOL + 'begin' + EOL + pCode + 'end;' + EOL + 'end.' + EOL);
+end;
+
+procedure TDLTV316RealignRoomTest.Index(const pFolder: string);
+begin
+  Assert.AreEqual(0, Integer(TDLProcess.Run(TDLPaths.EngineExe, ['index', TPath.Combine(FWork, pFolder), '--db', TPath.Combine(FWork, pFolder + '.sqlite')], FWork).ExitCode), 'index ' + pFolder);
+end;
+
+function TDLTV316RealignRoomTest.Realign(const pFolder: string; const pMore: TArray<string>): string;
+begin
+  var Arguments: TArray<string>:= ['form-realign', '--db', TPath.Combine(FWork, pFolder + '.sqlite'), '--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
+  var Answer:= TDLProcess.Run(TDLPaths.EngineExe, Arguments + pMore, FWork);
+  Assert.AreEqual(0, Integer(Answer.ExitCode), Answer.StdOut + Answer.StdErr);
+  Result:= Answer.StdOut;
+end;
+
+procedure TDLTV316RealignRoomTest.SetupFixture;
+const
+  MEMO = 'Align = alClient';
+begin
+  FWork:= TDLWorkDir.New(AREA);
+  TDirectory.CreateDirectory(TPath.Combine(FWork, APP));
+  TDirectory.Copy(TDLPaths.Repo('tests\lint-project\visualrealign\' + LIBRARY_NAME), TPath.Combine(FWork, LIBRARY_NAME));
+  AddForm('Stack', DIALOG, Table);
+  AddForm('Label', DIALOG, Table(TopLabel, 16));
+  AddForm('Odd', DIALOG, Table(TopLabel, 16, 44));
+  AddForm('Below', DIALOG, Docked('Table', 'alTop', [0, 0, 640, 100], Docked('Row1', 'alBottom', [0, 60, 640, 40]) + Docked('Row2', 'alBottom', [0, 20, 640, 40]) +
+    Docked('Row3', 'alBottom', [0, -20, 640, 40], Control('HitThree', 'TEdit', [8, 8, 100, 30], 'AutoSize = False'))));
+  AddForm('Fill', DIALOG, Table + Control('Memo', 'TMemo', [0, 100, 640, 300], MEMO));
+  AddForm('Next', DIALOG, Box([0, 0, 300, 100], Button('HitButton', 8, 95)) + Button('After', 8, 104));
+  AddForm('Wide', DIALOG, Box([0, 0, 200, 100], Button('HitButton', 145, 8)));
+  AddForm('Two', DIALOG, Box([0, 0, 300, 100], Button('HitOne', 8, 85) + Button('HitTwo', 100, 95)));
+  AddForm('Nested', DIALOG, Box([0, 0, 320, 110], Box([4, 0, 300, 100], Button('HitButton', 8, 90)), 'Outer'));
+  AddForm('Both', DIALOG, Docked('Table', 'alTop', [0, 0, 640, 100], Docked('HitTop', 'alTop', [0, 0, 640, 60], Control('EdTop', 'TEdit', [8, 24, 100, 30], 'AutoSize = False')) +
+    Docked('HitLow', 'alBottom', [0, 40, 640, 60], Control('EdLow', 'TEdit', [8, 8, 100, 30], 'AutoSize = False'))));
+  AddForm('Small', DIALOG, Docked('Head', 'alTop', [0, 0, 640, 240]) + Docked('Table', 'alTop', [0, 240, 640, 100], Button('HitButton', 8, 125)) + Control('Memo', 'TMemo', [0, 340, 640, 60], MEMO));
+  AddForm('Cuts', DIALOG, Table + Docked('Rest', 'alClient', [0, 100, 640, 300], Button('AtTheEnd', 8, 270)));
+  AddForm('Tied', DIALOG, Box([0, 0, 300, 100], Button('HitButton', 8, 90, 'Anchors = [akLeft, akBottom]')));
+  AddForm('Left', DIALOG, Box([0, 0, 300, 100], Button('HitButton', -20, 8)));
+  AddForm('Page', DIALOG, Control('Pages', 'TPageControl', [0, 0, 300, 200], 'ActivePage = Sheet' + EOL + 'object Sheet: TTabSheet' + EOL + '  Caption = ''One''' + EOL +
+    Button('HitButton', 8, 190) + 'end'));
+  AddForm('Open', '', Button('HitButton', 578, 8));
+  AddForm('Code', DIALOG + '  OnCreate = FormCreate' + EOL, Table, '  Table.Height:= 200;' + EOL);
+  AddForm('Under', DIALOG, Box([400, 0, 50, 90], '', 'Forgotten') + Table);
+  AddForm('Wider', DIALOG + '  OnCreate = FormCreate' + EOL, Docked('Outer', 'alLeft', [0, 0, 300, 400], Table), '  Outer.Width:= 200;' + EOL);
+  AddForm('Higher', DIALOG + '  OnCreate = FormCreate' + EOL, Docked('Outer', 'alTop', [0, 0, 640, 300], Table), '  Outer.Height:= 200;' + EOL);
+  AddForm('Fits', DIALOG, Docked('Table', 'alTop', [0, 0, 640, 100], Docked('Row1', 'alTop', [0, 0, 640, 40]) + Docked('Row2', 'alTop', [0, 40, 640, 60], Button('OkButton', 8, 30))));
+  Index(LIBRARY_NAME);
+  Index(APP);
+  FPlan:= Realign(APP, []);
+end;
+
+procedure TDLTV316RealignRoomTest.TearDownFixture;
+begin
+  TDLWorkDir.Drop(FWork);
+end;
+
+{ What a plan says about one form. }
+function PartOf(const pPlan, pForm: string): string;
+begin
+  var At:= pPlan.IndexOf('\u' + pForm + '.dfm');
+  Assert.IsTrue(At >= 0, pForm + ' has a finding: ' + pPlan);
+  Result:= pPlan.Substring(At + 2);
+  var Next:= Result.IndexOf('.dfm', pForm.Length + 5);
+  if Next >= 0 then
+    Result:= Result.Substring(0, Next);
+end;
+
+procedure TDLTV316RealignRoomTest.Grows(const pForm, pSaid: string);
+begin
+  Assert.Contains(PartOf(FPlan, pForm), pSaid);
+end;
+
+procedure TDLTV316RealignRoomTest.Refuses(const pForm, pSaid: string);
+begin
+  var Part:= PartOf(FPlan, pForm);
+  Assert.Contains(Part, pSaid, True);
+  Assert.DoesNotContain(Part, ' -> ');
+end;
+
+procedure TDLTV316RealignRoomTest.SilentForms;
+begin
+  for var Name in ['uCode.dfm', 'uFits.dfm'] do
+    Assert.DoesNotContain(FPlan, Name);
+  Assert.Contains(FPlan, 'uStack.dfm', 'control: the same table without the code');
+end;
+
+procedure TDLTV316RealignRoomTest.FormGrowsUpToTheLimit;
+begin
+  Assert.Contains(Realign(APP, ['--form', 'uOpen.dfm', '--max-client-width', '700']), 'form.ClientWidth: 640 -> 653');
+  Assert.Contains(Realign(APP, ['--form', 'uOpen.dfm', '--max-client-width', '650']), 'more than the limit of 650');
+end;
+
+{ The Hit controls of a form that the VCL does not show whole: `HitOne HitTwo`. }
+function CutOff(const pPath: string): string;
+
+  { a control of the same parent on it counts; one behind it (Forgotten) does not }
+  function IsCut(const pOne: TControl): Boolean;
+  begin
+    var Area:= pOne.Parent.ClientRect;
+    Result:= (pOne.Left < 0) or (pOne.Top < 0) or (pOne.Left + pOne.Width > Area.Right) or (pOne.Top + pOne.Height > Area.Bottom);
+    for var I:= pOne.Parent.ControlCount - 1 downto 0 do
+    begin
+      var Other:= pOne.Parent.Controls[I];
+      if Other = pOne then
+        Break;
+      Result:= Result or Other.BoundsRect.IntersectsWith(pOne.BoundsRect);
+    end;
+    if not Result and (pOne.Parent.Parent <> nil) then
+      Result:= IsCut(pOne.Parent);
+  end;
+
+begin
+  Result:= '';
+  var Source:= TStringStream.Create(TFile.ReadAllText(pPath).Replace('  OnCreate = FormCreate' + EOL, ''), TEncoding.ANSI);
+  var Binary:= TMemoryStream.Create;
+  var Form:= TOpenForm.CreateNew(nil);
+  try
+    ObjectTextToBinary(Source, Binary);
+    Binary.Position:= 0;
+    Binary.ReadComponent(Form);
+    Form.Show;
+    Application.ProcessMessages;
+    for var I:= 0 to Form.ComponentCount - 1 do
+      if (Form.Components[I] is TControl) and StartsStr('Hit', Form.Components[I].Name) and IsCut(TControl(Form.Components[I])) then
+        Result:= (Result + ' ' + Form.Components[I].Name).Trim;
+  finally
+    Form.Free;
+    Binary.Free;
+    Source.Free;
+  end;
+end;
+
+procedure TDLTV316RealignRoomTest.WrittenFormsShowTheControls;
+begin
+  if TDLOwnStation.Delegated('DLT.V316forms.RealignRoom.TDLTV316RealignRoomTest.WrittenFormsShowTheControls') then
+    Exit;
+  TDirectory.Copy(TPath.Combine(FWork, APP), TPath.Combine(FWork, LIVE));
+  Index(LIVE);
+  var Plan:= Realign(LIVE, ['--apply', '--max-client-width', '700']);
+  var Written:= '';
+  for var Path in TDirectory.GetFiles(TPath.Combine(FWork, LIVE), '*.dfm') do
+  begin
+    var Before:= TPath.Combine(FWork, APP + '\' + ExtractFileName(Path));
+    if TFile.ReadAllText(Before) = TFile.ReadAllText(Path) then
+      Continue;
+    Written:= Written + ' ' + TPath.GetFileNameWithoutExtension(Path);
+    Assert.AreEqual('', CutOff(Path), Path);
+    Assert.AreNotEqual('', CutOff(Before), 'control: ' + Before);
+  end;
+  Assert.AreEqual(' uBelow uBoth uFill uLabel uNested uNext uOpen uStack uTwo uUnder uWide uWider', Written, Plan);
+  Realign(LIVE, ['--undo']);
+  for var Path in TDirectory.GetFiles(TPath.Combine(FWork, LIVE), '*.dfm') do
+    Assert.AreEqual(TFile.ReadAllText(TPath.Combine(FWork, APP + '\' + ExtractFileName(Path))), TFile.ReadAllText(Path), Path);
+end;
+
+initialization
+  System.Classes.RegisterClasses([TEdit, TMemo, TButton, TPanel, TPageControl, TTabSheet]);
+  TDUnitX.RegisterTestFixture(TDLTV316RealignRoomTest);
+
+end.
