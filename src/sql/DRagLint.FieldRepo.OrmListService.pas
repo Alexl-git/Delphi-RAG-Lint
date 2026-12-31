@@ -289,7 +289,7 @@ begin
   Result:= TRegEx.IsMatch(CodeOnly(pText), '(?i)\bclass\s*\(\s*' + ORM_LIST_CLASS + '\s*<');
 end;
 
-function OrmAddListService(const pText, pIdent: string; out pNew: string): string;
+function OrmAddListService(const pText, pIdent: string; out pNew: string): string;  // dl:ok too-many-exit-points@2faf -- REVIEWED 2026-12-30 REPOREST315: guard clauses, each returns why the unit is refused
 const
   ROW_PREFIX = 'Imc';
   CLASS_PREFIX = 'Tmc';
