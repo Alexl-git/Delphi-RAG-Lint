@@ -13,8 +13,8 @@ type
   TLateUse = (luUnknown, luNothing, luFreed);
 
   /// <summary>Judges what can still run while and after the units are finalized.</summary>
-  /// <remarks>Reads the units only. Everything is looked for one level deep and in unit variables: a class variable, a local variable that
-  /// points to the same object, and a deeper call are not seen.</remarks>
+  /// <remarks>Reads the units only. Calls are followed as deep as the options of the units say. Only unit variables are looked for: a class
+  /// variable, a local variable that points to the same object, and a method called through an object are not seen.</remarks>
   TLateRunJudge = class
   strict private
   type
@@ -56,16 +56,15 @@ type
     /// <param name="pText">For luFreed: the variable, where it is used and where it is freed.</param>
     /// <returns>luUnknown when no source has the routine.</returns>
     function UseOf(pUnit: TRunUnit; const pRoutine: string; out pText: string): TLateUse;
+    /// <summary>How far UseOf looks, for a text.</summary>
+    /// <returns>For example 'looked at 3 calls deep'.</returns>
+    function DepthText: string;
     /// <summary>The hooks a unit sets and that need a word.</summary>
     /// <param name="pUnit">The unit; nil = the program file.</param>
     /// <returns>A warning when the hooked routine uses something that is freed and nothing takes the hook back. A note when it uses nothing
     /// of the kind, when that is not known, or when another unit takes the hook back or clears it at a moment the scan does not know.
     /// Nothing for a hook that its own unit takes back, or that another unit takes back and that is harmless.</returns>
     function HooksOf(pUnit: TRunUnit): TArray<TRunMark>;
-    /// <summary>True for a source file that comes with Delphi.</summary>
-    /// <param name="pFile">Full path.</param>
-    /// <returns>True below the folder of RAD Studio.</returns>
-    class function IsDelphiSource(const pFile: string): Boolean; static;
     /// <summary>True when the program asks for the variable first.</summary>
     /// <param name="pCode">The unit of the stretch.</param>
     /// <param name="pRange">The stretch.</param>
@@ -146,19 +145,17 @@ end;
 
 procedure TLateRunJudge.CollectGone(const pEnd: TArray<TRunStep>);
 var
-  Target: TRunUnit;
-  Routine: TCodeRoutine;
   Gone: TGone;
 begin
   for var Unit_: TRunUnit in FUnits.Order do
   begin
-    if not Assigned(Unit_.Code) or not Unit_.Code.Final.Exists then Continue;
-    AddFreed(Unit_, Unit_.Code.Final);
-    for var Action: TCodeAction in Unit_.Code.Actions(Unit_.Code.Final) do
-    begin
-      if (Action.Kind <> caCall) or not FUnits.FindRoutine(Unit_, Action.Target, Target, Routine) then Continue;
-      if Assigned(Target) then AddFreed(Target, Routine.Body);
-    end;
+    if not Assigned(Unit_.Code) then Continue;
+    FUnits.Reach(Unit_, Unit_.Code.Final, '',
+      function(pReached: TRunUnit; const pBody: TCodeRange): Boolean
+      begin
+        if Assigned(pReached) then AddFreed(pReached, pBody);
+        Result:= True;
+      end);
   end;
   for var Step: TRunStep in pEnd do
   begin
@@ -175,11 +172,6 @@ begin
       FGone.Add(Gone);
     end;
   end;
-end;
-
-class function TLateRunJudge.IsDelphiSource(const pFile: string): Boolean;
-begin
-  Result:= pFile.ToLower.Contains('\embarcadero\studio\');
 end;
 
 class function TLateRunJudge.Guarded(const pCode: TRunCode; const pRange: TCodeRange; const pName: string): Boolean;
@@ -228,20 +220,26 @@ end;
 
 function TLateRunJudge.UseOf(pUnit: TRunUnit; const pRoutine: string; out pText: string): TLateUse;
 var
-  Owner, Deeper: TRunUnit;
-  Routine, Called: TCodeRoutine;
+  Owner: TRunUnit;
+  Routine: TCodeRoutine;
+  Text: string;
 begin
   pText:= '';
   if not FUnits.FindRoutine(pUnit, pRoutine, Owner, Routine) then Exit(luUnknown);
-  if BodyUse(Owner, Routine.Body, pText) then Exit(luFreed);
-  for var Action: TCodeAction in CodeOf(Owner).Actions(Routine.Body) do
-  begin
-    if (Action.Kind <> caCall) or not FUnits.FindRoutine(Owner, Action.Target, Deeper, Called) then Continue;
-    if BodyUse(Deeper, Called.Body, pText) then Exit(luFreed);
-  end;
-  Result:= luNothing;
+  Text:= '';
+  FUnits.Reach(Owner, Routine.Body, Routine.Name,
+    function(pReached: TRunUnit; const pBody: TCodeRange): Boolean
+    begin
+      Result:= not BodyUse(pReached, pBody, Text);
+    end);
+  pText:= Text;
+  Result:= if Text = '' then luNothing else luFreed;
 end;
 
+function TLateRunJudge.DepthText: string;
+begin
+  Result:= Format('looked at %d calls deep', [FUnits.Options.Depth]);
+end;
 { ---- hooks ---- }
 
 function TLateRunJudge.IsRoutine(pUnit: TRunUnit; const pName: string): Boolean;
@@ -436,7 +434,7 @@ begin
     end;
     var Removal: THookRemoval:= RemovalOf(pUnit, Hook, Site, Place);
     if (Removal = hrTakenBack) and ((Use <> luFreed) or (Place = '')) then Continue;
-    if Use = luNothing then Text:= Format('no unit variable that a finalization frees is used in %s, looked at one level deep', [string.Join(', ', Routines)])
+    if Use = luNothing then Text:= Format('no unit variable that a finalization frees is used in %s, %s', [string.Join(', ', Routines), DepthText])
     else if Use = luUnknown then Text:= 'what the hooked routine uses is not known';
     Mark.Kind:= rmHook;
     Mark.IsWarning:= (Use = luFreed) and (Removal = hrNone);

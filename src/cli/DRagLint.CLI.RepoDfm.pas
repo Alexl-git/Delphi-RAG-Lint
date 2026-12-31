@@ -20,7 +20,7 @@ interface
 /// </remarks>
 function IsRepoDfmSub(const pSub: string): Boolean;
 
-/// <summary>Runs `repo read-dfm (--dfm FILE[;...] | --project-dfms --db INDEX) [--dataset NAME] --direction dfm-to-repo
+/// <summary>Runs `repo read-dfm (--dfm FILE[;...] | --project-dfms --db INDEX) [--dataset NAME] [--charset CS] --direction dfm-to-repo
 /// [--apply | --select FILE]`. --project-dfms (1.67 TT-1, spec S2) reads every DFM the project index holds.</summary>
 /// <param name="pPath">The repository file (already resolved from --repo / --project).</param>
 /// <param name="pJson">--json: one JSON object (datasets, totals, changeSet, warnings, applied) instead of text. With
@@ -59,7 +59,8 @@ uses
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadLinks,
-  DRagLint.FieldRepo.DfmReadPlan;
+  DRagLint.FieldRepo.DfmReadPlan,
+  DRagLint.FieldRepo.ConnCharset;
 
 const
   EXIT_OK = 0;
@@ -68,6 +69,7 @@ const
   SUB_READ_DFM = 'read-dfm';
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file>, to write)';
   FLAG_PROJECT_DFMS = '--project-dfms';
+  FLAG_CHARSET = '--charset';
   { Every DFM file of a project index (1.67 TT-1, spec S2): a file that has DFM objects. }
   SQL_PROJECT_DFMS = 'SELECT f.path FROM files f WHERE EXISTS (SELECT 1 FROM dfm_objects o WHERE o.file_id = f.id) ' +
     'ORDER BY f.path';
@@ -76,6 +78,7 @@ type
   TRunOptions = record
     Files: TArray<string>;
     Dataset: string;
+    Charset: string; // --charset: character set of the connection (2.14)
     SelectFile: string;
     Write: Boolean;
     Json: Boolean;
@@ -429,7 +432,7 @@ begin
   VLog := nil;
   VRepo := OpenRepository(pPath, not pOptions.Write);
   try
-    VPlan := PlanDfmRead(VRepo, pOptions.Files, pOptions.Dataset);
+    VPlan := PlanDfmRead(VRepo, pOptions.Files, pOptions.Dataset, pOptions.Charset);
     if not pOptions.Json then
       PrintText(VPlan);
     if pOptions.Write then
@@ -503,6 +506,7 @@ begin
       Exit;
   end;
   Result.Dataset := CommandLineValue('--dataset');
+  Result.Charset := CommandLineValue(FLAG_CHARSET);
   Result.SelectFile := CommandLineValue('--select');
   Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
   VDirection := CommandLineValue('--direction');
@@ -511,7 +515,9 @@ begin
   else if not SameText(VDirection, FrDirectionName(fdDfmToRepo)) then
     pError := 'give --direction ' + FrDirectionName(fdDfmToRepo) + ' (there is no default direction)'
   else if (Result.SelectFile <> '') and (not TFile.Exists(Result.SelectFile)) then
-    pError := 'the --select file does not exist: ' + Result.SelectFile;
+    pError := 'the --select file does not exist: ' + Result.SelectFile
+  else
+    pError := CharsetOptionError(CommandLineFlag(FLAG_CHARSET), Result.Charset);
 end;
 
 function RunRepoDfmVerb(const pPath: string; pJson: Boolean): Integer;

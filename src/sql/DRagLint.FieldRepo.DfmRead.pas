@@ -108,6 +108,8 @@ type
     /// <summary>kbmMemTable AttachedTo as written (the dataset whose data it shares); '' = none (design
     /// 2026-11-26-cross-table-fields 3.1).</summary>
     AttachedTo: string;
+    /// <summary>Connection as written (conMain, dmMain.conMain); '' = not stated (2.14).</summary>
+    Connection: string;
     /// <summary>The FieldDefs lines of the dataset as the text DFM has them (format of TDfmrField.Props); '' = none
     /// streamed (DL_DATASET_HOMES.FIELD_DEFS, schema 9).</summary>
     FieldDefs: string;
@@ -202,6 +204,8 @@ type
     Diagnostics: TArray<string>;
     /// <summary>The captions the grids, controls and labels of the form show for fields (2.14).</summary>
     Captions: TArray<TCaptionSource>;
+    /// <summary>The components whose Params.Strings has a CharacterSet line: name, character set as written (2.14).</summary>
+    Charsets: TArray<TDfmrPair>;
   end;
 
 /// <summary>Reads one DFM, text or binary.</summary>
@@ -802,6 +806,7 @@ begin
   Result.OnCalcFields := pRows.Prop(pObject, 'OnCalcFields');
   Result.Events := ReadDatasetEvents(pRows, pObject);
   Result.AttachedTo := pRows.Prop(pObject, 'AttachedTo');
+  Result.Connection := pRows.Prop(pObject, 'Connection');
   Result.FieldDefs := StatedLines(pRows, pObject,
     function(const pName: string): Boolean
     begin
@@ -862,6 +867,16 @@ begin
   end;
 end;
 
+{ The CharacterSet line in the Params of a connection component. }
+procedure AddCharset(const pRows: TDfmRows; pObject: Integer; var pForm: TDfmrForm);
+var
+  VLine: string;
+begin
+  for VLine in pRows.Prop(pObject, 'Params.Strings').Split([#10]) do
+    if StartsText('CharacterSet=', Trim(VLine)) then
+      AddPair(pForm.Charsets, pRows.Objects[pObject].Name, Trim(Trim(VLine).Substring(Length('CharacterSet='))));
+end;
+
 function LoadDfmForm(const pFile: string): TDfmrForm;
 var
   VRows: TDfmRows;
@@ -877,6 +892,7 @@ begin
   for VI := 1 to High(VRows.Objects) do
   begin
     Result.Components := Result.Components + [VRows.Objects[VI].Name];
+    AddCharset(VRows, VI, Result);
     VDataset := ReadDataset(VRows, VI, VIsDataset);
     if VIsDataset then
       Result.Datasets := Result.Datasets + [VDataset]
