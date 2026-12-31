@@ -451,11 +451,12 @@ begin
   Result:= RunStdIn(pExe, pArgs, '', pWorkDir, pTimeoutMs, pAllowCrash);
 end;
 
-{ The database files that a program with these arguments can make: named in an argument, also inside a connection string, or standing in a folder
-  that is an argument. Only files that exist. }
+{ The database files that a program with these arguments can make: named in an argument, also inside a connection string, standing in a folder that
+  is an argument, or anywhere in the work folders of this tester (a script or the program itself names it). Only files that exist. }
 function DatabasesOf(const pArgs: array of string): TArray<string>;
 begin
   Result:= [];
+  if TDirectory.Exists(TDLWorkDir.Root) then Result:= TDirectory.GetFiles(TDLWorkDir.Root, '*.fdb', TSearchOption.soAllDirectories);
   var Named: TRegEx:= TRegEx.Create('[a-z]:\\[^;"|<>*?]+?\.fdb', [roIgnoreCase]);
   for var A: string in pArgs do
     if TDirectory.Exists(A) then Result:= Result + TDirectory.GetFiles(A, '*.fdb')
@@ -477,9 +478,11 @@ begin
   for var Again: Integer:= 1 to MOST_REPEATS do
   begin
     if not TDLFbTurn.StoodStill(Result.StdOut + Result.StdErr) then Exit;
-    TDLTemp.Say(Format('FIREBIRD-STOOD-STILL %s failed after %d ms with a time-out of another process; repeat %d of %d', [ExtractFileName(pExe), Result.ElapsedMs, Again, MOST_REPEATS]));
+    var Others: string:= TDLFbTurn.ProgramsWith(['engine13.dll']);
+    TDLTemp.Say(Format('FIREBIRD-STOOD-STILL %s failed after %d ms with a time-out of another process; repeat %d of %d; programs with Firebird now: %s',
+      [ExtractFileName(pExe), Result.ElapsedMs, Again, MOST_REPEATS, if Others = '' then 'none' else Others]));
     for var Part: string in DatabasesOf(pArgs) do  { a create that failed leaves a file, and Firebird makes none that is there }
-      if not MatchText(Part, Before) then TFile.Delete(Part);
+      if not MatchText(Part, Before) and TFile.Exists(Part) then TFile.Delete(Part);  { found by its name and in its folder: twice in the list }
     Result:= RunOnce(pExe, pArgs, pStdInPath, pWorkDir, pTimeoutMs, pAllowCrash);
   end;
 end;

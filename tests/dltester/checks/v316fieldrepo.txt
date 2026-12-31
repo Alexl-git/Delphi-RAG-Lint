@@ -27,6 +27,10 @@ TDLV316RuntimeSourcesTest.S2_CountsAndOpen
 TDLV316RuntimeSourcesTest.S3_Json
 TDLV316RuntimeSourcesTest.S4_ChangedSince
 TDLV316RuntimeSourcesTest.S5_NoIndexAndNoWrite
+@TDLV316RuntimeSourcesTest.S6_LettersOutsideAscii
+	.ANSI
+	.UTF-8 with BOM
+	.UTF-8 without BOM
 TDLV316SetupCharset.C1_Stated
 TDLV316SetupCharset.C2_NotStated
 TDLV316SetupCharset.C3_ModuleInAnotherFolder
@@ -34,4 +38,9 @@ TDLV316SetupCharset.C4_PlanId
 TDLV316SetupCharset.C5_WrongValue
 TDLV316SetupCharset.C6_ColumnNotKnown
 TDLV316SetupCharset.C7_SecondRunIsEmpty
+@TDLV316SetupCharset.C8_ModuleWithLetters
+	.ANSI
+	.ASCII name
+	.UTF-8 with BOM
+	.UTF-8 without BOM
 TDLV316SetupCharset.D1_Dialog

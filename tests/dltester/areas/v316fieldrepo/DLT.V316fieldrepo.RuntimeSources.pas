@@ -42,6 +42,13 @@ type
     [Test] procedure S4_ChangedSince;
     /// <summary>S5: no index is exit 2; no byte of the project is written.</summary>
     [Test] procedure S5_NoIndexAndNoWrite;
+    /// <summary>S6 (2.17): letters outside ASCII before the place and in its names, in each code a unit can have: line, names and owner are right.</summary>
+    /// <param name="pCode">utf8 = with BOM, utf8-plain = without, ansi = Windows-1252.</param>
+    [Test]
+    [TestCase('UTF-8 with BOM', 'utf8')]
+    [TestCase('UTF-8 without BOM', 'utf8-plain')]
+    [TestCase('ANSI', 'ansi')]
+    procedure S6_LettersOutsideAscii(const pCode: string);
   end;
 
 implementation
@@ -167,6 +174,50 @@ begin
   VBefore := TFile.ReadAllText(TPath.Combine(FDir, 'uOrders.pas')) + TFile.ReadAllText(TPath.Combine(FDir, 'uOrders.dfm'));
   Report([]);
   Assert.AreEqual(VBefore, TFile.ReadAllText(TPath.Combine(FDir, 'uOrders.pas')) + TFile.ReadAllText(TPath.Combine(FDir, 'uOrders.dfm')));
+end;
+
+procedure TDLV316RuntimeSourcesTest.S6_LettersOutsideAscii(const pCode: string);
+const
+  SIZE = 'Gr'#$F6#$DF'e';
+  ANSI_PAGE = 1252;
+  PLACE_LINE = 23;
+  MODEL = '{ '#$C4'nderung der '#$DC'bersicht }'#10'unit uOrdersModel;'#10'interface'#10'uses FireDAC.Comp.Client;'#10'type'#10'  T'#$C4'nderung = class'#10'  public'#10 +
+    '    '#$DC'bersicht: TFDMemTable;'#10'  end;'#10'implementation'#10'end.'#10;
+  FORM = '{ '#$C4#$D6#$DC' '#$E4#$F6#$FC' }'#10'unit uOrders;'#10'interface'#10'uses System.Classes, Data.DB, Vcl.Forms, FireDAC.Comp.Client, uOrdersModel;'#10'type'#10 +
+    '  TfrmOrders = class(TForm)'#10'    dsr' + SIZE + ': TDataSource;'#10'  private'#10'    F' + SIZE + ': T'#$C4'nderung;'#10'    procedure Connect;'#10'  end;'#10 +
+    'implementation'#10'{$R *.dfm}'#10'// '#$E4#$F6#$FC#$DF#10'procedure TfrmOrders.Connect;'#10'const'#10'  TEXT = '''#$E4#$F6#$FC''';'#10 +
+    'begin'#10'  if TEXT = '''' then'#10'    Exit;'#10'  { '#$E4#$F6#$FC#10'    '#$DF' }'#10'  { '#$E4#$F6#$FC' } dsr' + SIZE + '.DataSet := { '#$DF' } F' + SIZE + '.'#$DC'bersicht;'#10'end;'#10'end.'#10;
+var
+  VCode: TEncoding;
+  VRoot: TJSONObject;
+
+  procedure Put(const pFile, pText: string);
+  begin
+    TFile.WriteAllBytes(TPath.Combine(FDir, pFile), (if pCode = 'utf8' then VCode.GetPreamble else nil) + VCode.GetBytes(pText.Replace(#10, #13#10)));
+  end;
+
+begin
+  VCode := if pCode = 'ansi' then TEncoding.GetEncoding(ANSI_PAGE) else TEncoding.UTF8;
+  try
+    Put('uOrdersModel.pas', MODEL);
+    Put('uOrders.pas', FORM);
+  finally
+    if pCode = 'ansi' then
+      VCode.Free;
+  end;
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FDir, 'uOrders.dfm'), 'object frmOrders: TfrmOrders'#10'end'#10);
+  Index;
+  VRoot := TJSONObject.ParseJSONValue(Report(['--json'])) as TJSONObject;
+  try
+    Assert.IsNotNull(VRoot);
+    Assert.AreEqual<Integer>(1, VRoot.GetValue<TJSONArray>('places').Count);
+    Assert.AreEqual('dsr' + SIZE, VRoot.GetValue<string>('places[0].component'));
+    Assert.AreEqual('F' + SIZE + '.'#$DC'bersicht', VRoot.GetValue<string>('places[0].value'));
+    Assert.AreEqual('T'#$C4'nderung', VRoot.GetValue<string>('places[0].owner'));
+    Assert.AreEqual<Integer>(PLACE_LINE, VRoot.GetValue<Integer>('places[0].line'));
+  finally
+    VRoot.Free;
+  end;
 end;
 
 initialization
