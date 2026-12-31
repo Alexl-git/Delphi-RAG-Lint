@@ -60,7 +60,7 @@ uses
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
-  DRagLint.CLI.JsonGuard, DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
+  DRagLint.CLI.JsonGuard, DRagLint.CLI.Unreadable, DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
   DRagLint.Sql.StoppableFunctions, { instr, replace and trim on a long value, inside the time cap }
   DRagLint.Sql.Deadline,           { LIKE, GLOB and every other call that nothing can stop }
   FireDAC.Phys.SQLiteWrapper;
@@ -359,10 +359,10 @@ begin
           Guard:= TSqlGuard.Create(Conn, TimeoutMs);
           var CapText: string:= StoppedText(TimeoutMs, Guard.CapMessage);
           Deadline:= TSqlDeadline.Create(Cardinal(TimeoutMs) + DEADLINE_GRACE_MS, 'ERROR: ' + CapText, EXIT_STOPPED,
-            procedure { stdout is held in a file until the command ends (JsonGuard): the end of the process would throw it away }
+            procedure { stdout is held in two files until the command ends (Unreadable inside JsonGuard): the end of the process would throw them away }
             begin
               if UseJson then Writeln(NoAnswerJson(DbPath, CapText, TimeoutMs));
-              EndJsonGuard(EXIT_STOPPED);
+              EndJsonGuard(EndReadWatch(EXIT_STOPPED));
             end);
           { SQLite asks the guard between its steps, never inside a function: one instr on a long value ran past the cap. }
           var Native: TSQLiteDatabase:= TObject(Conn.CliObj) as TSQLiteDatabase;
