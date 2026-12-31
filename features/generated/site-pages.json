@@ -2100,8 +2100,8 @@
     "version": "2.15.0"
   },
   "features/verify-before-write.md": {
-    "hash": "4f9d8bb38f70781771bd29c7cd63f1b232074e2d0bc835d30a5c9c95421f7b60",
-    "version": "2.13.0"
+    "hash": "a3ba8804ed1cb2ebaf094fd13341daa157a7f9576d45a97fa1c6f98f2f8b00b8",
+    "version": "2.17.0"
   },
   "features/verify-edit.md": {
     "hash": "1463ba44ed11a29c7b88b2a69e297be2f9e227812ae090e40ee19af1231be35f",
