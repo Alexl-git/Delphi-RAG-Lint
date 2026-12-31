@@ -229,7 +229,7 @@ begin
           WalkTwice(Tree);
           Size  := NodeTableSize(Tree);
           Faults:= Wrong(Tree.RootNode);
-        except
+        except // dl:ok try-except-swallowed@4f9f -- the test fails with this text after WaitFor
           on E: Exception do Said:= E.Message;
         end;
       end);

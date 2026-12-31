@@ -16,7 +16,7 @@ type
   [Category('v316speed')]
   TDLTV316speedPatternsTest = class
   strict private
-    function Bracketed(const Match: TMatch): string;
+    function Bracketed(const pMatch: TMatch): string;
   public
     /// <summary>A hundred searches with one pattern compile it once; the same pattern with other options is another one.</summary>
     [Test] procedure OnePatternIsCompiledOnce;
@@ -52,9 +52,14 @@ const
 { All matches with their groups in one text. }
 function Said(const pMatches: TMatchCollection): string;
 begin
-  Result:= '';
-  for var M: TMatch in pMatches do
-    for var I: Integer:= 0 to M.Groups.Count - 1 do Result:= Result + Format('%d/%d=%s|', [M.Index, M.Groups[I].Index, M.Groups[I].Value]);
+  var Text: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var M: TMatch in pMatches do
+      for var I: Integer:= 0 to M.Groups.Count - 1 do Text.AppendFormat('%d/%d=%s|', [M.Index, M.Groups[I].Index, M.Groups[I].Value]);
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
 end;
 
 procedure TDLTV316speedPatternsTest.OnePatternIsCompiledOnce;
@@ -78,8 +83,10 @@ end;
 procedure TDLTV316speedPatternsTest.SameAnswersAsTRegEx;
 begin
   var Long: string:= StringOfChar(' ', 5000) + PLAIN;
-  for var Round: Integer:= 1 to 40 do
-    for var Text: string in [PLAIN, 'no such thing', '', Long] do
+  for var Text: string in [PLAIN, 'no such thing', '', Long] do
+  begin
+    var Parts: string:= string.Join('~', TRegEx.Split(Text, ';\s*')); // dl:ok regex-created-in-loop@e232 -- the class function of the RTL is what the answer is compared with; four texts
+    for var Round: Integer:= 1 to 40 do
     begin
       Assert.AreEqual(TRegEx.IsMatch(Text, WORD_NUMBER), TNameRegEx.IsMatch(Text, WORD_NUMBER));
       Assert.AreEqual(Said(TRegEx.Matches(Text, WORD_NUMBER)), Said(TNameRegEx.Matches(Text, WORD_NUMBER)));
@@ -90,37 +97,39 @@ begin
       Assert.AreEqual(Expected.Value, Got.Value);
       Assert.AreEqual(Expected.Groups.Count, Got.Groups.Count);
       Assert.AreEqual(TRegEx.Replace(Text, WORD_NUMBER, '$2=$1'), TNameRegEx.Replace(Text, WORD_NUMBER, '$2=$1'));
-      Assert.AreEqual(string.Join('~', TRegEx.Split(Text, ';\s*')), string.Join('~', TNameRegEx.Split(Text, ';\s*')));
+      Assert.AreEqual(Parts, string.Join('~', TNameRegEx.Split(Text, ';\s*')));
     end;
+  end;
   Assert.AreEqual(2, TNameRegEx.Matches(SAMPLE, WORD_NUMBER).Count, 'Alpha and Beta');
   var Kept: TNameRegEx:= TNameRegEx.Create(WORD_NUMBER);
+  var InPlain: string:= Said(TRegEx.Matches(PLAIN, WORD_NUMBER));
   for var Round: Integer:= 1 to 40 do { over the change from the kept pattern to one of its own }
   begin
-    Assert.AreEqual(Said(TRegEx.Matches(PLAIN, WORD_NUMBER)), Said(Kept.Matches(PLAIN)), Format('search %d', [Round]));
+    Assert.AreEqual(InPlain, Said(Kept.Matches(PLAIN)), Format('search %d', [Round]));
     Assert.IsFalse(Kept.IsMatch('none'));
   end;
 end;
 
 procedure TDLTV316speedPatternsTest.NextMatchIsNotDisturbed;
 begin
-  var Names: string:= '';
+  var Names: TArray<string>:= nil;
   var M: TMatch:= TNameRegEx.Match(PLAIN, WORD_NUMBER, [roIgnoreCase]);
   while M.Success do
   begin
-    Names:= Names + M.Groups[1].Value + ' ';
+    Names:= Names + [M.Groups[1].Value];
     Assert.IsTrue(TNameRegEx.IsMatch('zzz:= 9', WORD_NUMBER, [roIgnoreCase]));
     Assert.AreEqual(1, TNameRegEx.Matches('zzz:= 9', WORD_NUMBER, [roIgnoreCase]).Count);
     M:= M.NextMatch;
   end;
-  Assert.AreEqual('Alpha Beta gamma ', Names);
+  Assert.AreEqual('Alpha Beta gamma', string.Join(' ', Names));
 end;
 
 const
   DIGITS = '\d+';
 
-function TDLTV316speedPatternsTest.Bracketed(const Match: TMatch): string;
+function TDLTV316speedPatternsTest.Bracketed(const pMatch: TMatch): string;
 begin
-  Result:= '<' + TNameRegEx.Matches('x' + Match.Value + 'y', DIGITS)[0].Value + '>';
+  Result:= '<' + TNameRegEx.Matches('x' + pMatch.Value + 'y', DIGITS)[0].Value + '>';
 end;
 
 procedure TDLTV316speedPatternsTest.EvaluatorSearchesToo;
