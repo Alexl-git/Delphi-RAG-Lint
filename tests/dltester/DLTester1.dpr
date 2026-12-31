@@ -1554,6 +1554,7 @@ uses
   DLT.V316fewer.Rules in 'areas\v316fewer\DLT.V316fewer.Rules.pas',
   DLT.V316fewer.Refactor in 'areas\v316fewer\DLT.V316fewer.Refactor.pas',
   DLT.Area.V317small in 'areas\v317small\DLT.Area.V317small.pas',
+  DLT.V317small.Flags in 'areas\v317small\DLT.V317small.Flags.pas',
   DLT.V317small.Callees in 'areas\v317small\DLT.V317small.Callees.pas',
   DLT.Area.V316cli in 'areas\v316cli\DLT.Area.V316cli.pas',
   DLT.V316cli.Arguments in 'areas\v316cli\DLT.V316cli.Arguments.pas',
