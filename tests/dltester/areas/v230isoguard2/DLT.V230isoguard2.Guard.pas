@@ -3,7 +3,7 @@ unit DLT.V230isoguard2.Guard;
 /// <summary>2.3 lane ISOGUARD2. A stray engine copy (neither third_party\dll-win32|64, an installed
 /// engine nor isolated) REFUSES (exit 2, nothing written) every verb that would write a db a
 /// .drag-lint.json "db" key chose: purge-locals, fb-snapshot, refresh-findings, reconcile-project,
-/// compile-check, test-store-freshness; proptree answers read-only (no write-back) with a NOTE.
+/// compile-check, test-store-freshness; proptree answers: it only reads (2.16).
 /// The installed-layout exemption needs an exe folder under an install root (Program Files,
 /// %LOCALAPPDATA%) and not under %LOCALAPPDATA%\Temp; a real %APPDATA% manifest alone exempts nothing.</summary>
 /// <remarks>New test (no PowerShell runner). Category v230isoguard2. Every child is a private engine
@@ -53,8 +53,8 @@ type
     [Test] procedure CompileCheckRefusedOnStray;
     /// <summary>test-store-freshness: stray engine + config db is refused by the stray rule.</summary>
     [Test] procedure StoreFreshnessRefusedOnStray;
-    /// <summary>proptree: stray engine + config db answers without write-back and says so.</summary>
-    [Test] procedure PropTreeSkipsWriteBackOnStray;
+    /// <summary>proptree: stray engine + config db answers as in the installed layout, because it writes nothing (2.16; before, a note told of the skipped write-back).</summary>
+    [Test] procedure PropTreeAnswersOnStray;
     /// <summary>Positive control: an engine under an install root (LOCALAPPDATA\Programs) is not refused by the stray rule, any verb.</summary>
     [Test] procedure ControlInstalledLayoutNotRefused;
     /// <summary>Positive control: an explicit --db is never refused by the stray rule, any verb.</summary>
@@ -278,9 +278,9 @@ begin
   RefuseCase('test-store-freshness');
 end;
 
-procedure TDLV230IsoGuard2Test.PropTreeSkipsWriteBackOnStray;
+procedure TDLV230IsoGuard2Test.PropTreeAnswersOnStray;
 begin
-  Assert.IsTrue(Got(FStray, 'proptree').Contains('write-back skipped'), Got(FStray, 'proptree'));
+  ControlCase(Got(FStray, 'proptree'), 'stray', 'proptree');
 end;
 
 procedure TDLV230IsoGuard2Test.ControlInstalledLayoutNotRefused;
@@ -288,7 +288,7 @@ begin
   for var V: string in VERBS do
   begin
     ControlCase(Got(FInstalled, V), 'installed', V);
-    Assert.IsFalse(Got(FInstalled, V).Contains('write-back skipped'), 'installed proptree skipped write-back: ' + Got(FInstalled, V));
+
   end;
 end;
 
@@ -297,7 +297,7 @@ begin
   for var V: string in VERBS do
   begin
     ControlCase(Got(FExplicit, V), 'explicit --db', V);
-    Assert.IsFalse(Got(FExplicit, V).Contains('write-back skipped'), 'explicit-db proptree skipped write-back: ' + Got(FExplicit, V));
+
   end;
 end;
 

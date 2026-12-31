@@ -1163,6 +1163,7 @@ var
       Site.HostCol:= AChunk.SrcStart - K + 1;
       Site.Depth  := ADepth;
       Site.Path   := Resolved;
+      Site.Section:= ACtx.Scanner.OpenSection;
       SiteIdx:= ASites.Add(Site);
     end;
     // Recurse with the SAME ADefines/ANumeric instances (NOT copies) so the
@@ -1183,6 +1184,7 @@ var
         Site:= ASites[SiteIdx];
         Site.Resolved:= SubOut;
         Site.IfNames := SubCtx.IfNames.ToArray;
+        if (Site.Section <> '') and not BeginsWithDeclaration(SubOut) then Site.Section:= '';
         ASites[SiteIdx]:= Site;
       end;
     finally

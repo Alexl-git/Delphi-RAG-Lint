@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV316speedPatternsTest.BadPatternRaisesEachTime
+TDLTV316speedPatternsTest.EvaluatorSearchesToo
+TDLTV316speedPatternsTest.ManyPatterns
+TDLTV316speedPatternsTest.NamedGroupsStay
+TDLTV316speedPatternsTest.NextMatchIsNotDisturbed
+TDLTV316speedPatternsTest.OnePatternIsCompiledOnce
+TDLTV316speedPatternsTest.SameAnswersAsTRegEx
+TDLTV316speedPatternsTest.ThreadsDoNotMeet
+TDLTV316speedTextsTest.OperatorsAreReadOnce
+TDLTV316speedTextsTest.OperatorsOfTakingTurns
+TDLTV316speedTextsTest.WithoutCommentsAsBefore
+TDLTV316speedTreeTest.BrokenSource
+TDLTV316speedTreeTest.NodesOfATypeAsInAWalk
+TDLTV316speedTreeTest.OtherThreadHasNoTable
+TDLTV316speedTreeTest.SameNodeAsNative
+TDLTV316speedTreeTest.SecondWalkMakesTheTable
+TDLTV316speedTreeTest.ThirdTreeTakesTheTable

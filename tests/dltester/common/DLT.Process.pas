@@ -83,6 +83,9 @@ type
 
   /// <summary>Spawns one child process with captured output and a hard timeout.</summary>
   TDLProcess = class
+  strict private
+    class function RunOnce(const pExe: string; const pArgs: array of string; const pStdInPath, pWorkDir: string; pTimeoutMs: Cardinal;
+      pAllowCrash: Boolean): TDLProcResult; static;
   public
     /// <summary>Runs pWork with this process at normal priority and puts the old priority back.</summary>
     /// <param name="pWork">Starts the programs whose speed or priority the test judges.</param>
@@ -110,7 +113,9 @@ type
     /// <param name="pTimeoutMs">Hard limit; at expiry the whole job is terminated (TimedOut = True).</param>
     /// <returns>Exit code, captured output, elapsed time, timeout flag.</returns>
     /// <exception cref="EOSError">CreateProcess, the job set-up or opening pStdInPath failed.</exception>
-    /// <remarks>The caller owns pStdInPath (writes it before, deletes it after).</remarks>
+    /// <remarks>The caller owns pStdInPath (writes it before, deletes it after). Run and RunStdIn start a program again, three times at most, that
+    /// failed because another Firebird program of the PC stood still (TDLFbTurn.StoodStill); a line on stderr says so. Only while this tester has
+    /// the Firebird turn, and never a tester.</remarks>
     class function RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
       const pWorkDir: string = ''; pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS; pAllowCrash: Boolean = False): TDLProcResult;  // dl:ok default-parameter@0252 -- REVIEWED 2026-12-06 DTEST4F: the defaults mirror TDLProcess.Run beside it (a test harness; every caller is rebuilt with it)
     /// <summary>Why a child never ran: a line naming the loader status 0xC000007B / 0xC0000135, so a red twin does not send the reader into the engine for a process that never started.</summary>
@@ -262,9 +267,11 @@ uses
   DUnitX.TestFramework,
   DLT.Companions,
   DLT.CrashKeep,
+  DLT.FbTurn,
   DLT.GuiStop,
   DLT.ProcessLog,
   DLT.RuleCounts,
+  DLT.Temp,
   DLT.WorkDir;
 
 var
@@ -447,6 +454,22 @@ end;
 
 class function TDLProcess.RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
   const pWorkDir: string; pTimeoutMs: Cardinal; pAllowCrash: Boolean): TDLProcResult;
+const
+  MOST_REPEATS = 3;
+begin
+  Result:= RunOnce(pExe, pArgs, pStdInPath, pWorkDir, pTimeoutMs, pAllowCrash);
+  { a tester prints the messages of its own children }
+  if not TDLFbTurn.IsMine or StartsText('dltester', ExtractFileName(pExe)) or StartsText('dlbattery', ExtractFileName(pExe)) then Exit;
+  for var Again: Integer:= 1 to MOST_REPEATS do
+  begin
+    if not TDLFbTurn.StoodStill(Result.StdOut + Result.StdErr) then Exit;
+    TDLTemp.Say(Format('FIREBIRD-STOOD-STILL %s failed after %d ms with a time-out of another process; repeat %d of %d', [ExtractFileName(pExe), Result.ElapsedMs, Again, MOST_REPEATS]));
+    Result:= RunOnce(pExe, pArgs, pStdInPath, pWorkDir, pTimeoutMs, pAllowCrash);
+  end;
+end;
+
+class function TDLProcess.RunOnce(const pExe: string; const pArgs: array of string; const pStdInPath, pWorkDir: string; pTimeoutMs: Cardinal;
+  pAllowCrash: Boolean): TDLProcResult;
 var
   Si     : TStartupInfo;
   Pi     : TProcessInformation;

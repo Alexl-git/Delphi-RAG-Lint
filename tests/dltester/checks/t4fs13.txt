@@ -35,7 +35,7 @@
 	.e1 capabilities.book_depth is [bool] true
 	.e1 capabilities.lazy_validate is [bool] true
 	.e1 capabilities.progress_lines is [bool] true
-	.f1 a progress line arrived while the default (write-back) run was live, and it was killed
+	.f1 a progress line arrived while the default run was live, and it was killed
 	.f2 PRAGMA integrity_check on the killed copy = ok
 	.f3 proptree --no-write-back on the killed copy still answers
 	.fx the fixture index was built

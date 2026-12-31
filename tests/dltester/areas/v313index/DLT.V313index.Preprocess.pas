@@ -102,10 +102,9 @@ const
     'for-over-instance-step=38 MoveNext Loops.TStep.MoveNext',
     'for-over-instance-value=38 Current Loops.TStep.GetCurrent',
     'for-over-string-variable=39 GetEnumerator'];
-  { An include that starts inside the type section of its host. KNOWN GAP, pinned: without its own word `type` it is parsed as if that
-    section were not open, and its first type is lost; the control has the word. Turn the pin round with the repair. }
+  { An include that starts inside the type section of its host. It was lost up to 2.15 without its own word `type`; the control has the word. }
   CT_BARE: TArray<string> = [
-    'bare-include-known-gap-type-is-lost=!TIncl',
+    'bare-include-type-is-read=bare.inc 1 TIncl',
     'bare-include-control-with-type=headed.inc 2 THeaded',
     'bare-include-control-after=uB.pas 5 TAfter'];
   CT_NEARER: TArray<string> = [

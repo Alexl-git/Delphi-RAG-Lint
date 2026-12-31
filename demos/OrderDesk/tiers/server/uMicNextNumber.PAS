@@ -7,7 +7,7 @@ unit uMicNextNumber;
 interface
 
 uses
-  IuMicObject;
+  uMicThreadStorage;
 
 /// <summary>Draws the next number of a sequence.</summary>
 /// <param name="pThreadStorage">The connection. An active transaction of it is used; without one Transaction is started and committed.</param>

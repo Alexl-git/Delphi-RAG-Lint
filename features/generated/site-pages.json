@@ -760,8 +760,8 @@
     "version": "2.12.0"
   },
   "features/index-db-schema.md": {
-    "hash": "4c17c9291b5f6d0128a86d88b843b1a699eb3db1f13516875554de6bd7f4650a",
-    "version": "2.12.0"
+    "hash": "fe383e4f302d76f9d41afc461bb6341d4c9ac71b83765f5bfa59143482056243",
+    "version": "2.15.0"
   },
   "features/index-defines.md": {
     "hash": "0e7b2ff3fc19dc54789400d4d20c219199cf095321d9ad085ca3170ad3f78f8e",
@@ -796,8 +796,8 @@
     "version": "2.15.0"
   },
   "features/installed-layout-v2.md": {
-    "hash": "1525fe8d1f69c9c0ec3e127dc7e02130316a80675e19b758b2425e9253f578c6",
-    "version": "2.6.0"
+    "hash": "313c72e1703c3ff10b54b1ac1c7afd2bf0f1c54a744eeb34e31488668666e49c",
+    "version": "2.15.0"
   },
   "features/interface-implementors.md": {
     "hash": "917f664b11996d11b4614539f3843ad59db1e72625b7b8221c8d45e1465456b8",
@@ -1056,8 +1056,8 @@
     "version": "2.12.0"
   },
   "features/proptree.md": {
-    "hash": "78a6b6f27152955d775ad7d45cd75391a04e6e7ad131485ea5e3b9b94a03ea67",
-    "version": "2.11.0"
+    "hash": "c76c10b66bf344cae8a58ffc8fae24d5aca39f31b64c1d5e3385fa034a8d8a03",
+    "version": "2.15.0"
   },
   "features/protocol-handler.md": {
     "hash": "2585645f698d83af52cab05faf3e0c1f810189d85760e441479434787016cd6e",
@@ -1132,7 +1132,7 @@
     "version": "2.13.0"
   },
   "features/quick-start.md": {
-    "hash": "ccc1148cbe25d50045501d0afcbe180826cee831db77423775812b470a3d0435",
+    "hash": "4da03a16da06ff68151fa55eeab4493e0674d4828a7432b8d06579f093155220",
     "version": "2.15.0"
   },
   "features/read-never-assigned.md": {
@@ -1692,8 +1692,8 @@
     "version": "2.14.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "69d5b503d18874742e88305f8be1d77dc84edecbe052b1139c63d2d23f430b4d",
-    "version": "2.14.0"
+    "hash": "1dcbbd3f4a3a898c34958c2ac196a8e3c8b664778b1d919a663cdd5919d184aa",
+    "version": "2.15.0"
   },
   "features/v152-attrrules.md": {
     "hash": "ad97a1a1c51cdd255ceb0ecec32d2a00e66809eea3621b88b00642facc373457",

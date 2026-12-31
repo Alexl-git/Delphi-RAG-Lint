@@ -748,6 +748,12 @@ type
 /// <param name="ASymbols">Declarations as an index stores them.</param>
 /// <returns>ASymbols, then the added rows (the same Id, another Name).</returns>
 function WithPlainNames(const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+
+/// <summary>2.16: tells whether the compiler alone runs a routine: a class constructor or class destructor. No code can name
+/// one, so `TFoo.Create` beside a class constructor Create means the inherited constructor.</summary>
+/// <param name="ASymbol">A row of the index.</param>
+/// <returns>True for a class constructor or class destructor.</returns>
+function RunsByItself(const ASymbol: TSymbol): Boolean;
 function NormalizeTypeLeaf(const ATypeText: string): string;  // dl:ok duplicate-global-decl@8a7f -- REVIEWED 2026-12-23 ORACLESPLIT24: DRagLint.Index.LibraryOracle keeps a forwarder / re-export so its public surface is unchanged (CallResolver uses it)
 
 /// <summary>True for an ancestor every class or interface has whether or not it is indexed.</summary>
@@ -810,6 +816,11 @@ const
   MAX_ALIAS_HOPS = 3;
   { 1.67 COND-ORACLE: how many library <-> copy store crossings VisitLinks follows in one chain. }
   MAX_COPY_HOPS = 8;
+
+function RunsByItself(const ASymbol: TSymbol): Boolean;
+begin
+  Result:= (ASymbol.Kind in [skConstructor, skDestructor]) and ASymbol.IsClassMethod;
+end;
 
 function WithPlainNames(const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
 const
@@ -1366,7 +1377,13 @@ function TLibraryOracleLookup.Kids(AStore: Integer; AId: Int64): TArray<TSymbol>
 begin
   var K: string:= Key(AStore, AId);
   if FKids.TryGetValue(K, Result) then Exit;
-  Result:= WithPlainNames(FStores[AStore].FindAllChildSymbols(AId));
+  Result:= [];
+  var Rows: TArray<TSymbol>:= WithPlainNames(FStores[AStore].FindAllChildSymbols(AId));
+  var Hidden: Integer:= 0;
+  for var I: Integer:= 0 to High(Rows) do
+    if RunsByItself(Rows[I]) then Inc(Hidden) else if Hidden > 0 then Rows[I - Hidden]:= Rows[I];
+  SetLength(Rows, Length(Rows) - Hidden); { 2.16: no code names a class constructor }
+  Result:= Rows;
   FKids.Add(K, Result);
 end;
 

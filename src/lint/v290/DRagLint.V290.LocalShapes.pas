@@ -79,8 +79,7 @@ const
 { Every node of one type under ANode, in source order. }
 procedure CollectNodes(const ANode: TTSNode; const AType: string; AInto: TList<TTSNode>);
 begin
-  if ANode.NodeType = AType then AInto.Add(ANode);
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectNodes(ANode.NamedChild(I), AType, AInto);
+  ANode.AddNamedOfType(AType, AInto);
 end;
 
 function NodesUnder(const ANode: TTSNode; const AType: string): TArray<TTSNode>;

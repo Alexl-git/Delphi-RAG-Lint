@@ -119,8 +119,9 @@ function ApplyTolerances(var ABytes: TBytes): Integer;
 /// </remarks>
 function NeutralizeMultilineStrings(const AUtf8: TBytes): TBytes;
 
-/// <summary>2.10: rewrites two forms that every Delphi accepts and the grammar does not know. `packed set of T`: the word
-/// packed becomes blanks. A unit whose last code is an include directive, because the include holds its implementation and its
+/// <summary>2.10: rewrites forms that every Delphi accepts and the grammar does not know. `packed set of T`: the word
+/// packed becomes blanks. 2.16: the parameters in an exports clause (`exports Leak(P: Pointer) name 'X';`) become blanks, and
+/// `; assembler asm` gets the semicolon in front of asm. A unit whose last code is an include directive, because the include holds its implementation and its
 /// `end.`: the directive becomes `end.` and blanks.</summary>
 /// <param name="ABytes">The preprocessed source as UTF-8; edited in place.</param>
 /// <param name="ASource">The source before, of the same length: in ABytes an include directive is blank already.</param>
@@ -137,6 +138,12 @@ procedure RewriteUnknownForms(var ABytes: TBytes; const ASource: TBytes);
 /// that may stand there (interface; uses, type, const ... behind it), and a file in which that word does not follow outside of the branches.
 /// A program and a library have no interface: there the place is right behind the name.</remarks>
 function BlankHeadJunk(var ABytes: TBytes; const ASource: TBytes): Boolean;
+
+/// <summary>2.16: tells whether a text begins with a declaration that has no section word before it: `TX = class`, `C_ONE = 1`,
+/// `A, B: Integer`. An include with such a text is good only behind the word type, const or var of its host.</summary>
+/// <param name="ABytes">The preprocessed text of an include as UTF-8.</param>
+/// <returns>True when the first code is a name with one of = : , or the start of type parameters behind it.</returns>
+function BeginsWithDeclaration(const ABytes: TBytes): Boolean;
 
 implementation
 
@@ -540,7 +547,13 @@ type
     PackedAt: Integer; { the word before is packed and stands here; -1 = it is not }
     AfterEnd: Boolean; { the word before is end }
     CodeEnd : Integer; { the last code ends before this byte }
+    LastByte: Byte   ; { the last symbol, 0 behind a word }
+    InDirect: Boolean; { the word before is a directive of a routine }
+    InList  : Boolean; { inside of an exports clause }
+    Depth   : Integer; { open parentheses in it }
+    OpenAt  : Integer; { where the outermost of them stands }
     procedure OnWord(var ABytes: TBytes; AFrom, ATo: Integer);
+    procedure OnSymbol(var ABytes: TBytes; AAt: Integer);
   end;
 
 procedure TFormScan.OnWord(var ABytes: TBytes; AFrom, ATo: Integer);
@@ -549,9 +562,41 @@ begin
   if Words = 0 then IsUnit:= SameText(Text, 'unit');
   Inc(Words);
   if (PackedAt >= 0) and SameText(Text, 'set') then BlankOut(ABytes, PackedAt, PackedAt + Length('packed'));
+  if InDirect and SameText(Text, 'asm') and (ABytes[CodeEnd] in [B_SPACE, B_TAB, B_CR]) then ABytes[CodeEnd]:= Ord(';');
+  InDirect:= (LastByte = Ord(';')) and MatchText(Text, ['assembler', 'register', 'stdcall', 'cdecl', 'pascal', 'safecall']);
+  if (LastByte <> Ord('.')) and SameText(Text, 'exports') then
+  begin
+    InList:= True;
+    Depth := 0;
+  end;
+  if InList and (Depth = 0) and SameText(Text, 'resident') then BlankOut(ABytes, AFrom, ATo); { means nothing since 32 bits }
+  LastByte:= 0;
   PackedAt:= if SameText(Text, 'packed') then AFrom else -1;
   AfterEnd:= SameText(Text, 'end');
   CodeEnd := ATo;
+end;
+
+procedure TFormScan.OnSymbol(var ABytes: TBytes; AAt: Integer);
+begin
+  LastByte:= ABytes[AAt];
+  InDirect:= False;
+  PackedAt:= -1;
+  AfterEnd:= False;
+  if not InList then Exit;
+  case LastByte of
+    B_LPAREN:
+      begin
+        if Depth = 0 then OpenAt:= AAt;
+        Inc(Depth);
+      end;
+    B_RPAREN:
+      begin
+        Dec(Depth);
+        if Depth = 0 then BlankOut(ABytes, OpenAt, AAt + 1);
+        InList:= Depth >= 0;
+      end;
+    Ord(';'): InList:= Depth > 0;
+  end;
 end;
 
 { The first include directive in ASource at or behind AFrom; -1 = none. }
@@ -590,9 +635,8 @@ begin
     I:= if ABytes[I] = B_QUOTE then SkipOrdinaryString(ABytes, I) else I + 1;
     if ABytes[From] <= B_SPACE then Continue;
     if Scan.AfterEnd and (ABytes[From] = Ord('.')) then Exit; { the unit is whole; what follows is not compiled }
-    Scan.PackedAt:= -1;
-    Scan.AfterEnd:= False;
-    Scan.CodeEnd := I;
+    Scan.OnSymbol(ABytes, From);
+    Scan.CodeEnd:= I;
   end;
   if not Scan.IsUnit or (Length(ASource) <> Length(ABytes)) then Exit;
   var Last: Integer;
@@ -713,6 +757,31 @@ begin
     if Ended then Exit;
   end;
 end;
+
+function BeginsWithDeclaration(const ABytes: TBytes): Boolean;
+const
+  WORD_BYTES = [Ord('A')..Ord('Z'), Ord('a')..Ord('z'), Ord('0')..Ord('9'), Ord('_'), Ord('&'), 128..255];
+
+  function NextCode(AFrom: Integer): Integer;
+  begin
+    Result:= AFrom;
+    while Result < Length(ABytes) do
+    begin
+      var Past: Integer:= SkipNonCode(ABytes, Result);
+      if (Past = Result) and (ABytes[Result] > B_SPACE) then Exit;
+      Result:= Max(Past, Result + 1);
+    end;
+  end;
+
+begin
+  var I: Integer:= NextCode(0);
+  var From: Integer:= I;
+  while (I < Length(ABytes)) and (ABytes[I] in WORD_BYTES) do Inc(I);
+  if I = From then Exit(False);
+  I:= NextCode(I);
+  Result:= (I < Length(ABytes)) and (ABytes[I] in [Ord('='), Ord(':'), Ord(','), Ord('<')]);
+end;
+
 initialization
   GRegexLock:= TObject.Create;
   EnsureRegexes; { built once, before any worker can race the lazy build }

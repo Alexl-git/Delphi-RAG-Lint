@@ -239,10 +239,7 @@ end;
 
 procedure Gather(const ANode: TTSNode; const AKind: string; AList: TList<TTSNode>);
 begin
-  if ANode.IsNull then Exit;
-  if ANode.NodeType = AKind then AList.Add(ANode);
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-    Gather(ANode.NamedChild(I), AKind, AList);
+  ANode.AddNamedOfType(AKind, AList);
 end;
 
 function FirstNamed(const ANode: TTSNode; const AKind: string): TTSNode;

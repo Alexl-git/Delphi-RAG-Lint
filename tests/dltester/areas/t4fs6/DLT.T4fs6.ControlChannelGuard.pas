@@ -721,14 +721,15 @@ begin
   FRec.Add(ID_F20, Fz.Init);
   Leaf(Fz, 5000);  // dl:ok large-magic-number@a6a9, magic-literal@a6a9 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   OpenBig(Fz);
-  var A: TS6Verb:= Verb(['shutdown', '--db', C5, '--wait', '0']);
+  { One second each: --wait 0 is the default of five, and after two of those a fast PC is no longer busy (about 8 s). }
+  var A: TS6Verb:= Verb(['shutdown', '--db', C5, '--wait', '1']);
   try
     FRec.Add(ID_F21, (A.ExitCode = 1) and A.Out.Contains('BUSY'), 'exit ' + IntToStr(A.ExitCode) + ': ' + A.Out);
   finally
     A.Free;
   end;
   FRec.Add(ID_F22, not Fz.Live.WaitExit(0));
-  var B: TS6Verb:= Verb(['shutdown', '--db', C5, '--wait', '0', '--force']);
+  var B: TS6Verb:= Verb(['shutdown', '--db', C5, '--wait', '1', '--force']);
   try
     FRec.Add(ID_F23, B.Out.Contains('ESCALAT'), B.Out);
     FRec.Add(ID_F25, B.Out.Contains('BUSY') and (B.Out.IndexOf('BUSY') < B.Out.IndexOf('ESCALAT')));

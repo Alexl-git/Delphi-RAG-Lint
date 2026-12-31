@@ -63,14 +63,17 @@ function SameLibraryUnit(const AOne, AOther: string): Boolean;
 type
   /// <summary>TRegEx for text of the source: \w, \b, A-Za-z_ and A-Za-z0-9_ know the letters of every alphabet.</summary>
   /// <remarks>A text in plain ASCII is searched with the pattern as it is written, so nothing changes there, the speed included; any other
-  /// text with a pattern that knows the letters of every alphabet. Thread-safe like TRegEx: use one instance in one thread.</remarks>
+  /// text with a pattern that knows the letters of every alphabet. Thread-safe like TRegEx: use one instance in one thread. The class
+  /// functions keep their compiled patterns for the next call and may be called from any thread.</remarks>
   TNameRegEx = record
   strict private
     FPattern: string;
     FOptions: TRegExOptions;
     FByKind: array[0..3] of TRegEx; { by TNameText, made at the first one }
     FMade: array[0..3] of Boolean;
+    FAsked: Integer; { searches answered with the kept patterns of the class functions }
     function Compiled(AKind: Integer): TRegEx;
+    function AsksKept: Boolean;
     function ForText(const AText: string): TRegEx;
     class function PatternFor(const AText, APattern: string; AOptions: TRegExOptions): string; static;
   public
@@ -159,10 +162,17 @@ type
     class function Escape(const AText: string): string; static;
   end;
 
+/// <summary>How many patterns the class functions of TNameRegEx have compiled so far.</summary>
+/// <returns>A count that only grows: equal before and after a call that found its pattern kept.</returns>
+/// <remarks>For tests and measurements. Safe from any thread.</remarks>
+function KeptPatternsCompiled: Integer;
+
 implementation
 
 uses
   System.SysUtils,
+  System.SyncObjs,
+  System.Generics.Collections,
   System.Math,
   System.StrUtils,
   System.Character,
@@ -357,7 +367,200 @@ begin
   Result:= IsPlainText(APattern) and not APattern.Contains('^_') and not APattern.Contains('\p') and not APattern.Contains('\P')
     and not APattern.Contains('\x');
 end;
+type
+  { One compiled pattern. Busy while a search runs with it: a second search with the same pattern (another thread, or the evaluator of a
+    replacement) then compiles its own. }
+  TKeptPattern = class
+    Options: TRegExOptions;
+    RegEx  : TRegEx;
+    Made   : Boolean;
+    Busy   : Boolean;
+    Next   : TKeptPattern; { the same pattern with other options }
+    destructor Destroy; override;
+  end;
+
+  { The compiled patterns of the class functions. The rules ask with a constant pattern, file after file and line after line, and compiling
+    it took longer than the search. }
+  TKeptPatterns = class
+  strict private
+    FLock     : TCriticalSection;
+    FByPattern: TObjectDictionary<string, TKeptPattern>;
+    FBusy     : Integer;
+    function KeptFor(const APattern: string; AOptions: TRegExOptions): TKeptPattern;
+  public
+    Compiled: Integer;
+    constructor Create;
+    destructor Destroy; override;
+    { The kept pattern, busy until GiveBack; nil when it is busy already. }
+    function Take(const APattern: string; AOptions: TRegExOptions): TKeptPattern;
+    { AKeep = False: the caller goes on with the compiled pattern, the next one compiles again. }
+    procedure GiveBack(AKept: TKeptPattern; const AText: string; AKeep: Boolean);
+  end;
+
+const
+  MOST_KEPT   = 2048; { patterns with a name of the source in them would grow without end }
+  LARGE_TEXT  = 1024; { characters: a text over it is not held until the next search }
+  OWN_PATTERN = 16;   { after so many searches an instance has a compiled pattern of its own and saves the lookup }
+
+var
+  GKept: TKeptPatterns;
+
+destructor TKeptPattern.Destroy;
+begin
+  Next.Free;
+  inherited;
+end;
+
+constructor TKeptPatterns.Create;
+begin
+  inherited Create;
+  FLock     := TCriticalSection.Create;
+  FByPattern:= TObjectDictionary<string, TKeptPattern>.Create([doOwnsValues]);
+end;
+
+destructor TKeptPatterns.Destroy;
+begin
+  FByPattern.Free;
+  FLock.Free;
+  inherited;
+end;
+
+{ The entry of the pattern, made when there is none. Under FLock. }
+function TKeptPatterns.KeptFor(const APattern: string; AOptions: TRegExOptions): TKeptPattern;
+begin
+  var First: TKeptPattern:= nil;
+  if FByPattern.TryGetValue(APattern, First) then
+  begin
+    Result:= First;
+    while (Result <> nil) and (Result.Options <> AOptions) do Result:= Result.Next;
+    if Result <> nil then Exit;
+  end
+  else if (FByPattern.Count >= MOST_KEPT) and (FBusy = 0) then FByPattern.Clear;
+  Result:= TKeptPattern.Create;
+  Result.Options:= AOptions;
+  if First = nil then FByPattern.Add(APattern, Result)
+  else
+  begin
+    Result.Next:= First.Next;
+    First.Next := Result;
+  end;
+end;
+
+function TKeptPatterns.Take(const APattern: string; AOptions: TRegExOptions): TKeptPattern;
+begin
+  FLock.Enter;
+  try
+    Result:= KeptFor(APattern, AOptions);
+    if Result.Busy then Exit(nil);
+    Result.Busy:= True;
+    Inc(FBusy);
+  finally
+    FLock.Leave;
+  end;
+  if Result.Made then Exit;
+  try
+    AtomicIncrement(Compiled);
+    Result.RegEx:= TRegEx.Create(APattern, AOptions);
+    Result.Made := True;
+  except
+    GiveBack(Result, '', False); { roCompiled raises here for a pattern that is no pattern }
+    raise;
+  end;
+end;
+
+procedure TKeptPatterns.GiveBack(AKept: TKeptPattern; const AText: string; AKeep: Boolean);
+begin
+  if not AKeep then
+  begin
+    AKept.RegEx:= Default(TRegEx);
+    AKept.Made := False;
+  end
+  else if Length(AText) > LARGE_TEXT then AKept.RegEx.Matches('');
+  FLock.Enter;
+  try
+    AKept.Busy:= False;
+    Dec(FBusy);
+  finally
+    FLock.Leave;
+  end;
+end;
+
+function KeptPatternsCompiled: Integer;
+begin
+  Result:= GKept.Compiled;
+end;
+
+{ nil when the pattern is busy, and while the program ends. }
+function TakeKept(const APattern: string; AOptions: TRegExOptions): TKeptPattern;
+begin
+  Result:= nil;
+  if GKept <> nil then Result:= GKept.Take(APattern, AOptions);
+end;
+
+{ The four searches with the kept pattern, or with one of their own when that is busy or the program ends. }
+function KeptIsMatch(const AText, APattern: string; AOptions: TRegExOptions): Boolean;
+begin
+  var Kept: TKeptPattern:= TakeKept(APattern, AOptions);
+  if Kept = nil then Exit(TRegEx.IsMatch(AText, APattern, AOptions));
+  var Ok: Boolean:= False;
+  try
+    Result:= Kept.RegEx.IsMatch(AText);
+    Ok:= True;
+  finally
+    GKept.GiveBack(Kept, AText, Ok);
+  end;
+end;
+
+{ A match that was found goes on with the compiled pattern (TMatch.NextMatch): it is given away with it. Most searches find nothing. }
+function KeptMatch(const AText, APattern: string; AOptions: TRegExOptions): TMatch;
+begin
+  var Kept: TKeptPattern:= TakeKept(APattern, AOptions);
+  if Kept = nil then Exit(TRegEx.Match(AText, APattern, AOptions));
+  var Ok: Boolean:= False;
+  try
+    Result:= Kept.RegEx.Match(AText);
+    Ok:= not Result.Success;
+  finally
+    GKept.GiveBack(Kept, AText, Ok);
+  end;
+end;
+
+{ A collection holds all its matches when it is made. Its matches ask the pattern for the number of a named group only, which no search
+  changes; NextMatch of a match in a collection is not used (it goes on behind the last search in the RTL too). }
+function KeptMatches(const AText, APattern: string; AOptions: TRegExOptions): TMatchCollection;
+begin
+  var Kept: TKeptPattern:= TakeKept(APattern, AOptions);
+  if Kept = nil then Exit(TRegEx.Matches(AText, APattern, AOptions));
+  var Ok: Boolean:= False;
+  try
+    Result:= Kept.RegEx.Matches(AText);
+    Ok:= True;
+  finally
+    GKept.GiveBack(Kept, AText, Ok);
+  end;
+end;
+
+function KeptReplace(const AText, APattern, AReplacement: string; AOptions: TRegExOptions): string;
+begin
+  var Kept: TKeptPattern:= TakeKept(APattern, AOptions);
+  if Kept = nil then Exit(TRegEx.Replace(AText, APattern, AReplacement, AOptions));
+  var Ok: Boolean:= False;
+  try
+    Result:= Kept.RegEx.Replace(AText, AReplacement);
+    Ok:= True;
+  finally
+    GKept.GiveBack(Kept, AText, Ok);
+  end;
+end;
+
 { TNameRegEx }
+
+{ Whether this search goes to the kept patterns. Most instances live for one routine and search once or twice. }
+function TNameRegEx.AsksKept: Boolean;
+begin
+  Result:= FAsked < OWN_PATTERN;
+  if Result then Inc(FAsked);
+end;
 
 constructor TNameRegEx.Create(const APattern: string; AOptions: TRegExOptions);
 begin
@@ -387,12 +590,12 @@ begin
 end;
 function TNameRegEx.IsMatch(const AText: string): Boolean;
 begin
-  Result:= ForText(AText).IsMatch(AText);
+  Result:= if AsksKept then IsMatch(AText, FPattern, FOptions) else ForText(AText).IsMatch(AText);
 end;
 
 function TNameRegEx.Match(const AText: string): TMatch;
 begin
-  Result:= ForText(AText).Match(AText);
+  Result:= if AsksKept then Match(AText, FPattern, FOptions) else ForText(AText).Match(AText);
 end;
 
 function TNameRegEx.Match(const AText: string; AStart: Integer): TMatch;
@@ -402,7 +605,7 @@ end;
 
 function TNameRegEx.Matches(const AText: string): TMatchCollection;
 begin
-  Result:= ForText(AText).Matches(AText);
+  Result:= if AsksKept then Matches(AText, FPattern, FOptions) else ForText(AText).Matches(AText);
 end;
 
 function TNameRegEx.Matches(const AText: string; AStart: Integer): TMatchCollection;
@@ -412,7 +615,7 @@ end;
 
 function TNameRegEx.Replace(const AText, AReplacement: string): string;
 begin
-  Result:= ForText(AText).Replace(AText, AReplacement);
+  Result:= if AsksKept then Replace(AText, FPattern, AReplacement, FOptions) else ForText(AText).Replace(AText, AReplacement);
 end;
 
 function TNameRegEx.Replace(const AText, AReplacement: string; ACount: Integer): string;
@@ -430,27 +633,27 @@ begin
   if IsPlainText(AText) then Exit(APattern);
   var Masked: string;
   var Kind: TNameText:= KindOfText(AText, Masked);
-  if CanSearchMasked(APattern) and not TRegEx.IsMatch(Masked, APattern, AOptions) then Kind:= ntNever;
+  if CanSearchMasked(APattern) and not KeptIsMatch(Masked, APattern, AOptions) then Kind:= ntNever;
   Result:= PatternOf(Kind, APattern);
 end;
 class function TNameRegEx.IsMatch(const AText, APattern: string; AOptions: TRegExOptions): Boolean;
 begin
-  Result:= TRegEx.IsMatch(AText, PatternFor(AText, APattern, AOptions), AOptions);
+  Result:= KeptIsMatch(AText, PatternFor(AText, APattern, AOptions), AOptions);
 end;
 
 class function TNameRegEx.Match(const AText, APattern: string; AOptions: TRegExOptions): TMatch;
 begin
-  Result:= TRegEx.Match(AText, PatternFor(AText, APattern, AOptions), AOptions);
+  Result:= KeptMatch(AText, PatternFor(AText, APattern, AOptions), AOptions);
 end;
 
 class function TNameRegEx.Matches(const AText, APattern: string; AOptions: TRegExOptions): TMatchCollection;
 begin
-  Result:= TRegEx.Matches(AText, PatternFor(AText, APattern, AOptions), AOptions);
+  Result:= KeptMatches(AText, PatternFor(AText, APattern, AOptions), AOptions);
 end;
 
 class function TNameRegEx.Replace(const AText, APattern, AReplacement: string; AOptions: TRegExOptions): string;
 begin
-  Result:= TRegEx.Replace(AText, PatternFor(AText, APattern, AOptions), AReplacement, AOptions);
+  Result:= KeptReplace(AText, PatternFor(AText, APattern, AOptions), AReplacement, AOptions);
 end;
 
 class function TNameRegEx.Replace(const AText, APattern: string; AEvaluator: TMatchEvaluator; AOptions: TRegExOptions): string;
@@ -467,5 +670,11 @@ class function TNameRegEx.Escape(const AText: string): string;
 begin
   Result:= TRegEx.Escape(AText);
 end;
+
+initialization
+  GKept:= TKeptPatterns.Create;
+
+finalization
+  FreeAndNil(GKept);
 
 end.
