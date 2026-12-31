@@ -1279,6 +1279,13 @@
         <DCCReference Include="DRagLint.CLI.RepoEventSync.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoSetupLike.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoNameSuggest.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoPreview.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ChangePreview.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ChangePreview.Sql.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ChangePreview.Index.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ChangePreview.Repo.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ChangePreview.Text.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ChangePreview.Html.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfmWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoHandlers.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFib.pas"/>

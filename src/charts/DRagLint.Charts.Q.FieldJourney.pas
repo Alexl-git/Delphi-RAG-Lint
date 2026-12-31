@@ -47,6 +47,59 @@ const
   /// <summary>The registered question id.</summary>
   FIELD_JOURNEY_ID = 'field-journey';
 
+type
+  /// <summary>What a place of the journey is.</summary>
+  /// <remarks>The last two are places the chart only counts: a control or an access that names the field on a dataset of which the
+  /// index does not know the table.</remarks>
+  TFieldJourneyStage = (fjsDataset, fjsField, fjsControl, fjsReader, fjsWriter, fjsFieldEvent, fjsSave, fjsUnclearControl,
+    fjsUnclearAccess);
+
+  /// <summary>One place of the journey (2.14).</summary>
+  TFieldJourneyPlace = record
+    /// <summary>What it is.</summary>
+    Stage: TFieldJourneyStage;
+    /// <summary>The component, the handler, or the qualified name of the routine.</summary>
+    Name: string;
+    /// <summary>The class of a component, the name of an event, `call`, `update-object`, or `routine`.</summary>
+    Kind: string;
+    /// <summary>What it does with the column, for a reader.</summary>
+    Detail: string;
+    /// <summary>File and 1-based line.</summary>
+    Path: string;
+    Line: Integer;
+    /// <summary>The id of the file in the index; 0 when the place is no object of a form.</summary>
+    FileId: Integer;
+    /// <summary>The access goes through a persistent field only, never by the name of the column.</summary>
+    ViaField: Boolean;
+    /// <summary>Why the place may belong to a column of another table; '' = nothing speaks against it.</summary>
+    Doubt: string;
+    /// <summary>Reads / writes, for an access.</summary>
+    IsRead: Boolean;
+    IsWrite: Boolean;
+  end;
+
+  /// <summary>All places of one column (2.14).</summary>
+  TFieldJourneyFacts = record
+    /// <summary>False = the index holds no form and no dataset access at all, so the answer says nothing.</summary>
+    Applies: Boolean;
+    /// <summary>In the order of the chart.</summary>
+    Places: TArray<TFieldJourneyPlace>;
+    /// <summary>Controls and accesses that name a field like this one on a dataset of another table.</summary>
+    OtherTables: Integer;
+    /// <summary>The names of the datasets of the table, upper case.</summary>
+    Datasets: TArray<string>;
+    /// <summary>The names of the datasets a form states another table for, upper case; a name can be in both lists.</summary>
+    OtherDatasets: TArray<string>;
+  end;
+
+/// <summary>The places of the chart as records, without a chart (2.14).</summary>
+/// <param name="pDbPath">The project index; only read.</param>
+/// <param name="pTable">The table, any case.</param>
+/// <param name="pField">The column, any case.</param>
+/// <returns>The same places `ask field-journey` draws, and the ones it only counts because the table of the dataset is not known.</returns>
+/// <remarks>No place is no error here.</remarks>
+function ReadFieldJourney(const pDbPath, pTable, pField: string): TFieldJourneyFacts;
+
 implementation
 
 uses
@@ -73,6 +126,8 @@ const
   STAGE_WRITER = 'writer';
   STAGE_EVENT = 'field-event';
   STAGE_SAVE = 'save';
+  { never drawn, not in the csv: only ReadFieldJourney gives them }
+  STAGE_UNCLEAR_ACCESS = 'unclear-access';
   NODE_COLUMN = 'col';
   ARG_PROJECT = 'project';
 
@@ -117,6 +172,7 @@ type
     Home: string; // of an event row: its dataset as `@form.dataset`
     Line, FileId: Integer;
     ViaField, IsRead, IsWrite: Boolean;
+    ByName: Boolean; // an access that names the column, also when another one of the routine goes through the field
   end;
 
 // an open array as a dynamic one (TChartsIndex.SqlInList takes TArray<string>)
@@ -184,7 +240,15 @@ type
     FOutDir, FTable, FField, FTarget, FSchema: string;
     FIndex: TChartsIndex;
     FRows: TObjectList<TFjRow>;
+    { the places that are only counted because nothing says the table of their dataset }
+    FUnclear: TObjectList<TFjRow>;
     FDsNames, FFieldNames: TStringList;
+    { every dataset whose table or SQL a form states, whatever table it is }
+    FStatedNames: TStringList;
+    { the names of datasets with another table, and of persistent fields of another column }
+    FOtherNames: TStringList;
+    { datasets of the table whose SQL joins other tables and does not say whose the column is }
+    FMixedNames: TStringList;
     FCap, FHidden, FExpected: Integer;
     FOtherBindings, FOtherAccesses: Integer;
     FHasSchema: Boolean;
@@ -210,9 +274,15 @@ type
     procedure AddEdges(pSb: TStringBuilder);
     procedure AddNotes(pSb: TStringBuilder);
     function BuildDot: string;
+    function HasFacts: Boolean;
+    function IsMixedSql(const pSql: string): Boolean;
+    function DoubtOf(const pRow: TFjRow): string;
+    procedure LoadOtherFields;
   public
     constructor Create(const pArgs: TQuestionArgs; const pOutDir: string);
+    constructor CreateFor(const pDbPath, pTable, pField: string);
     destructor Destroy; override;
+    function Facts: TFieldJourneyFacts;
     function Run: TChartResult;
   end;
 
@@ -226,18 +296,32 @@ begin
   if (Dot <= 0) or (Dot = FTarget.Length - 1) then
     raise EChartsQuestion.CreateFmt('field-journey: --target must name a database column as TABLE.FIELD ' +
       '(e.g. ORDERS.STATUS); got ''%s''.', [FTarget]);
-  FTable:= TableKey(FTarget.Substring(0, Dot));
-  FField:= UpperCase(FTarget.Substring(Dot + 1));
-  FIndex:= TChartsIndex.Create(pArgs.GuardedDb);
+  CreateFor(pArgs.GuardedDb, FTarget.Substring(0, Dot), FTarget.Substring(Dot + 1));
+end;
+
+constructor TFieldJourney.CreateFor(const pDbPath, pTable, pField: string);
+begin
+  inherited Create;
+  FTable:= TableKey(pTable);
+  FField:= UpperCase(pField);
+  FIndex:= TChartsIndex.Create(pDbPath);
   FRows:= TObjectList<TFjRow>.Create(True);
+  FUnclear:= TObjectList<TFjRow>.Create(True);
   FDsNames:= TStringList.Create(dupIgnore, True, False);
   FFieldNames:= TStringList.Create(dupIgnore, True, False);
+  FStatedNames:= TStringList.Create(dupIgnore, True, False);
+  FOtherNames:= TStringList.Create(dupIgnore, True, False);
+  FMixedNames:= TStringList.Create(dupIgnore, True, False);
 end;
 
 destructor TFieldJourney.Destroy;
 begin
+  FMixedNames.Free;
+  FOtherNames.Free;
+  FStatedNames.Free;
   FFieldNames.Free;
   FDsNames.Free;
+  FUnclear.Free;
   FRows.Free;
   FIndex.Free;
   inherited;
@@ -359,6 +443,17 @@ begin
   FDsNames.Add(UpperCase(Row.Name));
 end;
 
+{ A SELECT over several tables that does not name the column with the table in front. }
+function TFieldJourney.IsMixedSql(const pSql: string): Boolean;
+begin
+  if not TRegEx.IsMatch(pSql, '\bJOIN\b|\bFROM\s+"?[\w$]+"?(\s+(AS\s+)?\w+)?\s*,', [roIgnoreCase]) then
+    Exit(False);
+  var Names: TArray<string>:= [TRegEx.Escape(FTable)];
+  for var M in TRegEx.Matches(pSql, '\b' + TRegEx.Escape(FTable) + '\b"?\s+(?:AS\s+)?(\w+)', [roIgnoreCase]) do
+    Names:= Names + [TRegEx.Escape(M.Groups[1].Value)];
+  Result:= not TRegEx.IsMatch(pSql, '\b(' + string.Join('|', Names) + ')"?\s*\.\s*"?' + TRegEx.Escape(FField) + '\b', [roIgnoreCase]);
+end;
+
 procedure TFieldJourney.LoadDatasets;
 const
   OBJ_COLS = 'SELECT o.file_id AS fid, o.ordinal AS ord, o.name AS name, o.class_name AS cls, o.start_line AS line, f.path AS path';
@@ -373,8 +468,14 @@ begin
       ' ORDER BY f.path, o.start_line');
     try
       for var R in Rows do
+      begin
+        if TableKey(R.S('v')) <> '' then
+          FStatedNames.Add(UpperCase(R.S('name')));
         if TableKey(R.S('v')) = FTable then
-          AddDataset(R, Format('%s %s', [R.S('prop'), R.S('v')]), Seen);
+          AddDataset(R, Format('%s %s', [R.S('prop'), R.S('v')]), Seen)
+        else if TableKey(R.S('v')) <> '' then
+          FOtherNames.Add(UpperCase(R.S('name')));
+      end;
     finally
       Rows.Free;
     end;
@@ -396,9 +497,17 @@ begin
           Sql:= Sql + ' ' + Rows[K].S('v');
           Inc(K);
         end;
+        if Sql.Trim <> '' then
+          FStatedNames.Add(UpperCase(Rows[First].S('name')));
         var M:= Rx.Match(Sql);
         if M.Success then
+        begin
           AddDataset(Rows[First], 'SQL: ' + M.Value.Trim, Seen);
+          if IsMixedSql(Sql) then
+            FMixedNames.Add(UpperCase(Rows[First].S('name')));
+        end
+        else if Sql.Trim <> '' then
+          FOtherNames.Add(UpperCase(Rows[First].S('name')));
       end;
     finally
       Rows.Free;
@@ -472,16 +581,22 @@ begin
         var Source:= DataSourceOf(R.I('fid'), R.S('name'));
         var Linked:= '';
         var Known:= False;
+        var Stated:= False;
         for var K:= 0 to Serves.Count - 1 do
           if SameText(Serves.Names[K], Source) then
           begin
             Known:= True;
             if FDsNames.IndexOf(Serves.ValueFromIndex[K]) >= 0 then
               Linked:= Serves.ValueFromIndex[K];
+            if FStatedNames.IndexOf(Serves.ValueFromIndex[K]) >= 0 then
+              Stated:= True;
           end;
         if Known and (Linked = '') then
         begin
           Inc(FOtherBindings);
+          if not Stated then
+            FUnclear.Add(FRows.Extract(NewRow(STAGE_UNRESOLVED, R.S('name'), R.S('cls'),
+              Format('%s via %s; no form says the table of its dataset', [R.S('prop'), Source]), R.S('path'), R.I('line'))));
           Continue;
         end;
         var Stage:= if Linked <> '' then STAGE_CONTROL else STAGE_UNRESOLVED;
@@ -489,6 +604,7 @@ begin
           if Source <> '' then Source else '(no data source)', R.S('form'), R.S('name')]);
         var Row:= NewRow(Stage, R.S('name'), R.S('cls'), Detail, R.S('path'), R.I('line'));
         Row.Via:= Linked;
+        Row.FileId:= R.I('fid');
       end;
     finally
       Rows.Free;
@@ -525,6 +641,15 @@ begin
           if FDsNames.IndexOf(UpperCase(LastIdent(R.S('ds')))) < 0 then
           begin
             Inc(FOtherAccesses);
+            if FStatedNames.IndexOf(UpperCase(LastIdent(R.S('ds')))) < 0 then
+            begin
+              var Unclear:= FRows.Extract(NewRow(STAGE_UNCLEAR_ACCESS, R.S('q'), 'routine',
+                Format('%s by name on %s; no form says the table of it', [R.S('mode'), if R.S('ds') = '' then 'a dataset' else R.S('ds')]),
+                R.S('path'), R.I('line')));
+              Unclear.IsWrite:= SameText(R.S('mode'), 'write');
+              Unclear.IsRead:= not Unclear.IsWrite;
+              FUnclear.Add(Unclear);
+            end;
             Continue;
           end;
           Via:= LastIdent(R.S('ds'));
@@ -539,6 +664,8 @@ begin
           Row.ViaField:= ViaField;
           ByRoutine.Add(R.S('q'), Row);
         end;
+        if not ViaField then
+          Row.ByName:= True;
         if SameText(R.S('mode'), 'write') then
           Row.IsWrite:= True
         else
@@ -831,17 +958,23 @@ begin
   end;
 end;
 
-function TFieldJourney.Run: TChartResult;
+{ A form or a dataset access anywhere in the index. }
+function TFieldJourney.HasFacts: Boolean;
 begin
-  Result:= Default(TChartResult);
-  var Pre:= FIndex.Query('SELECT (SELECT COUNT(*) FROM dfm_objects) + (SELECT COUNT(*) FROM ds_field_accesses) AS n');
+  var Pre:= FIndex.Query('SELECT EXISTS(SELECT 1 FROM dfm_objects) + EXISTS(SELECT 1 FROM ds_field_accesses) AS n');
   try
-    if (Pre.Count = 0) or (Pre[0].I('n') = 0) then
-      raise EChartsQuestion.Create('field-journey: this index holds NO DFM objects and no dataset field access, so the ' +
-        'question is not applicable to it. Ask the index that holds the forms and data modules.');
+    Result:= (Pre.Count > 0) and (Pre[0].I('n') > 0);
   finally
     Pre.Free;
   end;
+end;
+
+function TFieldJourney.Run: TChartResult;
+begin
+  Result:= Default(TChartResult);
+  if not HasFacts then
+    raise EChartsQuestion.Create('field-journey: this index holds NO DFM objects and no dataset field access, so the ' +
+      'question is not applicable to it. Ask the index that holds the forms and data modules.');
   FCap:= if FArgs.Cap > 0 then FArgs.Cap else DEFAULT_CAP;
   LoadSchema;
   LoadDatasets;
@@ -875,6 +1008,107 @@ begin
     TMetaField.Bool('SchemaColumn', FHasSchema), TMetaField.Int('Hidden', FHidden),
     TMetaField.Int('ClickTargets', Result.Layout.Anchors), TMetaField.Int('Expected', FExpected),
     TMetaField.Bool('AllClickable', Result.AllClickable)];
+end;
+
+function StageOf(const pRow: TFjRow): TFieldJourneyStage;
+const
+  STAGES: array[TFieldJourneyStage] of string = (STAGE_DATASET, STAGE_FIELD, STAGE_CONTROL, STAGE_READER, STAGE_WRITER, STAGE_EVENT,
+    STAGE_SAVE, STAGE_UNRESOLVED, STAGE_UNCLEAR_ACCESS);
+begin
+  Result:= fjsUnclearAccess;
+  for var Stage:= Low(TFieldJourneyStage) to High(TFieldJourneyStage) do
+    if STAGES[Stage] = pRow.Stage then
+      Exit(Stage);
+end;
+
+function PlaceOf(const pRow: TFjRow): TFieldJourneyPlace;
+begin
+  Result:= Default(TFieldJourneyPlace);
+  Result.Stage:= StageOf(pRow);
+  Result.Name:= pRow.Name;
+  Result.Kind:= pRow.Kind;
+  Result.Detail:= pRow.Detail;
+  Result.Path:= pRow.Path;
+  Result.Line:= pRow.Line;
+  Result.FileId:= pRow.FileId;
+  Result.ViaField:= pRow.ViaField and not pRow.ByName;
+  Result.IsRead:= pRow.IsRead;
+  Result.IsWrite:= pRow.IsWrite;
+end;
+
+{ Persistent fields with a name of this column's fields that stand for something else. }
+procedure TFieldJourney.LoadOtherFields;
+begin
+  if FFieldNames.Count = 0 then
+    Exit;
+  var Rows:= FIndex.Query('SELECT o.file_id AS fid, o.name AS name FROM dfm_objects o WHERE UPPER(o.name) IN (' +
+    TChartsIndex.SqlInList(FFieldNames.ToStringArray) + ')');
+  try
+    for var R in Rows do
+    begin
+      var Ours:= False;
+      for var F in RowsOf([STAGE_FIELD]) do
+        if (F.FileId = R.I('fid')) and SameText(F.Name, R.S('name')) then
+          Ours:= True;
+      if not Ours then
+        FOtherNames.Add(UpperCase(R.S('name')));
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ Names are matched without their form: a name that also stands for another table is sure only beside its own form. }
+function TFieldJourney.DoubtOf(const pRow: TFjRow): string;
+begin
+  Result:= '';
+  var Name:= UpperCase(pRow.Via);
+  if Name = '' then
+    Exit;
+  if FMixedNames.IndexOf(Name) >= 0 then
+    Exit(Format('the SQL of %s joins several tables and does not say whose the column is', [pRow.Via]));
+  if FOtherNames.IndexOf(Name) < 0 then
+    Exit;
+  for var R in RowsOf([STAGE_DATASET, STAGE_FIELD]) do
+    if SameText(R.Name, Name) and SameText(ChangeFileExt(R.Path, ''), ChangeFileExt(pRow.Path, '')) then
+      Exit;
+  Result:= Format('there is more than one %s, and not all of them mean this column', [pRow.Via]);
+end;
+
+function TFieldJourney.Facts: TFieldJourneyFacts;
+begin
+  Result:= Default(TFieldJourneyFacts);
+  Result.Applies:= HasFacts;
+  if not Result.Applies then
+    Exit;
+  LoadDatasets;
+  LoadFields;
+  LoadControls;
+  LoadAccesses;
+  LoadEvents;
+  LoadSaveCalls;
+  SetLength(Result.Places, FRows.Count + FUnclear.Count);
+  LoadOtherFields;
+  Result.Datasets:= FDsNames.ToStringArray;
+  Result.OtherDatasets:= FOtherNames.ToStringArray;
+  for var K:= 0 to FRows.Count - 1 do
+  begin
+    Result.Places[K]:= PlaceOf(FRows[K]);
+    Result.Places[K].Doubt:= DoubtOf(FRows[K]);
+  end;
+  for var K:= 0 to FUnclear.Count - 1 do
+    Result.Places[FRows.Count + K]:= PlaceOf(FUnclear[K]);
+  Result.OtherTables:= FOtherBindings + FOtherAccesses - FUnclear.Count;
+end;
+
+function ReadFieldJourney(const pDbPath, pTable, pField: string): TFieldJourneyFacts;
+begin
+  var Journey:= TFieldJourney.CreateFor(pDbPath, pTable, pField);
+  try
+    Result:= Journey.Facts;
+  finally
+    Journey.Free;
+  end;
 end;
 
 /// <summary>Answers `field-journey`: one database column from its datasets through the bound controls and the

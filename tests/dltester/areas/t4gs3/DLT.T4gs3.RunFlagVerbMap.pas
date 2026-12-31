@@ -98,6 +98,8 @@ const
     '--to-dataset', '--to-view', '--undo',
     // 2.14 SUGGEST315: repo suggest-by-name reads this from ParamStr, not into TArgs.
     '--offers-only',
+    // 2.14 PREVIEW315: repo preview-change reads these from ParamStr, not into TArgs.
+    '--change', '--max-places', '--html',
     // 2.9 FEV29: repo event-side, repo describe and repo sync-events read these from ParamStr, not into TArgs.
     '--derive', '--event-sides', '--set', '--server-project', '--targets', '--to-server'];
 

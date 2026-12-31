@@ -1332,6 +1332,13 @@ uses
   DRagLint.CLI.RepoEventSync in 'DRagLint.CLI.RepoEventSync.pas',
   DRagLint.CLI.RepoSetupLike in 'DRagLint.CLI.RepoSetupLike.pas',
   DRagLint.CLI.RepoNameSuggest in 'DRagLint.CLI.RepoNameSuggest.pas',
+  DRagLint.CLI.RepoPreview in 'DRagLint.CLI.RepoPreview.pas', { v315 PREVIEW315 }
+  DRagLint.Report.ChangePreview in '..\report\DRagLint.Report.ChangePreview.pas',
+  DRagLint.Report.ChangePreview.Sql in '..\report\DRagLint.Report.ChangePreview.Sql.pas',
+  DRagLint.Report.ChangePreview.Index in '..\report\DRagLint.Report.ChangePreview.Index.pas',
+  DRagLint.Report.ChangePreview.Repo in '..\report\DRagLint.Report.ChangePreview.Repo.pas',
+  DRagLint.Report.ChangePreview.Text in '..\report\DRagLint.Report.ChangePreview.Text.pas',
+  DRagLint.Report.ChangePreview.Html in '..\report\DRagLint.Report.ChangePreview.Html.pas',
   DRagLint.CLI.RepoDfmWrite in 'DRagLint.CLI.RepoDfmWrite.pas',
   DRagLint.CLI.RepoHandlers in 'DRagLint.CLI.RepoHandlers.pas',
   DRagLint.CLI.RepoFib in 'DRagLint.CLI.RepoFib.pas',
