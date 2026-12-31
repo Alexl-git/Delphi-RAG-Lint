@@ -32,8 +32,8 @@ type
     /// <remarks>Silent, by rule. dfm-dialog-no-escape: Cancel = True, also set in code; code that looks at the key; a form that is not modal.
     /// dfm-dialog-no-default: a dialog without a field. dfm-default-twice: a hidden button. dfm-button-order: no OK in the row.
     /// dfm-button-heights: a button far away. dfm-icon-button-no-hint: a hint of its own, of the action or from code. dfm-input-no-label:
-    /// a label beside or above, a second field in the row, TextHint, a read-only field, the only field of a group. dfm-access-key-missing: a
-    /// form where most controls have no key. dfm-shortcut-ctrl-alt: Ctrl+Shift. dfm-radio-none-selected: a choice from code.
+    /// a label beside or above, a second field in the row, TextHint, a read-only field, the only field of a group; a label whose size is not in the form file, and
+    /// a field beside a label whose place cannot be told. dfm-access-key-missing: a form where most controls have no key. dfm-shortcut-ctrl-alt: Ctrl+Shift. dfm-radio-none-selected: a choice from code.
     /// dfm-target-too-small: a long narrow button. dfm-tabstop-off: an Alt key, Enter, a read-only field, code. msg-*: a text whose end is not
     /// known, a text that names the button, MB_DEFBUTTON2, a report of an error. devexpress-with-vcl-style: a program without DevExpress controls,
     /// the style Windows.</remarks>
@@ -45,7 +45,7 @@ type
     [TestCase('Order', 'dfm-button-order|uRows.HitLeft', '|')]
     [TestCase('Heights', 'dfm-button-heights|uRows.HitHigh', '|')]
     [TestCase('Icon', 'dfm-icon-button-no-hint|uIcons.HitIcon', '|')]
-    [TestCase('Input', 'dfm-input-no-label|uInputs.HitAlone', '|')]
+    [TestCase('Input', 'dfm-input-no-label|uInputs.HitAlone uInputsCx.HitBare uInputsCx.HitEmpty uInputsCx.HitFar', '|')]
     [TestCase('AccessKey', 'dfm-access-key-missing|uKeys.HitPrint', '|')]
     [TestCase('CtrlAlt', 'dfm-shortcut-ctrl-alt|uMenus.HitAltGr', '|')]
     [TestCase('Submenu', 'dfm-submenu-ellipsis|uMenus.HitMore', '|')]
