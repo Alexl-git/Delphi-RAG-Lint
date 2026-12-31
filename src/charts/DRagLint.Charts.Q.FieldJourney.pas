@@ -54,7 +54,7 @@ type
   TFieldJourneyStage = (fjsDataset, fjsField, fjsControl, fjsReader, fjsWriter, fjsFieldEvent, fjsSave, fjsUnclearControl,
     fjsUnclearAccess);
 
-  /// <summary>One place of the journey (2.15).</summary>
+  /// <summary>One place of the journey (2.14).</summary>
   TFieldJourneyPlace = record
     /// <summary>What it is.</summary>
     Stage: TFieldJourneyStage;
@@ -78,7 +78,7 @@ type
     IsWrite: Boolean;
   end;
 
-  /// <summary>All places of one column (2.15).</summary>
+  /// <summary>All places of one column (2.14).</summary>
   TFieldJourneyFacts = record
     /// <summary>False = the index holds no form and no dataset access at all, so the answer says nothing.</summary>
     Applies: Boolean;
@@ -92,7 +92,7 @@ type
     OtherDatasets: TArray<string>;
   end;
 
-/// <summary>The places of the chart as records, without a chart (2.15).</summary>
+/// <summary>The places of the chart as records, without a chart (2.14).</summary>
 /// <param name="pDbPath">The project index; only read.</param>
 /// <param name="pTable">The table, any case.</param>
 /// <param name="pField">The column, any case.</param>

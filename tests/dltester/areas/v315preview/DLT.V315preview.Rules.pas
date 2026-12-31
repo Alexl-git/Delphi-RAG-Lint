@@ -1,6 +1,6 @@
 unit DLT.V315preview.Rules;
 
-/// <summary>2.15 PREVIEW315: the two pure parts of `repo preview-change`: which column a SQL text means, and what a change does to a
+/// <summary>2.14 PREVIEW315: the two pure parts of `repo preview-change`: which column a SQL text means, and what a change does to a
 /// place.</summary>
 /// <remarks>Spec: docs\wiki\repo-preview-change.md. Category v315preview.</remarks>
 
@@ -55,7 +55,7 @@ type
     [TestCase('piece', 'WHERE TITLE = 1|r?', '|')]
     [TestCase('computed table', 'SELECT TITLE FROM #|r?', '|')]
     [TestCase('ddl', 'ALTER TABLE ORDERS ADD TITLE INTEGER|r?', '|')]
-    [TestCase('ddl of another table', 'CREATE TABLE BOOKS (TITLE INTEGER)|-', '|')]
+    [TestCase('ddl of another table', 'CREATE TABLE BOOKS (TITLE INTEGER NOT NULL PRIMARY KEY)|-', '|')]
     [TestCase('ddl of a computed table', 'CREATE TABLE # (TITLE INTEGER)|r?', '|')]
     [TestCase('two statements', 'SELECT TITLE FROM BOOKS; DELETE FROM ORDERS WHERE TITLE = 1|r', '|')]
     procedure Uses_(const pSql, pWanted: string);
@@ -223,7 +223,7 @@ var
   Preview: TChangePreview;
   Why: string;
 
-  procedure Is_(pWanted: TPreviewVerdict; const pCase: string);
+  procedure Overall(pWanted: TPreviewVerdict; const pCase: string);
   begin
     Preview.Judge;
     Assert.AreEqual(VERDICT_TEXTS[pWanted], VERDICT_TEXTS[Preview.Overall(Why)], pCase + ': ' + Why);
@@ -233,22 +233,22 @@ var
 begin
   Preview:= Default(TChangePreview);
   Preview.Change:= ChangeOf('wider');
-  Is_(pvHarmless, 'nothing found, all looked at');
+  Overall(pvHarmless, 'nothing found, all looked at');
   Preview.NotLookedAt:= [pgSql];
-  Is_(pvUnclear, 'a group not looked at');
+  Overall(pvUnclear, 'a group not looked at');
   Preview.NotLookedAt:= [];
   Preview.Places:= [PlaceOf(prSqlReads)];
-  Is_(pvHarmless, 'a reader');
+  Overall(pvHarmless, 'a reader');
   Preview.Places[0].Sure:= False;
-  Is_(pvUnclear, 'a reader that is not sure');
+  Overall(pvUnclear, 'a reader that is not sure');
   Preview.Places:= Preview.Places + [PlaceOf(prFieldObject)];
-  Is_(pvCheck, 'a field object');
+  Overall(pvCheck, 'a field object');
   Preview.Places:= Preview.Places + [PlaceOf(prDbRefusal)];
-  Is_(pvBreaking, 'a refusal');
+  Overall(pvBreaking, 'a refusal');
   Assert.AreEqual(VERDICT_TEXTS[pvBreaking], VERDICT_TEXTS[Preview.Places[0].Verdict], 'the worst one first');
   Preview.Places:= nil;
   Preview.Change:= ChangeOf('notnull');
-  Is_(pvBreaking, 'the change itself');
+  Overall(pvBreaking, 'the change itself');
 end;
 
 initialization

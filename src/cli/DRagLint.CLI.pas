@@ -2445,7 +2445,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--project-dfms') then { 1.67 TT-1: read-dfm switch, read by CLI.RepoDfm with ParamStr }
     else if (Result.Command = 'repo') and (A = '--skip') and (i < ParamCount) then Inc(i) { 2.14 REPOCHECK314: repo check-all and compare-db, read by their units with ParamStr }
-    { 2.15 PREVIEW315: repo preview-change, read by CLI.RepoPreview with ParamStr }
+    { 2.14 PREVIEW315: repo preview-change, read by CLI.RepoPreview with ParamStr }
     else if (Result.Command = 'repo') and (A = '--change') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--max-places') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--html') then { switch }

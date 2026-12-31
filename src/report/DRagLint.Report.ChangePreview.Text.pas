@@ -1,6 +1,6 @@
 unit DRagLint.Report.ChangePreview.Text;
 
-{ drag-lint 2.15 -- lane PREVIEW315: the preview of a change as text and as JSON. }
+{ drag-lint 2.14 -- lane PREVIEW315: the preview of a change as text and as JSON. }
 
 interface
 

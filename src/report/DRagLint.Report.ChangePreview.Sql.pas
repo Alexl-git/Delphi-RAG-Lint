@@ -1,6 +1,6 @@
 unit DRagLint.Report.ChangePreview.Sql;
 
-{ drag-lint 2.15 -- lane PREVIEW315: what one SQL text does with one column of one table. Text in, records out; no index.
+{ drag-lint 2.14 -- lane PREVIEW315: what one SQL text does with one column of one table. Text in, records out; no index.
 
   Sure is a use where the SQL itself says the table: the column behind the table or its alias, or alone in a SELECT that reads the
   table (a name two tables of one SELECT have would be refused by the database). Everything else that names the column is given as

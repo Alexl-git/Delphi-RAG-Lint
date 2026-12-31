@@ -1,6 +1,6 @@
 unit DragLint.Plugin.PreviewChange;
 
-{ 2.15, lane PREVIEW315: "Preview a Change of a Field": which field changes and how, the arguments of `repo preview-change`, and the
+{ 2.14, lane PREVIEW315: "Preview a Change of a Field": which field changes and how, the arguments of `repo preview-change`, and the
   page it writes. Nothing here runs the engine.
 
   Code-built, no .dfm (see FieldSelectDialog): every measure goes through ScaleValue. The theme is passed in, so the tests build the
@@ -44,10 +44,10 @@ type
   /// <remarks>Main thread only.</remarks>
   TPreviewChangeForm = class(TForm)
   strict private
-    FField: TEdit;
-    FKind: TComboBox;
-    FValue: TComboBox;
-    FConnection: TEdit;
+    FFieldEdit: TEdit;
+    FKindBox: TComboBox;
+    FValueBox: TComboBox;
+    FConnectionEdit: TEdit;
     FStatus: TLabel;
     FShowButton: TButton;
     function AddLabel(const pText: string; pRow: Integer): TLabel;
@@ -64,13 +64,13 @@ type
     /// <returns>Without blanks at the ends.</returns>
     function Request: TPreviewRequest;
     /// <summary>TABLE.FIELD.</summary>
-    property FieldEdit: TEdit read FField;
+    property FieldEdit: TEdit read FFieldEdit;
     /// <summary>What changes.</summary>
-    property KindBox: TComboBox read FKind;
+    property KindBox: TComboBox read FKindBox;
     /// <summary>The new value; offers yes and no for NOT NULL.</summary>
-    property ValueBox: TComboBox read FValue;
+    property ValueBox: TComboBox read FValueBox;
     /// <summary>The connection string, not readable.</summary>
-    property ConnectionEdit: TEdit read FConnection;
+    property ConnectionEdit: TEdit read FConnectionEdit;
     /// <summary>Enabled when the preview can be made.</summary>
     property ShowButton: TButton read FShowButton;
     /// <summary>What is missing.</summary>
@@ -171,30 +171,30 @@ begin
   Constraints.MinWidth:= Width;
   Constraints.MinHeight:= Height;
   Constraints.MaxHeight:= Height;
-  FField:= TEdit.Create(Self);
-  Place(FField, 'Field (TABLE.FIELD):', LINE_FIELD);
-  FKind:= TComboBox.Create(Self);
-  Place(FKind, 'What changes:', LINE_KIND);
-  FKind.Style:= csDropDownList;
-  for var RowCaption: string in ROW_CAPTIONS do FKind.Items.Add(RowCaption);
-  FValue:= TComboBox.Create(Self);
-  Place(FValue, 'New value:', LINE_VALUE);
-  FConnection:= TEdit.Create(Self);
-  Place(FConnection, 'Connection (optional):', LINE_CONNECTION);
-  FConnection.PasswordChar:= '*';
-  FConnection.TextHint:= 'Database=..;User=..;Password=..  adds the database';
+  FFieldEdit:= TEdit.Create(Self);
+  Place(FFieldEdit, 'Field (TABLE.FIELD):', LINE_FIELD);
+  FKindBox:= TComboBox.Create(Self);
+  Place(FKindBox, 'What changes:', LINE_KIND);
+  FKindBox.Style:= csDropDownList;
+  for var RowCaption: string in ROW_CAPTIONS do FKindBox.Items.Add(RowCaption);
+  FValueBox:= TComboBox.Create(Self);
+  Place(FValueBox, 'New value:', LINE_VALUE);
+  FConnectionEdit:= TEdit.Create(Self);
+  Place(FConnectionEdit, 'Connection (optional):', LINE_CONNECTION);
+  FConnectionEdit.PasswordChar:= '*';
+  FConnectionEdit.TextHint:= 'Firebird connection string; adds the database';
   FStatus:= AddLabel(READY, LINE_STATUS);
   var Cancel: TButton:= AddButton('Cancel', ClientWidth - ScaleValue(MARGIN), mrCancel);
   Cancel.Cancel:= True;
   FShowButton:= AddButton('Show', Cancel.Left - ScaleValue(MARGIN), mrOk);
   FShowButton.Default:= True;
-  FField.Text:= pLast.Field;
-  FKind.ItemIndex:= pLast.Kind;
+  FFieldEdit.Text:= pLast.Field;
+  FKindBox.ItemIndex:= pLast.Kind;
   KindChanged(nil);
-  FValue.Text:= pLast.Value;
-  FField.OnChange:= ValueChanged;
-  FKind.OnChange:= KindChanged;
-  FValue.OnChange:= ValueChanged;
+  FValueBox.Text:= pLast.Value;
+  FFieldEdit.OnChange:= ValueChanged;
+  FKindBox.OnChange:= KindChanged;
+  FValueBox.OnChange:= ValueChanged;
   ValueChanged(nil);
 end;
 
@@ -229,12 +229,12 @@ end;
 { The old value belongs to the old kind and goes. }
 procedure TPreviewChangeForm.KindChanged(pSender: TObject);
 begin
-  FValue.Items.Clear;
-  FValue.Text:= '';
-  if FKind.ItemIndex = Ord(prwNotNull) then
+  FValueBox.Items.Clear;
+  FValueBox.Text:= '';
+  if FKindBox.ItemIndex = Ord(prwNotNull) then
   begin
-    FValue.Items.Add('yes');
-    FValue.Items.Add('no');
+    FValueBox.Items.Add('yes');
+    FValueBox.Items.Add('no');
   end;
   ValueChanged(nil);
 end;
@@ -248,10 +248,10 @@ end;
 
 function TPreviewChangeForm.Request: TPreviewRequest;
 begin
-  Result.Field:= string(FField.Text).Trim;
-  Result.Kind:= FKind.ItemIndex;
-  Result.Value:= string(FValue.Text).Trim;
-  Result.Connection:= string(FConnection.Text).Trim;
+  Result.Field:= string(FFieldEdit.Text).Trim;
+  Result.Kind:= FKindBox.ItemIndex;
+  Result.Value:= string(FValueBox.Text).Trim;
+  Result.Connection:= string(FConnectionEdit.Text).Trim;
 end;
 
 function AskPreviewChange(pTheme: TFsTheme; var pRequest: TPreviewRequest): Boolean;

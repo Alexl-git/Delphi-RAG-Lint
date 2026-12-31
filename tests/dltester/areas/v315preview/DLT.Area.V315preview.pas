@@ -1,6 +1,6 @@
 unit DLT.Area.V315preview;
 
-/// <summary>Area manifest "v315preview": repo preview-change, what a change of a field touches (2.15).</summary>
+/// <summary>Area manifest "v315preview": repo preview-change, what a change of a field touches (2.14).</summary>
 /// <remarks>New tests, not twins of a PowerShell runner.</remarks>
 
 interface

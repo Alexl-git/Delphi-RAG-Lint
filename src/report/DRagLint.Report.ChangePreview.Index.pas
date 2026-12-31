@@ -1,6 +1,6 @@
 unit DRagLint.Report.ChangePreview.Index;
 
-{ drag-lint 2.15 -- lane PREVIEW315: the places in the forms and in the code that use one column, read from the project index.
+{ drag-lint 2.14 -- lane PREVIEW315: the places in the forms and in the code that use one column, read from the project index.
 
   Forms and dataset accesses come from the field-journey question (DRagLint.Charts.Q.FieldJourney), so both answers agree. New here
   are the SQL texts, the lookups, the ORM property with its uses, and the values a form keeps for itself (caption, width, format).

@@ -1,6 +1,6 @@
 unit DRagLint.Report.ChangePreview.Html;
 
-{ drag-lint 2.15 -- lane PREVIEW315: the preview of a change as one HTML page. }
+{ drag-lint 2.14 -- lane PREVIEW315: the preview of a change as one HTML page. }
 
 interface
 

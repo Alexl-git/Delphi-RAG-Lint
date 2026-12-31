@@ -1,6 +1,6 @@
 unit DLT.V315preview.Database;
 
-/// <summary>2.15 PREVIEW315: `repo preview-change --connection`: the objects of the live database, what Firebird says to the change, and
+/// <summary>2.14 PREVIEW315: `repo preview-change --connection`: the objects of the live database, what Firebird says to the change, and
 /// the rows in the way.</summary>
 /// <remarks>Spec: docs\wiki\repo-preview-change.md. Category v315preview. Every database is made by the test in a private embedded
 /// Firebird 4.</remarks>

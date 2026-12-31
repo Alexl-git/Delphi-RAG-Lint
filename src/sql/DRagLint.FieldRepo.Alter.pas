@@ -288,11 +288,11 @@ function LiveFingerprint(const pLive: TFrTableFacts): string;
 function SameType(const pLeft, pRight: TFrTypeFacts): Boolean;
 
 type
-  /// <summary>How one type compares with another (2.15).</summary>
+  /// <summary>How one type compares with another (2.14).</summary>
   /// <remarks>ftsOther: another kind of value, a conversion that can lose a part of it, or a type that cannot be converted.</remarks>
   TFrTypeStep = (ftsSame, ftsWider, ftsNarrower, ftsOther);
 
-/// <summary>Compares two types as PlanAlter does (2.15).</summary>
+/// <summary>Compares two types as PlanAlter does (2.14).</summary>
 /// <param name="pOld">The type before.</param>
 /// <param name="pNew">The type after.</param>
 /// <returns>ftsWider only when the new type holds every value of the old one.</returns>

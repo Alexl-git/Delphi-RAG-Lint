@@ -1,6 +1,6 @@
 unit DRagLint.Report.ChangePreview.Repo;
 
-{ drag-lint 2.15 -- lane PREVIEW315: the change against the field repository and, when a connection is given, against the live
+{ drag-lint 2.14 -- lane PREVIEW315: the change against the field repository and, when a connection is given, against the live
   database. The repository says what the field is today and which keys, checks, lookups, grid columns and stored events use it. The
   database says what else depends on it, what Firebird would do with the change (DRagLint.FieldRepo.Alter, planned from the live
   table with this one change, so nothing else that differs gets in), and which rows are in the way. Nothing is written. }

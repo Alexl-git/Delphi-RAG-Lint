@@ -106,7 +106,7 @@ uses
   DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
   DRagLint.CLI.RepoFieldUsage, { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
-  DRagLint.CLI.RepoPreview, { 2.15 PREVIEW315: preview-change }
+  DRagLint.CLI.RepoPreview, { 2.14 PREVIEW315: preview-change }
   DRagLint.CLI.RepoSetupLike, { 2.14 LIKETHAT314: setup-like }
   DRagLint.CLI.RepoEventSync, { 2.9 FEV29-C: sync-events } // dl:unit DRagLint.CLI.RepoEventSync accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSync implements
   DRagLint.CLI.RepoEventSide, { 2.9 FEV29-A: event-side } // dl:unit DRagLint.CLI.RepoEventSide accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSide implements
@@ -923,7 +923,7 @@ begin
   if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
   if IsRepoRegenBuildSub(pSub) then Exit(RunRepoRegenBuildVerb); { v165 RG-B: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
-  if IsRepoPreviewSub(pSub) then { 2.15 PREVIEW315 }
+  if IsRepoPreviewSub(pSub) then { 2.14 PREVIEW315 }
   begin
     var RepoFile: string;
     if not ResolveRepoPath(pRepo, pProject, RepoFile) then Exit(EXIT_FORMAT);

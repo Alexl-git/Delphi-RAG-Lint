@@ -1,6 +1,6 @@
 unit DRagLint.Report.ChangePreview;
 
-{ drag-lint 2.15 -- lane PREVIEW315: the preview of a change to one field of the field repository. This unit holds what the
+{ drag-lint 2.14 -- lane PREVIEW315: the preview of a change to one field of the field repository. This unit holds what the
   readers and writers share: the change, the places it touches, and the rules that say what the change does to a place.
 
   Pure: no file, no index, no database. A place comes in as a fact (what it is, how sure it is that it means this column) and

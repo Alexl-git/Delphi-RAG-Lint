@@ -1,6 +1,6 @@
 unit DRagLint.CLI.RepoPreview;
 
-{ drag-lint 2.15 -- lane PREVIEW315: `repo preview-change`, what a change of one field touches. Read-only. }
+{ drag-lint 2.14 -- lane PREVIEW315: `repo preview-change`, what a change of one field touches. Read-only. }
 
 interface
 

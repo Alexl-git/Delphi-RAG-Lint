@@ -1,6 +1,6 @@
 unit DLT.V315preview.Dialog;
 
-/// <summary>2.15: the dialog "Preview a Change of a Field" of the plugin: when it can start, the arguments it gives to
+/// <summary>2.14: the dialog "Preview a Change of a Field" of the plugin: when it can start, the arguments it gives to
 /// `repo preview-change`, and that every control has its place.</summary>
 /// <remarks>The form is built and never shown. Category v315preview.</remarks>
 

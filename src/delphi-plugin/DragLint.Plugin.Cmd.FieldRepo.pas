@@ -197,7 +197,7 @@ const
   READ_ALL_GRIDS_CMD_ID = 'field-repository-12-read-all-grids';
   WRITE_GRID_CMD_ID = 'field-repository-13-write-grid';
   SETUP_LIKE_CMD_ID = 'field-repository-17-setup-like'; { 2.14 LIKETHAT314 }
-  PREVIEW_CHANGE_CMD_ID = 'field-repository-18-preview-change'; { 2.15 PREVIEW315 }
+  PREVIEW_CHANGE_CMD_ID = 'field-repository-18-preview-change'; { 2.14 PREVIEW315 }
   { v162 FR3-MENU: the lookup report row }
   LOOKUP_SOURCE_CMD_ID = 'field-repository-16-lookup-source';
 
@@ -1258,7 +1258,7 @@ begin
     end);
 end;
 
-{ ---- 2.15 PREVIEW315: repo preview-change ---- }
+{ ---- 2.14 PREVIEW315: repo preview-change ---- }
 
 var
   GLastPreview: TPreviewRequest; { shown again by the next dialog; the connection string is not kept }
@@ -1442,7 +1442,7 @@ begin
   { v162 FR3-MENU: the lookup report (same literal rule) }
   RegisterRow('field-repository-16-lookup-source', 'Lookup Sources of This Form...', True, InvokeLookupSource);
   RegisterRow('field-repository-17-setup-like', 'Set Up Dataset and Grid Like Another One...', True, InvokeSetupLike);  { 2.14; same literal rule }
-  RegisterRow('field-repository-18-preview-change', 'Preview a Change of a Field...', True, InvokePreviewChange);  { 2.15; same literal rule }
+  RegisterRow('field-repository-18-preview-change', 'Preview a Change of a Field...', True, InvokePreviewChange);  { 2.14; same literal rule }
 end;
 
 initialization

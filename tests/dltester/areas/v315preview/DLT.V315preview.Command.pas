@@ -1,6 +1,6 @@
 unit DLT.V315preview.Command;
 
-/// <summary>2.15 PREVIEW315: `repo preview-change` on the small shop of tests\fixtures\v315preview: two forms, an ORM unit, a data
+/// <summary>2.14 PREVIEW315: `repo preview-change` on the small shop of tests\fixtures\v315preview: two forms, an ORM unit, a data
 /// service, SQL in forms and in code.</summary>
 /// <remarks>Spec: docs\wiki\repo-preview-change.md. Category v315preview. No database.</remarks>
 
@@ -120,13 +120,14 @@ end;
 { The verdicts of the places of a group with this name, joined; '' = there is none. }
 function TDLV315CommandTest.Verdict(const pGroup, pName, pDetail: string): string;
 begin
-  Result:= '';
+  var Verdicts: TArray<string>:= nil;
   for var Item: TJSONValue in FAnswer.GetValue<TJSONArray>('places') do
   begin
     if (Item.GetValue<string>('group') <> pGroup) or not Item.GetValue<string>('name').EndsWith(pName) then Continue;
     if (pDetail <> '') and not Item.GetValue<string>('detail').Contains(pDetail) then Continue;
-    Result:= Result + (if Result = '' then '' else ',') + Item.GetValue<string>('verdict');
+    Verdicts:= Verdicts + [Item.GetValue<string>('verdict')];
   end;
+  Result:= string.Join(',', Verdicts);
 end;
 
 procedure TDLV315CommandTest.Rename;
