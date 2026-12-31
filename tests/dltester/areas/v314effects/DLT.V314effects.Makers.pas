@@ -2,8 +2,9 @@ unit DLT.V314effects.Makers;
 
 /// <summary>2.14 LAZYFIX314. lazy-init --defer moves a section that only makes an object, also one of a library class, and refuses one
 /// whose constructor puts the object into a list of others, writes a global or class variable, or gives Self away.</summary>
-/// <remarks>RED on the engine before: own_library_*, rtl_*, except where the stored fact had no own field. Refused by neither engine before, because the stored fact
-/// names one change only: the refuse_project_* checks of constructors that also fill a field. Category v314effects.</remarks>
+/// <remarks>RED on the engine before, both ways. Refused: own_library_two_levels, own_library_owner_nil*, rtl_stringlist, rtl_objectlist. Planned
+/// although the object registers itself: ten of the refuse_project_*, refuse_library_init_below, refuse_library_after, rtl_thread. The other
+/// checks are positive controls. Category v314effects.</remarks>
 
 interface
 
@@ -20,6 +21,7 @@ type
     FRec: TC4Rec;
     FFx: TC4Fx;
     procedure PutUser(const pFolder, pUnit, pUses, pType, pMake: string);
+    procedure PutHeir(const pUnit, pUses: string);
     procedure CheckPlan(const pId, pUnit, pDb, pLibrary: string; pIsPlanned: Boolean);
     procedure CheckRtl;
   public
@@ -87,6 +89,15 @@ begin
     'initialization', '  G' + pUnit + ':= ' + pMake + ';', 'end.', '']));
 end;
 
+{ A project class below TMiddle, which two units of the library declare; the initialization makes one. }
+procedure TDLTV314effectsMakersTest.PutHeir(const pUnit, pUses: string);
+begin
+  FFx.Put('use\' + pUnit + '.pas', string.Join(#13#10, ['unit ' + pUnit + ';', '', 'interface', '', 'function Given: TObject;', '', 'implementation', '',
+    'uses', '  ' + pUses + ';', '', 'type', '  THeir = class(TMiddle)', '  private', '    FMore: Integer;', '  public', '    constructor Create;', '  end;', '',
+    'var', '  G' + pUnit + ': THeir;', '', 'constructor THeir.Create;', 'begin', '  inherited Create;', '  FMore:= 1;', 'end;', '',
+    'function Given: TObject;', 'begin', '  Result:= G' + pUnit + ';', 'end;', '', 'initialization', '  G' + pUnit + ':= THeir.Create;', 'end.', '']));
+end;
+
 procedure TDLTV314effectsMakersTest.CheckPlan(const pId, pUnit, pDb, pLibrary: string; pIsPlanned: Boolean);
 begin
   var Res: TC4Res:= FFx.Run(['lazy-init', '--unit', pUnit, '--plan', '--defer', '--db', pDb, '--library-db', pLibrary]);
@@ -125,6 +136,8 @@ begin
       for var Maker: TMaker in OWN do PutUser(Folder, 'EfUse_' + Maker.Id, 'EfMakeLib', Maker.TypeName, Maker.Make);
       for var Maker: TMaker in REFUSED do PutUser(Folder, 'EfUse_' + Maker.Id, 'EfMakeLib', Maker.TypeName, Maker.Make);
     end;
+    PutHeir('EfHeir_plain', 'EfMakeLib');
+    PutHeir('EfHeir_in_list', 'EfMakeTwin');
     S5Go(FFx, FFx.Work, ['index', FFx.P('lib'), '--deep', '--db', LibDb, '--library-db', NONE]);
     S5Go(FFx, FFx.Work, ['index', FFx.P('use'), '--deep', '--db', UseDb, '--library-db', LibDb]);
     S5Go(FFx, FFx.Work, ['index', FFx.P('all'), '--deep', '--db', AllDb, '--library-db', NONE]);
@@ -138,6 +151,8 @@ begin
       CheckPlan('refuse_library_' + Maker.Id, 'EfUse_' + Maker.Id, UseDb, LibDb, False);
       CheckPlan('refuse_project_' + Maker.Id, 'EfUse_' + Maker.Id, AllDb, NONE, False);
     end;
+    CheckPlan('heir_plain', 'EfHeir_plain', UseDb, LibDb, True);
+    CheckPlan('heir_in_list', 'EfHeir_in_list', UseDb, LibDb, False);
     CheckRtl;
     { without the source of the library nothing tells the two kinds apart }
     DeleteFile(FFx.P('lib\EfMakeLib.pas'));
@@ -160,7 +175,7 @@ end;
 { One id per check of SetupFixture. }
 function CheckIds: TArray<string>;
 begin
-  Result:= ['no_source_refused'];
+  Result:= ['no_source_refused', 'heir_plain', 'heir_in_list'];
   for var Maker: TMaker in OWN do Result:= Result + ['own_library_' + Maker.Id, 'own_project_' + Maker.Id];
   for var Maker: TMaker in REFUSED do Result:= Result + ['refuse_library_' + Maker.Id, 'refuse_project_' + Maker.Id];
   for var Maker: TMaker in RTL do Result:= Result + ['rtl_' + Maker.Id];

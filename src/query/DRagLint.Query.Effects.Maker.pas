@@ -41,6 +41,8 @@ type
     FSeen   : TDictionary<string, Boolean>;
     FUnread : string; { why '' proves nothing }
     function BodyOf(const APlace: TPlace; out ALines: TArray<string>): Boolean;
+    function LinesOf(const APath: string): TArray<string>;
+    function LibraryAncestors(const APath, AName: string; AIsGeneric: Boolean): TArray<TSymbol>;
     function CallsOf(const APlace: TPlace): TArray<TCallRow>;
     procedure AddClass(const AStore: ISymbolStore; const AClass: TSymbol; AChain: TList<TPlace>);
     function NewChain(const AStore: ISymbolStore; const AClass: TSymbol): Integer;
@@ -219,24 +221,26 @@ begin
   inherited Destroy;
 end;
 
+{ The lines of a source file; nil when it is not there. }
+function TMakerCheck.LinesOf(const APath: string): TArray<string>;
+begin
+  if FSources.TryGetValue(APath, Result) then Exit;
+  Result:= nil;
+  try
+    if (APath <> '') and FileExists(APath) then Result:= ReadSourceFileLines(APath);
+  except
+    on EStreamError do Result:= nil; { a locked file: what it holds is not known }
+  end;
+  FSources.Add(APath, Result);
+end;
+
 { The lines of a routine, comments and strings blanked, columns kept. }
 function TMakerCheck.BodyOf(const APlace: TPlace; out ALines: TArray<string>): Boolean;
 var
-  LAll: TArray<string>;
   LInBrace, LInParen: Boolean;
 begin
   ALines:= nil;
-  var LPath: string:= APlace.Store.GetFilePath(if APlace.Symbol.ImplFileId > 0 then APlace.Symbol.ImplFileId else APlace.Symbol.FileId);
-  if not FSources.TryGetValue(LPath, LAll) then
-  begin
-    LAll:= nil;
-    try
-      if (LPath <> '') and FileExists(LPath) then LAll:= ReadSourceFileLines(LPath);
-    except
-      on EStreamError do LAll:= nil; { a locked file: what it holds is not known }
-    end;
-    FSources.Add(LPath, LAll);
-  end;
+  var LAll: TArray<string>:= LinesOf(APlace.Store.GetFilePath(if APlace.Symbol.ImplFileId > 0 then APlace.Symbol.ImplFileId else APlace.Symbol.FileId));
   if (APlace.Symbol.ImplStartLine < 1) or (APlace.Symbol.ImplEndLine > Length(LAll)) then Exit(False);
   LInBrace:= False;
   LInParen:= False;
@@ -278,6 +282,25 @@ begin
   end;
 end;
 
+{ The classes and interfaces of the library with this name, of the units the file names when there is one. }
+function TMakerCheck.LibraryAncestors(const APath, AName: string; AIsGeneric: Boolean): TArray<TSymbol>;
+begin
+  Result:= nil;
+  if not Assigned(FLibrary) then Exit;
+  var LNamed: TArray<TSymbol>:= nil;
+  var LText: string:= string.Join(#10, LinesOf(APath));
+  for var LFound: TSymbol in FLibrary.FindSymbolsByNameAnyCase(AName) do
+  begin
+    if LFound.Kind not in [skClass, skInterface] then Continue;
+    if (LFound.GenericParams <> '') <> AIsGeneric then Continue;
+    Result:= Result + [LFound];
+    var LUnit: string:= Copy(LFound.QualifiedName, 1, Length(LFound.QualifiedName) - Length(LFound.Name) - 1);
+    { `Contnrs` stands for System.Contnrs }
+    if TRegEx.IsMatch(LText, '(?<![\w.])(' + TRegEx.Escape(LUnit) + '|' + Copy(LUnit, LastDelimiter('.', LUnit) + 1, MaxInt) + ')\s*[,;]', [roIgnoreCase]) then LNamed:= LNamed + [LFound];
+  end;
+  if LNamed <> nil then Result:= LNamed;
+end;
+
 { A class and its ancestors, those of a project class in the library too. }
 procedure TMakerCheck.AddClass(const AStore: ISymbolStore; const AClass: TSymbol; AChain: TList<TPlace>);
 begin
@@ -297,14 +320,10 @@ begin
     var LLeaf: string:= WithoutTypeArgs(LEdge.Name);
     LLeaf:= Copy(LLeaf, LastDelimiter('.', LLeaf) + 1, MaxInt);
     if SameText(LLeaf, ROOT_CLASS) then Continue;
-    var LIsFound: Boolean:= False;
-    if Assigned(FLibrary) and (AStore = FStore) then
-      for var LFound: TSymbol in FLibrary.FindSymbolsByNameAnyCase(LLeaf) do
-      begin
-        if LFound.Kind = skClass then AddClass(FLibrary, LFound, AChain);
-        if LFound.Kind in [skClass, skInterface] then LIsFound:= True;
-      end;
-    if not LIsFound then FUnread:= 'the ancestor ' + LEdge.Name + ' is in no index of this run';
+    var LFound: TArray<TSymbol>:= if AStore = FStore then LibraryAncestors(AStore.GetFilePath(AClass.FileId), LLeaf, LEdge.TypeArgs <> '') else nil;
+    if Length(LFound) > 1 then FUnread:= 'which ' + LEdge.Name + ' is its ancestor is not certain'
+    else if LFound = nil then FUnread:= 'the ancestor ' + LEdge.Name + ' is in no index of this run'
+    else if LFound[0].Kind = skClass then AddClass(FLibrary, LFound[0], AChain);
   end;
 end;
 

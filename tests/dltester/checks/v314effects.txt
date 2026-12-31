@@ -40,3 +40,43 @@
 	.swap_getter
 	.twice_field
 	.twice_getter
+@TDLTV314effectsMakersTest.V314effectsMakersCheck
+	.no_source_refused
+	.own_library_owner_nil
+	.own_library_owner_nil_below
+	.own_library_plain
+	.own_library_two_levels
+	.own_project_owner_nil
+	.own_project_owner_nil_below
+	.own_project_plain
+	.own_project_two_levels
+	.refuse_library_after
+	.refuse_library_class_var
+	.refuse_library_gives_method
+	.refuse_library_gives_self
+	.refuse_library_global_var
+	.refuse_library_in_class_list
+	.refuse_library_in_list
+	.refuse_library_in_list_below
+	.refuse_library_init_below
+	.refuse_library_into_other
+	.refuse_library_makes_one
+	.refuse_library_owner_other
+	.refuse_library_owner_other_below
+	.refuse_project_after
+	.refuse_project_class_var
+	.refuse_project_gives_method
+	.refuse_project_gives_self
+	.refuse_project_global_var
+	.refuse_project_in_class_list
+	.refuse_project_in_list
+	.refuse_project_in_list_below
+	.refuse_project_init_below
+	.refuse_project_into_other
+	.refuse_project_makes_one
+	.refuse_project_owner_other
+	.refuse_project_owner_other_below
+	.rtl_dictionary
+	.rtl_objectlist
+	.rtl_stringlist
+	.rtl_thread
