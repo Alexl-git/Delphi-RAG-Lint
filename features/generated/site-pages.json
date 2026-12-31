@@ -764,11 +764,11 @@
     "version": "2.12.0"
   },
   "features/index-defines.md": {
-    "hash": "cd57509397d4e05e6695806b36936440221b75ab806cebc437be16adf31aa25c",
+    "hash": "0e7b2ff3fc19dc54789400d4d20c219199cf095321d9ad085ca3170ad3f78f8e",
     "version": "2.14.0"
   },
   "features/index-not-readable.md": {
-    "hash": "10209dc37db26f9e709a86802d0bbd618f32d6b78cb56c10c823584e1c40693d",
+    "hash": "cf5e5e181248d0840f666f323ee26226bc6f8921431379aea14e91d81ba78966",
     "version": "2.14.0"
   },
   "features/index-workers.md": {
@@ -1428,7 +1428,7 @@
     "version": "2.9.0"
   },
   "features/source-code-page.md": {
-    "hash": "9e48912bbd17cd7a10bd8e22e8f94a9f7cb62d4f8ca0223751fa9193b2e83397",
+    "hash": "6c842829add3a7263b29d2877dab401890c2ed4b1f13034ba8fcf6d2ff2a4898",
     "version": "2.14.0"
   },
   "features/speculative-generality.md": {
