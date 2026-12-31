@@ -61,7 +61,6 @@ uses
   DLT.Engine,
   DLT.Paths,
   DLT.Process,
-  DLT.SharedFixture,
   DLT.WorkDir,
   DLT.Fix.Common;
 
@@ -73,7 +72,6 @@ const
   EXPECTED = '.expected.pas';
   { these need the ancestors of the class to be known }
   LIBRARY_RULES: array[0..2] of string = ('with-statement', 'nested-with', 'with-hides-outer-symbol');
-  LIBRARY_NAME = 'library.sqlite';
   LIBRARY_SOURCE = 'tests\lint-claims\b\library';  { a stand-in with TObject: the installed index may be in a rebuild }
 
 type
@@ -183,10 +181,8 @@ begin
   var Lib: string:= 'none';
   if MatchText(pRule, LIBRARY_RULES) then
   begin
-    Lib:= TPath.Combine(TDLSharedFixture.Folder('claims-b-library', procedure(pDir: string)
-      begin
-        TDLEngine.Run(['index', TDLPaths.Repo(LIBRARY_SOURCE), '--db', TPath.Combine(pDir, LIBRARY_NAME), '--library-db', 'none'], pDir);
-      end), LIBRARY_NAME);
+    Lib:= TPath.Combine(pWork, 'library.sqlite');
+    TDLEngine.Run(['index', TDLPaths.Repo(LIBRARY_SOURCE), '--db', Lib, '--library-db', 'none'], pWork);
   end;
   TDLEngine.Run(['index', pWork, '--db', Db, '--library-db', Lib], pWork);
   Result:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', Lib, '--rule', pRule, '--fix', '--fix-rule', pRule, '--apply',
