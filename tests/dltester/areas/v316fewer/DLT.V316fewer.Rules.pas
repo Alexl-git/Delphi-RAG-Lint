@@ -41,6 +41,14 @@ type
     [Test] procedure OneFileAgrees;
     /// <summary>An include file that is not found can use anything: no claim about the routine that takes it in.</summary>
     [Test] procedure MissingIncludeFile;
+    /// <summary>A review mark of query-in-loop is called unused only by a run that has the index: a file run without one cannot see the query
+    /// behind a call. A mark of a rule that needs no index is judged in every run.</summary>
+    /// <param name="pWithIndex">True: lint gets the index.</param>
+    /// <param name="pUnused">The lines whose mark is unused, with spaces between.</param>
+    [Test]
+    [TestCase('index', 'True,22 23')]
+    [TestCase('no index', 'False,23')]
+    procedure MarkOfAQueryInALoop(pWithIndex: Boolean; const pUnused: string);
   end;
 
 implementation
@@ -159,6 +167,28 @@ begin
   var Json: string:= TDLEngine.Run(['lint', Path, '--json', '--library-db', 'none', '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir',
     TDLPaths.Repo('rules'), '--rule', RULE], FWork).StdOut;
   Assert.AreEqual(Format('uGone:%.4d %s', [LINE_OF_SECOND, RULE]), string.Join(' ', FindingsIn(Json, [RULE])));
+end;
+
+// positive-control: line 23 is reported in both runs, line 22 as soon as there is an index
+procedure TDLTV316FewerRulesTest.MarkOfAQueryInALoop(pWithIndex: Boolean; const pUnused: string);
+const
+  PROJECT = 'tests\lint-project\querymark';
+  RULE = 'review-marker-unused';
+begin
+  var Folder: string:= TPath.Combine(FWork, if pWithIndex then 'marks1' else 'marks0');
+  var Db: string:= Folder + '.sqlite';
+  TDirectory.Copy(TDLPaths.Repo(PROJECT), Folder);
+  var Args: TArray<string>:= ['lint', TPath.Combine(Folder, 'uLoop.pas'), '--json', '--library-db', 'none', '--config', TPath.Combine(FWork, 'empty.json'),
+    '--rules-dir', TDLPaths.Repo('rules'), '--enable', 'query-in-loop,division-by-zero-literal,' + RULE];
+  if pWithIndex then
+  begin
+    TDLEngine.Run(['index', Folder, '--db', Db], FWork);
+    Args:= Args + ['--db', Db];
+  end;
+  var Lines: TArray<string>:= nil;
+  for var Finding: string in FindingsIn(TDLEngine.Run(Args, FWork).StdOut, [RULE]) do
+    Lines:= Lines + [Finding.Split([':', ' '])[1].TrimLeft(['0'])];
+  Assert.AreEqual(pUnused, string.Join(' ', Lines));
 end;
 
 initialization

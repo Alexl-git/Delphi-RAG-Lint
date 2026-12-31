@@ -563,6 +563,7 @@ begin
   end;
   Thread.Gap:= if FreesItself then tgFreesItself else DROPPED[Kind];
   if (Use = suKept) and not TakeKept(pStart, Target, Kind, FreesItself, Thread) then Exit;
+  if FWaits.HoldsFormOpen(pStart, OuterRoutine(pStart)) then Exit;
   case AwaitedElsewhere(Kind, pStart, Thread.ThreadClass, Line) of
     twFull: Exit;
     twLimited:

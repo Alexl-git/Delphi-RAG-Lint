@@ -35,6 +35,8 @@ type
     FRoutines: TArray<TTSNode>;
     function FlagWait(const pLoop: TTSNode; const pFlag: TDoneFlag; pNeedsDot: Boolean): TThreadWait;
     function NamesRead(const pName: string): TArray<string>;
+    function OnlyRoutineOf(const pBody: TTSNode): TTSNode;
+    function DeniesClose(const pAssign: TTSNode; const pFlag: TDoneFlag): Boolean;
     function LimitOf(const pArguments: TArray<TTSNode>; pIndex: Integer): TThreadWait;
     function CallWait(const pCall: TTSNode; const pName: string): TThreadWait;
     function DotWait(const pDot: TTSNode; const pName: string): TThreadWait;
@@ -83,7 +85,8 @@ type
     function WaitForSignals(const pNames: TArray<string>; out pLine: Integer): TThreadWait;
     /// <summary>The flags a stretch of thread code sets as its last act.</summary>
     /// <param name="pBody">The thread routine, or one method of the thread class.</param>
-    /// <returns>nil when there is none; a property that reads such a field stands beside it. A flag that is set before other work is none: whoever waits for it knows only that the thread has begun.</returns>
+    /// <returns>nil when there is none; a property that reads such a field stands beside it. When the stretch is one call of a routine of this
+    /// unit, the flags of that routine. A flag that is set before other work is none: whoever waits for it knows only that the thread has begun.</returns>
     function DoneFlags(const pBody: TTSNode): TArray<TDoneFlag>;
     /// <summary>How the unit waits in a loop for a flag: `while FBusy do Sleep(10)`, `repeat .. until FDone`.</summary>
     /// <param name="pFlags">Flags that DoneFlags has given, of this unit or of another one.</param>
@@ -92,6 +95,11 @@ type
     /// <param name="pLine">Line of a loop that also ends without the flag, when there is no better one; 0 otherwise.</param>
     /// <returns>twLimited for a loop that something else can end: a second condition, Break, Exit.</returns>
     function WaitForFlags(const pFlags: TArray<TDoneFlag>; const pBody: TTSNode; pNeedsDot: Boolean; out pLine: Integer): TThreadWait;
+    /// <summary>Does a form stay open while the thread runs: the starter sets a flag, and CanClose follows it?</summary>
+    /// <param name="pStart">The place that starts the thread.</param>
+    /// <param name="pRoutine">The routine it stands in; null = none.</param>
+    /// <returns>False when the starter sets the flag again behind the start: it then says nothing about the thread.</returns>
+    function HoldsFormOpen(const pStart, pRoutine: TTSNode): Boolean;
     /// <summary>The class a method belongs to.</summary>
     /// <param name="pRoutine">A defProc node; may be null.</param>
     /// <returns>Lower case; '' for a plain routine.</returns>
@@ -150,6 +158,7 @@ const
   LAST_CALLS: array [0..3] of string = ('endthread', 'exitthread', 'couninitialize', 'oleuninitialize');
   LEAVES_LOOP: array [0..3] of string = ('break', 'exit', 'abort', 'raise');
   FINISHED_MEMBER = 'finished';
+  CLOSE_ANSWER = 'canclose'; { the var parameter of OnCloseQuery }
   WAYS_OUT: array [0..3] of string = ('exit', 'abort', 'halt', 'raise');
   { members of a thread, a task or an event that wait; Value of a future waits too }
   WAIT_MEMBERS: array [0..3] of string = ('waitfor', 'wait', 'value', 'getvalue');
@@ -574,6 +583,78 @@ begin
       Flag.Name:= Name;
       Result:= Result + [Flag];
     end;
+  end;
+  if Result <> nil then Exit;
+  var Called: TTSNode:= OnlyRoutineOf(pBody);
+  if not Called.IsNull and not LiesIn(pBody, Called) and OnlyRoutineOf(Called).IsNull then Result:= DoneFlags(Called);
+end;
+
+{ The routine of this unit whose call is all that pBody does; null when it does more. }
+function TThreadWaits.OnlyRoutineOf(const pBody: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var Statements: TArray<TTSNode>:= NodesOf(pBody, V210_STATEMENT);
+  if (Length(Statements) <> 1) or (NodesOf(pBody, V210_ASSIGN) <> nil) then Exit;
+  var Called: TTSNode:= Statements[0].NamedChild(0);
+  if Called.NodeType = V210_CALL then Called:= Called.ChildByField(V210_F_ENTITY);
+  var Name: string:= FUnit.Low(Called);
+  if Name.StartsWith('self.') then Name:= Name.Substring(Length('self.'));
+  var Outer: TTSNode:= pBody;
+  while not Outer.IsNull and (Outer.NodeType <> V210_ROUTINE) do Outer:= Outer.Parent;
+  var Owner: string:= ClassOf(Outer);
+  if Owner <> '' then Result:= RoutineNamed(Owner + '.' + Name);
+  if Result.IsNull then Result:= RoutineNamed(Name);
+end;
+
+{ ---- a form that stays open ---- }
+
+{ CanClose := not FBusy; if FBusy then CanClose := False. pFlag.Value = the value while the thread runs. }
+function TThreadWaits.DeniesClose(const pAssign: TTSNode; const pFlag: TDoneFlag): Boolean;
+
+  function Says(const pNode: TTSNode; pValue: Boolean): Boolean;
+  begin
+    var Text: string:= FUnit.Low(V210Unwrap(pNode));
+    Result:= Text = (if pValue then pFlag.Name else 'not ' + pFlag.Name);
+  end;
+
+begin
+  Result:= False;
+  if NameOf(AssignedTo(pAssign)) <> CLOSE_ANSWER then Exit;
+  var Value: TTSNode:= pAssign.ChildByField(V210_F_RHS);
+  if FUnit.Low(Value) <> 'false' then Exit(Says(Value, not pFlag.Value));
+  var Up: TTSNode:= pAssign.Parent;
+  while not Up.IsNull and (Up.NodeType <> V210_ROUTINE) do
+  begin
+    if MatchStr(Up.NodeType, [N_IF, N_IF_ELSE]) then
+      Exit(LiesIn(pAssign, Up.ChildByField(F_THEN)) and Says(Up.ChildByField(V210_F_CONDITION), pFlag.Value));
+    Up:= Up.Parent;
+  end;
+end;
+
+function TThreadWaits.HoldsFormOpen(const pStart, pRoutine: TTSNode): Boolean;
+
+  { set again by the starter itself, not by the code of the thread }
+  function IsSetAgain(const pName: string): Boolean;
+  begin
+    Result:= False;
+    for var Assign: TTSNode in FAssigns do
+      if LiesIn(Assign, pRoutine) and (Assign.StartByte > pStart.EndByte) and (NameOf(AssignedTo(Assign)) = pName) then Exit(True);
+  end;
+
+begin
+  Result:= False;
+  if pRoutine.IsNull then Exit;
+  for var Assign: TTSNode in FAssigns do
+  begin
+    if not LiesIn(Assign, pRoutine) or (Assign.EndByte > pStart.StartByte) then Continue;
+    var Value: string:= FUnit.Low(Assign.ChildByField(V210_F_RHS));
+    if not MatchStr(Value, ['true', 'false']) then Continue;
+    var Flag: TDoneFlag;
+    Flag.Name:= NameOf(AssignedTo(Assign));
+    Flag.Value:= Value = 'true';
+    if (Flag.Name = '') or IsSetAgain(Flag.Name) then Continue;
+    for var Answer: TTSNode in FAssigns do
+      if DeniesClose(Answer, Flag) then Exit(True);
   end;
 end;
 

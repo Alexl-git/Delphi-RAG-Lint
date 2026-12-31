@@ -152,4 +152,110 @@ begin
   while not Last.Finished do Sleep(1);
 end;
 
+type
+  { a form that stays open while its thread runs }
+  TKeeper = class
+  private
+    FRuns: Boolean;
+    FEnded: Boolean;
+    FAsked: Boolean;
+    FReset: Boolean;
+    FLoaded: Boolean;
+  public
+    procedure Harvest;
+    procedure HarvestToo;
+    procedure Ask;
+    procedure ResetTooEarly;
+    procedure Load;
+    procedure Download;
+    procedure CloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure CloseQueryToo(Sender: TObject; var CanClose: Boolean);
+  end;
+
+procedure TKeeper.CloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := not FRuns;
+  if FAsked then Writeln('still running');
+end;
+
+procedure TKeeper.CloseQueryToo(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := FEnded;
+  if FReset then CanClose := False;
+end;
+
+procedure TKeeper.Harvest;
+begin
+  FRuns := True;
+  TThread.CreateAnonymousThread(procedure
+    begin
+      Work;
+      TThread.Queue(nil, procedure begin FRuns := False; end);
+    end).Start;
+end;
+
+procedure TKeeper.HarvestToo;
+begin
+  FEnded := False;
+  TThread.CreateAnonymousThread(procedure
+    begin
+      Work;
+      TThread.Queue(nil, procedure begin FEnded := True; end);
+    end).Start;
+end;
+
+procedure TKeeper.Ask;
+begin
+  FAsked := True;
+  TThread.CreateAnonymousThread(procedure // HIT
+    begin
+      Work;
+      TThread.Queue(nil, procedure begin FAsked := False; end);
+    end).Start;
+end;
+
+procedure TKeeper.ResetTooEarly;
+begin
+  FReset := True;
+  TThread.CreateAnonymousThread(procedure // HIT
+    begin
+      Work;
+    end).Start;
+  FReset := False;
+end;
+
+var
+  Loaded: Boolean;
+
+procedure LoadAll;
+begin
+  Work;
+  Loaded := True;
+end;
+
+procedure TKeeper.Load;
+begin
+  Work;
+  FLoaded := True;
+end;
+
+procedure TKeeper.Download;
+begin
+  TThread.CreateAnonymousThread(procedure begin Load; end).Start;
+  while not FLoaded do Sleep(1);
+end;
+
+procedure FlagOfACalledRoutine;
+begin
+  Loaded := False;
+  TThread.CreateAnonymousThread(procedure begin LoadAll; end).Start;
+  while not Loaded do Sleep(1);
+end;
+
+procedure FlagOfACallAmongOthers;
+begin
+  TThread.CreateAnonymousThread(procedure begin LoadAll; Work; end).Start; // HIT
+  while not Loaded do Sleep(1);
+end;
+
 end.

@@ -5248,7 +5248,7 @@ begin
   begin
     AddAll(LINT_GATE_PROJECT_RULES);
     AddAll(LINT_GATE_CLASS_METRICS);
-    AddAll(['used-unit-not-resolvable']);
+    AddAll(['used-unit-not-resolvable', 'query-in-loop']); { 2.16: a query behind a call is known from the index only }
   end;
 end;
 
