@@ -432,11 +432,22 @@ begin
   Result := string.Join('; ', VParts);
 end;
 
+{ The ids in the "needs" of a row; nil = none. }
+function NeedsOf(pRow: TJSONValue): TArray<Integer>;
+var
+  VNeeds: TJSONArray;
+  VNeed: TJSONValue;
+begin
+  Result := nil;
+  if pRow.TryGetValue<TJSONArray>('needs', VNeeds) then
+    for VNeed in VNeeds do
+      Result := Result + [StrToIntDef(VNeed.Value, 0)];
+end;
+
 { The note and the needed changes that a "rows" member states for the changes of the plan (repo setup-like). }
 procedure ReadRows(pRows: TJSONArray; var pChanges: TArray<TFsChange>);
 var
-  VItem, VNeed: TJSONValue;
-  VNeeds: TJSONArray;
+  VItem: TJSONValue;
   VId, VI: Integer;
 begin
   if pRows = nil then
@@ -447,9 +458,7 @@ begin
         if pChanges[VI].Id = VId then
         begin
           pChanges[VI].Note := TextOf(VItem, 'note');
-          if VItem.TryGetValue<TJSONArray>('needs', VNeeds) then
-            for VNeed in VNeeds do
-              pChanges[VI].Needs := pChanges[VI].Needs + [StrToIntDef(VNeed.Value, 0)];
+          pChanges[VI].Needs := NeedsOf(VItem);
         end;
 end;
 

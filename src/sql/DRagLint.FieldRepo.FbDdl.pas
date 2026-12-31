@@ -168,6 +168,7 @@ const
   GENERATED_EXPR_OFFSET = 3;      { GENERATED ALWAYS AS <(expr)> }
   ON_COMMIT_KIND_OFFSET = 3;      { <)> ON COMMIT <PRESERVE | DELETE> ROWS }
   STMT_ARG_TOKEN = 3;             { ALTER SEQUENCE / INDEX name <arg>; COMMENT ON kind <name> }
+  CHARSET_NAME_OFFSET = 3;        { DEFAULT CHARACTER SET <name> }
   INDEX_KEY_OFFSET = 3;           { <name> ON table <key> }
   { the terminator isql scripts switch to around PSQL bodies (SET TERM ^ ;) }
   CARET_TERM = '^';
@@ -1597,7 +1598,7 @@ var
 begin
   for VI := 0 to High(FToks) do
     if IsWord(VI, 'DEFAULT') and IsWord(VI + 1, 'CHARACTER') and IsWord(VI + 2, 'SET') then
-      FDefaultCharset := UpperCase(NameAt(VI + 3));
+      FDefaultCharset := UpperCase(NameAt(VI + CHARSET_NAME_OFFSET));
 end;
 
 procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b63f -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
