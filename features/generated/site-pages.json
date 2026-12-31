@@ -2084,8 +2084,8 @@
     "version": "2.14.0"
   },
   "features/v315-visual-scaled-at-load.md": {
-    "hash": "5b96253b063090799d467118aaeb85e11699350fd7ebbacf7f8b92d0fadd1158",
-    "version": "2.14.0"
+    "hash": "ce906bee021f3c4078d253d9c826f977f3d4e7fb9a68c05b426a2987d921313f",
+    "version": "2.15.0"
   },
   "features/verify-before-write.md": {
     "hash": "4f9d8bb38f70781771bd29c7cd63f1b232074e2d0bc835d30a5c9c95421f7b60",

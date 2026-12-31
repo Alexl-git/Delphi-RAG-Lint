@@ -1,5 +1,5 @@
 {
-  "product": "2.14.0",
+  "product": "2.15.0",
   "extractor": "2.14.0",
   "resolver": "2.13.0",
   "schema": 30,
@@ -11974,7 +11974,7 @@
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.14.0",
+      "since": "2.15.0",
       "summary": "Finds forms whose stored TextHeight does not fit their font, so Delphi 5 multiplies every control at loading and controls leave the window",
       "intro": "Read this when a form looks right in the designer of an old Delphi and wrong in the running program, for example after a tool changed the font.",
       "help": {
