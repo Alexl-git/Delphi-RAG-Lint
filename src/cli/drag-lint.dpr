@@ -1051,6 +1051,7 @@ uses
   DRagLint.Index.IgnoreFiles in '..\index\DRagLint.Index.IgnoreFiles.pas',
   DRagLint.Index.Closure in '..\index\DRagLint.Index.Closure.pas',
   DRagLint.Index.ListedUnits in '..\index\DRagLint.Index.ListedUnits.pas',
+  DRagLint.CLI.LibraryListed in 'DRagLint.CLI.LibraryListed.pas',
   DRagLint.Index.IncludeUses in '..\index\DRagLint.Index.IncludeUses.pas',
   DRagLint.Index.NonUnit in '..\index\DRagLint.Index.NonUnit.pas',
   DRagLint.Index.UsesRecoverWrite in '..\index\DRagLint.Index.UsesRecoverWrite.pas',

@@ -232,6 +232,7 @@ uses
   , DRagLint.Index.Glob
   , DRagLint.Index.Closure
   , DRagLint.Index.ListedUnits
+  , DRagLint.CLI.LibraryListed
   , DRagLint.Index.Reconcile
   , DRagLint.Index.Freshness { ProbeIndexFreshness -- the 2026-08-13 staleness ruling }  // dl:unit DRagLint.Index.Freshness accepted -- indexed_at_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Preprocess.Types
@@ -1552,6 +1553,7 @@ type
     WaitMin: Integer;
     Require: Boolean;
     Notify : Boolean;
+    NamedDb: string; { "libraryResolve": "name or path": this index instead of the platform library }
   end;
 
 function LibraryGateOptions(AWaitMin: Integer; ARequire, ANotify: Boolean): TLibraryGateOptions;
@@ -1559,6 +1561,7 @@ begin
   Result.WaitMin:= AWaitMin;
   Result.Require:= ARequire;
   Result.Notify := ANotify;
+  Result.NamedDb:= '';
 end;
 
 function QuietLibraryGate: TLibraryGateOptions;
@@ -1590,6 +1593,7 @@ begin
   if AStore <> nil then ProjFp:= AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
   Result.Platform:= ChooseLibraryPlatform(APlatformArg, ProjFp, ADproj, ManifestDefaultPlatform, Result.PlatformSource);
   if Result.Explicit then Result.LibDb:= AExplicitLibDb
+  else if AOpt.NamedDb <> '' then Result.LibDb:= AOpt.NamedDb
   else
   begin
     var LibArgs: TArgs:= Default(TArgs);
@@ -1598,7 +1602,7 @@ begin
   end;
   if (Result.LibDb <> '') and SameText(ExpandFileName(Result.LibDb), ExpandFileName(AOwnDb)) then Exit;
   Result.Active:= True;
-  var CheckPlat: string:= if Result.Explicit then '' else Result.Platform;
+  var CheckPlat: string:= if Result.Explicit or (AOpt.NamedDb <> '') then '' else Result.Platform;
   Result.State:= ProbeLibraryReadiness(Result.LibDb, CheckPlat, Result.Why, Result.StampFp);
   if ANotify and (Result.State <> lrReady) and not Result.Explicit and (AWaitMin > 0) then
   begin
@@ -1635,15 +1639,18 @@ end;
 /// <param name="AOwnDb">The DB being built; a library that IS this DB is never opened against itself.</param>
 /// <param name="AStore">The project DB's store (its fingerprint names the platform), or nil.</param>
 /// <param name="AGate">Out: the readiness verdict (re-probed now, quietly) for the marker writer.</param>
+/// <param name="pNamedDb">The index "libraryResolve" names; '' = the platform library.</param>
 /// <returns>The platform library opened like --library-db (read-only use, never written) when it is
 /// READY; an empty array when it is not (continue; FinishLibraryResolve marks and says so).</returns>
 /// <remarks>Default OFF: the 2026-10-25 ruling is that no run attaches a library nobody named.
 /// The key is the explicit, per-section, reviewable form of naming it.</remarks>
 function ManifestLibraryStores(ALibraryResolve: Boolean; const APlatformArg, ADproj, AOwnDb: string;
-  const AStore: ISymbolStore; out AGate: TLibraryGate): TArray<ISymbolStore>;
+  const AStore: ISymbolStore; out AGate: TLibraryGate; const pNamedDb: string): TArray<ISymbolStore>;
 begin
   Result:= nil;
-  AGate := EvaluateLibraryGate(ALibraryResolve, '', APlatformArg, ADproj, AOwnDb, AStore, QuietLibraryGate);
+  var Options: TLibraryGateOptions:= QuietLibraryGate;
+  Options.NamedDb:= pNamedDb;
+  AGate := EvaluateLibraryGate(ALibraryResolve, '', APlatformArg, ADproj, AOwnDb, AStore, Options);
   if not AGate.Active then Exit;
   if AGate.State = lrReady then
   begin
@@ -1655,7 +1662,7 @@ begin
   if Length(Result) = 0 then
   begin
     if AGate.State = lrMissing then
-      Writeln('  NOTE: libraryResolve is on but no library index was found; resolving without it.');
+      Writeln('  NOTE: libraryResolve is on but no library index was found', (if pNamedDb <> '' then ' at ' + pNamedDb else ''), '; resolving without it.');
   end;
 end;
 
@@ -1669,6 +1676,24 @@ begin
   for var Sec: TIndexSection in AManifest.Sections do
     if Sec.LibraryResolve and (Sec.Source <> 'registry-libraries') and
        SameText(ExpandFileName(ExpandSectionDb(AManifest, Sec)), ExpandFileName(ADb)) then Exit(True);
+end;
+
+/// <summary>The index named by "libraryResolve": "..." of the section that owns pDb.</summary>
+/// <param name="pManifest">The manifest the run loaded.</param>
+/// <param name="pDb">The DB the run writes.</param>
+/// <param name="pError">Out: why the name is not known; '' otherwise.</param>
+/// <returns>'' when the section says true or false, when no section owns pDb, and with an error.</returns>
+function ManifestSectionNamedLibrary(const pManifest: TIndexManifest; const pDb: string; out pError: string): string;
+begin
+  Result:= '';
+  pError:= '';
+  for var Section: TIndexSection in pManifest.Sections do
+    if (Section.LibraryResolveName <> '') and (Section.Source <> 'registry-libraries') and
+       SameText(ExpandFileName(ExpandSectionDb(pManifest, Section)), ExpandFileName(pDb)) then
+    begin
+      NamedLibraryDb(pManifest, Section.LibraryResolveName, Result, pError);
+      Exit;
+    end;
 end;
 
 type
@@ -1693,9 +1718,11 @@ type
 /// <param name="AOwnDb">The DB being built; a library that IS this DB is never a library for it.</param>
 /// <param name="AProject">The project file; with ATargetCompiler it tells which library fits (ChooseLibrarySections).</param>
 /// <param name="ATargetCompiler">--target-compiler, or ''.</param>
+/// <param name="pNamedDb">The index "libraryResolve" names; '' = the platform library.</param>
 /// <returns>The plan; Decision.RunPass is True when the DB is pending (or never bound) and the library is now ready.</returns>
 /// <remarks>Writers only: it prints nothing and writes nothing; FinishLibraryResolve does both.</remarks>
-function PlanLibraryResolve(const AStore: ISymbolStore; AWanted: Boolean; const APlatform, AOwnDb, AProject, ATargetCompiler: string): TLibraryRun;
+function PlanLibraryResolve(const AStore: ISymbolStore; AWanted: Boolean; const APlatform, AOwnDb, AProject, ATargetCompiler,
+  pNamedDb: string): TLibraryRun;
 begin
   Result:= Default(TLibraryRun);
   Result.Old:= LibraryMarkerFromJson(AStore.GetMetaValue(LIBRARY_RESOLVE_STATE_META_KEY));
@@ -1706,13 +1733,14 @@ begin
     LibArgs.CheckPlatform:= APlatform;
     LibArgs.ProjectPath:= AProject;
     LibArgs.TargetCompiler:= ATargetCompiler;
-    Result.LibDb:= ResolveLibraryDb(LibArgs);
+    Result.LibDb:= if pNamedDb <> '' then pNamedDb else ResolveLibraryDb(LibArgs);
+    if pNamedDb <> '' then Result.Platform:= ''; { the marker's platform is what `info` checks the library against }
     AWanted:= (Result.LibDb = '') or not SameText(ExpandFileName(Result.LibDb), ExpandFileName(AOwnDb));
   end;
   Result.Wanted:= AWanted;
   if AWanted then
   begin
-    var State: TLibraryReadiness:= ProbeLibraryReadiness(Result.LibDb, APlatform, Result.Reason, Result.Fp);
+    var State: TLibraryReadiness:= ProbeLibraryReadiness(Result.LibDb, Result.Platform, Result.Reason, Result.Fp);
     Result.Ready:= State = lrReady;
     if not Result.Ready then Result.Reason:= LibraryReadinessToken(State) + ': ' + Result.Reason;
   end;
@@ -2170,8 +2198,15 @@ begin
       and used by this pre-walk gate AND the resolve stage below. With AItem.Platform here the gate fell
       back to the project DB's plat= stamp and named library-Win64 while `--platform Win32` bound Win32. }
     var SecPlatform: string:= if AItem.LibraryResolve and (AItem.Mode <> smLibrary) then SectionLibraryPlatform(AItem) else AItem.Platform;
+    if AItem.LibraryResolveError <> '' then
+    begin
+      Writeln('  ERROR: section "', AItem.Name, '": ', AItem.LibraryResolveError);
+      Exit(False);
+    end;
+    var SectionOptions: TLibraryGateOptions:= LibraryGateOptions(AWaitLibraryMin, ARequireLibrary, True);
+    SectionOptions.NamedDb:= AItem.LibraryResolveDb;
     var PreGate: TLibraryGate:= EvaluateLibraryGate(AItem.LibraryResolve and (AItem.Mode <> smLibrary), '',
-      SecPlatform, ItemDproj, AItem.DbPath, Store, LibraryGateOptions(AWaitLibraryMin, ARequireLibrary, True));
+      SecPlatform, ItemDproj, AItem.DbPath, Store, SectionOptions);
     if PreGate.Refuse then Exit(False);
 
     { THE OPENING HALF OF A PAIR. The section already announces how it ENDED;
@@ -2427,7 +2462,7 @@ begin
               var PPLibArgs: TArgs:= Default(TArgs);
               PPLibArgs.CheckPlatform:= SectionBuild.Platform;
               if Length(AItem.Roots) > 0 then PPLibArgs.ProjectPath:= AItem.Roots[0];
-              SectionLibrary:= ResolveLibraryDb(PPLibArgs);
+              SectionLibrary:= if AItem.LibraryResolveDb <> '' then AItem.LibraryResolveDb else ResolveLibraryDb(PPLibArgs);
               PPSrc:= InstallPPUnitSource(SectionProfile, nil, [SectionLibrary]);
             end;
             for F in AItem.Roots do
@@ -2452,8 +2487,14 @@ begin
                 if PPMissed then CR:= ResolveTargetClosure(Cl, F, ExcludePatterns, SecTail);
               end;
               for W in CR.Warnings + CR.OptionNotes do Writeln('  ', W);
-              for var Lost: TListedUnit in MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(SectionBuild.Platform)) do
-                MissingUnits:= MissingUnits + [ExtractFileName(F) + ': ' + MissingUnitLine(Lost, UnreadableLibraryUnit(SectionLibrary, Lost.UnitName))];
+              var SectionLibDbs: TArray<string>:= nil; { a unit of the library this section resolves against is not missing }
+              if PreGate.Active then SectionLibDbs:= [PreGate.LibDb];
+              AddListedUnitLines(MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(SectionBuild.Platform)), SectionLibDbs,
+                ExtractFileName(F) + ': ', MissingUnits,
+                function(pName: string): string
+                begin
+                  Result:= UnreadableLibraryUnit(SectionLibrary, pName);
+                end);
               Indexer.SetIncludeContext(APreprocess, CR.SearchPaths); // lane INC: as in DoIndex
               SectionSearchPaths:= CR.SearchPaths; { 1.67 COND-SEL: the copies' include context (last root) }
               if PPSrc <> nil then PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths); // lane INC3
@@ -2516,7 +2557,8 @@ begin
       var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
       CondIn.Setting    := ACondCopies;
       CondIn.LibraryResolve:= AItem.LibraryResolve; { OD-4: auto copies only for a libraryResolve section }
-      CondIn.LibraryDbs := CondSelectLibraryDbs(Default(TArgs), SectionBuild.Platform);
+      if AItem.LibraryResolveDb <> '' then CondIn.LibraryDbs:= [AItem.LibraryResolveDb]
+      else CondIn.LibraryDbs:= CondSelectLibraryDbs(Default(TArgs), SectionBuild.Platform);
       CondIn.Build      := SectionBuild;
       CondIn.SearchPaths:= SectionSearchPaths;
       CondIn.Scope      := SectionScope;
@@ -2619,7 +2661,8 @@ begin
     if (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) then Store.SetMetaValue(RESOLVER_FP_KEY, '');
     { Library-first resolve: a DB marked `pending` whose library is ready now re-resolves even when no file changed. }
     { SecPlatform: computed once, before the pre-walk gate (lf-order). }
-    var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath, ItemDproj, '');
+    var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath, ItemDproj, '',
+      AItem.LibraryResolveDb);
     { 1.67 COND-SEL: an evicted or a changed copy set moved the corpus as a sweep does. }
     var SectionMoved: Boolean:= (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) or CondRun.SetChanged;
     var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or SectionMoved or
@@ -2631,7 +2674,7 @@ begin
       { item 4: the opt-in library store, opened once for both stages; none when the key is off or the
         library is not READY (lf-ready's gate re-probes quietly). LibRun (lf-marker) decided RunPass above
         and FinishLibraryResolve writes the marker below; SecPlatform (lf-order) names the platform. }
-      SectionLibs:= ManifestLibraryStores(LibRun.Wanted, SecPlatform, ItemDproj, AItem.DbPath, Store, SectionGate);
+      SectionLibs:= ManifestLibraryStores(LibRun.Wanted, SecPlatform, ItemDproj, AItem.DbPath, Store, SectionGate, AItem.LibraryResolveDb);
       { 1.70 LIBSPEED2: adopted copies keep their bindings when the seed's library is the one attached; the pass is scoped
         to the section's own files. Else the new index's stale resolver clears and re-derives every edge, as without a seed. }
       if CondRun.Seed.Adopted and (Length(SectionLibs) > 0) and SameText(ExpandFileName(SectionGate.LibDb), ExpandFileName(PreGate.LibDb)) then
@@ -3430,6 +3473,12 @@ begin
 
   if AArgs.DryRun then
   begin
+    for var PS: TPlanSection in Plan.Items do
+      if (PS.LibraryResolveError <> '') and (PS.Mode <> smLibrary) then
+      begin
+        Writeln(ErrOutput, 'ERROR: section "', PS.Name, '": ', PS.LibraryResolveError);
+        Exit(2);
+      end;
     if AArgs.AsJson then
     begin
       JRoot:= PlanToJson(Manifest, Plan, AArgs.BuildConfig);
@@ -3489,7 +3538,9 @@ begin
               end;
             var DryDproj: string:= '';
             if (PS.Mode = smClosure) and (Length(PS.Roots) > 0) then DryDproj:= PS.Roots[0];
-            var DryGate: TLibraryGate:= EvaluateLibraryGate(True, '', PS.Platform, DryDproj, PS.DbPath, DryStore, QuietLibraryGate);
+            var DryOptions: TLibraryGateOptions:= QuietLibraryGate;
+            DryOptions.NamedDb:= PS.LibraryResolveDb;
+            var DryGate: TLibraryGate:= EvaluateLibraryGate(True, '', PS.Platform, DryDproj, PS.DbPath, DryStore, DryOptions);
             if DryGate.Active then
               Writeln(Format('        library: %s (%s, %s)', [DryGate.LibDb, DryGate.Platform, LibraryReadinessToken(DryGate.State)]));
           end;
@@ -5064,6 +5115,7 @@ begin
   IdxStudio:= Default(TTargetStudio); { read by the summary only when --project resolved it below }
   var IdxSearchPaths: TArray<string>:= nil; { 1.67 COND-SEL: the closure's search path, for the copies' includes }
   var MissingUnits: TArray<string>:= nil; { 2.12: listed units without a file, named after the Done line }
+  var LostUnits: TArray<TListedUnit>:= nil; { judged when the library of the run is known }
   // Resolve target folders once (--scan-libraries / --project) or fall back
   // to the explicit path. The watch loop re-walks these on every tick;
   // unchanged files are skipped via mtime+sha256.
@@ -5128,7 +5180,10 @@ begin
         begin
           var LibArgs: TArgs:= AArgs;
           if OneFile.Applies then LibArgs.CheckPlatform:= IdxBuild.Platform; { the library the project run reads }
-          PPSrc:= InstallPPUnitSource(IdxBuild.Profile, nil, [LintLibraryDb(LibArgs)]);
+          var PPNamedError: string; { the unknown name is refused below }
+          var PPNamed: string:= ManifestSectionNamedLibrary(TargetManifest, ResolvedDb, PPNamedError);
+          PPSrc:= InstallPPUnitSource(IdxBuild.Profile, nil,
+            [if (PPNamed <> '') and (Length(AArgs.LibraryDbs) = 0) then PPNamed else LintLibraryDb(LibArgs)]);
         end;
         { INCR18 CLOSURE CACHE: what the last walk read out of each unit, reused
           while the unit, every include file its scan read and the walk's
@@ -5185,8 +5240,7 @@ begin
         IdxSearchPaths:= CR.SearchPaths;
         for var W: string in CR.Warnings + CR.OptionNotes do Writeln('  ', W);
         if AArgs.ProjectPath <> '' then
-          for var Lost: TListedUnit in MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(IdxBuild.Platform)) do
-            MissingUnits:= MissingUnits + [MissingUnitLine(Lost, UnreadableLibraryUnit(LintLibraryDb(AArgs), Lost.UnitName))];
+          LostUnits:= LostUnits + MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(IdxBuild.Platform));
 
         if OneFile.Applies then Folders:= [AArgs.Path]
         else
@@ -5273,11 +5327,28 @@ begin
   if (IdxDproj = '') and MatchText(ExtractFileExt(AArgs.Path), ['.dpr', '.dproj']) then IdxDproj:= AArgs.Path;
   var IdxExplicit: string:= '';
   if Length(AArgs.LibraryDbs) > 0 then IdxExplicit:= AArgs.LibraryDbs[0];
+  var IdxNamedError: string;
+  var IdxNamedDb: string:= ManifestSectionNamedLibrary(TargetManifest, ResolvedDb, IdxNamedError);
+  if (IdxNamedError <> '') and (IdxExplicit = '') then { --library-db names the library itself and wins }
+  begin
+    Writeln('ERROR: ', IdxNamedError);
+    Exit(2);
+  end;
+  var IdxOptions: TLibraryGateOptions:= LibraryGateOptions((if AArgs.DryRun then 0 else AArgs.WaitLibraryMin),
+    AArgs.RequireLibrary and not AArgs.DryRun, True);
+  IdxOptions.NamedDb:= IdxNamedDb;
   var IdxGate: TLibraryGate:= EvaluateLibraryGate(ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), IdxExplicit,
-    AArgs.CheckPlatform, IdxDproj, ResolvedDb, Store,
-    LibraryGateOptions((if AArgs.DryRun then 0 else AArgs.WaitLibraryMin), AArgs.RequireLibrary and not AArgs.DryRun, True));
+    AArgs.CheckPlatform, IdxDproj, ResolvedDb, Store, IdxOptions);
   if IdxGate.Refuse then Exit(2);
 
+  var MissingLibDbs: TArray<string>:= AArgs.LibraryDbs;
+  if (MissingLibDbs = nil) and IdxGate.Active then MissingLibDbs:= [IdxGate.LibDb];
+  var UnreadableDb: string:= if (IdxNamedDb <> '') and (Length(AArgs.LibraryDbs) = 0) then IdxNamedDb else LintLibraryDb(AArgs);
+  AddListedUnitLines(LostUnits, MissingLibDbs, '', MissingUnits,
+    function(pName: string): string
+    begin
+      Result:= UnreadableLibraryUnit(UnreadableDb, pName);
+    end);
   if AArgs.DryRun then WriteMissingUnits(MissingUnits);
   if AArgs.DryRun then
   begin
@@ -5480,7 +5551,8 @@ begin
       var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
       CondIn.Setting    := TargetManifest.Settings.ConditionalCopies;
       CondIn.LibraryResolve:= (Length(AArgs.LibraryDbs) > 0) or ManifestSectionLibraryResolve(TargetManifest, ResolvedDb); { OD-4 }
-      CondIn.LibraryDbs := CondSelectLibraryDbs(AArgs, IdxBuild.Platform);
+      if (IdxNamedDb <> '') and (Length(AArgs.LibraryDbs) = 0) then CondIn.LibraryDbs:= [IdxNamedDb]
+      else CondIn.LibraryDbs:= CondSelectLibraryDbs(AArgs, IdxBuild.Platform);
       CondIn.Build      := IdxBuild;
       CondIn.SearchPaths:= IdxSearchPaths;
       CondIn.Scope      := Folders;
@@ -5776,7 +5848,7 @@ begin
     { Library-first resolve: an explicit --library-db names the store itself and clears any marker. }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store,
       (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb,
-      AArgs.ProjectPath, AArgs.TargetCompiler);
+      AArgs.ProjectPath, AArgs.TargetCompiler, IdxNamedDb);
     { 2.11: `--library-db none` names no library, so there is nothing outside this index that could have changed }
     var RanCalls: Boolean:= CorpusMoved or LibRun.Decision.RunPass or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
     var RunLibs: TArray<ISymbolStore>:= nil;
@@ -5793,7 +5865,7 @@ begin
         the key on, the library is not this DB), opened only when READY; else no extra store. }
       var IdxResolveGate: TLibraryGate;
       if Length(RunLibs) = 0 then
-        RunLibs:= ManifestLibraryStores(LibRun.Wanted, AArgs.CheckPlatform, IdxDproj, ResolvedDb, Store, IdxResolveGate);
+        RunLibs:= ManifestLibraryStores(LibRun.Wanted, AArgs.CheckPlatform, IdxDproj, ResolvedDb, Store, IdxResolveGate, IdxNamedDb);
       { v1511 F3: a DB resolved against a library before (external_stores meta) re-resolved
         with none -- typically a copy outside the manifest. 1.52 EXTR: the library bindings of the last
         library run are KEPT (not refreshed); say so. }

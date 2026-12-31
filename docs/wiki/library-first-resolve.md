@@ -28,6 +28,28 @@ Not-ready reasons: rebuilding, stale extractor, schema old, never completed, inc
 
 `index --all --dry-run` lists `library: <path> (<platform>, <state>)` per opted-in section.
 
+## A library named by the section
+
+For a Delphi with no installed RAD Studio library (Delphi 5), the key takes a string:
+
+```json
+{ "name": "Library-D5", "db": "library-d5.sqlite", "include": ["C:/delphi5/lib"], "targetCompiler": "5" },
+{ "name": "MyOldApp", "db": "myoldapp.sqlite", "include": ["C:/app/app.dpr"], "libraryResolve": "Library-D5" }
+```
+
+The value is the name of a section of `drag-lint.json` (case is ignored), or the path of its index
+(a value with `\`, `/`, `:` or `.sqlite`; a relative path starts at the folder of `drag-lint.json`).
+`true` and `false` keep their meaning. An unknown name is an error that lists the section names, and
+nothing is built for that section. `--library-db` on the command line wins. The platform of a named
+library is not checked; its other readiness stamps are.
+
+## Listed units and the library
+
+A unit that the program or package lists, whose file is found neither in the project nor on its
+search path, is looked up in the library of the run (`--library-db`, else the section's
+`libraryResolve`). A unit that is there is not reported. A unit whose file is there with 0 symbols
+is reported as "found in the library, but nothing could be read from it".
+
 ## The marker
 
 `schema_meta.library_resolve_state` holds a small JSON object: `state` (`pending` | `bound`),

@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV315LibraryLinkTest.DryRunLooksIntoTheLibraryToo
+TDLTV315LibraryLinkTest.LibraryDbUnitIsNotMissing
+TDLTV315LibraryLinkTest.NamedLibraryNotBuiltIsPending
+TDLTV315LibraryLinkTest.NoLibraryWarnsAllThree
+TDLTV315LibraryLinkTest.PathIsOpened
+TDLTV315LibraryLinkTest.SectionNameIsOpenedByIndexAll
+TDLTV315LibraryLinkTest.SectionNameIsOpenedByIndexProject
+TDLTV315LibraryLinkTest.UnknownNameIsAnError.all
+TDLTV315LibraryLinkTest.UnknownNameIsAnError.dry run
+TDLTV315LibraryLinkTest.UnknownNameIsAnError.project
+TDLTV315LibraryLinkTest.UnitWithoutSymbolsHasItsOwnWording
