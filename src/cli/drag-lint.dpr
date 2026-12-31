@@ -406,6 +406,7 @@ uses
   DRagLint.V314.OrmDrift in '..\lint\v314\DRagLint.V314.OrmDrift.pas',
   DRagLint.V314.RepoQueryRules in '..\lint\v314\DRagLint.V314.RepoQueryRules.pas',
   DRagLint.V315.ThreadWaits in '..\lint\v315\DRagLint.V315.ThreadWaits.pas',
+  DRagLint.V316.UnseenText in '..\lint\v316\DRagLint.V316.UnseenText.pas',
   DRagLint.V315.ThreadEnds in '..\lint\v315\DRagLint.V315.ThreadEnds.pas',
   DRagLint.V315.ThreadRules in '..\lint\v315\DRagLint.V315.ThreadRules.pas',
   DRagLint.V312.StyleProof in '..\lint\v312\DRagLint.V312.StyleProof.pas',

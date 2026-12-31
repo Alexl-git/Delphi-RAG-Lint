@@ -745,6 +745,7 @@
         <DCCReference Include="..\lint\v314\DRagLint.V314.OrmDrift.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RepoQueryRules.pas"/>
         <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadWaits.pas"/>
+        <DCCReference Include="..\lint\v316\DRagLint.V316.UnseenText.pas"/>
         <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadEnds.pas"/>
         <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>

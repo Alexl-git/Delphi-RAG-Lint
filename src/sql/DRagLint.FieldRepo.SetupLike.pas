@@ -211,7 +211,7 @@ function SetupLikeJournal(const pForm: string): string;
 /// <param name="pForm">The .dfm file of the target.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EFslRefused">There is no such run, a backup is missing, or a file was changed since.</exception>
-function UndoSetupLike(const pForm: string): TArray<string>;  // dl:ok doc-drift@0fbe -- REVIEWED 2026-12-30 LIKETHAT314: raised through Exception.RaiseOuterException, which the rule does not follow
+function UndoSetupLike(const pForm: string): TArray<string>;
 
 implementation
 

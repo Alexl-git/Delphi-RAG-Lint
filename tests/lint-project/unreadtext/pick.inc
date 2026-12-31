@@ -1,0 +1,2 @@
+type
+  TPick = type Cardinal;

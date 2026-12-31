@@ -32,7 +32,7 @@ function ApplyColours(const pItems: TArray<TColourItem>; const pJournal: string)
 /// <param name="pJournal">The file ApplyColours wrote; it is removed afterwards.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EColourWrite">There is no such run, a backup is missing, or a file was changed since. Nothing was written.</exception>
-function UndoColours(const pJournal: string): TArray<string>;  // dl:ok doc-drift@e610 -- raised with Exception.RaiseOuterException, which the rule does not see
+function UndoColours(const pJournal: string): TArray<string>;
 
 implementation
 

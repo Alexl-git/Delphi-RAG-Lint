@@ -285,6 +285,7 @@ uses
   , DRagLint.Lint.ClassMetrics
   , DRagLint.Lint.TaintRules
   , DRagLint.Lint.DocRules
+  , DRagLint.V316.UnseenText
   , DRagLint.V270.OptIn { 2.7 NEWRULE27-A: the project rules lint-all / lint-project opt in }
   , DRagLint.V220.TypedFacts { 2.2 LSPS3: coverage line of the typed rules }
   , DRagLint.Lint.SchemaRules { 1.53 FR-LINT } // dl:unit DRagLint.Lint.SchemaRules accepted -- SCHEMA_LENGTH_BOUND_RULE and SCHEMA_MAXLEN_DRIFT_RULE are the rule ids of the two schema rules; the CLI names them only to route the rule selection (AddAll / LintRuleWants), the rules themselves live in that unit
@@ -7055,6 +7056,7 @@ begin
                   and SameText(TPath.GetFullPath(F.FilePath), TPath.GetFullPath(EffPath))) then FragKept:= FragKept + [F];
         Findings:= FragKept;
       end;
+      Findings:= TUnseenText.Keep(FlowStore, Findings);     { 2.16: names in include files and left-out branches }
       Findings:= DropUnitExcludedFindings(Cfg, Findings);   { 1.52 D1 unit-scope rule_overrides }
       { Free cached tree after single-file lint }
       TraceLintChecker('after-checkers');
@@ -9861,6 +9863,7 @@ begin
     configured glob. Pinned by
     DLTester DLT.T4fs8.LintallExcludePaths. }
   Findings:= DropUsesFragmentParseErrors(Store, Findings);   { 152c lane INCR (M4) }
+  Findings:= TUnseenText.Keep(Store, Findings);              { 2.16: names in include files and left-out branches }
   Findings:= DropUnitExcludedFindings(Cfg, Findings);         { 1.52 D1 unit-scope rule_overrides }
   LintPhase(Format('exclude_paths filter (%d findings)', [Length(Findings)]));
   begin

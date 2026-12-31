@@ -16,8 +16,9 @@ uses
 type
   /// <summary>Which uses of a name count.</summary>
   /// <remarks>umAny: each one. umValue: not the name of a routine header and not a call with an argument list, so a routine that is taken as
-  /// a value. umDeclared: a declaration of the name (a variable, a parameter, a field, a member, a type, a constant).</remarks>
-  TUnreadMention = (umAny, umValue, umDeclared);
+  /// a value. umDeclared: a declaration of the name (a variable, a parameter, a field, a member, a type, a constant).
+  /// umUse: each one that is no declaration.</remarks>
+  TUnreadMention = (umAny, umValue, umDeclared, umUse);
 
   /// <summary>Finds names in the text that a project index holds no rows for.</summary>
   /// <remarks>Reads files on demand and keeps them; one object for one plan. The connection must live longer. Not thread-safe.</remarks>
@@ -38,10 +39,12 @@ type
       FFiles: TObjectDictionary<string, TSourceLines>;
       FKnown: TDictionary<string, Boolean>;
       FProject: TList<TUnreadLine>;
+      FWords: TObjectDictionary<string, TList<Integer>>; { lower-case word -> its lines in FProject, ascending }
       FIsLoaded: Boolean;
       FBranches: TDictionary<string, string>; { include file name -> the first conditional that takes it in }
     procedure LoadProject;
     procedure LoadBranches;
+    procedure NoteWords(const pCode: string; pLine: Integer);
     function LinesOf(const pPath: string): TSourceLines;
     function IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean;
     function InIncludes(const pTexts: TArray<string>; pFirst: Integer; const pFolder, pName: string; pKind: TUnreadMention; pDepth: Integer): string;
@@ -92,10 +95,12 @@ begin
   FFiles:= TObjectDictionary<string, TSourceLines>.Create([doOwnsValues]);
   FKnown:= TDictionary<string, Boolean>.Create;
   FProject:= TList<TUnreadLine>.Create;
+  FWords:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
 end;
 
 destructor TUnreadText.Destroy;
 begin
+  FWords.Free;
   FProject.Free;
   FBranches.Free;
   FKnown.Free;
@@ -116,6 +121,27 @@ begin
   Result.Inside:= LinesInConditionals(Result.Raw);
 end;
 
+procedure TUnreadText.NoteWords(const pCode: string; pLine: Integer);
+begin
+  var First: Integer:= 1;
+  for var I: Integer:= 1 to Length(pCode) + 1 do
+  begin
+    if (I <= Length(pCode)) and IsNameChar(pCode[I]) then Continue;
+    if I > First then
+    begin
+      var Word: string:= LowerCase(Copy(pCode, First, I - First));
+      var Lines: TList<Integer>;
+      if not FWords.TryGetValue(Word, Lines) then
+      begin
+        Lines:= TList<Integer>.Create;
+        FWords.Add(Word, Lines);
+      end;
+      if (Lines.Count = 0) or (Lines.Last <> pLine) then Lines.Add(pLine);
+    end;
+    First:= I + 1;
+  end;
+end;
+
 procedure TUnreadText.LoadProject;
 
   procedure Add(const pFile: TCsPlace; pIsInclude: Boolean; const pWhy: string);
@@ -129,7 +155,7 @@ procedure TUnreadText.LoadProject;
       Line.Place.Line:= L + 1;
       Line.Place.Why:= pWhy;
       Line.Code:= Source.Code[L];
-      FProject.Add(Line);
+      NoteWords(Line.Code, FProject.Add(Line));
     end;
     FFiles.Remove(LowerCase(pFile.Path)); { a large project: only the lines are kept }
   end;
@@ -158,21 +184,24 @@ begin
   var Behind: string:= Copy(pCode, pAt + Length(pName), MaxInt).TrimLeft;
   var IsHeader: Boolean:= TNameRegEx.IsMatch(Before, '\b(?:procedure|function|constructor|destructor|property)\s+(?:\w+\s*\.\s*)*$', [roIgnoreCase]);
   if pKind = umValue then Exit(not IsHeader and not Behind.StartsWith('('));
-  Result:= IsHeader or
+  var IsDeclared: Boolean:= IsHeader or
     not Before.TrimRight.EndsWith('.') and TNameRegEx.IsMatch(Behind, '^(?:,\s*&?\w+\s*)*:(?!=)') or
     (Before.Trim = '') and TNameRegEx.IsMatch(Behind, '^(?:<[^>]*>\s*)?=') or
     TNameRegEx.IsMatch(Before, '\b(?:type|const|var)\s+$', [roIgnoreCase]);
+  Result:= IsDeclared = (pKind = umDeclared);
 end;
 
 function TUnreadText.InProject(const pName: string; pKind: TUnreadMention): string;
 begin
   Result:= '';
   LoadProject;
+  var Lines: TList<Integer>;
+  if not FWords.TryGetValue(LowerCase(pName), Lines) then Exit;
   var Word: TNameRegEx:= TNameRegEx.Create('(?<!\w)' + TNameRegEx.Escape(pName) + '(?!\w)', [roIgnoreCase]);
   var KnownOf: Int64:= -1;
-  for var Line: TUnreadLine in FProject do
+  for var At: Integer in Lines do
   begin
-    if not Line.Code.ToLower.Contains(pName.ToLower) then Continue;
+    var Line: TUnreadLine:= FProject[At];
     for var Hit: TMatch in Word.Matches(Line.Code) do
     begin
       if not IsMention(Line.Code, pName, pKind, Hit.Index) then Continue;
