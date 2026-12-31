@@ -2984,7 +2984,8 @@ begin
         Writeln(ErrOutput, 'ERROR: index: ' + NoDefine);
         Exit(2);
       end;
-      var WarmMode: string:= Args.RuleCacheWarm;      var WarmFrom: string:= '--rule-cache-warm';
+      var WarmMode: string:= Args.RuleCacheWarm;
+      var WarmFrom: string:= '--rule-cache-warm';
       if WarmMode = '' then
       begin
         WarmMode:= LowerCase(Trim(GetEnvironmentVariable('DRAGLINT_RULE_CACHE_WARM')));

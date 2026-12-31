@@ -600,14 +600,14 @@ begin
       Continue;
     end;
     Last:= First;
-    var Text: string:= DfmPropDecodeString(First, AState.Source);
+    var Parts: TArray<string>:= [DfmPropDecodeString(First, AState.Source)];
     while (I < AList.NamedChildCount) and (AList.NamedChild(I).StartByte = Last.EndByte) and (AList.NamedChild(I).NodeType = 'string') do
     begin
       Last:= AList.NamedChild(I);
-      Text:= Text + DfmPropDecodeString(Last, AState.Source);
+      Parts:= Parts + [DfmPropDecodeString(Last, AState.Source)];
       Inc(I);
     end;
-    AddDfmPropRow(AState, First, Last, DfmPropRow(AObjOrd, AParent, ADepth, '', 'string', Text));
+    AddDfmPropRow(AState, First, Last, DfmPropRow(AObjOrd, AParent, ADepth, '', 'string', string.Join('', Parts)));
   end;
 end;
 

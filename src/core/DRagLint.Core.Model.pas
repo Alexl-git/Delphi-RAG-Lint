@@ -410,7 +410,10 @@ const
   { 2.11.0 -> 2.13.0 (2026-12-29, INT33: ONE bump for the 2.13 lanes, with DRAGLINT_RESOLVER_VERSION 2.13.0; no schema version change):
     names in the condition of an IF or ELSEIF directive are references; Declared() of a value of a scoped enumeration is False;
     for..in over a list of values or a text names no enumerator; found includes are remembered, so a nearer one is noticed. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.13.0';
+  { 2.13.0 -> 2.15.0 (2026-12-30, INDEX315: ONE bump for 2.15; the resolver version and the schema version stay): a unit, program or
+    library with a stop text under a condition in its head keeps its symbols; source for Delphi for .NET has no rows in a folder index;
+    a list line of a form with #9 or another #nn in it is one string row; conditional defines of a folder index (adef= of the fingerprint). }
+  DRAGLINT_EXTRACTOR_VERSION = '2.15.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>

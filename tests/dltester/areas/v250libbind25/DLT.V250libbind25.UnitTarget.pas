@@ -249,9 +249,9 @@ begin
   else if pShape = 'ifdef' then
     Result:= 'unit LbFoo;'#10'interface'#10'{$IFDEF LB_NEVER}'#10'function LbFooMake(pA: Integer): Integer;'#10'{$ENDIF}'#10 +
       'implementation'#10'{$IFDEF LB_NEVER}'#10'function LbFooMake(pA: Integer): Integer;'#10'begin'#10'  Result:= pA;'#10'end;'#10'{$ENDIF}'#10'end.'#10
-  else { the head of JVCL tests\RxLib\Archive\JvResexp.pas }
-    Result:= '{$I LbNone.inc}'#10'unit LbFoo;'#10#10'interface'#10#10'{$IFNDEF Delphi3_Up}'#10 +
-      '  ERROR! This unit is intended for Delphi 3.0 or higher only!'#10'  { Resource expert doesn''t work }'#10'{$ENDIF}'#10#10 +
+  else { as the head of JVCL tests\RxLib\Archive\JvResexp.pas, without its IFNDEF: under one the text is ignored since 2.15 }
+    Result:= '{$I LbNone.inc}'#10'unit LbFoo;'#10#10'interface'#10#10 +
+      '  ERROR! This unit is intended for Delphi 3.0 or higher only!'#10'  { Resource expert doesn''t work }'#10#10 +
       'uses'#10'  LbDeep;'#10#10'implementation'#10#10'end.'#10;
 end;
 

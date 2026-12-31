@@ -1,6 +1,6 @@
 {
   "product": "2.14.0",
-  "extractor": "2.13.0",
+  "extractor": "2.15.0",
   "resolver": "2.13.0",
   "schema": 30,
   "groups": [

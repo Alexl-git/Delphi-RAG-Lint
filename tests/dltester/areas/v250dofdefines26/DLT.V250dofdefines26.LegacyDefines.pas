@@ -45,9 +45,11 @@ uses
 
 const
   CRLF = #13#10;
-  DPR_TEXT = 'library LegacyLib;' + CRLF + CRLF + '{$IFNDEF LEGACYDEF}' + CRLF +
+  { The stop text stands behind the first routine: in the head of a program it is no parse error (2.15). }
+  DPR_TEXT = 'library LegacyLib;' + CRLF + CRLF +
+    'procedure Work;' + CRLF + 'begin' + CRLF + 'end;' + CRLF + CRLF + '{$IFNDEF LEGACYDEF}' + CRLF +
     '  !! Define LEGACYDEF in Project | Options | Directories/Conditionals' + CRLF + '{$ENDIF}' + CRLF + CRLF +
-    'procedure Work;' + CRLF + 'begin' + CRLF + 'end;' + CRLF + CRLF + 'exports Work;' + CRLF + CRLF +
+    'exports Work;' + CRLF + CRLF +
     'begin' + CRLF + 'end.' + CRLF;
   CFG_DEFINES = '-$A+' + CRLF + '-H+' + CRLF + '-DLEGACYDEF;OTHER' + CRLF;
   CFG_OTHER = '-$A+' + CRLF + '-DOTHER' + CRLF;
