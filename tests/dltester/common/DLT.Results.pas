@@ -34,7 +34,7 @@ type
     FExe: string;
     FRotateBytes: Int64;
     FKeepRotated: Integer;
-    class var FTaken: string; { DLTESTER_RESULTS as TakePath found it }
+    class var FTaken: string; { the path of this run, once TakePath was called }
     procedure AppendRaw(const pPath, pText: string);
     procedure RotateIfDue;
     procedure WriteDetail(const pName, pMessage: string);
@@ -48,11 +48,13 @@ type
     /// <param name="pBase">The DLT.Temp base folder.</param>
     /// <returns>Absolute path.</returns>
     class function DefaultPath(const pBase: string): string;
-    /// <summary>DefaultPath, and DLTESTER_RESULTS leaves the environment of this process.</summary>
+    /// <summary>The results path of this run; DLTESTER_RESULTS then names pChildren for everything that this process starts.</summary>
     /// <param name="pBase">The DLT.Temp base folder.</param>
+    /// <param name="pChildren">Where a tester that a test starts writes its rows, when the test does not say it.</param>
     /// <returns>Absolute path; DefaultPath answers the same from now on.</returns>
-    /// <remarks>For the logger of the run. A tester or a battery that a test starts would otherwise write its rows into the evidence of this run.</remarks>
-    class function TakePath(const pBase: string): string;
+    /// <remarks>For the logger of the run: rows of other runs in the evidence of this one are wrong. An empty variable is not enough, a tester with
+    /// the same base would take the same file.</remarks>
+    class function TakePath(const pBase, pChildren: string): string;
     /// <summary>Formats one results line (no line end).</summary>
     /// <param name="pWhen">Timestamp (written ISO8601, local time with offset).</param>
     /// <param name="pRunId">Run id.</param>
@@ -167,17 +169,18 @@ end;
 
 class function TDLResultsWriter.DefaultPath(const pBase: string): string;
 begin
+  if FTaken <> '' then Exit(FTaken);
   Result:= GetEnvironmentVariable(PATH_ENV);
-  if Result = '' then Result:= FTaken;
   if Result = '' then Result:= TPath.Combine(pBase, 'results.tsv');
   Result:= TPath.GetFullPath(Result);
 end;
 
-class function TDLResultsWriter.TakePath(const pBase: string): string;
+class function TDLResultsWriter.TakePath(const pBase, pChildren: string): string;
 begin
-  FTaken:= GetEnvironmentVariable(PATH_ENV);
-  Result:= DefaultPath(pBase);
-  SetEnvironmentVariable(PATH_ENV, nil);
+  FTaken:= '';
+  FTaken:= DefaultPath(pBase);
+  SetEnvironmentVariable(PATH_ENV, PChar(pChildren));
+  Result:= FTaken;
 end;
 
 class function TDLResultsWriter.OneLine(const pMessage: string): string;
