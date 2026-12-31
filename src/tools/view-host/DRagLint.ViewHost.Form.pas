@@ -124,7 +124,7 @@ begin
 end;
 
 { TUserDataSlot handles the file errors itself }
-procedure TLeftoverThread.Execute; // dl:ok exception-escapes-thread -- REVIEWED 2026-12-31 THREADS316: RemoveLeftovers handles its file errors; the rest is one wait
+procedure TLeftoverThread.Execute; // dl:ok exception-escapes-thread@5ebd -- REVIEWED 2026-12-31 THREADS316: RemoveLeftovers handles its file errors; the rest is one wait
 begin
   var Pass: Integer := 0;
   repeat
