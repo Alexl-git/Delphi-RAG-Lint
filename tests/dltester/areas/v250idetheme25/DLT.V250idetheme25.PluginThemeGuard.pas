@@ -282,13 +282,14 @@ begin
     if not Call.Themed and not MatchText(Call.Builder, Themed) and not Call.Routine.StartsWith('Build') then Result:= Result + [Call.Where];
 end;
 
-{ The classes of pClasses that no theme call in pAll names. }
+{ The classes of pClasses that no theme call in pAll names. A dialog unit without a link to the theme unit gets ApplyIdeTheme as its
+  parameter pTheme and calls pTheme(Form, TItsForm): that counts too. }
 function Unthemed(const pClasses: TArray<string>; const pAll: string): TArray<string>;
 begin
   Result:= [];
   for var C: string in pClasses do
   begin
-    var Named: TRegEx:= TRegEx.Create(CThemeCall + '\w+\s*,\s*' + C + '\s*\)');
+    var Named: TRegEx:= TRegEx.Create(CThemeCall.Replace('ThemeForm', 'ThemeForm|pTheme') + '\w+\s*,\s*' + C + '\s*\)');
     if not Named.IsMatch(pAll) then Result:= Result + [C];
   end;
 end;
