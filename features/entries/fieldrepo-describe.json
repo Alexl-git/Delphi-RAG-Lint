@@ -11,7 +11,7 @@
     "what": "`drag-lint repo describe --table <T> --repo <file>` prints every field of one repository table with its attributes (kind, type, size, caption, width, events) and where each value comes from, as text or JSON. With --form and --view it overlays the form and view values on the table defaults. It only reads the repository.",
     "when": "Use it when a tool, a grid provider or a script needs to know what the field repository holds for one table, or when you want to see why a grid column shows a given caption or width.",
     "example": "```text\ndrag-lint repo describe --table ORDERS --repo orders.dlrepo --json\n```\n\nprints one object per field, for example `{\"field\":\"STATUS\",\"kind\":\"data\",\"size\":1,...}`. Add `--form TOrdersForm --view grdOrdersView` to see the values that form uses.",
-    "flags": "--table `<T>` is required; --repo `<file>` or --project `<project file>` picks the repository; --form `<F>` with --view `<V>` adds the overlay; --kinds `<list>` keeps only those field kinds; --json prints JSON instead of text; --event-sides adds to it which side runs each stored event (the text form always says it)."
+    "flags": "--table `<T>` is required; --repo `<file>` or --project `<project file>` picks the repository; --form `<F>` with --view `<V>` adds the overlay; --kinds `<list>` keeps only those field kinds; --json prints JSON instead of text; --event-sides adds to it which side runs each stored event (the text form always says it); --field-marks adds the long label and the mark for sensitive data."
   },
   "wikiPage": "repo-describe",
   "surfaces": [
@@ -20,7 +20,7 @@
       "verb": "repo",
       "sub": "describe",
       "example": "drag-lint repo describe --table ORDERS --repo fields.dlrepo --json",
-      "usage": "drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]",
+      "usage": "drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--field-marks] [--json [--event-sides]]",
       "flags": [
         {
           "name": "--table",
@@ -55,12 +55,16 @@
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
+          "name": "--field-marks",
+          "summary": "add the attributes LONG_LABEL and SENSITIVE of a schema 15 repository; without it the output is the one readers of older versions know."
+        },
+        {
           "name": "--event-sides",
           "summary": "with --json: add the list event_sides, the side (client, server, both) that runs each stored event."
         }
       ],
       "helpOrder": 123,
-      "help": ["  drag-lint repo describe       --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]   (the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; 2.9: one EVENT line per stored event with the side that runs it, with --json the list event_sides when --event-sides is given; read-only; exit 1 repository missing, 2 usage or unknown table)"]
+      "help": ["  drag-lint repo describe       --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--field-marks] [--json [--event-sides]]   (the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; 2.9: one EVENT line per stored event with the side that runs it, with --json the list event_sides when --event-sides is given; 2.15: --field-marks adds LONG_LABEL and SENSITIVE of a field that has them; read-only; exit 1 repository missing, 2 usage or unknown table)"]
     }
   ],
   "audience": "both",
@@ -77,9 +81,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "c301981da1e9de4f5b72126e6498d1b662f6deafa4fd54829a5704b14a677398"
+    "build": "2.15.0",
+    "surfaceHash": "25027655529cfdfbf9f03bb733d57d07c23b4958a9fae22f920c4a655584d133"
   }
 }

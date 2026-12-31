@@ -6,7 +6,7 @@
 	.click: a click on the second alternative focuses it
 	.close: the editor exits 0 on WM_CLOSE
 	.control: before Save picks the repository has no T|B caption
-	.fixture: repository restored and migrated to schema 14
+	.fixture: repository restored and migrated to schema 15
 	.keyboard: Down moves to the tie row T|B, no winner
 	.launch: the editor window shows the Reconcile banner
 	.pick: a double-click picks Beta for T|B (pick 2)

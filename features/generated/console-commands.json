@@ -9480,8 +9480,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: without --stream-form every existing unit keeps the form it has, the output counts the older ones; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); 2.12: without --save-form each unit keeps the form it has, and the run lists the properties that are new, gone or of another type and the hand code that uses one; 2.12: a NextID of a server unit written up to 2.11 that reads its number before the command has fetched it (an access violation) is repaired in every unit of --code-dir and --server-dir, with --table in the units of these tables, and shown as NextID, line <n>; another form of it is listed as hand code; --save-form legacy = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\" (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
+      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--list-delete] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.15: --list-delete gives the server units of the tables that are written already List and Delete (needs --server-dir); 2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: without --stream-form every existing unit keeps the form it has, the output counts the older ones; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); 2.12: without --save-form each unit keeps the form it has, and the run lists the properties that are new, gone or of another type and the hand code that uses one; 2.12: a NextID of a server unit written up to 2.11 that reads its number before the command has fetched it (an access violation) is repaired in every unit of --code-dir and --server-dir, with --table in the units of these tables, and shown as NextID, line <n>; another form of it is listed as hand code; --save-form legacy = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\" (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
       "params": [
         {
           "name": "--repo",
@@ -9567,6 +9567,11 @@
         {
           "name": "--new-key-reply",
           "help": "2.12: Save of the _CLIENT units sends a new row with the key 0; the server draws the key and answers with it (8 bytes, as cmdNextID), and Save puts it into the object. A key other than 0 is saved as before. For tables with one number key the server draws. The handler of your server must send the key: NewKeyReply of uMicNextNumber. update-orm changes existing units, which then keep it without the option; repo restore undoes it.",
+          "kind": "switch"
+        },
+        {
+          "name": "--list-delete",
+          "help": "2.15, with --server-dir: _SERVER units that are written already get List(filter, values, rows) and Delete(object), through TMicServerListService and IListDataService (unit uMicServerListService, written when absent).",
           "kind": "switch"
         },
         {
@@ -10012,8 +10017,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo migrate (--repo <file> | --project <project file>) [--apply]",
-      "summary": "(schema 1 .. 13 -> 14: 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-14 file prints already at schema 14)",
+      "usage": "repo migrate (--repo <file> | --project <project file>) [--undo] [--apply]",
+      "summary": "(schema 1 .. 14 -> 15: 15 adds DL_FIELDS_INFO.LONG_LABEL and SENSITIVE (repo long-label, repo sensitive, 2.15); 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-15 file prints already at schema 15; the rows of every table are counted before and after, a difference writes nothing; --undo takes a schema-15 file back to schema 14 for a drag-lint before 2.15 and says how many long labels and marks get lost, dry run unless --apply, <repo>.before-undo-<yyyymmdd-hhnnss>.txt first; no other command changes the schema of a file)",
       "params": [
         {
           "name": "--repo",
@@ -10030,6 +10035,11 @@
           "kind": "path-file",
           "required": true,
           "alternative": true
+        },
+        {
+          "name": "--undo",
+          "help": "take a schema-15 file back to schema 14; the long labels and marks are lost, a text backup is written first. A dry run without --apply.",
+          "kind": "switch"
         },
         {
           "name": "--apply",
@@ -10754,8 +10764,8 @@
       "title": "Write grid columns from the field repository",
       "about": "Adds the columns a cxGrid view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields of a repository table; add only, dry run by default",
       "wikiPage": "repo-write-grid",
-      "usage": "repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]",
-      "summary": "(adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / internal-calculated / aggregate / lookup field and unbound graphic / text entry of the table (computed kinds and unbound entries read-only) that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler in a volatile DLFR region -- 1.69: for an entry the view shows already a region with other code than the stored one is an update change (--apply rewrites it, hand edits inside it are lost and the dry run says so, code outside stays; a handler without the region is left alone); a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage) 1.67: else what repo read-dfm resolves for the dataset -- the one table of a query with SQL only, the table a CopyDataSet / AttachedTo link reaches, or on a schema-9 repository the dataset home @<Form>.<Dataset> of a dataset with no table, whose data, calculated, internal-calculated, lookup and aggregate fields then become columns.",
+      "usage": "repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--header-hints] [--apply | --select <id file>] [--dry-run] [--json]",
+      "summary": "(--header-hints, 2.15, puts the long label of a field (repo long-label) into HeaderHint of its cxGrid column, a new one, or one named with --columns when --select chooses it; without it no hint is written; adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / internal-calculated / aggregate / lookup field and unbound graphic / text entry of the table (computed kinds and unbound entries read-only) that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler in a volatile DLFR region -- 1.69: for an entry the view shows already a region with other code than the stored one is an update change (--apply rewrites it, hand edits inside it are lost and the dry run says so, code outside stays; a handler without the region is left alone); a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage) 1.67: else what repo read-dfm resolves for the dataset -- the one table of a query with SQL only, the table a CopyDataSet / AttachedTo link reaches, or on a schema-9 repository the dataset home @<Form>.<Dataset> of a dataset with no table, whose data, calculated, internal-calculated, lookup and aggregate fields then become columns.",
       "params": [
         {
           "name": "--dfm",
@@ -10804,6 +10814,11 @@
           "arg": "<names>",
           "help": "comma list of the grid columns.",
           "kind": "value"
+        },
+        {
+          "name": "--header-hints",
+          "help": "put the long label of each field into HeaderHint of its column, in a cxGrid table view or banded view; needs repository schema 15.",
+          "kind": "switch"
         },
         {
           "name": "--apply",
@@ -11650,6 +11665,134 @@
       ]
     },
     {
+      "verb": "repo long-label",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-field-marks",
+      "title": "Field repository: long labels and sensitive fields",
+      "about": "A long caption for a field, and a mark for fields with personal or secret data that warns where such data leaves the program",
+      "wikiPage": "repo-field-marks",
+      "usage": "repo long-label (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<text> [--set ...]",
+      "summary": "(2.15; the long caption of a field, up to 220 characters, beside the short DISPLAY_LABEL that forms and grids keep using; an empty text takes it away; nothing falls back to the short one; several --set are written together or not at all; --set needs repository schema 15 (repo migrate --apply); exit 1 repository missing or older, 2 usage, unknown field or a text that is too long)",
+      "writes": true,
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "help": "the repository file; give this or --project.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "help": "the project file the repository is found from; give this or --repo.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--list",
+          "help": "print every field that has a long label, with its short one.",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--table",
+          "arg": "<T>",
+          "help": "with --list: only the fields of this table.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "with --list: one JSON document with the list fields.",
+          "kind": "switch"
+        },
+        {
+          "name": "--set",
+          "arg": "<TABLE.FIELD>=<text>",
+          "help": "store the long label, one line of at most 220 characters; an empty text takes it away. Repeatable; all or none.",
+          "kind": "value",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "repo sensitive",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-field-marks",
+      "title": "Field repository: long labels and sensitive fields",
+      "about": "A long caption for a field, and a mark for fields with personal or secret data that warns where such data leaves the program",
+      "wikiPage": "repo-field-marks",
+      "usage": "repo sensitive (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<kind> [--set ...]",
+      "summary": "(2.15; marks a field as personal | health | financial | secret | other, none takes the mark away; gen-dataservice and update-orm then name each unit whose List returns the field and each that writes it to the log, the lint rule schema-sensitive-field-exposed finds it in your own code; generated code does not change; several --set are written together or not at all; --set needs repository schema 15 (repo migrate --apply); exit 1 repository missing or older, 2 usage, unknown field or kind)",
+      "writes": true,
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "help": "the repository file; give this or --project.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "help": "the project file the repository is found from; give this or --repo.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--list",
+          "help": "print every marked field with its kind.",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--table",
+          "arg": "<T>",
+          "help": "with --list: only the fields of this table.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "with --list: one JSON document with the list fields.",
+          "kind": "switch"
+        },
+        {
+          "name": "--set",
+          "arg": "<TABLE.FIELD>=<kind>",
+          "help": "mark the field: personal, health, financial, secret or other; none takes the mark away. Repeatable; all or none.",
+          "kind": "value",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "repo lookup-source",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -12362,8 +12505,8 @@
       "title": "Field repository: describe a table's fields",
       "about": "Prints the per-field attributes of one repository table (kind, type, size, caption, width, events) as JSON or text, with an optional form/view overlay",
       "wikiPage": "repo-describe",
-      "usage": "repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]",
-      "summary": "(the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; 2.9: one EVENT line per stored event with the side that runs it, with --json the list event_sides when --event-sides is given; read-only; exit 1 repository missing, 2 usage or unknown table)",
+      "usage": "repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--field-marks] [--json [--event-sides]]",
+      "summary": "(the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; 2.9: one EVENT line per stored event with the side that runs it, with --json the list event_sides when --event-sides is given; 2.15: --field-marks adds LONG_LABEL and SENSITIVE of a field that has them; read-only; exit 1 repository missing, 2 usage or unknown table)",
       "params": [
         {
           "name": "--table",
@@ -12405,6 +12548,11 @@
           "arg": "<list>",
           "help": "comma list of kinds.",
           "kind": "value"
+        },
+        {
+          "name": "--field-marks",
+          "help": "add the attributes LONG_LABEL and SENSITIVE of a schema 15 repository; without it the output is the one readers of older versions know.",
+          "kind": "switch"
         },
         {
           "name": "--json",

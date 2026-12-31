@@ -3,18 +3,19 @@ unit uORDER_ITEM_SERVER;
 // ORDER_ITEM SERVER-side data service: IDataService<ImcORDER_ITEM> through FireDAC on TMicServerDataService
 // (uMicServerDataService), which owns the connection, the transactions, the logging and the
 // Load / Save / NextID flow. This unit holds the per-table parts only.
+// List and Delete come from TMicServerListService (uMicServerListService).
 
 interface
 
 uses
-  uMicServerDataService,
+  uMicServerListService,
   iORDER_ITEM,
   IuMicObject,
   iLoggingServiceP;
 
 type
   /// <summary>Server-side data service of table ORDER_ITEM.</summary>
-  TDataService_ORDER_ITEM_SERVER = class(TMicServerDataService<ImcORDER_ITEM>)
+  TDataService_ORDER_ITEM_SERVER = class(TMicServerListService<ImcORDER_ITEM>)
   protected
     procedure PrepareLoadSql; override;
     procedure PrepareSaveSql; override;
@@ -22,6 +23,7 @@ type
     procedure ReadRow(const pObj: ImcORDER_ITEM); override;
     procedure SaveKeys(const pObj: ImcORDER_ITEM); override;
     procedure WriteParams(const pObj: ImcORDER_ITEM); override;
+    function NewRow: ImcORDER_ITEM; override;
   public
     /// <summary>The service on a connection holder.</summary>
     /// <param name="pThreadStorage">Connection and transactions of the calling thread.</param>
@@ -35,7 +37,8 @@ uses
   System.Classes,
   FireDAC.Stan.Param,
   Data.FmtBcd,
-  uMicColumnValues;
+  uMicColumnValues,
+  uORDER_ITEM;
 
 procedure TDataService_ORDER_ITEM_SERVER.PrepareLoadSql;
 begin
@@ -95,6 +98,11 @@ begin
       FQrySave.Params[3].Value:= pObj.PRODUCT ;
       FQrySave.Params[4].Value:= pObj.QUANTITY ;
 {$ENDREGION 'DB-RAD 9'}
+end;
+
+function TDataService_ORDER_ITEM_SERVER.NewRow: ImcORDER_ITEM;
+begin
+  Result:= TmcORDER_ITEM.Create(nil);
 end;
 
 constructor TDataService_ORDER_ITEM_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);

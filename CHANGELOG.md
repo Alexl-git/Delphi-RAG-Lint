@@ -18,7 +18,7 @@ The index of every project and library is made again once after this update.
 - **`property Align;`** (declared again without a type): the type is stored while the index is made, also when it comes from a class of the library. `proptree`
   stored it while it ran; it only reads now, as every report does. `--no-write-back` is still accepted and changes nothing.
 
-## v2.15.0 -- unreleased
+## v2.15.0 -- 2026-12-31
 
 ### Forms
 - `dfm-input-no-label` (off) no longer reports a field with a label whose size is not in the form file, as DevExpress labels and labels made by code have it. 2.14.0 reported many of them wrongly. The label now has the size of its text.
@@ -37,6 +37,33 @@ The index of every project and library is made again once after this update.
   newer save, or closing the unit, now also ends a check of the older text that was still running.
 - The engine no longer leaves a thread behind when it ends. The proxy, the control channel and the data modules wait for their threads, each with a time
   limit; in the rare case that one does not end in time, the program ends without the clean-up that crashed such a thread.
+- `lint-all --json` that is asked to stop part way (`stop-now`, `shutdown`, the IDE) says so in its answer: a row `run-stopped` with `"kind": "notice"`
+  and `"incomplete": true`, in SARIF and in `--notices-file` too. Without a finding so far the answer was `[ ]`, as after a clean run. The exit code
+  stays 4, and the line on stderr no longer says `exiting 0`.
+
+### Field Repository
+- **Schema 15.** The repository has two more texts for a field: a long label and a mark for sensitive data. `repo migrate --apply` makes the step after a text backup, counts the rows of every table before and after, and `repo migrate --undo --apply` goes back to schema 14. No other command makes the step. A drag-lint before 2.15 cannot open a schema-15 file: it says so and changes nothing, so update drag-lint on every PC first. New repositories have schema 15. [Wiki](docs/wiki/field-repository-schema.md)
+- **Long label (`repo long-label`).** A caption of up to 220 characters beside the short one of 40. Forms and grids keep the short one. `repo write-grid --header-hints` puts the long one into `HeaderHint` of cxGrid columns. [Wiki](docs/wiki/repo-field-marks.md)
+- **Sensitive fields (`repo sensitive`).** Mark a field as personal, health, financial, secret or other. `gen-dataservice` and `update-orm` then name each generated unit that returns such a field in a list or writes it to the log. The generated code does not change. [Wiki](docs/wiki/repo-field-marks.md)
+- `repo describe --field-marks` shows both.
+- `repo read-dfm`: a form it cannot read no longer stops the run. It is named (stderr; `--json`: `unreadable`), the other forms are read, exit code 1.
+- `repo read-grid`: a grid column that names a table field its dataset has no persistent field for is skipped with a warning; before, `--apply` refused the whole form.
+- `repo write-grid`: `DISPLAY_WIDTH` of a field is a number of characters and is no longer written as the pixel width of a column.
+- `repo read-dfm`: the warning about different captions names who disagrees: datasets, grids, labels or forms.
+- `repo update-orm --list-delete` (with `--server-dir`): data services that are written already get List and Delete.
+- `repo read-dfm`: a class of your own that descends from `TFDQuery`, `TFDTable` or `TFDStoredProc` counts as one when the field classes of a form are read (needs the index of the project).
+- `repo seed-fb --ddl`, `repo refresh-schema --ddl`: `DECIMAL` up to 9 digits is an `INTEGER`, as Firebird stores it (up to 4 digits it was read as `SMALLINT`; the next `refresh-schema --ddl` shows that difference once). `DECIMAL` / `NUMERIC` without digits has a precision of 9. The `DEFAULT CHARACTER SET` of a `CREATE DATABASE` or `ALTER DATABASE` counts for text columns without one; `NCHAR` is `ISO8859_1`.
+- `repo refresh-schema`: a column that becomes binary is named `BINARY(n)` / `VARBINARY(n)` in the list of changed columns.
+- RAD Studio, plan window of Field Repository: the Note column shows the note and "needs change n" of each row; Generate DataService Units says that the server folder is needed.
+- Demo `OrderDesk\tiers`: the data services have List and Delete, with tests.
+
+### Rules
+- There are 900 rules, 433 on by default.
+- New rule `schema-sensitive-field-exposed`, off: the value of a sensitive field goes into a log, a text file, a list on the screen or JSON. [Wiki](docs/wiki/schema-sensitive-field-exposed.md)
+- **32-bit engine: a stack overflow inside one rule no longer costs the report of `lint-all`.** The run ended with `FATAL: EStackOverflow` and wrote nothing. Now the rule and the file are named, all other findings are written, and the exit code is never 0. When Windows cannot repair the stack, either engine starts the run again without that group of rules on that file, and says so.
+
+### Charts
+- **32-bit engine: Graphviz is found in `C:\Program Files`,** as by the 64-bit engine; both also look into `C:\Program Files (x86)`.
 
 ## v2.14.0 -- 2026-12-31
 

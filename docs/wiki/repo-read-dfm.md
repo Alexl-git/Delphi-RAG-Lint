@@ -28,8 +28,8 @@ never written. The direction is required, there is no default. The repository mu
 with a `TFDQuery`, `TFDTable` or `TFDStoredProc` states another class than the one FireDAC gives the column by default (say, a
 `TFloatField` because `FormatOptions` maps the type), the class is stored as the line `ClassName = TFloatField` of `FIELD_PROPS`, and
 `repo write-dfm` uses it for new fields of FireDAC datasets. The usual class is not stored. `FIELD_AS_TYPE` and `VAR_TYPE` stay as the
-schema has them, because the ORM generator takes its types from them. BDE and other datasets, and a
-class of your own that descends from `TFDQuery`, say nothing here. One class is named and offered unchecked instead: the one `write-dfm` wrote before 2.14 and FireDAC refuses by default,
+schema has them, because the ORM generator takes its types from them. BDE and other datasets say nothing here.
+A class of your own that descends from one of the three counts too (2.15), when the project folder of the form has an index (`_D-RAG`) that knows it. One class is named and offered unchecked instead: the one `write-dfm` wrote before 2.14 and FireDAC refuses by default,
 for example `TBCDField` for `NUMERIC(15,2)`. A string field (`TStringField`, `TWideStringField`) is never stored: its class depends on the character set of the connection. When that is known (`--charset <name|none>`, else the `CharacterSet` the DFM states for the connection), a warning names the string fields FireDAC refuses. Select the change of a class only if the form opens; which class FireDAC gives which column is
 in [Write into a form](repo-write-dfm).
 
@@ -224,3 +224,5 @@ Still BLOCKED, with the reason: another class (`TAutoIncField`, `TGuidField`, `T
 name that is no plain Firebird name, a dataset that takes its rows from another one, and a dataset whose SQL is not read. A
 calculated or lookup field is never offered as a column.
 With `--dataset`, `--json` also lists the persistent fields and the repository fields of the table: the [field selection in the IDE](field-repository-forms) reads them.
+
+**A form that cannot be read (2.15).** It is named (`repo read-dfm: not read: <file>: <why>`; `--json`: `unreadable`), the other forms of the run are read and, with `--apply`, stored. The exit code is 1. The warning about different captions says who differs: `datasets disagree`, `grids disagree`, `labels disagree`, or `forms disagree` for a mix.

@@ -1,0 +1,44 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV315MarksCommandTest.AllOrNone
+	.long label of an unknown field
+	.no table
+	.no value
+	.unknown field
+	.unknown kind
+TDLV315MarksCommandTest.Describe
+TDLV315MarksCommandTest.GridHints
+TDLV315MarksCommandTest.GridHintsRefused
+TDLV315MarksCommandTest.NoListNoWarning
+TDLV315MarksCommandTest.OldRepository
+TDLV315MarksCommandTest.SchemaReadKeepsThem
+TDLV315MarksCommandTest.ServicesWarn
+TDLV315MarksCommandTest.SetAndList
+TDLV315MarksCommandTest.TooLong
+TDLV315MarksCommandTest.UpdateWarns
+TDLV315MarksMigrateTest.M1_DryRun
+TDLV315MarksMigrateTest.M2_Apply
+TDLV315MarksMigrateTest.M3_NeverWithoutYes
+TDLV315MarksMigrateTest.M4_RestoreKeepsVersion
+TDLV315MarksMigrateTest.M5_SameAsNew
+@TDLV315MarksMigrateTest.M6_FromOldest
+	.1
+	.2
+@TDLV315MarksMigrateTest.N1_NewerRefused
+	.backup
+	.check
+	.describe
+	.event-side
+	.info
+	.migrate
+	.undo
+TDLV315MarksMigrateTest.U1_DryRun
+TDLV315MarksMigrateTest.U2_Apply
+TDLV315MarksMigrateTest.U3_NothingToUndo
+TDLV315MarksMigrateTest.U4_Blocked
+@TDLV315MarksRuleTest.MarkedLinesOnly
+	.FieldByName
+	.persistent field
+TDLV315MarksRuleTest.Messages
+TDLV315MarksRuleTest.OffByDefault
+TDLV315MarksRuleTest.SilentWithoutMarks

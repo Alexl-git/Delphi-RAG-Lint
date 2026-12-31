@@ -124,6 +124,8 @@ type
     function Q(const pStatement: string): string;
     /// <summary>The runner's Shape: column name:type:length of T in position order.</summary>
     function Shape: string;
+    /// <summary>The files of the backup folder that match pMask; none when no call made the folder (a failed --apply), so the checks then fail with the engine's own text.</summary>
+    function BackupFiles(const pMask: string): TArray<string>;
     /// <summary>The runner's Backups: the .fbk files in the backup folder.</summary>
     function Backups: Integer;
   end;
@@ -166,9 +168,16 @@ begin
     'ON L.RDB$FIELD_NAME = RF.RDB$FIELD_SOURCE WHERE RF.RDB$RELATION_NAME = ''T'' ORDER BY RF.RDB$FIELD_POSITION');
 end;
 
+function TAlter.BackupFiles(const pMask: string): TArray<string>;
+begin
+  Result:= [];
+  if TDirectory.Exists(Bk) then
+    Result:= TDirectory.GetFiles(Bk, pMask);
+end;
+
 function TAlter.Backups: Integer;
 begin
-  Result:= (if TDirectory.Exists(Bk) then Length(TDirectory.GetFiles(Bk, '*.fbk')) else 0);
+  Result:= Length(BackupFiles('*.fbk'));
 end;
 
 /// <summary>The runner's JsonOf: the last output line that starts with an opening brace, parsed (caller frees); nil when none.</summary>
@@ -321,7 +330,7 @@ begin
   pA.IsqlScript('CONNECT ''' + pA.Fdb + ''' USER ''SYSDBA'';'#13#10'DROP TRIGGER TR_CONN;'#13#10'COMMIT;'#13#10'DROP SEQUENCE G_CONN;'#13#10'ALTER TABLE T DROP Z9;'#13#10'COMMIT;'#13#10);
   pRec.Add(ID_R9J, (R.Code = 1) and C4Rx(R.Out, 'changed') and C4Rx(R.Out, 'backup: .*\.fbk \(\d+ bytes') and C4Rx(R.Out, 'backups on disk: 1 file') and (pA.Shape = pShape0) and (pA.Backups = 1),  // dl:ok boolean-expression-complexity@dc49 -- REVIEWED 2026-12-06 DTEST3: the runner single Check condition ported 1:1; splitting it would hide which clause of the runner check failed
     pA.Shape + #10 + R.Out);
-  for var F: string in TDirectory.GetFiles(pA.Bk) do
+  for var F: string in pA.BackupFiles('*') do
     TFile.Delete(F);
   System.SysUtils.DeleteFile(Broken);
 end;
@@ -349,8 +358,8 @@ begin
   finally
     List.Free;
   end;
-  pRec.Add(ID_R9I, Length(TDirectory.GetFiles(pA.Bk, '*.fdb')) = 0, '');
-  for var F: string in TDirectory.GetFiles(pA.Bk) do
+  pRec.Add(ID_R9I, Length(pA.BackupFiles('*.fdb')) = 0, '');
+  for var F: string in pA.BackupFiles('*') do
     TFile.Delete(F);
   System.SysUtils.DeleteFile(Broken);
   R:= pA.Alter(['--apply']);
@@ -365,7 +374,7 @@ begin
   finally
     List.Free;
   end;
-  pRec.Add(ID_R9F, Length(TDirectory.GetFiles(pA.Bk)) = 1, '');
+  pRec.Add(ID_R9F, Length(pA.BackupFiles('*')) = 1, '');
   pRec.Add(ID_L4, (R.Code = 0) and C4Rx(R.Out, 'group direct: committed') and (pA.Shape = 'ID:8:0,A:37:20,N:37:10,U:37:10,X:8:0'), pA.Shape + #10 + R.Out);
   R:= pA.Alter([]);
   var N0: Integer:= pA.Backups;
