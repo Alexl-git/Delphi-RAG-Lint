@@ -678,7 +678,6 @@ begin
     if not MatchText(pSub, ['gen-orm', 'update-orm']) and SameText(ParamStr(I), '--field-labels') then Exit(ParamStr(I));
     if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--new-key-reply') then Exit(ParamStr(I));
     if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--list-delete') then Exit(ParamStr(I));
-    if not SameText(pSub, 'gen-dataservice') and SameText(ParamStr(I), '--row-lock') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), [OVERWRITE_FLAG, '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
@@ -770,7 +769,6 @@ begin
   { 2.12: opt-in per run; client and server have to agree about the reply }
   Opt.NewKeyReply:= CommandLineFlag('--new-key-reply');
   Opt.ListDelete:= CommandLineFlag('--list-delete');
-  Opt.RowLock:= CommandLineFlag('--row-lock');
   { 2.9 FEV29-B: stored field events in the generated units }
   if (CommandLineValues('--field-events') <> nil) and (not ParseFieldEvents(string.Join(',', CommandLineValues('--field-events')), Opt.FieldEvents) or (Opt.FieldEvents = feLeave)) then
   begin

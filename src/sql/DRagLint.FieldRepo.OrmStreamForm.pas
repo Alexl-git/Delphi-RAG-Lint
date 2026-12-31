@@ -42,10 +42,9 @@ type
   /// names a form, so update-orm leaves each existing unit in the form it has. ofoBeginEnd: one statement behind then, else and do
   /// stands between begin and end (2.11). ofoNewKey: Save of a _CLIENT unit takes the key 0 of a new row and gets the key from the reply
   /// (2.12). ofoListDelete: the _SERVER units get List and Delete (2.14, gen-dataservice only). ofoFieldLabels: the properties of the row
-  /// classes carry their labels as attributes; ofoNoFieldLabels: none does; neither: update-orm leaves each unit as it is (2.16). ofoRowLock: the
-  /// _SERVER units get the lock on a record, List and Delete with it (2.17, gen-dataservice only).</summary>
+  /// classes carry their labels as attributes; ofoNoFieldLabels: none does; neither: update-orm leaves each unit as it is (2.16).</summary>
   TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld, ofoBeginEnd, ofoNewKey, ofoListDelete, ofoFieldLabels,
-    ofoNoFieldLabels, ofoRowLock);
+    ofoNoFieldLabels);
   /// <summary>The options of one run; [] = the output of 2.6.</summary>
   TOrmFormOptions = set of TOrmFormOption;
 

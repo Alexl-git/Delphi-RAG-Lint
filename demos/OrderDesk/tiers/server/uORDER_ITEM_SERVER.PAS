@@ -3,19 +3,19 @@ unit uORDER_ITEM_SERVER;
 // ORDER_ITEM SERVER-side data service: IDataService<ImcORDER_ITEM> through FireDAC on TMicServerDataService
 // (uMicServerDataService), which owns the connection, the transactions, the logging and the
 // Load / Save / NextID flow. This unit holds the per-table parts only.
-// The lock on a record, List and Delete come from TMicServerLockService (uMicServerLockService).
+// List and Delete come from TMicServerListService (uMicServerListService).
 
 interface
 
 uses
-  uMicServerLockService,
+  uMicServerListService,
   iORDER_ITEM,
   uMicThreadStorage,
   iLoggingServiceP;
 
 type
   /// <summary>Server-side data service of table ORDER_ITEM.</summary>
-  TDataService_ORDER_ITEM_SERVER = class(TMicServerLockService<ImcORDER_ITEM>)
+  TDataService_ORDER_ITEM_SERVER = class(TMicServerListService<ImcORDER_ITEM>)
   protected
     procedure PrepareLoadSql; override;
     procedure PrepareSaveSql; override;
