@@ -157,7 +157,16 @@ const
   LIMIT_MS = 30000;
 begin
   var Ran: Boolean:= False;
-  var Runner: TThread:= TThread.CreateAnonymousThread(procedure begin TDLBeeps.Watched(procedure begin Ran:= True; end); end);
+  var Fault: string:= '';
+  var Runner: TThread:= TThread.CreateAnonymousThread(
+    procedure
+    begin
+      try
+        TDLBeeps.Watched(procedure begin Ran:= True; end);
+      except
+        on E: Exception do Fault:= E.ClassName + ': ' + E.Message;
+      end;
+    end);
   Runner.FreeOnTerminate:= False;
   SetEnvironmentVariable(PLANT_SLOW_ENV, PChar(LATE_MS.ToString));
   try
@@ -167,6 +176,7 @@ begin
     SetEnvironmentVariable(PLANT_SLOW_ENV, nil);
   end;
   Runner.Free;
+  Assert.AreEqual('', Fault);
   Assert.IsTrue(Ran, 'the body ran');
 end;
 
