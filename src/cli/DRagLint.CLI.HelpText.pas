@@ -4216,19 +4216,19 @@ begin
     '--resolution', '--retype-consumer', '--revision', '--root', '--routine', '--rsvars',
     '--rule', '--rule-cache-warm', '--rules', '--rules-dir', '--run', '--run-dir',
     '--sample', '--save-form', '--scale', '--scm', '--scope', '--seconds',
-    '--seed', '--seed-dir', '--select', '--server-db', '--server-dir', '--server-project',
-    '--server-unit', '--set', '--shadow', '--shadow-out', '--shared-db', '--show',
-    '--signature', '--since', '--sites-file', '--size', '--size-guard-mb', '--size-map',
-    '--skip', '--slowest', '--snapshot-dir', '--sort', '--source', '--sql-db',
-    '--stall-exit-min', '--stand-in-for', '--standard', '--step-size', '--store', '--stream-form',
-    '--surface-cap', '--symbol-budget', '--table', '--table-prefix', '--taint-profile', '--target',
-    '--target-compiler', '--targets', '--tests-dir', '--text', '--text-growth', '--text-size',
-    '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind', '--to', '--to-class',
-    '--to-column', '--to-dataset', '--to-line', '--to-server', '--to-unit', '--to-view',
-    '--top', '--trace', '--typefacts-budget-ms', '--under', '--unit', '--unit-file',
-    '--unproved', '--verify', '--vex', '--via', '--view', '--wait',
-    '--wait-library', '--warmup-ms', '--wiki', '--with-docs', '--workers', '--write-baseline',
-    '--yadf-path', '--zone'];
+    '--seed', '--seed-dir', '--select', '--separator', '--server-db', '--server-dir',
+    '--server-project', '--server-unit', '--set', '--shadow', '--shadow-out', '--shared-db',
+    '--show', '--signature', '--since', '--sites-file', '--size', '--size-guard-mb',
+    '--size-map', '--skip', '--slowest', '--snapshot-dir', '--sort', '--source',
+    '--sql-db', '--stall-exit-min', '--stand-in-for', '--standard', '--step-size', '--store',
+    '--stream-form', '--surface-cap', '--symbol-budget', '--table', '--table-prefix', '--taint-profile',
+    '--target', '--target-compiler', '--targets', '--tests-dir', '--text', '--text-growth',
+    '--text-size', '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind', '--to',
+    '--to-class', '--to-column', '--to-dataset', '--to-line', '--to-server', '--to-unit',
+    '--to-view', '--top', '--trace', '--typefacts-budget-ms', '--under', '--unit',
+    '--unit-file', '--unproved', '--verify', '--vex', '--via', '--view',
+    '--wait', '--wait-library', '--warmup-ms', '--wiki', '--with-docs', '--workers',
+    '--write-baseline', '--yadf-path', '--zone'];
 end;
 
 end.
