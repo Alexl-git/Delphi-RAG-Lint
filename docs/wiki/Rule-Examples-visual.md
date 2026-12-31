@@ -1374,22 +1374,23 @@ end
 
 A control ends outside its parent at the size the window opens with, so the user sees all of it only after making the window larger; lint-all only
 
-The form was made narrower after the field was placed. The window opens with 320 pixels inside, and the field ends at 333: its right border and the end of a long text are cut off. The user sees them only after pulling the window wider.
+The form was made narrower after the button was placed. The window opens with 320 pixels inside, and the button ends at 333: its right border is cut off. The user sees it only after making the window wider.
 
 Default: ON, hint.
 
 **Wrong**
 
 ```dfm
-object NoteForm: TNoteForm
+object NarrowForm: TNarrowForm
   ClientHeight = 72
   ClientWidth = 320
-  object NoteEdit: TEdit
-    Left = 4
+  object StartImportButton: TButton
+    Left = 220
     Top = 32
-    Width = 329
-    Height = 21
-    Text = 'Note'
+    Width = 113
+    Height = 25
+    Caption = 'Start import'
+    OnClick = StartImportButtonClick
   end
 end
 ```
@@ -1397,15 +1398,16 @@ end
 **Right**
 
 ```dfm
-object NoteForm: TNoteForm
+object NarrowForm: TNarrowForm
   ClientHeight = 72
   ClientWidth = 320
-  object NoteEdit: TEdit
-    Left = 4
+  object StartImportButton: TButton
+    Left = 220
     Top = 32
-    Width = 312
-    Height = 21
-    Text = 'Note'
+    Width = 92
+    Height = 25
+    Caption = 'Start import'
+    OnClick = StartImportButtonClick
   end
 end
 ```

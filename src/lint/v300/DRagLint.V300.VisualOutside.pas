@@ -551,6 +551,15 @@ end;
 const
   GROWTH_NOT_KNOWN = ' Whether a larger window shows it is not known.';
 
+{ The same for a control at a fixed place, whose parent can be one panel of a grid or a page with a calculated size. }
+function PlaceText(const pParent: TVisualObject; const pArea: TRect): string;
+begin
+  if not pParent.Client.Known then
+    Exit(AreaText(pParent));
+  Result:= Format('%s, %s %d x %d px', [NameOf(pParent), if pParent.Facts.Role = vrRepeater then 'one panel' else if pParent.Height.Origin = voAssumed then 'client area about'
+    else 'client area', pArea.Width, pArea.Height]);
+end;
+
 function EndOf(const pRule: string; const pParent: TVisualObject; pDown: Boolean): string;
 begin
   Result:= if pRule = RULE_CUT_AT_OPEN then
@@ -723,8 +732,7 @@ begin
     AddUnsure(pObj, Unsure);
     Exit;
   end;
-  var Around:= if Parent.Client.Known then Format('%s, %s %d x %d px', [NameOf(Parent), if Parent.Facts.Role = vrRepeater then 'one panel' else if Doubt > 0 then
-    'client area about' else 'client area', Area.Width, Area.Height]) else AreaText(Parent);
+  var Around:= PlaceText(Parent, Area);
   if Sides = nil then
   begin
     AddFinding(pForm, pObj, Format('%s %s its parent %s, when the window opens.%s', [NameOf(pObj), if Away then 'lies wholly outside' else 'reaches ' + string.Join(' and ', Opening) + ' of',
