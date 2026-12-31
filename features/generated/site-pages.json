@@ -636,8 +636,8 @@
     "version": "2.14.0"
   },
   "features/form-remove-container.md": {
-    "hash": "6e0d95eb55217e8f0f949e4d714fab072fa04bf4900fb8e1169db3663e8e065f",
-    "version": "2.13.0"
+    "hash": "96ca673e73e544c9efa963b01da3a01cbd50f36e924a21aa63890300238a6efa",
+    "version": "2.15.0"
   },
   "features/format-method.md": {
     "hash": "9eaefae04184a1f730431cff88408a75beff3fb440973f1313c87c9d352cbedb",
@@ -2028,8 +2028,8 @@
     "version": "2.14.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "00f3d5d7ebf8c4228e027d11b8f802923282d8ef8d2a30054dab79f8b0c9c474",
-    "version": "2.14.0"
+    "hash": "89593e04debc11b80912630ef0ac6dac4f572f3fbe3f41bd224589a82ae8a40c",
+    "version": "2.15.0"
   },
   "features/v300-visual-ideas.md": {
     "hash": "5dd66a61ecad1fb7da4cb0f439e2b3262efc6aceff90ad623e4c26e3d7cb1f91",
@@ -2064,8 +2064,8 @@
     "version": "2.14.0"
   },
   "features/v312-font-sizes.md": {
-    "hash": "7db9e29561e197d528be333c323e4c2b7c1716f6597d423e26a31bae0f1b2c3d",
-    "version": "2.14.0"
+    "hash": "65b8ee36e341fb5a4529f1c27d29fec065557c6984685d1aaedf4b9f90426160",
+    "version": "2.15.0"
   },
   "features/v313-component-names.md": {
     "hash": "670b9a203e500e08cf1ade27869a71baaa80e53706765ee081ee96f31975d4a0",

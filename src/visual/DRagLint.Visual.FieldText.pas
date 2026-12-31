@@ -137,7 +137,7 @@ const
   TITLE_GAP = 3;
   TITLE_GAP_PLAIN = 1;
   { the grid of the JEDI library: measured in five fonts, with and without lines, the column needs 4 pixels more than the title }
-  JEDI_GRID = 'TJvDBGrid';
+  JEDI_GRIDS: array[0..1] of string = ('TJvDBGrid', 'TJvDBUltimGrid');
   JEDI_GAP = 4;
   JEDI_STRINGS = 'TJvStringGrid';
   VALUE_LIST = 'TValueListEditor';
@@ -145,7 +145,7 @@ const
   VALUE_HEIGHT = 18;
   VALUE_GAP = 4;
   { grids with titles that nobody could draw here: named, never judged }
-  NOT_MEASURED: array[0..4] of string = ('TwwDBGrid', 'TdxDBGrid', 'TdxDBTreeList', 'TdxTreeList', 'TJvDBUltimGrid');
+  NOT_MEASURED: array[0..3] of string = ('TwwDBGrid', 'TdxDBGrid', 'TdxDBTreeList', 'TdxTreeList');
   { what the header of Windows needs beside a title, with and without a theme; one pixel less, and it writes dots for the end }
   LIST_VIEW = 'TListView';
   HEADER = 'THeaderControl';
@@ -526,7 +526,7 @@ begin
   if not MatchText(pObj.ClsName, NOT_MEASURED) and (not pObj.Find('Columns', Prop) or (Prop.Columns = nil)) then
     Exit;
   var Loss:= Default(TVisualTextLoss);
-  var IsJedi: Boolean:= SameText(pObj.ClsName, JEDI_GRID);
+  var IsJedi: Boolean:= MatchText(pObj.ClsName, JEDI_GRIDS);
   { with these the grid gives the columns other widths or breaks the titles into lines }
   if IsJedi and (SameText(pObj.Text('WordWrap'), 'True') or SameText(pObj.Text('AutoSizeColumns'), 'True') or pObj.Has('OnDrawColumnTitle')) then
     Exit;

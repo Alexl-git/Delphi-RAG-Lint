@@ -11324,7 +11324,7 @@
       "summary": "Draws the letters of each font in its size and says which are too small to read, which sizes a bitmap font does not have, and which fonts are missing on this PC",
       "intro": "Read this when texts look small on another screen, when a form looks different on the PC of a colleague, or when your team wants to agree on its fonts. It shows why 8 points of Calibri are smaller than 8 points of Tahoma.",
       "help": {
-        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8; in code it follows a size that comes from constants. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
+        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8; in code it follows a size that comes from constants or, since 2.16, from the size in the form file. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
         "when": "Use them before a release, after a change of the font, and when several developers work on the same forms. Leave font-not-on-this-pc off on a build server: its result depends on the PC. Form Check runs all four.",
         "example": "drag-lint lint-all --db App.sqlite --enable font-too-small-to-read,font-size-not-in-font",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. A library index is not needed. --json prints the findings as JSON."
@@ -11349,9 +11349,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-29",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.13.0",
+        "build": "2.15.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -24158,9 +24158,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.13.0",
+        "build": "2.15.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -28905,7 +28905,7 @@
       "intro": "Use this when a panel or a group box is only a frame that you no longer want. form-remove-container takes the object out of the form file and its field out of the class, and gives the controls inside the numbers they need to stand at the same place on the screen. It does this only when nothing it can see depends on the container. Every other case is refused, and the answer names the file and the line.",
       "help": {
         "what": "`drag-lint form-remove-container --project <x.dproj>` lists the panels and group boxes of the forms: which can go, and for every other one the reasons with file and line. With `--form` and `--name` it shows the changes for one of them, and with `--apply` it writes the form file and the unit: both or none, with a backup beside each. `--undo` gives both files their old bytes again.",
-        "when": "Use it when you clean up an old form and a frame around some fields has no purpose any more. A container with `Align`, `Anchors` or events is refused, and so is one that the code uses.",
+        "when": "Use it when you clean up an old form and a frame around some fields has no purpose any more. A container with events is refused, and so is one that the code uses, or one whose place the controls beside it would take.",
         "example": "```text\ndrag-lint form-remove-container --project App.dproj\ndrag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1\ndrag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1 --apply\ndrag-lint form-remove-container --project App.dproj --undo\n```\n\nThe first two commands write nothing. The third one builds the project before and after the change and writes only when it still compiles. The last one takes it back.",
         "flags": "`--form <x.dfm>` and `--name <Panel>` choose the container. `--apply` writes, `--undo` takes the last run back. `--no-compile-gate` writes without a build. `--json` or `--preview-json` choose another format."
       },
@@ -28978,7 +28978,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]", "                               takes a panel or a group box off a form: the object leaves the form file, its field leaves the class, and its controls stay where they stand on the screen; a preview unless --apply is given", "                               Without --name every TPanel and TGroupBox is listed, the refused ones with their reasons. --form takes a path or a file name.", "                               Changed: Left and Top of its controls, anchors that held a control to the right or lower edge of it, the font a control took from it, and TabOrder. Its caption and its border go.", "                               Refused with file and line, for example: code uses the container or the place of one of its controls; it has Align, Anchors, an event or another colour than its parent; a form inherits this one; a radio button inside; a control beside it overlaps it.", "                               --apply builds the project before and after and writes the form file and the unit, or nothing; --no-compile-gate writes without a build. A backup stays beside each file. A binary .dfm is refused.", "                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.", "                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag."]
+          "help": ["  drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]", "                               takes a panel or a group box off a form: the object leaves the form file, its field leaves the class, and its controls stay where they stand on the screen; a preview unless --apply is given", "                               Without --name every TPanel, TGroupBox and TRzPanel is listed, the refused ones with their reasons. --form takes a path or a file name.", "                               Changed: Left, Top, Align and Anchors of its controls, so that they stand at the same pixels at every size of the form, the font a control took from it, and TabOrder. Its caption and its border go.", "                               Refused with file and line, for example: code uses the container or the place of one of its controls; it has an event or another colour than its parent; controls docked beside it would take its room; a form inherits this one; a radio button inside; a control beside it overlaps it.", "                               --apply builds the project before and after and writes the form file and the unit, or nothing; --no-compile-gate writes without a build. A backup stays beside each file. A binary .dfm is refused.", "                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.", "                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -28993,10 +28993,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.13.0",
-        "surfaceHash": "7ba30d51b13fcff21f6731b64eda668f786531d2e26118754c1e91d34a052a6d"
+        "build": "2.15.0",
+        "surfaceHash": "a2d09e10136e156ec22feceb3c111ed111f8afb2fdb4fb40fee844ec90b69335"
       }
     },
     {

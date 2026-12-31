@@ -9,7 +9,7 @@ unit DRagLint.Report.FontCode;
   reported as not known. Comments and strings are no code; both branches of a conditional directive are.
 
   2.13, lane FLOW314: the same for sizes. Font.Size and Font.Height are known when they are numbers, whole-number constants, or
-  + - * div mod and parentheses over them. }
+  + - * div mod and parentheses over them. 2.16, lane FORMS316: MulDiv too, and the size of another font when the caller knows it. }
 
 interface
 
@@ -100,6 +100,25 @@ type
     Line: Integer;
   end;
 
+  /// <summary>A font size that code reads: Label1.Font.Size on the right of an assignment.</summary>
+  TFontSizeAsk = record
+    /// <summary>The code before the font property, or `Self`.</summary>
+    Component: string;
+    /// <summary>The font property.</summary>
+    Prop: string;
+    /// <summary>True for Height, False for Size.</summary>
+    IsHeight: Boolean;
+    /// <summary>The component whose font size the statement sets.</summary>
+    Target: string;
+  end;
+
+  /// <summary>Tells the size a font has before the statement runs.</summary>
+  /// <param name="pAsk">What the code reads.</param>
+  /// <param name="pValue">Receives the number with its sign.</param>
+  /// <param name="pWhere">Receives where it comes from: `uMain.dfm, line 12`.</param>
+  /// <returns>False when that is not known.</returns>
+  TStoredFontSize = reference to function(const pAsk: TFontSizeAsk; out pValue: Integer; out pWhere: string): Boolean;
+
   TFontConstants = class;
 
   /// <summary>One code file as tokens, with the string constants it declares.</summary>
@@ -129,6 +148,8 @@ type
     FProperties: TDictionary<string, Boolean>;
     FWiths: TList<TWithRegion>;
     FParents: TDictionary<string, string>;
+    FStored: TStoredFontSize; { while SizePlaces runs }
+    FTarget: string;
     function SpanOf(pFirst, pLast: Integer; const pConstName: string): TFontSpan;
     procedure ReadClass(pIndex: Integer);
     function Tok(pIndex: Integer): string;
@@ -149,10 +170,12 @@ type
     procedure SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
     function PlaceAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontCodePlace): Boolean;
     function AssignCallAt(pIndex: Integer; out pPlace: TFontCodePlace): Boolean;
+    function IsFontSize(pLast: Integer; out pProp, pComponent: string): Boolean;
     function SizeAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontSizePlace): Boolean;
     function SumAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
     function ProductAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
     function FactorAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+    function MulDivAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
     function DeclaredNumber(const pItem: TConstant; const pConstants: TFontConstants; pHops: Integer; out pValue: Integer; out pLine: Integer): Boolean;
     function ArgumentEnd(pOpen: Integer): Integer;
     function PartAt(var pIndex: Integer; const pConstants: TFontConstants; out pValue: string): Boolean;
@@ -170,8 +193,9 @@ type
     function FontPlaces(const pConstants: TFontConstants): TArray<TFontCodePlace>;
     /// <summary>The statements that set the size or height of a font, in file order.</summary>
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
-    /// <returns>The places. A size that is worked out from anything but constants is there with Known = False.</returns>
-    function SizePlaces(const pConstants: TFontConstants): TArray<TFontSizePlace>;
+    /// <param name="pStored">Tells the sizes the code reads from other fonts; nil = they are not known.</param>
+    /// <returns>The places. A size that is worked out from anything else is there with Known = False.</returns>
+    function SizePlaces(const pConstants: TFontConstants; const pStored: TStoredFontSize = nil): TArray<TFontSizePlace>;
     /// <summary>The fonts the code asks Windows for before it uses them: Screen.Fonts.IndexOf('X'), and a call of a routine whose name
     /// holds Font and Exist, Install or Avail: FontExists('X').</summary>
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
@@ -263,6 +287,7 @@ function DecodeStringLiteral(const pText: string; out pValue: string): Boolean;
 implementation
 
 uses
+  Winapi.Windows,
   DRagLint.Core.Encoding,
   System.SysUtils
 , System.StrUtils
@@ -1001,14 +1026,41 @@ begin
     Inc(pIndex);
     Exit(Tok(pIndex) <> '.'); { 8.5 is no whole number }
   end;
+  if SameText(Tok(pIndex), 'MulDiv') and (Tok(pIndex + 1) = '(') then
+    Exit(MulDivAt(pIndex, pConstants, pHops, pOrigin, pValue));
   var First:= pIndex;
   while IsWord(pIndex) and (Tok(pIndex + 1) = '.') do
     Inc(pIndex, DOT_STEP);
   var Where: string;
-  Result:= IsWord(pIndex) and pConstants.FindNumber(Self, LowerCase(Text(First, pIndex - DOT_STEP)), Tok(pIndex), pHops, pValue, Where);
+  var Ask:= Default(TFontSizeAsk);
+  var Name:= Tok(pIndex);
+  if Assigned(FStored) and IsFontSize(pIndex, Ask.Prop, Ask.Component) then
+  begin
+    Ask.IsHeight:= SameText(Name, WORD_HEIGHT);
+    Ask.Target:= FTarget;
+    Name:= Ask.Component + '.' + Ask.Prop + '.' + Name;
+    Result:= FStored(Ask, pValue, Where);
+  end
+  else
+    Result:= IsWord(pIndex) and pConstants.FindNumber(Self, LowerCase(Text(First, pIndex - DOT_STEP)), Name, pHops, pValue, Where);
   if Result then
-    pOrigin:= pOrigin + (if pOrigin = '' then '' else ', ') + Format('%s = %d (%s)', [Tok(pIndex), pValue, Where]);
+    pOrigin:= pOrigin + (if pOrigin = '' then '' else ', ') + Format('%s = %d (%s)', [Name, pValue, Where]);
   Inc(pIndex);
+end;
+
+{ `MulDiv(A, B, C)`; pIndex is its name. }
+function TFontCodeUnit.MulDivAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+begin
+  Inc(pIndex, DOT_STEP);
+  var Times, Per: Integer;
+  Result:= SumAt(pIndex, pConstants, pHops, pOrigin, pValue) and (Tok(pIndex) = ',');
+  Inc(pIndex);
+  Result:= Result and SumAt(pIndex, pConstants, pHops, pOrigin, Times) and (Tok(pIndex) = ',');
+  Inc(pIndex);
+  Result:= Result and SumAt(pIndex, pConstants, pHops, pOrigin, Per) and (Tok(pIndex) = ')') and (Per <> 0);
+  Inc(pIndex);
+  if Result then
+    pValue:= MulDiv(pValue, Times, Per);
 end;
 
 { The number that every declaration of a constant gives; one that has another value, or none, makes it unknown. }
@@ -1031,24 +1083,30 @@ begin
   end;
 end;
 
+{ pLast is the last word of `Label1.Font.Size`, or `Size` alone inside `with Label1.Font do`. }
+function TFontCodeUnit.IsFontSize(pLast: Integer; out pProp, pComponent: string): Boolean;
+begin
+  if not MatchText(Tok(pLast), [WORD_SIZE, WORD_HEIGHT]) then
+    Exit(False);
+  var First:= ChainStart(pLast);
+  if (Tok(pLast - 1) <> '.') or not EndsText(WORD_FONT, Tok(pLast - DOT_STEP)) then
+    Exit((First = pLast) and FontOfWith(pLast, pProp, pComponent));
+  pProp:= Tok(pLast - DOT_STEP);
+  pComponent:= Owner(First, pLast - DOT_STEP - DOT_STEP);
+  Result:= True;
+end;
+
 { pIndex is `:=`: `Label1.Font.Size:= 7`, and `Size:= SMALL - 1` inside `with Label1.Font do`. }
 function TFontCodeUnit.SizeAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontSizePlace): Boolean;
 begin
   pPlace:= Default(TFontSizePlace);
   var Last:= pIndex - 1;
-  if not MatchText(Tok(Last), [WORD_SIZE, WORD_HEIGHT]) then
-    Exit(False);
+  Result:= IsFontSize(Last, pPlace.Prop, pPlace.Component);
+  if not Result then
+    Exit;
   pPlace.IsHeight:= SameText(Tok(Last), WORD_HEIGHT);
   pPlace.Line:= FTokens[Last].Line;
-  var First:= ChainStart(Last);
-  Result:= True;
-  if (Tok(Last - 1) = '.') and EndsText(WORD_FONT, Tok(Last - DOT_STEP)) then
-  begin
-    pPlace.Prop:= Tok(Last - DOT_STEP);
-    pPlace.Component:= Owner(First, Last - DOT_STEP - DOT_STEP);
-  end
-  else if (First <> Last) or not FontOfWith(Last, pPlace.Prop, pPlace.Component) then
-    Exit(False);
+  FTarget:= pPlace.Component;
   var At:= pIndex + 1;
   pPlace.Known:= SumAt(At, pConstants, 0, pPlace.Origin, pPlace.Value) and MatchText(Tok(At), END_WORDS);
   if not pPlace.Known then
@@ -1059,14 +1117,23 @@ begin
     pPlace.Origin:= Text(pIndex + 1, At - 1) + ', with ' + pPlace.Origin;
 end;
 
-function TFontCodeUnit.SizePlaces(const pConstants: TFontConstants): TArray<TFontSizePlace>;
+function TFontCodeUnit.SizePlaces(const pConstants: TFontConstants; const pStored: TStoredFontSize): TArray<TFontSizePlace>;
 begin
   Result:= nil;
-  for var I:= 0 to High(FTokens) do
-  begin
-    var Place: TFontSizePlace;
-    if (Tok(I) = ASSIGN_SIGN) and SizeAt(I, pConstants, Place) then
-      Result:= Result + [Place];
+  { pStored may call SizePlaces itself }
+  var Outer: TStoredFontSize:= FStored;
+  var OuterTarget:= FTarget;
+  FStored:= pStored;
+  try
+    for var I:= 0 to High(FTokens) do
+    begin
+      var Place: TFontSizePlace;
+      if (Tok(I) = ASSIGN_SIGN) and SizeAt(I, pConstants, Place) then
+        Result:= Result + [Place];
+    end;
+  finally
+    FStored:= Outer;
+    FTarget:= OuterTarget;
   end;
 end;
 

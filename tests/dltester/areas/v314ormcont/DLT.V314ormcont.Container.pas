@@ -128,8 +128,7 @@ type
     /// <param name="pLine">The line.</param>
     /// <param name="pReason">Part of the answer.</param>
     [Test]
-    [TestCase('Align', 'Align = alTop|uMain.dfm:27  the container sets Align', '|')]
-    [TestCase('Anchors', 'Anchors = [akTop, akRight]|uMain.dfm:27  the container sets Anchors', '|')]
+    [TestCase('Align', 'Align = alTop|uMain.dfm:22  Box has Align, and Delphi puts it at another place than the file says', '|')]
     [TestCase('Event', 'OnClick = SaveClick|uMain.dfm:27  the container has an event', '|')]
     [TestCase('Hidden', 'Visible = False|uMain.dfm:27  the container sets Visible', '|')]
     [TestCase('Disabled', 'Enabled = False|uMain.dfm:27  the container sets Enabled', '|')]
@@ -155,7 +154,7 @@ type
     [TestCase('Link', 'PixelsPerInch = 96|ActiveControl = Box|uMain.dfm:13  MainForm.ActiveControl names the container', '|')]
     [TestCase('Stored', 'Interval = 9|Names.Strings = (''Box.Width'')|a string of Ticker.Names.Strings can stand for the container', '|')]
     [TestCase('Inherited', 'object MainForm|inherited MainForm|the form inherits from another form', '|')]
-    [TestCase('ChildAlign', 'Width = 49+|Width = 49+Align = alTop+|uMain.dfm:40  Title gets its place from Align', '|')]
+    [TestCase('ChildAlign', 'Width = 49+|Width = 49+Align = alTop+|uMain.dfm:36  Title has Align, and Delphi puts it at another place', '|')]
     [TestCase('ChildOutside', 'Left = 270|Left = 281|uMain.dfm:56  Dot reaches over the edge of the container', '|')]
     [TestCase('Group', 'object Dot: TShape+|object Dot: TSpeedButton+GroupIndex = 1+|uMain.dfm:57  Dot has a GroupIndex', '|')]
     [TestCase('Unknown', 'object Dot: TShape|object Dot: TStrange|uMain.dfm:56  the class TStrange of Dot is not known', '|')]

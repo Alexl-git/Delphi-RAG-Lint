@@ -5,11 +5,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.16.0 -- unreleased
 
+### Forms
+- **form-remove-container** takes away containers with `Align` and `Anchors`, and containers whose controls have them: the controls get the values that keep them at the same pixels at every size of the form. When a place cannot be calculated, the answer says why. `TRzPanel` of Raize is new.
+- **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.
+- The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
+
 ### Editor and engine
 - **The 32-bit engine can use 4 GB of addresses** instead of 2, so larger projects fit. Its findings are those of the 64-bit engine.
 - **A command that runs out of memory never looks finished.** It says `FATAL: out of memory` and ends with exit code 3, and the 32-bit engine names the 64-bit one. Before, `query find --decl-contains` could print a part of its matches with exit code 0, and other commands could end with 1, which means "nothing found".
 - `query find --decl-contains` needs less memory: 0.4 instead of 1.1 GB on the index of the whole library (32-bit), 0.5 instead of 1.3 GB (64-bit).
 - 32-bit engine: `index --workers` with a high number no longer ends with `Thread creation error`; it takes at most 8 workers.
+- 32-bit engine: `hover` and `check-init` on a large index are fast again. An index of 965 MB did not fit into 2 GB of addresses and was read piece by piece: a hover took 12 seconds, now 2.4.
 - `lsp --proxy`: a DelphiLSP that does not end after the editor has closed the session is ended after 30 seconds (120 seconds when the editor did not ask for a shutdown). Before, the proxy waited for it without a limit and stayed in memory.
 
 ## v2.15.0 -- 2026-12-31

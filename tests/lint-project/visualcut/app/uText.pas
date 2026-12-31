@@ -34,7 +34,7 @@ type
     OkHidden: TLabel;
     OkNoFont: TLabel;
     OkInCode: TLabel;
-    OkFontInCode: TLabel;
+    HitFontInCode: TLabel;
     OkWith: TLabel;
     OkHanded: TLabel;
     OkFromOther: TLabel;
@@ -67,7 +67,7 @@ begin
   { HitWidth.Caption := a comment is no code }
   OkInCode.Caption := AText;
   (FindComponent(Name) as TLabel).Caption:= Name; { so any label can have any text }
-  Self.OkFontInCode.Font.Height := -8;
+  Self.HitFontInCode.Font.Height := -8;
   with OkWith do
     Caption := AText;
   Translate(OkHanded);

@@ -21,7 +21,7 @@ uses
 type
   /// <summary>One property of a control that stays: a new value, a new line, or no line any more.</summary>
   TContainerChange = record
-    /// <summary>The control; '' for the form.</summary>
+    /// <summary>The control.</summary>
     Control: string;
     /// <summary>The property as the form file writes it.</summary>
     Prop: string;
@@ -75,7 +75,6 @@ implementation
 uses
   System.Classes,
   System.Generics.Collections,
-  System.IOUtils,
   System.Math,
   System.StrUtils,
   System.Types,
@@ -86,6 +85,7 @@ uses
   DRagLint.Index.Freshness,
   DRagLint.Query.NamedInStrings,
   DRagLint.Refactor.DeleteComponent,
+  DRagLint.Refactor.RemoveContainerPlace,
   DRagLint.Storage.SQLite,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model;
@@ -97,21 +97,38 @@ const
   KIND_OBJECT = 'object';
   KIND_INLINE = 'inline';
   FONT_PREFIX = 'Font.';
+  RAIZE_PANEL = 'TRzPanel';
   { the measured ones: their children stand at (0, 0) of the control when it has no border }
-  CONTAINER_CLASSES: array[0..1] of string = ('TPanel', 'TGroupBox');
+  CONTAINER_CLASSES: array[0..2] of string = ('TPanel', 'TGroupBox', RAIZE_PANEL);
+  { their background and their margins come from a skin or a look, which the form file does not hold }
+  SKINNED_CONTAINERS: array[0..4] of string = ('TcxGroupBox', 'TdxPanel', 'TcxDBGroupBox', 'TdxLayoutControl', 'TcxScrollBox');
+  { what only a Raize panel has; it ends with the panel }
+  RAIZE_PROPS: array[0..16] of string = ('BorderInner', 'BorderOuter', 'BorderSides', 'BorderColor', 'BorderHighlight', 'BorderShadow', 'FlatColor', 'FlatColorAdjustment',
+    'AlignmentVertical', 'TextMargin', 'TextMarginVertical', 'WordWrap', 'GridColor', 'GridStyle', 'GridXSize', 'GridYSize', 'ShowGrid');
+  { the width of a Raize frame, TRzCustomPanel.FixClientRect: one line, BevelWidth, or two lines }
+  RAIZE_THIN = 'fsFlat';
+  RAIZE_BEVEL: array[0..1] of string = ('fsStatus', 'fsPopup');
+  RAIZE_THICK: array[0..7] of string = ('fsGroove', 'fsBump', 'fsLowered', 'fsRaised', 'fsButtonDown', 'fsButtonUp', 'fsFlatBold', 'fsFlatRounded');
   { controls that leave their children where the numbers say }
-  PLAIN_PARENTS: array[0..2] of string = ('TPanel', 'TGroupBox', 'TTabSheet');
+  PLAIN_PARENTS: array[0..3] of string = ('TPanel', 'TGroupBox', 'TTabSheet', RAIZE_PANEL);
   FORM_ANCESTORS: array[0..1] of string = ('TForm', 'TFrame');
   { end with the container and have no effect on what is inside }
-  OWN_PROPS: array[0..24] of string = ('Left', 'Top', 'Width', 'Height', 'Caption', 'ShowCaption', 'TabOrder', 'Alignment', 'VerticalAlignment', 'BevelInner',
+  OWN_PROPS: array[0..27] of string = ('Align', 'Anchors', 'AlignWithMargins', 'Left', 'Top', 'Width', 'Height', 'Caption', 'ShowCaption', 'TabOrder', 'Alignment', 'VerticalAlignment', 'BevelInner',
     'BevelOuter', 'BevelWidth', 'BorderWidth', 'BevelEdges', 'Color', 'ParentColor', 'ParentFont', 'ParentBackground', 'FullRepaint', 'UseDockManager', 'DesignSize',
     'ExplicitLeft', 'ExplicitTop', 'ExplicitWidth', 'ExplicitHeight');
   { end with it as long as they have this value }
-  OWN_VALUES: array[0..11, 0..1] of string = (('Align', 'alNone'), ('Anchors', '[akLeft,akTop]'), ('AutoSize', 'False'), ('BevelKind', 'bkNone'), ('BorderStyle', 'bsNone'),
+  OWN_VALUES: array[0..9, 0..1] of string = (('AutoSize', 'False'), ('BevelKind', 'bkNone'), ('BorderStyle', 'bsNone'),
     ('Enabled', 'True'), ('Visible', 'True'), ('TabStop', 'False'), ('Tag', '0'), ('Locked', 'False'), ('DoubleBuffered', 'False'), ('ParentDoubleBuffered', 'True'));
   FONT_PROPS: array[0..4] of string = ('Font.Charset', 'Font.Color', 'Font.Height', 'Font.Name', 'Font.Style');
   PLACE_PROPS: array[0..3] of string = ('Left', 'Top', 'Width', 'Height');
-  DEFAULT_ANCHORS = '[akLeft,akTop]';
+  PROP_ALIGN = 'Align';
+  PROP_ANCHORS = 'Anchors';
+  PROP_AUTOSIZE = 'AutoSize';
+  VALUE_TRUE = 'True';
+  VALUE_FALSE = 'False';
+  VCL_MARGIN = 3; { of every side, when the file names none }
+  { a parent whose room for docked controls is not known: no docked control fits into it }
+  NO_ROOM: TRect = (Left: -9999; Top: -9999; Right: -9999; Bottom: -9999);
   DEFAULT_COLOUR = 'clBtnFace';
   DESIGN_PIXELS = '96';
   { a click in the container reaches its parent afterwards }
@@ -163,6 +180,7 @@ type
     FFacts: TFormFacts; { of the form at hand }
     FChanged: TArray<string>;
     FFound: TList<TContainerObstacle>;
+    FDocked: TArray<string>; { controls that must not move while the program runs, or the others follow }
     FDeclared: TDictionary<string, string>; { class, lower case -> the unit of the project that declares it }
     function IsAsked(const pPath: string): Boolean;
     function IsContainer(pObject: Integer): Boolean;
@@ -178,6 +196,19 @@ type
     procedure ChildObstacles(pObject, pChild: Integer);
     procedure SiblingObstacles(pObject: Integer);
     procedure FontChanges(pObject, pChild: Integer; var pPlan: TContainerPlan);
+    function DockOf(pObject: Integer): string;
+    function IsDockedIn(pParent: Integer): Boolean;
+    function HasPlace(pObject: Integer): Boolean;
+    function TryPlaced(pObject: Integer; out pPlaced: TPlacedControl): Boolean;
+    function MarginsOf(pObject: Integer): TRect;
+    function TryRaizeInset(pObject: Integer; out pInset: TRect): Boolean;
+    function InsetOf(pObject: Integer; out pInset: TRect): string;
+    function TryBeside(pObject: Integer; var pRoom: TContainerRoom; out pObjects: TArray<Integer>): Boolean;
+    function TryRoom(pObject: Integer; out pRoom: TContainerRoom; out pBeside: TArray<Integer>): Boolean;
+    function RestlessWhy(pObject: Integer): string;
+    procedure DockedObstacles(const pObjects: TArray<Integer>);
+    procedure NewAlign(pChild: Integer; const pOld, pNew: TPlacedControl; var pPlan: TContainerPlan);
+    procedure LayoutChanges(pObject: Integer; var pPlan: TContainerPlan);
     procedure PlaceChanges(pObject, pChild: Integer; var pPlan: TContainerPlan);
     procedure TabChanges(pObject: Integer; var pPlan: TContainerPlan);
     procedure AddNotes(pObject: Integer; var pPlan: TContainerPlan);
@@ -437,8 +468,11 @@ begin
   var Item:= FFacts.Doc.Objects[pObject];
   if Item.Kind <> KIND_OBJECT then
     AddInForm(FFacts.ObjectLine(pObject), Format('the container is %s from another form', [Item.Kind]));
-  if not MatchText(Item.ObjClass, CONTAINER_CLASSES) then
-    AddInForm(FFacts.ObjectLine(pObject), Format('where a %s puts its controls is not known here; only %s are taken away', [Item.ObjClass, string.Join(' and ', CONTAINER_CLASSES)]))
+  if MatchText(Item.ObjClass, SKINNED_CONTAINERS) then
+    AddInForm(FFacts.ObjectLine(pObject), Format('the background and the inner margins of a %s come from its skin, so how its controls look and where they stand without it is not known; only %s are taken away',
+      [Item.ObjClass, string.Join(', ', CONTAINER_CLASSES)]))
+  else if not MatchText(Item.ObjClass, CONTAINER_CLASSES) then
+    AddInForm(FFacts.ObjectLine(pObject), Format('where a %s puts its controls is not known here; only %s are taken away', [Item.ObjClass, string.Join(', ', CONTAINER_CLASSES)]))
   else
   begin
     var Home:= DeclaredHere(Item.ObjClass);
@@ -448,7 +482,7 @@ begin
   for var Prop in Item.Props do
   begin
     var Why:= WhyKept(Prop.Name, FFacts.Value(pObject, Prop.Name));
-    if Why <> '' then
+    if (Why <> '') and not (SameText(Item.ObjClass, RAIZE_PANEL) and MatchText(Prop.Name, RAIZE_PROPS)) then
       AddInForm(FFacts.LineAt(Prop.Start), Why);
   end;
   var Number: Integer;
@@ -512,7 +546,7 @@ begin
   Result:= pFacts.Value(pObject, 'Color');
   if Result <> '' then
     Exit;
-  if (pObject > 0) and (SameText(pFacts.Value(pObject, 'ParentColor'), 'True') or not SameText(pFacts.Doc.Objects[pObject].ObjClass, 'TPanel')) then
+  if (pObject > 0) and (SameText(pFacts.Value(pObject, 'ParentColor'), 'True') or not MatchText(pFacts.Doc.Objects[pObject].ObjClass, ['TPanel', RAIZE_PANEL])) then
     Exit(ColourOf(pFacts, pFacts.Doc.Objects[pObject].Parent));
   Result:= DEFAULT_COLOUR;
 end;
@@ -625,8 +659,6 @@ begin
     AddInForm(Line, Format('%s is a radio button, and its parent is its group', [Item.Name]));
   if not MatchText(FFacts.Value(pChild, 'GroupIndex'), ['', '0']) then
     AddInForm(FFacts.PropLine(pChild, 'GroupIndex'), Format('%s has a GroupIndex, and its parent is its group', [Item.Name]));
-  if not MatchText(FFacts.Value(pChild, 'Align'), ['', 'alNone']) then
-    AddInForm(FFacts.PropLine(pChild, 'Align'), Format('%s gets its place from Align', [Item.Name]));
   for var Prop in Item.Props do
     if StartsText('EditLabel.', Prop.Name) or MatchText(Prop.Name, ['BiDiMode', 'ParentBiDiMode', 'AnchorX', 'AnchorY', 'OnPaint']) and not SameText(Item.ObjClass, 'TPaintBox') then
     begin
@@ -711,10 +743,287 @@ begin
     if FFacts.Number(pObject, Prop, Outer) and FFacts.Number(pChild, Prop, Inner) and (Outer <> 0) then
       pPlan.Changes:= pPlan.Changes + [ChangeOf(Name, Prop, FFacts.PropLine(pChild, Prop), IntToStr(Inner), IntToStr(Inner + Outer))];
   end;
-  { the container keeps its size for ever, so a control tied to its right side stands as still as one tied to the left; in the new parent it would move }
-  var Anchors:= FFacts.Value(pChild, 'Anchors');
-  if (Anchors <> '') and not SameText(Anchors, DEFAULT_ANCHORS) then
-    pPlan.Changes:= pPlan.Changes + [ChangeOf(Name, 'Anchors', FFacts.PropLine(pChild, 'Anchors'), Anchors, '')];
+end;
+
+{ ---------- Align and Anchors ---------- }
+
+{ alNone for a control that is not docked; '' when the class has a default that is not known. }
+function TPlanner.DockOf(pObject: Integer): string;
+begin
+  var Visual:= FFacts.VisualOf(pObject);
+  Result:= if Visual = nil then FFacts.Value(pObject, PROP_ALIGN) else Visual.Align;
+end;
+
+{ Is the object itself or a control in it docked, or could it be? }
+function TPlanner.IsDockedIn(pParent: Integer): Boolean;
+begin
+  Result:= not SameText(DockOf(pParent), ALIGN_NONE);
+  for var Child in FFacts.ChildrenOf(pParent) do
+    Result:= Result or not SameText(DockOf(Child), ALIGN_NONE);
+end;
+
+function TPlanner.MarginsOf(pObject: Integer): TRect;
+begin
+  Result:= TRect.Empty;
+  if not SameText(FFacts.Value(pObject, 'AlignWithMargins'), VALUE_TRUE) then
+    Exit;
+  Result:= Rect(VCL_MARGIN, VCL_MARGIN, VCL_MARGIN, VCL_MARGIN);
+  var Side: Integer;
+  if FFacts.Number(pObject, 'Margins.Left', Side) then
+    Result.Left:= Side;
+  if FFacts.Number(pObject, 'Margins.Top', Side) then
+    Result.Top:= Side;
+  if FFacts.Number(pObject, 'Margins.Right', Side) then
+    Result.Right:= Side;
+  if FFacts.Number(pObject, 'Margins.Bottom', Side) then
+    Result.Bottom:= Side;
+end;
+
+{ False when a number is not in the file; ContainerObstacles and ChildObstacles say which. }
+function TPlanner.HasPlace(pObject: Integer): Boolean;
+begin
+  Result:= True;
+  var Number: Integer;
+  for var Name in PLACE_PROPS do
+    Result:= Result and FFacts.Number(pObject, Name, Number);
+end;
+
+{ The control as numbers; False with an obstacle when the file does not say enough. }
+function TPlanner.TryPlaced(pObject: Integer; out pPlaced: TPlacedControl): Boolean;
+begin
+  Result:= False;
+  pPlaced:= Default(TPlacedControl);
+  var Item:= FFacts.Doc.Objects[pObject];
+  var Visual:= FFacts.VisualOf(pObject);
+  if (Visual = nil) or not Visual.Bounds.Known then
+    AddInForm(FFacts.ObjectLine(pObject), Format('the place of %s is not known', [Item.Name]))
+  else if not TryPlaceAlign(Visual.Align, pPlaced.Align) then
+    AddInForm(FFacts.PropLine(pObject, PROP_ALIGN), if Visual.Align = '' then Format('%s: %s has no Align in the file, and the default of its class is not known', [Item.Name, Item.ObjClass])
+      else Format('%s has Align = %s, and its place is calculated by code', [Item.Name, Visual.Align]))
+  else if (pPlaced.Align <> paNone) and Visual.Has(PROP_ANCHORS) and (Visual.Anchors <> ANCHORS_OF_ALIGN[pPlaced.Align]) then
+    AddInForm(FFacts.PropLine(pObject, PROP_ANCHORS), Format('%s has Align and Anchors that do not fit together', [Item.Name]))
+  else if (pPlaced.Align <> paNone) and SameText(FFacts.Value(pObject, 'Visible'), VALUE_FALSE) then
+    AddInForm(FFacts.PropLine(pObject, 'Visible'), Format('%s is hidden and has Align; its place, and that of the controls beside it, is found when it is shown', [Item.Name]))
+  else
+    Result:= True;
+  if not Result then
+    Exit;
+  pPlaced.Anchors:= Visual.Anchors;
+  pPlaced.Place:= Visual.Bounds.Rect;
+  pPlaced.Margins:= MarginsOf(pObject);
+end;
+
+{ The room a Raize panel keeps free on each side: its two frames, the border and the padding. False when the file has a value that is not known here. }
+function TPlanner.TryRaizeInset(pObject: Integer; out pInset: TRect): Boolean;
+
+  function NumberOr(const pName: string; pDefault: Integer): Integer;
+  begin
+    if not FFacts.Number(pObject, pName, Result) then
+      Result:= pDefault;
+  end;
+
+  function FrameWidth(const pName, pDefault: string): Integer;
+  begin
+    var Style:= FFacts.Value(pObject, pName);
+    if Style = '' then
+      Style:= pDefault;
+    Result:= if SameText(Style, 'fsNone') then 0 else if SameText(Style, RAIZE_THIN) then 1 else if MatchText(Style, RAIZE_BEVEL) then NumberOr('BevelWidth', 1)
+      else if MatchText(Style, RAIZE_THICK) then 2 else -1;
+  end;
+
+begin
+  var Outer:= FrameWidth('BorderOuter', 'fsRaised');
+  var Within:= FrameWidth('BorderInner', 'fsNone');
+  Result:= (Outer >= 0) and (Within >= 0);
+  if not Result then
+    Exit;
+  var Sides:= FFacts.Value(pObject, 'BorderSides');
+  var HasAll: Boolean:= Sides = '';
+  var Edge:= NumberOr('BorderWidth', 0);
+  pInset.Left:= Edge + NumberOr('Padding.Left', 0) + (if HasAll or ContainsText(Sides, 'sdLeft') then Outer + Within else 0);
+  pInset.Top:= Edge + NumberOr('Padding.Top', 0) + (if HasAll or ContainsText(Sides, 'sdTop') then Outer + Within else 0);
+  pInset.Right:= Edge + NumberOr('Padding.Right', 0) + (if HasAll or ContainsText(Sides, 'sdRight') then Outer + Within else 0);
+  pInset.Bottom:= Edge + NumberOr('Padding.Bottom', 0) + (if HasAll or ContainsText(Sides, 'sdBottom') then Outer + Within else 0);
+end;
+
+{ How far the room for docked controls lies inside the client area; the answer is the reason when that is not known. }
+function TPlanner.InsetOf(pObject: Integer; out pInset: TRect): string;
+begin
+  Result:= '';
+  pInset:= NO_ROOM;
+  if SameText(FFacts.Doc.Objects[pObject].ObjClass, RAIZE_PANEL) and TryRaizeInset(pObject, pInset) then
+    Exit;
+  var Visual:= FFacts.VisualOf(pObject);
+  if not Visual.Inner.Known or not Visual.Client.Known then
+    Exit(Visual.Inner.Why);
+  var Client:= Visual.Client.Rect;
+  var Inner:= Visual.Inner.Rect;
+  pInset:= Rect(Inner.Left - Client.Left, Inner.Top - Client.Top, Client.Right - Inner.Right, Client.Bottom - Inner.Bottom);
+end;
+
+{ The controls beside the container; they matter only when something is docked. }
+function TPlanner.TryBeside(pObject: Integer; var pRoom: TContainerRoom; out pObjects: TArray<Integer>): Boolean;
+begin
+  Result:= True;
+  pObjects:= nil;
+  for var Sibling in FFacts.ChildrenOf(FFacts.Doc.Objects[pObject].Parent) do
+  begin
+    if Sibling = pObject then
+    begin
+      pRoom.BoxAt:= Length(pObjects);
+      Continue;
+    end;
+    if SameText(DockOf(Sibling), ALIGN_NONE) or (FactsOf(Sibling).Role = vrNonVisual) or (FactsOf(Sibling).Role = vrUnknown) and
+      (FFacts.PropAt(Sibling, 'Width') < 0) and (FFacts.PropAt(Sibling, PROP_ALIGN) < 0) then
+      Continue; { it moves by its anchors only, with or without the container }
+    var Placed: TPlacedControl;
+    if TryPlaced(Sibling, Placed) then
+    begin
+      pRoom.Beside:= pRoom.Beside + [Placed];
+      pObjects:= pObjects + [Sibling];
+    end
+    else
+      Result:= False;
+  end;
+end;
+
+function TPlanner.TryRoom(pObject: Integer; out pRoom: TContainerRoom; out pBeside: TArray<Integer>): Boolean;
+begin
+  pRoom:= Default(TContainerRoom);
+  pBeside:= nil;
+  var Parent:= FFacts.Doc.Objects[pObject].Parent;
+  var Around:= FFacts.VisualOf(Parent);
+  if (Around = nil) or not Around.Client.Known or not MatchText(FFacts.Doc.Objects[pObject].ObjClass, CONTAINER_CLASSES) then
+    Exit(False); { ParentObstacles and ContainerObstacles say why }
+  Result:= HasPlace(pObject) and TryPlaced(pObject, pRoom.Box);
+  for var Child in FFacts.ChildrenOf(pObject) do
+  begin
+    var Placed: TPlacedControl;
+    Result:= HasPlace(Child) and TryPlaced(Child, Placed) and Result;
+    pRoom.Inside:= pRoom.Inside + [Placed];
+  end;
+  if not Result then
+    Exit;
+  pRoom.Size:= Around.Client.Rect.BottomRight;
+  var Why:= InsetOf(Parent, pRoom.Inset);
+  if (Why <> '') and (pRoom.Box.Align <> paNone) then
+  begin
+    AddInForm(FFacts.ObjectLine(pObject), 'the container has Align, and the room for it is not known: ' + Why);
+    Exit(False);
+  end;
+  if (Why = '') and IsDockedIn(pObject) and not TryBeside(pObject, pRoom, pBeside) then
+    Exit(False);
+  Why:= InsetOf(pObject, pRoom.BoxInset);
+  if Why <> '' then
+    for var I:= 0 to High(pRoom.Inside) do
+      if pRoom.Inside[I].Align <> paNone then
+      begin
+        var Child:= FFacts.ChildrenOf(pObject)[I];
+        AddInForm(FFacts.PropLine(Child, PROP_ALIGN), Format('%s has Align, and the room for it is not known: %s', [FFacts.Doc.Objects[Child].Name, Why]));
+        Exit(False);
+      end;
+end;
+
+{ Why a docked control can take more or less room without a word in the code; '' = it does not. }
+function TPlanner.RestlessWhy(pObject: Integer): string;
+begin
+  Result:= '';
+  var Item:= FFacts.Doc.Objects[pObject];
+  var Visual:= FFacts.VisualOf(pObject);
+  if ContainsText(Item.ObjClass, 'Splitter') then
+    Exit(Format('the user moves %s, and the controls docked beside it follow', [Item.Name]));
+  if Visual.Has('Action') then
+    Exit(Format('an action can hide %s, and the controls docked beside it follow', [Item.Name]));
+  var Sizes: string;
+  if not Visual.TextOrDefault(PROP_AUTOSIZE, Sizes) or not SameText(Sizes, VALUE_TRUE) or (Visual.Facts.Role = vrEdit) then
+    Exit;
+  if (Visual.Facts.Role <> vrLabel) or SameText(FFacts.Value(pObject, 'WordWrap'), VALUE_TRUE) or MatchText(Visual.Align, ['alLeft', 'alRight']) then
+    Result:= Format('%s sets its own size, and the controls docked beside it follow', [Item.Name]);
+end;
+
+{ The places are right as long as each of these keeps its size. }
+procedure TPlanner.DockedObstacles(const pObjects: TArray<Integer>);
+begin
+  for var Obj in pObjects do
+  begin
+    var Why:= RestlessWhy(Obj);
+    if Why <> '' then
+      AddInForm(FFacts.ObjectLine(Obj), Why);
+    FDocked:= FDocked + [FFacts.Doc.Objects[Obj].Name];
+  end;
+end;
+
+{ Another Align for a control: allowed when nothing but its place depends on it. }
+procedure TPlanner.NewAlign(pChild: Integer; const pOld, pNew: TPlacedControl; var pPlan: TContainerPlan);
+begin
+  var Item:= FFacts.Doc.Objects[pChild];
+  var Visual:= FFacts.VisualOf(pChild);
+  var Line:= FFacts.ObjectLine(pChild);
+  var IsRow: Boolean:= (pOld.Align in [paTop, paBottom]) and (pNew.Align in [paTop, paBottom, paNone]);
+  var Usual: string;
+  if (Visual.Facts.Role = vrBar) or Visual.Facts.DefaultOf(PROP_ALIGN, Usual) and not SameText(Usual, ALIGN_NONE) then
+    AddInForm(Line, Format('%s: %s would need another Align, and what it does then is not known', [Item.Name, Item.ObjClass]));
+  for var Prop in Item.Props do
+    if StartsText('Constraints.', Prop.Name) or SameText(Prop.Name, 'IntegralHeight') and not SameText(FFacts.Value(pChild, Prop.Name), VALUE_FALSE) then
+      AddInForm(FFacts.LineAt(Prop.Start), Format('%s has Align and sets %s; without the Align it could take another size', [Item.Name, Prop.Name]));
+  if ContainsText(Item.ObjClass, 'Combo') and not IsRow then
+    AddInForm(Line, Format('%s sets its own height when it does not fill the container', [Item.Name]));
+  var Sizes: string;
+  var IsSizing: Boolean:= if Visual.TextOrDefault(PROP_AUTOSIZE, Sizes) then SameText(Sizes, VALUE_TRUE) else Visual.Facts.Publishes(PROP_AUTOSIZE) = vaYes;
+  if IsSizing and not (IsRow and (Visual.Facts.Role = vrEdit)) then
+    if (Visual.Facts.Role = vrLabel) and not SameText(FFacts.Value(pChild, 'WordWrap'), VALUE_TRUE) then
+      pPlan.Changes:= pPlan.Changes + [ChangeOf(Item.Name, PROP_AUTOSIZE, FFacts.PropLine(pChild, PROP_AUTOSIZE), FFacts.Value(pChild, PROP_AUTOSIZE), VALUE_FALSE)]
+    else
+      AddInForm(Line, Format('%s sets its own size when it does not fill the container', [Item.Name]));
+  pPlan.Changes:= pPlan.Changes + [ChangeOf(Item.Name, PROP_ALIGN, FFacts.PropLine(pChild, PROP_ALIGN), FFacts.Value(pChild, PROP_ALIGN),
+    if pNew.Align = paNone then '' else AlignText(pNew.Align))];
+end;
+
+{ Align and Anchors of the controls, so that they stand at the same pixels at every size of the parent. }
+procedure TPlanner.LayoutChanges(pObject: Integer; var pPlan: TContainerPlan);
+begin
+  FDocked:= nil;
+  var Room: TContainerRoom;
+  var Beside: TArray<Integer>;
+  if not TryRoom(pObject, Room, Beside) then
+    Exit;
+  var Children:= FFacts.ChildrenOf(pObject);
+  var Wrong: Integer;
+  var IsInside: Boolean;
+  if not Room.IsAsStored(Wrong, IsInside) then
+  begin
+    var Obj:= if IsInside then Children[Wrong] else if Wrong < 0 then pObject else Beside[Wrong];
+    AddInForm(FFacts.ObjectLine(Obj), Format('%s has Align, and Delphi puts it at another place than the file says', [FFacts.Doc.Objects[Obj].Name]));
+    Exit;
+  end;
+  var New: TArray<TPlacedControl>;
+  var IsSteady: Boolean;
+  if not Room.TryWithout(New, IsSteady) then
+  begin
+    AddInForm(FFacts.ObjectLine(pObject), if (Room.Box.Align <> paNone) and (Beside <> nil) then
+      'the container has Align, and without it the controls docked beside it would take its room'
+      else 'a control of the container keeps to the middle of it, and no Align or Anchors in the parent do the same');
+    Exit;
+  end;
+  if not IsSteady then
+  begin
+    var Docked:= Beside;
+    for var I:= 0 to High(Children) do
+      if Room.Inside[I].Align <> paNone then
+        Docked:= Docked + [Children[I]];
+    DockedObstacles(Docked);
+  end;
+  for var I:= 0 to High(Children) do
+  begin
+    if New[I].Align <> Room.Inside[I].Align then
+      NewAlign(Children[I], Room.Inside[I], New[I], pPlan);
+    var Old:= FFacts.Value(Children[I], PROP_ANCHORS);
+    var IsDefault: Boolean:= (New[I].Align <> paNone) or (New[I].Anchors = STILL_ANCHORS);
+    if (New[I].Align = Room.Inside[I].Align) and (New[I].Anchors = Room.Inside[I].Anchors) or IsDefault and (Old = '') then
+      Continue;
+    pPlan.Changes:= pPlan.Changes + [ChangeOf(FFacts.Doc.Objects[Children[I]].Name, PROP_ANCHORS, FFacts.PropLine(Children[I], PROP_ANCHORS), Old,
+      if IsDefault then '' else AnchorsText(New[I].Anchors))];
+  end;
 end;
 
 { A control without a font of its own had the one of the container. }
@@ -808,7 +1117,7 @@ begin
   Result.Around:= if Doc.Objects[pObject].Parent = 0 then '' else Doc.Objects[Doc.Objects[pObject].Parent].Name;
   { a panel keeps its colour unless the form file says something else, a group box follows }
   var Follows:= FFacts.Value(pObject, 'ParentColor');
-  Result.OwnColour:= SameText(Follows, 'False') or (Follows = '') and ((FFacts.PropAt(pObject, 'Color') >= 0) or SameText(Doc.Objects[pObject].ObjClass, 'TPanel'));
+  Result.OwnColour:= SameText(Follows, 'False') or (Follows = '') and ((FFacts.PropAt(pObject, 'Color') >= 0) or MatchText(Doc.Objects[pObject].ObjClass, ['TPanel', RAIZE_PANEL]));
   Result.ContainerClass:= Doc.Objects[pObject].ObjClass;
   for var I:= 1 to High(Doc.Objects) do
     if Doc.Objects[I].Name <> '' then
@@ -847,11 +1156,14 @@ begin
     PlaceChanges(pObject, Child, Plan);
     FontChanges(pObject, Child, Plan);
   end;
+  LayoutChanges(pObject, Plan);
   TabChanges(pObject, Plan);
   FFound.AddRange(FCode.InOwnUnit(Names));
   { these read the whole project, so only for a container that is still in question }
   if FFound.Count = 0 then
     FFound.AddRange(FCode.InOtherUnits(Names));
+  if (FFound.Count = 0) and (FDocked <> nil) then
+    FFound.AddRange(FCode.WhereDockedMove(Names, FDocked));
   if FFound.Count = 0 then
   begin
     for var Place in NamedInStringsOf((FCtx.Store as TSQLiteSymbolStore).GetConnection, Names.Container, nil) do

@@ -55,13 +55,13 @@ uses
   System.StrUtils,
   System.Character,
   Winapi.Windows,
-  DRagLint.Core.Encoding,
   DRagLint.Report.FontCode,
   DRagLint.Report.FontMeter, // dl:unit DRagLint.Report.FontMeter accepted -- the limit is declared with the meter
   DRagLint.Report.FontsInstalled,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.V300.VisualRun,
+  DRagLint.V312.FontSizeInCode,
   DRagLint.V312.LoadedFonts,
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.MissingFonts,
@@ -82,7 +82,6 @@ const
   CAPTION_POINTS = 18;
   { a name and a size this many lines apart belong to one font }
   SAME_FONT_LINES = 8;
-  OWN_FONTS: array[0..2] of string = ('Style.Font.', 'Font.', 'TitleFont.');
   HEADING_WORDS: array[0..2] of string = ('Display', 'Heading', 'Banner');
   CAPTION_WORDS: array[0..1] of string = ('Small', 'Caption');
   { a sign is no text }
@@ -92,12 +91,8 @@ const
   SMALL_ON_PURPOSE: array[0..8] of string = ('copyright', '(c)', #$00A9, 'version', 'all rights reserved', 'disclaimer', 'legal', 'license', 'licence');
   TEXT_ROLES = [vrLabel, vrStaticText, vrDataText, vrEdit, vrButton, vrCheck, vrGroup];
   NO_TEXT_ROLES = [vrNonVisual, vrDecoration, vrReport];
-  SQL_CODE = 'SELECT DISTINCT f.path FROM refs r JOIN files f ON f.id = r.file_id WHERE LOWER(r.name_text) IN (''size'', ''height'', ''name'') ' +
-    'AND LOWER(COALESCE(r.receiver_text, '''')) LIKE ''%font'' ORDER BY f.path';
   MSG_SMALL = '%s %s pt in %d control(s) (%s): its %s are %d pixels high at 96 dpi, those of Tahoma 8 are %d.%s';
   MSG_SMALL_CODE = 'The code gives %s the font %s in %s pt: its small letters are %d pixels high at 96 dpi, those of Tahoma 8 are %d.%s';
-  SQL_CONSTANT = 'SELECT DISTINCT f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''const'' AND s.name = :p0 COLLATE NOCASE ' +
-    'ORDER BY f.path';
   MSG_FROM = ' The size is %s.';
   MSG_BETTER = ' %s %d pt gives %d.';
   MSG_TRY = ' What then no longer fits: drag-lint form-check "%s" --font-change "%s:%d=%s:%d".';
@@ -141,23 +136,17 @@ type
     Where: TArray<string>; { forms and units }
   end;
 
-  TCheck = class  // dl:ok high-response@62d0 -- 2026-12-28 FONTSIZE312: four rules share one pass over the form; two classes would read it twice
+  TCheck = class
   strict private
     FCtx: TV151ProjectCtx;
     FHold: IVisualRunHold;
     FRun: TVisualRun; { of FHold }
     FMeter: TFontMeter;
     FHere: TFontLookup;
-    FIndex: TIndexReader;
     FFindings: TList<TLintFinding>;
-    FUnits: TObjectList<TFontCodeUnit>;
-    FConstants: TFontConstants;
+    FCode: TFontSizesInCode;
     FAbsent: TList<TAbsent>;
     procedure Add(const pRule, pPath: string; pLine: Integer; const pMessage: string);
-    function AddUnit(const pPath: string): Boolean;
-    procedure ReadCode;
-    procedure ReadConstantUnits;
-    function CodeOf(const pForm: TVisualForm): TFontCodeUnit;
     function FormFontSetInCode(const pForm: TVisualForm): Boolean;
     function UseOf(const pForm: TVisualForm; const pObj: TVisualObject; pPixelsPerInch: Integer; pFormFontSet: Boolean; out pUse: TUse): Boolean;
     procedure CheckForm(const pForm: TVisualForm);
@@ -241,21 +230,6 @@ begin
   Result:= pObj.Has('Font.Height') or pObj.Has('Style.Font.Height');
 end;
 
-{ The line that sets the font in the file of the form; 0 = it is set in another file. }
-function FontLine(const pFrom: TVisualObject; const pPath: string): Integer;
-begin
-  Result:= 0;
-  if pFrom = nil then
-    Exit;
-  for var Prefix in OWN_FONTS do
-    for var Name in ['Height', 'Size', 'Name'] do
-    begin
-      var Prop: TVisualProp;
-      if pFrom.Find(Prefix + Name, Prop) and SameText(Prop.Path, pPath) then
-        Exit(Prop.Line);
-    end;
-end;
-
 { ---------- the check ---------- }
 
 constructor TCheck.Create(const pCtx: TV151ProjectCtx);
@@ -264,21 +238,17 @@ begin
   FCtx:= pCtx;
   FFindings:= TList<TLintFinding>.Create;
   FAbsent:= TList<TAbsent>.Create;
-  FUnits:= TObjectList<TFontCodeUnit>.Create;
-  FConstants:= TFontConstants.Create(FUnits);
   FHere:= InstalledFontLookup();
   FMeter:= TFontMeter.Create(FHere);
-  FIndex:= TIndexReader.Create(pCtx.Store);
   FHold:= TVisualSharing.Take(pCtx);
   FRun:= FHold.Run;
+  FCode:= TFontSizesInCode.Create(FRun);
 end;
 
 destructor TCheck.Destroy;
 begin
-  FIndex.Free;
+  FCode.Free;
   FMeter.Free;
-  FConstants.Free;
-  FUnits.Free;
   FAbsent.Free;
   FFindings.Free;
   inherited;
@@ -298,91 +268,17 @@ begin
   FFindings.Add(Finding);
 end;
 
-{ False for a file that is there already, for a form file and for one that is gone. }
-function TCheck.AddUnit(const pPath: string): Boolean;
-begin
-  Result:= FileExists(pPath) and not SameText(ExtractFileExt(pPath), '.dfm');
-  for var CodeUnit in FUnits do
-    Result:= Result and not SameText(CodeUnit.Path, pPath);
-  if Result then
-    FUnits.Add(TFontCodeUnit.Create(pPath, ReadSourceFileText(pPath)));
-end;
-
-{ The units that set the name or size of a font, found in the index: only these are read. }
-procedure TCheck.ReadCode;
-begin
-  if not FIndex.Ready then
-    Exit;
-  var Query:= FIndex.Open(SQL_CODE, []);
-  try
-    while not Query.Eof do
-    begin
-      AddUnit(Query.Fields[0].AsString);
-      Query.Next;
-    end;
-  finally
-    Query.Free;
-  end;
-  ReadConstantUnits;
-end;
-
-{ A unit that only declares sizes sets no font, so ReadCode did not take it. A constant can lead to the next one. }
-procedure TCheck.ReadConstantUnits;
-begin
-  var Asked:= TDictionary<string, Boolean>.Create;
-  try
-    var More:= True;
-    while More do
-    begin
-      for var CodeUnit in FUnits do
-        CodeUnit.SizePlaces(FConstants);
-      More:= False;
-      for var Name in FConstants.TakeUnknown do
-      begin
-        if not Asked.TryAdd(Name, True) then
-          Continue;
-        var Query:= FIndex.Open(SQL_CONSTANT, [Name]);
-        try
-          while not Query.Eof do
-          begin
-            More:= AddUnit(Query.Fields[0].AsString) or More;
-            Query.Next;
-          end;
-        finally
-          Query.Free;
-        end;
-      end;
-    end;
-  finally
-    Asked.Free;
-  end;
-end;
-
-function TCheck.CodeOf(const pForm: TVisualForm): TFontCodeUnit;
-begin
-  Result:= nil;
-  var Path:= ChangeFileExt(pForm.Path, '.pas');
-  for var CodeUnit in FUnits do
-    if SameText(CodeUnit.Path, Path) then
-      Exit(CodeUnit);
-end;
-
-function IsForm(const pForm: TVisualForm; const pComponent: string): Boolean;
-begin
-  Result:= SameText(pComponent, 'Self') or SameText(pComponent, pForm.Root.ObjName);
-end;
-
 { Every control without a font of its own follows the form, so the file no longer says what the user sees. }
 function TCheck.FormFontSetInCode(const pForm: TVisualForm): Boolean;
 begin
   Result:= False;
-  var Code:= CodeOf(pForm);
+  var Code:= FCode.CodeOf(pForm);
   if Code = nil then
     Exit;
-  for var Place in Code.FontPlaces(FConstants) do
-    Result:= Result or IsForm(pForm, Place.Component) and SameText(Place.Prop, 'Font');
-  for var Place in Code.SizePlaces(FConstants) do
-    Result:= Result or IsForm(pForm, Place.Component);
+  for var Place in Code.FontPlaces(FCode.Constants) do
+    Result:= Result or TFontSizesInCode.IsForm(pForm, Place.Component) and SameText(Place.Prop, 'Font');
+  for var Place in Code.SizePlaces(FCode.Constants) do
+    Result:= Result or TFontSizesInCode.IsForm(pForm, Place.Component);
 end;
 
 { A height above 0 counts the gap between lines in. }
@@ -405,7 +301,7 @@ begin
   var Font:= EffectiveFont(pObj, pPixelsPerInch, DefaultFormFont(0));
   if not CanMeasure(Font) or pFormFontSet and (Font.From = pForm.Root) then
     Exit;
-  pUse.Line:= FontLine(Font.From, pForm.Path);
+  pUse.Line:= TFontSizesInCode.LineOfFont(Font.From, pForm.Path);
   if pUse.Line = 0 then
   begin
     { the font of an ancestor form is a finding there; that of a style controller belongs to every form that uses it }
@@ -553,17 +449,15 @@ end;
 { `Label1.Font.Size:= 7`, or a constant or a sum of them, for a control of the form, or for the form. A canvas can be a printer, and a control made at run time has no known font. }
 procedure TCheck.CheckCode(const pForm: TVisualForm);
 begin
-  var Code:= CodeOf(pForm);
+  var Code:= FCode.CodeOf(pForm);
   if Code = nil then
     Exit;
-  var Names:= Code.FontPlaces(FConstants);
-  for var Place in Code.SizePlaces(FConstants) do
+  var Names:= Code.FontPlaces(FCode.Constants);
+  for var Place in FCode.PlacesOf(pForm) do
   begin
     if not Place.Known or not SameText(Place.Prop, 'Font') then
       Continue;
-    var Parts:= Place.Component.Split(['.']);
-    var Obj:= if IsForm(pForm, Place.Component) then pForm.Root else if (Length(Parts) = 1) or ((Length(Parts) = 2) and IsForm(pForm, Parts[0])) then
-      pForm.Find(Parts[High(Parts)]) else nil;
+    var Obj:= TFontSizesInCode.ObjectOf(pForm, Place.Component);
     if (Obj = nil) or (Obj.Facts.Role in NO_TEXT_ROLES) or (Obj.Shown = vsReport) or IsSmallOnPurpose(Obj) then
       Continue;
     var Font:= '';
@@ -623,10 +517,10 @@ end;
 { `Label1.Font.Name:= 'X'`; not where the unit asks Windows for the font first. }
 procedure TCheck.NoteAbsentInCode;
 begin
-  for var CodeUnit in FUnits do
+  for var CodeUnit in FCode.Units do
   begin
-    var Checked:= CodeUnit.CheckedFonts(FConstants);
-    for var Name in CodeUnit.FontPlaces(FConstants) do
+    var Checked:= CodeUnit.CheckedFonts(FCode.Constants);
+    for var Name in CodeUnit.FontPlaces(FCode.Constants) do
     begin
       var Place:= Default(TMissingFont);
       Place.Font:= Name.Font.TrimLeft(['@']);
@@ -644,7 +538,7 @@ procedure TCheck.AddAbsent;
 begin
   if FAbsent.Count = 0 then
     Exit;
-  var Loaded:= LoadedFontNames(FIndex);
+  var Loaded:= LoadedFontNames(FRun.Index);
   for var Font in FAbsent do
   begin
     var Forms:= string.Join(', ', Copy(Font.Where, 0, NAMED_CONTROLS)) + (if Length(Font.Where) > NAMED_CONTROLS then ' ...' else '');
@@ -665,7 +559,6 @@ end;
 
 function TCheck.Run: TArray<TLintFinding>;
 begin
-  ReadCode;
   FRun.ForEach(CheckForm);
   if FCtx.Wants(RULE_FONT_NOT_HERE) then
     NoteAbsentInCode;
