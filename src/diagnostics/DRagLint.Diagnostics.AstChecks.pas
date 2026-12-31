@@ -820,11 +820,11 @@ type
       /// </remarks>
       class function CheckLoopAtMostOnce(const AFile: string): TArray<TLintFinding>;
       /// <summary>Checks a Format('literal', [literals]) call for two faults: the conversion
-      /// specifier count not matching the argument count (format-argument-count), a malformed conversion in the literal (format-specifier-invalid: %q, a trailing %, %-; '%.d' is precision 0 and valid), and a literal
+      /// specifier count not matching the argument count (format-argument-count), and a literal
       /// argument whose type is incompatible with its specifier family (format-specifier-type-mismatch).</summary>
       /// <param name="AFile">Path to the .pas source file to analyse.</param>
       /// <param name="AStore">The index that knows the types of names; nil checks the literal and the plain declarations only.</param>
-      /// <returns>Findings tagged 'format-argument-count', 'format-specifier-type-mismatch' and/or 'format-specifier-invalid'.</returns>
+      /// <returns>Findings tagged 'format-argument-count' and/or 'format-specifier-type-mismatch'.</returns>
       /// <remarks>
       /// Severity error. Requires a literalString format + exprBrackets argument array;
       /// skips silently otherwise. A name is type-checked when the language server gave its type, or when it is a parameter
@@ -10947,7 +10947,7 @@ var
     end;
   end;
 
-  { 2.3 FMTSPEC23: the first malformed conversion in a Format literal, or ''. Same literal decoding
+  { 2.3 FMTSPEC23, for SpecKinds only; the rule itself is in DRagLint.V318.FormatCut. The first malformed conversion in a Format literal, or ''. Same literal decoding
     as SpecKinds (outer quotes, %% escapes); grammar %[N:][-][width|*][.prec|.*]type, type one of
     d u e f g n m p s x (any case). A literal built with '' escapes inside or with #nn pieces is
     not decoded here (returns '': better silent than wrong). }
@@ -10995,43 +10995,6 @@ var
     end;
   end;
 
-  { 2.3 FMTSPEC23: Format/WideFormat(fmt, ...) and FmtStr(res, fmt, ...) with a malformed literal. }
-  procedure CheckSpecValid(const ACall, AEnt: TTSNode);
-  var
-    AI : Integer;
-    Fmt: TTSNode;
-    Bad: string ;
-    P  : TTSPoint;
-    F  : TLintFinding;
-  begin
-    if AEnt.IsNull then Exit;
-    AI:= -1;
-    if AEnt.NodeType = 'exprDot' then { 2.7: EFoo.CreateFmt(fmt, [..]) formats with the same routine }
-    begin
-      if SameText(NodeStr(AEnt.ChildByField('rhs')), 'CreateFmt') then AI:= 0;
-    end
-    else if AEnt.NodeType <> 'identifier' then Exit
-    else if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
-    else if SameText(NodeStr(AEnt), 'FmtStr') then AI:= 1;
-    if AI < 0 then Exit;
-    if ACall.ChildByField('args').IsNull or (ACall.ChildByField('args').NamedChildCount <= AI) then Exit;
-    Fmt:= ACall.ChildByField('args').NamedChild(AI);
-    if Fmt.NodeType <> 'literalString' then Exit;
-    Bad:= BadSpec(NodeStr(Fmt));
-    if Bad = '' then Exit;
-    P:= Fmt.StartPoint;
-    F:= Default(TLintFinding);
-    F.RuleId  := 'format-specifier-invalid';
-    F.Severity:= 'error';
-    F.Message := Format('Format string has an invalid specifier "%s" -- Format raises EConvertError or ends the text there.', [Bad]);
-    F.FilePath:= AFile;
-    F.StartLine:= Integer(P.Row   ) + 1;
-    F.StartCol := TAstParseCache.CharCol(AFile, P);
-    F.EndLine:= F.StartLine;
-    F.EndCol := F.StartCol + 1;
-    Findings.Add(F);
-  end;
-
   { 2.8: a bare parameter or variable whose declaration in this unit names its type. Silent inside a with, where the
     name can be a member of its target. }
   function DeclaredHere(const AElem: TTSNode; out AType: string): Boolean;
@@ -11045,15 +11008,6 @@ var
       Up:= Up.Parent;
     end;
     Result:= DeclaredTypeAt(PF.Tree.RootNode, Src, AElem.StartByte, NodeStr(AElem), AType);
-  end;
-
-  procedure WalkSpec(const N: TTSNode);
-  var
-    I: Integer;
-  begin
-    if N.IsNull then Exit;
-    if N.NodeType = 'exprCall' then CheckSpecValid(N, N.ChildByField('entity'));
-    for I:= 0 to N.NamedChildCount - 1 do WalkSpec(N.NamedChild(I));
   end;
 
   procedure Visit(const N: TTSNode);  // dl:ok deep-nesting@e3cf, cognitive-complexity@9e86 -- REVIEWED 2026-12-22 FMTSPEC23: re-measured 69 (max 65) after the nested format-specifier-invalid checker was added; design-level finding (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -11152,7 +11106,6 @@ begin
   try
 
     Visit(PF.Tree.RootNode);
-    WalkSpec(PF.Tree.RootNode);
     Result:= Findings.ToArray;
   finally
     Findings.Free;

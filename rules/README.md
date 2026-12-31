@@ -256,7 +256,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `loop-executes-at-most-once` | warning | `for`/`while`/`repeat` whose first body statement is `Exit`/`Break`/`raise`, or whose `begin..end` body always ends with one (2.7; silent with a `Continue` in the body and on `while True`) |
 | `format-argument-count` | error | `Format` specifier count != argument count |
 | `format-specifier-type-mismatch` | error | `Format` argument (literal, or a name of a known type) incompatible with its specifier |
-| `format-specifier-invalid` | error | `Format`/`WideFormat`/`FmtStr` literal with a malformed conversion (`%q`, trailing `%`, `%-`, `%.d`): EConvertError at run time |
+| `format-specifier-invalid` | error | a `%` in a `Format` text that begins no conversion: `100% of %s` gives `100` without an error, `%q` raises EConvertError |
 | `try-except-swallowed` | warning | `try..except` with no raise/log/`HandleException`; keeping `E.Message` in a field that a property reads counts as handled; in a service or console unit the message adds: write to a log file and an EurekaLog report with call stack |
 | `dataset-open-without-close` | warning | dataset opened without a matching `Close` in a `finally` |
 | `criticalsection-not-released` | error | `Enter`/`Acquire` of a lock type, or `TMonitor.Enter(L)`, without a `finally` `Leave`/`Release`/`TMonitor.Exit(L)` |

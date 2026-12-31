@@ -1560,6 +1560,7 @@ uses
   DLT.V317small.Callees in 'areas\v317small\DLT.V317small.Callees.pas',
   DLT.Area.V318small in 'areas\v318small\DLT.Area.V318small.pas',
   DLT.V318small.Flags in 'areas\v318small\DLT.V318small.Flags.pas',
+  DLT.V318small.FormatCut in 'areas\v318small\DLT.V318small.FormatCut.pas',
   DLT.V318small.FreshChild in 'areas\v318small\DLT.V318small.FreshChild.pas',
   DLT.V318small.WriteOrder in 'areas\v318small\DLT.V318small.WriteOrder.pas',
   DLT.Area.V316cli in 'areas\v316cli\DLT.Area.V316cli.pas',
