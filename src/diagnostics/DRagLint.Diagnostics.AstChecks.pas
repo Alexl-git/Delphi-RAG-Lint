@@ -13293,12 +13293,15 @@ var
   end;
 
   { First matching call in the subtree. Does not descend into a nested routine,
-    whose statements are not part of this decision. }
-  function FindCall(const N: TTSNode; AWantExistence: Boolean): TTSNode;
+    whose statements are not part of this decision. 2.17: nor into an anonymous
+    method, unless AIntoClosures asks for it: Add(procedure begin if TFile.Exists(A)
+    then Read(A); TFile.Delete(B); end) is one statement, but no decision. Its own
+    statements are visited one by one. }
+  function FindCall(const N: TTSNode; AWantExistence: Boolean; AIntoClosures: Boolean = False): TTSNode;
   var I: Integer; R: TTSNode; T: string;
   begin
     Result:= Default(TTSNode);
-    if N.IsNull or (N.NodeType = 'defProc') then Exit;
+    if N.IsNull or (N.NodeType = 'defProc') or ((N.NodeType = 'lambda') and not AIntoClosures) then Exit;
     if N.NodeType = 'exprCall' then
     begin
       T:= CalleeText(N);
@@ -13307,7 +13310,7 @@ var
     end;
     for I:= 0 to N.ChildCount - 1 do
     begin
-      R:= FindCall(N.Child(I), AWantExistence);
+      R:= FindCall(N.Child(I), AWantExistence, AIntoClosures);
       if not R.IsNull then Exit(R);
     end;
   end;
@@ -13421,7 +13424,7 @@ var
             be unrelated to the stat, and a false ERROR on correct code costs
             more here than a missed one. }
           if Branch.NodeType = 'block' then Continue;
-          De:= FindCall(Branch, False);
+          De:= FindCall(Branch, False, {AIntoClosures=}True); { if not Exists(F) then Synchronize(procedure ..): the stat decides about the act in there }
           if (not De.IsNull) and (IsBenignGatedCall(N, De) or RunsOnlyWhenFound(N, Cond, Branch, Ex)) then Break;
           if not De.IsNull then
           begin

@@ -387,6 +387,9 @@ const
     library". Shared by DoLint, DoLintAll and LintUnevaluatedRules. }
   UNIT_NOT_IN_LIBRARY_RULE_ID = 'unit-not-in-library';
   REDUNDANT_CAST_RULE_ID = 'redundant-cast';
+  { 2.17: source bytes of called units whose trees the file scan keeps (TAstParseCache.GetCallee). On the own source
+    4 MB spares about 60 % of the second parses a budget without end would spare. }
+  CALLEE_TREES_KEPT_BYTES = 4 * 1024 * 1024;
   WITH_STATEMENT_RULE_ID = 'with-statement';
   { v151 FIX-OLD: the with rules whose --fix-rule runs the proven unwith (compile gate + after re-index proof) }
   UNWITH_FIX_RULE_IDS: array[0..2] of string = (WITH_STATEMENT_RULE_ID, 'nested-with', 'with-hides-outer-symbol');
@@ -9294,6 +9297,8 @@ begin
         GScanRan[Slot]:= Pooled.Slots[Slot].Ran;
       end;
     end;
+    { 2.17: the files only read sources, so the trees of called units may outlive the file that asked }
+    TAstParseCache.KeepCallees(CALLEE_TREES_KEPT_BYTES);
     while Feed.Next(FileIdx) do
     begin
       if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }
@@ -9488,6 +9493,7 @@ begin
       { Free cached tree for this file before moving to the next }
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
     end; // for
+    TAstParseCache.KeepCallees(0);
     if Worker <> nil then
     begin
       var Slots: TArray<TShardSlot>;

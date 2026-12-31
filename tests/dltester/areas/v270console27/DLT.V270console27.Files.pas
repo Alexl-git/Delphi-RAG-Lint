@@ -30,6 +30,8 @@ type
     [Test] procedure Word_Column;
     /// <summary>The nearest index above a file is used; two in one folder are no answer.</summary>
     [Test] procedure Near_OneIndexOrNone;
+    /// <summary>The wait of these tests reads a log that a program is writing, and one that is closed to everybody for a moment.</summary>
+    [Test] procedure Log_ReadWhileWritten;
   end;
 
   /// <summary>The launched console, Current file tab.</summary>
@@ -51,6 +53,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.IOUtils,
   System.SysUtils,
   Winapi.Windows,
@@ -59,6 +62,8 @@ uses
   DLT.Process,
   DLT.T4e.BuiltExes,
   DLT.Temp,
+  DLT.UnderLoad,
+  DLT.WorkDir,
   DRagLint.Console.FileFacts,
   DRagLint.Console.Results;
 
@@ -70,17 +75,18 @@ const
   WAIT_MS = 60000;
   STEP_MS = 100;
 
+{ The console may write the log at the same moment: a file that cannot be opened now is looked at again. }
 function WaitLog(const pFile, pPart: string): Boolean;
-var
-  Until_: UInt64;
 begin
-  Until_ := GetTickCount64 + WAIT_MS;
-  repeat
-    if TFile.Exists(pFile) and TFile.ReadAllText(pFile).Contains(pPart) then
-      Exit(True);
-    Sleep(STEP_MS);
-  until GetTickCount64 > Until_;
-  Result := False;
+  Result := TDLUnderLoad.WaitUntil('log of DL Console',
+    function: Boolean
+    begin
+      try
+        Result := TDLWorkDir.ReadShared(pFile).Contains(pPart);
+      except
+        on EStreamError do Result := False;
+      end;
+    end, WAIT_MS, STEP_MS);
 end;
 
 { TDLTV270Console27FactsTest }
@@ -96,6 +102,43 @@ procedure TDLTV270Console27FactsTest.Line_OutsideEverySymbol;
 begin
   Assert.AreEqual('', SymbolAtLine(OUTLINE, 30));
   Assert.AreEqual('', SymbolAtLine(OUTLINE, 0));
+end;
+
+procedure TDLTV270Console27FactsTest.Log_ReadWhileWritten;
+const
+  LINE: RawByteString = 'uSmall.pas:22';
+  CLOSED_MS = 500;
+  SHARES: array[0..1] of Word = (fmShareDenyNone, fmShareExclusive);
+begin
+  var Work: string := TDLWorkDir.New('v270log');
+  try
+    for var Share: Word in SHARES do
+    begin
+      var Log: string := TPath.Combine(Work, Share.ToString + '.log');
+      TFile.WriteAllText(Log, '');
+      var Writer: TFileStream := TFileStream.Create(Log, fmOpenWrite or Share);
+      var Closes: TThread := nil;
+      try
+        Writer.WriteBuffer(LINE[1], Length(LINE));
+        if Share = fmShareExclusive then
+        begin
+          Closes := TThread.CreateAnonymousThread(procedure  // dl:ok exception-escapes-thread@0ecc -- closing a file; a writer left open shows in the assert on WaitLog (INT37)
+            begin
+              Sleep(CLOSED_MS);
+              FreeAndNil(Writer);
+            end);
+          Closes.FreeOnTerminate := False;
+          Closes.Start;
+        end;
+        Assert.IsTrue(WaitLog(Log, string(LINE)), 'share mode ' + Share.ToString);
+      finally
+        Closes.Free;
+        Writer.Free;
+      end;
+    end;
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 procedure TDLTV270Console27FactsTest.Outline_Rows;

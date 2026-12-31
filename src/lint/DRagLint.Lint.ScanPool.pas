@@ -172,7 +172,7 @@ function ShardResultPath(const AFolder: string; ANumber: Integer): string;
 function StandstillPath(const AFolder: string; ANumber: Integer): string;
 
 /// <summary>Is this the process a test wants to fail?</summary>
-/// <param name="AKind">exit, start, cut, memory or phase.</param>
+/// <param name="AKind">exit, start, held, cut, memory or phase.</param>
 /// <param name="ANumber">The number of the process.</param>
 /// <returns>False without the variable SCAN_FAULT_ENV.</returns>
 function ScanFaultAsked(const AKind: string; ANumber: Integer): Boolean;
@@ -199,6 +199,7 @@ uses
 
 const
   POLL_MS       = 200;
+  HELD_MS       = 120000;
   END_WAIT_MS   = 10_000; { for processes that were ended by force }
   KILLED_CODE   = 1;
   TAIL_LINES    = 6;      { of the stderr of a process that failed }
@@ -469,8 +470,8 @@ begin
     UniqueString(Line);
     SetEnvironmentVariable(SCAN_WORKER_ENV, PChar(Format('%s|%d', [FSetup.Folder, ARun.Number])));
     try
-      { suspended until it is in the job: a parent that is ended now leaves nothing behind }
-      if not CreateProcessOwnHandles(nil, PChar(Line), CREATE_NO_WINDOW or CREATE_SUSPENDED, Startup, Info) then
+      { born in the job: a parent that is ended now leaves nothing behind. Suspended for a Windows that cannot do that }
+      if not CreateProcessOwnHandles(nil, PChar(Line), CREATE_NO_WINDOW or CREATE_SUSPENDED, Startup, Info, FJob) then
       begin
         Fail(Format('%s could not be started: %s', [NameOf(ARun), SysErrorMessage(GetLastError)]));
         Exit;
@@ -478,9 +479,10 @@ begin
     finally
       SetEnvironmentVariable(SCAN_WORKER_ENV, nil);
     end;
+    if ScanFaultAsked('held', ARun.Number) then Sleep(HELD_MS); { a test ends this process now }
     ARun.Handle:= Info.hProcess;
     ARun.Pid   := Info.dwProcessId;
-    if AssignProcessToJobObject(FJob, Info.hProcess) then ResumeThread(Info.hThread)
+    if IsInJob(Info.hProcess, FJob) or AssignProcessToJobObject(FJob, Info.hProcess) then ResumeThread(Info.hThread)
     else
     begin
       Fail(Format('%s could not be tied to this process: %s', [NameOf(ARun), SysErrorMessage(GetLastError)]));

@@ -31,6 +31,7 @@ runs, and the task uses what these units have freed.
 | a class that sets `FreeOnTerminate`, or an object that gets it | it frees itself (FreeOnTerminate), and nothing counts it or waits for it |
 | `TThread.CreateAnonymousThread(...).Start` | an anonymous thread frees itself, and nothing counts it or waits for it |
 | `TTask.Run(...)` without `Wait` | nothing waits for this task |
+| `FWatcher.Free` in a destructor, and the thread calls `WaitForSingleObject(Info.hProcess, INFINITE)` (2.17) | the wait for FWatcher has no time limit, and the thread itself waits for another program without one |
 
 Each message says what to do about its case. In short:
 
@@ -41,6 +42,8 @@ Each message says what to do about its case. In short:
 - with many short threads, count them up before the start and down as the last statement, and wait at
   the end until the count is 0
 - keep the `ITask` and call `Wait`
+- when the thread waits for another program, let it wait for that program and for an event that `TerminatedSet`
+  sets (`WaitForMultipleObjects`). Otherwise your program does not end before the other one does
 
 ## What keeps it silent
 
@@ -57,6 +60,10 @@ Each message says what to do about its case. In short:
   `OnCloseQuery` says `CanClose := not FBusy` or `if FBusy then CanClose := False`
 - the thread is handed on: as an argument, into a list, as a result, into another variable, or it gives
   itself to somebody in its constructor. Then other code may wait for it
+- the thread is added to an array, `FRuns := FRuns + [Run]` (2.17), and the unit waits for the elements of that
+  array, walks through it or hands it on. An array that nobody reads again does not help: the thread is reported
+- the thread waits for another program, and the unit has a `TerminateProcess` for it or keeps its handle in a
+  variable; or the wait for the thread stands in the routine that starts it, which wants the result
 - an anonymous thread or a task that is created and never started
 
 With an index (`--db`) a thread class of another unit is known as one; without it only the classes of the

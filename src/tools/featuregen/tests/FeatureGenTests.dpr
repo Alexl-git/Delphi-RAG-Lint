@@ -1049,6 +1049,97 @@ begin
   end;
 end;
 
+{ A scratch copy of the mini fixture with one more key in one entry file. }
+function MiniWithKey(const pName, pBefore, pAdded: string): string;
+var
+  lFile, lText: string;
+begin
+  Result := FreshDir(pName);
+  for lFile in TDirectory.GetFiles(MiniDir, '*', TSearchOption.soAllDirectories) do
+  begin
+    lText := TPath.Combine(Result, lFile.Substring(Length(MiniDir) + 1));
+    ForceDirectories(ExtractFilePath(lText));
+    TFile.Copy(lFile, lText, True);
+  end;
+  lFile := TPath.Combine(Result, 'features\entries\v2-sample.json');
+  lText := TFile.ReadAllText(lFile);
+  Assert(lText.Contains(pBefore), 'fixture v2-sample.json has no ' + pBefore);
+  TFile.WriteAllText(lFile, lText.Replace(pBefore, pAdded + pBefore), TEncoding.ASCII);
+end;
+
+{ What the gate of the command line says about that copy: '' when it passes. }
+function GateError(const pDir: string): string;
+begin
+  Result := '';
+  try
+    RequireKnownRegistry(pDir);
+  except
+    on E: EFeatureJson do
+      Result := E.Message;
+  end;
+end;
+
+procedure TestUnknownKeys(const pRepo: string);
+var
+  lDir, lErr, lSchema, lName: string;
+  lMissing: string;
+begin
+  lDir := MiniWithKey('unknown-entry-key', '"title"', '"writes": true,' + sLineBreak);
+  lErr := GateError(lDir);
+  Check('Unknown.EntryKeyRefused', lErr.Contains('v2-sample.json') and lErr.Contains('''writes''') and lErr.Contains('out of date'), lErr);
+  lErr := GateError(MiniWithKey('unknown-surface-key', '"usage"', '"writes": true, '));
+  Check('Unknown.SurfaceKeyRefused', lErr.Contains('''writes'''), lErr);
+  lErr := GateError(MiniWithKey('unknown-flag-key', '"summary": "The bare', '"writes": true, '));
+  Check('Unknown.FlagKeyRefused', lErr.Contains('''writes'''), lErr);
+  lDir := MiniWithKey('unknown-surface-type', '"title"', '"notes": "n",' + sLineBreak);
+  lName := TPath.Combine(lDir, 'features\entries\v2-sample.json');
+  TFile.WriteAllText(lName, TRegEx.Replace(TFile.ReadAllText(lName), '"type": *"cli"', '"type": "writes"'), TEncoding.ASCII);
+  lErr := GateError(lDir);
+  Check('Unknown.SurfaceTypeRefused', lErr.Contains('type ''writes'''), lErr);
+  Check('Unknown.MiniPasses', GateError(MiniDir) = '', GateError(MiniDir));
+  { The compiled key list must hold every key the schema of the repo allows. }
+  lSchema := TPath.Combine(pRepo, 'features\schema\entry.schema.json');
+  lMissing := '';
+  for lName in EntryKeyOrder(lSchema) do
+    if not IsKnownEntryKey(lName) then
+      lMissing := lMissing + ' ' + lName;
+  Check('Unknown.SchemaKeysAllKnown', lMissing = '', lMissing);
+  Check('Unknown.RepoPasses', GateError(pRepo) = '', GateError(pRepo));
+end;
+
+procedure TestStaleExe;
+var
+  lDir, lExe: string;
+  lOld: TDateTime;
+
+  procedure Put(const pRel: string; pTime: TDateTime);
+  var
+    lFile: string;
+  begin
+    lFile := TPath.Combine(lDir, pRel);
+    ForceDirectories(ExtractFilePath(lFile));
+    TFile.WriteAllText(lFile, 'x', TEncoding.ASCII);
+    TFile.SetLastWriteTime(lFile, pTime);
+  end;
+
+begin
+  lDir := FreshDir('stale-exe');
+  lOld := EncodeDate(2026, 1, 1);
+  lExe := TPath.Combine(lDir, 'featuregen.exe');
+  Put('featuregen.exe', lOld + 1);
+  Check('Stale.NoSourcesIsCurrent', NewerFeatureGenSource(lDir, lExe) = '', NewerFeatureGenSource(lDir, lExe));
+  Put('src\tools\featuregen\A.pas', lOld);
+  Put('src\tools\featuregen\featuregen.dpr', lOld);
+  Put('src\tools\featuregen\tests\T.pas', lOld + 2);
+  Check('Stale.OlderSourcesAreCurrent', NewerFeatureGenSource(lDir, lExe) = '', NewerFeatureGenSource(lDir, lExe));
+  Put('src\tools\featuregen\A.pas', lOld + 2);
+  Check('Stale.NewerUnit', NewerFeatureGenSource(lDir, lExe) = 'A.pas', NewerFeatureGenSource(lDir, lExe));
+  Put('src\tools\featuregen\A.pas', lOld);
+  Put('src\tools\dl-console\DRagLint.Console.Model.pas', lOld + 2);
+  Check('Stale.NewerConsoleModel', NewerFeatureGenSource(lDir, lExe) = 'DRagLint.Console.Model.pas',
+    NewerFeatureGenSource(lDir, lExe));
+end;
+
 procedure TestJsonV2;
 var
   lFile, lText, lScrambled, lBack: string;
@@ -2956,6 +3047,9 @@ begin
         Check('Help.QuestionsMarkIsGone', not lE.Help.Example.Contains('{{questions}}'), 'the mark is replaced');
       end;
     Check('Help.VerbOptionsOfFontReport', Pos('if pName = ''font-report'' then'#10'    Result := [''--project''', lGen) > 0, 'VerbOptions lists the flags of the registry');
+    var lValued := lGen.Substring(lGen.LastIndexOf('function ValueOptions'));
+    Check('Help.ValueOptionsHasDb', lValued.Contains('''--db'''), 'an option with a value is listed');
+    Check('Help.ValueOptionsHasNoJson', not lValued.Contains('''--json'''), 'an option without a value is not');
   finally
     lReg.Free;
   end;
@@ -4797,6 +4891,8 @@ begin
     TestWikiLinkMapFromRegistry;
     TestLeaves;
     TestModelV2;
+    TestUnknownKeys(lRepo);
+    TestStaleExe;
     TestJsonV2;
     TestEmptyArraysV2;
     TestLeafV2;

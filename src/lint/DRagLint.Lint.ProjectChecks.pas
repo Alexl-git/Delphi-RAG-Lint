@@ -745,8 +745,34 @@ begin
   end;
 end;
 
+{ 2.17: the units a compiled package holds, lower case, a #0 before and behind each name; '' when the file is not there. The list stands in plain text
+  at the beginning of a .dcp. }
+function UnitListOfPackage(const ADcpFile: string): string;
+const
+  LIST_BYTES = 65536;
+begin
+  Result := '';
+  if not TFile.Exists(ADcpFile) then Exit;
+  try
+    var Stream: TFileStream := TFileStream.Create(ADcpFile, fmOpenRead or fmShareDenyNone);
+    try
+      var Bytes: TBytes;
+      SetLength(Bytes, if Stream.Size < LIST_BYTES then Stream.Size else LIST_BYTES);
+      if Bytes <> nil then Stream.ReadBuffer(Bytes[0], Length(Bytes));
+      Result := LowerCase(TEncoding.ASCII.GetString(Bytes));
+    finally
+      Stream.Free;
+    end;
+  except
+    on E: EStreamError do Result := ''; { a file another program holds open proves nothing }
+  end;
+end;
+
 class function TProjectChecks.CheckUsedUnitResolvable(const AStore: ISymbolStore;
   const ALibDbPath: string; const AProjectFile: string): TArray<TLintFinding>;
+const
+  { DockForm, DeskUtil and other units of the IDE have no source and no .dcu; whoever builds a design package or an expert has them from here }
+  DESIGN_PACKAGE = 'lib\%s\release\designide.dcp';
 var
   Findings   : TList<TLintFinding>;
   Members    : TDictionary<string, Boolean>; { normalized stems of indexed units }
@@ -760,6 +786,7 @@ var
   LibUnits   : TDictionary<string, Boolean>; { normalized stems of library units }
   DcuStems   : TDictionary<string, Boolean>; { stems of .dcu files on the library search path }
   DcuLoaded  : Boolean;
+  DesignUnits: string;
   SrcPath    : string;
   UnitStem   : string;
   IsMember   : TFunc<string, Boolean>;
@@ -787,7 +814,9 @@ var
     Plat := if StartsText('library-', Plat) then Copy(Plat, Length('library-') + 1, MaxInt) else '';
     Plat := Copy(Plat, 1, Pos('-', Plat + '-') - 1);
     if Plat = '' then Exit;
-    Resolver := ResolveTargetStudio(AProjectFile).OpenResolver;
+    var Studio: TTargetStudio := ResolveTargetStudio(AProjectFile);
+    DesignUnits := UnitListOfPackage(TPath.Combine(DRagLint.Project.Resolver.BdsStudioRoot(Studio.UsedBds), Format(DESIGN_PACKAGE, [Plat])));
+    Resolver := Studio.OpenResolver;
     try
       for Dir in Resolver.ReadPlatformLibraryPaths(Plat) do
       begin
@@ -902,7 +931,7 @@ begin
         if Packages.FindUnit(U.UnitName, PackageUnitFile) then Continue;
         { Last resort before reporting: a DCU-only install (see EnsureDcuStems). }
         EnsureDcuStems;
-        if DcuStems.ContainsKey(NormUnit(U.UnitName)) then Continue;
+        if DcuStems.ContainsKey(NormUnit(U.UnitName)) or (Pos(#0 + LowerCase(U.UnitName) + #0, DesignUnits) > 0) then Continue;
         var HasDcu: Boolean:= False;
         for var LegacyDir: string in Legacy.UnitPaths do
           HasDcu:= HasDcu or TFile.Exists(TPath.Combine(LegacyDir, Legacy.AliasTarget(U.UnitName) + '.dcu'));

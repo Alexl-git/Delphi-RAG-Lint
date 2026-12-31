@@ -1021,6 +1021,7 @@
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Html.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.ExportTexts.pas"/>
         <DCCReference Include="DRagLint.CLI.ComponentReport.pas"/>
         <DCCReference Include="DRagLint.CLI.ScaffoldUsed.pas"/>
         <DCCReference Include="DRagLint.CLI.CodeMap.pas"/>
@@ -1034,6 +1035,12 @@
         <DCCReference Include="..\report\DRagLint.Report.FindingsSource.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ChangeHistory.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TestReach.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Texts.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsSecret.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsForm.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsRepo.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsCode.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsCode.Ends.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrderText.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrderHtml.pas"/>

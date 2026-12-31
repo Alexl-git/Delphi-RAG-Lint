@@ -478,7 +478,7 @@ if Service.Delete(Rows[0]) then ...
 - The option writes one more unit, `uMicServerListService`, when it is absent. `uMicServerDataService` and `IuMicObject` stay as they are, and a class
   of yours that implements `IDataService<I>` goes on compiling.
 - A unit that has List and Delete keeps them when `gen-dataservice` runs again without the option. To take them out, delete the unit first.
-  `update-orm` does not add them: run `gen-dataservice --list-delete --table <T>`, which writes the whole unit.
+  A unit you have gets them from `update-orm --server-dir <folder> --list-delete` (2.15), which keeps the rest of it; `gen-dataservice --list-delete` writes the whole unit.
 - **Known limits:** the client units have no List and no Delete (they have `DeleteByKey`); the registration unit registers `IDataService` only, so
   resolve the class, or register `IListDataService` yourself.
 
