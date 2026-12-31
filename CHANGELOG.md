@@ -32,6 +32,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unit-missing-from-uses` knows the values of an enumeration inside a class, and a `with` statement in the initialization part.
 - `stat-gated-destructive` no longer joins a file check with a deletion in another anonymous method. `double-free`: `TryGetValue` of a library class refills the variable.
 - `thread-not-waited-for` (off by default) knows a list of threads that is waited for. It now also reports a thread that waits without a limit for another program.
+
 ### Field repository
 - **A lock on one record (`repo gen-dataservice --row-lock`).** While one user edits a record, another can read it but not save it, and reads who has it. The lock ends with Save and
   Exit, with Cancel, or by itself after 15 minutes without a sign of life; an admin can remove it when your program or the database knows that the station is gone. Records that belong to the
