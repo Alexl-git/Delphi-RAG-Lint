@@ -36,6 +36,7 @@ uses
   System.IOUtils,
   Winapi.Windows,
   DLT.Process,
+  DLT.FbScratch,
   DLT.Paths,
   DLT.T3s1.Common;
 
@@ -47,35 +48,6 @@ const
   ID_REASON = 'missing databases: a reason, no FATAL';
   ID_SAME = 'missing source and target named alike: exit 2, no FATAL';
   ID_STALE = 'control: a stale plan directory is exit 2 with its own reason';
-  FB_HOMES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl:ok hardcoded-absolute-path@2ea9 -- REVIEWED 2026-12-06 DTEST4C: the install folders of Firebird 4 the runner New-FirebirdEmbed probes (a stand-in is copied from there into the scratch folder; nothing is written to them)
-  FB_FILES: array[0..4] of string = ('fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe');
-
-/// <summary>The runner's New-FirebirdEmbed.</summary>
-/// <returns>The folder; '' when no Firebird 4 is installed.</returns>
-function NewFirebirdEmbed(const pTarget: string): string;
-begin
-  Result:= '';
-  var Src: string:= '';
-  for var H: string in FB_HOMES do
-    if (Src = '') and TFile.Exists(TPath.Combine(H, 'plugins\engine13.dll')) then
-      Src:= H;
-  if Src = '' then
-    Exit;
-  for var D: string in [pTarget, pTarget + '\plugins', pTarget + '\intl', pTarget + '\tzdata'] do
-    TDirectory.CreateDirectory(D);
-  for var N: string in FB_FILES do
-    TFile.Copy(TPath.Combine(Src, N), TPath.Combine(pTarget, N), True);
-  for var F: string in TDirectory.GetFiles(Src) do
-    if TPath.GetFileName(F).StartsWith('icu', True) or TPath.GetFileName(F).StartsWith('msvcp', True)
-      or TPath.GetFileName(F).StartsWith('vcruntime', True) or TPath.GetFileName(F).StartsWith('zlib', True) then
-      TFile.Copy(F, TPath.Combine(pTarget, TPath.GetFileName(F)), True);
-  TFile.Copy(TPath.Combine(Src, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
-  TDirectory.Copy(TPath.Combine(Src, 'intl'), TPath.Combine(pTarget, 'intl'));
-  TDirectory.Copy(TPath.Combine(Src, 'tzdata'), TPath.Combine(pTarget, 'tzdata'));
-  TFile.WriteAllText(TPath.Combine(pTarget, 'firebird.conf'), 'Providers = Engine13'#13#10'ServerMode = Super'#13#10'DefaultDbCachePages = 256'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'databases.conf'), '', TEncoding.ASCII);
-  Result:= pTarget;
-end;
 
 procedure TDLT4cs4RegenVerifyExitCodesTest.SetupFixture;
 begin
@@ -83,7 +55,7 @@ begin
   var Saved: string:= GetEnvironmentVariable('FIREBIRD');
   var Fx: TC4Fx:= TC4Fx.Create('t4cs4regenverify');
   try
-    var Embed: string:= NewFirebirdEmbed(Fx.P('fb'));
+    var Embed: string:= TDLFbScratch.Embed(Fx.P('fb'));
     FSkip:= Embed = '';
     if FSkip then
       Exit;

@@ -60,6 +60,11 @@ type
     /// <summary>Class names that are BDE datasets beside the built-in names (case-insensitive): descendants of
     /// BdeDatasetRoots found in the project's index.</summary>
     Classes: TArray<string>;
+    /// <summary>2.14: class names that are FireDAC datasets beside the TFD* names: descendants of TFDQuery, TFDTable and
+    /// TFDStoredProc found in the project's index.</summary>
+    FireDacQueries: TArray<string>;
+    /// <summary>2.14: the same for descendants of TFDMemTable.</summary>
+    FireDacMemory: TArray<string>;
   end;
 
   /// <summary>True when an event of a table's field is wanted in the form being planned.</summary>
@@ -83,7 +88,7 @@ type
   /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.NewItem (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDfmwAction = (dwaSet, dwaRemove, dwaKind, dwaInsert, dwaDelete, dwaEvent, dwaEditor);
+  TDfmwAction = (dwaSet, dwaRemove, dwaKind, dwaInsert, dwaDelete, dwaEvent, dwaEditor, dwaClass);
 
   /// <summary>One change; parallel to the change set.</summary>
   /// <remarks>
@@ -104,7 +109,7 @@ type
     /// <summary>dwaDelete: FieldName of the removed field; dwaEvent: FieldName of the field the handler is for; a grid
     /// column: FIELD_NAME of its graphical row.</summary>
     FieldName: string;
-    /// <summary>Class of the field (its declaration in the unit, the order of its properties).</summary>
+    /// <summary>Class of the field (its declaration in the unit, the order of its properties); dwaClass: the new class.</summary>
     FieldClass: string;
     /// <summary>dwaSet, dwaRemove: the property; dwaSet: its DFM literal. dwaEditor: `Properties` and the editor
     /// properties class; a new grid column with an editor: Literal = that class, else ''.</summary>
@@ -291,7 +296,7 @@ function RenderDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>
 /// </remarks>
 function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>): TArray<string>;
 
-/// <summary>The TField class a repository field gets in a new persistent field.</summary>
+/// <summary>The TField class a repository field gets in a new persistent field of a dataset that is not a FireDAC one.</summary>
 /// <param name="pFieldType">FIELD_TYPE (RDB$FIELD_TYPE), 0 = not a column.</param>
 /// <param name="pSubType">FIELD_SUBTYPE.</param>
 /// <param name="pScale">FIELD_SCALE (zero or negative).</param>
@@ -299,7 +304,8 @@ function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>)
 /// <param name="pVarType">VAR_TYPE, tells a memo from a string and a currency field from a float field.</param>
 /// <returns>A class name, '' = unknown.</returns>
 /// <remarks>
-/// String classes are the narrow ones; the planner widens them to match the dataset.
+/// String classes are the narrow ones; the planner widens them to match the dataset. A column of a FireDAC dataset: see
+/// DRagLint.FieldRepo.FieldClass.FireDacFieldClass.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ClassOfRow (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn, System.SysUtils.SameText/2</para>
@@ -334,6 +340,7 @@ uses
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DatasetHome,
   DRagLint.FieldRepo.DatasetEvents,
+  DRagLint.FieldRepo.FieldClass,
   DRagLint.FieldRepo.Handlers;
 
 const
@@ -402,17 +409,19 @@ const
   PROP_ALIGNMENT = 'Alignment';
   PROP_SIZE = 'Size';
   PROP_KIND = 'FieldKind';
+  PROP_CLASS = 'class'; // the changed thing of a dwaClass change, no DFM property
   PROP_CALCULATED = 'Calculated'; // streamed by TField.DefineProperties for fkCalculated
   PROP_LOOKUP_DATASET = 'LookupDataSet';
   CLASS_STRING = 'TStringField';
   CLASS_WIDE_STRING = 'TWideStringField';
   CLASS_MEMO = 'TMemoField';
+  CLASS_BYTES = 'TBytesField';
+  CLASS_VAR_BYTES = 'TVarBytesField';
   CLASS_WIDE_MEMO = 'TWideMemoField';
   CLASS_AGGREGATE = 'TAggregateField';
   CLASS_BCD = 'TBCDField';
   CLASS_FMTBCD = 'TFMTBCDField';
   DEFAULT_STRING_SIZE = 20; // TStringField.Size
-  MAX_BCD_SCALE = 4; // FireDAC maps more decimals to TFMTBCDField
   UNICODE_CHARSETS: array[0..1] of string = ('UTF8', 'UNICODE_FSS');
   BDE_CLASSES: array[0..7] of string = ('TTable', 'TQuery', 'TStoredProc', 'TNestedTable', 'TwwTable', 'TwwQuery', 'TwwStoredProc', 'TwwQBE');
   BDE_BASE_CLASSES: array[0..1] of string = ('TBDEDataSet', 'TDBDataSet');
@@ -425,25 +434,6 @@ const
   SQL_ROWS = 'SELECT F.*, D."CHARSET" AS "DOMAIN_CHARSET" FROM "DL_FIELDS_INFO" F LEFT JOIN "DL_DOMAINS" D ' +
     'ON D."DOMAIN_NAME" = F."DOMAIN_NAME" ORDER BY F."TABLE_NAME", F."FIELD_NAME"';
 
-  FB_SHORT = 7;
-  FB_LONG = 8;
-  FB_FLOAT = 10;
-  FB_DATE = 12;
-  FB_TIME = 13;
-  FB_CHAR = 14;
-  FB_INT64 = 16;
-  FB_BOOLEAN = 23;
-  FB_DEC16 = 24;
-  FB_DEC34 = 25;
-  FB_INT128 = 26;
-  FB_DOUBLE = 27;
-  FB_TIME_TZ = 28;
-  FB_TIMESTAMP_TZ = 29;
-  FB_TIMESTAMP = 35;
-  FB_VARCHAR = 37;
-  FB_BLOB = 261;
-  SUBTYPE_TEXT_BLOB = 1;
-  SUBTYPE_OCTETS = 1;
 
   { Every class a new field can get, and every class whose properties and defaults are known from the class itself. }
   KNOWN_CLASSES: array[0..32] of TFieldClass = (TIntegerField, TSmallintField, TShortintField, TByteField, TWordField,
@@ -470,6 +460,7 @@ type
     SubType: Integer;
     Scale: Integer;
     Charset: string;
+    OwnCharset: string; // character set of the column, else of its domain
     AsType: string;
     VarType: string;
     StringSize: Integer;
@@ -601,6 +592,10 @@ type
     function InsertBlockReason(const pRow: TRepoField; const pClass: string): string;
     function InputBlockReason(const pRow: TRepoField; const pReaders: TArray<string>): string;
     function ClassOfRow(const pRow: TRepoField): string;
+    function ClassOfData(const pRow: TRepoField): string;
+    function IsWideColumn(const pRow: TRepoField): Boolean;
+    procedure PlanClass(const pField: TDfmrField; const pRow: TRepoField);
+    procedure WarnClasses;
     function SizeOfRow(const pRow: TRepoField): Integer;
     function NewComponentName(const pField: string): string;
     function DeleteBlockReason(const pField: TDfmrField; const pItems: TArray<string>): string;
@@ -616,6 +611,8 @@ type
     procedure PlanDatasetEvent(const pRow: TFrDatasetEvent; const pFields: TArray<TFrhField>);
     function HandlerClash(pIndex: Integer): string;
     function BdeBlockReason: string;
+    function IsFireDac: Boolean;
+    function IsFireDacFromDatabase: Boolean;
     function MissingUnit(const pUnits: TArray<string>): string;
     function GridViewsOf(pBanded: Boolean): TArray<TDfmrGridView>;
     function EditorLoads(const pClass: string): Boolean;
@@ -650,38 +647,10 @@ begin
       Exit(VClass);
 end;
 
-function ExactNumericClass(const pPlain: string; pScale: Integer): string;
-begin
-  Result := if pScale = 0 then pPlain else if -pScale > MAX_BCD_SCALE then CLASS_FMTBCD else CLASS_BCD;
-end;
-
-{ The class of a column; '' = unknown type code. }
-function ClassOfColumn(pFieldType, pSubType, pScale: Integer): string;
-begin
-  case pFieldType of
-    FB_SHORT: Result := ExactNumericClass('TSmallintField', pScale);
-    FB_LONG: Result := ExactNumericClass('TIntegerField', pScale);
-    FB_INT64: Result := ExactNumericClass('TLargeintField', pScale);
-    FB_FLOAT: Result := 'TSingleField';
-    FB_DOUBLE: Result := 'TFloatField';
-    FB_DATE: Result := 'TDateField';
-    FB_TIME: Result := 'TTimeField';
-    FB_TIMESTAMP: Result := 'TSQLTimeStampField';
-    FB_TIME_TZ, FB_TIMESTAMP_TZ: Result := 'TSQLTimeStampOffsetField';
-    FB_BOOLEAN: Result := 'TBooleanField';
-    FB_DEC16, FB_DEC34, FB_INT128: Result := CLASS_FMTBCD;
-    FB_CHAR: Result := if pSubType = SUBTYPE_OCTETS then 'TBytesField' else CLASS_STRING;
-    FB_VARCHAR: Result := if pSubType = SUBTYPE_OCTETS then 'TVarBytesField' else CLASS_STRING;
-    FB_BLOB: Result := if pSubType = SUBTYPE_TEXT_BLOB then CLASS_MEMO else 'TBlobField';
-  else
-    Result := '';
-  end;
-end;
-
 function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, pVarType: string): string;
 begin
   if pFieldType <> 0 then
-    Exit(ClassOfColumn(pFieldType, pSubType, pScale));
+    Exit(PlainFieldClass(pFieldType, pSubType, pScale));
   if SameText(pAsType, 'AsString') then
     Exit(if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING);
   if SameText(pAsType, 'AsFloat') and SameText(pVarType, 'Currency') then
@@ -792,7 +761,21 @@ begin
     pDoc.RemoveProp(pObject, PROP_CALCULATED);
 end;
 
-{ Records one change; pUnit may be nil when no field is added or removed. }
+{ Another class for a field that is there: header of the object, declaration in the unit, and without the properties the new
+  class does not have. }
+procedure ApplyClass(pDoc: TDfmDocument; pUnit: TDfmUnitDocument; const pFormClass: string; pObject: Integer; const pItem: TDfmwItem);
+var
+  VOld, VProp: string;
+begin
+  VOld := pDoc.Objects[pObject].ObjClass;
+  pDoc.SetObjectClass(pObject, pItem.FieldClass);
+  for VProp in StreamOrder(VOld) do
+    if not HasProp(pItem.FieldClass, VProp) then
+      pDoc.RemoveProp(pObject, VProp);
+  pUnit.SetFieldClass(pFormClass, pItem.Component, VOld, pItem.FieldClass);
+end;
+
+{ Records one change; pUnit may be nil when no field is added, removed or gets another class. }
 procedure ApplyItem(pDoc: TDfmDocument; pUnit: TDfmUnitDocument; const pFormClass: string; const pItem: TDfmwItem);
 var
   VObject: Integer;
@@ -810,6 +793,7 @@ begin
     dwaSet: pDoc.SetProp(VObject, pItem.PropName, pItem.Literal, StreamOrder(pItem.FieldClass));
     dwaRemove: pDoc.RemoveProp(VObject, pItem.PropName);
     dwaKind: ApplyKind(pDoc, VObject, pItem);
+    dwaClass: ApplyClass(pDoc, pUnit, pFormClass, VObject, pItem);
     dwaEditor: pDoc.SetEditor(VObject, pItem.Literal, pItem.Editor);
     dwaEvent:
       begin
@@ -854,7 +838,7 @@ begin
       VDoc.Free;
     end;
     for VItem in pItems do
-      Result := Result or (VItem.Action in [dwaInsert, dwaDelete, dwaEvent]);
+      Result := Result or (VItem.Action in [dwaInsert, dwaDelete, dwaEvent, dwaClass]);
   end;
 end;
 
@@ -913,6 +897,19 @@ begin
     Result := BDE_POLICY_REASONS[FBde];
 end;
 
+{ The dataset being planned is a FireDAC one: by name, or a class of the project that descends from one. }
+function TDfmWritePlanner.IsFireDac: Boolean;
+begin
+  Result := IsFireDacDataset(FDataset.DatasetClass) or MatchText(FDataset.DatasetClass, FRules.FireDacQueries)
+    or MatchText(FDataset.DatasetClass, FRules.FireDacMemory);
+end;
+
+{ The same without memory tables: FireDAC compares the field classes with the database. }
+function TDfmWritePlanner.IsFireDacFromDatabase: Boolean;
+begin
+  Result := IsFireDacQuery(FDataset.DatasetClass) or MatchText(FDataset.DatasetClass, FRules.FireDacQueries);
+end;
+
 destructor TDfmWritePlanner.Destroy;
 begin
   CloseForm;
@@ -956,6 +953,9 @@ begin
   Result.SubType := pQuery.FieldByName('FIELD_SUBTYPE').AsInteger;
   Result.Scale := pQuery.FieldByName('FIELD_SCALE').AsInteger;
   Result.Charset := Trim(pQuery.FieldByName('DOMAIN_CHARSET').AsString);
+  Result.OwnCharset := Trim(FieldTextOrEmpty(pQuery, REPO_COL_CHARSET));
+  if Result.OwnCharset = '' then
+    Result.OwnCharset := Result.Charset;
   Result.AsType := pQuery.FieldByName('FIELD_AS_TYPE').AsString;
   Result.VarType := pQuery.FieldByName('VAR_TYPE').AsString;
   Result.StringSize := pQuery.FieldByName('STRING_SIZE').AsInteger;
@@ -1194,7 +1194,7 @@ begin
   VChange.Checked := True;
   FChanges.Add(VChange);
   FItems.Add(pItem);
-  if (FUnit = nil) and (pItem.Action in [dwaInsert, dwaDelete, dwaEvent]) then
+  if (FUnit = nil) and (pItem.Action in [dwaInsert, dwaDelete, dwaEvent, dwaClass]) then
   begin
     Block(Result, if pItem.Action = dwaEvent then 'no unit beside the DFM to write the handler in' else 'no unit beside the DFM to declare the field in');
     Exit;
@@ -1210,9 +1210,9 @@ begin
     end;
     ApplyItem(FDoc, FUnit, FForm.FormClass, pItem);
     FDoc.Output;
-    if pItem.Action in [dwaInsert, dwaDelete] then
+    if pItem.Action in [dwaInsert, dwaDelete, dwaClass] then
       CheckUnit(FUnit.Output, FPlan.Files[FFileIndex], [pItem]);
-    if (pItem.Action = dwaEditor) or ((pItem.Action = dwaInsert) and (pItem.Literal <> '')) then
+    if (pItem.Action in [dwaEditor, dwaClass]) or ((pItem.Action = dwaInsert) and (pItem.Literal <> '')) then
       CheckDfm(FDoc.Output, FPlan.Files[FFileIndex], [pItem]); // an editor is free text: Delphi must read it, and as planned
   except
     on E: EDfmWriteError do
@@ -1315,6 +1315,42 @@ begin
     Block(VIndex, 'a lookup or aggregate field is another component: remove the field and add it again')
   else if not IsOwn(pField) then
     Block(VIndex, 'the field is declared in the ancestor''s DFM');
+end;
+
+{ 2.14: the class write-dfm gave the field up to 2.13.1, which FireDAC refuses at Open by default. Another class is offered
+  unchecked: with FormatOptions that map the type the form is right, and the code of the form may name the class. }
+procedure TDfmWritePlanner.PlanClass(const pField: TDfmrField; const pRow: TRepoField);
+var
+  VWanted: string;
+  VIndex: Integer;
+  VItem: TDfmwItem;
+begin
+  if (pField.Kind <> frkData) or (pRow.FieldType = 0) or not (IsFireDacFromDatabase and IsOwn(pField)) then
+    Exit;
+  VWanted := ClassOfRow(pRow);
+  if IsSameFieldClass(pField.FieldClass, VWanted)
+    or not IsDoubtfulClass(pField.FieldClass, pRow.FieldType, pRow.SubType, pRow.Scale, pRow.OwnCharset) then
+    Exit;
+  VItem := NewItem(dwaClass, pField.CompName, VWanted);
+  VItem.PropName := PROP_CLASS;
+  VIndex := AddItem(VItem, fcoUpdate, pField.FieldClass, VWanted);
+  FChanges.List[VIndex].Checked := False;
+end;
+
+{ One warning per dataset for the changes of PlanClass. }
+procedure TDfmWritePlanner.WarnClasses;
+var
+  VFields: TArray<string>;
+  VI: Integer;
+begin
+  VFields := nil;
+  for VI := 0 to FItems.Count - 1 do
+    if (FItems[VI].Action = dwaClass) and (FItems[VI].FileIndex = FFileIndex) and SameText(FItems[VI].Dataset, FDataset.Name) then
+      VFields := VFields + [Format('%s %s -> %s [%d]', [FItems[VI].Component, FChanges[VI].OldValue, FChanges[VI].NewValue, VI + 1])];
+  if Length(VFields) > 0 then
+    FWarnings.Add(Format('%s %s: field classes that FireDAC refuses when the dataset is opened (Type mismatch for field), as write-dfm wrote '
+      + 'them before 2.14: %s. Select these changes, unless FormatOptions of the connection or the dataset maps the types',
+      [ExtractFileName(FForm.FileName), FDataset.Name, string.Join(', ', VFields)]));
 end;
 
 { The column behind a dataset field; '' = the dataset does not state it. }
@@ -1722,6 +1758,7 @@ begin
       PlanKind(pField, pRow);
     Exit;
   end;
+  PlanClass(pField, pRow);
   VSample := Sample(pField.FieldClass);
   if InRange(pRow.Alignment, 0, MAX_ALIGNMENT) and (VSample <> nil) then
     PlanValue(pField, PROP_ALIGNMENT, GetEnumName(TypeInfo(TAlignment), Ord(VSample.Alignment)),
@@ -1761,16 +1798,45 @@ begin
       Exit(SameText(VField.FieldClass, CLASS_WIDE_STRING));
 end;
 
+{ Wide or narrow in the dataset being planned. FireDAC reads a UTF8 column wide in every connection (2.14); the others follow
+  the string fields the dataset has. }
+function TDfmWritePlanner.IsWideColumn(const pRow: TRepoField): Boolean;
+begin
+  Result := (IsFireDac and (pRow.Kind = frkData) and MatchText(pRow.OwnCharset, UNICODE_CHARSETS))
+    or IsWideDataset(FDataset, pRow.Charset);
+end;
+
+{ The class of a column in a FireDAC dataset: the one a form stated (read-dfm stores it), else the one FireDAC gives. }
+function TDfmWritePlanner.ClassOfData(const pRow: TRepoField): string;
+var
+  VStored, VText: string;
+begin
+  Result := FireDacFieldClass(pRow.FieldType, pRow.SubType, pRow.Scale, pRow.OwnCharset);
+  VStored := StoredFieldClass(pRow.FieldProps);
+  if VStored = '' then
+    Exit;
+  if (FindClassByName(VStored) <> nil) and IsSameFieldSort(VStored, Result) then
+    Result := VStored
+  else
+  begin
+    VText := Format('%s.%s: the stored class %s is not used: the type of the column asks for %s', [pRow.TableName, pRow.FieldName, VStored,
+      Result]);
+    if FWarnings.IndexOf(VText) < 0 then
+      FWarnings.Add(VText);
+  end;
+end;
+
 function TDfmWritePlanner.ClassOfRow(const pRow: TRepoField): string;
 var
   VDest: TRepoField;
 begin
   if pRow.Kind = frkAggregate then
     Exit(CLASS_AGGREGATE);
-  Result := FieldClassForRow(pRow.FieldType, pRow.SubType, pRow.Scale, pRow.AsType, pRow.VarType);
+  Result := if (pRow.Kind = frkData) and (pRow.FieldType <> 0) and IsFireDac then ClassOfData(pRow)
+    else FieldClassForRow(pRow.FieldType, pRow.SubType, pRow.Scale, pRow.AsType, pRow.VarType);
   if (pRow.Kind = frkLookup) and FRows.TryGetValue(KeyOf(pRow.DestTable, pRow.DestValue), VDest) and (VDest.FieldType <> 0) then
     Result := FieldClassForRow(VDest.FieldType, VDest.SubType, VDest.Scale, '', '');
-  if MatchText(Result, [CLASS_STRING, CLASS_MEMO]) and IsWideDataset(FDataset, pRow.Charset) then
+  if MatchText(Result, [CLASS_STRING, CLASS_MEMO]) and IsWideColumn(pRow) then
     Result := if Result = CLASS_STRING then CLASS_WIDE_STRING else CLASS_WIDE_MEMO;
 end;
 
@@ -1887,8 +1953,11 @@ var
   VGroup, VText: string;
   VStream: TBytesStream;
 begin
-  for VGroup in FrFieldPropGroups(pRow.FieldProps) do
+  for VGroup in FrFieldPropGroups(WithFieldClass(pRow.FieldProps, '')) do
   begin
+    { the Size of a decimal field of another class; a TCurrencyField or TFloatField has none }
+    if (pField is TFloatField) and StartsText(PROP_SIZE + ' =', VGroup) then
+      Continue;
     VText := 'object ' + pComponent + ': ' + pField.ClassName + #13#10 + '  ' + VGroup.Replace(#13#10, #13#10'  ') +
       #13#10'end'#13#10;
     try
@@ -1923,6 +1992,9 @@ begin
   else if FindClassByName(pClass) = nil then
     Result := 'the repository does not say which TField class it is (FIELD_TYPE / FIELD_AS_TYPE)'
   else if (pRow.Kind = frkData) and MatchText(pClass, [CLASS_STRING, CLASS_WIDE_STRING]) and (SizeOfRow(pRow) <= 0) then
+    Result := 'the repository does not know its length'
+  else if (pRow.Kind = frkData) and MatchText(pClass, [CLASS_BYTES, CLASS_VAR_BYTES]) and IsFireDac
+    and (SizeOfRow(pRow) <= 0) then
     Result := 'the repository does not know its length'
   else if (pRow.Kind = frkAggregate) and not (FDataset.DatasetClass.StartsWith('TFD') or SameText(FDataset.DatasetClass, 'TClientDataSet')) then
     Result := FDataset.DatasetClass + ' has no aggregate fields'
@@ -1970,14 +2042,14 @@ begin
     SetStrProp(pField, pName, pValue);
 end;
 
-{ Everything but the lookup wiring. }
-procedure FillField(pField: TField; const pRow: TRepoField; pSize: Integer);
+{ Everything but the lookup wiring. pIsFireDac: FireDAC compares the size of a byte field with the column when it opens. }
+procedure FillField(pField: TField; const pRow: TRepoField; pSize: Integer; pIsFireDac: Boolean);
 begin
   if pRow.Kind = frkAggregate then
     SetTextProp(pField, 'Expression', pRow.Body)
   else
     pField.FieldKind := TFieldKind(GetEnumValue(TypeInfo(TFieldKind), KIND_NAMES[pRow.Kind]));
-  if pField is TStringField then
+  if (pField is TStringField) or (pIsFireDac and MatchText(pField.ClassName, [CLASS_BYTES, CLASS_VAR_BYTES])) then
     pField.Size := if pSize > 0 then pSize else pField.Size
   else if ((pField is TBCDField) or (pField is TFMTBCDField)) and (pRow.Scale < 0) then
     pField.Size := -pRow.Scale;
@@ -2040,7 +2112,7 @@ begin
         ApplyFieldProps(VField, pRow, VItem.Component);
       VField.Name := VItem.Component;
       VField.FieldName := if (pRow.Kind = frkData) and (VReason = '') then ResultName(FSource, pRow.FieldName) else pRow.FieldName;
-      FillField(VField, pRow, SizeOfRow(pRow));
+      FillField(VField, pRow, SizeOfRow(pRow), IsFireDac);
       if (pRow.Kind = frkLookup) and (VReason = '') then
         VReason := LookupBlock(pRow, VField, VItem.Requires);
       VItem.Block := StreamBlock(VField);
@@ -2929,6 +3001,7 @@ begin
         PlanEvents(VField.CompName, VField.FieldClass, VField.Events, VRow, nil);
       end;
     end;
+  WarnClasses;
   if not PlanDatasetEvents then
     PlanCalcEvent;
   PlanGridColumns;
@@ -3100,6 +3173,8 @@ begin
         VOk := VDoc.TryProp(VObject, VItem.PropName, VText) and (VText = DfmLiteralText(VItem.Literal))
       else if VOk and (VItem.Action = dwaRemove) then
         VOk := not VDoc.TryProp(VObject, VItem.PropName, VText)
+      else if VOk and (VItem.Action = dwaClass) then
+        VOk := SameText(VDoc.Objects[VObject].ObjClass, VItem.FieldClass)
       else if VOk and ((VItem.Action = dwaEditor) or ((VItem.Action = dwaInsert) and (VItem.Literal <> ''))) then
         VOk := EditorReadsBack(VDoc, VObject, VItem);
       if not VOk then
@@ -3113,6 +3188,14 @@ begin
 end;
 
 { Reads the new unit back: every added field is declared, every removed one is not. }
+function IsDeclaredAs(const pDecls: TArray<TDfmwDecl>; const pName, pClass: string): Boolean;
+var
+  VIndex: Integer;
+begin
+  VIndex := IndexOfDecl(pDecls, pName);
+  Result := (VIndex >= 0) and SameText(pDecls[VIndex].DeclClass, pClass);
+end;
+
 procedure CheckUnit(const pBytes: TBytes; const pFile: TDfmwFile; const pItems: TArray<TDfmwItem>);
 var
   VUnit: TDfmUnitDocument;
@@ -3125,6 +3208,8 @@ begin
     for VItem in pItems do
       if (VItem.Action in [dwaInsert, dwaDelete]) and ((IndexOfDecl(VDecls, VItem.Component) >= 0) <> (VItem.Action = dwaInsert)) then
         raise EDfmWriteError.CreateFmt('%s: the declaration of %s does not read back', [ExtractFileName(pFile.PasName), VItem.Component])
+      else if (VItem.Action = dwaClass) and not IsDeclaredAs(VDecls, VItem.Component, VItem.FieldClass) then
+        raise EDfmWriteError.CreateFmt('%s: the class of %s does not read back', [ExtractFileName(pFile.PasName), VItem.Component])
       else if (VItem.Action = dwaEvent) and (VUnit.Mentions(VItem.Literal) < 2) then
         raise EDfmWriteError.CreateFmt('%s: the handler %s does not read back', [ExtractFileName(pFile.PasName), VItem.Literal]);
   finally
