@@ -15,6 +15,7 @@ uses
   , DRagLint.Core    .Interfaces
   , DRagLint.Core.IndexPages    { 2.13: the code page of each file }
   , DRagLint.Index   .IgnoreFiles
+  , DRagLint.Index.NonUnit      { 2.5 LIBNONUNIT25: script samples, templates, include fragments; 2.14: TLeftOutCounts }
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
   , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }
@@ -242,6 +243,8 @@ type
       end;
       TFileExtract = record
         Parse      : TParseResult               ;
+        NonUnit    : TNonUnitKind               ; { 2.14: what the file is instead of a unit; only asked when the parse has an error }
+        UnitHead   : Boolean                    ; { 2.14: no symbols, though the text begins with unit }
         RefCount   : Integer                    ; { refs the parse emitted, patch placeholders included }
         Sites      : TArray<TPPIncludeSite>     ; { N-06: depth-0+ include sites the preprocess met }
         Probes     : TArray<TPPIncludeProbe>    ; { INCRPP: the include directives the preprocess tried }
@@ -410,6 +413,11 @@ type
       FParseErrorFiles: Integer                            ;
       { 2.5 LIBNONUNIT25: files a folder walk stored as non-units (DRagLint.Index.NonUnit). Backs IIndexer.SkippedNonUnitFiles. }
       FSkippedNonUnit : Integer                            ;
+      { 2.14: what could not be read, by reason (LeftOut), whether the files read now are library files, and the lowercased
+        paths of the files with a syntax error: an include is judged by the units that read it. }
+      FLeftOut        : TLeftOutCounts                     ;
+      FLibraryFiles   : Boolean                            ;
+      FErrorFiles     : THashSet<string>                   ;
       { 152c RINC2: True while IndexFolder's real pass runs. An .inc whose parse has a tree error
         is then reported from FDeferredIncs at the walk's end, so the uses-fragment verdict sees
         every host's include sites whatever order the walk read the files in. }
@@ -616,6 +624,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FlushDeferredIncReports;
+      class procedure JudgeFile(const AJob: TFileJob; var AOut: TFileExtract); static;
+      procedure CountNonUnit(const AFilePath: string; AKind: TNonUnitKind);
+      procedure NoteUnreadable(const AFilePath, AReason: string);
+      function IsIncludePart(const AFilePath: string; out AText: string): Boolean;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
       /// <remarks>
@@ -951,6 +963,12 @@ type
       /// <summary>Files a folder walk classified as non-units -- see IIndexer.SkippedNonUnitFiles.</summary>
       /// <returns>The cumulative count.</returns>
       function SkippedNonUnitFiles: Integer;
+      /// <summary>Implements IIndexer.LeftOut.</summary>
+      /// <returns>The counts since the indexer was created.</returns>
+      function LeftOut: TLeftOutCounts;
+      /// <summary>Implements IIndexer.SetLibraryFiles.</summary>
+      /// <param name="AValue">True: the files that follow are library files.</param>
+      procedure SetLibraryFiles(AValue: Boolean);
       /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed:
       /// FVisited.ToArray.</returns>
       /// <remarks>
@@ -1275,7 +1293,6 @@ uses
   , DRagLint.Core.FormText         { 2.7 EXTR27: the text of a binary form, a large form without its pictures }
   , DRagLint.Diagnostics.ParseCache { v(ADP2 T3): TAstParseCache.Clear -- bound the per-file tree cache }
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
-  , DRagLint.Index.NonUnit         { 2.5 LIBNONUNIT25: script samples, templates, include fragments }
   , DRagLint.Index.IndexFacts      { 2.6: symbol_facts.index_facts, what a routine promises about array indexes and sizes }
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
   , DRagLint.Parser.DFMProps       { 151 ST: dfm_properties producer (lane Y2) }
@@ -1918,6 +1935,7 @@ begin
   FVisitedKeys := TDictionary<string, Boolean>.Create;
   FReadStamps  := TDictionary<string, TPair<Int64, Int64>>.Create;
   FHeld        := TList<THeldFieldFacts>.Create;
+  FErrorFiles  := THashSet<string>.Create;
   FHeldUi      := TList<THeldUiFacts>.Create;
   FWorkers    := 1;
   FPending    := TQueue<TPending>.Create;
@@ -1964,6 +1982,7 @@ begin
   FParsedPaths.Free;
   FHeld.Free;
   FHeldUi.Free;
+  FErrorFiles.Free;
   FIgnoreStack.Free;
   FIncContexts.Free;
   if FTodo <> nil then
@@ -2257,12 +2276,26 @@ end;
 function TIndexer.ParseErrorFiles: Integer;
 begin
   Drain;
+  if not FDeferIncReports then FlushDeferredIncReports; { 2.14: a project run has no end of a walk }
   Result:= FParseErrorFiles;
 end;
 
 function TIndexer.SkippedNonUnitFiles: Integer;
 begin
   Result:= FSkippedNonUnit;
+end;
+
+function TIndexer.LeftOut: TLeftOutCounts;
+begin
+  var Errors: Integer:= ParseErrorFiles; { waits, and judges the includes that wait: before FLeftOut is copied }
+  Result:= FLeftOut;
+  Result.ParseErrors:= Errors;
+end;
+
+procedure TIndexer.SetLibraryFiles(AValue: Boolean);
+begin
+  Drain;
+  FLibraryFiles:= AValue;
 end;
 
 function TIndexer.VisitedFiles: TArray<string>;
@@ -4166,6 +4199,43 @@ begin
   end;
 end;
 
+function HasParseError(const ADiags: TArray<string>): Boolean;
+begin
+  Result:= False;
+  for var Diag: string in ADiags do
+    if Diag.Contains(': parse error [') then Exit(True);
+end;
+
+{ A unit that only .NET has. For a file without a syntax error this is the cheap question before IsDotNetSource. }
+function UsesDotNet(const AUses: TArray<TUnitUse>): Boolean;
+begin
+  Result:= False;
+  for var Item: TUnitUse in AUses do
+    if DotNetName(Item.UnitName) <> '' then Exit(True);
+end;
+
+{ 2.14: what a file is that has a syntax error, and whether a file without symbols says that it is a unit. The text before the
+  preprocessor decides, because it still holds the include directives. The text behind it decides about two things: a unit whose head
+  was repaired (BlankHeadJunk) is one, and names of .NET count only where the compiler reads them. }
+class procedure TIndexer.JudgeFile(const AJob: TFileJob; var AOut: TFileExtract);
+begin
+  AOut.UnitHead:= False;
+  if not MatchText(ExtractFileExt(AJob.Path), ['.pas', '.inc', '.dpr', '.dpk']) then Exit;
+  var ForDotNet: Boolean:= not SameText(ExtractFileExt(AJob.Path), '.inc') and (IndexText('clr', AJob.Profile.Defines) < 0);
+  var Failed: Boolean:= HasParseError(AOut.Parse.Diagnostics);
+  if not Failed and (Length(AOut.Parse.Symbols) > 0) and not (ForDotNet and UsesDotNet(AOut.Parse.UsesEntries)) then Exit;
+  var Enc: TEncoding:= nil; { a UTF-8 / UTF-16 BOM decides, else ANSI (fibplus Locales\*.inc carry a BOM) }
+  var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, Enc, TSourcePage.Machine);
+  var Text: string:= Enc.GetString(AJob.Source, BomLen, Length(AJob.Source) - BomLen);
+  AOut.UnitHead:= SameText(ExtractFileExt(AJob.Path), '.pas') and HasUnitHead(Text);
+  if Failed then AOut.NonUnit:= ClassifyNonUnit(AJob.Path, Text);
+  var Tree: ISourceTree;
+  if not Supports(AOut.Parse.SourceTree, ISourceTree, Tree) then Exit;
+  var Resolved: string:= TSourcePage.ByteText(Tree.Src);
+  if (AOut.NonUnit = nukUnitWithoutInterface) and (ClassifyNonUnit(AJob.Path, Resolved) = nukNone) then AOut.NonUnit:= nukNone;
+  if ForDotNet and IsDotNetSource(Resolved) then AOut.NonUnit:= nukOtherPlatform;
+end;
+
 class procedure TIndexer.ExtractFile(const AJob: TFileJob; out AOut: TFileExtract);
 var
   Src: TFileText;
@@ -4174,6 +4244,7 @@ begin
   Src := Default(TFileText);
   try
     ExtractParse(AJob, Src, AOut);
+    JudgeFile(AJob, AOut);
     try
       ExtractFacts(AJob, Src, AOut);
     except
@@ -4452,16 +4523,7 @@ begin
     { 2.5 LIBNONUNIT25: a folder / library walk keeps only the files row of a file that failed to parse and
       is not a compilation unit (DRagLint.Index.NonUnit): no symbols, references or facts. An include parsed
       in its hosts' contexts is never one. }
-    var NonUnit: TNonUnitKind:= nukNone;
-    if FDeferIncReports and not AJob.IsInclude then
-      for var TreeDiag: string in AFile.Parse.Diagnostics do
-        if TreeDiag.Contains(': parse error [') then
-        begin
-          var SrcEnc: TEncoding:= nil; { a UTF-8 / UTF-16 BOM decides, else ANSI (fibplus Locales\*.inc carry a BOM) }
-          var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, SrcEnc, TSourcePage.Machine);
-          NonUnit:= ClassifyNonUnit(AJob.Path, SrcEnc.GetString(AJob.Source, BomLen, Length(AJob.Source) - BomLen));
-          Break;
-        end;
+    var NonUnit: TNonUnitKind:= if FDeferIncReports and not AJob.IsInclude then AFile.NonUnit else nukNone;
     SetLength(Ids, Length(AFile.Parse.Symbols));
     var TProf: Int64:= ProfNow;
     Token:= FStore.OpenFileTx(AJob.Path, AJob.Mtime, AJob.Sha, AJob.Parser.LanguageName);
@@ -4482,9 +4544,8 @@ begin
       begin
         FStore.MarkNonUnit(Token, NonUnitKindText(NonUnit));
         FStore.CommitFileTx(Token);
-        Inc(FSkippedNonUnit);
         ReportProgress(AJob.Path, 0, 0, 0);
-        Writeln('    NONUNIT: ' + NonUnitKindText(NonUnit) + ': not a compilation unit, no symbols stored');
+        CountNonUnit(AJob.Path, NonUnit);
         Exit;
       end;
       TProf:= ProfNow;
@@ -4517,9 +4578,7 @@ begin
       { 152c RINC2: during a folder walk an include with a tree parse error is reported at the
         walk's end (FlushDeferredIncReports), when every host's include sites are stored. }
       var HeldIt: Boolean:= False;
-      if FDeferIncReports and SameText(ExtractFileExt(AJob.Path), '.inc') then
-        for var TreeDiag in AFile.Parse.Diagnostics do
-          if TreeDiag.Contains(': parse error [') then HeldIt:= True;
+      if SameText(ExtractFileExt(AJob.Path), '.inc') then HeldIt:= HasParseError(AFile.Parse.Diagnostics);
       if HeldIt then
       begin
         var Held: TDeferredIncReport;
@@ -4530,7 +4589,11 @@ begin
         FDeferredIncs:= FDeferredIncs + [Held];
       end
       else
+      begin
         ReportFileDiagnostics(AJob.Path, Length(AFile.Parse.Symbols), AFile.RefCount, AFile.Parse.Diagnostics);
+        if AFile.UnitHead and (Length(AFile.Parse.Symbols) = 0) then
+          NoteUnreadable(AJob.Path, if Length(AFile.Parse.Diagnostics) > 0 then AFile.Parse.Diagnostics[0] else 'no declaration was recognised');
+      end;
     except
       on E: EStandDownTaken do
       begin
@@ -5027,27 +5090,68 @@ begin
   end;
 end;
 
+{ 2.14: counts a file that is no unit and says so. }
+procedure TIndexer.CountNonUnit(const AFilePath: string; AKind: TNonUnitKind);
+begin
+  if AKind = nukOtherPlatform then
+  begin
+    Inc(FLeftOut.OtherPlatform);
+    Writeln('    OTHER PLATFORM: written for Delphi for .NET, no symbols stored');
+    Exit;
+  end;
+  Inc(FSkippedNonUnit);
+  Writeln('    NONUNIT: ' + NonUnitKindText(AKind) + ': not a compilation unit, no symbols stored');
+  if AKind = nukIncFragment then Inc(FLeftOut.IncludeParts) else Inc(FLeftOut.Templates);
+  if AKind = nukUnitWithoutInterface then NoteUnreadable(AFilePath, 'the text behind the unit name is not the word interface');
+end;
+
+{ 2.14: a unit that is there, but an index holds nothing of it. Without a word every question about it says "not found". }
+procedure TIndexer.NoteUnreadable(const AFilePath, AReason: string);
+begin
+  FLeftOut.Unreadable:= FLeftOut.Unreadable + [AFilePath + '|' + AReason];
+  Writeln('    WARNING: this unit was found, but nothing could be read from it: ' + AReason);
+end;
+
+{ 2.14: is an include with a syntax error of its own no source of its own? AText says why: units read it, at least one of them without
+  an error, or no unit reads it. An include that only units with an error read keeps its error: it may be the cause. }
+function TIndexer.IsIncludePart(const AFilePath: string; out AText: string): Boolean;
+begin
+  var Units  : Integer:= 0;
+  var Failing: Integer:= 0;
+  for var Host: TIncVariantRow in FStore.GetIncVariantHosts(AFilePath) do
+  begin
+    if SameText(ExtractFileExt(Host.HostPath), '.inc') then Continue;
+    Inc(Units);
+    if FErrorFiles.Contains(LowerCase(TPath.GetFullPath(Host.HostPath))) then Inc(Failing);
+  end;
+  AText := if Units = 0 then 'fragment, not used by any unit' else Format('part of %d unit(s)', [Units]);
+  Result:= (Units = 0) or (Failing < Units);
+end;
+
 procedure TIndexer.ReportFileDiagnostics(const AFilePath: string; ASymbols, ARefs: Integer;
   const ADiags: TArray<string>);
 begin
   { 152c RINC: a uses-list fragment include (every site stands in a uses clause) cannot
     parse on its own -- its parse error is not reported or counted, as lint-all does (INCR M4). }
   var Shown: TArray<string>:= ADiags;
-  if (Length(Shown) > 0) and SameText(ExtractFileExt(AFilePath), '.inc')
-     and FStore.IncludeIsUsesFragment(TPath.GetFullPath(AFilePath)) then
+  var Why: string:= '';
+  var FirstError: string:= '';
+  if SameText(ExtractFileExt(AFilePath), '.inc') and HasParseError(ADiags) and
+     (FStore.IncludeIsUsesFragment(TPath.GetFullPath(AFilePath)) or IsIncludePart(TPath.GetFullPath(AFilePath), Why)) then
   begin
     Shown:= nil;
     for var FragDiag in ADiags do
-      if not FragDiag.Contains(': parse error [') then Shown:= Shown + [FragDiag];
+      if not FragDiag.Contains(': parse error [') then Shown:= Shown + [FragDiag]
+      else if FirstError = '' then FirstError:= FragDiag;
+    Inc(FLeftOut.IncludeParts);
   end;
   ReportProgress(AFilePath, ASymbols, ARefs, Length(Shown));
-  var HasTreeError: Boolean:= False;
-  for var Diag in Shown do
-  begin
-    Writeln('    DIAG: ' + Diag);
-    if Diag.Contains(': parse error [') then HasTreeError:= True;
-  end;
-  if HasTreeError then Inc(FParseErrorFiles);
+  if Why <> '' then Writeln('    INCLUDE: ' + Why + '; read alone it gives, which is no error: ' + FirstError);
+  for var Diag in Shown do Writeln('    DIAG: ' + Diag);
+  if not HasParseError(Shown) then Exit;
+  Inc(FParseErrorFiles);
+  if FLibraryFiles then Inc(FLeftOut.InLibrary);
+  FErrorFiles.Add(LowerCase(TPath.GetFullPath(AFilePath)));
 end;
 
 procedure TIndexer.FlushDeferredIncReports;
@@ -5056,7 +5160,6 @@ begin
     ReportFileDiagnostics(Held.Path, Held.Symbols, Held.Refs, Held.Diags);
   FDeferredIncs:= nil;
 end;
-
 { Prints the per-phase breakdown collected above. Opt-in via DRAGLINT_PROFILE so
   a normal run is byte-identical on stdout; the report goes to stderr. }
 procedure WriteIndexProfile;

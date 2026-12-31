@@ -43,7 +43,7 @@ type
     [Test] procedure HookWarningOrNote;
     /// <summary>Warnings and notes are counted and listed apart, in the text, in the JSON and on the page.</summary>
     [Test] procedure WarningsAndNotesApart;
-    /// <summary>A call is followed one level: what the called routine does is listed below it, with its own file(line).</summary>
+    /// <summary>A call is followed: what the called routine does is listed below it, with its own file(line).</summary>
     [Test] procedure OneLevelDeep;
     /// <summary>A unit without source keeps its place and says that its content is not known.</summary>
     [Test] procedure UnitWithoutSource;
@@ -180,7 +180,7 @@ begin
   Assert.IsMatch('! warning \[hook-not-removed\] ErrorProc is set here; no unit outside Delphi''s own takes it back; its routine OnError uses GLines \(.*uListHook\.pas\(8\)\), ' +
     'which is freed at the end of uListHook \(.*uListHook\.pas\(14\)\)  .*uListHook\.pas\(12\)', FEnd);
   Assert.IsMatch('- note \[hook-not-removed\] ExceptProc is set here; no unit outside Delphi''s own takes it back; no unit variable that a finalization frees ' +
-    'is used in OnExcept, looked at one level deep  .*uNumberHook\.pas\(10\)', FEnd);
+    'is used in OnExcept, looked at 3 calls deep  .*uNumberHook\.pas\(10\)', FEnd);
   Assert.AreEqual(1, Marks('hook-not-removed', True), 'warnings');
   Assert.AreEqual(3, Marks('hook-not-removed', False), 'notes: uNumberHook, uLoose, uFilter');
 end;

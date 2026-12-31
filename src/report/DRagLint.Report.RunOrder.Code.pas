@@ -130,6 +130,8 @@ type
     property Variables: TList<TCodeVariable> read FVariables;
     /// <summary>The classes of this file that are declared as class(TThread).</summary>
     property ThreadClasses: TList<string> read FThreadClasses;
+    /// <summary>The text the scan was made from: inactive branches are blanks, lines are those of the file.</summary>
+    property Text: string read FText;
     /// <summary>The initialization section, or the begin block of a unit.</summary>
     property Init: TCodeRange read FInit;
     property Final: TCodeRange read FFinal;
@@ -144,10 +146,6 @@ type
     /// <param name="pAt">Index of the token.</param>
     /// <returns>Its name, or '' when the token is in no routine.</returns>
     function RoutineAt(pAt: Integer): string;
-    /// <summary>True when the implementation section names Variant or OleVariant: the compiler then makes the unit use System.Variants
-    /// behind its own uses clauses, without a word in the source.</summary>
-    /// <returns>True also for some units where the compiler had no need to.</returns>
-    function HandlesVariants: Boolean;
     /// <summary>All tokens of the file as one stretch.</summary>
     /// <returns>From 0 to the last token.</returns>
     function WholeFile: TCodeRange;
@@ -572,6 +570,17 @@ var
     I:= pRange.UpTo;
   end;
 
+  { The parameters of a routine type, with a "var" of their own, and the values of a constant. }
+  procedure SkipBrackets;
+  begin
+    var Depth: Integer:= 0;
+    repeat
+      if IsWord(I, '(') then Inc(Depth);
+      if IsWord(I, ')') then Dec(Depth);
+      Inc(I);
+    until (Depth = 0) or (I >= Last);
+  end;
+
 begin
   FIsProgram:= not IsWord(0, 'unit');
   InBody:= FIsProgram;
@@ -591,6 +600,8 @@ begin
       if IsWord(I, 'class') and IsWord(I + 1, '(') and IsWord(I + 2, 'TThread') then FThreadClasses.Add(Word(I - 2));
       I:= SkipTypeBody(I);
     end
+    else if IsWord(I, '(') then
+      SkipBrackets
     else if IsWord(I, 'var') or IsWord(I, 'threadvar') then
       I:= ReadVariables(I)
     else if (FTokens[I].Kind = ctName) and IsOneOf(Word(I), ROUTINE_WORDS) and IsOneOf(Word(I - 1), BEFORE_ROUTINE) then
@@ -606,17 +617,6 @@ begin
     else
       Inc(I);
   end;
-end;
-
-function TRunCode.HandlesVariants: Boolean;
-begin
-  var Inside: Boolean:= FIsProgram;
-  for var I: Integer:= 0 to Length(FTokens) - 1 do
-    if not Inside then
-      Inside:= IsWord(I, 'implementation')
-    else if IsWord(I, 'Variant') or IsWord(I, 'OleVariant') then
-      Exit(True);
-  Result:= False;
 end;
 
 function TRunCode.Places(const pName: string): TArray<Integer>;

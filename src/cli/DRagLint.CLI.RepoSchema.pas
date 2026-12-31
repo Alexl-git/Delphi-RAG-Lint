@@ -67,6 +67,7 @@ uses
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.FbDdl,
   DRagLint.FieldRepo.FbImport,
+  DRagLint.FieldRepo.NameSuggest,
   DRagLint.FieldRepo.NoneRecord;
 
 const
@@ -279,6 +280,9 @@ begin
     if (VMode = ssmSeed) and (pModel.Source = 'live') then
       SetRepoMeta(VRepo, 'source_database', pModel.Database);
     PrintApplied(VRes, VMode = ssmSeed, pJson);
+    VLine := NameSuggestionHint(VRepo, VChosen); { 2.14 SUGGEST315 }
+    if VLine <> '' then
+      Say(pJson, VLine);
     KeepNoneRecords(VRepo, pExtras.NoneRecords, pSelectFile, pJson);
   finally
     VRepo.Free;

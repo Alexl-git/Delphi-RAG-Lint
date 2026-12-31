@@ -1322,6 +1322,7 @@ begin
   Tools.AddElement(ToolDescriptor('border_links'));
   Tools.AddElement(ToolDescriptor('find_deadcode'));
   Tools.AddElement(ToolDescriptor('metrics'));
+  Tools.AddElement(ToolDescriptor('run_order'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);

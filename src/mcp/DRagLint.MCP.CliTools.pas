@@ -2,7 +2,7 @@ unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
   find_callees, index_status and reindex, lsp_stats (read-only, runs lsp-stats --no-record), uses_audit, unit_cycles, call_tree,
-  type_ancestors, helpers_of, happens_before, flow, repair_order, and ten plan-only refactoring tools (rename_unit, safe_delete, extract_method,
+  type_ancestors, helpers_of, happens_before, flow, repair_order, run_order, and ten plan-only refactoring tools (rename_unit, safe_delete, extract_method,
   extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, create_overload, extract_superclass) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
@@ -181,6 +181,7 @@ const
   T_FLOW         = 'flow'          ; { 2.7 FLOW28 }
   T_REPAIR_ORDER = 'repair_order'  ; { 2.8 RISK28 }
   T_BORDER_LINKS = 'border_links'  ;
+  T_RUN_ORDER    = 'run_order'     ; { 2.15 THREADEND315 }
   T_FIND_DEADCODE = 'find_deadcode' ; { 2.9 W3-6 }
   T_METRICS       = 'metrics'       ; { 2.9 W3-6 }
 
@@ -195,7 +196,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..32] of TToolSpec = (
+  TOOLS: array[0..33] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -332,10 +333,23 @@ const
      Help: 'USE FOR "how large and how complex is this project, folder, unit, class or routine". READ-ONLY. A total, then folders, units, ' +
        'classes and routines with cyclomatic complexity, body lines, comment lines, parameters, fan-in and fan-out. On a large project pass ' +
        'level and in: an answer over the size limit loses the end of its longest lists. For "where do I start with many findings" use ' +
-       'repair_order. Returns the JSON of drag-lint metrics --json (schema metrics/1).')
+       'repair_order. Returns the JSON of drag-lint metrics --json (schema metrics/1).'),
+    (Name: T_RUN_ORDER; Verb: 'run-order';
+     Help: 'USE FOR "what does this program run before its window is there", "in which order do units start and end", and for a crash or a hang when ' +
+       'the program ends. READ-ONLY, reads the sources of one program, needs no index. side start or end. Steps in the order of the run ' +
+       '(initialization and finalization sections, class constructors and destructors, the main block, exit procedures) with file and line and ' +
+       'what each one does. The end also has marks: a variable used after its unit freed it, a thread nobody waits for, a hook that stays. ' +
+       'not_followed and limits say what was not looked at. Pass own on a large program. Returns the JSON of drag-lint run-order --json (schema run-order/1).')
   );
 
-  ARGS: array[0..109] of TArgSpec = (
+  ARGS: array[0..116] of TArgSpec = (
+    (Tool: T_RUN_ORDER; Name: 'side'; Switch: POSITIONAL; Kind: akText; Required: True; Choices: 'start,end'; Help: 'start = up to Application.Run, end = after it'),
+    (Tool: T_RUN_ORDER; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj or .dpr of the program'),
+    (Tool: T_RUN_ORDER; Name: 'platform'; Switch: '--platform'; Kind: akText; Choices: 'win32,win64'; Help: 'The platform it is built for (optional, default: that of the project)'),
+    (Tool: T_RUN_ORDER; Name: 'config'; Switch: '--config'; Kind: akText; Help: 'The build configuration, e.g. Release (optional, default: that of the project)'),
+    (Tool: T_RUN_ORDER; Name: 'define'; Switch: '--define'; Kind: akText; Help: 'More conditional symbols, separated by ; (optional)'),
+    (Tool: T_RUN_ORDER; Name: 'depth'; Switch: '--depth'; Kind: akLine; Help: 'Calls to follow, 1 to 10 (optional, default 3)'),
+    (Tool: T_RUN_ORDER; Name: 'own'; Switch: '--own'; Kind: akFlag; Help: 'Only the units of the project itself (optional)'),
     (Tool: T_FIND_DEADCODE; Name: 'kind'; Switch: '--kind'; Kind: akText; Help: 'Only this kind of symbol, e.g. method, function, field (optional)'),
     (Tool: T_FIND_DEADCODE; Name: 'include_private'; Switch: '--include-private'; Kind: akFlag; Help: 'Private members too (optional)'),
     (Tool: T_METRICS; Name: 'level'; Switch: '--level'; Kind: akText; Help: 'Comma list of routine, class, unit, folder, or all (optional, default all)'),
@@ -703,7 +717,7 @@ begin
   if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
     T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER,
     T_FIND_DEADCODE, T_METRICS]) then Dbs:= Copy(Dbs, 0, 1);
-  if MatchStr(pTool, [T_EXTRACT_METHOD, T_BORDER_LINKS]) then Dbs:= nil; { the verb takes no --db }
+  if MatchStr(pTool, [T_EXTRACT_METHOD, T_BORDER_LINKS, T_RUN_ORDER]) then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
     if not MatchStr(pTool, [T_FIND_CALLEES, T_EXTRACT_INTF, T_LAZY_INIT, T_NARROW_PARAM, T_UNWITH]) then Result:= Result + ' --db ' + Quoted(D)

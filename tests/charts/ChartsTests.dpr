@@ -374,6 +374,7 @@ uses
   DRagLint.Refactor.ChangeSignature.Family in '..\..\src\refactor\DRagLint.Refactor.ChangeSignature.Family.pas',
   DRagLint.Refactor.UnitGap in '..\..\src\refactor\DRagLint.Refactor.UnitGap.pas',
   DRagLint.FieldRepo.SchemaKeys in '..\..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas',
+  DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas',
   DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 const
