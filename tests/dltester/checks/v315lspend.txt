@@ -1,0 +1,31 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV315lspendEndsTest.Control_Listeners
+TDLTV315lspendEndsTest.Module_Reader
+TDLTV315lspendEndsTest.Proxy_Pumps
+@TDLTV315lspendHeldTest.Close_TakesAllAway
+	.proxy
+	.server
+TDLTV315lspendHeldTest.Dirty_PublishOfTheOtherServer
+@TDLTV315lspendHeldTest.Edit_DuringTheCheck
+	.proxy
+	.server
+@TDLTV315lspendHeldTest.Failed_LeavesTheQuickCheck
+	.proxy
+	.server
+@TDLTV315lspendHeldTest.NewerSave_EndsTheCheck
+	.proxy
+	.server
+@TDLTV315lspendHeldTest.Save_ChangedLineGoesAtOnce
+	.proxy
+	.server
+@TDLTV315lspendHeldTest.Save_KeepsTheFindings
+	.proxy
+	.server
+@TDLTV315lspendHeldTest.Save_RepairedGoesAtOnce
+	.proxy
+	.server
+TDLTV315lspendMapTest.Held_IsJudgedAnew
+TDLTV315lspendMapTest.Held_SameTextSameSet
+TDLTV315lspendMapTest.Lines_KeepTheirPlace
+TDLTV315lspendMapTest.Lines_TwiceIsNoPlace

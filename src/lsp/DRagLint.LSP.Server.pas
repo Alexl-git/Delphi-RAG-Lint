@@ -8073,9 +8073,9 @@ begin
       Exit;
     end;
     { 2.15: the last full answer stays, at its lines in this text, until the new one is there (DRagLint.LSP.HeldFindings has the rules) }
-    var Context: string:= LowerCase(DbSetFor(APath, FileContext(APath)).ProjectDb) + '|' + IntToStr(Gate.Target);
+    var CheckedWith: string:= LowerCase(DbSetFor(APath, FileContext(APath)).ProjectDb) + '|' + IntToStr(Gate.Target);
     var Held: THeldFindings;
-    if not FHeld.TryGetValue(Key, Held) or (Held.Context <> Context) then Held:= Default(THeldFindings);
+    if not FHeld.TryGetValue(Key, Held) or (Held.Context <> CheckedWith) then Held:= Default(THeldFindings);
     { 2.10: the full set takes minutes on a large unit. The server's own findings are made and shown while the child works;
       until 2.9 they were made first and thrown away unseen. }
     var Started: UInt64:= GetTickCount64;
@@ -8110,7 +8110,7 @@ begin
         Held.Shown  := Own.ToJSON;
         Held.Own    := Quick;
         Held.Text   := Lines;
-        Held.Context:= Context;
+        Held.Context:= CheckedWith;
         FHeld.AddOrSetValue(Key, Held);
       end
       else
@@ -8160,14 +8160,13 @@ begin
       ADiags.Remove(K).Free;
   if (ALines <> nil) and not Map.Same then
   begin
-    var Moved: TJSONArray:= TJSONArray.Create;
-    for var Item: TJSONValue in ADiags do
+    for var K:= 1 to ADiags.Count do
     begin
-      var One: TJSONObject:= MovedFinding(Item as TJSONObject, Map);
-      if One <> nil then Moved.AddElement(One);
+      var Item: TJSONObject:= ADiags.Remove(0) as TJSONObject;
+      var One: TJSONObject:= MovedFinding(Item, Map);
+      Item.Free;
+      if One <> nil then ADiags.AddElement(One);
     end;
-    ADiags.Free;
-    ADiags:= Moved;
   end;
   Map:= TLineMap.Between(AMissingLines, Now_);
   for var Missing: TJSONValue in AMissing do

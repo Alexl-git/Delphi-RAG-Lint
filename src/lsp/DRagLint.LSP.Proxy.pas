@@ -972,11 +972,11 @@ begin
 end;
 
 { Waits for a pump that has nothing to relay any more. True = it has ended and is freed. }
-function EndPump(APump: TPumpThread; AQuietMs: Cardinal): Boolean;
+function EndPump(var APump: TPumpThread; AQuietMs: Cardinal): Boolean;
 begin
   APump.Terminate; { one that has not taken its first step never enters Execute }
   Result:= CallOffAndWait(APump.Handle, AQuietMs, PUMP_END_TIMEOUT_MS);
-  if Result then APump.Free;
+  if Result then FreeAndNil(APump);
 end;
 
 { Writes a diagnostic line to the real stderr handle.
@@ -1078,6 +1078,25 @@ begin
     end);
   Result.FreeOnTerminate:= False;
   Result.Start;
+end;
+
+{ The end of a session: its watcher (nil without a channel), the facts worker and both pumps. True = all have ended. }
+function EndSessionThreads(var AWatcher: TThread; var AQuit: TEvent; var AFromClient, AChildErrors: TPumpThread): Boolean;
+begin
+  Result:= True;
+  if AWatcher <> nil then
+  begin
+    { Joined BEFORE the session returns: the caller frees the channel next. A watcher that
+      took a stand-down meanwhile ends the process, so this wait never returns then. }
+    AQuit.SetEvent;
+    Result:= WaitForSingleObject(AWatcher.Handle, WATCHER_END_TIMEOUT_MS) = WAIT_OBJECT_0;
+    if Result then FreeAndNil(AWatcher);
+  end;
+  if Result then FreeAndNil(AQuit); { else the watcher still waits for it }
+  { the client's pump waits for the facts of a save before it ends: DelphiLSP is gone, none come }
+  if (GFacts <> nil) and not GFacts.Stop(LANES_STOP_TIMEOUT_MS) then Result:= False;
+  if not EndPump(AChildErrors, ERR_PUMP_QUIET_MS) then Result:= False;
+  if not EndPump(AFromClient, 0) then Result:= False;
 end;
 
 function LspProxyJobStillRuns: Boolean;
@@ -1345,23 +1364,7 @@ begin
       Result:= 0;
     end;
   finally
-    if Watcher <> nil then
-    begin
-      { Joined BEFORE returning: the caller frees the channel next. A watcher that
-        took a stand-down meanwhile ends the process, so this wait never returns then. }
-      WatchQuit.SetEvent;
-      if WaitForSingleObject(Watcher.Handle, WATCHER_END_TIMEOUT_MS) = WAIT_OBJECT_0 then
-      begin
-        Watcher.Free;
-        WatchQuit.Free;
-      end
-      else GJobStillRuns:= True;
-    end
-    else WatchQuit.Free;
-    { the client's pump waits for the facts of a save before it ends: DelphiLSP is gone, none come }
-    if (GFacts <> nil) and not GFacts.Stop(LANES_STOP_TIMEOUT_MS) then GJobStillRuns:= True;
-    if not EndPump(ChildErrors, ERR_PUMP_QUIET_MS) then GJobStillRuns:= True;
-    if not EndPump(FromClient, 0) then GJobStillRuns:= True;
+    if not EndSessionThreads(Watcher, WatchQuit, FromClient, ChildErrors) then GJobStillRuns:= True;
     if ChildOutRd <> 0 then CloseHandle(ChildOutRd);
     CloseHandle(PI.hThread );
     CloseHandle(PI.hProcess);

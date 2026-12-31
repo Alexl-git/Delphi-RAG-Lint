@@ -41,14 +41,14 @@ type
     FPipe : TT4fPipe;
     FProxy: Boolean;
     FChild: string;
-    function Unit_: string;
+    function UnitPath: string;
     procedure Start(AProxy: Boolean; ASleepMs: Integer);
     procedure Notify(const AMethod, ARest: string);
     procedure Edit(const AText: string);
     procedure Save(const AText: string; const AAnswer: string = '');
     procedure ServerPublish;
     function Next: string;
-    function Until_(const AWanted: string): TArray<string>;
+    function ReadUntil(const AWanted: string): TArray<string>;
     function Rest: TArray<string>;
     procedure Open(AProxy: Boolean; ASleepMs: Integer);
   public
@@ -118,9 +118,7 @@ const
 { TEXT_1 with ACount lines more above the findings. }
 function Longer(ACount: Integer): string;
 begin
-  Result:= AT_TOP;
-  for var I: Integer:= 1 to ACount do Result:= Result + Format('// line %d'#13#10, [I]);
-  Result:= TEXT_1.Replace(AT_TOP, Result);
+  Result:= TEXT_1.Replace(AT_TOP, AT_TOP + DupeString('// line'#13#10, ACount));
 end;
 
 { What the full check answers for a text. }
@@ -250,7 +248,7 @@ begin
   FreeAndNil(FPipe);
 end;
 
-function TDLTV315lspendHeldTest.Unit_: string;
+function TDLTV315lspendHeldTest.UnitPath: string;
 begin
   Result:= FCtx.P('uAct.pas');
 end;
@@ -263,7 +261,7 @@ begin
   var Values: TArray<string>:= [FChild, 'slowemit', FCtx.P('answer.json'), IntToStr(ASleepMs), FCtx.P('ran.txt')];
   for var I: Integer:= 0 to High(CHILD_VARS) do SetEnvironmentVariable(PChar(CHILD_VARS[I]), PChar(Values[I]));
   try
-    FPipe:= TT4fPipe.Create(TT3.Exe, Args, ExtractFileDir(Unit_));
+    FPipe:= TT4fPipe.Create(TT3.Exe, Args, ExtractFileDir(UnitPath));
   finally
     for var Name: string in CHILD_VARS do SetEnvironmentVariable(PChar(Name), nil);
   end;
@@ -272,7 +270,7 @@ end;
 
 procedure TDLTV315lspendHeldTest.Notify(const AMethod, ARest: string);
 begin
-  FPipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(0, AMethod, '{"textDocument":{"uri":' + TT4fRpc.JStr(TT4fRpc.FileUri(Unit_)) + ARest + '}')));
+  FPipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(0, AMethod, '{"textDocument":{"uri":' + TT4fRpc.JStr(TT4fRpc.FileUri(UnitPath)) + ARest + '}')));
 end;
 
 procedure TDLTV315lspendHeldTest.Edit(const AText: string);
@@ -283,15 +281,15 @@ end;
 { The answer of the check is given by the file on disk when it ends; AAnswer replaces it. }
 procedure TDLTV315lspendHeldTest.Save(const AText, AAnswer: string);
 begin
-  TFile.WriteAllText(Unit_, AText, TEncoding.ASCII);
-  TFile.WriteAllText(FCtx.P('answer.json'), if AAnswer = '' then AnswerFor(AText, Unit_) else AAnswer, TEncoding.ASCII);
+  TFile.WriteAllText(UnitPath, AText, TEncoding.ASCII);
+  TFile.WriteAllText(FCtx.P('answer.json'), if AAnswer = '' then AnswerFor(AText, UnitPath) else AAnswer, TEncoding.ASCII);
   Notify('textDocument/didSave', '}');
 end;
 
 { The stub of DelphiLSP echoes: this comes back as its publish. }
 procedure TDLTV315lspendHeldTest.ServerPublish;
 begin
-  FPipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(0, PUBLISH, '{"uri":' + TT4fRpc.JStr(TT4fRpc.FileUri(Unit_)) + ',"diagnostics":[]}')));
+  FPipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(0, PUBLISH, '{"uri":' + TT4fRpc.JStr(TT4fRpc.FileUri(UnitPath)) + ',"diagnostics":[]}')));
 end;
 
 { The next set that is published; '?' = none within the time or the end. }
@@ -310,7 +308,7 @@ begin
 end;
 
 { All sets up to the wanted one. }
-function TDLTV315lspendHeldTest.Until_(const AWanted: string): TArray<string>;
+function TDLTV315lspendHeldTest.ReadUntil(const AWanted: string): TArray<string>;
 begin
   Result:= nil;
   repeat
@@ -336,12 +334,12 @@ end;
 { An open unit whose full findings are shown. }
 procedure TDLTV315lspendHeldTest.Open(AProxy: Boolean; ASleepMs: Integer);
 begin
-  TFile.WriteAllText(Unit_, TEXT_1, TEncoding.ASCII);
-  TFile.WriteAllText(FCtx.P('answer.json'), AnswerFor(TEXT_1, Unit_), TEncoding.ASCII);
+  TFile.WriteAllText(UnitPath, TEXT_1, TEncoding.ASCII);
+  TFile.WriteAllText(FCtx.P('answer.json'), AnswerFor(TEXT_1, UnitPath), TEncoding.ASCII);
   Start(AProxy, ASleepMs);
   Notify('textDocument/didOpen', ',"languageId":"pascal","version":1,"text":' + TT4fRpc.JStr(TEXT_1) + '}');
   if AProxy then ServerPublish;
-  Until_(SET_1);
+  ReadUntil(SET_1);
 end;
 
 procedure TDLTV315lspendHeldTest.Save_KeepsTheFindings(AProxy: Boolean);
@@ -370,7 +368,7 @@ begin
   Edit(Changed);
   Save(Changed);
   Assert.AreEqual('mixed-case-hex@8', Next, 'the first set after the save');
-  Until_(SET_1);
+  ReadUntil(SET_1);
 end;
 
 procedure TDLTV315lspendHeldTest.Edit_DuringTheCheck(AProxy: Boolean);
@@ -390,7 +388,7 @@ begin
   Assert.AreEqual('mixed-case-hex@9 zz-full@10', Next, 'the first save');
   Edit(Longer(2));
   Save(Longer(2));
-  for var One: string in Until_(SET_2) + Rest do Assert.AreEqual(SET_2, One, 'after the second save');
+  for var One: string in ReadUntil(SET_2) + Rest do Assert.AreEqual(SET_2, One, 'after the second save');
   Assert.Contains(FPipe.StdErr, 'superseded', 'the check of the first save was ended');
 end;
 
@@ -400,10 +398,10 @@ begin
   Save(TEXT_1 + #13#10);
   Sleep(SOON_MS);
   Notify('textDocument/didClose', '}');
-  Until_('');
+  ReadUntil('');
   Notify('textDocument/didOpen', ',"languageId":"pascal","version":1,"text":' + TT4fRpc.JStr(TEXT_1) + '}');
   if AProxy then ServerPublish;
-  for var One: string in Until_(SET_1) do Assert.IsTrue(MatchStr(One, ['', 'mixed-case-hex@8', SET_1]), One);
+  for var One: string in ReadUntil(SET_1) do Assert.IsTrue(MatchStr(One, ['', 'mixed-case-hex@8', SET_1]), One);
 end;
 
 procedure TDLTV315lspendHeldTest.Failed_LeavesTheQuickCheck(AProxy: Boolean);
@@ -412,11 +410,11 @@ begin
   Edit(Longer(2));
   Save(Longer(2), 'this is not json');
   Assert.AreEqual(SET_2, Next, 'until it has failed');
-  Until_('mixed-case-hex@10 full-check-missing');
+  ReadUntil('mixed-case-hex@10 full-check-missing');
   Edit(Longer(1));
   Save(Longer(1));
   Assert.AreEqual('mixed-case-hex@9', Next, 'nothing old comes back');
-  Until_('mixed-case-hex@9 zz-full@10');
+  ReadUntil('mixed-case-hex@9 zz-full@10');
 end;
 
 procedure TDLTV315lspendHeldTest.Dirty_PublishOfTheOtherServer;

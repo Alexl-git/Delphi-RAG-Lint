@@ -163,8 +163,8 @@ begin
   end;
 end;
 
-{ Runs ACommand with its AWanted-th thread held. Its standard input is a pipe that stays open and empty. }
-function RunHeld(const ACommand, AFolder: string; AWanted: Integer): TDLHeldRun;
+{ Runs AExe with its AWanted-th thread held. Its standard input is a pipe that stays open and empty. }
+function RunHeld(const AExe, AArgs, AFolder: string; AWanted: Integer): TDLHeldRun;
 var
   Run  : TDbgRun;
   Si   : TStartupInfo;
@@ -189,10 +189,10 @@ begin
   Si.hStdInput:= InR;
   Si.hStdOutput:= Sink;
   Si.hStdError:= Sink;
-  var Command: string:= ACommand;
+  var Command: string:= '"' + AExe + '" ' + AArgs;
   UniqueString(Command);
   var Start: UInt64:= GetTickCount64;
-  Win32Check(CreateProcess(nil, PChar(Command), nil, nil, True, CREATE_NO_WINDOW or DEBUG_ONLY_THIS_PROCESS, nil, PChar(AFolder), Si, Run.Pi));
+  Win32Check(CreateProcess(PChar(AExe), PChar(Command), nil, nil, True, CREATE_NO_WINDOW or DEBUG_ONLY_THIS_PROCESS, nil, PChar(AFolder), Si, Run.Pi));
   CloseHandle(InR);
   try
     var Last: UInt64:= Start + END_MS;
@@ -240,21 +240,21 @@ end;
 { Holds one thread after the other, each in a run of its own; AMin = so many there are at least. }
 procedure TDLTV315lspendEndsTest.HoldEach(const AArgs: string; AMin: Integer);
 begin
-  var Red: string:= '';
-  var All: string:= '';
+  var Red: TArray<string>:= nil;
+  var All: TArray<string>:= nil;
   var Count: Integer:= 0;
-  var Free_: TDLHeldRun:= RunHeld('"' + TT3.Exe + '" ' + AArgs, FFx.Work, 0);
+  var Free_: TDLHeldRun:= RunHeld(TT3.Exe, AArgs, FFx.Work, 0);
   Assert.IsTrue((Free_.Ms < RELEASE_MS) and not Free_.LeftAlone, 'without a held thread: ' + Free_.Text);
   for var N: Integer:= 1 to MOST do
   begin
-    var Run: TDLHeldRun:= RunHeld('"' + TT3.Exe + '" ' + AArgs, FFx.Work, N);
-    All:= All + Format(#13#10'%d: %s', [N, Run.Text]);
+    var Run: TDLHeldRun:= RunHeld(TT3.Exe, AArgs, FFx.Work, N);
+    All:= All + [Format('%d: %s', [N, Run.Text])];
     if not Run.Held then Break;
     Inc(Count);
-    if Run.LeftAlone or Run.Crashed or (Run.ExitCode <> Free_.ExitCode) then Red:= Red + Format(#13#10'%d: %s', [N, Run.Text]);
+    if Run.LeftAlone or Run.Crashed or (Run.ExitCode <> Free_.ExitCode) then Red:= Red + [All[High(All)]];
   end;
-  Assert.IsTrue(Count >= AMin, 'the test held too few threads:' + All);
-  Assert.AreEqual('', Red, 'left alone at the end, or another exit code than ' + IntToStr(Free_.ExitCode) + ':' + All);
+  Assert.IsTrue(Count >= AMin, 'the test held too few threads: ' + string.Join(#13#10, All));
+  Assert.AreEqual('', string.Join(#13#10, Red), 'left alone at the end, or another exit code than ' + IntToStr(Free_.ExitCode) + ': ' + string.Join(#13#10, All));
 end;
 
 procedure TDLTV315lspendEndsTest.Proxy_Pumps;

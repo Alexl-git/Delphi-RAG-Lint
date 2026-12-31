@@ -64,7 +64,7 @@ begin
   {$I-}
   Flush(AText);
   {$I+}
-  if IOResult <> 0 then Exit; { nobody reads it any more }
+  SetInOutRes(0); { nobody reads it any more when it failed }
 end;
 
 procedure EndWhenThreadLeft;
@@ -72,7 +72,7 @@ begin
   if not GLeft or not OwnProgram then Exit;
   FlushText(Output);
   FlushText(ErrOutput);
-  TerminateProcess(GetCurrentProcess, Cardinal(ExitCode));  // dl:ok halt-in-library -- REVIEWED 2026-12-30 LSPEND315: OwnProgram: never in a DLL or a package
+  TerminateProcess(GetCurrentProcess, Cardinal(ExitCode));  // dl:ok halt-in-library@a857 -- REVIEWED 2026-12-30 LSPEND315: OwnProgram: never in a DLL or a package
 end;
 
 procedure ThreadLeftBehind;
