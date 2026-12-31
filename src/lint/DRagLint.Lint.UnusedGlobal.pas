@@ -99,6 +99,7 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults { TComparer }
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx { TRegEx knows the letters outside ASCII }
   , DRagLint.Lint.SharedUnit
   , DRagLint.Lint.PackagedUnits
   , DRagLint.Diagnostics.OncePerCause { FewNames }
