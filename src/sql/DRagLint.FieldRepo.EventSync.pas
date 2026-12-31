@@ -64,10 +64,10 @@ type
 
   /// <summary>What to sync.</summary>
   TFesOptions = record
-    /// <summary>The form the events are read from.</summary>
+    /// <summary>The form the events are read from; '' = none, the targets get what the repository holds (2.16).</summary>
     Source: string;
     /// <summary>The dataset of the source form the events are read from; '' = all of them. With one the source form can be a
-    /// target too: its other datasets get the events.</summary>
+    /// target too: its other datasets get the events. Without a source form: the dataset of the targets that gets the events.</summary>
     Dataset: string;
     Targets: TArray<TFesTarget>;
     /// <summary>The BDE policy of the targets.</summary>
@@ -78,6 +78,19 @@ type
 
   /// <summary>A sync that cannot be planned or a selection that does not fit the plan.</summary>
   EFesError = class(Exception);
+
+/// <summary>The file with which the last sync into a form is taken back.</summary>
+/// <param name="pForm">The .dfm file of the target.</param>
+/// <returns>A path beside the form.</returns>
+function EventSyncJournal(const pForm: string): string;
+
+/// <summary>Gives a form and its unit the bytes they had before the last sync wrote them; both or none. The repository stays as it is.</summary>
+/// <param name="pForm">The .dfm file of the target.</param>
+/// <returns>The files.</returns>
+/// <exception cref="EFesError">There is no such run, a backup is missing, or a file was changed since.</exception>
+function UndoEventSync(const pForm: string): TArray<string>;  // dl:ok doc-drift -- REVIEWED 2026-12-31 FIELDREPO316: raised through Exception.RaiseOuterException, which the rule does not follow
+
+type
 
   /// <summary>One planned sync. It keeps a copy of the repository in the temp folder until it is freed.</summary>
   /// <remarks>Not thread-safe. The repository is opened for writing by Apply only.</remarks>
@@ -113,7 +126,7 @@ type
     FErrors: TArray<string>;
     FAppliedCount: Integer;
     FSource: TFrFormCode;
-    FSourceNames: TArray<string>; // the source dataset and its fields when the source form is a target: they get nothing
+    FSourceNames: TArray<string>; // Options.Dataset and its fields: of a source form that is a target they get nothing; without a source form only they get something
     procedure CopyRepository;
     procedure ReadSource;
     procedure Observe(const pFact: TDfmrFact);
@@ -121,6 +134,9 @@ type
     procedure CarryGenerated;
     function DatasetOwner(pIndex: Integer; const pDataset: string): string;
     function IsSourceForm(pIndex: Integer): Boolean;
+    function FromRepository: Boolean;
+    function IsLeftOut(pIndex: Integer; const pName: string): Boolean;
+    procedure NoteOtherSide;
     procedure ReadSourceNames;
     procedure MapDatasets(pIndex: Integer);
     procedure NoteUnplaced(pIndex: Integer; const pTargets: TArray<TDfmrDatasetReport>);
@@ -194,18 +210,37 @@ uses
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the scope of a field event is a word of the schema
   DRagLint.FieldRepo.DatasetEvents,
   DRagLint.FieldRepo.Handlers,
-  DRagLint.FieldRepo.HandlersRegions;
+  DRagLint.FieldRepo.HandlersRegions,
+  DRagLint.Refactor.UndoJournal;
 
 const
+  JOURNAL_SCHEMA = 'repo-sync-events-undo/1';
+  JOURNAL_EXTENSION = '.sync-events-undo.json';
   PAS_EXT = '.pas';
   PLAN_ID_LENGTH = 16; // hex digits
   COL_CALC_BODY = 'CALC_BODY';
   TABLE_LAYOUT_EVENTS = 'DL_LAYOUT_EVENTS';
   TABLE_VIEW_EVENTS = 'DL_GRID_VIEW_EVENTS';
+  NOT_CHECKED = 'the names in the stored code are not checked against the forms: give --project, with its index';
   NOT_STORED = 'is not in the repository'; // a warning of the write plan about fields that are none of ours
   REGION_FRONT = 'DLFR ';
   HOME_MARK = '@'; // @form.dataset: the owner of the fields of a dataset without a table
   PAT_ASSIGNED_IN_CODE = '\b%s\s*\.\s*%s\s*:=';
+
+function EventSyncJournal(const pForm: string): string;
+begin
+  Result := ExpandFileName(pForm) + JOURNAL_EXTENSION;
+end;
+
+function UndoEventSync(const pForm: string): TArray<string>;
+begin
+  try
+    Result := UndoFromJournal(EventSyncJournal(pForm), JOURNAL_SCHEMA);
+  except
+    on E: EUndoJournal do
+      Exception.RaiseOuterException(EFesError.Create(E.Message));
+  end;
+end;
 
 { The key of an event; the table of a grid view event is its form. }
 function EventKeyOf(const pTable, pField, pEvent: string): string;
@@ -246,13 +281,15 @@ begin
   FRows := TList<TFesRow>.Create;
   FCarried := TDictionary<string, TCarried>.Create;
   FSides := TDictionary<string, TFrEventSide>.Create;
-  FSource := TFrFormCode.Create(pOptions.Source, pOptions.Index);
+  FSource := if FromRepository then nil else TFrFormCode.Create(pOptions.Source, pOptions.Index);
   ReadSourceNames;
   CopyRepository;
   ReadSource;
   SetLength(FPlans, Length(FOptions.Targets));
   for VI := 0 to High(FOptions.Targets) do
     PlanTarget(VI);
+  if FromRepository then
+    NoteOtherSide;
   MakePlanId;
 end;
 
@@ -441,24 +478,46 @@ begin
   Result := SameText(FOptions.Targets[pIndex].FileName, FOptions.Source);
 end;
 
-{ The names no event is written to: those of the source dataset. }
+function TEventSync.FromRepository: Boolean;
+begin
+  Result := FOptions.Source = '';
+end;
+
+{ True for a component or dataset of a target that gets nothing because of Options.Dataset. }
+function TEventSync.IsLeftOut(pIndex: Integer; const pName: string): Boolean;
+begin
+  if FromRepository then
+    Result := (FOptions.Dataset <> '') and not MatchText(pName, FSourceNames)
+  else
+    Result := IsSourceForm(pIndex) and MatchText(pName, FSourceNames);
+end;
+
+{ The names Options.Dataset stands for: the dataset and its fields. }
 procedure TEventSync.ReadSourceNames;
 var
   VDataset: TDfmrDataset;
   VField: TDfmrField;
+  VForms: TArray<string>;
+  VForm: string;
+  VTarget: TFesTarget;
 begin
   FSourceNames := nil;
   if FOptions.Dataset = '' then
     Exit;
-  for VDataset in LoadDfmForm(FOptions.Source).Datasets do
-    if SameText(VDataset.Name, FOptions.Dataset) then
-    begin
-      FSourceNames := FSourceNames + [VDataset.Name];
-      for VField in VDataset.Fields do
-        FSourceNames := FSourceNames + [VField.CompName];
-    end;
+  VForms := if FromRepository then nil else [FOptions.Source];
+  if FromRepository then
+    for VTarget in FOptions.Targets do
+      VForms := VForms + [VTarget.FileName];
+  for VForm in VForms do
+    for VDataset in LoadDfmForm(VForm).Datasets do
+      if SameText(VDataset.Name, FOptions.Dataset) then
+      begin
+        FSourceNames := FSourceNames + [VDataset.Name];
+        for VField in VDataset.Fields do
+          FSourceNames := FSourceNames + [VField.CompName];
+      end;
   if FSourceNames = nil then
-    raise EFesError.CreateFmt('%s has no dataset %s', [ExtractFileName(FOptions.Source), FOptions.Dataset]);
+    raise EFesError.CreateFmt('%s has no dataset %s', [ExtractFileName(VForms[0]), FOptions.Dataset]);
 end;
 
 { Whose dataset events each dataset of a target can get. }
@@ -545,7 +604,8 @@ var
   VSides: TArray<TFrEventSide>;
 begin
   VSides := LoadEventSides(FCopy);
-  AddFormWarnings(VSides, FSource);
+  if FSource <> nil then
+    AddFormWarnings(VSides, FSource);
   FSides.Clear;
   for VSide in VSides do
     if SameText(VSide.Scope, REPO_LAYOUT_FIELD) or (VSide.Scope = EVENT_SCOPE_VIEW) or VSide.IsOfDataset then
@@ -608,6 +668,13 @@ var
   VRow: TFesRow;
   VChecked: TArray<TFrChange>;
 begin
+  if FromRepository then
+  begin
+    LoadSides;
+    if FOptions.Index = nil then
+      FNotes := [NOT_CHECKED];
+    Exit;
+  end;
   VReal := OpenRepository(FRepoPath, True);
   try
     RegisterDfmrFactObserver(
@@ -653,6 +720,10 @@ var
   VEvent: TFrEventSide;
   VOne: TCarried;
 begin
+  if FromRepository then
+    { a field event, or an OnCalcFields that is stored whole; what a table does on a post is not asked for here }
+    Exit(((pField <> '') or SameText(pEvent, EVENT_CALC)) and EventOf(pTable, pField, pEvent, VEvent) and (Trim(VEvent.Code) <> '')
+      and MatchText(VEvent.Side, [pSide, EVENT_SIDE_BOTH]));
   Result := FCarried.TryGetValue(EventKeyOf(pTable, pField, pEvent), VOne) and EventOf(pTable, pField, pEvent, VEvent)
     and VOne.IsClear(VEvent.Code) and MatchText(VEvent.Side, [pSide, EVENT_SIDE_BOTH]);
 end;
@@ -682,7 +753,7 @@ begin
   if pForm <> nil then
     for VEvent in pRow.Events do
     begin
-      for VName in pForm.MissingFrom(VEvent.Code, FSource) do
+      for VName in (if FSource = nil then pForm.NamesOfOthers(VEvent.Code) else pForm.MissingFrom(VEvent.Code, FSource)) do
         if not MatchText(VName, pRow.Missing) then
           pRow.Missing := pRow.Missing + [VName];
       VId := RepositoryRow(VEvent);
@@ -727,7 +798,7 @@ begin
   for VI := 0 to High(VPlan.Items) do
   begin
     VItem := VPlan.Items[VI];
-    if (VItem.Action <> dwaEvent) or (VItem.Requires <> nil) or (IsSourceForm(pIndex) and MatchText(VItem.Component, FSourceNames)) then
+    if (VItem.Action <> dwaEvent) or (VItem.Requires <> nil) or IsLeftOut(pIndex, VItem.Component) then
       Continue;
     VRow := Default(TFesRow);
     VRow.Kind := fesNew;
@@ -813,8 +884,8 @@ begin
   VForm := LoadDfmForm(FOptions.Targets[pIndex].FileName);
   for VItem in VPlan.Items do
   begin
-    if IsSourceForm(pIndex) and MatchText(VItem.RegionId.Substring(0, Max(0, VItem.RegionId.LastIndexOf('.'))), FSourceNames) then
-      Continue; // the handlers the events are read from
+    if IsLeftOut(pIndex, VItem.RegionId.Substring(0, Max(0, VItem.RegionId.LastIndexOf('.')))) then
+      Continue;
     if VItem.State not in [fhsInserted, fhsUpdated, fhsRefused] then
     begin
       if (VItem.State = fhsSkipped) and VItem.Target.Contains('.') then // a handler or unit; `assign one` names a component
@@ -852,7 +923,7 @@ begin
     VCount := 0;
     for VKind := Low(TFrFieldKind) to High(TFrFieldKind) do
       Inc(VCount, VReport.Counts[VKind]);
-    if (VCount = 0) and (VReport.TableName <> '') then
+    if (VCount = 0) and (VReport.TableName <> '') and not IsLeftOut(pIndex, VReport.Dataset) then
       for VSide in Events do
         if SameText(VSide.Owner, VReport.TableName) and not VSide.IsOfDataset and IsWanted(FOptions.Targets[pIndex].Side, VSide.Owner, VSide.Item, VSide.Event) then
         begin
@@ -885,7 +956,7 @@ begin
     try
       MapDatasets(pIndex);
       FPlans[pIndex].Write := PlanDfmWriteEvents(FCopy, [FOptions.Targets[pIndex].FileName], FOptions.Bde, VRules);
-      VForm := TFrFormCode.Create(FOptions.Targets[pIndex].FileName);
+      VForm := TFrFormCode.Create(FOptions.Targets[pIndex].FileName, if FromRepository then FOptions.Index else nil);
       AddNewHandlers(pIndex, VForm);
       AddRegions(pIndex, VForm);
       AddFieldless(pIndex);
@@ -903,6 +974,29 @@ begin
   end;
   if FPlans[pIndex].Problem <> '' then
     AddInfo(pIndex, '', '', FPlans[pIndex].Problem);
+end;
+
+{ Without a source form nobody sees which events the side keeps out of a target. }
+procedure TEventSync.NoteOtherSide;
+var
+  VEvent: TFrEventSide;
+  VReport: TDfmrDatasetReport;
+  VNames: TArray<string>;
+  VI: Integer;
+begin
+  for VI := 0 to High(FPlans) do
+  begin
+    VNames := nil;
+    for VReport in FPlans[VI].Write.Datasets do
+      if not IsLeftOut(VI, VReport.Dataset) then
+        for VEvent in Events do
+          if SameText(VEvent.Owner, VReport.TableName) and not VEvent.IsOfDataset and not MatchText(VEvent.Side, [FOptions.Targets[VI].Side, EVENT_SIDE_BOTH])
+            and not MatchText(VEvent.Path, VNames) then
+            VNames := VNames + [VEvent.Path];
+    if VNames <> nil then
+      FNotes := FNotes + [Format('%s is a %s form and does not get the events of the other side: %s',
+        [ExtractFileName(FOptions.Targets[VI].FileName), FOptions.Targets[VI].Side, string.Join(', ', VNames)])];
+  end;
 end;
 
 procedure TEventSync.MakePlanId;
@@ -953,7 +1047,12 @@ var
 begin
   Result := nil;
   for VStored in LoadEventSides(FCopy) do // for the order; FSides has the warnings of the form too
-    if (SameText(VStored.Scope, REPO_LAYOUT_FIELD) or VStored.IsOfDataset) and FCarried.TryGetValue(EventKeyOf(VStored.Owner, VStored.Item, VStored.Event), VOne)
+    if FromRepository then
+    begin
+      if SameText(VStored.Scope, REPO_LAYOUT_FIELD) and not VStored.IsOfDataset and EventOf(VStored.Owner, VStored.Item, VStored.Event, VSide) then
+        Result := Result + [VSide];
+    end
+    else if (SameText(VStored.Scope, REPO_LAYOUT_FIELD) or VStored.IsOfDataset) and FCarried.TryGetValue(EventKeyOf(VStored.Owner, VStored.Item, VStored.Event), VOne)
       and EventOf(VStored.Owner, VStored.Item, VStored.Event, VSide) and VOne.IsClear(VSide.Code) then
       Result := Result + [VSide];
 end;
@@ -1074,6 +1173,12 @@ begin
     if VOutputs[VI] <> nil then
       try
         VBackups := WriteOutputs(VOutputs[VI]);
+        try
+          WriteUndoJournal(EventSyncJournal(FOptions.Targets[VI].FileName), JOURNAL_SCHEMA, VOutputs[VI], VBackups);
+        except
+          WriteOutputs(ReversedOutputs(VOutputs[VI])); // without the journal there would be no way back
+          raise;
+        end;
         for VRow in VRows do
           if VRow.Target = VI then
           begin

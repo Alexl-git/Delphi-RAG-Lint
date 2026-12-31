@@ -76,7 +76,9 @@ begin
     Check(lHasEvents, 'gen-events row visible under Field Repository');
     Check(FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False) = '--dfm "C:\a b\f.dfm" --unit "C:\a b\f.pas" --dataset "qry1"', 'calc dry: ' + FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False));  // dl:ok hardcoded-absolute-path@1c20 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(FieldRepoCalcGenArgs('f.dfm', '', True) = '--dfm "f.dfm" --unit "f.pas" --apply', 'calc apply no dataset: ' + FieldRepoCalcGenArgs('f.dfm', '', True));
-    Check(FieldRepoEventGenArgs('f.dfm', 'vw1', False) = '--dfm "f.dfm" --unit "f.pas" --to "vw1"', 'events dry: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', False));
+    Check(FieldRepoFieldEventArgs('f.dfm', '') = '--from-repository --to "f.dfm"', 'field events: ' + FieldRepoFieldEventArgs('f.dfm', ''));
+  Check(FieldRepoFieldEventArgs('f.dfm', 'q1') = '--from-repository --to "f.dfm" --dataset "q1"', 'field events: ' + FieldRepoFieldEventArgs('f.dfm', 'q1'));
+  Check(FieldRepoEventGenArgs('f.dfm', 'vw1', False) = '--dfm "f.dfm" --unit "f.pas" --to "vw1"', 'events dry: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', False));
     Check(FieldRepoEventGenArgs('f.dfm', 'vw1', True) = '--dfm "f.dfm" --unit "f.pas" --to "vw1" --apply', 'events apply: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', True));
     Check(InProcessApplyVerdict(faoApplied, 'T', '', lText) and (Pos('applied to the open form (not saved; File > Revert undoes it)', lText) > 0) and (Pos('T', lText) = 1), 'applied: stop + notice: ' + lText);  // dl:ok pos-for-contains@2f2c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(InProcessApplyVerdict(faoFailed, 'T', 'boom', lText) and (lText = 'T: boom'), 'failed: stop + message: ' + lText);

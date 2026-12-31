@@ -23,6 +23,7 @@ type
     procedure Put(const pName, pText: string);
     procedure Change(const pName, pOld, pNew: string);
     procedure ToBinary(const pName: string);
+    function FromRepository(const pArgs: TArray<string>): string;
     function TextOfBinary(const pName: string): string;
     function Engine(const pArgs: TArray<string>): TDLRunResult;
     function Repo(const pArgs: TArray<string>): TDLRunResult;
@@ -187,6 +188,25 @@ type
     [Test] procedure H13_WholeCalcHandler;
     /// <summary>H14: an inherited dataset gets no handler: its ancestor may have one.</summary>
     [Test] procedure H14_InheritedDataset;
+    /// <summary>R1 (2.16): --from-repository writes handler, declaration, event and code in one run; the program compiles and has them; a
+    /// second run has no change and writes no byte.</summary>
+    [Test]
+    [TestCase('win32 text', 'dcc32.exe,text')]
+    [TestCase('win64 binary', 'dcc64.exe,binary')]
+    procedure R1_SecondRunChangesNothing(const pCompiler, pFormat: string);
+    /// <summary>R2: code changed in the repository: only that region is a change; after it a run has none.</summary>
+    [Test] procedure R2_ChangedInRepository;
+    /// <summary>R3: a handler written by hand is named and stays.</summary>
+    [Test] procedure R3_HandWritten;
+    /// <summary>R4: --undo gives the form and its unit their old bytes; a second --undo and a changed form are refused.</summary>
+    [Test] procedure R4_Undo;
+    /// <summary>R5: code that names a component of another form is unchecked with the index of the project, and written where the form
+    /// has it.</summary>
+    [Test] procedure R5_NameOfAnotherForm;
+    /// <summary>R6: --dataset takes one dataset of the target; one it does not have is an error.</summary>
+    [Test] procedure R6_OneDataset;
+    /// <summary>R7: --from-repository with --from, or none of them, is a usage error; an event of the server is named, not written.</summary>
+    [Test] procedure R7_UsageAndSide;
     /// <summary>H15: repo gen-handlers and repo write-dfm never add dataset code to a form by themselves.</summary>
     [Test] procedure H15_OtherWriters;
   end;
@@ -208,6 +228,7 @@ uses
 const
   BIN = STUDIO_BIN64;
   BINARY_MARK = $FF;
+  EXIT_USAGE_2 = 2;
   FIELDS_HEAD =
     '    SQL.Strings = ('#13#10 +
     '      ''SELECT ID, QTY, CODE FROM DEMO_ORDER'')'#13#10 +
@@ -1103,6 +1124,142 @@ begin
   Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('SecondForm.pas') + Text('ServerDm.pas')));
   Assert.AreEqual<Integer>(0, CountOf('EVMARK_NEW', Text('SecondForm.pas') + Text('ServerDm.pas')));
   Assert.Contains(SyncBoth([]), ' 6 changes, 0 blocked, 6 unchecked');
+end;
+
+{ ---- R: the repository is the source ---- }
+
+const
+  NO_CHANGE = ' 0 changes, 0 blocked, 0 unchecked';
+
+function TDLV290Fev29cTest.FromRepository(const pArgs: TArray<string>): string;
+begin
+  Result := SyncOk(TArray<string>.Create('--from-repository', '--to', 'SecondForm.dfm') + pArgs);
+end;
+
+procedure TDLV290Fev29cTest.R1_SecondRunChangesNothing(const pCompiler, pFormat: string);
+var
+  VRun: TDLProcResult;
+  VDfm, VPas: TBytes;
+begin
+  ReadForm;
+  if pFormat = 'binary' then
+    ToBinary('SecondForm.dfm');
+  Assert.Contains(FromRepository([]), ' 4 changes, 0 blocked, 0 unchecked');
+  Assert.Contains(FromRepository(['--apply']), 'applied: 4 changes');
+  VDfm := TFile.ReadAllBytes(PathOf('SecondForm.dfm'));
+  VPas := TFile.ReadAllBytes(PathOf('SecondForm.pas'));
+  Assert.Contains(FromRepository([]), NO_CHANGE);
+  Assert.Contains(FromRepository(['--apply']), 'applied: 0 changes');
+  Assert.AreEqual<TArray<Byte>>(VDfm, TFile.ReadAllBytes(PathOf('SecondForm.dfm')), 'the form');
+  Assert.AreEqual<TArray<Byte>>(VPas, TFile.ReadAllBytes(PathOf('SecondForm.pas')), 'the unit');
+  Assert.AreEqual<Integer>(2, Length(TDirectory.GetFiles(FDir, '*.before-write-dfm-*')), 'the second run makes no backup');
+  Put('Sample.dpr', SAMPLE_DPR);
+  Build(pCompiler);
+  VRun := TDLProcess.Run(PathOf('Sample.exe'), [], FDir);
+  Assert.Contains(VRun.StdOut, 'form TRUETRUETRUETRUE');
+  Assert.Contains(VRun.StdOut, 'server FALSEFALSEFALSEFALSE', 'control: a module nobody wrote to has no handler');
+end;
+
+procedure TDLV290Fev29cTest.R2_ChangedInRepository;
+var
+  VConn: TFDConnection;
+  VOut: string;
+begin
+  ReadForm;
+  FromRepository(['--apply']);
+  VConn := OpenRepository(PathOf('demo.dlrepo'), False);
+  try
+    VConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "ONVALIDATE_BODY" = REPLACE("ONVALIDATE_BODY", ''EVMARK_VALIDATE'', ''EVMARK_SECOND'')');
+  finally
+    VConn.Free;
+  end;
+  VOut := FromRepository(['--apply']);
+  Assert.Contains(VOut, ' 1 changes, 0 blocked, 0 unchecked');
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_SECOND', Text('SecondForm.pas')));
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_VALIDATE', Text('SecondForm.pas')));
+  Assert.Contains(FromRepository([]), NO_CHANGE);
+end;
+
+procedure TDLV290Fev29cTest.R3_HandWritten;
+const
+  HAND = 'procedure TSecondForm.Query1QTYValidate(Sender: TField);'#13#10'begin'#13#10'  Tag := 1; // mine'#13#10'end;'#13#10;
+begin
+  ReadForm;
+  Change('SecondForm.dfm', '      FieldName = ''QTY'''#13#10, '      FieldName = ''QTY'''#13#10'      OnValidate = Query1QTYValidate'#13#10);
+  Change('SecondForm.pas', '  end;'#13#10#13#10'implementation', '    procedure Query1QTYValidate(Sender: TField);'#13#10'  end;'#13#10#13#10'implementation');
+  Change('SecondForm.pas', #13#10'end.'#13#10, #13#10 + HAND + #13#10'end.'#13#10);
+  Assert.Contains(FromRepository(['--apply']), 'BLOCKED');
+  Assert.Contains(Text('SecondForm.pas'), '// mine');
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_VALIDATE', Text('SecondForm.pas')));
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_GETTEXT', Text('SecondForm.pas')), 'the others are written');
+end;
+
+procedure TDLV290Fev29cTest.R4_Undo;
+const
+  UNDO: array[0..2] of string = ('--undo', '--to', 'SecondForm.dfm');
+var
+  VDfm, VPas: string;
+  VRun: TDLRunResult;
+begin
+  VDfm := Text('SecondForm.dfm');
+  VPas := Text('SecondForm.pas');
+  ReadForm;
+  Assert.AreEqual<Integer>(EXIT_USAGE_2, Sync([UNDO[0], UNDO[1], UNDO[2]]).ExitCode, 'no run yet');
+  FromRepository(['--apply']);
+  Assert.AreNotEqual(VPas, Text('SecondForm.pas'), 'control');
+  Assert.Contains(SyncOk([UNDO[0], UNDO[1], UNDO[2], '--dry-run']), 'nothing written');
+  Assert.AreNotEqual(VPas, Text('SecondForm.pas'), 'a dry run');
+  Assert.Contains(SyncOk([UNDO[0], UNDO[1], UNDO[2]]), 'restored: ');
+  Assert.AreEqual(VDfm, Text('SecondForm.dfm'));
+  Assert.AreEqual(VPas, Text('SecondForm.pas'));
+  Assert.AreEqual<Integer>(EXIT_USAGE_2, Sync([UNDO[0], UNDO[1], UNDO[2]]).ExitCode, 'taken back already');
+  FromRepository(['--apply']);
+  Put('SecondForm.pas', Text('SecondForm.pas') + '// later'#13#10);
+  VRun := Sync([UNDO[0], UNDO[1], UNDO[2]]);
+  Assert.AreEqual<Integer>(EXIT_USAGE_2, VRun.ExitCode, VRun.Both);
+  Assert.Contains(Text('SecondForm.pas'), '// later', 'work done since stays');
+end;
+
+procedure TDLV290Fev29cTest.R5_NameOfAnotherForm;
+var
+  VOut: string;
+begin
+  Change('ClientForm.pas', VALIDATE_CODE, VALIDATE_CODE + #13#10'  edtQty.Text := UpperCase('''');');
+  ReadForm;
+  MakeProject('Client', ['ClientForm', 'SecondForm']);
+  Assert.Contains(FromRepository([]), 'the names in the stored code are not checked');
+  VOut := FromRepository(['--project', 'Client.dproj', '--apply']);
+  Assert.Contains(VOut, 'the target does not declare edtQty');
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_VALIDATE', Text('SecondForm.pas')));
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_SETTEXT', Text('SecondForm.pas')), 'UpperCase is no name of the project');
+  Change('SecondForm.dfm', '  object Query1: TFDQuery'#13#10, EDIT_QTY + '  object Query1: TFDQuery'#13#10);
+  Change('SecondForm.pas', '    Query1: TFDQuery;', '    edtQty: TEdit;'#13#10'    Query1: TFDQuery;');
+  FromRepository(['--project', 'Client.dproj', '--apply']);
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_VALIDATE', Text('SecondForm.pas')), 'the form has the control now');
+end;
+
+procedure TDLV290Fev29cTest.R6_OneDataset;
+var
+  VRun: TDLRunResult;
+begin
+  ReadForm;
+  Assert.Contains(FromRepository(['--dataset', 'Query1']), ' 4 changes, 0 blocked');
+  Change('SecondForm.dfm', '  object Query1: TFDQuery'#13#10, '  object Query2: TFDQuery'#13#10'  end'#13#10'  object Query1: TFDQuery'#13#10);
+  Assert.Contains(FromRepository(['--dataset', 'Query2']), NO_CHANGE);
+  VRun := Sync(['--from-repository', '--to', 'SecondForm.dfm', '--dataset', 'Query9']);
+  Assert.AreEqual<Integer>(EXIT_USAGE_2, VRun.ExitCode, VRun.Both);
+  Assert.Contains(VRun.Both, 'has no dataset Query9');
+end;
+
+procedure TDLV290Fev29cTest.R7_UsageAndSide;
+begin
+  ReadForm;
+  Assert.AreEqual<Integer>(EXIT_USAGE_2, Sync(['--from-repository', '--from', 'ClientForm.dfm', '--to', 'SecondForm.dfm']).ExitCode);
+  Assert.AreEqual<Integer>(EXIT_USAGE_2, Sync(['--to', 'SecondForm.dfm']).ExitCode);
+  Assert.AreEqual<Integer>(0, Repo(['event-side', '--set', VALIDATE_EVENT + '=server']).ExitCode);
+  Assert.Contains(FromRepository([]), 'does not get the events of the other side: ' + VALIDATE_EVENT);
+  Assert.Contains(FromRepository([]), ' 3 changes, 0 blocked');
+  Assert.DoesNotContain(FromRepository([]), 'repository: 0 events', 'the head counts the events of the repository');
 end;
 
 procedure TDLV290Fev29cTest.H3_CompilesAndLoads(const pCompiler, pFormat: string);
