@@ -27,6 +27,8 @@ type
     [Test] procedure WindowProgramsAreBuiltOnce;
     /// <summary>With the flag the real batch files keep the exe, without it they build. An exe that lacks wanted EurekaLog options is never kept, and a named configuration always builds.</summary>
     [Test] procedure BatchFilesKeepThePrebuiltExe;
+    /// <summary>An index whose run was ended half way is finished by the prepare step, which says so. Control: a second prepare calls the whole one ok.</summary>
+    [Test] procedure InterruptedIndexIsFinished;
   end;
 
 implementation
@@ -202,6 +204,56 @@ begin
   end;
   var Named: string:= RunBat(Repo, TDLBProgram.Console, '1', '0', ['Debug']);
   Assert.IsFalse(Named.Contains(KEPT), 'a named configuration builds; ' + Named);
+end;
+
+{ What the engine says about an index. }
+function EngineSays(const pArgs: array of string; const pDir: string): string;
+begin
+  Result:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, pDir, LIMIT_MS).Both;
+end;
+
+procedure TDLTDlbatteryPrepareTest.InterruptedIndexIsFinished;
+const
+  ENV_DELAY = 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';
+  DELAY_MS = '120000';
+  POLL_MS = 200;
+  DB = 'src\cli\_D-RAG\drag-lint.sqlite';
+  CUT = '"incomplete":true';
+  SAID = 'did not finish';
+begin
+  var Repo: string:= TDLTemp.NewTestDir('Dlbattery', 'prepindex');
+  for var P: string in ['src\cli\drag-lint', 'src\delphi-plugin\dclDragLintWizard'] do
+  begin
+    Put(TPath.Combine(Repo, P + '.dpr'), 'program P;'#13#10'uses uPrepA in ''uPrepA.pas'';'#13#10'begin'#13#10'  Work;'#13#10'end.'#13#10);
+    Put(TPath.Combine(Repo, P + '.dproj'), Format('<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>%s.dpr</MainSource></PropertyGroup>' +
+      '<ItemGroup><DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile><DCCReference Include="uPrepA.pas"/></ItemGroup></Project>', [ExtractFileName(P)]));
+    Put(TPath.Combine(Repo, ExtractFileDir(P) + '\uPrepA.pas'), 'unit uPrepA;'#13#10'interface'#13#10'procedure Work;'#13#10'implementation'#13#10'procedure Work;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10);
+  end;
+  var DbFile: string:= TPath.Combine(Repo, DB);
+  TDirectory.CreateDirectory(ExtractFileDir(DbFile));
+  var Sql: string:= TPath.Combine(Repo, 'mark.sql');
+  Put(Sql, 'select value from schema_meta where key = ''index_run_state''');
+  SetVar(ENV_DELAY, DELAY_MS);
+  var Run: TDLAsyncProcess:= nil;
+  try
+    Run:= TDLAsyncProcess.Start(TDLPaths.EngineExe, ['index', '--project', TPath.Combine(Repo, 'src\cli\drag-lint.dproj'), '--db', DbFile], Repo);
+    SetVar(ENV_DELAY, '');
+    while Run.Running and (Run.ElapsedMs < LIMIT_MS) and not (TFile.Exists(DbFile) and EngineSays(['sql', '--file', Sql, '--db', DbFile, '--json'], Repo).Contains('drag-lint.dproj')) do Sleep(POLL_MS);
+    Assert.IsTrue(Run.Running, 'the index run ended by itself: ' + Run.StdErrSoFar);
+    Run.KillRoot;
+    Run.WaitOrKill(LIMIT_MS);
+  finally
+    SetVar(ENV_DELAY, '');
+    Run.Free;
+  end;
+  Assert.Contains(EngineSays(['info', '--db', DbFile, '--json'], Repo), CUT, 'control: the index is cut off');
+  for var Again: Boolean in [False, True] do
+  begin
+    var R: TDLProcResult:= RunDLBattery(['prepare', '--repo', Repo, '--exe', TDLPaths.EngineExe, '--only', STEP_SELF_INDEX], Repo, LIMIT_MS);
+    Assert.AreEqual(not Again, R.Both.Contains(SAID), 'prepare says that it was cut off, once; ' + R.Both);
+    Assert.DoesNotContain(EngineSays(['info', '--db', DbFile, '--json'], Repo), CUT, 'the index is whole');
+    Assert.AreEqual(0, R.ExitCode, R.Both);
+  end;
 end;
 
 initialization
