@@ -2733,7 +2733,7 @@
       "summary": "the summary line counts apart: parse errors in library files, files for .NET, include parts, units without a symbol",
       "intro": "Read this when the last line of an index run shows parse errors, or when a unit that you have is reported as not found.",
       "help": {
-        "what": "Every `drag-lint index` run ends with a line that counts what it could not read: parse errors, with the part in library files; files for Delphi for .NET, which are left out; include files that are only a part of a unit; and units that were found but gave no symbol, named below the line. A parse error says that drag-lint could not read a place, not that your code is wrong.",
+        "what": "Every `drag-lint index` run ends with a line that counts what it could not read: parse errors, with the part in library files; files for Delphi for .NET, which are left out; include files that cannot be read alone, which it does not judge; and units that were found but gave no symbol, named below the line. A parse error says that drag-lint could not read a place, not that your code is wrong.",
         "when": "Look at it after the first index of a library, and when a query says that it does not know a unit that you have.",
         "example": "```text\ndrag-lint index C:\\Libs\\Reports --db Reports.sqlite\nDone. Files: 231, Symbols: 69120, Refs: 391044, 104.32s, parse-errors=4, skipped-non-unit=3, errors-in-library=3, other-platform=1\n```",
         "flags": "No option is needed. The new fields stand behind the old ones and only when they are not 0. `--define CLR` reads files for .NET too."
