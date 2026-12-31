@@ -80,7 +80,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
   units.** Cancel at the question for one folder ended the command without a word; now it goes on with the other and says so. Both also
   pass the project index, so units that nothing needs leave the uses clauses.
-- **DL Console and the HTML viewer end cleanly on a full machine.** The part of them that writes crash reports started a thread and forgot it.
+- **DL Console and the HTML viewer end cleanly on a full machine.** A component in them started a thread and forgot it.
   Very rarely that thread took its first step after the program had ended, and the exit code was 0xC0000005. It is not started any more. The
   engine itself does not have this part.
 
@@ -128,7 +128,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **The tests can judge the 32-bit engine.** The 64-bit tester reads an index with its own `sqlite3.dll` and gives the 32-bit engine a 32-bit
   Firebird; before, more than 450 checks failed on the 32-bit engine without looking at it.
 - **An engine that crashes leaves its evidence:** command line, output and work folder go to `%ProgramData%\drag-lint-tests\crashes`, limited in
-  number and size. The end of a battery run names every new EurekaLog report.
+  number and size. The end of a battery run names every new error report.
 
 ## v2.13.1 -- 2026-12-30
 
