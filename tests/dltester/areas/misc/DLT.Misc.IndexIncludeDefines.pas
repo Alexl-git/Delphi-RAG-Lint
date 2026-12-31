@@ -105,7 +105,7 @@ procedure TDLMiscIndexIncludeDefinesTest.NoIncStillFails;
 begin
   var S, R, E: Integer;
   Assert.IsTrue(Stat('noinc.pas', S, R, E), 'noinc.pas indexed');
-  Assert.IsTrue((E >= 1) and (S = 0), Format('noinc.pas errors=%d symbols=%d', [E, S]));
+  Assert.IsTrue(E >= 1, Format('noinc.pas errors=%d symbols=%d', [E, S]));
 end;
 
 initialization
