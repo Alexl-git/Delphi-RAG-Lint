@@ -1,56 +1,56 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV317CodeTextsTest.DefaultValueOnce
+TDLTV317CodeTextsTest.JoinedText
+TDLTV317CodeTextsTest.KeysStay
+TDLTV317CodeTextsTest.LongChain
+@TDLTV317CodeTextsTest.MarkedText
 	.Attribute
-	.Caption
 	.CaseLabel
-	.Choice
 	.Compared
-	.ConstInAMessage
-	.ConstList
-	.ConstOfAnotherUnit
 	.DataFilter
 	.DateFormat
 	.Developer
-	.DisplayLabel
-	.Exception
 	.Field
 	.File
-	.FileFilter
 	.Font
-	.Hint
 	.Key
 	.KeyConst
 	.Log
 	.LogByVariable
+	.NoLetters
+	.OwnDeveloperClass
+	.Sql
+	.SqlLine
+	.SqlPart
+	.UnknownWord
+TDLTV317CodeTextsTest.MissingFile
+TDLTV317CodeTextsTest.OtherLetters
+TDLTV317CodeTextsTest.PlaceAndProperty
+TDLTV317CodeTextsTest.RowsInOrder
+@TDLTV317CodeTextsTest.ShownText
+	.Caption
+	.Choice
+	.ConstInAMessage
+	.ConstList
+	.ConstOfAnotherUnit
+	.DisplayLabel
+	.Exception
+	.FileFilter
+	.Hint
 	.Manual
 	.Message
 	.MessageWithTitle
-	.NoLetters
 	.NotKnown
 	.OneWordInAMessage
-	.OwnDeveloperClass
 	.OwnMessageRoutine
 	.Placeholders
 	.PropertyWithSetter
 	.ResourceString
 	.ResourceStringOfTwoPieces
 	.ResultOfAFunction
-	.Sql
-	.SqlLine
-	.SqlPart
 	.Text
-	.UnknownWord
 	.Variable
-@TDLTV317CodeTextsTest.MarkedText
-@TDLTV317CodeTextsTest.ShownText
-TDLTV317CodeTextsTest.DefaultValueOnce
-TDLTV317CodeTextsTest.JoinedText
-TDLTV317CodeTextsTest.KeysStay
-TDLTV317CodeTextsTest.LongChain
-TDLTV317CodeTextsTest.MissingFile
-TDLTV317CodeTextsTest.OtherLetters
-TDLTV317CodeTextsTest.PlaceAndProperty
-TDLTV317CodeTextsTest.RowsInOrder
 TDLV317TextRulesTest.HashOfAText
 TDLV317TextRulesTest.Keys
 TDLV317TextRulesTest.ReasonsByProperty
