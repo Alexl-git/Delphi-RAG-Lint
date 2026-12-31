@@ -6,6 +6,7 @@ unit DRagLint.CLI.LibraryListed;
 interface
 
 uses
+  System.SysUtils,
   DRagLint.Index.Closure;
 
 /// <summary>Sorts the listed units nothing was found for on disk into "missing" and "in the library with no symbols".</summary>
@@ -14,8 +15,10 @@ uses
 /// <param name="pPrefix">Put before each line.</param>
 /// <param name="pMissing">Gets a line for each unit that no library has.</param>
 /// <param name="pNoSymbols">Gets a line for each unit whose file a library has, but without one symbol. A unit with symbols gets no line.</param>
+/// <param name="pUnreadable">The file of a unit in the library that nothing could be read from, '' = none. Such a unit gets the line of
+/// MissingUnitLine for it, in pMissing.</param>
 procedure AddListedUnitLines(const pUnits: TArray<TListedUnit>; const pLibraryDbs: TArray<string>; const pPrefix: string;
-  var pMissing, pNoSymbols: TArray<string>);
+  var pMissing, pNoSymbols: TArray<string>; const pUnreadable: TFunc<string, string>);
 
 /// <summary>Writes the warning for the units in the library with no symbols and forgets them, so a watch says it once.</summary>
 /// <param name="pLines">The lines of AddListedUnitLines; nothing is written for nil.</param>
@@ -25,7 +28,6 @@ implementation
 
 uses
   System.Generics.Collections,
-  System.SysUtils,
   FireDAC.Comp.Client,
   FireDAC.DApt,
   DRagLint.Index.ListedUnits,
@@ -74,7 +76,7 @@ begin
 end;
 
 procedure AddListedUnitLines(const pUnits: TArray<TListedUnit>; const pLibraryDbs: TArray<string>; const pPrefix: string;
-  var pMissing, pNoSymbols: TArray<string>);
+  var pMissing, pNoSymbols: TArray<string>; const pUnreadable: TFunc<string, string>);
 begin
   if pUnits = nil then Exit;
   var Wanted: TDictionary<string, TLibraryHit>:= TDictionary<string, TLibraryHit>.Create;
@@ -84,8 +86,10 @@ begin
     for var Listed: TListedUnit in pUnits do
     begin
       var Hit: TLibraryHit:= Wanted[Listed.UnitName.ToLower];
-      if Hit.Text = '' then pMissing:= pMissing + [pPrefix + MissingUnitLine(Listed)]
-      else if not Hit.HasSymbols then
+      if Hit.HasSymbols then Continue;
+      var Unreadable: string:= pUnreadable(Listed.UnitName);
+      if (Unreadable <> '') or (Hit.Text = '') then pMissing:= pMissing + [pPrefix + MissingUnitLine(Listed, Unreadable)]
+      else
         pNoSymbols:= pNoSymbols + [Format('%sunit %s: %s with 0 symbols, so nothing of it can be looked up', [pPrefix, Listed.UnitName, Hit.Text])];
     end;
   finally

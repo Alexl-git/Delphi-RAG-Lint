@@ -218,6 +218,10 @@ type
     /// <remarks>Such an index is built by hand (index &lt;source folder&gt; --target-compiler 5): `index --all` leaves it alone,
     /// because the registry names no library path for it.</remarks>
     TargetCompiler: string;
+    /// <summary>Manifest key "defines" (2.14): conditional symbols the files of a library or folder section are read with, as NAME or
+    /// NAME=number, beside those of the compiler. Example: a library that is compiled only with its own symbol.</summary>
+    /// <remarks>Not for a project section: its project file names the symbols (a run says so). Another list reads every file of the section again.</remarks>
+    Defines: TArray<string>;
   end; // record
 
   /// <summary>A named set of sections that one question can be asked over: a client, its server and their tools.</summary>
@@ -1626,6 +1630,9 @@ begin
 
   V:= AObj.GetValue('targetCompiler');
   if V <> nil then Result.TargetCompiler:= Trim(V.Value);
+
+  V:= AObj.GetValue('defines');
+  if V <> nil then Result.Defines:= ParseStringOrArray(V);
 end; // function
 
 { ---------------------------------------------------------------------- }
@@ -2640,6 +2647,12 @@ begin
     else if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
     if Sec.Studio <> '' then JSecObj.AddPair('studio', Sec.Studio);
     if Sec.TargetCompiler <> '' then JSecObj.AddPair('targetCompiler', Sec.TargetCompiler);
+    if Length(Sec.Defines) > 0 then
+    begin
+      var JDefines: TJSONArray:= TJSONArray.Create;
+      JSecObj.AddPair('defines', JDefines);
+      for S in Sec.Defines do JDefines.AddElement(TJSONString.Create(S));
+    end;
   end; // for
 
   if AManifest.Groups <> nil then

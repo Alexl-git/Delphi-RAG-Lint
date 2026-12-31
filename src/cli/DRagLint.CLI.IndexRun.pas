@@ -182,6 +182,8 @@ uses
   , System.Hash
   , System.IOUtils
   , DRagLint.CLI.LibraryFresh { 1.68 LIBFRESH: index --all --fresh orchestrator }
+  , DRagLint.CLI.IndexDefines { 2.14: --define and "defines" of a section }
+  , DRagLint.Index.NonUnit   { TLeftOutCounts }
   , DRagLint.CLI.LibraryReady { library-first resolve: readiness probe + platform choice (plan 2026-10-28) }
   , DRagLint.CLI.LibraryMarker { the project DB's library_resolve_state marker: JSON, decision table, notice }  // dl:unit DRagLint.CLI.LibraryMarker accepted -- libstate_bound, libstate_pending belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.Versions // dl:unit DRagLint.Core.Versions accepted -- the schema_meta keys travel with the gate that reads them: INDEXER_FINGERPRINT_META_KEY (never-downgrade) and REBUILD_IN_PROGRESS_META_KEY (B-23, cleared on a completed walk)
@@ -519,6 +521,40 @@ procedure WriteIndexDefinesLine(const ABuild: TActiveBuild);
 begin
   if ABuild.Dproj = '' then Exit;
   Writeln(ErrOutput, 'index: ' + IndexDefinesText(ABuild));
+end;
+
+{ 2.14: the "defines" of a library or folder section. }
+function SectionDefineList(const AItem: TPlanSection): TArray<string>;
+begin
+  Result:= nil;
+  if Length(AItem.Defines) = 0 then Exit;
+  if AItem.Mode = smClosure then
+  begin
+    Writeln(ErrOutput, Format('WARNING: section %s: "defines" is for library and folder sections and is not used; the project file names the symbols of a project.', [AItem.Name]));
+    Exit;
+  end;
+  var Bad: string;
+  Result:= ReadDefines(AItem.Defines, Bad);
+  if Bad <> '' then raise EArgumentException.Create(Format('section %s: "defines" holds "%s"; it takes names, or NAME=number', [AItem.Name, Bad]));
+  Writeln(Format('defines: %s, from section %s', [string.Join(', ', Result), AItem.Name]));
+end;
+
+{ 2.14: the extra defines of a run over a folder or one file: typed, else those of the manifest section that owns the index, else those the
+  index was built with, so that a renewal does not read other branches. --rebuild without --define drops the stored ones. }
+function RunDefines(const AArgs: TArgs; const AManifest: TIndexManifest; const ADb, AStored: string): TArray<string>;
+begin
+  var Bad: string;
+  Result:= ReadDefines(AArgs.PpDefines, Bad); { DefineRefusal has checked them }
+  if (Length(Result) > 0) or (AArgs.ProjectPath <> '') then Exit;
+  Result:= ReadDefines(ManifestDefines(AManifest, ADb), Bad);
+  if Bad <> '' then raise EArgumentException.Create(Format('the manifest holds "%s" in "defines" of the section of this index; it takes names, or NAME=number', [Bad]));
+  var From: string:= 'from the manifest section of this index';
+  if (Length(Result) = 0) and not AArgs.Rebuild then
+  begin
+    Result:= StoredDefines(AStored);
+    From  := 'as this index was built (--define changes them, --rebuild drops them)';
+  end;
+  if Length(Result) > 0 then Writeln(Format('defines: %s, %s', [string.Join(', ', Result), From]));
 end;
 
 // v0.45 Task 7: build one plan item into its SQLite database.
@@ -2070,6 +2106,28 @@ begin
   pLines:= nil;
 end;
 
+{ 2.14: the file of a listed unit that the library has read without a result; '' = the library does not know it, or knows its symbols. }
+function UnreadableLibraryUnit(const ALibraryDb, AUnitName: string): string;
+begin
+  Result:= '';
+  if (ALibraryDb = '') or not TFile.Exists(ALibraryDb) then Exit;
+  var Why: string;
+  var Lib: ISymbolStore:= OpenLibraryStoreIfCurrent(ALibraryDb, Why);
+  if Lib <> nil then Result:= Lib.UnreadableUnitFile(AUnitName);
+end;
+
+{ 2.14: what the summary line only counts: where the parse errors are, what was left out, and the units that gave nothing. }
+procedure WriteLeftOut(const ALeftOut: TLeftOutCounts);
+const
+  MAX_NAMED = 20;
+begin
+  if ALeftOut.Sentence <> '' then Writeln(ALeftOut.Sentence);
+  if Length(ALeftOut.Unreadable) = 0 then Exit;
+  Writeln(Format('WARNING: %d unit(s) were found, but nothing could be read from them:', [Length(ALeftOut.Unreadable)]));
+  for var I: Integer:= 0 to Min(MAX_NAMED, Length(ALeftOut.Unreadable)) - 1 do Writeln('  ', ALeftOut.Unreadable[I].Replace('|', ': '));
+  if Length(ALeftOut.Unreadable) > MAX_NAMED then Writeln(Format('  ... and %d more', [Length(ALeftOut.Unreadable) - MAX_NAMED]));
+end;
+
 function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@f5c5, too-many-parameters@5cab, boolean-flag-parameter@3261, deep-nesting@9c8a, too-many-locals@f4ea -- D5PATH312: a few lines more for the missing units, the reason stands SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
@@ -2191,6 +2249,7 @@ begin
     DParser.EmitUsageRefs:= (AItem.Mode <> smLibrary);
     Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
     Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
+    Indexer.SetLibraryFiles(AItem.Mode = smLibrary); { 2.14 }
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
     // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
@@ -2204,7 +2263,10 @@ begin
     // honour the SAME active define profile.
     var SectionBuild: TActiveBuild:= SectionIndexBuild(AItem, ABuildConfig);
     var SectionProfile: TDefineProfile:= SectionBuild.Profile;
-    var SectionCfgLimb: string:= IndexCfgLimb(SectionBuild);
+    var SectionDefines: TArray<string>:= SectionDefineList(AItem);
+    AddDefines(SectionBuild, SectionDefines);
+    SectionProfile:= SectionBuild.Profile;
+    var SectionCfgLimb: string:= IndexCfgLimb(SectionBuild) + DefinesLimb(SectionDefines);
     Indexer.SetPreprocess(APreprocess, SectionProfile, IndexProfileDigest(SectionBuild)); { 1.67 COND-EXT: file_build.profile_digest }
     if APreprocess then WriteIndexDefinesLine(SectionBuild);
     { INBOX 2.3: same fingerprint gate as the single-root path -- the manifest
@@ -2387,7 +2449,7 @@ begin
         try
           var SecTail: TArray<string>:= Resolver.ClosureSearchTail(SectionBuild.Platform);
           Cl:= TClosureResolver.Create(Resolver.ClosureLibraryRoots);
-          try  // dl:ok nested-try-depth@68c8 -- each level frees one object of this one step (store, run, resolver, closure); a routine per level would pass all locals along
+          try  // dl:ok nested-try-depth@80fc -- each level frees one object of this one step (store, run, resolver, closure); a routine per level would pass all locals along
             // PP-Task-10: per-config uses-discovery -- honour the SAME profile
             // the indexer uses for this section (default ON; --no-preprocess -> False).
             Cl.SetPreprocess(APreprocess, SectionProfile);
@@ -2395,13 +2457,14 @@ begin
               scanned (registered per closure below), library units from the
               platform library DB. }
             var PPSrc: TPPUnitSourceResolver:= nil;
+            var SectionLibrary: string:= '';
             if APreprocess then
             begin
               var PPLibArgs: TArgs:= Default(TArgs);
               PPLibArgs.CheckPlatform:= SectionBuild.Platform;
               if Length(AItem.Roots) > 0 then PPLibArgs.ProjectPath:= AItem.Roots[0];
-              PPSrc:= InstallPPUnitSource(SectionProfile, nil,
-                [if AItem.LibraryResolveDb <> '' then AItem.LibraryResolveDb else ResolveLibraryDb(PPLibArgs)]);
+              SectionLibrary:= if AItem.LibraryResolveDb <> '' then AItem.LibraryResolveDb else ResolveLibraryDb(PPLibArgs);
+              PPSrc:= InstallPPUnitSource(SectionProfile, nil, [SectionLibrary]);
             end;
             for F in AItem.Roots do
             begin
@@ -2428,7 +2491,11 @@ begin
               var SectionLibDbs: TArray<string>:= nil; { a unit of the library this section resolves against is not missing }
               if PreGate.Active then SectionLibDbs:= [PreGate.LibDb];
               AddListedUnitLines(MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(SectionBuild.Platform)), SectionLibDbs,
-                ExtractFileName(F) + ': ', MissingUnits, NoSymbolUnits);
+                ExtractFileName(F) + ': ', MissingUnits, NoSymbolUnits,
+                function(pName: string): string
+                begin
+                  Result:= UnreadableLibraryUnit(SectionLibrary, pName);
+                end);
               Indexer.SetIncludeContext(APreprocess, CR.SearchPaths); // lane INC: as in DoIndex
               SectionSearchPaths:= CR.SearchPaths; { 1.67 COND-SEL: the copies' include context (last root) }
               if PPSrc <> nil then PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths); // lane INC3
@@ -2761,10 +2828,12 @@ begin
       field order; fields keep their meanings. }
     var SectionFailedFiles: Integer:= Indexer.FailedFiles;
     var SectionCommitted: Integer:= Max(0, Indexer.ParsedFiles - SectionFailedFiles);
-    Writeln(Format('=== %s%s -> %s : files=%d symbols=%d refs=%d walked=%d attempted=%d up-to-date=%d committed=%d [%.1fs, %s] parse-errors=%d skipped-non-unit=%d ===',  // dl:ok locale-sensitive-conversion@292c -- REVIEWED 2026-12-23 v250 LIBNONUNIT25: the %.1f elapsed is pre-existing; this change only appended skipped-non-unit=
+    var SectionLeftOut: TLeftOutCounts:= Indexer.LeftOut; { a section has an indexer of its own }
+    Writeln(Format('=== %s%s -> %s : files=%d symbols=%d refs=%d walked=%d attempted=%d up-to-date=%d committed=%d [%.1fs, %s] parse-errors=%d skipped-non-unit=%d%s ===',  // dl:ok locale-sensitive-conversion@292c -- REVIEWED 2026-12-23 v250 LIBNONUNIT25: the %.1f elapsed is pre-existing; this change only appended skipped-non-unit=
       [AItem.Name, PlatSuffix, AItem.DbPath, Store.CountFiles, Store.CountSymbols,
        Store.CountReferences, Length(Indexer.VisitedFiles), Indexer.ParsedFiles,
-       Indexer.SkippedUpToDate, SectionCommitted, Elapsed, RateStr, Indexer.ParseErrorFiles, Indexer.SkippedNonUnitFiles]));
+       Indexer.SkippedUpToDate, SectionCommitted, Elapsed, RateStr, SectionLeftOut.ParseErrors, Indexer.SkippedNonUnitFiles, SectionLeftOut.Fields(' ')]));
+    WriteLeftOut(SectionLeftOut);
     WriteIndexPages(Store, AItem.DbPath, '    ');
     WriteMissingUnits(MissingUnits);
     WriteNoSymbolUnits(NoSymbolUnits);
@@ -4922,6 +4991,7 @@ begin
   { v0.40.5 Tier 1: register the Firebird SQL parser alongside Delphi/DFM. }
   Indexer:= TIndexer.Create(Store, [Parser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], AArgs.Docs);
   Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
+  Indexer.SetLibraryFiles(IsLibraryDbForProjectRefusal(LibrarySectionDbs(CwdManifest), ResolvedDb)); { 2.14 }
   Indexer.SetDepthCheck(AArgs.DeepExplicit, DP.EmitUsageRefs); { 2.4 IDXFLAGS24: --deep over a shallow parse re-parses }
 
   // PP-Task-9: enable the in-process directive preprocessor by default so
@@ -4939,8 +5009,10 @@ begin
   var IdxBuild: TActiveBuild:= ResolveIndexBuild((if OneFile.Applies then OneFile.BuildDproj else AArgs.ProjectPath),
     (if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else OneFile.Platform),
     (if AArgs.BuildConfig <> '' then AArgs.BuildConfig else OneFile.Config));
+  var ExtraDefines: TArray<string>:= RunDefines(AArgs, CwdManifest, ResolvedDb, Store.GetMetaValue(INDEXER_FP_KEY));
+  AddDefines(IdxBuild, ExtraDefines);
   var PpPlatform: string:= IdxBuild.Platform;
-  var IdxCfgLimb: string:= IndexCfgLimb(IdxBuild);
+  var IdxCfgLimb: string:= IndexCfgLimb(IdxBuild) + DefinesLimb(ExtraDefines);
   var Refusal: string:= OneFileRefusal(OneFile, IndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb));
   if (Refusal <> '') and not AArgs.ResolveOnly then
   begin
@@ -5274,7 +5346,12 @@ begin
 
   var MissingLibDbs: TArray<string>:= AArgs.LibraryDbs;
   if (MissingLibDbs = nil) and IdxGate.Active then MissingLibDbs:= [IdxGate.LibDb];
-  AddListedUnitLines(LostUnits, MissingLibDbs, '', MissingUnits, NoSymbolUnits);
+  var UnreadableDb: string:= if (IdxNamedDb <> '') and (Length(AArgs.LibraryDbs) = 0) then IdxNamedDb else LintLibraryDb(AArgs);
+  AddListedUnitLines(LostUnits, MissingLibDbs, '', MissingUnits, NoSymbolUnits,
+    function(pName: string): string
+    begin
+      Result:= UnreadableLibraryUnit(UnreadableDb, pName);
+    end);
   if AArgs.DryRun then
   begin
     WriteMissingUnits(MissingUnits);
@@ -5430,6 +5507,7 @@ begin
     var OversizeBeforeTick: Integer:= Length(Indexer.OversizeSkipped); // GH #26: same delta rule
     var ParseErrBeforeTick: Integer:= Indexer.ParseErrorFiles; // v1511 D02: same delta rule
     var NonUnitBeforeTick: Integer:= Indexer.SkippedNonUnitFiles; // 2.5 LIBNONUNIT25: same delta rule
+    var LeftOutBeforeTick: TLeftOutCounts:= Indexer.LeftOut;     // 2.14: same delta rule
     if AArgs.Watch then Writeln(Format('[%s] Indexing tick (interval=%ds)...', [FormatDateTime('hh:nn:ss', NowLocal), Interval]))
     else if not AArgs.ResolveOnly then Writeln('Indexing...');
     { --resolve-only: re-derive the edges from parses the index ALREADY holds,
@@ -5939,9 +6017,12 @@ begin
     { 2.5 LIBNONUNIT25: a folder walk's non-units, last and only when there are any. }
     if Indexer.SkippedNonUnitFiles - NonUnitBeforeTick > 0 then
       ParseErrNote:= ParseErrNote + ', skipped-non-unit=' + IntToStr(Indexer.SkippedNonUnitFiles - NonUnitBeforeTick);
+    var LeftOut: TLeftOutCounts:= Indexer.LeftOut.Since(LeftOutBeforeTick);
+    ParseErrNote:= ParseErrNote + LeftOut.Fields(', ');
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
+    WriteLeftOut(LeftOut);
     WriteIndexPages(Store, ResolvedDb, '');
     WriteMissingUnits(MissingUnits);
     WriteNoSymbolUnits(NoSymbolUnits);

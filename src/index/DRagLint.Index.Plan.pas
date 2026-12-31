@@ -81,6 +81,8 @@ type
     /// engine does not build a library for yet (anything but the default Studio);
     /// the path still resolves, `index --all` leaves the section out.</summary>
     SkipBuild: Boolean;
+    /// <summary>2.14: the section's "defines", as the manifest has them (TIndexSection.Defines).</summary>
+    Defines: TArray<string>;
   end; // record
 
   /// <summary>Complete concrete build plan resolved from a TIndexManifest.</summary>
@@ -460,6 +462,7 @@ begin
           PS.Name:= Sec.Name;
           PS.Mode    := smLibrary;
           PS.Platform:= Plat;
+          PS.Defines := Sec.Defines;
           { COND-LIBVER: the compiler token is the label of the section's Studio pin
             ("studio": "23.0"), else of the default Studio. Only the default
             compiler's library is built; a pinned other one resolves its path
@@ -507,6 +510,7 @@ begin
         PS.Roots:= ResolveRoots(Sec, AManifest.RootDir);
         PS.Filter:= BuildFilter(AManifest, Sec);
         PS.LibraryResolve:= Sec.LibraryResolve;
+        PS.Defines       := Sec.Defines;
         PS.LibraryResolveDb:= '';
         PS.LibraryResolveError:= '';
         if Sec.LibraryResolveName <> '' then NamedLibraryDb(AManifest, Sec.LibraryResolveName, PS.LibraryResolveDb, PS.LibraryResolveError);

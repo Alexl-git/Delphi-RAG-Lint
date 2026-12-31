@@ -26,7 +26,10 @@ implementation
 
 procedure WriteVerbReference;
 begin
-  Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+  Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>] [--define <NAME[=n]> ...]');
+  Writeln('                               --define <NAME[=n]> (repeatable; index of a folder or a file): read the sources with this conditional symbol, for a library that needs one;');
+  Writeln('                               the index keeps it until other symbols are given or --rebuild runs. In the manifest: "defines": ["NAME", "LEVEL=3"] of a library or');
+  Writeln('                               folder section. Refused (exit 2) with --project and --all: the project file of a project names its symbols.');
   Writeln('                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for');
   Writeln('                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the');
   Writeln('                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.');
@@ -64,6 +67,9 @@ begin
   Writeln('                               index OPEN until it ends, so a script that deletes the index right after should keep');
   Writeln('                               wait; a newer background warm of the same index stops the older one.');
   Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
+  Writeln('                               Behind it, only when they are not 0: errors-in-library=N (the part of parse-errors= that lies in library files), other-platform=N (files for');
+  Writeln('                               .NET, left out), include-parts=N (include files that make no sense alone, no error), no-symbols=N (units found, but not readable; named below).');
+  Writeln('                               A parse error says that drag-lint could not read a place, not that the code is wrong.');
   Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
   Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');
   Writeln('  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)');
@@ -829,6 +835,8 @@ begin
     'the sides of events are never touched; exit 1 repository, folder or table missing, 2 usage, --apply without --select or a bad --select file)');
   Writeln('  drag-lint repo setup-like     --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--apply | --select <id file>] [--dry-run] [--json]   (2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused ' +
     'when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; exit 1 refused or failed, 2 usage)');
+  Writeln('  drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.14; a first caption (DISPLAY_LABEL) and width (DISPLAY_WIDTH) for columns that have none, from columns of the same name in other tables; a value is offered when at least two other tables have it on a column of the same type and no table differs, everything else is only shown with its tables; formats are never suggested; no value is chosen by default, so --apply needs --select; --select <id file> has the # plan line of the dry run and the ids, or all for every offered value; a written value belongs to the column, nothing is inherited or shared, and DL_FIELD_PROVENANCE keeps its source (ORIGIN_KIND name); a ' +
+    'text backup first; repo suggest-by-name --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back, again the one before it; a value changed since stays; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)');
   Writeln('  drag-lint repo sync-events    --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the ' +
     'assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)');
   Writeln('  drag-lint repo write-dfm      --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (the property changes that bring the persistent fields of a text DFM in line with the repository, and with --names the fields of one dataset to add or remove, declarations in the unit included; a field event the repository holds code for and the form lacks becomes an unchecked new handler (DFM + method), a dataset without OnCalcFields gets one for the calculated fields the repository holds code for (2.9, unchecked), a graphical row (FIELD_KIND 10) whose grid column the form lacks an unchecked new TcxGridDBColumn with its GRID_* handlers, and a removed field takes the grid ' +
@@ -1508,7 +1516,10 @@ begin
   Result := True;
   if pVerb = 'index' then
   begin
-    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>] [--define <NAME[=n]> ...]');
+    Writeln('                               --define <NAME[=n]> (repeatable; index of a folder or a file): read the sources with this conditional symbol, for a library that needs one;');
+    Writeln('                               the index keeps it until other symbols are given or --rebuild runs. In the manifest: "defines": ["NAME", "LEVEL=3"] of a library or');
+    Writeln('                               folder section. Refused (exit 2) with --project and --all: the project file of a project names its symbols.');
     Writeln('                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for');
     Writeln('                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the');
     Writeln('                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.');
@@ -1546,6 +1557,9 @@ begin
     Writeln('                               index OPEN until it ends, so a script that deletes the index right after should keep');
     Writeln('                               wait; a newer background warm of the same index stops the older one.');
     Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
+    Writeln('                               Behind it, only when they are not 0: errors-in-library=N (the part of parse-errors= that lies in library files), other-platform=N (files for');
+    Writeln('                               .NET, left out), include-parts=N (include files that make no sense alone, no error), no-symbols=N (units found, but not readable; named below).');
+    Writeln('                               A parse error says that drag-lint could not read a place, not that the code is wrong.');
     Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
     Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');
     Writeln('  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)');
@@ -2912,6 +2926,8 @@ begin
     'the sides of events are never touched; exit 1 repository, folder or table missing, 2 usage, --apply without --select or a bad --select file)');
     Writeln('  drag-lint repo setup-like     --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--apply | --select <id file>] [--dry-run] [--json]   (2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused ' +
     'when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; exit 1 refused or failed, 2 usage)');
+    Writeln('  drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.14; a first caption (DISPLAY_LABEL) and width (DISPLAY_WIDTH) for columns that have none, from columns of the same name in other tables; a value is offered when at least two other tables have it on a column of the same type and no table differs, everything else is only shown with its tables; formats are never suggested; no value is chosen by default, so --apply needs --select; --select <id file> has the # plan line of the dry run and the ids, or all for every offered value; a written value belongs to the column, nothing is inherited or shared, and DL_FIELD_PROVENANCE keeps its source (ORIGIN_KIND name); a ' +
+    'text backup first; repo suggest-by-name --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back, again the one before it; a value changed since stays; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)');
     Writeln('  drag-lint repo sync-events    --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the ' +
     'assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)');
     Writeln('  drag-lint repo write-dfm      --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (the property changes that bring the persistent fields of a text DFM in line with the repository, and with --names the fields of one dataset to add or remove, declarations in the unit included; a field event the repository holds code for and the form lacks becomes an unchecked new handler (DFM + method), a dataset without OnCalcFields gets one for the calculated fields the repository holds code for (2.9, unchecked), a graphical row (FIELD_KIND 10) whose grid column the form lacks an unchecked new TcxGridDBColumn with its GRID_* handlers, and a removed field takes the grid ' +
@@ -3847,10 +3863,10 @@ begin
       '--stall-exit-min', '--target-compiler', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
       '--shallow', '--exclude', '--exclude-under', '--include-only', '--force32', '--size-guard-mb',
       '--codepage', '--jobs', '--no-preprocess', '--scan-libraries-win', '--scan-libraries-all', '--json',
-      '--resolve-only', '--project', '--build-config', '--dir', '--all', '--only',
-      '--config', '--platform', '--recompile', '--rebuild', '--force-reparse', '--dry-run',
-      '--rule-cache-warm', '--workers', '--use-ignore', '--prune', '--no-prune', '--fresh',
-      '--fresh-into', '--sequential', '--no-keep', '--progress-sec'];
+      '--define', '--resolve-only', '--project', '--build-config', '--dir', '--all',
+      '--only', '--config', '--platform', '--recompile', '--rebuild', '--force-reparse',
+      '--dry-run', '--rule-cache-warm', '--workers', '--use-ignore', '--prune', '--no-prune',
+      '--fresh', '--fresh-into', '--sequential', '--no-keep', '--progress-sec'];
   if pName = 'info' then
     Result := ['--json', '--db', '--code-pages', '--format'];
   if pName = 'init' then
@@ -3997,9 +4013,10 @@ begin
       '--derive', '--mode', '--impl', '--tables', '--field', '--server-unit',
       '--explain', '--fail-on', '--size', '--source', '--seed-dir', '--plan-dir',
       '--target', '--for-swap', '--backup-manifest', '--discard', '--via-modules', '--phase',
-      '--constraints-late', '--none-record', '--to-dataset', '--to-view', '--undo', '--to-server',
-      '--targets', '--server-project', '--before', '--after', '--run', '--names',
-      '--columns', '--property', '--only-status', '--include-agree', '--absent-votes', '--per-field'];
+      '--constraints-late', '--none-record', '--to-dataset', '--to-view', '--undo', '--offers-only',
+      '--to-server', '--targets', '--server-project', '--before', '--after', '--run',
+      '--names', '--columns', '--property', '--only-status', '--include-agree', '--absent-votes',
+      '--per-field'];
   if pName = 'report' then
     Result := ['--db', '--limit', '--format', '--json', '--output', '--render'];
   if pName = 'resolve-dbs' then
