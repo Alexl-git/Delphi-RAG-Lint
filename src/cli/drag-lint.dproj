@@ -1076,6 +1076,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealignApply.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RemoveContainerCode.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RemoveContainer.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.RemoveContainerPlace.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RemoveContainerWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.FormRemoveContainer.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormRealignHtml.pas"/>
@@ -1123,6 +1124,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.LayoutRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRulesB.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.LoadedFonts.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.FontSizeInCode.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.FontSizeRules.pas"/>
         <DCCReference Include="..\lint\v313\DRagLint.V313.ComponentNames.pas"/>
         <DCCReference Include="..\lint\v313\DRagLint.V313.OldBevels.pas"/>

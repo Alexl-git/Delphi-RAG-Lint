@@ -163,7 +163,7 @@ end;
 procedure TDLTV300VisualCutTest.TextCut;
 begin
   // positive-control: dfm-text-cut
-  Assert.AreEqual('uBase.HitInBase uBigHeir.HitGrown uBigHeir.HitInHeir uHeir.HitInHeir uPieceOne.Used.HitOnFrame uText.HitAligned uText.HitCx uText.HitCxCentre uText.HitCxLow uText.HitCxWord uText.HitFont uText.HitLines uText.HitNamesake uText.HitRows ' +
+  Assert.AreEqual('uBase.HitInBase uBigHeir.HitGrown uBigHeir.HitInHeir uHeir.HitInHeir uPieceOne.Used.HitOnFrame uText.HitAligned uText.HitCx uText.HitCxCentre uText.HitCxLow uText.HitCxWord uText.HitFont uText.HitFontInCode uText.HitLines uText.HitNamesake uText.HitRows ' +
     'uText.HitStatic uText.HitWidth uText.HitWord', Reported(FAll, RULE_TEXT));
 end;
 

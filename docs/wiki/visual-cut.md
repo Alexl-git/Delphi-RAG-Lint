@@ -41,7 +41,7 @@ The cause is the font size when the text fits with the font of the parent, a con
 * Since 2.12 a label whose caption is its own name (`Label24`) is judged like any other when no code of the project names it: the user sees that text.
 * Since 2.12 a memo or a rich edit that can only be read and has no scroll bar is reported when its text has more lines than it shows and code does not change the lines.
 * Since 2.12 a TStringGrid is reported when its rows are lower than a line of its font. Its cells are filled by code, so their width stays unknown.
-* Since 2.14 the grids of the JEDI library are judged. A title of a TJvDBGrid needs a column that is 4 pixels wider than its text, otherwise the grid ends it with dots; nothing is said when the titles wrap (`WordWrap`),
+* Since 2.14 the grids of the JEDI library are judged. A title of a TJvDBGrid, and since 2.16 of a TJvDBUltimGrid, needs a column that is 4 pixels wider than its text, otherwise the grid ends it with dots; nothing is said when the titles wrap (`WordWrap`),
   the columns fit themselves to the grid (`AutoSizeColumns`) or code draws the titles. A TJvStringGrid leaves a cell empty when its row is lower than a line of its font.
 * Since 2.14 a TValueListEditor is judged: its rows, and the title of its first column when `TitleCaptions` names it and the column keeps its width. The width of the second column depends on the scroll bar; it is not judged.
 * Since 2.12 a TSpeedButton with a picture from an image list of the same form is judged like one with a picture of its own.
@@ -59,13 +59,15 @@ The computer that runs drag-lint measures. A font that is not installed there is
 
 What the form file does not tell stays unknown:
 
-* code sets the font or the size, names the control in a `with` statement, or hands it to another routine. When code sets the text and it cannot be read there, only the width stays unknown;
+* code sets the size of the control or its font, names the control in a `with` statement, or hands it to another routine. When code sets the text and it cannot be read there, only the width stays unknown. Since 2.16 the size of a
+  font is known when one statement of the form's own unit is all that changes the font (`Label1.Font.Size := 14`, constants, `Label1.Font.Size + 2`; see [font sizes](font-sizes)): the text is judged in that size,
+  and a text that fits is judged in the size of the form file too;
 * the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all, words set apart by three or more blanks. Again only the width;
 * the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
   TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid,
   since 2.12 the group boxes and radio groups of Raize (TRzGroupBox, TRzRadioGroup, TRzDBRadioGroup). Their caption gets the room that `GroupStyle` leaves; `gsCustom`, a check box in the caption
   (`ShowCheckBox`), a `CaptionFont` of its own and a banner or underlined caption that is not at the left are not judged.
-  Trees were not measured, and of the grids TwwDBGrid (InfoPower), TdxDBGrid, TdxDBTreeList and TdxTreeList (DevExpress before version 5) and TJvDBUltimGrid could not be measured here.
+  Trees were not measured, and of the grids TwwDBGrid (InfoPower), TdxDBGrid, TdxDBTreeList and TdxTreeList (DevExpress before version 5) could not be measured here.
   Since 2.14 Form Check names each of them as not judged. A TStringGrid has no titles in the form file;
 * a TcxButton with a picture, a TButton or TBitBtn whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;

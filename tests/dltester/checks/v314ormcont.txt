@@ -79,7 +79,6 @@ TDLTV314ContainerTest.PreviewWritesNothing
 TDLTV314ContainerTest.ProjectIsBuilt
 @TDLTV314ContainerTest.PropertyRefuses
 	.Align
-	.Anchors
 	.Border
 	.Colour
 	.Cursor

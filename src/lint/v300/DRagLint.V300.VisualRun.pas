@@ -82,7 +82,6 @@ type
     procedure GiveDefaultStyle(const pForm: TVisualForm);
     procedure LoadWrites;
     procedure AddWrite(const pPlace: TShownWrite; const pReceiver: string);
-    function WritesOf(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TArray<TShownWrite>;
     procedure FindCaptionsThatStay(const pForm: TVisualForm);
     function HandedOn(const pUnit, pName: string): TCodeChanges;
     function IsAbout(const pWrite: TCodeWrite; const pForm: TVisualForm; const pUnits: TArray<string>): Boolean;
@@ -132,6 +131,12 @@ type
     /// <param name="pWanted">What the caller asks for.</param>
     /// <returns>The part of pWanted that was found. Where: see ChangedInCode.</returns>
     function ChangesInCode(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TCodeChanges;
+    /// <summary>The statements that change a control.</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">An object of it.</param>
+    /// <param name="pWanted">What the caller asks for; ccHanded and ccWith are no statements of the index.</param>
+    /// <returns>The places, in the order of the files.</returns>
+    function WritesOf(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TArray<TShownWrite>;
     /// <summary>The texts code gives a control.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">The control.</param>
@@ -148,6 +153,11 @@ type
     /// <param name="pText">The caption.</param>
     /// <param name="pDo">What is done.</param>
     class procedure WithCaption(const pObj: TVisualObject; const pText: string; const pDo: TProc); static;
+    /// <summary>Does something while the font of a control has another height.</summary>
+    /// <param name="pObj">The control; it has its own font again afterwards.</param>
+    /// <param name="pHeight">Font.Height as a form file writes it.</param>
+    /// <param name="pDo">What is done.</param>
+    class procedure WithFontHeight(const pObj: TVisualObject; pHeight: Integer; const pDo: TProc); static;
     /// <summary>Are two controls of one parent, both visible in the form file, seen at the same time?</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pA">The first control.</param>
@@ -182,6 +192,8 @@ type
     property Project: TV151ProjectCtx read FProject;
     /// <summary>Measures texts.</summary>
     property Meter: TVisualTextMeter read FMeter;
+    /// <summary>The index of the project; owned by this object.</summary>
+    property Index: TIndexReader read FIndex;
     /// <summary>The form files, their ancestors and heirs. Owned by the run.</summary>
     property Tree: TFormTree read FTree;
     /// <summary>What the classes of the project are.</summary>
@@ -656,27 +668,40 @@ begin
     Result:= Result and not FShown.Reaches(CodeUnit, pObj.ObjName, pObj.ClsName) and not FShown.IsUsed(CodeUnit, pObj.ObjName) and not FShown.ChangesLines(CodeUnit, pObj.ObjName);
 end;
 
-class procedure TVisualRun.WithCaption(const pObj: TVisualObject; const pText: string; const pDo: TProc);
-const
-  CAPTION = 'Caption';
+{ Does something while the control has another value of one property. }
+procedure WithValue(const pObj: TVisualObject; const pName, pText: string; const pDo: TProc);
 begin
   var Own: TVisualProp;
-  var HasOwn:= pObj.Find(CAPTION, Own);
-  var Stays:= pObj.CaptionStays;
+  var HasOwn:= pObj.Find(pName, Own);
   var Given:= if HasOwn then Own else Default(TVisualProp);
-  Given.Name:= CAPTION;
+  Given.Name:= pName;
   Given.Text:= pText;
   pObj.SetProp(Given);
-  pObj.CaptionStays:= True;
   try
     pDo();
   finally
-    pObj.CaptionStays:= Stays;
     if HasOwn then
       pObj.SetProp(Own)
     else
-      pObj.RemoveProp(CAPTION);
+      pObj.RemoveProp(pName);
   end;
+end;
+
+class procedure TVisualRun.WithCaption(const pObj: TVisualObject; const pText: string; const pDo: TProc);
+begin
+  var Stays:= pObj.CaptionStays;
+  pObj.CaptionStays:= True;
+  try
+    WithValue(pObj, 'Caption', pText, pDo);
+  finally
+    pObj.CaptionStays:= Stays;
+  end;
+end;
+
+{ Font.Height counts before Font.Size when both are there. }
+class procedure TVisualRun.WithFontHeight(const pObj: TVisualObject; pHeight: Integer; const pDo: TProc);
+begin
+  WithValue(pObj, 'Font.Height', pHeight.ToString, pDo);
 end;
 
 function TVisualRun.SeenTogether(const pForm: TVisualForm; const pA, pB: TVisualObject): TSeenTogether;

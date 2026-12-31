@@ -80,10 +80,10 @@ type
     /// <param name="pPlace">See FindCut.</param>
     /// <param name="pCut">See FindCut.</param>
     /// <param name="pNotJudged">See FindCut.</param>
-    /// <param name="pGiven">True judges the caption as the form holds it, also when the code sets another one.</param>
+    /// <param name="pGiven">What the caller already gave the control as the code does: ccText judges the caption as the form holds it, ccFont the font.</param>
     /// <returns>True when the user sees a part of the text only.</returns>
     class function IsCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
-      out pCut: TVisualCut; out pNotJudged: string; pGiven: Boolean = False): Boolean; static;
+      out pCut: TVisualCut; out pNotJudged: string; pGiven: TCodeChanges = []): Boolean; static;
     /// <summary>The rule that reports a control.</summary>
     /// <param name="pObj">A control FindCut said True for.</param>
     /// <returns>RULE_TEXT_CUT or RULE_CAPTION_CUT.</returns>
@@ -98,6 +98,7 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.Types,
   System.SysUtils,
   System.StrUtils,
@@ -107,7 +108,10 @@ uses
   DRagLint.Lint.RuleCatalog,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
+  DRagLint.V312.FontSizeInCode,
   DRagLint.V312.ShownByCode,
+  DRagLint.Report.FontCode,
+  DRagLint.Report.FontMeter, // dl:unit DRagLint.Report.FontMeter accepted -- the standard resolution is declared with the meter
   DRagLint.Report.FormImages,
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.FieldText,
@@ -149,10 +153,12 @@ type
   strict private
     FRun: TVisualRun;
     FRules: TArray<string>;
+    FSizes: TFontSizesInCode; { nil until a control asks }
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
     procedure CheckInherited(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
     procedure CheckOther(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
     function CheckTextsInCode(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
+    function CheckFontInCode(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
     function CheckUnknownText(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
     procedure AddLoss(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pHead: string; const pLoss: TVisualTextLoss; const pLook: TVisualLook;
       const pWhy: string = '');
@@ -160,6 +166,7 @@ type
     function CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
   public
     constructor Create(const pRun: TVisualRun; const pRules: TArray<string>);
+    destructor Destroy; override;
     procedure Look(const pForm: TVisualForm; const pLook: TVisualLook);
   end;
 
@@ -383,6 +390,12 @@ begin
     FRules:= [RULE_TEXT_CUT, RULE_CAPTION_CUT];
 end;
 
+destructor TCutCheck.Destroy;
+begin
+  FSizes.Free;
+  inherited;
+end;
+
 procedure TCutCheck.Look(const pForm: TVisualForm; const pLook: TVisualLook);
 begin
   for var Obj in pForm.Objects do
@@ -558,7 +571,7 @@ begin
 end;
 
 class function TV300VisualCutRules.IsCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
-  out pCut: TVisualCut; out pNotJudged: string; pGiven: Boolean): Boolean;
+  out pCut: TVisualCut; out pNotJudged: string; pGiven: TCodeChanges): Boolean;
 begin
   Result:= False;
   pNotJudged:= '';
@@ -573,7 +586,7 @@ begin
     pNotJudged:= if MatchText(pObj.ClsName, PICTURE_BUTTONS) and SameText(Otherwise, 'Glyph.Data') or MatchText(Otherwise, ['Images', 'ImageIndex']) and (ListPicture(pForm, pObj) <> '') then '' else Format('how %s draws its text with %s was not measured', [pObj.ClsName, Otherwise]);
     Exit;
   end;
-  if not pGiven and not pObj.CaptionStays and not IsFixedText(pObj.Text('Caption')) then
+  if (ccText not in pGiven) and not pObj.CaptionStays and not IsFixedText(pObj.Text('Caption')) then
     pNotJudged:= RUN_TIME_TEXT;
   pPlace:= pRun.PlaceOf(pForm, pObj);
   if not pPlace.Known then
@@ -598,7 +611,7 @@ begin
   if pCut.Kind = ckNone then
     Exit;
   if pNotJudged = '' then
-    pNotJudged:= TVisualRun.InWords(pRun.ChangesInCode(pForm, pObj, if pGiven then LOOK_CHANGES - [ccText] else LOOK_CHANGES));
+    pNotJudged:= TVisualRun.InWords(pRun.ChangesInCode(pForm, pObj, LOOK_CHANGES - pGiven));
   Result:= pNotJudged = '';
 end;
 
@@ -621,7 +634,7 @@ begin
   var Look: TProc:=
     procedure
     begin
-      TV300VisualCutRules.IsCut(FRun, pForm, pObj, Place, Cut, NotJudged, True);
+      TV300VisualCutRules.IsCut(FRun, pForm, pObj, Place, Cut, NotJudged, [ccText]);
     end;
   for var Text in Texts do
   begin
@@ -655,6 +668,43 @@ begin
   end;
   pLook.AddMeasured(pObj);
   Result:= True;
+end;
+
+{ The one font size the program gives a control. True = it is decided: the text is cut in that size, or it fits in it and in that of the form file. }
+function TCutCheck.CheckFontInCode(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
+begin
+  Result:= False;
+  if (FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES) <> [ccFont]) or not pForm.PixelsPerInch.Known then
+    Exit;
+  if FSizes = nil then
+    FSizes:= TFontSizesInCode.Create(FRun);
+  var Size: TFontSizePlace;
+  if not FSizes.TryOnlySize(pForm, pObj, Size) then
+    Exit;
+  var Pixels:= pForm.PixelsPerInch.Value;
+  var Place: TVisualTextPlace;
+  var Cut: TVisualCut;
+  var NotJudged:= '';
+  var Look: TProc:=
+    procedure
+    begin
+      TV300VisualCutRules.IsCut(FRun, pForm, pObj, Place, Cut, NotJudged, [ccFont]);
+    end;
+  TVisualRun.WithFontHeight(pObj, if Size.IsHeight then MulDiv(Size.Value, Pixels, FONT_STANDARD_PIXELS) else TVisualFont.HeightOfSize(Size.Value, Pixels), Look);
+  if (NotJudged <> '') or not Place.Known then
+    Exit;
+  Result:= Cut.Kind <> ckNone;
+  if Result then
+    pLook.Add(TVisualFinding.Make(TV300VisualCutRules.RuleOf(pObj), pForm, pObj, TextFor(pForm, pObj, Place, Cut, 'font size') +
+      Format(' The font size is set in line %d of %s%s.', [Size.Line, ExtractFileName(ChangeFileExt(pForm.Path, '.pas')), if Size.Origin = '' then '' else ': ' + Size.Origin])))
+  else
+  begin
+    { until the statement runs the user sees the font of the form file }
+    Look();
+    Result:= (NotJudged = '') and (Cut.Kind = ckNone);
+  end;
+  if Result then
+    pLook.AddMeasured(pObj);
 end;
 
 function TCutCheck.CheckUnknownText(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
@@ -696,7 +746,7 @@ begin
   { nobody sees the text: dfm-controls-same-place names the control }
   if FRun.IsCovered(pForm, pObj) then
     Exit;
-  if CheckUnknownText(pForm, pObj, pLook) or CheckTextsInCode(pForm, pObj, pLook) then
+  if CheckUnknownText(pForm, pObj, pLook) or CheckTextsInCode(pForm, pObj, pLook) or CheckFontInCode(pForm, pObj, pLook) then
     Exit;
   var Place: TVisualTextPlace;
   var Cut: TVisualCut;

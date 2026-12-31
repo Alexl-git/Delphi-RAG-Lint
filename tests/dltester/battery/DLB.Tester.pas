@@ -785,8 +785,7 @@ begin
     Dead(pShard, STATE_TIMEOUT, Format('killed at the %d min cap (with its tree)', [pShard.CapMin]));
     Exit;
   end;
-  var Xml: string:= '';
-  if TFile.Exists(pShard.Xml) then Xml:= TFile.ReadAllText(pShard.Xml, TEncoding.UTF8);
+  var Xml: string:= TDLBChild.ReadLog(pShard.Xml).TrimLeft([#$FEFF]);
   if not TDLBTestXml.Complete(Xml) then
   begin
     Dead(pShard, STATE_FAIL, Format('exit=%s, wrote no %sXML', [pShard.ExitCode, if Xml = '' then '' else 'complete ']));
