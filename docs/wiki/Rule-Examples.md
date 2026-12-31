@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 896. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 897. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -949,6 +949,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 896. A 
 * [`dfm-radio-count`](Rule-Examples-visual#dfm-radio-count) - A single radio button, or more than seven in one group; lint-all only
 * [`dfm-radio-none-selected`](Rule-Examples-visual#dfm-radio-none-selected) - A radio group opens without a selected option, and no code selects one; lint-all only
 * [`dfm-resize-leaves-empty`](Rule-Examples-visual#dfm-resize-leaves-empty) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
+* [`dfm-scaled-at-load`](Rule-Examples-visual#dfm-scaled-at-load) - TextHeight does not fit the font of the form, so the Delphi of the project (Delphi 5 and older) multiplies every control when it loads the form: controls leave the window (error), or stand closer to its edge or get too small for their text (warning); lint-all only
 * [`dfm-shortcut-alt-letter`](Rule-Examples-visual#dfm-shortcut-alt-letter) - A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
 * [`dfm-shortcut-ctrl-alt`](Rule-Examples-visual#dfm-shortcut-ctrl-alt) - A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
 * [`dfm-shortcut-known-key`](Rule-Examples-visual#dfm-shortcut-known-key) - A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only

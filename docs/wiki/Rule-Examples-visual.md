@@ -3504,6 +3504,65 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-scaled-at-load
+
+TextHeight does not fit the font of the form, so the Delphi of the project (Delphi 5 and older) multiplies every control when it loads the form: controls leave the window (error), or stand closer to its edge or get too small for their text (warning); lint-all only
+
+The font of the form was changed in a text editor, and `TextHeight` was not. In the designer the form looks right. The running program of Delphi 5 multiplies every control by 15/13, the window keeps its size, and the button at the right leaves it.  Off by default: it is only about programs of Delphi 5 and older. Checked with this lint configuration: `{"target_compiler": "5"}`.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  Left = 200
+  Top = 120
+  Width = 408
+  Height = 249
+  Font.Charset = DEFAULT_CHARSET
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  PixelsPerInch = 96
+  TextHeight = 13
+  object SaveButton: TButton
+    Left = 300
+    Top = 170
+    Width = 88
+    Height = 25
+    Caption = 'Save'
+    TabOrder = 0
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  Left = 200
+  Top = 120
+  Width = 408
+  Height = 249
+  Font.Charset = DEFAULT_CHARSET
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  Scaled = False
+  PixelsPerInch = 96
+  TextHeight = 13
+  object SaveButton: TButton
+    Left = 300
+    Top = 170
+    Width = 88
+    Height = 25
+    Caption = 'Save'
+    TabOrder = 0
+  end
+end
+```
+
 ## dfm-shortcut-alt-letter
 
 A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only

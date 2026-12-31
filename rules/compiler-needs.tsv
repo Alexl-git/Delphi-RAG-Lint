@@ -189,6 +189,7 @@ dfm-property-not-declared	0	any
 dfm-radio-none-selected	0	any
 dfm-required-field-without-control	0	any
 dfm-resize-leaves-empty	0	any
+dfm-scaled-at-load	0	any
 dfm-shortcut-ctrl-alt	0	any
 dfm-submenu-ellipsis	0	any
 dfm-tab-order-not-visual	0	any

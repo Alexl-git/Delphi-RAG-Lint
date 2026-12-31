@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 896. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 897. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -951,6 +951,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-radio-count`](dfm-radio-count.md) - A single radio button, or more than seven in one group; lint-all only
 * [`dfm-radio-none-selected`](dfm-radio-none-selected.md) - A radio group opens without a selected option, and no code selects one; lint-all only
 * [`dfm-resize-leaves-empty`](dfm-resize-leaves-empty.md) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
+* [`dfm-scaled-at-load`](dfm-scaled-at-load.md) - TextHeight does not fit the font of the form, so the Delphi of the project (Delphi 5 and older) multiplies every control when it loads the form: controls leave the window (error), or stand closer to its edge or get too small for their text (warning); lint-all only
 * [`dfm-shortcut-alt-letter`](dfm-shortcut-alt-letter.md) - A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
 * [`dfm-shortcut-ctrl-alt`](dfm-shortcut-ctrl-alt.md) - A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
 * [`dfm-shortcut-known-key`](dfm-shortcut-known-key.md) - A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only

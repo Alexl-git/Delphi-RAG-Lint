@@ -112,6 +112,9 @@ type
     Gone: TArray<string>;
     /// <summary>What the change did not do and what can no longer be judged.</summary>
     Notes: TArray<string>;
+    /// <summary>What the Delphi of the project does to the sizes when it loads the form, or why that is not known; the findings and pictures are about the form
+    /// after it. '' = nothing.</summary>
+    Loaded: string;
     /// <summary>Places that are no findings, because code or a text of the program decides about them, in the order of the lines. Nil in a check with a
     /// change.</summary>
     Possible: TArray<TFormCheckPossible>;
@@ -146,6 +149,10 @@ type
     ChangeTexts: TArray<string>;
     /// <summary>With changes: does a form belong to the project and not to a library it uses? nil = every form does.</summary>
     IsOurs: TPredicate<string>;
+    /// <summary>CompilerVersion of the Delphi of the project; 0 = as the index says.</summary>
+    Compiler: Integer;
+    /// <summary>Fonts that stand in for others, "Old=New", several with ';' between them; '' = none.</summary>
+    FontAs: string;
   end;
 
   /// <summary>How many texts of the forms were compared with their room, and why the others were not.</summary>
@@ -199,12 +206,14 @@ type
 /// <param name="pOptions">What to check.</param>
 /// <returns>The report. Read-only on the index and the sources.</returns>
 /// <exception cref="EFormNotFound">The index holds no such form.</exception>
-/// <exception cref="EFormCheck">lint-all did not run, or the table of control classes is missing.</exception>
+/// <exception cref="EFormCheck">lint-all did not run, the table of control classes is missing, or FontAs cannot be read.</exception>
+/// <remarks>With FontAs or Compiler the setting stays for the process: the lint-all that is started takes it too.</remarks>
 function BuildFormCheck(const pOptions: TFormCheckOptions): TFormCheckReport;
 
 implementation
 
 uses
+  Winapi.Windows,
   System.Classes,
   System.JSON,
   System.Math,
@@ -215,11 +224,13 @@ uses
   DRagLint.Report.FindingsSource,
   DRagLint.Report.Fonts,
   DRagLint.Report.FontsInstalled,
+  DRagLint.Lint.TargetCompiler,
   DRagLint.V151.Api,
   DRagLint.V300.VisualChecks,
   DRagLint.V300.VisualCut,  // dl:unit DRagLint.V300.VisualCut accepted -- the names of the rules belong to that unit
   DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.LoadScale,
   DRagLint.Visual.MissingFonts;
 
 const
@@ -371,6 +382,8 @@ end;
 
 { A finding on a form goes to that form, any other becomes a note of a check of the whole project. }
 procedure TFormCheck.ReadFindings;
+const
+  DEFINE_FACTOR = 10; { CompilerVersion 13 = VER130 }
 begin
   var Ids: TArray<string>:= nil;
   for var Rule in FReport.Rules do
@@ -378,6 +391,8 @@ begin
   var More: TArray<string>:= ['--rule', string.Join(',', Ids)];
   if FOptions.LibraryDb <> '' then
     More:= More + ['--library-db', FOptions.LibraryDb];
+  if FOptions.Compiler > 0 then
+    More:= More + ['--target-compiler', Format('VER%d', [FOptions.Compiler * DEFINE_FACTOR])]; { a plain 13 would be Delphi 13 }
   var Note: string;
   var Items:= RunLintAllFindings(FOptions.DbPath, '', Note, nil, More);
   try
@@ -480,6 +495,7 @@ procedure TFormCheck.Describe(const pForm: TVisualForm; const pRaw: TArray<TRawF
 begin
   var Marks: TArray<TFormMark>;
   pResult.PixelsPerInch:= pForm.PixelsPerInch.Value;
+  pResult.Loaded:= LoadText(pForm);
   pResult.Findings:= Findings(pForm, pRaw, Marks);
   var All:= FOptions.AllPictures or (FOptions.Form <> '');
   if not FOptions.WithPictures or (pForm.RootKind = rkDataModule) or (pResult.Findings = nil) and not All then
@@ -515,13 +531,19 @@ end;
 
 procedure TFormCheck.TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
 begin
-  var Difference:= SimulateChange(pForm, FOptions.Changes, FChecks);
+  var Difference:= SimulateChange(pForm, FOptions.Changes, FChecks, FRun.Loading);
   pResult.Touched:= Difference.Touched;
   pResult.Notes:= Difference.Notes;
   if not Difference.Touched then
   begin
     pResult.Notes:= pResult.Notes + ['the change touches no value of this form; it is shown as it is, without its findings'];
-    Describe(pForm, nil, pResult);
+    var AsItIs:= pResult;
+    WhileChanged(pForm, FRun.Loading,
+      procedure
+      begin
+        Describe(pForm, nil, AsItIs);
+      end);
+    pResult:= AsItIs;
     Exit;
   end;
   for var Finding in Difference.Gone do
@@ -531,7 +553,7 @@ begin
       [Length(Difference.NoLonger), Difference.NoLonger[0].Key, Difference.NoLonger[0].Why])];
   var Raw:= RawOf(Difference.New, FORM_CHANGE_NEW) + RawOf(Difference.Kept, FORM_CHANGE_KEPT) + RawOf(Difference.Unsure, FORM_CHANGE_UNSURE);
   var Changed:= pResult;
-  WhileChanged(pForm, FOptions.Changes,
+  WhileChanged(pForm, FOptions.Changes + FRun.Loading,
     procedure
     begin
       Describe(pForm, Raw, Changed);
@@ -710,15 +732,32 @@ end;
 function TFormCheck.Run: TFormCheckReport;
 begin
   ReadRules;
+  if FOptions.Compiler > 0 then
+    SetActiveTargetCompiler(FOptions.Compiler);
+  if FOptions.FontAs <> '' then
+    SetEnvironmentVariable(ENV_FONT_AS, PChar(FOptions.FontAs));
   FHold:= TVisualSharing.Take(MakeContext);
   FRun:= FHold.Run;
+  if FOptions.Compiler > 0 then
+    FRun.Compiler:= FOptions.Compiler;
+  if FOptions.FontAs <> '' then
+  begin
+    var Fault:= FRun.UseFontsAs(FOptions.FontAs);
+    if Fault <> '' then
+      raise EFormCheck.Create(Fault);
+  end;
+  if LoadBehaviourOf(FRun.Compiler) = lbNotKnown then
+    FReport.Notes:= FReport.Notes + [Format('what %s does with TextHeight when it loads a form was not measured: the forms are shown with the numbers of their files', [CompilerDisplayName(FRun.Compiler)])];
   FReport.WhatIf:= FOptions.ChangeTexts;
   FFonts:= InstalledFontLookup();
   NoteChangedFonts;
   if FOptions.Changes = nil then
     ReadFindings;
   FChecks:= AllVisualChecks(FRun);
-  FRun.ForEach(Visit);
+  if FOptions.Changes = nil then
+    FRun.ForEachLoaded(Visit)
+  else
+    FRun.ForEach(Visit); { SimulateChange loads the form both times }
   NameTheRest;
   SortReasons;
   Result:= FReport;

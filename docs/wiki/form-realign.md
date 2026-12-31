@@ -24,6 +24,8 @@ pixels high, it repaired 96 of 236 findings in 68 forms (2.11). The forms of 26 
 - `dfm-label-overlap`: a label whose text runs under the field beside it.
 - `dfm-control-outside-parent`, since 2.11 and only for buttons at the border of a window: see [below](#buttons-at-the-window-border).
 
+- `dfm-scaled-at-load`, since 2.15: a form that Delphi 5 multiplies when it loads it. See [below](#forms-that-delphi-5-multiplies).
+
 The numbers of a report count these findings. [Form Check](form-check) has more rules, about fonts, colours and the tab order for example: "0 findings" here does not mean that Form Check is silent. Every report names the rules it counts; JSON has them in `rules`.
 
 ## How it makes room
@@ -76,6 +78,17 @@ The first one is what form-realign does. On the form files of 26 projects and li
 
 A form with a `Constraints.MaxWidth` or `Constraints.MaxHeight` is refused. Code that moves controls does not stop this repair, because the room is only what the form was drawn with.
 
+## Forms that Delphi 5 multiplies
+
+A form whose `TextHeight` does not fit its font is [multiplied when Delphi 5 loads it](visual-scaled-at-load). For a project of Delphi 5 or older (the index knows it, or `--target-compiler 5`) form-realign writes
+`Scaled = False` into such a form. Then the form is on the screen as in its file, and its texts are checked and repaired with these numbers. The new line stands before `PixelsPerInch` or `TextHeight`.
+
+- An inherited form takes the value of its ancestor: when the ancestor is multiplied, the line goes into the ancestor.
+- Code that calls `ScaleBy` or `ChangeScale` stops this repair: it may have been written because of the multiplying.
+- With `Scaled = False` Delphi does not adapt the form to a screen with another scaling either. When you need that, store the right `TextHeight` instead.
+
+A form that is multiplied and only becomes larger with its window needs no `Scaled = False`. Of its cut texts only those are repaired that are still cut after loading.
+
 ## What it proves before it shows a plan
 
 - The finding is gone.
@@ -127,6 +140,6 @@ The written form is loaded again in the designer, and the page is drawn again wi
 - Texts are measured with the fonts of this machine at 96 pixels per inch.
 - Texts that an inherited form changes itself are not checked again after a change of the ancestor.
 - An edit field without a stored height is taken as at most 40 pixels high when its `AutoSize` gives the height; every other control without one as reaching to the end of its parent.
-- A number that is not written in the form file is never added.
+- A number that is not written in the form file is never added; `Scaled = False` is the only line that can be new.
 
 See also: [dfm-text-cut](visual-cut), [font-replace](font-replace).

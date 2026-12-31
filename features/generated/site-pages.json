@@ -432,7 +432,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "c509dd4d3c3f28f23e3577eb4969f6e83132e61db3df20b71eb673a02b199658",
+    "hash": "d1cdf88cb8568b3dd06e1192638c8808a78c83467d24682dd675260c2aedd611",
     "version": "2.14.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -588,7 +588,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "2972c8dba0ebadd1aa4b6abf8b7ada8da744f84327ef8ff6662cc2a0b72545c3",
+    "hash": "152ce241b63eb6873619ff04b61598c552650a26045553668bdf7dd66e87072e",
     "version": "2.14.0"
   },
   "features/fix-all-reliability.md": {
@@ -596,7 +596,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "fcc809f5122d8f2135542cbe1ca435ea4d64fe6c6180cdbd682d50d4d8f9080a",
+    "hash": "be4d069f14228235f2fc37be45a9068833125b58d265bae636ef689006f09f09",
     "version": "2.14.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -608,8 +608,8 @@
     "version": "2.13.0"
   },
   "features/font-replace.md": {
-    "hash": "2507359b33508b0272d03480816e05b29e85be12882a99c08127bc04daf88248",
-    "version": "2.12.0"
+    "hash": "a67767feffc0760c09eb459107e7296e21ee0484d20dc12217eaf943664bc730",
+    "version": "2.14.0"
   },
   "features/font-report.md": {
     "hash": "c2f70403fdc4335a1b0bc65fbfdb830ccac431a1cef165dafc74653b7c4e0c41",
@@ -620,8 +620,8 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "639b212464cf3125015b7a9ed73d5db62796fe7c44b015326f4ca7c5f0849f79",
-    "version": "2.12.0"
+    "hash": "6c15326536b627e162da216effb2be1ecea24cf6f342f67acaa5093a2fc8e1a8",
+    "version": "2.14.0"
   },
   "features/form-colours.md": {
     "hash": "a196bcd8defc0a77af3a1100b8a739dc170fc30a0a03f934e2aef7a7a94372b7",
@@ -632,7 +632,7 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "8d1ac77800c9e1d33e1467f97fe7b338ba2b2259406ce22c0bc7ab994e7cee7e",
+    "hash": "94ba6f0e7138861fbb14d172da5ade372b5aba56eeee8414974354e239f829a2",
     "version": "2.14.0"
   },
   "features/form-remove-container.md": {
@@ -864,7 +864,7 @@
     "version": "2.8.0"
   },
   "features/lint-rules.md": {
-    "hash": "216034ff4444a107329c062686e0ba1d2c179b52139a873868d4e5513453c096",
+    "hash": "6a4e6f6447fdf2c8ce49e746cea76d8a96a5fa316452224ec3ecadff39073753",
     "version": "2.14.0"
   },
   "features/lint-tree.md": {
@@ -1328,7 +1328,7 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "94cfd623e8307f2e41089130e64759a48ecd44031eafa04988991ea2482466cc",
+    "hash": "6269f4c732738e4e7b095127475473c7a70126cc9faf3e1989026a2299af941a",
     "version": "2.14.0"
   },
   "features/run-order.md": {
@@ -1996,8 +1996,8 @@
     "version": "2.13.0"
   },
   "features/v300-visual-category.md": {
-    "hash": "c718c2c7849dbf869835ef347f0bed831b78352d9a48fa607d4e5cb6b6132ffd",
-    "version": "2.12.0"
+    "hash": "78cc0fa46e9a2954259faa9e1569d0049621c3811d64908a1e19f00c52ca37d5",
+    "version": "2.14.0"
   },
   "features/v300-visual-colours.md": {
     "hash": "1b5405768432511fd91abdcb31b8eba420c4421a802ae69ebc138363103b77aa",
@@ -2063,6 +2063,10 @@
     "hash": "94a471774de85f0e3ea9f4723f0fbba9a7d2705c489ee08e795d9e4efd6dcd65",
     "version": "2.14.0"
   },
+  "features/v315-visual-scaled-at-load.md": {
+    "hash": "86df16b24cc8c7c08c16691c4325d5d555749cf1fd4cc1fb643693c435f2a6f5",
+    "version": "2.14.0"
+  },
   "features/verify-before-write.md": {
     "hash": "4f9d8bb38f70781771bd29c7cd63f1b232074e2d0bc835d30a5c9c95421f7b60",
     "version": "2.13.0"
@@ -2076,11 +2080,11 @@
     "version": "2.7.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "a53e7b19a092e0bec42fdd74b3e232e90592d166d482867ad5b0b1182df3319d",
+    "hash": "40cb8b51d4048224079a1c2e634fc13e10032f46b13a69c9097c5785442b2c4e",
     "version": "2.14.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "35ab098b81ee6787c95504c2aea67a0ed38d1bed67d2ef0cea87e126da2e3365",
+    "hash": "fd8b983a787ece1a6b06e92560eee401e587c1d696246dce2855968d4c62116e",
     "version": "2.14.0"
   },
   "features/wiki-blocks-authoring.md": {

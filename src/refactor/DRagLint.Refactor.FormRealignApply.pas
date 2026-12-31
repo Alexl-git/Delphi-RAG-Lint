@@ -43,6 +43,7 @@ uses
 
 const
   SCHEMA = 'form-realign-undo/1';
+  PROP_SCALED = 'Scaled';
 
 function EditsOf(const pPlan: TRealignPlan): TArray<TDfmValueEdit>;
 begin
@@ -57,6 +58,17 @@ begin
     Edit.IsNumber:= True;
     Result:= Result + [Edit];
   end;
+  if pPlan.Scaled.Line = 0 then
+    Exit;
+  var Switch:= Default(TDfmValueEdit);
+  Switch.Line:= pPlan.Scaled.Line;
+  Switch.Prop:= PROP_SCALED;
+  Switch.OldValue:= 'True';
+  Switch.NewValue:= 'False';
+  Switch.IsWord:= True;
+  if not SameText(pPlan.Scaled.Next, PROP_SCALED) then
+    Switch.Before:= pPlan.Scaled.Next;
+  Result:= Result + [Switch];
 end;
 
 function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
@@ -64,7 +76,7 @@ begin
   Result:= nil;
   try
     for var Plan in pPlans do
-      if Plan.Changes <> nil then
+      if Plan.Writes then
         Result:= Result + [FormOutput(Plan.Path, EditsOf(Plan))];
   except
     on E: EFormProof do
@@ -76,7 +88,7 @@ procedure Prove(const pPlans: TArray<TRealignPlan>; const pOutputs: TArray<TDfmw
 begin
   for var I:= 0 to High(pOutputs) do
     for var Plan in pPlans do
-      if (Plan.Changes <> nil) and SameText(Plan.Path, pOutputs[I].FileName) then
+      if Plan.Writes and SameText(Plan.Path, pOutputs[I].FileName) then
       begin
         var Wrong:= FormDifference(Plan.Path, pBackups[I], EditsOf(Plan));
         if Wrong <> '' then

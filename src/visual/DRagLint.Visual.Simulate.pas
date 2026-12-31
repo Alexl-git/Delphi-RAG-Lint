@@ -7,7 +7,11 @@ unit DRagLint.Visual.Simulate;
   The rules come in through IVisualCheck, so a new rule needs no change here.
 
   What is NOT calculated again: docking and anchors (a label with Align = alTop that becomes higher does not move the controls below it),
-  and the height an edit or combo box takes from its font. }
+  and the height an edit or combo box takes from its font. After another scaling the aligned controls of a window that keeps its size are placed
+  again.
+
+  2.15, lane FORMSCALE315: vcLoad is the step a Delphi makes when it loads the form, see DRagLint.Visual.LoadScale. It is no change of the user, so
+  SimulateChange takes it as pAlways: the form is looked at after it both times. }
 
 interface
 
@@ -156,7 +160,7 @@ type
   end;
 
   /// <summary>What a change does.</summary>
-  TVisualChangeKind = (vcEdits, vcFont, vcScale, vcLongerText);
+  TVisualChangeKind = (vcEdits, vcFont, vcScale, vcLongerText, vcLoad);
 
   /// <summary>A change to try. Make one with the class functions.</summary>
   TVisualChange = record
@@ -165,6 +169,7 @@ type
     FEditList: TArray<TVisualEdit>;
     FFromFont, FToFont: string;
     FOldSize, FNewSize, FNumber: Integer;
+    FAnyCase: Boolean;
   public
     /// <summary>Values of form files get other texts: what a refactoring is about to write.</summary>
     /// <param name="pEdits">The values.</param>
@@ -178,6 +183,11 @@ type
     /// <param name="pNewSize">The new size in points.</param>
     /// <returns>The change.</returns>
     class function Font(const pFrom, pTo: string; pOldSize: Integer = 0; pNewSize: Integer = 0): TVisualChange; static;
+    /// <summary>A font that stands in for another one, which is not installed here: every place that names it, in any case.</summary>
+    /// <param name="pFrom">The font name of the form files.</param>
+    /// <param name="pTo">An installed one.</param>
+    /// <returns>The change. The sizes stay.</returns>
+    class function FontAs(const pFrom, pTo: string): TVisualChange; static;
     /// <summary>The form on a screen with another scaling, as TCustomForm.ScaleForPPI of Delphi 13 makes it.</summary>
     /// <param name="pPixelsPerInch">96 = 100 %, 120 = 125 %, 144 = 150 %, 192 = 200 %.</param>
     /// <returns>The change. On a form with Scaled = False it changes nothing and says so.</returns>
@@ -186,6 +196,14 @@ type
     /// <param name="pPercent">By how many percent of its characters, rounded up.</param>
     /// <returns>The change. Place holders stay as they are.</returns>
     class function LongerText(pPercent: Integer): TVisualChange; static;
+    /// <summary>The form as a Delphi has it after loading, see MakeLoaded. Give it last: it measures the font the other changes made.</summary>
+    /// <param name="pCompilerVersion">CompilerVersion of the Delphi of the project; 13 = Delphi 5.</param>
+    /// <returns>The change. A change of the kind vcScale before it is made by the loading itself when that Delphi multiplies its forms.</returns>
+    class function Load(pCompilerVersion: Integer): TVisualChange; static;
+    /// <summary>For a change of a font: is this the old one?</summary>
+    /// <param name="pFont">A font name of a form file.</param>
+    /// <returns>True for FromFont as written; after FontAs in any case.</returns>
+    function IsFrom(const pFont: string): Boolean;
     /// <summary>What it does.</summary>
     property Kind: TVisualChangeKind read FKind;
     /// <summary>For Edits: the values.</summary>
@@ -198,7 +216,7 @@ type
     property OldSize: Integer read FOldSize;
     /// <summary>For Font: the size it becomes.</summary>
     property NewSize: Integer read FNewSize;
-    /// <summary>For Scale the pixels per inch, for LongerText the percent.</summary>
+    /// <summary>For Scale the pixels per inch, for LongerText the percent, for Load the CompilerVersion.</summary>
     property Number: Integer read FNumber;
   end;
 
@@ -231,8 +249,10 @@ const
 /// a rule raises an exception.</param>
 /// <param name="pChanges">Done one after the other.</param>
 /// <param name="pChecks">The rules.</param>
+/// <param name="pAlways">Done in both looks, after pChanges: the loading, and the font that stands in for a missing one.</param>
 /// <returns>The difference.</returns>
-function SimulateChange(const pForm: TVisualForm; const pChanges: TArray<TVisualChange>; const pChecks: TArray<IVisualCheck>): TVisualDifference;
+function SimulateChange(const pForm: TVisualForm; const pChanges: TArray<TVisualChange>; const pChecks: TArray<IVisualCheck>;
+  const pAlways: TArray<TVisualChange> = nil): TVisualDifference;
 
 /// <summary>Does something while a change is made, to draw the form as it would look.</summary>
 /// <param name="pForm">The form after TVisualForm.Calculate. It has its old values afterwards, also when pDo raises an exception.</param>
@@ -244,7 +264,7 @@ procedure WhileChanged(const pForm: TVisualForm; const pChanges: TArray<TVisualC
 /// <param name="pForm">The form.</param>
 /// <param name="pCompilerVersion">CompilerVersion of the Delphi the project belongs to (37 = Delphi 13); 0 = not known.</param>
 /// <returns>One sentence without a full stop; '' when the form stores no TextHeight. For Delphi 13 it is measured: the value is read and
-/// not used. For every other version it says that this was not measured.</returns>
+/// not used. Delphi 5 and older multiply the form. For every other version it says that this was not measured.</returns>
 function TextHeightNote(const pForm: TVisualForm; pCompilerVersion: Integer): string;
 
 implementation
@@ -255,6 +275,7 @@ uses
   System.Math,
   System.StrUtils,
   System.Types,
+  DRagLint.Visual.LoadScale,
   DRagLint.Visual.Text;
 
 const
@@ -405,6 +426,18 @@ begin
   Result.FNewSize:= pNewSize;
 end;
 
+class function TVisualChange.FontAs(const pFrom, pTo: string): TVisualChange;
+begin
+  Result:= Font(pFrom, pTo);
+  Result.FAnyCase:= True;
+end;
+
+{ Does a form file mean this font? }
+function TVisualChange.IsFrom(const pFont: string): Boolean;
+begin
+  Result:= if FAnyCase then SameText(pFont, FFromFont) else pFont = FFromFont;
+end;
+
 class function TVisualChange.Scale(pPixelsPerInch: Integer): TVisualChange;
 begin
   Result:= Default(TVisualChange);
@@ -418,6 +451,14 @@ begin
   Result.FKind:= vcLongerText;
   Result.FNumber:= pPercent;
 end;
+
+class function TVisualChange.Load(pCompilerVersion: Integer): TVisualChange;
+begin
+  Result:= Default(TVisualChange);
+  Result.FKind:= vcLoad;
+  Result.FNumber:= pCompilerVersion;
+end;
+
 type
   { The values of a form, to change them and to put them back. }
   TSimulator = class
@@ -433,6 +474,7 @@ type
       FSaved: TArray<TSaved>;
       FTouched: Boolean;
       FNotes: TArray<string>;
+      FLoad: TVisualLoad; { as it was }
     function IsSaved(const pObj: TVisualObject): Boolean;
     procedure Save(const pObj: TVisualObject);
     procedure SetText(const pObj: TVisualObject; const pProp: TVisualProp; const pText: string);
@@ -444,10 +486,12 @@ type
     procedure DoTitles(const pObj: TVisualObject; const pProp: TVisualProp; const pChange: TVisualChange);
     procedure DoSize(const pObj: TVisualObject; const pPrefix: string; const pChange: TVisualChange);
     procedure DoScale(pPixels: Integer);
+    procedure DoLoad(pCompilerVersion, pPixels: Integer);
     procedure DoLongerText(pPercent: Integer);
   public
     constructor Create(const pForm: TVisualForm);
-    procedure Apply(const pChanges: TArray<TVisualChange>);
+    { Touched is about pChanges only. }
+    procedure Apply(const pChanges: TArray<TVisualChange>; const pAlways: TArray<TVisualChange> = nil);
     procedure Restore;
     property Touched: Boolean read FTouched;
     property Notes: TArray<string> read FNotes;
@@ -457,8 +501,11 @@ constructor TSimulator.Create(const pForm: TVisualForm);
 begin
   inherited Create;
   FForm:= pForm;
+  FLoad:= pForm.Load;
   for var Obj in FForm.Objects do
     Save(Obj);
+  for var Level in FForm.Levels do
+    Save(Level);
   { a style controller can stand in another file, then it is not among the objects }
   for var Obj in FForm.Objects do
     for var Controller in [Obj.StyleController, Obj.DefaultController] do
@@ -491,6 +538,7 @@ begin
     Item.Obj.Props.AddRange(Item.Props);
     Item.Obj.Facts:= Item.Facts;
   end;
+  FForm.Load:= FLoad;
   FForm.Calculate;
 end;
 
@@ -553,7 +601,7 @@ begin
   var Pixels:= FForm.PixelsPerInch.Value;
   var Any:= False;
   for var I:= 0 to High(Changed.Columns) do
-    if Changed.Columns[I].FontName = pChange.FromFont then
+    if pChange.IsFrom(Changed.Columns[I].FontName) then
     begin
       Any:= True;
       Changed.Columns[I].FontName:= pChange.ToFont;
@@ -573,7 +621,7 @@ begin
       if Prop.Columns <> nil then
         DoTitles(Item.Obj, Prop, pChange)
       else
-      if (Prop.Text = pChange.FromFont) and EndsText(FONT_NAME, Prop.Name) then
+      if pChange.IsFrom(Prop.Text) and EndsText(FONT_NAME, Prop.Name) then
       begin
         SetText(Item.Obj, Prop, pChange.ToFont);
         DoSize(Item.Obj, Prop.Name.Substring(0, Prop.Name.Length - Length(FONT_NAME)), pChange);
@@ -599,14 +647,18 @@ begin
   ScaleNumber(pObj, pPlace, pTo, pFrom);
 end;
 
-{ BevelWidth and BorderWidth of a panel stay: no panel of the VCL scales them. }
+{ BevelWidth and BorderWidth of a panel stay: no panel of the VCL scales them. Measured with Delphi 13: the size of a window with its frame stays when the
+  form is loaded on another screen, only a stored client area is scaled. }
 procedure TSimulator.ScaleObject(const pObj: TVisualObject; pTo, pFrom: Integer);
 const
   LENGTHS: array[0..11] of string = ('ClientWidth', 'ClientHeight', 'ClientRectLeft', 'ClientRectTop', 'ClientRectRight', 'ClientRectBottom',
     'Padding.Left', 'Padding.Top', 'Padding.Right', 'Padding.Bottom', FONT_HEIGHT, 'Style.' + FONT_HEIGHT);
 begin
-  ScaleSide(pObj, 'Left', 'Width', pTo, pFrom);
-  ScaleSide(pObj, 'Top', 'Height', pTo, pFrom);
+  if (pObj <> FForm.Root) or (FForm.RootKind <> rkForm) then
+  begin
+    ScaleSide(pObj, 'Left', 'Width', pTo, pFrom);
+    ScaleSide(pObj, 'Top', 'Height', pTo, pFrom);
+  end;
   for var Name in LENGTHS do
     ScaleNumber(pObj, Name, pTo, pFrom);
   var Area: TPoint;
@@ -634,8 +686,11 @@ begin
   end;
   if Before.Value = pPixels then
     Exit;
+  var Room:= FixedRoomOf(FForm);
   for var Item in FSaved do
     ScaleObject(Item.Obj, pPixels, Before.Value);
+  for var Child in FForm.Root.Children do
+    FitIntoWindow(Child, Room, pPixels, Before.Value, 1);
   var Prop: TVisualProp;
   if not FForm.Root.Find(PIXELS_PROP, Prop) then
   begin
@@ -671,16 +726,43 @@ begin
   end;
 end;
 
-procedure TSimulator.Apply(const pChanges: TArray<TVisualChange>);
+procedure TSimulator.DoLoad(pCompilerVersion, pPixels: Integer);
 begin
-  for var Change in pChanges do
-    case Change.Kind of
-      vcEdits: DoEdits(Change.EditList);
-      vcFont: DoFont(Change);
-      vcScale: DoScale(Change.Number);
-      vcLongerText: DoLongerText(Change.Number);
+  if MakeLoaded(FForm, pCompilerVersion, pPixels) then
+    FTouched:= True;
+end;
+
+{ A Delphi that multiplies its forms at load does it once, with the height the font has on that screen: then the scale is left to the loading. }
+procedure TSimulator.Apply(const pChanges, pAlways: TArray<TVisualChange>);
+begin
+  var LoadScales:= False;
+  for var Change in pChanges + pAlways do
+    LoadScales:= LoadScales or (Change.Kind = vcLoad) and (LoadBehaviourOf(Change.Number) = lbScales);
+  var Pixels:= SCREEN_PIXELS;
+
+  var Run: TProc<TArray<TVisualChange>>:= procedure(pList: TArray<TVisualChange>)
+    begin
+      for var Change in pList do
+        case Change.Kind of
+          vcEdits: DoEdits(Change.EditList);
+          vcFont: DoFont(Change);
+          vcScale:
+            if LoadScales and (FForm.Root.Flag('Scaled') <> vaNo) then
+              Pixels:= Change.Number
+            else
+              DoScale(Change.Number);
+          vcLongerText: DoLongerText(Change.Number);
+          vcLoad: DoLoad(Change.Number, Pixels);
+        end;
     end;
-  if FTouched then
+
+  Run(pChanges);
+  var ByChanges:= FTouched;
+  FTouched:= False;
+  Run(pAlways);
+  var ByAlways:= FTouched;
+  FTouched:= ByChanges or ByAlways and (Pixels <> SCREEN_PIXELS);
+  if ByChanges or ByAlways then
     FForm.Calculate;
 end;
 
@@ -718,30 +800,44 @@ begin
       pResult.NoLonger:= pResult.NoLonger + [Item];
 end;
 
-function SimulateChange(const pForm: TVisualForm; const pChanges: TArray<TVisualChange>; const pChecks: TArray<IVisualCheck>): TVisualDifference;
+{ The findings of the rules after some changes. }
+procedure LookAfter(const pForm: TVisualForm; const pChanges, pAlways: TArray<TVisualChange>; const pChecks: TArray<IVisualCheck>; const pLook: TVisualLook;
+  var pResult: TVisualDifference);
+begin
+  var Simulator:= TSimulator.Create(pForm);
+  try
+    try
+      Simulator.Apply(pChanges, pAlways);
+      pResult.Touched:= pResult.Touched or Simulator.Touched;
+      pResult.Notes:= pResult.Notes + Simulator.Notes;
+      if pResult.Touched then
+        LookAt(pForm, pChecks, pLook);
+    finally
+      Simulator.Restore;
+    end;
+  finally
+    Simulator.Free;
+  end;
+end;
+
+function SimulateChange(const pForm: TVisualForm; const pChanges: TArray<TVisualChange>; const pChecks: TArray<IVisualCheck>;
+  const pAlways: TArray<TVisualChange>): TVisualDifference;
 begin
   Result:= Default(TVisualDifference);
   if pForm.Root = nil then
     Exit;
   var Before:= TVisualLook.Create;
   var After:= TVisualLook.Create;
-  var Simulator:= TSimulator.Create(pForm);
   try
-    try
-      Simulator.Apply(pChanges);
-      Result.Touched:= Simulator.Touched;
-      Result.Notes:= Simulator.Notes;
-      if Result.Touched then
-        LookAt(pForm, pChecks, After);
-    finally
-      Simulator.Restore;
-    end;
+    LookAfter(pForm, pChanges, pAlways, pChecks, After, Result);
     if not Result.Touched then
       Exit;
-    LookAt(pForm, pChecks, Before);
+    if pAlways = nil then
+      LookAt(pForm, pChecks, Before)
+    else
+      LookAfter(pForm, nil, pAlways, pChecks, Before, Result);
     Compare(Before, After, Result);
   finally
-    Simulator.Free;
     After.Free;
     Before.Free;
   end;
@@ -765,7 +861,7 @@ end;
 function TextHeightNote(const pForm: TVisualForm; pCompilerVersion: Integer): string;
 const
   IN_DELPHI_13 = 'TextHeight = %s stays: Delphi 13 reads it and does not use it, so the form keeps its size';
-  IN_OTHERS = 'an older Delphi can scale the whole form at load when TextHeight does not fit the font; that was not measured';
+  IN_OTHERS = 'Delphi 5 and every older Delphi scale the whole form at load when TextHeight does not fit the font; the versions between them were not measured';
 begin
   Result:= '';
   if (pForm.Root = nil) or not pForm.Root.Has('TextHeight') then
@@ -773,6 +869,8 @@ begin
   var Stored:= pForm.Root.Text('TextHeight');
   if pCompilerVersion = COMPILER_DELPHI_13 then
     Result:= Format(IN_DELPHI_13, [Stored])
+  else if LoadBehaviourOf(pCompilerVersion) = lbScales then
+    Result:= Format('TextHeight = %s stays: Delphi 5 and older multiply every control when they load the form and the value does not fit the font', [Stored])
   else if pCompilerVersion = 0 then
     Result:= Format(IN_DELPHI_13, [Stored]) + '; ' + IN_OTHERS
   else

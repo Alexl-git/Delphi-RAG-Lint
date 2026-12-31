@@ -11453,7 +11453,7 @@
         "what": "`drag-lint form-check` runs all rules of the category `visual` on the forms of an indexed project and reports them form by form. `--html` writes a page with a picture of each form: a number in the list leads to the frame around the control and back. A page that is not open at the start has a picture of its own. Text and binary form files work alike.",
         "when": "Use it after a change of a font or of texts, before a release, or when you take over old forms. For the same findings in a build script use `lint-all` with the rules of the category.",
         "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```\n\nIn RAD Studio, **drag-lint > Form Check > This form** and **All forms of the project** show the same pages.",
-        "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries. `--font-change`, `--scale` and `--text-growth` show what a change would do, without writing it; `--pages <folder>` writes a page for each form."
+        "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries. `--font-change`, `--scale` and `--text-growth` show what a change would do, without writing it. `--target-compiler 5` shows the forms as Delphi 5 has them after loading, and `--font-as` names a font that stands in for a missing one. `--pages <folder>` writes a page for each form."
       },
       "wikiPage": "form-check",
       "surfaces": [
@@ -11470,7 +11470,7 @@
         {
           "type": "cli",
           "verb": "form-check",
-          "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]",
+          "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--font-as \"<Old=New>\"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]",
           "flags": [
             {
               "name": "--project",
@@ -11518,12 +11518,22 @@
               "summary": "what if: longer texts, as in a translation, 1 to 300."
             },
             {
+              "name": "--font-as",
+              "arg": "<Old=New>",
+              "summary": "an installed font that stands in for one that is not on this PC; several with a semicolon between them."
+            },
+            {
+              "name": "--target-compiler",
+              "arg": "<ver|auto>",
+              "summary": "the Delphi that loads the forms; Delphi 5 multiplies a form whose TextHeight does not fit its font."
+            },
+            {
               "name": "--json",
               "summary": "print the findings as JSON, with the rectangle of each control."
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; possible: places that look wrong but that code can change, with the reason (no findings, look yourself); not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--font-as \"<Old=New>\"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               --target-compiler 5: the forms are drawn and judged as Delphi 5 has them after loading, multiplied when TextHeight does not fit the font; without it the index says which Delphi. --font-as \"Missing=Installed\": a font that stands in for one that is not on this PC.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; possible: places that look wrong but that code can change, with the reason (no findings, look yourself); not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -11542,10 +11552,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "f26d921e679eac8cab7b3bd2797013823d262c65f5fb01b8e8147a2407b8eade"
+        "build": "2.14.0",
+        "surfaceHash": "a2bae2f2ff1630d5d3b24276449ae829bea7a4ba67005c802db969c18b064942"
       }
     },
     {
@@ -11891,6 +11901,47 @@
         "by": "ENGINE",
         "build": "2.8.0",
         "surfaceHash": "38306ddeed3253d329b6f20c002c0e30c00768965f2f37ee3c3d96bbacf917b2"
+      }
+    },
+    {
+      "id": "v315-visual-scaled-at-load",
+      "title": "Forms that Delphi multiplies when it loads them",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "Finds forms whose stored TextHeight does not fit their font, so Delphi 5 multiplies every control at loading and controls leave the window",
+      "intro": "Read this when a form looks right in the designer of an old Delphi and wrong in the running program, for example after a tool changed the font.",
+      "help": {
+        "what": "The lint rule dfm-scaled-at-load in the category visual, off by default. It measures the font of a form, compares the height of a line with TextHeight and calculates what Delphi 5 does when it loads the form. An error names the controls that leave the window; a warning says that they come closer to its edge, or become too small for their texts.",
+        "when": "Use it for a project of Delphi 5 or older after a change of fonts, and before you give the program to a PC with other fonts. For Delphi 13 it is silent: that version does not use TextHeight.",
+        "example": "drag-lint lint-all --db App.sqlite --target-compiler 5 --rule dfm-scaled-at-load",
+        "flags": "--rule `<id>` runs this rule only, --enable `<id>` adds it to the default set. --target-compiler names the Delphi when the index does not know it. form-check shows the forms after loading, with --font-as for a font that is not on this PC; form-realign writes Scaled = False."
+      },
+      "wikiPage": "visual-scaled-at-load",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --target-compiler 5 --rule dfm-scaled-at-load"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is my form larger in the running program than in the designer of Delphi 5?",
+          "command": "drag-lint lint-all --db <db> --target-compiler 5 --rule dfm-scaled-at-load"
+        },
+        {
+          "ask": "How do I stop Delphi 5 from multiplying the controls of a form?",
+          "command": "drag-lint form-realign --project <App.dproj> --target-compiler 5   (a preview; add --apply to write)"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.14.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -28587,7 +28638,7 @@
         "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text, every label that runs under a field and every button that the window border cuts off, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
         "when": "Use it when `dfm-text-cut` or `dfm-caption-cut` has reported a form, for example after a change of the font.",
         "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back. In RAD Studio, choose **drag-lint > Form Check > Realign preview**; the button in the page writes.",
-        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
+        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--target-compiler 5` also repairs forms that Delphi 5 multiplies when it loads them. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
       },
       "wikiPage": "form-realign",
       "surfaces": [
@@ -28599,7 +28650,7 @@
         {
           "type": "cli",
           "verb": "form-realign",
-          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
+          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--project",
@@ -28632,6 +28683,11 @@
               "summary": "let ClientHeight of a form grow up to this; without it a form keeps its height."
             },
             {
+              "name": "--target-compiler",
+              "arg": "<ver|auto>",
+              "summary": "the Delphi that loads the forms; a form that Delphi 5 multiplies gets Scaled = False."
+            },
+            {
               "name": "--apply",
               "summary": "write the change; without it the command is a preview and touches nothing."
             },
@@ -28658,7 +28714,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. In a table made of panels the column gets wider in every row. AnchorX and AnchorY of DevExpress labels are kept right. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. In a table made of panels the column gets wider in every row. AnchorX and AnchorY of DevExpress labels are kept right. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --target-compiler 5: a form that Delphi 5 multiplies when it loads it (dfm-scaled-at-load) gets Scaled = False; then its texts are checked and repaired. A form that stays multiplied is not repaired where loading makes the room.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -28673,10 +28729,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "1866edbb429b3179775c3b35720fb0c0a0a173426fc9353e54f15067e63fdff6"
+        "build": "2.14.0",
+        "surfaceHash": "4f6a67d9d7f22fa266647161278c5d0ede6ddbf4c70a773c4b3d2bc34b482452"
       }
     },
     {
@@ -53084,6 +53140,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-resize-leaves-empty"
+      },
+      {
+        "id": "rule.dfm-scaled-at-load",
+        "title": "dfm-scaled-at-load",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "TextHeight does not fit the font of the form, so the Delphi of the project (Delphi 5 and older) multiplies every control when it loads the... (visual, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-scaled-at-load"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-scaled-at-load"
       },
       {
         "id": "rule.dfm-shortcut-alt-letter",
