@@ -42,6 +42,8 @@ type
     [Test] procedure M5_ASavedProjectIsReadAgain;
     /// <summary>Several projects and none lists the unit: no guess.</summary>
     [Test] procedure M6_NoGuessAmongSeveral;
+    /// <summary>A time-out is no judgement: the same project is tried again after a while.</summary>
+    [Test] procedure M8_TimeOutIsTriedAgain;
     /// <summary>An unusable file (another RAD Studio) gives way to the .dproj.</summary>
     [Test] procedure M7_UnusableFileGivesWay;
   end;
@@ -71,11 +73,15 @@ type
     [TestCase('step list', '<PropertyGroup><ResolveFilesDependsOn>Evil</ResolveFilesDependsOn></PropertyGroup>|DependsOn', '|')]
     [TestCase('unknown import', '<Import Project="$(ELSEWHERE)\x.targets"/>|not known here', '|')]
     [TestCase('way out of BDS', '<Import Project="$(BDS)\..\x.targets"/>|not known here', '|')]
+    [TestCase('own task', '<UsingTask TaskName="DCC" AssemblyFile="x.dll"/>|UsingTask', '|')]
     [TestCase('own import', '<Import Project="more.targets"/>|runs with ResolveFiles', '|')]
     [TestCase('in a comment', '<!-- <Target Name="_X"/> -->|', '|')]
     procedure P2_OwnSteps(const pXml, pReason: string);
-    /// <summary>InitialTargets run with every target.</summary>
-    [Test] procedure P3_InitialTargets;
+    /// <summary>InitialTargets run with every target; TreatAsLocalProperty would let the project name the program.</summary>
+    /// <param name="pName">The attribute of the project.</param>
+    [TestCase('initial targets', 'InitialTargets')]
+    [TestCase('local property', 'TreatAsLocalProperty')]
+    procedure P3_AttributesOfTheProject(const pName: string);
     /// <summary>Paths are written as RAD Studio writes them.</summary>
     [Test] procedure P4_Uri;
     /// <summary>Units, packages and the main source.</summary>
@@ -259,6 +265,25 @@ begin
   Assert.Contains(Doc('didOpen', 'Alpha\AlphaMain.pas'), '"made":"Alpha.dproj');
 end;
 
+procedure TDLV316MadeFeedTest.M8_TimeOutIsTriedAgain;
+begin
+  FDemo.RealProject('Alpha');
+  var Good:= FFeed.Maker;
+  FFeed.Maker:= function(const pProject: string; out pWhyNot: string): string begin raise EMakeTimeout.Create('too slow'); end;
+  FFeed.RetryMs:= 60000;
+  Assert.AreEqual('', Doc('didOpen', 'Alpha\AlphaMain.pas'));
+  Assert.Contains(FFeed.Trouble, 'too slow');
+  FFeed.Maker:= Good;
+  Assert.AreEqual('', Doc('didOpen', 'Alpha\AlphaMain.pas'), 'not at once');
+  FreeAndNil(FFeed);
+  FFeed:= TProxySettingsFeed.Create;
+  FFeed.RetryMs:= 0;
+  FFeed.Maker:= function(const pProject: string; out pWhyNot: string): string begin raise EMakeTimeout.Create('too slow'); end;
+  Assert.AreEqual('', Doc('didOpen', 'Alpha\AlphaMain.pas'));
+  FFeed.Maker:= Good;
+  Assert.Contains(Doc('didOpen', 'Alpha\AlphaMain.pas'), '"made":"Alpha.dproj');
+end;
+
 { TDLV316MakeTest }
 
 procedure TDLV316MakeTest.Setup;
@@ -287,10 +312,10 @@ begin
   if pReason = '' then Assert.AreEqual('', Reason) else Assert.Contains(Reason, pReason);
 end;
 
-procedure TDLV316MakeTest.P3_InitialTargets;
+procedure TDLV316MakeTest.P3_AttributesOfTheProject(const pName: string);
 begin
-  FDemo.Put('Alpha\Alpha.dproj', '<Project xmlns="x" InitialTargets="Evil"><Target Name="Evil"/></Project>');
-  Assert.Contains(OwnStepOf(FDemo.P('Alpha\Alpha.dproj')), 'InitialTargets');
+  FDemo.Put('Alpha\Alpha.dproj', '<Project xmlns="x" ' + pName + '="Evil"/>');
+  Assert.Contains(OwnStepOf(FDemo.P('Alpha\Alpha.dproj')), pName);
 end;
 
 procedure TDLV316MakeTest.P4_Uri;
@@ -373,10 +398,10 @@ begin
     var S: TPsSession:= TPsSession.Proxy(FDemo, nil);
     try
       S.Open(FDemo, 'Alpha');
+      Places[WithFile]:= S.AtCall(FDemo, 'Alpha', 'textDocument/definition', WARM_MS);
       var Labels:= S.Complete(FDemo, 'Alpha', TYPED, WANTED, WARM_MS);
       Assert.IsTrue(Length(Labels) > MANY, Format('%s: %d items', [BoolToStr(WithFile, True), Length(Labels)]));
       Items[WithFile]:= string.Join(' ', Labels);
-      Places[WithFile]:= S.AtCall(FDemo, 'Alpha', 'textDocument/definition', WARM_MS);
       Assert.AreEqual(1, S.Sent, 'sent once');
       Assert.AreEqual(not WithFile, S.Trace.Contains('made from '), 'made only without the file');
     finally

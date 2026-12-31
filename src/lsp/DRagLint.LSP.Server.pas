@@ -2104,7 +2104,6 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IdentifierAtPosition(const APath: string; ALine, ACol: Integer): string;
-      function OnName(const APath: string; ALine0, ACol0: Integer): Integer;
       function BoundDefinition(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; AInto: TJSONArray): Boolean;
       procedure SendFormFindings(const APath, AJson: string);
       /// <summary>151 CF: the parse tree of ASource for APath, reused from the last call when
@@ -3807,7 +3806,7 @@ end;
 
 { 2.16: the end of a name belongs to it. A caret behind the last letter (Go<caret>( ) is how a name looks that was just typed,
   and DelphiLSP answers there; the tree has the next node at that column. Any other column comes back as it is. }
-function TLSPServer.OnName(const APath: string; ALine0, ACol0: Integer): Integer;
+function OnName(const APath: string; ALine0, ACol0: Integer): Integer;
 begin
   Result:= ACol0;
   var Lines: TArray<string>:= TLiveDocuments.ReadLines(APath);
@@ -3825,8 +3824,9 @@ begin
   while InName(Lines[ALine0], First - 1) do Dec(First);
   if not Lines[ALine0].Substring(0, First).TrimRight.EndsWith('.') then Exit(False);
   var Found:= TTypeAtResolver.Resolve(AStores, APath, ALine0 + 1, ACol0 + 1);
-  Result:= Found.HasResolved and not Found.ByNameOnly and not Found.Ambiguous and not Found.OwnerTypeFallback and (Found.Resolved.Id > 0) and
-    SameText(Found.Resolved.Name, AIdent) and (Found.ResolvedStoreIndex >= 0) and (Found.ResolvedStoreIndex <= High(AStores));
+  var Guessed: Boolean:= Found.ByNameOnly or Found.Ambiguous or Found.OwnerTypeFallback;
+  var InStore: Boolean:= (Found.ResolvedStoreIndex >= 0) and (Found.ResolvedStoreIndex <= High(AStores)) and (Found.Resolved.Id > 0);
+  Result:= Found.HasResolved and not Guessed and InStore and SameText(Found.Resolved.Name, AIdent);
   if not Result then Exit;
   var Store: ISymbolStore:= AStores[Found.ResolvedStoreIndex];
   AInto.AddElement(LocationFromSymbol(Found.Resolved, Store));

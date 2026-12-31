@@ -229,7 +229,7 @@ No file is written: a `.delphilsp.json` that RAD Studio wrote is never changed, 
   project was saved.
 * **Not made, with the reason in the message:** the main source is missing, RAD Studio 13 is not found, `msbuild` reports an error, or the
   project brings build steps of its own that would run here (a target tied to a step other than an ordinary build step, `InitialTargets`,
-  a changed `...DependsOn` list, an import from a folder that is not known). Opening a unit must not start a program a project file names.
+  `TreatAsLocalProperty`, a `UsingTask`, a changed `...DependsOn` list, an import from a folder that is not known). Opening a unit must not start a program a project file names.
 
 RAD Studio writes its file when **Generate LSP Config** is on in its Code Insight options **and its own server is the one
 selected for Pascal**. While the proxy is selected it writes none (seen in RAD Studio 13, 2.13). Until 2.15 a new project therefore

@@ -42,6 +42,8 @@ type
     Stamp: TDateTime;  // dl:ok public-field@c7dc -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's main source (.dpr / .dpk) the settings name.</summary>
     ProjectFile: string;  // dl:ok public-field@642e -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
+    /// <summary>GetTickCount64 from which a failed making is tried again; 0 = only when the file changes.</summary>
+    RetryAt: UInt64;
     /// <summary>The `settings` object as JSON text; '' when the file is not usable, and for a .dproj until they were made.</summary>
     Settings: string;  // dl:ok public-field@6468 -- REVIEWED 2026-12-16 PROXYSET: a plain data holder, filled once by ReadConfig in this unit
     /// <summary>The project's units as the file writes their paths, the main source first.</summary>
@@ -162,6 +164,7 @@ uses
 const
   CONFIG_EXT  = '.delphilsp.json';
   PROJECT_EXT = '.dproj';
+  MAKE_AGAIN = 30; { a maker that raised (time-out on a busy PC) is asked again after this many times RetryMs }
   FILE_SCHEME = 'file:///';
   { The compiler DLLs of the one Studio the proxy starts (TStudioEnv is pinned to 37.0). }
   RETRY_DEFAULT_MS = 2000;
@@ -338,7 +341,7 @@ var
 begin
   if not FileAge(APath, Stamp) then Exit(nil);
   Key:= LowerCase(APath);
-  if not (FConfigs.TryGetValue(Key, Result) and SameDateTime(Result.Stamp, Stamp)) then
+  if not (FConfigs.TryGetValue(Key, Result) and SameDateTime(Result.Stamp, Stamp) and ((Result.RetryAt = 0) or (GetTickCount64 < Result.RetryAt))) then
   begin
     Result:= TProxyProjectConfig.Create;
     FConfigs.AddOrSetValue(Key, Result);
@@ -366,7 +369,11 @@ begin
     AConfig.Settings:= FMaker(AConfig.Path, WhyNot);
     if AConfig.Settings = '' then AConfig.Problem:= WhyNot;
   except
-    on E: Exception do AConfig.Problem:= 'its settings could not be made (' + E.Message + ')';
+    on E: Exception do
+    begin
+      AConfig.Problem:= 'its settings could not be made (' + E.Message + ')';
+      AConfig.RetryAt:= GetTickCount64 + UInt64(FRetryMs) * MAKE_AGAIN;
+    end;
   end;
 end;
 

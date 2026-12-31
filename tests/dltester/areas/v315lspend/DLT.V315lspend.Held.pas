@@ -47,7 +47,7 @@ type
     procedure Edit(const AText: string);
     procedure Save(const AText: string; const AAnswer: string = '');
     procedure ServerPublish;
-    function NextOfForm(var AUnit: string): string;
+    function NextOfForm(var AUnit: TArray<string>): string;
     function Next: string;
     function ReadUntil(const AWanted: string): TArray<string>;
     function Rest: TArray<string>;
@@ -428,7 +428,7 @@ begin
 end;
 
 { `uri-extension: set` of the next publish for the form file; what comes for the unit meanwhile is added to AUnit. }
-function TDLTV315lspendHeldTest.NextOfForm(var AUnit: string): string;
+function TDLTV315lspendHeldTest.NextOfForm(var AUnit: TArray<string>): string;
 begin
   while True do
   begin
@@ -438,7 +438,7 @@ begin
       if Frame.GetValue<string>('method', '') <> PUBLISH then Continue;
       var One: string:= SetOf(Frame.FindValue('params.diagnostics') as TJSONArray);
       if EndsText('uAct.dfm', Frame.GetValue<string>('params.uri', '')) then Exit(One);
-      AUnit:= AUnit + '|' + One;
+      AUnit:= AUnit + [One];
     finally
       Frame.Free;
     end;
@@ -451,11 +451,11 @@ begin
   TFile.WriteAllText(Form, 'object F: TF'#13#10'end'#13#10, TEncoding.ASCII);
   try
     Open(AProxy, 0);
-    var OfUnit: string:= '';
+    var OfUnit: TArray<string>:= nil;
     var OfForm: string:= AnswerFor(HEX, Form);
     Save(TEXT_1 + '// new'#13#10, AnswerFor(TEXT_1, UnitPath).Replace(']', ',') + OfForm.Substring(1));
-    Assert.AreEqual(RULE_HEX + '@0', NextOfForm(OfUnit), 'the form file ' + OfUnit + FPipe.StdErr);
-    Assert.DoesNotContain(OfUnit, '@0', 'not in the unit');
+    Assert.AreEqual(RULE_HEX + '@0', NextOfForm(OfUnit), 'the form file ' + string.Join('|', OfUnit) + FPipe.StdErr);
+    Assert.DoesNotContain(string.Join('|', OfUnit), '@0', 'not in the unit');
     Notify('textDocument/didClose', '}');
     Assert.AreEqual('', NextOfForm(OfUnit), 'closed');
   finally

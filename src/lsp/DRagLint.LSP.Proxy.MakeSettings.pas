@@ -15,7 +15,13 @@ unit DRagLint.LSP.Proxy.MakeSettings;
 
 interface
 
+uses
+  System.SysUtils;
+
 type
+  /// <summary>msbuild did not end within the limit: a busy PC, no fault of the project.</summary>
+  EMakeTimeout = class(Exception);
+
   /// <summary>What a .dproj says about its files.</summary>
   TProjectMembers = record
     /// <summary>The main source (.dpr / .dpk), full path; '' when the file cannot be read.</summary>
@@ -53,6 +59,7 @@ function SettingsUri(const pPath: string): string;
 /// <param name="pProject">The .dproj, full path.</param>
 /// <param name="pWhyNot">Why there are none; '' when there are.</param>
 /// <returns>JSON text; '' when they cannot be made.</returns>
+/// <exception cref="EMakeTimeout">msbuild did not end in time; a later call may succeed.</exception>
 /// <remarks>Runs msbuild, about a second, at most MAKE_LIMIT_MS. Writes only into a folder of its own under %TEMP%, which it
 /// deletes. For the platform and configuration the .dproj names as active; Win32 and Win64 only. Any thread.</remarks>
 function MakeProjectSettings(const pProject: string; out pWhyNot: string): string;
@@ -60,7 +67,6 @@ function MakeProjectSettings(const pProject: string; out pWhyNot: string): strin
 implementation
 
 uses
-  System.SysUtils,
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
@@ -85,8 +91,12 @@ const
 
 { The text of an attribute or element of a project file: XML entities, then msbuild's %xx. }
 function Plain(const pText: string): string;
+const
+  { &amp; last: &amp;lt; is the text &lt; }
+  ENTITIES: array[0..4, 0..1] of string = (('&lt;', '<'), ('&gt;', '>'), ('&quot;', '"'), ('&apos;', ''''), ('&amp;', '&'));
 begin
-  Result:= pText.Replace('&lt;', '<').Replace('&gt;', '>').Replace('&quot;', '"').Replace('&apos;', '''').Replace('&amp;', '&').Trim;
+  Result:= pText.Trim;
+  for var I:= Low(ENTITIES) to High(ENTITIES) do Result:= Result.Replace(ENTITIES[I, 0], ENTITIES[I, 1]);
   for var Hit in TRegEx.Matches(pText, '%([0-9A-Fa-f]{2})') do
     Result:= Result.Replace(Hit.Value, Char(StrToInt('$' + Hit.Groups[1].Value)));
 end;
@@ -132,6 +142,23 @@ begin
   Result:= '';
 end;
 
+{ Why the text of one project file could run something of its own; '' = it cannot. }
+function TextProblem(const pText: string): string;
+const
+  { TreatAsLocalProperty and UsingTask could put a program or a task of the project in the place of ours }
+  REFUSED: array[0..3, 0..1] of string = (
+    ('<Project\b[^>]*\bInitialTargets\s*=', 'it has InitialTargets'),
+    ('<Project\b[^>]*\bTreatAsLocalProperty\s*=', 'it has TreatAsLocalProperty'),
+    ('<UsingTask\b', 'it brings a build task of its own (UsingTask)'),
+    ('<\w*DependsOn\w*[\s>]', 'it changes the steps of the build (DependsOn)'));
+begin
+  for var I:= Low(REFUSED) to High(REFUSED) do
+    if TRegEx.IsMatch(pText, REFUSED[I, 0], [roIgnoreCase]) then Exit(REFUSED[I, 1]);
+  Result:= '';
+  for var Step in TRegEx.Matches(pText, '<Target\b([^>]*)>', [roIgnoreCase]) do
+    if Result = '' then Result:= TargetProblem(Step.Groups[1].Value);
+end;
+
 function OwnStepOf(const pProject: string): string;
 var
   Seen: TArray<string>;
@@ -142,14 +169,9 @@ var
     if Length(Seen) >= MAX_IMPORTS then Exit('it imports too many files');
     Seen:= Seen + [pFile];
     var Text:= TextWithoutComments(pFile);
-    if TRegEx.IsMatch(Text, '<Project\b[^>]*\bInitialTargets\s*=', [roIgnoreCase]) then Exit('it has InitialTargets');
-    if TRegEx.IsMatch(Text, '<\w*DependsOn\w*[\s>]', [roIgnoreCase]) then Exit('it changes the steps of the build (DependsOn)');
-    for var Step in TRegEx.Matches(Text, '<Target\b([^>]*)>', [roIgnoreCase]) do
-    begin
-      Result:= TargetProblem(Step.Groups[1].Value);
-      if Result <> '' then Exit;
-    end;
-    for var Hit in TRegEx.Matches(Text, '<Import\b[^>]*\bProject\s*=\s*"([^"]*)"', [roIgnoreCase]) do
+    Result:= TextProblem(Text);
+    if Result <> '' then Exit;
+    for var Hit in TRegEx.Matches(Text, '<Import\b[^>]*\bProject\s*=\s*["'']([^"'']*)', [roIgnoreCase]) do
     begin
       var Name:= Plain(Hit.Groups[1].Value);
       { RAD Studio's own files, and the user's own of this PC }
@@ -180,10 +202,15 @@ function SettingsUri(const pPath: string): string;
 const
   PLAIN_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.', '~', '/'];
 begin
-  Result:= 'file:///';
-  { a letter outside ASCII stays as it is }
-  for var C in pPath.Replace('\', '/') do
-    Result:= Result + (if (C > #127) or CharInSet(C, PLAIN_CHARS) then C else '%' + IntToHex(Ord(C), 2));
+  var Parts: TArray<string>:= nil;
+  SetLength(Parts, Length(pPath));
+  for var I:= 0 to High(Parts) do
+  begin
+    var C: Char:= if pPath.Chars[I] = '\' then '/' else pPath.Chars[I];
+    { a letter outside ASCII stays as it is }
+    Parts[I]:= if (C > #127) or CharInSet(C, PLAIN_CHARS) then C else '%' + IntToHex(Ord(C), 2);
+  end;
+  Result:= 'file:///' + string.Join('', Parts);
 end;
 
 { The first error msbuild wrote, for the message; '' when it wrote none. }
@@ -193,7 +220,7 @@ begin
   Result:= if Hit.Success then Hit.Groups[1].Value.Trim else '';
 end;
 
-{ Runs a command without a window and waits; the reason when it did not start or did not end in time. The program and all
+{ Runs a command without a window and waits; the reason when it did not start, EMakeTimeout when it did not end. The program and all
   it started end with it. Its standard handles are its own: this process speaks LSP on its own ones. }
 function RunQuietly(const pCommand: string): string;
 var
@@ -214,9 +241,9 @@ begin
       ResumeThread(Process.hThread);
       Result:= '';
       if WaitForSingleObject(Process.hProcess, MAKE_LIMIT_MS) = WAIT_OBJECT_0 then Exit;
-      Result:= Format('msbuild did not answer within %d seconds', [MAKE_LIMIT_MS div MSecsPerSec]);
       if Job <> 0 then TerminateJobObject(Job, 1) else TerminateProcess(Process.hProcess, 1);
       WaitForSingleObject(Process.hProcess, END_LIMIT_MS);
+      raise EMakeTimeout.CreateFmt('msbuild did not answer within %d seconds', [MAKE_LIMIT_MS div MSecsPerSec]);
     finally
       CloseHandle(Process.hThread);
       CloseHandle(Process.hProcess);
@@ -263,7 +290,8 @@ begin
     try
       TDirectory.Delete(Dir, True);
     except
-      on EInOutError do;  // a virus scanner may still read the log; a file in %TEMP% is no reason to lose the settings
+      { a virus scanner may still read the log; a folder in %TEMP% is no reason to lose the settings }
+      on E: EInOutError do Writeln(ErrOutput, 'drag-lint lsp --proxy: ' + Dir + ' stays: ' + E.Message);
     end;
   end;
 end;
