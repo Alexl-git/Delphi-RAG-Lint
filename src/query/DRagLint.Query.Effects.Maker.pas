@@ -17,7 +17,7 @@ type
   /// <summary>Reads everything that runs in the new object while it is made: the constructor, the inherited ones, the methods they
   /// call on the object, AfterConstruction, and the constructors of the objects made on the way.</summary>
   /// <remarks>In doubt the answer is "outside". Not thread-safe. The stores belong to the caller.</remarks>
-  TMakerCheck = class
+  TMakerCheck = class  // dl:ok high-response@a489 -- one worklist walk over two indexes; its helpers share the queue and the class chain
   strict private type
     TPlace = record
       Store : ISymbolStore;
@@ -405,7 +405,7 @@ begin
 end;
 
 { What the first name of a receiver or of the left side of an assignment is. }
-function TMakerCheck.RootKind(const APlace: TPlace; const ABody, ARoot: string): TRoot;
+function TMakerCheck.RootKind(const APlace: TPlace; const ABody, ARoot: string): TRoot;  // dl:ok too-many-exit-points@b936 -- a name is looked up in one scope after the other; the first hit is the answer
 begin
   if (ARoot = '') or MatchText(ARoot, [WORD_SELF, WORD_INHERITED, 'Result']) then Exit(rtInside);
   var LRoutine: TSymbol:= APlace.Symbol;
@@ -590,7 +590,7 @@ begin
   { what a function gives out may be anybody's }
   else if (LKind in [rtOutside, rtRoutine]) and not IsHarmless(ACall, ACalls, LCallee) then Result:= Format('calls %s.%s', [LCallee.Receiver, ACall.Name]);
 end;
-function TMakerCheck.Judge(const APlace: TPlace): string;
+function TMakerCheck.Judge(const APlace: TPlace): string;  // dl:ok too-many-exit-points@cf7f -- one guard per kind of change; the first one found is the answer
 var
   LLines: TArray<string>;
 begin

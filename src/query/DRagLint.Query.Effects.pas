@@ -865,7 +865,7 @@ begin
 end;
 
 { The stored fact of a constructor of the library, read as JudgeBody reads that of the project. }
-function TEffects.OfLibraryMaker(const AMaker: TSymbol): TRoutineEffect;
+function TEffects.OfLibraryMaker(const AMaker: TSymbol): TRoutineEffect;  // dl:ok too-many-exit-points@4864 -- guards of the harmless cases before the refusal
 begin
   if SameText(AMaker.QualifiedName, 'System.TObject.Create') then Exit(NoChange); { an empty body }
   var LFacts: TSymbolFacts:= FLibrary.GetSymbolFacts(AMaker.Id);
