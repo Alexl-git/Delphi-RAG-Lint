@@ -34,7 +34,7 @@ const
 
 type
   { The flags; the first ones up to rfOutput have a value. }
-  TRunOrderFlag = (rfProject, rfPlatform, rfConfig, rfDefine, rfOutput, rfJson, rfHtml, rfOwn);
+  TRunOrderFlag = (rfProject, rfPlatform, rfConfig, rfDefine, rfDepth, rfEncoding, rfOutput, rfJson, rfHtml, rfOwn);
 
   { The command line of one run. }
   TRunOrderArgs = record
@@ -52,7 +52,7 @@ type
 
 const
   { every flag of the verb; the docs guard reads this table }
-  RUN_ORDER_FLAG_NAMES: array[TRunOrderFlag] of string = ('--project', '--platform', '--config', '--define', '--output', '--json', '--html', '--own');
+  RUN_ORDER_FLAG_NAMES: array[TRunOrderFlag] of string = ('--project', '--platform', '--config', '--define', '--depth', '--output-encoding', '--output', '--json', '--html', '--own');
 
 procedure TRunOrderArgs.Take(pFlag: TRunOrderFlag; const pValue: string);
 begin
@@ -61,6 +61,10 @@ begin
     rfConfig: Options.Config:= pValue;
     rfOutput: OutFile:= pValue;
     rfDefine: Options.Defines:= Options.Defines + pValue.Split([';', ','], TStringSplitOptions.ExcludeEmpty);
+    rfDepth:
+      if not TryStrToInt(pValue, Options.Depth) or (Options.Depth < 1) or (Options.Depth > MAX_CALL_DEPTH) then
+        Error:= Format('--depth is a number from 1 to %d', [MAX_CALL_DEPTH]);
+    rfEncoding: ; { taken before the verb is called }
     rfJson: AsJson:= True;
     rfHtml: AsHtml:= True;
     rfOwn: OwnOnly:= True;
@@ -76,7 +80,7 @@ function Refuse(const pWhy: string): Integer;
 begin
   Writeln(ErrOutput, 'ERROR: run-order: ' + pWhy);
   Writeln(ErrOutput, '       usage: drag-lint run-order start|end --project <X.dproj|X.dpr> [--platform win32|win64] [--config <name>] ' +
-    '[--define A;B] [--own] [--json | --html] [--output <file>]');
+    '[--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]');
   Flush(ErrOutput);
   Result:= EXIT_REFUSED;
 end;
