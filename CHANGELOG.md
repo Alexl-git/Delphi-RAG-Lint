@@ -13,6 +13,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Field repository
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
+- **`repo runtime-sources`** reads each unit in its own code (UTF-8 with or without BOM, ANSI): names, right side and kind of a place were wrong or empty when letters
+  outside ASCII stood before it or in its names.
+- **`repo setup-like`** and **`repo write-dfm`** find a lookup dataset in a data module whose unit name has letters outside ASCII.
 
 ## v2.16.0 -- 2026-12-31
 
