@@ -83,10 +83,11 @@ end;
 procedure TDLSharedFixtureTest.CallersWaitForTheFirst;
 begin
   var Complete: Integer:= 0;
+  var Failed: string:= '';
   var Threads: TArray<TThread>:= nil;
   for var I: Integer:= 1 to CALLERS do
   begin
-    var T: TThread:= TThread.CreateAnonymousThread(procedure
+    var T: TThread:= TThread.CreateAnonymousThread(procedure // dl:ok exception-escapes-thread@eba9 -- REVIEWED 2026-12-30 LONGJOBS315: the thread is not freed by itself: its FatalException is reported below
       begin
         if TFile.Exists(TPath.Combine(Get('many'), INDEX_NAME)) then TInterlocked.Increment(Complete);
       end);
@@ -97,8 +98,10 @@ begin
   for var T: TThread in Threads do
   begin
     T.WaitFor;
+    if T.FatalException is Exception then Failed:= Failed + Exception(T.FatalException).Message + sLineBreak;
     T.Free;
   end;
+  Assert.AreEqual('', Failed, 'an exception in a caller');
   Assert.AreEqual(CALLERS, Complete, 'callers that found it complete');
   Assert.AreEqual(1, FMade, 'made');
 end;

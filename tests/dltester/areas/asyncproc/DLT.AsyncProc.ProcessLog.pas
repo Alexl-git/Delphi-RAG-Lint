@@ -34,7 +34,7 @@ uses
 
 const
   LONG_MS = 60_000;
-  BUSY_MS = 200;    // what the loop of ChildrenCount uses at least; measured 700 to 900
+  BUSY_MS = 200;    // what the long loop of ChildrenCount uses at least more than the short one; the computer decides, 680 to 3600 are usual
   COLUMN_CPU = 2;
   COLUMNS = 4;
 
@@ -84,10 +84,12 @@ procedure TDLProcessLogTest.ChildrenCount;
 begin
   var Lines: TArray<string>:= Logged(procedure
     begin
-      TDLProcess.Run('cmd.exe', ['/c', 'cmd.exe /c for /L %i in (1,1,300000) do @rem plog-busy']);
+      TDLProcess.Run('cmd.exe', ['/c', 'cmd.exe /c for /L %i in (1,1,1) do @rem plog-short']);
+      TDLProcess.Run('cmd.exe', ['/c', 'cmd.exe /c for /L %i in (1,1,1200000) do @rem plog-busy']);
     end);
-  var Cpu: Integer:= LineWith(Lines, 'RUN', 'plog-busy')[COLUMN_CPU].ToInteger;
-  Assert.IsTrue(Cpu >= BUSY_MS, Format('the inner cmd.exe counted: %d ms', [Cpu]));
+  var Short: Integer:= LineWith(Lines, 'RUN', 'plog-short')[COLUMN_CPU].ToInteger;
+  var Busy: Integer:= LineWith(Lines, 'RUN', 'plog-busy')[COLUMN_CPU].ToInteger;
+  Assert.IsTrue(Busy >= Short + BUSY_MS, Format('the work of the inner cmd.exe counted: %d ms, without work %d ms', [Busy, Short]));
 end;
 
 procedure TDLProcessLogTest.OffWithoutTheVariable;
