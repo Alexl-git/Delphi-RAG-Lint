@@ -1833,6 +1833,7 @@ drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line end
 | `--scan-libraries-win` |  | scan the Win32 and Win64 library and browsing paths of the install. |  |
 | `--scan-libraries-all` |  | scan all library and browsing paths of every installed platform. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--define` | `<NAME[=n]>` | a conditional symbol the sources of a folder are read with; repeatable. Not with --project or --all. |  |
 | `--resolve-only` |  | run only the resolve pass over the files already parsed; no parsing. |  |
 | `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
@@ -1863,6 +1864,8 @@ Described in:
 * [Include-file indexing and IF evaluation](../../docs/wiki/inc-indexing.md)
 * [index](../../docs/wiki/index.md)
 * [Index a project against its active build config](../../docs/wiki/index-build-config.md)
+* [Conditional symbols of a library index (--define)](../../docs/wiki/index-defines.md)
+* [What an index run could not read](../../docs/wiki/index-not-readable.md)
 * [Index on several extraction threads](../../docs/wiki/index-workers.md)
 * [Rebuild platform libraries from scratch (index --all --fresh)](../../docs/wiki/Maintenance.md)
 * [Programs without a .dproj: .cfg and .dof](../../docs/wiki/Old-program-options.md)
@@ -3106,6 +3109,7 @@ drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --targ
 drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--via-modules] [--json]
 drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record "<TABLE>:<COLUMN>=<value>;..." [--save]] [--json]
 drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]
 drag-lint repo sync-events --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
@@ -3229,6 +3233,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--to-dataset` | `<name>` | the dataset to set up; it must be on the same table. |  |
 | `--to-view` | `<grid view>` | the grid to set up, needed when several grids show the dataset. |  |
 | `--undo` |  | give the form and its unit the bytes they had before the last run; refused when one was changed since. |  |
+| `--offers-only` |  | leave out the values that are only shown. |  |
 | `--to-server` | `<dm.dfm>[;...]` | data modules or forms of the server; they get the events of side server and both. |  |
 | `--targets` | `<file>` | a list of targets: lines `client <file>`, `server <file>`, `server-project <file>`; # is a comment. |  |
 | `--server-project` | `<X.dproj>` | the server project: its units count as server, and its index is searched for assignments that skip a client-only event. |  |
@@ -3274,6 +3279,7 @@ Described in:
 * [Field repository: read hand-edited ORM units back](../../docs/wiki/repo-read-orm.md)
 * [Database regeneration: plan, build and verify](../../docs/wiki/repo-regen-db.md)
 * [Field repository: set up a dataset and its grid like another one](../../docs/wiki/repo-setup-like.md)
+* [Field repository: suggest captions and widths by column name](../../docs/wiki/repo-suggest-by-name.md)
 * [Field repository: the events of one form in every form and server module](../../docs/wiki/repo-sync-events.md)
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)

@@ -1184,6 +1184,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventUiUse.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventSync.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SetupLike.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.NameSuggest.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventWrites.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaFactsEx.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWrite.pas"/>
@@ -1270,6 +1271,7 @@
         <DCCReference Include="DRagLint.CLI.RepoOrmRead.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoEventSync.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoSetupLike.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoNameSuggest.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfmWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoHandlers.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFib.pas"/>
@@ -1356,6 +1358,7 @@
         <DCCReference Include="DRagLint.CLI.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Shutdown.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRunMark.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexDefines.pas"/>
         <DCCReference Include="DRagLint.CLI.Schema.pas"/>
         <DCCReference Include="DRagLint.CLI.Export.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesReport.pas"/>
