@@ -143,6 +143,7 @@ begin
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 0, 'done', '', Dir), 'control: output');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 1, '', '', Dir), 'another exit code speaks for itself');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['lsp', '--db', 'x'], 0, '', '', Dir), 'a server answers on request');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['dump-call-edges', '--db', 'x'], 0, '', '', Dir), 'an index without call edges has no rows to print');
   Assert.AreNotEqual('', TDLCrashGuard.CrashReason(['usages', '--output', 'o.txt'], 0, '', '', Dir), 'the file was not written');
   TFile.WriteAllText(TPath.Combine(Dir, 'o.txt'), 'x');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['usages', '--output', 'o.txt'], 0, '', '', Dir), 'the file was written');
