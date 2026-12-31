@@ -25,7 +25,6 @@ uses
   System.Generics.Defaults,
   System.RegularExpressions,
   TreeSitter,
-  TreeSitterLib,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.V154.SqlText,
   DRagLint.V210.Ast,
@@ -83,7 +82,7 @@ type
   end;
 
   { Reads one file. }
-  TCodeFile = class
+  TCodeFile = class  // dl:ok high-response@f86b -- REVIEWED 2026-12-31 TRANSB317: one short method for each kind of syntax node; a split would tear the walk apart
   strict private
     FPath: string;
     FUnit: string;
@@ -123,6 +122,9 @@ type
     procedure ReadProperty(const pNode: TTSNode);
     procedure Read(const pNode: TTSNode; const pGoal: TTextEnd);
     function NameOfHead(const pNode: TTSNode): string;
+    function PlainName(const pNode: TTSNode): string;
+    procedure DeclareParameter(const pName: string; pPosition: Integer; pComesBack: Boolean);
+    procedure ReadDefault(const pNode: TTSNode; const pName: string; pPosition: Integer);
   public
     constructor Create(const pPath: string; pNumber: Integer; pTexts: TList<TFoundText>; pWays: TTextWays);
     destructor Destroy; override;
@@ -497,14 +499,16 @@ begin
   var Goal:= TargetEnd(Left);
   var First:= FTexts.Count;
   Read(Right, Goal);
-  if Goal.Kind = teShown then
-    for var I:= First to FTexts.Count - 1 do
-      if (FTexts[I].Row.Kind = tkLiteral) and (FTexts[I].Row.Prop = '') then
-      begin
-        var Found:= FTexts[I];
-        Found.Row.Prop:= TRegEx.Replace(Source(Left), '\s+', ' ');
-        FTexts[I]:= Found;
-      end;
+  if Goal.Kind <> teShown then
+    Exit;
+  var Prop:= TRegEx.Replace(Source(Left), '\s+', ' ');
+  for var I:= First to FTexts.Count - 1 do
+    if (FTexts[I].Row.Kind = tkLiteral) and (FTexts[I].Row.Prop = '') then
+    begin
+      var Found:= FTexts[I];
+      Found.Row.Prop:= Prop;
+      FTexts[I]:= Found;
+    end;
 end;
 
 { The value of a constant: a text, or the texts of an array or record. }
@@ -608,7 +612,41 @@ begin
   Result:= '';
   for var Child in V210Children(pNode) do
     if MatchStr(Child.NodeType, [V210_IDENT, 'genericDot', V210_DOT, 'genericTpl']) then
-      Exit(TRegEx.Replace(Source(Child), '\s|<[^>]*>', ''));
+      Exit(PlainName(Child));
+end;
+
+{ The name of a class or routine without blanks and type parameters. }
+function TCodeFile.PlainName(const pNode: TTSNode): string;
+begin
+  Result:= TRegEx.Replace(Source(pNode), '\s|<[^>]*>', '');
+end;
+
+{ What is given to a parameter goes to its name inside of the body; a var or out parameter gives it back. }
+procedure TCodeFile.DeclareParameter(const pName: string; pPosition: Integer; pComesBack: Boolean);
+begin
+  Declare(pName);
+  var Inside:= TTextEnd.Named(NamesOf(pName));
+  var Outside: TArray<string>:= [ParamName(FScope.Routine, pPosition)];
+  var Parts:= FScope.Name.Split(['.']);
+  if Length(Parts) > 1 then
+    Outside:= Outside + [ParamName(Parts[High(Parts) - 1] + '.' + FScope.Routine, pPosition)];
+  for var One in Outside do
+  begin
+    FWays.Add(One, Inside);
+    if pComesBack then
+      FWays.Add(Inside.Names[0], TTextEnd.Named([BackName(One)]));
+  end;
+end;
+
+{ The default value of a parameter, once although it can stand in the class and in the body. }
+procedure TCodeFile.ReadDefault(const pNode: TTSNode; const pName: string; pPosition: Integer);
+begin
+  var Values:= V210Children(pNode);
+  var Mark:= LowerCase(FScope.Name + ':' + pName + Source(pNode));
+  if (Values = nil) or FDefaults.ContainsKey(Mark) then
+    Exit;
+  FDefaults.Add(Mark, True);
+  Read(Values[0], TTextEnd.Named([ParamName(LastPart(FScope.Name), pPosition)]));
 end;
 
 { The parameters: each is known by its place outside and by its name inside. }
@@ -624,36 +662,18 @@ begin
   begin
     if Arg.NodeType <> N_ARGUMENT then
       Continue;
+    var ComesBack:= StartsText('var ', Source(Arg)) or StartsText('out ', Source(Arg));
     var Name:= '';
     for var Part in V210Children(Arg) do
       if Part.NodeType = V210_IDENT then
       begin
         Name:= Source(Part);
         if pIsBody then
-        begin
-          Declare(Name);
-          var Inside:= TTextEnd.Named(NamesOf(Name));
-          var Outside: TArray<string>:= [ParamName(FScope.Routine, Position)];
-          var Parts:= FScope.Name.Split(['.']);
-          if Length(Parts) > 1 then
-            Outside:= Outside + [ParamName(Parts[High(Parts) - 1] + '.' + FScope.Routine, Position)];
-          for var One in Outside do
-          begin
-            FWays.Add(One, Inside);
-            if TRegEx.IsMatch(Source(Arg), '(?i)^\s*(var|out)\s') then
-              FWays.Add(Inside.Names[0], TTextEnd.Named([BackName(One)]));
-          end;
-        end;
+          DeclareParameter(Name, Position, ComesBack);
         Inc(Position);
       end
-      else if (Part.NodeType = N_DEFAULT) and (V210Children(Part) <> nil) then
-      begin
-        var Mark:= LowerCase(FScope.Name + ':' + Name + Source(Part));
-        if FDefaults.ContainsKey(Mark) then
-          Continue;
-        FDefaults.Add(Mark, True);
-        Read(V210Children(Part)[0], TTextEnd.Named([ParamName(LastPart(FScope.Name), Position - 1)]));
-      end;
+      else if Part.NodeType = N_DEFAULT then
+        ReadDefault(Part, Name, Position - 1);
   end;
 end;
 
@@ -686,7 +706,7 @@ begin
   for var Child in V210Children(pNode) do
     if (Name = '') and MatchStr(Child.NodeType, [V210_IDENT, 'genericTpl']) then
     begin
-      Name:= TRegEx.Replace(Source(Child), '\s|<[^>]*>', '');
+      Name:= PlainName(Child);
       Enter(Name);
     end
     else
@@ -853,9 +873,10 @@ end;
 { %s %d %.2f %0:s %-10s, not the sign in `100 % sure` }
 function Placeholders(const pText: string): string;
 begin
-  Result:= '';
+  var Marks: TArray<string>:= nil;
   for var Match in TRegEx.Matches(pText, '%(\d+:)?-?(\d+|\*)?(\.(\d+|\*))?[sdnfgmpxueSDNFGMPXUE]') do
-    Result:= Result + (if Result = '' then '' else ', ') + Match.Value;
+    Marks:= Marks + [Match.Value];
+  Result:= string.Join(', ', Marks);
 end;
 
 { ---------- TCodeTextSource ---------- }
@@ -863,16 +884,75 @@ end;
 { CalcDisplayString, FTitle, SMsgSaved: the name of what holds the text says that it is shown }
 function HolderShows(const pFound: TFoundText): Boolean;
 begin
-  Result:= False;
-  for var Name in pFound.Goal.Names + [pFound.Row.Prop] do
-    if TRegEx.IsMatch(LastPart(Name.Substring(Name.LastIndexOf(':') + 1)), '(?i)disp(lay|l)?|caption|title|label|hint|text(?!file)|msg|messag|prompt|header|descr|choices|string\[|str\[') then
-      Exit(True);
+  var Holders: TArray<string>:= [pFound.Row.Prop];
+  for var Name in pFound.Goal.Names do
+    Holders:= Holders + [LastPart(Name.Substring(Name.LastIndexOf(':') + 1))];
+  Result:= TRegEx.IsMatch(string.Join(' ', Holders), '(?i)disp(lay|l)?|caption|title|label|hint|text(?!file)|msg|messag|prompt|header|descr|choices|string\[|str\[');
+end;
+
+{ Why a text is none when nothing shows it at a place that is known; '' = it can be one. }
+function ReasonOfUnknown(const pFound: TFoundText): string;
+begin
+  if IsNumberFormat(pFound.Bare) then
+    Result:= 'format of a number or date'
+  else if IsCode(pFound.Bare) then
+    Result:= 'code or switch'
+  else if IsPlainWord(pFound.Bare) and not HolderShows(pFound) then
+    Result:= 'one word, seen nowhere on the screen'
+  else
+    Result:= '';
+end;
+
+{ `ID = 3` filters data; `Text files` can be the name of a file type that is joined to a filter later }
+function IsDataFilter(const pFound: TFoundText): Boolean;
+begin
+  if pFound.Bare.Contains('|') then
+    Exit(False);
+  Result:= (pFound.Goal.Kind = teShown) or not pFound.Bare.Trim.Contains(' ') or (pFound.Bare.IndexOfAny(['=', '<', '>']) >= 0);
+end;
+
+{ The last end of a text, corrected by what the text itself says. }
+function GoalOf(const pFound: TFoundText; pWays: TTextWays): TTextEnd;
+begin
+  Result:= pWays.Final(pFound.Goal);
+  var IsSentence:= pFound.Bare.Trim.Contains(' ');
+  if Result.Kind = teHidden then
+  begin
+    { a caption in the `Name` of a record }
+    if IsSentence and (Result.Why = WHY_NAME) or IsProse(pFound.Bare) and (Result.Why = WHY_FILE) then
+      Result:= TTextEnd.Unknown;
+  end
+  else if (Result.Kind = teShown) and not IsSentence and (pFound.Goal.Kind = teNamed) and pWays.IsHiddenOnce(pFound.Goal, WHY_FIELD) then
+    Result:= TTextEnd.Hidden(WHY_FIELD); { the name of a column in an error message }
+end;
+
+{ Why a text is none for the user; '' = it is one, or can be. }
+function ReasonOf(const pFound: TFoundText; const pGoal: TTextEnd): string;
+const
+  FEW_STEPS = 3;
+begin
+  var IsShown:= pGoal.Kind = teShown;
+  var IsFilter:= IsShown and (pGoal.Why = SHOWN_FILTER);
+  { `Images|*.bmp` alone looks like a file }
+  Result:= if IsFilter and pFound.Bare.Contains('|') then '' else NoTextReason(pFound.Bare);
+  if (Result = '') and not IsShown and IsSqlPart(pFound.Bare) then
+    Result:= 'SQL';
+  if (Result = '') and (pGoal.Kind = teHidden) then
+    Result:= pGoal.Why;
+  if (Result = '') and IsFilter and IsDataFilter(pFound) then
+    Result:= 'filter of data';
+  if (Result = '') and LooksLikeName(pFound.Bare.Trim) then
+    Result:= 'looks like a name';
+  if (Result = '') and pFound.InTest then
+    Result:= 'test code';
+  { a word that comes to an exception through a variable mostly is a part of its data; a long way can go through two things of one name }
+  var IsData:= IsShown and ((pGoal.Steps > 0) and (pGoal.ExceptionClass <> '') or (pGoal.Steps > FEW_STEPS));
+  if (Result = '') and ((pGoal.Kind = teUnknown) or IsData) then
+    Result:= ReasonOfUnknown(pFound);
 end;
 
 { Decides whether it is a text of the user, when all files are read. }
 procedure TCodeTextSource.Finish(var pFound: TFoundText; pWays: TTextWays);
-const
-  FEW_STEPS = 3;
 
   procedure AddNote(const pNote: string);
   begin
@@ -880,37 +960,8 @@ const
   end;
 
 begin
-  var Goal:= pWays.Final(pFound.Goal);
-  var IsSentence:= pFound.Bare.Trim.Contains(' ');
-  { a caption in the `Name` of a record, a column title in an error message }
-  if (Goal.Kind = teHidden) and (IsSentence and (Goal.Why = WHY_NAME) or IsProse(pFound.Bare) and (Goal.Why = WHY_FILE)) then
-    Goal:= TTextEnd.Unknown
-  else if (Goal.Kind = teShown) and not IsSentence and (pFound.Goal.Kind = teNamed) and pWays.IsHiddenOnce(pFound.Goal, WHY_FIELD) then
-    Goal:= TTextEnd.Hidden(WHY_FIELD);
-  { `Images|*.bmp` alone looks like a file }
-  var IsFileFilter:= (Goal.Kind = teShown) and (Goal.Why = SHOWN_FILTER) and pFound.Bare.Contains('|');
-  var Reason:= if IsFileFilter then '' else NoTextReason(pFound.Bare);
-  if (Reason = '') and (Goal.Kind <> teShown) and IsSqlPart(pFound.Bare) then
-    Reason:= 'SQL';
-  if (Reason = '') and (Goal.Kind = teHidden) then
-    Reason:= Goal.Why;
-  { `ID = 3` filters data, `Text files` can be the name of a file type that is joined to a filter later }
-  if (Reason = '') and (Goal.Kind = teShown) and (Goal.Why = SHOWN_FILTER) and not pFound.Bare.Contains('|') and
-    ((pFound.Goal.Kind = teShown) or not IsSentence or (pFound.Bare.IndexOfAny(['=', '<', '>']) >= 0)) then
-    Reason:= 'filter of data';
-  if (Reason = '') and LooksLikeName(pFound.Bare.Trim) then
-    Reason:= 'looks like a name';
-  if (Reason = '') and pFound.InTest then
-    Reason:= 'test code';
-  { a word that comes to an exception through a variable mostly is a part of its data; a long way can go through two things of one name }
-  var IsData:= (Goal.Kind = teShown) and ((Goal.Steps > 0) and (Goal.ExceptionClass <> '') or (Goal.Steps > FEW_STEPS));
-  if (Reason = '') and ((Goal.Kind = teUnknown) or IsData) then
-    if IsNumberFormat(pFound.Bare) then
-      Reason:= 'format of a number or date'
-    else if IsCode(pFound.Bare) then
-      Reason:= 'code or switch'
-    else if IsPlainWord(pFound.Bare) and not HolderShows(pFound) then
-      Reason:= 'one word, seen nowhere on the screen';
+  var Goal:= GoalOf(pFound, pWays);
+  var Reason:= ReasonOf(pFound, Goal);
   pFound.Row.NoText:= Reason;
   if Reason <> '' then
     Exit;

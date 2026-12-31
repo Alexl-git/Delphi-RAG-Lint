@@ -1,12 +1,13 @@
-unit DLT.Area.V317texts;
+unit DLT.Area.V317texts;  // dl:ok unit-used-by-no-unit -- area manifest, listed by the tester program only
 
-/// <summary>Area manifest "V317texts": the texts written in the code, for the translation helper.</summary>
+/// <summary>Area manifest "v317texts": export-texts, every text a program can show in one table (2.17).</summary>
 
 interface
 
 implementation
 
 uses
-  DLT.V317texts.Code;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-31 TRANSB317: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V317texts.Command,
+  DLT.V317texts.Code;
 
 end.

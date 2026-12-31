@@ -62,7 +62,7 @@ type
     function ShownBy(const pEnd: TTextEnd; out pShown: TTextEnd): Boolean;
     function IsForDevelopers(const pClass: string): Boolean;
   public
-    /// <summary>No ways.</summary>
+    /// <summary>Creates it without any ways.</summary>
     constructor Create;
     /// <summary>Frees the ways.</summary>
     destructor Destroy; override;
@@ -195,8 +195,10 @@ begin
 end;
 
 function IsCommonName(const pName: string): Boolean;
+const
+  SHORTEST_NAME = 3;
 begin
-  Result:= (pName.Length < 3) or MatchText(pName, ['Create', 'Add', 'AddObject', 'Insert', 'Append', 'Execute', 'Show', 'ShowModal', 'Init', 'Initialize', 'Open', 'Close',
+  Result:= (pName.Length < SHORTEST_NAME) or MatchText(pName, ['Create', 'Add', 'AddObject', 'Insert', 'Append', 'Execute', 'Show', 'ShowModal', 'Init', 'Initialize', 'Open', 'Close',
     'Write', 'Read', 'Save', 'Load', 'Run', 'Get', 'Set', 'Find', 'Exists', 'Contains', 'Delete', 'Remove', 'Clear', 'Update', 'Start', 'Stop', 'Send', 'Call', 'Invoke',
     'Name', 'Text', 'Value', 'Values', 'Item', 'Items', 'Data', 'Str', 'Key', 'Kind', 'Tag', 'Info', 'Line', 'Temp', 'Tmp', 'Code', 'Msg', 'Result', 'Self', 'ToString', 'AsString',
     'Default', 'First', 'Last', 'Next', 'Count', 'Index', 'Description', 'Status', 'State', 'Owner', 'Parent', 'Sender', 'Process', 'Build', 'Parse', 'Register']);
@@ -345,56 +347,87 @@ begin
     Result:= TTextEnd.Named([ParamName(pClass + '.create', pArg)]);
 end;
 
+{ Writeln(F, 'x') writes to a file, Writeln('x') to the console }
+function IsFileVariable(const pFirstArg: string; pArg: Integer): Boolean;
+begin
+  Result:= (pArg > 0) and TRegEx.IsMatch(pFirstArg, '(?i)^(\w*file|\w?f\d?|fout|tf|txt|t|out|fs|fil)$');
+end;
+
+{ Calls that show no text, whatever the project declares; '' = none of them. }
+function ReasonOfCall(const pName, pOwner: string; const pParts: TArray<string>): string;
+begin
+  Result:= '';
+  for var I:= 0 to High(pParts) - 1 do
+    if IsLogger(pParts[I]) then
+      Exit(WHY_LOG);
+  if IsLogName(pName) then
+    Result:= WHY_LOG
+  else if IsTestCall(pName, pOwner) then
+    Result:= WHY_TEST
+  else if SameText(pName, 'Assert') then
+    Result:= WHY_DEVELOPER
+  else if HasSqlPart(pParts) then
+    Result:= WHY_SQL
+  else if IsFieldCall(pName) then
+    Result:= WHY_FIELD
+  else if MatchText(pName, ['FormatDateTime', 'FormatFloat', 'FormatCurr', 'FormatMaskText', 'DateTimeToString', 'FormatDate']) then
+    Result:= WHY_FORMAT
+  else if MatchText(pName, ['TextWidth', 'TextHeight', 'TextExtent', 'GetTextExtentPoint32', 'GetTextExtentPoint']) then
+    Result:= WHY_MEASURED
+  else if MatchText(pName, ['SetFont', 'AddFont', 'ChangeFont']) then
+    Result:= WHY_FONT
+  else if TRegEx.IsMatch(pName, READ_WRITE_NAMES) then
+    Result:= WHY_KEY;
+end;
+
+{ What a call shows its text as; '' = its name does not say so. }
+function ShownByCall(const pName, pOwner: string; const pParts: TArray<string>): string;
+begin
+  if IsListAdd(pName, pParts) then
+    Result:= SHOWN_LIST
+  else if TRegEx.IsMatch(pName, DIALOG_NAMES) then
+    Result:= SHOWN_MESSAGE
+  else if TRegEx.IsMatch(pName, '(?i)^(TextOut|TextRect|DrawText|ExtTextOut|cxDrawText|cxTextOut|DrawHighlightedText)\w*$') then
+    Result:= SHOWN_DRAWN
+  else if TRegEx.IsMatch(pName, '^(?i:Raise)\w*$') then
+    Result:= SHOWN_EXCEPTION
+  else if MatchText(pName, ['Write', 'Writeln']) and (pOwner = '') then
+    Result:= SHOWN_CONSOLE
+  else
+    Result:= '';
+end;
+
+{ What such a name mostly means; the project can have a routine of its own with it, and when that one shows its text, it is no key. }
+function GuessOfCall(const pName: string): string;
+begin
+  if MatchText(pName, ['Write', 'WriteLine', 'WriteStr', 'WriteBuffer', 'WriteUTF8', 'WriteLn', 'GetBytes']) then
+    Result:= WHY_STREAM
+  else if IsKeyCall(pName) then
+    Result:= WHY_KEY
+  else if IsProgramNameCall(pName) then
+    Result:= WHY_NAME
+  else if IsFileCall(pName) then
+    Result:= WHY_FILE
+  else if IsComparison(pName) then
+    Result:= WHY_COMPARED
+  else
+    Result:= '';
+end;
+
 function EndOfArgument(const pCallee: string; pArg: Integer; const pFirstArg: string): TTextEnd;
 begin
   var Parts:= pCallee.Split(['.']);
   var Name:= LastPart(pCallee);
   var Owner:= if Length(Parts) > 1 then Parts[High(Parts) - 1] else '';
-  if IsLogName(Name) then
-    Exit(TTextEnd.Hidden(WHY_LOG));
-  for var I:= 0 to High(Parts) - 1 do
-    if IsLogger(Parts[I]) then
-      Exit(TTextEnd.Hidden(WHY_LOG));
-  if IsTestCall(Name, Owner) then
-    Exit(TTextEnd.Hidden(WHY_TEST));
-  if SameText(Name, 'Assert') then
-    Exit(TTextEnd.Hidden(WHY_DEVELOPER));
+  var Why:= ReasonOfCall(Name, Owner, Parts);
+  if Why <> '' then
+    Exit(TTextEnd.Hidden(Why));
   if StartsText('Create', Name) and (Owner <> '') then
     Exit(EndOfCreate(Owner, pArg));
-  if HasSqlPart(Parts) then
-    Exit(TTextEnd.Hidden(WHY_SQL));
-  if IsFieldCall(Name) then
-    Exit(TTextEnd.Hidden(WHY_FIELD));
-  if MatchText(Name, ['FormatDateTime', 'FormatFloat', 'FormatCurr', 'FormatMaskText', 'DateTimeToString', 'FormatDate']) then
-    Exit(TTextEnd.Hidden(WHY_FORMAT));
-  if MatchText(Name, ['TextWidth', 'TextHeight', 'TextExtent', 'GetTextExtentPoint32', 'GetTextExtentPoint']) then
-    Exit(TTextEnd.Hidden(WHY_MEASURED));
-  if IsListAdd(Name, Parts) then
-    Exit(TTextEnd.Shown(SHOWN_LIST));
-  if TRegEx.IsMatch(Name, DIALOG_NAMES) then
-    Exit(TTextEnd.Shown(SHOWN_MESSAGE));
-  if TRegEx.IsMatch(Name, '(?i)^(TextOut|TextRect|DrawText|ExtTextOut|DrawTexT|cxDrawText|cxTextOut|DrawHighlightedText|DrawTexTEx)\w*$') then
-    Exit(TTextEnd.Shown(SHOWN_DRAWN));
-  if TRegEx.IsMatch(Name, '^(?i:Raise)\w*(Error|Exception|Fmt)?$') then
-    Exit(TTextEnd.Shown(SHOWN_EXCEPTION));
-  if MatchText(Name, ['Write', 'Writeln']) and (Owner = '') then
-    Exit(if (pArg > 0) and TRegEx.IsMatch(pFirstArg, '(?i)^(\w*file|\w?f\d?|fout|tf|txt|t|out|fs|fil)$') then TTextEnd.Hidden(WHY_STREAM) else TTextEnd.Shown(SHOWN_CONSOLE));
-  if MatchText(Name, ['SetFont', 'AddFont', 'ChangeFont']) then
-    Exit(TTextEnd.Hidden(WHY_FONT));
-  if TRegEx.IsMatch(Name, READ_WRITE_NAMES) then
-    Exit(TTextEnd.Hidden(WHY_KEY));
-  { the project can have a routine of its own with such a name: when that one shows its text, it is no key }
-  var Why:= '';
-  if MatchText(Name, ['Write', 'WriteLine', 'WriteStr', 'WriteBuffer', 'WriteUTF8', 'WriteLn', 'GetBytes']) then
-    Why:= WHY_STREAM
-  else if IsKeyCall(Name) then
-    Why:= WHY_KEY
-  else if IsProgramNameCall(Name) then
-    Why:= WHY_NAME
-  else if IsFileCall(Name) then
-    Why:= WHY_FILE
-  else if IsComparison(Name) then
-    Why:= WHY_COMPARED;
+  var ShownAs:= ShownByCall(Name, Owner, Parts);
+  if ShownAs <> '' then
+    Exit(if (ShownAs = SHOWN_CONSOLE) and IsFileVariable(pFirstArg, pArg) then TTextEnd.Hidden(WHY_STREAM) else TTextEnd.Shown(ShownAs));
+  Why:= GuessOfCall(Name);
   var Names: TArray<string>:= nil;
   if Owner <> '' then
     Names:= [ParamName(Owner + '.' + Name, pArg)];
@@ -404,31 +437,40 @@ begin
   Result.Why:= Why;
 end;
 
+{ Properties that show no text; '' = none of them. }
+function ReasonOfTarget(const pName: string; const pParts: TArray<string>): string;
+begin
+  Result:= '';
+  if HasSqlPart(pParts) then
+    Result:= WHY_SQL
+  else if IsLogName(pName) or ContainsText(pName, 'Trace') then
+    Result:= WHY_LOG
+  else if (Length(pParts) > 1) and SameText(pName, 'Name') and EndsText('Font', pParts[High(pParts) - 1]) or SameText(pName, 'FontName') then
+    Result:= WHY_FONT
+  else if MatchText(pName, ['DisplayFormat', 'EditFormat', 'EditMask', 'ShortDateFormat', 'LongDateFormat', 'ShortTimeFormat', 'LongTimeFormat', 'DateFormat', 'TimeFormat', 'NumberFormat', 'DecimalSeparator',
+    'ThousandSeparator', 'DateSeparator', 'TimeSeparator']) then
+    Result:= WHY_FORMAT
+  else if MatchText(pName, ['FieldName', 'FieldNames', 'KeyField', 'KeyFields', 'KeyFieldNames', 'ListField', 'ListFieldNames', 'DataField', 'DetailFields', 'MasterFields', 'TableName', 'DatabaseName', 'AliasName', 'IndexName',
+    'IndexFieldNames', 'IndexFields', 'StoredProcName', 'GeneratorName', 'Origin', 'UpdateTableName', 'LookupKeyFields', 'LookupResultField', 'PrimaryKey', 'ParamName']) then
+    Result:= WHY_FIELD
+  else if MatchText(pName, ['FileName', 'DefaultExt', 'InitialDir', 'URL', 'Host', 'HostName', 'Server', 'Path', 'Directory', 'HelpFile', 'LibraryName', 'LibName', 'RootDir', 'WorkingDir']) then
+    Result:= WHY_FILE
+  else if MatchText(pName, ['ConnectionString', 'ProviderName', 'DriverName', 'DriverID', 'Password', 'UserName', 'User_Name', 'Section', 'IniSection', 'RegistryPath', 'StorageName', 'ContentType', 'CharSet', 'UserAgent',
+    'Accept', 'HelpKeyword', 'CommandLine', 'Parameters']) then
+    Result:= WHY_KEY
+  else if (Length(pParts) > 1) and MatchText(pName, ['Name', 'StyleName', 'SkinName', 'ComponentName', 'LookAndFeel', 'RegistrationName']) then
+    Result:= WHY_NAME;
+end;
+
 function EndOfTarget(const pTarget: string; const pNames: TArray<string>): TTextEnd;
 begin
   var Parts:= pTarget.Split(['.']);
   var Name:= LastPart(pTarget);
-  if HasSqlPart(Parts) then
-    Exit(TTextEnd.Hidden(WHY_SQL));
-  if IsLogName(Name) or ContainsText(Name, 'Trace') then
-    Exit(TTextEnd.Hidden(WHY_LOG));
+  var Why:= ReasonOfTarget(Name, Parts);
+  if Why <> '' then
+    Exit(TTextEnd.Hidden(Why));
   if SameText(Name, 'Filter') then
     Exit(TTextEnd.Shown(SHOWN_FILTER));
-  if (Length(Parts) > 1) and SameText(Name, 'Name') and EndsText('Font', Parts[High(Parts) - 1]) or SameText(Name, 'FontName') then
-    Exit(TTextEnd.Hidden(WHY_FONT));
-  if MatchText(Name, ['DisplayFormat', 'EditFormat', 'EditMask', 'ShortDateFormat', 'LongDateFormat', 'ShortTimeFormat', 'LongTimeFormat', 'DateFormat', 'TimeFormat', 'NumberFormat', 'DecimalSeparator',
-    'ThousandSeparator', 'DateSeparator', 'TimeSeparator']) then
-    Exit(TTextEnd.Hidden(WHY_FORMAT));
-  if MatchText(Name, ['FieldName', 'FieldNames', 'KeyField', 'KeyFields', 'KeyFieldNames', 'ListField', 'ListFieldNames', 'DataField', 'DetailFields', 'MasterFields', 'TableName', 'DatabaseName', 'AliasName', 'IndexName',
-    'IndexFieldNames', 'IndexFields', 'StoredProcName', 'GeneratorName', 'Origin', 'UpdateTableName', 'LookupKeyFields', 'LookupResultField', 'PrimaryKey', 'ParamName']) then
-    Exit(TTextEnd.Hidden(WHY_FIELD));
-  if MatchText(Name, ['FileName', 'DefaultExt', 'InitialDir', 'URL', 'Host', 'HostName', 'Server', 'Path', 'Directory', 'HelpFile', 'LibraryName', 'LibName', 'RootDir', 'WorkingDir']) then
-    Exit(TTextEnd.Hidden(WHY_FILE));
-  if MatchText(Name, ['ConnectionString', 'ProviderName', 'DriverName', 'DriverID', 'Password', 'UserName', 'User_Name', 'Section', 'IniSection', 'RegistryPath', 'StorageName', 'ContentType', 'CharSet', 'UserAgent',
-    'Accept', 'HelpKeyword', 'CommandLine', 'Parameters']) then
-    Exit(TTextEnd.Hidden(WHY_KEY));
-  if (Length(Parts) > 1) and MatchText(Name, ['Name', 'StyleName', 'SkinName', 'ComponentName', 'LookAndFeel', 'RegistrationName']) then
-    Exit(TTextEnd.Hidden(WHY_NAME));
   if MatchText(Name, ['Caption', 'Hint', 'Text', 'DisplayLabel', 'Title', 'TextHint', 'Prompt', 'SubTitle', 'SimpleText', 'BalloonHint', 'BalloonTitle', 'MainInstruction', 'Content', 'ExpandedText', 'FooterText',
     'VerificationText', 'DisplayText', 'ErrorText', 'NullText', 'CustomHint', 'DialogTitle', 'EmptyText', 'HintText', 'LongHint', 'ShortHint', 'HeaderText', 'LabelText', 'CaptionText', 'StatusText', 'ErrorMessage',
     'WarningMessage', 'NoDataText', 'Header', 'Footer', 'GroupCaption', 'DefaultCaption', 'ConfirmText', 'DeletingText', 'NoDataToDisplayInfoText', 'DisplayChecked', 'DisplayUnchecked', 'DisplayGrayed',

@@ -1111,6 +1111,15 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+  Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
+  Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
+  Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
+  Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+  Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+  Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
+  Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+  Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
   Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)');
   Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
@@ -3268,6 +3277,19 @@ begin
     Writeln('                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.');
     Exit;
   end;
+  if pVerb = 'export-texts' then
+  begin
+    Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+    Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
+    Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
+    Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
+    Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+    Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+    Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
+    Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+    Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
+    Exit;
+  end;
   if pVerb = 'font-replace' then
   begin
     Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
@@ -3782,6 +3804,8 @@ begin
       '--library-db'];
   if pName = 'export' then
     Result := ['--db', '--format', '--output', '--output-dir', '--open'];
+  if pName = 'export-texts' then
+    Result := ['--project', '--root', '--repo', '--output', '--separator', '--skip-marked'];
   if pName = 'extract-interface' then
     Result := ['--preview-json', '--class', '--members', '--name', '--own-unit', '--reparent-interfaced[=norefcount]',
       '--retype-consumer', '--plan', '--apply', '--project', '--db', '--no-backup',
