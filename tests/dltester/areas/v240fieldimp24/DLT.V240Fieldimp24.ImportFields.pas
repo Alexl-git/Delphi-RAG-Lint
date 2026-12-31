@@ -427,7 +427,8 @@ begin
   VRun := Engine(FWork, ['repo', 'import-fields', '--kind', 'firebird', '--conn-file', VConnFile, '--repo', VMissing,
     '--apply']);
   Rec('H6', (VRun.Code = 2) and VRun.Err.Contains('REFUSED ' + CAP_MISSING + ' firebird') and
-    VRun.Err.Contains(FB_ALTERNATIVE) and not TFile.Exists(VMissing), Format('exit %d: %s', [VRun.Code, VRun.Both]));
+    VRun.Err.Contains(FB_ALTERNATIVE) and not TFile.Exists(VMissing), Format('exit %d: %s', [VRun.Code, VRun.Both]) +
+    (if TFile.Exists(TDLPaths.Repo(FIREBIRD_EXE)) then '' else ' MISSING-INPUT ' + FIREBIRD_EXE + ' is not built: DLBattery builds it, unless --no-build'));
 
   { H7: the fake without the cap }
   VRun := WithEnv(FAULTS_ENV, '{"no_field_meta":true}', FWork, ['repo', 'import-fields', '--kind', 'fake',
