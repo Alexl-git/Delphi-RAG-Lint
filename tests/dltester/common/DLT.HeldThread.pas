@@ -59,9 +59,10 @@ type
 /// <param name="AFolder">Its folder; its output goes to held.txt there. Its standard input is a pipe that stays open and empty.</param>
 /// <param name="AWanted">Number of the thread from 1; 0 = none.</param>
 /// <param name="AStep">For a program that does not end by itself.</param>
+/// <param name="AAtItsEnd">True: the thread is held at its last step (kernel32 ExitThread), when it has done its work, not before its first.</param>
 /// <returns>How it ended.</returns>
 /// <exception cref="EOSError">It could not be started.</exception>
-function RunHeld(const AExe, AArgs, AFolder: string; AWanted: Integer; const AStep: TDLHeldStep = nil): TDLHeldRun;
+function RunHeld(const AExe, AArgs, AFolder: string; AWanted: Integer; const AStep: TDLHeldStep = nil; AAtItsEnd: Boolean = False): TDLHeldRun;
 
 /// <summary>The same for a program that runs already: holds the first thread that starts when APick says so.</summary>
 /// <param name="APid">Process id.</param>
@@ -103,6 +104,7 @@ type
     Stop   : Pointer;      { kernel32 ExitProcess }
     Wanted : Integer;
     Pick   : TFunc<Boolean>;
+    AtItsEnd: Boolean;     { stop the thread at its last step, not before its first }
     HeldId : Cardinal;
     Held   : THandle;
     HeldAt : UInt64;
@@ -126,12 +128,32 @@ begin
   Result:= Nt.OptionalHeader.SizeOfImage;
 end;
 
+{ The thread stops when it comes to AAt (nil = no longer). A debug register of its own: no other thread takes part and no code is changed. }
+procedure StopAt(AThread: THandle; AAt: Pointer);
+const
+  ENABLE_FIRST = 1; { of the debug register that switches them on: the first, for execution }
+begin
+  var State: TContext:= Default(TContext);
+  State.ContextFlags:= CONTEXT_DEBUG_REGISTERS;
+  Win32Check(GetThreadContext(AThread, State));
+  State.Dr0:= NativeUInt(AAt);
+  State.Dr6:= 0;
+  State.Dr7:= if AAt = nil then 0 else ENABLE_FIRST;
+  Win32Check(SetThreadContext(AThread, State));
+end;
+
+procedure HoldNow(var ARun: TDbgRun);
+begin
+  ARun.Out.Held:= SuspendThread(ARun.Held) <> Cardinal(-1);
+  ARun.HeldAt:= GetTickCount64;
+end;
+
 procedure ThreadCame(var ARun: TDbgRun; const AEvent: TDebugEvent);
 begin
   var Start: NativeUInt:= NativeUInt(AEvent.CreateThread.lpStartAddress);
   if (Start < ARun.Base) or (Start >= ARun.Base + ARun.Size) then Exit;
   Inc(ARun.Out.Seen);
-  if ARun.Out.Held then Exit;
+  if ARun.Held <> 0 then Exit;
   if Assigned(ARun.Pick) then
   begin
     if not ARun.Pick() then Exit;
@@ -139,8 +161,8 @@ begin
   else if ARun.Out.Seen <> ARun.Wanted then Exit;
   ARun.HeldId:= AEvent.dwThreadId;
   Win32Check(DuplicateHandle(GetCurrentProcess, AEvent.CreateThread.hThread, GetCurrentProcess, @ARun.Held, 0, False, DUPLICATE_SAME_ACCESS));
-  ARun.Out.Held:= SuspendThread(ARun.Held) <> Cardinal(-1);
-  ARun.HeldAt:= GetTickCount64;
+  if ARun.AtItsEnd then StopAt(ARun.Held, GetProcAddress(GetModuleHandle(kernel32), 'ExitThread')) { a routine of ntdll: at the same address in every process }
+  else HoldNow(ARun);
 end;
 
 { One debug event; the answer is the continue status. }
@@ -165,7 +187,12 @@ begin
     EXCEPTION_DEBUG_EVENT:
       begin
         var What: TExceptionRecord:= AEvent.Exception.ExceptionRecord;
-        if What.ExceptionCode = Cardinal(EXCEPTION_BREAKPOINT) then
+        if ARun.AtItsEnd and (What.ExceptionCode = Cardinal(EXCEPTION_SINGLE_STEP)) and (AEvent.dwThreadId = ARun.HeldId) then
+        begin
+          StopAt(ARun.Held, nil);
+          HoldNow(ARun);
+        end
+        else if What.ExceptionCode = Cardinal(EXCEPTION_BREAKPOINT) then
         begin
           if What.ExceptionAddress <> ARun.Stop then
           begin
@@ -272,7 +299,7 @@ begin
   TDLProcess.NoteSpawn;
 end;
 
-function RunHeld(const AExe, AArgs, AFolder: string; AWanted: Integer; const AStep: TDLHeldStep): TDLHeldRun;
+function RunHeld(const AExe, AArgs, AFolder: string; AWanted: Integer; const AStep: TDLHeldStep; AAtItsEnd: Boolean): TDLHeldRun;
 var
   Run  : TDbgRun;
   Info : TProcessInformation;
@@ -280,6 +307,7 @@ var
 begin
   Run:= Default(TDbgRun);
   Run.Wanted:= AWanted;
+  Run.AtItsEnd:= AAtItsEnd;
   Start(AExe, AArgs, AFolder, DEBUG_ONLY_THIS_PROCESS, Info, Input);
   Run.Process:= Info.hProcess;
   Run.Out.Pid:= Info.dwProcessId;
