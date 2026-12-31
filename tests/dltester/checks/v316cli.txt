@@ -1,6 +1,7 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLTV316ArgumentsTest.CommandWithAWord_StillReadsIt
+TDLTV316ArgumentsTest.CutFileName_IsNamed
 TDLTV316ArgumentsTest.IndexPath_ForwardSlashes_MakesTheFolder
 @TDLTV316ArgumentsTest.StrayWord_IsRefused
 	.document
@@ -23,3 +24,18 @@ TDLTV316UndoTest.ChangedSince_IsKept
 TDLTV316UndoTest.Document
 TDLTV316UndoTest.FontReplace
 TDLTV316UndoTest.Rename
+TDLTV316WholeTest.BackupLine_OnlyAfterTheWrite
+TDLTV316WholeTest.HeldFile_NothingIsChanged
+TDLTV316WholeTest.Plugin_ReadsTheExitCodeOfDocument
+TDLTV316WholeTest.PuttingBackFails_IsSaid
+@TDLTV316WholeTest.RefusedComment_EndsWithOne
+	.all
+	.all json
+	.qname
+	.qname json
+	.unit
+	.unit json
+@TDLTV316WholeTest.SecondWriteFails_NothingIsChanged
+	.document-all
+	.lint-all
+	.lint-all json
