@@ -894,6 +894,8 @@ uses
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
   DRagLint.FieldRepo.OrmNames in '..\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.OrmStreamForm in '..\sql\DRagLint.FieldRepo.OrmStreamForm.pas',
+  DRagLint.FieldRepo.OrmFieldLabels in '..\sql\DRagLint.FieldRepo.OrmFieldLabels.pas',
+  DRagLint.FieldRepo.RuntimeSources in '..\sql\DRagLint.FieldRepo.RuntimeSources.pas',
   DRagLint.FieldRepo.OrmPublicBase in '..\sql\DRagLint.FieldRepo.OrmPublicBase.pas',
   DRagLint.FieldRepo.OrmHeaders in '..\sql\DRagLint.FieldRepo.OrmHeaders.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\sql\DRagLint.FieldRepo.DataServiceGen.pas',
@@ -1337,6 +1339,7 @@ uses
   DRagLint.CLI.RepoEventGlobals in 'DRagLint.CLI.RepoEventGlobals.pas',
   DRagLint.CLI.RepoOrmRead in 'DRagLint.CLI.RepoOrmRead.pas',
   DRagLint.CLI.RepoEventSync in 'DRagLint.CLI.RepoEventSync.pas',
+  DRagLint.CLI.RepoRuntimeSources in 'DRagLint.CLI.RepoRuntimeSources.pas',
   DRagLint.CLI.RepoSetupLike in 'DRagLint.CLI.RepoSetupLike.pas',
   DRagLint.CLI.RepoNameSuggest in 'DRagLint.CLI.RepoNameSuggest.pas',
   DRagLint.CLI.RepoPreview in 'DRagLint.CLI.RepoPreview.pas', { v315 PREVIEW315 }

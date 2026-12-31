@@ -1223,6 +1223,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmNames.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmStreamForm.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmFieldLabels.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.RuntimeSources.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPublicBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmHeaders.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DataServiceGen.pas"/>
@@ -1284,6 +1286,7 @@
         <DCCReference Include="DRagLint.CLI.RepoEventGlobals.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoOrmRead.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoEventSync.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoRuntimeSources.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoSetupLike.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoNameSuggest.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoPreview.pas"/>

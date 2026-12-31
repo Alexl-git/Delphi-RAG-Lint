@@ -2215,6 +2215,7 @@ begin
     else if (A = '--to-dataset') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--to-view') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--undo') and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--from-repository') and (Result.Command = 'repo') then { 2.16 FIELDREPO316: switch of repo sync-events, read from ParamStr }
     else if (A = '--offers-only') and (Result.Command = 'repo') then { 2.14 SUGGEST315: switch of repo suggest-by-name, read from ParamStr }
     { 2.9 FEV29-C: repo sync-events; read from ParamStr }
     else if (A = '--to-server') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
@@ -2480,6 +2481,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--field-events') and (i < ParamCount) then Inc(i) { 2.9 FEV29-B: read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--base-units') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--begin-end') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--field-labels') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
