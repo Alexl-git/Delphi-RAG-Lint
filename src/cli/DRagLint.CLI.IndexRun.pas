@@ -2413,7 +2413,7 @@ begin
         try
           var SecTail: TArray<string>:= Resolver.ClosureSearchTail(SectionBuild.Platform);
           Cl:= TClosureResolver.Create(Resolver.ClosureLibraryRoots);
-          try  // dl:ok nested-try-depth@68c8 -- each level frees one object of this one step (store, run, resolver, closure); a routine per level would pass all locals along
+          try  // dl:ok nested-try-depth@80fc -- each level frees one object of this one step (store, run, resolver, closure); a routine per level would pass all locals along
             // PP-Task-10: per-config uses-discovery -- honour the SAME profile
             // the indexer uses for this section (default ON; --no-preprocess -> False).
             Cl.SetPreprocess(APreprocess, SectionProfile);
