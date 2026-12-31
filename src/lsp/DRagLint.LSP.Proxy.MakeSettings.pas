@@ -72,6 +72,7 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   Winapi.Windows,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JobObject,
   DRagLint.Core.NameRegEx,
@@ -269,7 +270,7 @@ begin
   end;
   GetSystemDirectory(SystemDir, Length(SystemDir));
   var Dir:= TPath.Combine(TPath.GetTempPath, 'draglint_settings_' + TPath.GetGUIDFileName);
-  TDirectory.CreateDirectory(Dir);
+  CreateFolderIfMissing(Dir);
   try
     var Log:= TPath.Combine(Dir, 'log.txt');
     var Answers:= TPath.Combine(Dir, 'ask.rsp');
