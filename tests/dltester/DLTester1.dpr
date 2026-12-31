@@ -47,6 +47,8 @@ uses
   DLT.JsonSchema in 'common\DLT.JsonSchema.pas',
   DLT.Others in 'common\DLT.Others.pas',
   DLT.Process in 'common\DLT.Process.pas',
+  DLT.ProcessLog in 'common\DLT.ProcessLog.pas',
+  DLT.SharedFixture in 'common\DLT.SharedFixture.pas',
   DLT.EngineHost in 'common\DLT.EngineHost.pas',
   DLT.WorkDir in 'common\DLT.WorkDir.pas',
   DLT.Json in 'common\DLT.Json.pas',
@@ -1601,6 +1603,8 @@ uses
   DLT.CrashKeep in 'common\DLT.CrashKeep.pas',
   DLT.Companions in 'common\DLT.Companions.pas',
   DLT.FbScratch in 'common\DLT.FbScratch.pas',
+  DLT.FbTurn in 'common\DLT.FbTurn.pas',
+  DLT.SelfTest.FbTurn in 'areas\selftest\DLT.SelfTest.FbTurn.pas',
   DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
   DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',
   DLT.Ps2602a.ImportFbLive in 'areas\ps2602a\DLT.Ps2602a.ImportFbLive.pas',
@@ -1917,6 +1921,13 @@ uses
   DLT.Area.V314like in 'areas\v314like\DLT.Area.V314like.pas',
   DLT.V314like.SetupLike in 'areas\v314like\DLT.V314like.SetupLike.pas',
   DLT.V314like.Dialog in 'areas\v314like\DLT.V314like.Dialog.pas',
+  DLT.Area.V315reporest in 'areas\v315reporest\DLT.Area.V315reporest.pas',
+  DLT.V315reporest.Base in 'areas\v315reporest\DLT.V315reporest.Base.pas',
+  DLT.V315reporest.Dialogs in 'areas\v315reporest\DLT.V315reporest.Dialogs.pas',
+  DLT.V315reporest.Ddl in 'areas\v315reporest\DLT.V315reporest.Ddl.pas',
+  DLT.V315reporest.ReadDfm in 'areas\v315reporest\DLT.V315reporest.ReadDfm.pas',
+  DLT.V315reporest.ReadGrid in 'areas\v315reporest\DLT.V315reporest.ReadGrid.pas',
+  DLT.V315reporest.Warnings in 'areas\v315reporest\DLT.V315reporest.Warnings.pas',
   DLT.Area.V315suggest in 'areas\v315suggest\DLT.Area.V315suggest.pas',
   DLT.V315suggest.Rule in 'areas\v315suggest\DLT.V315suggest.Rule.pas',
   DLT.V315suggest.Command in 'areas\v315suggest\DLT.V315suggest.Command.pas',
@@ -2034,6 +2045,11 @@ begin
     Exit;
   end;
   if TDLCheckLister.HandleCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
+  end;
+  if TDLFbTurn.HandleCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
     Exit;

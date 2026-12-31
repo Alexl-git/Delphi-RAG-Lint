@@ -55,15 +55,14 @@ uses
   System.JSON,
   System.Generics.Collections,
   DLT.Engine,
-  DLT.Paths,
   DLT.Process,
   DLT.RuleCounts,
+  DLT.SharedFixture,
   DLT.WorkDir;
 
 const
   HIT_MARK   = '// HIT';
   MAYBE_MARK = '// MAYBE';
-  LIB_DIR    = 'lib';
 
 /// <summary>The lines of a lint-all --json answer that report pFile under pRule, sorted, each once, as a comma list.</summary>
 function FindingLines(const pJson, pRule, pFile: string): string;
@@ -101,28 +100,6 @@ begin
     end;
 end;
 
-/// <summary>Indexes a copy of a fixture folder and lints it with an empty config; pMore = further arguments.</summary>
-function LintFolder(const pWork, pFolder: string; const pMore: TArray<string>): string;
-begin
-  var Src: string:= TPath.Combine(pWork, 'src');
-  TDirectory.Copy(TDLPaths.Repo('tests\lint-project\' + pFolder), Src);
-  var Cfg: string:= TPath.Combine(pWork, 'empty.json');
-  TFile.WriteAllText(Cfg, '{}', TEncoding.ASCII);
-  var Db: string:= TPath.Combine(pWork, 'm.sqlite');
-  var LibDb: string:= 'none';
-  if TDirectory.Exists(TPath.Combine(Src, LIB_DIR)) then
-  begin
-    LibDb:= TPath.Combine(pWork, 'lib.sqlite');
-    var LibSrc: string:= TPath.Combine(pWork, LIB_DIR);
-    TDirectory.Move(TPath.Combine(Src, LIB_DIR), LibSrc);
-    TDLEngine.Run(['index', LibSrc, '--db', LibDb, '--library-db', 'none'], pWork);
-  end;
-  TDLEngine.Run(['index', Src, '--db', Db, '--library-db', LibDb], pWork);
-  var Args: TArray<string>:= ['lint-all', '--db', Db, '--library-db', LibDb, '--json', '--quiet', '--config', Cfg,
-    '--rules-dir', TDLPaths.Repo('rules')];
-  Result:= TDLEngine.Run(Args + pMore, pWork).StdOut;
-end;
-
 procedure TDLTV290FlowPrec29Test.Setup;
 begin
   TDLProcess.PlainDefaults:= True;
@@ -135,32 +112,23 @@ end;
 
 procedure TDLTV290FlowPrec29Test.ArmsMatchMarks(const pRule, pFolder, pFile: string; pHits, pMaybes: Integer);
 begin
-  var Work: string:= TDLWorkDir.New('v290flowprec29');
-  try
-    var Json: string:= LintFolder(Work, pFolder, ['--rule', pRule + ',' + UNSURE_PREFIX + pRule]);
-    var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Work, 'src\' + pFile));
-    var Hits, Maybes: Integer;
-    var Proved: string:= MarkedLines(Text, HIT_MARK, Hits);
-    var Unsure: string:= MarkedLines(Text, MAYBE_MARK, Maybes);
-    Assert.AreEqual(pHits, Hits, 'HIT marks in the fixture');
-    Assert.AreEqual(pMaybes, Maybes, 'MAYBE marks in the fixture');
-    Assert.AreEqual(Proved, FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
-    Assert.AreEqual(Unsure, FindingLines(Json, UNSURE_PREFIX + pRule, pFile), UNSURE_PREFIX + pRule + ': finding lines vs MAYBE lines');
-  finally
-    TDLWorkDir.Drop(Work);
-  end;
+  var Fixture: TDLIndexedFolder:= TDLSharedFixture.LintProject(pFolder);
+  var Json: string:= Fixture.Lint(['--rule', pRule + ',' + UNSURE_PREFIX + pRule]);
+  var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Fixture.Src, pFile));
+  var Hits, Maybes: Integer;
+  var Proved: string:= MarkedLines(Text, HIT_MARK, Hits);
+  var Unsure: string:= MarkedLines(Text, MAYBE_MARK, Maybes);
+  Assert.AreEqual(pHits, Hits, 'HIT marks in the fixture');
+  Assert.AreEqual(pMaybes, Maybes, 'MAYBE marks in the fixture');
+  Assert.AreEqual(Proved, FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
+  Assert.AreEqual(Unsure, FindingLines(Json, UNSURE_PREFIX + pRule, pFile), UNSURE_PREFIX + pRule + ': finding lines vs MAYBE lines');
 end;
 
 procedure TDLTV290FlowPrec29Test.OnlyProvedIsOn(const pRule, pFolder, pFile: string);
 begin
-  var Work: string:= TDLWorkDir.New('v290flowprec29');
-  try
-    var Json: string:= LintFolder(Work, pFolder, nil);
-    Assert.AreNotEqual('', FindingLines(Json, pRule, pFile), pRule + ' is ON');
-    Assert.AreEqual('', FindingLines(Json, UNSURE_PREFIX + pRule, pFile), UNSURE_PREFIX + pRule + ' is OFF');
-  finally
-    TDLWorkDir.Drop(Work);
-  end;
+  var Json: string:= TDLSharedFixture.LintProject(pFolder).Lint(nil);
+  Assert.AreNotEqual('', FindingLines(Json, pRule, pFile), pRule + ' is ON');
+  Assert.AreEqual('', FindingLines(Json, UNSURE_PREFIX + pRule, pFile), UNSURE_PREFIX + pRule + ' is OFF');
 end;
 
 procedure TDLTV290FlowPrec29Test.UnknownCalleeIsNoProof;

@@ -203,6 +203,8 @@ type
     /// <summary>2.9: every dataset event of the read that has code, stored already or not; one with Blocked cannot be stored.
     /// Empty below repository schema 14.</summary>
     DatasetEvents: TArray<TFrDatasetEvent>;
+    /// <summary>2.15: PlanDfmReadSkipping only: `file: why` for each form it could not read.</summary>
+    Unreadable: TArray<string>;
   end;
 
   /// <summary>Where the fields of a dataset come from (SourceOf).</summary>
@@ -626,6 +628,20 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// </remarks>
 function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; const pCharset: string = ''): TDfmrPlan;
 
+/// <summary>PlanDfmRead that leaves out a form it cannot read and plans from the others (2.15, repo read-dfm).</summary>
+/// <param name="pRepo">Open repository connection, schema 4; only SELECTs run.</param>
+/// <param name="pFiles">DFM files.</param>
+/// <param name="pDataset">Dataset component name (case-insensitive); '' = every dataset of every file.</param>
+/// <param name="pCharset">Character set of the connection, as for PlanDfmRead; '' = from the forms.</param>
+/// <param name="pOwnQueries">Classes of the project that descend from a FireDAC query or table: a form states field classes on
+/// them as on a TFDQuery. nil = only the TFD* names count.</param>
+/// <returns>The plan of the readable forms; Unreadable names the others, one `file: why` line each.</returns>
+/// <exception cref="EDfmReadError">No readable file holds the dataset pDataset.</exception>
+/// <exception cref="ERepoError">The repository is schema 1, 2 or 3 (run repo migrate first).</exception>
+/// <remarks>A caller that needs every form of its list uses PlanDfmRead.</remarks>
+function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; const pCharset: string = '';
+  const pOwnQueries: TArray<string> = nil): TDfmrPlan;
+
 /// <summary>The fields the repository has for a table, as the field selection of a dataset sees them.</summary>
 /// <param name="pRepo">Open repository connection, schema 3; only a SELECT runs.</param>
 /// <param name="pTable">Table name (case-insensitive).</param>
@@ -775,6 +791,12 @@ const
   SQL_GRID_FORM = 'SELECT * FROM "DL_GRID_COLUMNS" WHERE UPPER("FORM_NAME") = UPPER(:F) ORDER BY "VIEW_NAME", "COLUMN_INDEX", "COLUMN_NAME"';
   MULTI_FIELD = ';';
   WARN_VALUE_LEN = 60; // a warning shows the start of a value; the change set has all of it
+  { who states a value, as the warning about different values names it (2.15) }
+  SHOWN_BY_DATASETS = 'datasets';
+  SHOWN_BY_GRIDS = 'grids';
+  SHOWN_BY_LABELS = 'labels';
+  SHOWN_BY_FORMS = 'forms';
+
   { Columns the schema owns: written with a new row, never updated from a DFM. }
   INSERT_ONLY: array[0..2] of string = ('FIELD_AS_TYPE', 'VAR_TYPE', 'STRING_SIZE');
 
@@ -787,6 +809,7 @@ type
     Count: Integer; // how many components state this value (the OQ3 caption tie-break)
     Shown: Boolean; // 2.14: no persistent field states it, a grid, a control or a label of a form shows it
     Borrowed: Boolean; // 2.14: Shown, and the forms show the same caption for other fields it fits as well or better
+    ShownAs: string; // 2.15: Shown only: who shows it (SHOWN_BY_...), for the warning when the values differ
   end;
 
   { Everything the read datasets state about one column (or event) of a field. }
@@ -802,6 +825,7 @@ type
     Caption: string;
     Source: string;
     IsLabel: Boolean; // a label beside the control, not a caption of its own
+    ShownAs: string;  // SHOWN_BY_...
   end;
 
   { The caption votes of one field, in the order of the read. }
@@ -826,7 +850,7 @@ type
     NewColumns: TArray<TFrNewColumn>; // the column each data field would get when the schema has none (2.9 FEV29-D)
     procedure AddNewColumn(const pColumn: TFrNewColumn);
     procedure Add(const pColumn, pValue, pBlocked, pSource: string);
-    procedure AddShown(const pCaption, pSource: string; pBorrowed: Boolean);
+    procedure AddShown(const pCaption, pSource, pShownAs: string; pBorrowed: Boolean);
     function Kinds: TArray<TFactValue>;
   end;
 
@@ -939,6 +963,8 @@ type
     FConnCharsets: IConnCharsetFinder; // 2.14: the character set of a dataset's connection
     FTextClasses: TStringList; // form dataset (connection X)=field A -> B, text fields FireDAC refuses (2.14)
     FFiles: TArray<string>;      // the files of the read (TDfmrPlanHost.Files)
+    FSkipUnreadable: Boolean;    // 2.15: a form that cannot be read is listed in the plan, not raised
+    FOwnQueries: TArray<string>; // 2.15: the project's descendants of a FireDAC query or table
     FCross: TDfmrCrossTotals;
     FUnchecked: TDictionary<string, string>;      // KeyOf(table, field) of a placed field whose input needs an offer -> why
     FFactSource: TDfmrFactSource; // the component whose facts are being read (fact observer, 1.69 TT-RECON-ENG)
@@ -946,7 +972,7 @@ type
     FShown: TObjectDictionary<string, TShownField>;  // KeyOf(table, field) -> the captions the forms show (2.14)
     FShownOrder: TList<TShownField>;
     FCaptionTables: TDictionary<string, TArray<TViewSource>>; // `form|data source|dataset|table` -> the datasets behind it
-    procedure AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean = False);
+    procedure AddShown(const pTable, pField, pCaption, pSource, pShownAs: string);
     function DataSourceDataset(const pForm: TDfmrForm; const pName: string; out pDataset: string): Boolean;
     function CaptionDatasets(const pForm: TDfmrForm; const pCaption: TCaptionSource): TArray<TViewSource>;
     function CaptionField(const pForm: TDfmrForm; const pCaption: TCaptionSource; const pDataset: string;
@@ -988,6 +1014,7 @@ type
     procedure JoinOrigins(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pSource: TDatasetSource;
       const pContext: TDfmrCodeContext; pOrigins: TOrigins; pBodies: TDictionary<string, TDfmrBody>);
     function Form(const pFile: string): TDfmrForm;
+    function ReadableFiles(const pFiles: TArray<string>): TArray<string>;
     function UnitOf(const pFile: string): TDfmrUnit;
     function SiblingForm(const pFile, pRoot: string): string;
     function CodeForm(const pForm: TDfmrForm; const pDataset, pField: string): TDfmrForm;
@@ -1030,6 +1057,7 @@ type
     procedure WarnCalcLoops;
     procedure CheckTextClass(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pField: TDfmrField; pFacts: TFieldFacts);
     procedure WarnTextClasses;
+    function IsFireDacSet(const pClass: string): Boolean;
     function PropsWithClass(const pDataset: TDfmrDataset; const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string): string;
     procedure ListRoots(const pFolder: string);
     function PlanKind(pFacts: TFieldFacts; const pRow: TRepoRow; pQuery: TFDQuery): TFrFieldKind;
@@ -1052,6 +1080,8 @@ type
     constructor Create(pRepo: TFDConnection; const pCharset: string);
     destructor Destroy; override;
     function Execute(const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+    property SkipUnreadable: Boolean write FSkipUnreadable;
+    property OwnQueries: TArray<string> write FOwnQueries;
     function Repo: TFDConnection; override;
     function Files: TArray<string>; override;
     function FormOf(const pFile: string): TDfmrForm; override;
@@ -1231,7 +1261,7 @@ end;
 
 { A caption of a grid, a control or a label. It is a vote for a caption a persistent field states; only when none does it
   is a value of its own. The fact observer has it already (TDfmRead.ReadShown). }
-procedure TFieldFacts.AddShown(const pCaption, pSource: string; pBorrowed: Boolean);
+procedure TFieldFacts.AddShown(const pCaption, pSource, pShownAs: string; pBorrowed: Boolean);
 var
   VI, VValue: Integer;
   VOnAdded: TFactAdded;
@@ -1243,6 +1273,8 @@ begin
         if SameCaption(Columns[VI].Values[VValue].Value, pCaption) and (Columns[VI].Values[VValue].Blocked = '') then
         begin
           Inc(Columns[VI].Values[VValue].Count);
+          if Columns[VI].Values[VValue].Shown and (Columns[VI].Values[VValue].ShownAs <> pShownAs) then
+            Columns[VI].Values[VValue].ShownAs := SHOWN_BY_FORMS;
           Exit;
         end;
       if StatesCaption(Columns[VI]) then
@@ -1257,6 +1289,7 @@ begin
     begin
       Columns[VI].Values[High(Columns[VI].Values)].Shown := True;
       Columns[VI].Values[High(Columns[VI].Values)].Borrowed := pBorrowed;
+      Columns[VI].Values[High(Columns[VI].Values)].ShownAs := pShownAs;
     end;
 end;
 
@@ -2456,6 +2489,12 @@ begin
       end;
 end;
 
+{ 2.15: a FireDAC query or table, or a descendant that the index of the project knows }
+function TDfmRead.IsFireDacSet(const pClass: string): Boolean;
+begin
+  Result := IsFireDacQuery(pClass) or MatchText(pClass, FOwnQueries);
+end;
+
 { 2.14: the FIELD_PROPS of a data field and, for a FireDAC query or table, the class the form states when it is not the one
   FireDAC gives the column. A class only an older write-dfm gives is kept aside (PlanDoubtfulClass). A form that says nothing
   about the class (BDE and other datasets have classes of their own) leaves the stored one as it is. '' = nothing to store. }
@@ -2471,7 +2510,7 @@ begin
   VStored := StoredFieldClass(VRow.Props);
   VStates := '';
   VUsual := FireDacFieldClass(VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset);
-  if IsFireDacQuery(pDataset.DatasetClass) and IsSameFieldSort(pField.FieldClass, VUsual) and not SameText(pField.FieldClass, VStored) then
+  if IsFireDacSet(pDataset.DatasetClass) and IsSameFieldSort(pField.FieldClass, VUsual) and not SameText(pField.FieldClass, VStored) then
     if IsDoubtfulClass(pField.FieldClass, VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset) then
     begin
       pFacts.DoubtfulClass := pField.FieldClass;
@@ -2493,7 +2532,7 @@ var
   VUsual, VWanted: string;
   VConn: TConnCharset;
 begin
-  if not (IsStringClass(pField.FieldClass) and IsFireDacQuery(pDataset.DatasetClass))
+  if not (IsStringClass(pField.FieldClass) and IsFireDacSet(pDataset.DatasetClass))
     or not FRows.TryGetValue(KeyOf(pFacts.TableName, pFacts.FieldName), VRow) then
     Exit;
   VUsual := FireDacFieldClass(VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset);
@@ -3175,7 +3214,7 @@ begin
   Result := (pTable <> '') and (pField <> '');
 end;
 
-procedure TDfmRead.AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean);
+procedure TDfmRead.AddShown(const pTable, pField, pCaption, pSource, pShownAs: string);
 var
   VField: TShownField;
   VOne: TShownCaption;
@@ -3192,7 +3231,8 @@ begin
   end;
   VOne.Caption := pCaption;
   VOne.Source := pSource;
-  VOne.IsLabel := pIsLabel;
+  VOne.IsLabel := pShownAs = SHOWN_BY_LABELS;
+  VOne.ShownAs := pShownAs;
   VField.Captions := VField.Captions + [VOne];
 end;
 
@@ -3205,7 +3245,8 @@ begin
   for VOne in pForm.Captions + ReadCodeCaptions(UnitText(pForm.FileName)) do
     if CaptionField(pForm, VOne, pDataset, VTable, VField) then
     begin
-      AddShown(VTable, VField, VOne.Caption, ExtractFileName(pForm.FileName) + ' ' + VOne.Component, VOne.Kind = cskLabel);
+      AddShown(VTable, VField, VOne.Caption, ExtractFileName(pForm.FileName) + ' ' + VOne.Component,
+        if VOne.Kind = cskLabel then SHOWN_BY_LABELS else if VOne.Kind = cskGrid then SHOWN_BY_GRIDS else SHOWN_BY_FORMS);
       if VOne.InView then
         Continue; // ReadColumn told the observer
       FFactSource.Kind := if VOne.Kind = cskGrid then dfkGrid else dfkControl;
@@ -3229,7 +3270,8 @@ begin
     for VRef in pFields do
       if SameText(VRef.CompName, VLabel.Name) and (VRef.TableName <> '') then
       begin
-        AddShown(VRef.TableName, VRef.Column, NormaliseCaption(VLabel.Value), ExtractFileName(pForm.FileName) + ' ' + VLabel.Name);
+        AddShown(VRef.TableName, VRef.Column, NormaliseCaption(VLabel.Value), ExtractFileName(pForm.FileName) + ' ' + VLabel.Name,
+          SHOWN_BY_DATASETS);
         FFactSource.Kind := dfkDataset;
         FFactSource.Component := VRef.CompName;
         Observe(VRef.TableName, VRef.Column, COL_DISPLAY_LABEL, NormaliseCaption(VLabel.Value), '');
@@ -3319,7 +3361,7 @@ begin
           FWarnings.Add(Format('%s.%s %s: not stored: "%s" is longer than %d characters (%s)', [VField.TableName,
             VField.FieldName, COL_DISPLAY_LABEL, VOne.Caption, VColumn.MaxLen, VOne.Source]))
         else
-          FactsOf(VField.TableName, VField.FieldName).AddShown(VOne.Caption, VOne.Source,
+          FactsOf(VField.TableName, VField.FieldName).AddShown(VOne.Caption, VOne.Source, VOne.ShownAs,
             MatchStr(CaptionKey(VField, VOne.Caption), VBorrowed));
   end;
 end;
@@ -3514,6 +3556,22 @@ begin
         VValue.Source, Copy(VValue.Value.Replace(#13#10, ' '), 1, WARN_VALUE_LEN)]));
 end;
 
+{ Who states the values that differ: the datasets (persistent fields), the grids, the labels, or forms when they are mixed. }
+function WhoDisagrees(const pValues: TArray<TFactValue>): string;
+var
+  VValue: TFactValue;
+  VWho: string;
+begin
+  Result := '';
+  for VValue in pValues do
+  begin
+    VWho := if VValue.Shown then VValue.ShownAs else SHOWN_BY_DATASETS;
+    if (Result <> '') and (Result <> VWho) then
+      Exit(SHOWN_BY_FORMS);
+    Result := VWho;
+  end;
+end;
+
 { DISPLAY_LABEL by the OQ3 caption rule (DRagLint.FieldRepo.CaptionRule): a real repository caption wins -- a DFM
   label that differs is an unchecked alternative; a default one (empty or the field name) takes the best DFM label
   (BestCaption: most components, then ordinal), the others unchecked. The fact values are normalised and never default
@@ -3551,8 +3609,8 @@ begin
       FWarnings.Add(Format('%s.%s %s: repository caption kept (OQ3): %s says %s', [pFacts.TableName, pFacts.FieldName,
         pColumn.Name, VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN)]))
     else if Length(VValues) > 1 then
-      FWarnings.Add(Format('%s.%s %s: datasets disagree: %s says %s (%d)', [pFacts.TableName, pFacts.FieldName,
-        pColumn.Name, VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN), VValues[VI].Count]));
+      FWarnings.Add(Format('%s.%s %s: %s disagree: %s says %s (%d)', [pFacts.TableName, pFacts.FieldName,
+        pColumn.Name, WhoDisagrees(VValues), VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN), VValues[VI].Count]));
   end;
 end;
 
@@ -4601,8 +4659,25 @@ begin
   end;
 end;
 
+{ pFiles without those that cannot be read; FPlan.Unreadable gets `file: why` for each of these. }
+function TDfmRead.ReadableFiles(const pFiles: TArray<string>): TArray<string>;
+var
+  VFile: string;
+begin
+  Result := nil;
+  for VFile in pFiles do
+    try
+      Form(VFile.Replace('/', PathDelim));
+      Result := Result + [VFile];
+    except
+      on E: Exception do
+        FPlan.Unreadable := FPlan.Unreadable + [VFile + ': ' + E.Message];
+    end;
+end;
+
 function TDfmRead.Execute(const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
 var
+  VFiles: TArray<string>;
   VFile: string;
   VForm: TDfmrForm;
   VDataset: TDfmrDataset;
@@ -4611,8 +4686,11 @@ var
 begin
   FPlan := Default(TDfmrPlan);
   FPlan.ChangeSet.Direction := fdDfmToRepo;
+  VFiles := pFiles;
+  if FSkipUnreadable then
+    VFiles := ReadableFiles(pFiles);
   FFiles := nil;
-  for VFile in pFiles do
+  for VFile in VFiles do
     FFiles := FFiles + [VFile.Replace('/', PathDelim)]; // a forward-slash --dfm names the file like a backslash one
   LoadRows;
   LoadCrossTable;
@@ -4638,10 +4716,11 @@ begin
     FWarnings.Add(Format('the repository is schema %d: the fields of %d datasets with no table are not read (run repo ' +
       'migrate --apply)', [RepoSchemaVersion(FRepo), FHomesLeftOut]));
   if (pDataset <> '') and (Length(FPlan.Datasets) = 0) then
-    raise EDfmReadError.CreateFmt('no dataset %s in the DFM', [pDataset]);
+    raise EDfmReadError.CreateFmt('no dataset %s in the DFM%s', [pDataset,
+      if FPlan.Unreadable = nil then '' else '; not read: ' + string.Join('; ', FPlan.Unreadable)]);
   for VFile in FFiles do
     ReadShown(Form(VFile), pDataset);
-  PlanAll(pFiles, pDataset = '');
+  PlanAll(VFiles, pDataset = '');
   if Assigned(GPlanExtension) then
     GPlanExtension(Self); { v156 GCR-2: the LIN-2 call line (DRagLint.FieldRepo.DfmReadDerived registers) }
   UncheckOffered;
@@ -4660,7 +4739,8 @@ begin
   Result := FPlan;
 end;
 
-function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset, pCharset: string): TDfmrPlan;
+function RunDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset, pCharset: string; pSkipUnreadable: Boolean;
+  const pOwnQueries: TArray<string>): TDfmrPlan;
 var
   VRead: TDfmRead;
 begin
@@ -4668,10 +4748,23 @@ begin
     raise ERepoError.CreateFmt('the repository is schema %d: run repo migrate first', [RepoSchemaVersion(pRepo)]);
   VRead := TDfmRead.Create(pRepo, pCharset);
   try
+    VRead.SkipUnreadable := pSkipUnreadable;
+    VRead.OwnQueries := pOwnQueries;
     Result := VRead.Execute(pFiles, pDataset);
   finally
     VRead.Free;
   end;
+end;
+
+function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset, pCharset: string): TDfmrPlan;
+begin
+  Result := RunDfmRead(pRepo, pFiles, pDataset, pCharset, False, nil);
+end;
+
+function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; const pCharset: string;
+  const pOwnQueries: TArray<string>): TDfmrPlan;
+begin
+  Result := RunDfmRead(pRepo, pFiles, pDataset, pCharset, True, pOwnQueries);
 end;
 
 function TableFieldsOf(pRepo: TFDConnection; const pTable: string): TArray<TFrSelectionField>;

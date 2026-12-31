@@ -48,11 +48,11 @@ uses
   DRagLint.Lint.GeneratedCode,
   DLT.Engine,
   DLT.Paths,
+  DLT.SharedFixture,
   DLT.WorkDir;
 
 const
   HIT_MARK    = '// HIT';
-  LIB_DIR     = 'lib';
   SHOWN_CHARS = 300;
 
 /// <summary>The lines of a lint-all --json answer (a bare array) that report pFile, as a sorted comma list.</summary>
@@ -82,34 +82,15 @@ end;
 // positive-control: assignment-narrows, concat-in-loop, doc-drift, dpr-declares-routine, feature-envy
 procedure TDLTV270FpHarv27ATest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin
-  var Work: string:= TDLWorkDir.New('v270fpharv27a');
-  try
-    var Src: string:= TPath.Combine(Work, 'src');
-    TDirectory.Copy(TDLPaths.Repo('tests\lint-project\' + pFolder), Src);
-    var Cfg: string:= TPath.Combine(Work, 'empty.json');
-    TFile.WriteAllText(Cfg, '{}', TEncoding.ASCII);
-    var Db: string:= TPath.Combine(Work, 'm.sqlite');
-    var LibDb: string:= 'none';
-    if TDirectory.Exists(TPath.Combine(Src, LIB_DIR)) then
-    begin
-      LibDb:= TPath.Combine(Work, 'lib.sqlite');
-      var LibSrc: string:= TPath.Combine(Work, LIB_DIR);
-      TDirectory.Move(TPath.Combine(Src, LIB_DIR), LibSrc);
-      TDLEngine.Run(['index', LibSrc, '--db', LibDb, '--library-db', 'none'], Work);
-    end;
-    TDLEngine.Run(['index', Src, '--db', Db, '--library-db', LibDb], Work);
-    var Json: string:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', LibDb, '--json', '--quiet', '--config', Cfg,
-      '--rules-dir', TDLPaths.Repo('rules'), '--rule', pRule], Work).StdOut;
-    var Want: TArray<string>:= nil;
-    var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Src, pFile));
-    for var I: Integer:= 0 to High(Text) do
-      if Text[I].Contains(HIT_MARK) then
-        Want:= Want + [(I + 1).ToString];
-    Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
-    Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
-  finally
-    TDLWorkDir.Drop(Work);
-  end;
+  var Fixture: TDLIndexedFolder:= TDLSharedFixture.LintProject(pFolder);
+  var Json: string:= Fixture.Lint(['--rule', pRule]);
+  var Want: TArray<string>:= nil;
+  var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Fixture.Src, pFile));
+  for var I: Integer:= 0 to High(Text) do
+    if Text[I].Contains(HIT_MARK) then
+      Want:= Want + [(I + 1).ToString];
+  Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
+  Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
 end;
 
 // positive-control: duplicate-code

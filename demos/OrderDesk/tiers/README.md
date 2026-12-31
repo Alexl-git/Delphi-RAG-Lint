@@ -10,6 +10,10 @@ their tests from `orderdesk.sql`; the files in this folder are written by hand.
 | `tests` | tests of the two folders above | drag-lint |
 | this folder | the connection between client and server (HTTP), the database file, the three programs | hand |
 
+The data services of the server also list and delete rows (`--list-delete`), for example
+`List('WHERE CITY = :CITY ORDER BY NAME', ['Oslo'], Rows)` and `Delete(Row)`. `Test.ListDelete.pas` calls both; the
+client and the protocol between the two do not use them.
+
 `uRowServer.pas` and `uRowClient.pas` are the two ends of the connection, `uRowHandler.pas` answers one request.
 
 ## You need
@@ -53,7 +57,7 @@ Run this in a copy of the folder. Without `--apply` a command only shows what it
 drag-lint repo init --repo orderdesk.dlrepo
 drag-lint repo seed-fb --ddl orderdesk.sql --repo orderdesk.dlrepo --apply
 drag-lint repo gen-orm --repo orderdesk.dlrepo --code-dir shared --base-units on --save --apply
-drag-lint repo gen-dataservice --repo orderdesk.dlrepo --code-dir shared --server-dir server --apply
+drag-lint repo gen-dataservice --repo orderdesk.dlrepo --code-dir shared --server-dir server --list-delete --apply
 drag-lint repo gen-orm-tests --repo orderdesk.dlrepo --tests-dir tests --apply
 ```
 
