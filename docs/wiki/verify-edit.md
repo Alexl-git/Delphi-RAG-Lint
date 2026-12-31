@@ -55,7 +55,7 @@ DelphiLSP needs the project's `<Project>.delphilsp.json`. RAD Studio writes it w
 | `--delphi-lsp-config <file>` | use this settings file |
 | `--db <file>` | the project's index; default: the project's own |
 | `--max-dependants <n>` | check at most n dependants (default 40; 0 = the unit only) |
-| `--timeout-ms <n>` | longest wait without an answer (default 60000); DelphiLSP always gets at least 30 s to start |
+| `--timeout-ms <n>` | longest wait without an answer (default 60000); DelphiLSP always gets at least 30 s to start; a value below 1 or not a whole number is refused (exit code 2) |
 | `--stdin` | answer many requests with one DelphiLSP, see below |
 | `--json` | one JSON object: `verdict`, `exitCode`, `coverage`, `reasons`, `errors`, `checked`, `notChecked`, `notes`, `warm`, times |
 | `--delphi-lsp <exe>`, `--delphi-lsp-bits 32\|64` | another DelphiLSP.exe |

@@ -60,7 +60,7 @@ uses
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
-  DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
+  DRagLint.CLI.JsonGuard, DRagLint.CLI.Unreadable, DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
   DRagLint.Sql.StoppableFunctions, { instr, replace and trim on a long value, inside the time cap }
   DRagLint.Sql.Deadline,           { LIKE, GLOB and every other call that nothing can stop }
   FireDAC.Phys.SQLiteWrapper;
@@ -169,6 +169,29 @@ begin
   Writeln(ErrOutput, 'Usage: drag-lint sql --query "SELECT ..." --db <file.sqlite> [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]');
   Writeln(ErrOutput, '       drag-lint sql --file <q.sql>       --db <file.sqlite> [--json] [--limit N | --max-rows N] [--timeout-ms N]');
   Writeln(ErrOutput, 'Read-only: ONE SELECT. ATTACH, PRAGMA, DDL and every write are refused by an sqlite3 authorizer.');
+end;
+
+{ The sentence of a statement that the time cap stopped. }
+function StoppedText(pTimeoutMs: Integer; const pCap: string): string;
+begin
+  Result:= System.SysUtils.Format('stopped after %s s, no complete answer -- %s', [FormatFloat('0.###', pTimeoutMs / MSecsPerSec, TFormatSettings.Invariant), pCap]);
+end;
+
+{ 2.17: what --json writes to stdout for a stopped statement; empty output read as "no rows". Without `rows` on purpose: an
+  empty list would read the same. }
+function NoAnswerJson(const pDb, pMessage: string; pTimeoutMs: Integer): string;
+begin
+  var Doc:= TJSONObject.Create;
+  try
+    Doc.AddPair('schema', 'sql/1');
+    Doc.AddPair('db', pDb);
+    Doc.AddPair('error', 'time-cap');
+    Doc.AddPair('message', pMessage);
+    Doc.AddPair('timeout_ms', TJSONNumber.Create(pTimeoutMs));
+    Result:= Doc.ToJSON;
+  finally
+    Doc.Free;
+  end;
 end;
 
 function DoSql(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@02fa, method-too-long@c951, too-many-exit-points@be02, cognitive-complexity@734a -- REVIEWED 2026-12-26 W5-3: 307 lines, cyclomatic 46 and cognitive 66 after the merge of two changes, the reason stands; REVIEWED 2026-12-15 SQL-CRASH: cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 297 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
@@ -334,7 +357,13 @@ begin
       try
         try
           Guard:= TSqlGuard.Create(Conn, TimeoutMs);
-          Deadline:= TSqlDeadline.Create(Cardinal(TimeoutMs) + DEADLINE_GRACE_MS, 'ERROR: stopped -- ' + Guard.CapMessage, EXIT_STOPPED);
+          var CapText: string:= StoppedText(TimeoutMs, Guard.CapMessage);
+          Deadline:= TSqlDeadline.Create(Cardinal(TimeoutMs) + DEADLINE_GRACE_MS, 'ERROR: ' + CapText, EXIT_STOPPED,
+            procedure { stdout is held in two files until the command ends (Unreadable inside JsonGuard): the end of the process would throw them away }
+            begin
+              if UseJson then Writeln(NoAnswerJson(DbPath, CapText, TimeoutMs));
+              EndJsonGuard(EndReadWatch(EXIT_STOPPED));
+            end);
           { SQLite asks the guard between its steps, never inside a function: one instr on a long value ran past the cap. }
           var Native: TSQLiteDatabase:= TObject(Conn.CliObj) as TSQLiteDatabase;
           Functions:= TStoppableSqlFunctions.Create(Native, Native.Limits[LIMIT_LENGTH],
@@ -452,6 +481,7 @@ begin
     { ---- failure ---------------------------------------------------------- }
     if Failure <> '' then
     begin
+      if TimedOut then Failure:= StoppedText(TimeoutMs, Failure);
       if Refused then
       begin
         { A time cap and an authorizer denial are DIFFERENT answers and must not
@@ -459,7 +489,7 @@ begin
           "drag-lint sql is read-only" sends them looking for a write they never
           wrote. }
         if TimedOut then
-          Writeln(ErrOutput, 'ERROR: stopped -- ', Failure)
+          Writeln(ErrOutput, 'ERROR: ', Failure)
         else
         begin
           Writeln(ErrOutput, 'ERROR: refused -- ', Failure);
@@ -472,6 +502,7 @@ begin
         Writeln(ErrOutput, System.SysUtils.Format(
           'Run "drag-lint schema --db %s --format json" for the real tables, columns and their allowed values.', [DbPath]));
       end;
+      if TimedOut and UseJson then Writeln(NoAnswerJson(DbPath, Failure, TimeoutMs));
       { GitHub #17 (owner ruling 1.52): a query stopped by the time cap produced NO answer --
         exit 2, the convention's "nothing was answered" code (docs\AI-USAGE.md, exit-code table),
         never 1, which a script reads as "nothing matched". }

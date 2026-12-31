@@ -48,9 +48,13 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4fs6pb');
   TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', Fx.P('no-defaults.json'));
   try
-    TS6Play.BitsGuard(TS2.Exe, procedure(const pName: string; pOk: Boolean; const pDetail: string)
+    { on a full machine DelphiLSP.exe needs more than the 30 s of a session: the whole script again, with the same limits }
+    FRec.Timed('LspProxyBitsGuard', procedure(pPart: TC4Rec)
       begin
-        FRec.Add(pName, pOk, pDetail);
+        TS6Play.BitsGuard(TS2.Exe, procedure(const pName: string; pOk: Boolean; const pDetail: string)
+          begin
+            pPart.Add(pName, pOk, pDetail);
+          end);
       end);
   finally
     TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', '');

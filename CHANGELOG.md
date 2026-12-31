@@ -5,6 +5,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.17.0 -- unreleased
 
+### Command line
+- **An empty value is refused**, for example `--members ""`: exit code 3 (`repo` commands 1), and the message names the option. Before, the empty value was dropped and the option behind it became the value. `--enable ""` and `--disable ""` still mean none.
+- **`check-init --max-seconds` keeps its limit** for a field with many readers. One walk over the callers did not look at the clock and took more than a second longer on a large index.
+- **`lint-all --jobs` leaves no scan process behind** when it is ended at the moment it starts one.
+- **`sql` stopped by its time cap** says `stopped after 10 s, no complete answer` (exit code 2 as before). With `--json`, stdout now has an object with `error` and
+  `message` and no `rows`; it was empty, which a script could read as "no rows".
+- **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.
+  A `--wait` that is no whole number is an error (exit code 3); it also meant 5 seconds.
+- **A time of 0 is refused**, also a negative one or a word: `ide-release --seconds` and `--timeout-ms` of `verify-edit`, `verify-index` and `typefacts`. Before, the default time was used without a word.
+
 ### Forms
 - **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
   becomes as large as its controls need when there is room around it, and what stands behind it moves. A control that fills the rest gives at most a quarter of its size.
@@ -14,6 +24,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Explorer
 - The start page names the main window again when the program file opens it with `TMainForm.Create(nil).ShowModal`. 2.16.0 left it out.
 
+### Fewer wrong findings
+- `form-unit-not-marked`: a `.dproj` that marks no form at all, beside a `.dpr` that marks them, is a generated file and is passed over. A mark that is missing in the `.dpr` is always
+  reported. A program with a single form whose `.dproj` lost that mark is no longer reported: it looks the same as a generated file.
+- `nested-try-depth` is silent for resources in a row (create, `try .. finally`, create, `try .. finally`).
+- `used-unit-not-resolvable` knows the units of `designide.dcp`, for example `DockForm`.
+- `unit-missing-from-uses` knows the values of an enumeration inside a class, and a `with` statement in the initialization part.
+- `stat-gated-destructive` no longer joins a file check with a deletion in another anonymous method. `double-free`: `TryGetValue` of a library class refills the variable.
+- `thread-not-waited-for` (off by default) knows a list of threads that is waited for. It now also reports a thread that waits without a limit for another program.
 ### Field repository
 - **A lock on one record (`repo gen-dataservice --row-lock`).** While one user edits a record, another can read it but not save it, and reads who has it. The lock ends with Save and
   Exit, with Cancel, or by itself after 15 minutes without a sign of life; an admin can remove it when your program or the database knows that the station is gone. Records that belong to the

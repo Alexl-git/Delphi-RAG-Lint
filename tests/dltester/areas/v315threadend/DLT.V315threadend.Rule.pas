@@ -25,7 +25,8 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>lint-all reports each marked line of the unit and no other: handles closed or dropped, a wait with a time limit, threads that free
     /// themselves without a counter, anonymous threads, tasks without Wait; silent where somebody waits, also by a flag the thread sets last, counts,
-    /// terminates or takes the thread over.</summary>
+    /// terminates or takes the thread over. uGathered: a thread added to an array with + is waited for when the array is. uOutside: a wait without a
+    /// limit for a thread that waits for another program without one.</summary>
     /// <param name="pUnit">The unit.</param>
     [Test]
     [TestCase('handles', 'uHandles')]
@@ -35,6 +36,8 @@ type
     [TestCase('channel', 'uChannel')]
     [TestCase('session', 'uSession')]
     [TestCase('flags', 'uFlags')]
+    [TestCase('gathered', 'uGathered')]
+    [TestCase('outside', 'uOutside')]
     procedure MarkedLinesOnly(const pUnit: string);
     /// <summary>A message says why nobody waits, what can happen and what to do.</summary>
     [Test] procedure MessagesSayWhatAndHow;
@@ -59,7 +62,7 @@ const
   AREA = 'v315threadend';
   FIXTURE = 'tests\lint-project\threadends';
   RULE = 'thread-not-waited-for';
-  UNITS: array[0..6] of string = ('uChannel', 'uFlags', 'uHandles', 'uObjects', 'uPumps', 'uSession', 'uTasks');
+  UNITS: array[0..8] of string = ('uChannel', 'uFlags', 'uGathered', 'uHandles', 'uObjects', 'uOutside', 'uPumps', 'uSession', 'uTasks');
   MARK_HIT = '// HIT';
 
 { A sorted list, each entry once, as one text. }
@@ -153,7 +156,7 @@ end;
 
 procedure TDLTV315ThreadEndRuleTest.WithoutIndex;
 const
-  ALONE: array[0..4] of string = ('uFlags', 'uHandles', 'uTasks', 'uPumps', 'uSession');
+  ALONE: array[0..6] of string = ('uFlags', 'uGathered', 'uHandles', 'uTasks', 'uOutside', 'uPumps', 'uSession');
 var
   Texts: string;
 begin
@@ -216,7 +219,8 @@ begin
       var Line: string:= Format('%s:%.4d', [M.Groups[1].Value, StrToInt(M.Groups[2].Value)]);
       if not Lines.Contains(Line) then Lines.Add(Line);
     end;
-    Assert.AreEqual(MarkedLines(TArray<string>.Create(UNITS[0], UNITS[1], UNITS[2], UNITS[3], UNITS[4], UNITS[5], UNITS[6])), Joined(Lines));
+    Assert.AreEqual(MarkedLines(TArray<string>.Create(UNITS[0], UNITS[1], UNITS[2], UNITS[3], UNITS[4], UNITS[5], UNITS[6], UNITS[7],
+      UNITS[8])), Joined(Lines));
   finally
     Lines.Free;
   end;

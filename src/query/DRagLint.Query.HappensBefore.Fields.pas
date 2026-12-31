@@ -757,6 +757,12 @@ begin
       Seen.Add(pUse.Site.RoutineId);
       while Work.Count > 0 do
       begin
+        { 2.17: one walk reads the callers of hundreds of routines, more than a second past the cap }
+        if HbTimeUp then
+        begin
+          FExhausted:= True;
+          Exit;
+        end;
         var Cur:= Work.Dequeue;
         for var C in CallersOf(Cur) do
         begin
@@ -865,6 +871,7 @@ begin
         Reached.Add(W);
         while (Work <> nil) and (Reached.Count <= FMax * WALK_FACTOR) do
         begin
+          if HbTimeUp then Exit(''); { a walk that was cut says nothing about who calls the writer }
           var Cur:= Work[High(Work)];
           SetLength(Work, Length(Work) - 1);
           for var C in CallersOf(Cur) do

@@ -78,6 +78,12 @@ Exit codes: `0` success; `2` usage error (no query, both sources, more than one
 statement, missing or absent `--db`) or the query hit the time cap; `1` the query
 was refused or failed in SQLite.
 
+A query that is stopped has **no complete answer**. stderr says
+`ERROR: stopped after 10 s, no complete answer -- ...` and names `--timeout-ms`. With
+`--json`, stdout holds an object with `error` = `time-cap`,
+`message` and `timeout_ms`, and no `rows` (2.17; before, stdout was empty). A script must
+check the exit code or `error` before it reads empty output as "no rows".
+
 ## Know the columns before you write the query
 
 Table names are discoverable; **semantics are not**. Ask first:

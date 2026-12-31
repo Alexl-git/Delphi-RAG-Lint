@@ -45,6 +45,18 @@ const
   { TThreadPool.Destroy waits for its workers, in the class destructor of System.Threading }
   MSG_TASK = '%s: %s. When the program ends first, the thread pool waits for the task only in the finalization of System.Threading, after this unit was ' +
     'finalized: the program hangs that long, and the task uses what is freed. %s';
+  MSG_OUTSIDE = '%s: %s. This program does not end before the other one has ended. %s';
+
+{ The message for the kind of gap. }
+function MessageFor(pGap: TThreadGap): string;
+begin
+  case pGap of
+    tgTask: Result:= MSG_TASK;
+    tgOutside: Result:= MSG_OUTSIDE;
+  else
+    Result:= MSG_THREAD;
+  end;
+end;
 
 { Teaches pClasses a class of another unit of the project. pFiles: the unit itself, then each unit read so far. A base class need be in
   reach only of the unit of its descendant. }
@@ -84,7 +96,7 @@ begin
     Files.Add(pUnit.Ctx.FileId);
     Classes.Learn(pUnit);
     for var Thread: TLooseThread in LooseThreads(pUnit, Classes) do
-      pOut.Add(pUnit.Finding(RULE_THREAD_ENDS, V210_WARNING, Format(if Thread.Gap = tgTask then MSG_TASK else MSG_THREAD,
+      pOut.Add(pUnit.Finding(RULE_THREAD_ENDS, V210_WARNING, Format(MessageFor(Thread.Gap),
         [Thread.Starter, GapText(Thread), RepairText(Thread)]), Thread.Place));
   finally
     Classes.Free;

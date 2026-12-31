@@ -17,6 +17,7 @@ delphi-plugin\DragLint.Plugin.LspClient.Transport.pas	1	appends to the plugin lo
 index\DRagLint.Index.NonUnit.pas	1	the first 8 KB of an include, to see whether it is C; the walk opens the file again and says what is wrong
 index\DRagLint.Index.RepoCopy.pas	1	hash of a copied index database
 lint\DRagLint.Lint.AncestorNotInProject.pas	1	a reader over the bytes of ReadFormBytes, which uses the shared reader
+lint\DRagLint.Lint.ProjectChecks.pas	1	the unit list of a compiled package (.dcp, no source file); one that another program holds proves nothing
 lint\DRagLint.Lint.ScanShard.pas	1	the findings an own scan process of this run wrote; a file that cannot be read ends the run with its name
 lsp\DRagLint.LSP.Proxy.pas	1	appends to the trace file
 pipemod\DRagLint.PipeMod.CsvText.pas	1	table data; the job names a table it cannot read

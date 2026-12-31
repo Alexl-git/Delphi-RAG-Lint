@@ -1192,6 +1192,8 @@ begin
   Opts.Json:= pArgs.AsJson or SameText(pArgs.Format, 'json');
   try
     Opts.TimeoutMs:= FlagInt('--timeout-ms');
+    if (Opts.TimeoutMs = 0) and FlagValue('--timeout-ms', Text) then
+      raise ETypeFactsUsage.Create('--timeout-ms must be a whole number of milliseconds, 1 or more, got: ' + Text);
     Opts.MaxSites:= FlagInt('--max-sites');
     Opts.BudgetS:= FlagInt('--budget-s');
     Opts.InFlight:= FlagInt('--in-flight');

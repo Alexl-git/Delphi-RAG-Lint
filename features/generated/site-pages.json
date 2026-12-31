@@ -732,8 +732,8 @@
     "version": "2.11.0"
   },
   "features/ide-release.md": {
-    "hash": "4904f5ebf49035701cda03d4c37c246e69e371d349cee22ea1e8697f9e7b5e40",
-    "version": "2.11.0"
+    "hash": "810a8ef139231f8101d07b544ffce7ce992a1ce977c0a0e73fa834d015188fb2",
+    "version": "2.16.0"
   },
   "features/ide-theme-and-fonts.md": {
     "hash": "fd6d24205f1729ef5d54876b732c04db90c829f0fb9a3ec3643133ba82c730e2",
@@ -828,8 +828,8 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "471e92bfea4b04ad8a9fcb1ee6ea15495236609723640e9357bf1a252bbe4f9c",
-    "version": "2.14.0"
+    "hash": "0413aa5442d6af93783c73423351f1d1ed73ff953917879405247ef231026d61",
+    "version": "2.16.0"
   },
   "features/lint-buffer-unsaved.md": {
     "hash": "e6cac732d66112fbc724535b9bd06cbed5bcf5a277bdda0abe6f605bbd784b51",
@@ -856,8 +856,8 @@
     "version": "2.11.0"
   },
   "features/lint-rules-166.md": {
-    "hash": "a5c145bc597b5db43d8d16c0e79b28c67def1ea027b52ecaeb1ecda1473b80bf",
-    "version": "2.12.0"
+    "hash": "ff27e057a5cdeceb7262dab0a84ffe5057ad5fb79a7ea609b8e4636f86adcc80",
+    "version": "2.16.0"
   },
   "features/lint-rules-167.md": {
     "hash": "c60ccee6fbf993adb14596e1b7afbcaef48c2aa0dcdea152b14147fea78ce30d",
@@ -1512,8 +1512,8 @@
     "version": "2.9.0"
   },
   "features/thread-not-waited-for.md": {
-    "hash": "5c65f9c3833e9a5a9e818a36519b9fb8125c068612cb567c52192a978c7991f1",
-    "version": "2.15.0"
+    "hash": "60d3aac1abc2534e03394c74c2713108d95b5585a92309816855d11f0e087772",
+    "version": "2.16.0"
   },
   "features/thread-safety-rules.md": {
     "hash": "5799d575347a258867ec65ffb54b61e48f18c9c36fd73b8618f763a74e026fd3",
@@ -1560,8 +1560,8 @@
     "version": "2.15.0"
   },
   "features/unit-missing-from-uses.md": {
-    "hash": "45ab1902fddf43c72bb6bcda078acb9a11037701a6646b6b8b8e92715abbb27b",
-    "version": "2.8.0"
+    "hash": "80a3035c1ca83b98010d5b090b1f00062ad618537339ca25f9b3ddd6fda280bd",
+    "version": "2.16.0"
   },
   "features/unit-test-stub-symbol.md": {
     "hash": "c180509d961cbb0e9a6677b5b5176bbbfb632332fd90ebffefd391d776a5c533",
@@ -1608,8 +1608,8 @@
     "version": "2.14.0"
   },
   "features/v151-dfma-rules.md": {
-    "hash": "a83b70c9310f998fad40b71c0564d8d0e31669e859bccac8dd5e162afc40b4a4",
-    "version": "2.14.0"
+    "hash": "3202dfff3d94ef655edb9c4104bc94ed5fc8e0d9aec450e96ac620a1609dae21",
+    "version": "2.16.0"
   },
   "features/v151-dfmb-rules.md": {
     "hash": "69a28129a00f62c7dc325b77c45d299572ed23b17d668baedfd7171cd0767f85",
@@ -2104,8 +2104,8 @@
     "version": "2.13.0"
   },
   "features/verify-edit.md": {
-    "hash": "f3b5ae630c5779b09916120678405817894f178206293dcc0c1b4146c7e0120a",
-    "version": "2.4.0"
+    "hash": "1463ba44ed11a29c7b88b2a69e297be2f9e227812ae090e40ee19af1231be35f",
+    "version": "2.16.0"
   },
   "features/vscode-extension.md": {
     "hash": "93f08e8c497ca64ee868b4a9f9604b9c128fba3c85391d7387bcd5c81ac674d7",
