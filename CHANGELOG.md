@@ -9,8 +9,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Changed exit code, check your scripts:** `lint --fix --apply` and `lint-all --fix --apply` end with **1 instead of 0** when a change was refused or left out:
   a refused rename, a repair that is not proved, a file left out by the build check. The texts are the same. A script that reads 0 as "ran to its end" must now
   accept 1 too. A preview without `--apply` ends as before.
-- **Changed exit code:** `document --apply` and `document-all --apply` end with **1 instead of 0** when they refused a comment (`REFUSED ...`: the stored block names
-  something this index cannot see). The other comments are written. `document --project --apply --reindex` and "Auto-Document Whole Project" in RAD Studio read the
+- **Changed exit code, check your scripts:** `document --apply` and `document-all --apply` now end with **1 instead of 0** when at least one comment was refused
+  (`REFUSED ...`: the stored block names something this index cannot see). All other comments are written, as before. A script that stops at every code other than 0
+  now stops here: accept 1 as "written, with refusals". Without `--apply` the code stays 0. `document --project --apply --reindex` and "Auto-Document Whole Project" in RAD Studio read the
   index again after such a run too; before, a partly refused run left the index with old line numbers.
 - **All files or none:** when a write fails in the middle of a change of several files (disk full, file held by another program), the files written before get their
   old text back: `error[write-failed]`, exit code 2. If one cannot be put back, the message names it and the exit code is 3. Before, the first files stayed changed.
