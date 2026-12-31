@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV316ArgumentsTest.CommandWithAWord_StillReadsIt
+TDLTV316ArgumentsTest.IndexPath_ForwardSlashes_MakesTheFolder
+@TDLTV316ArgumentsTest.StrayWord_IsRefused
+	.document
+	.info
+	.lint-all
+	.rename
+	.usages
+TDLTV316ArgumentsTest.StrayWord_Json
+TDLTV316RefusedTest.Plugin_ReadsTheExitCode
+TDLTV316RefusedTest.PreviewAndWrittenRepair_EndWithZero
+TDLTV316RefusedTest.RefusedRename_EndsWithOne
+@TDLTV316RefusedTest.WriteProtected_IsRefused
+	.allow
+	.document
+	.lint
+	.lint json
+TDLTV316RefusedTest.WriteProtected_NothingIsHalfWritten
+TDLTV316RefusedTest.WriteProtected_WithBuildCheck
+TDLTV316UndoTest.ChangedSince_IsKept
+TDLTV316UndoTest.Document
+TDLTV316UndoTest.FontReplace
+TDLTV316UndoTest.Rename

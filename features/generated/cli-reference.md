@@ -3842,7 +3842,7 @@ Described in [Type at Cursor](../../docs/wiki/Type-at-Cursor.md).
 
 ### undo-change
 
-Takes back the last change that format-method or lint --fix wrote to a file.
+Takes back the last change that a repair, a rename, document, font-replace or format-method wrote to a file.
 
 ```text
 drag-lint undo-change --in <U.pas> [--json]

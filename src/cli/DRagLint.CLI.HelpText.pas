@@ -1240,7 +1240,7 @@ begin
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
   Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
   Writeln('  drag-lint undo-change        --in <U.pas> [--json]');
-  Writeln('                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
+  Writeln('                               takes back the last change that format-method, rename, document, font-replace (with --apply) or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
   Writeln('                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.');
   Writeln('                               The copies are kept in %LOCALAPPDATA%\drag-lint\last-change. --json: schema undo-change/1.');
   Writeln('                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.');
@@ -3444,7 +3444,7 @@ begin
   if pVerb = 'undo-change' then
   begin
     Writeln('  drag-lint undo-change        --in <U.pas> [--json]');
-    Writeln('                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
+    Writeln('                               takes back the last change that format-method, rename, document, font-replace (with --apply) or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
     Writeln('                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.');
     Writeln('                               The copies are kept in %LOCALAPPDATA%\drag-lint\last-change. --json: schema undo-change/1.');
     Writeln('                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.');

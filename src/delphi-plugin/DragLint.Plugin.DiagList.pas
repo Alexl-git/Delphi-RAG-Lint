@@ -292,6 +292,22 @@ function DiagSetSignature(const ADiags: TArray<TDragLintDiagnostic>): Cardinal;
 /// </remarks>
 function AutofixSummary(const AOutput: string): string;
 
+/// <summary>The line of a failed run that says why: the engine's own error or refusal line, else the first line with text.</summary>
+/// <param name="pOutput">Full stdout+stderr of the run.</param>
+/// <returns>The first line that starts with error[, REFUSED, ERROR or FATAL; without one the first line that is not blank and not
+/// the '(loaded defaults' banner; '' for no output.</returns>
+/// <remarks>The notes of `lint` come before the reason, so the first line alone hid it.</remarks>
+function FailureLine(const pOutput: string): string;
+
+/// <summary>What a finished repair (`lint --fix --apply`, `uses-fix`) tells the user.</summary>
+/// <param name="pExit">The exit code. Since engine 2.16 it is 1 also when the engine did not write a change it was asked for, such as
+/// a refused rename; older engines gave 0 for that.</param>
+/// <param name="pSummary">AutofixSummary or UsesFixSummary of the output; '' when there is none.</param>
+/// <param name="pOutput">Full stdout+stderr of the run.</param>
+/// <param name="pFailed">False when the run came to its end: exit code 0, or 1 with a summary.</param>
+/// <returns>The summary of a run that came to its end; 'FAILED (exit N): reason' for one that did not.</returns>
+function FixRunSummary(pExit: Integer; const pSummary, pOutput: string; out pFailed: Boolean): string;
+
 /// <summary>The engine's notice that a lint run could not bring its index up to date first.</summary>
 /// <param name="pOutput">Full stdout+stderr of a `lint` / `lint-all` run.</param>
 /// <returns>The notice from 'stale-index' to the end of its line (what is read, what remains), or '' when the index was up to date
@@ -598,6 +614,30 @@ begin
   E:= Result.IndexOfAny([#13, #10]);
   if E >= 0 then Result:= Result.Substring(0, E);
   Result:= Result.Trim;
+end;
+
+function FailureLine(const pOutput: string): string;
+const
+  REASONS: array[0..3] of string = ('error[', 'REFUSED', 'ERROR', 'FATAL');
+begin
+  Result:= '';
+  for var Line: string in pOutput.Split([#13#10, #10]) do
+  begin
+    var Text: string:= Line.Trim;
+    if (Text = '') or Text.StartsWith('(loaded defaults') then Continue;
+    for var Reason: string in REASONS do
+      if Text.StartsWith(Reason) then Exit(Text);
+    if Result = '' then Result:= Text;
+  end;
+end;
+
+function FixRunSummary(pExit: Integer; const pSummary, pOutput: string; out pFailed: Boolean): string;
+const
+  EXIT_NOT_ALL_WRITTEN = 1;
+begin
+  pFailed:= (pExit <> 0) and ((pExit <> EXIT_NOT_ALL_WRITTEN) or (pSummary = ''));
+  if pFailed then Exit(Format('FAILED (exit %d): %s', [pExit, FailureLine(pOutput)]));
+  Result:= if pSummary = '' then 'finished, but the engine printed no autofix summary' else pSummary;
 end;
 
 function NotReindexedNotice(const pOutput: string): string;

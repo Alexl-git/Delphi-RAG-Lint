@@ -2022,15 +2022,26 @@ begin
   Touched:= 0;
   { 2.1 F01: the edits are applied in memory by ApplyInMemory -- the very routine
     --preview-json reports from -- and only written here. }
+  var Paths: TArray<string>:= nil;
+  var Olds: TArray<TBytes>:= nil;
+  var News: TArray<TBytes>:= nil;
   for var R: TTextEditFileResult in ApplyInMemory(AEdits, False, ASkippedEdits) do
   begin
     { Nothing survived validation for this file: leave it exactly as found --
       no backup, no rewrite, not counted. }
     if (not R.Exists) or (R.Applied = 0) then Continue;
-    { The .bak waits until something changed; OldBytes holds the original. }
-    if AWriteBackups then KeepBackup(R.Path, R.OldBytes);
-    FailWriteForTests(Touched + 1, R.Path);
-    TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText, R.Path));
+    Paths:= Paths + [R.Path];
+    Olds := Olds + [R.OldBytes];
+    News := News + [R.Fmt.Encode(R.NewText, R.Path)];
+  end;
+  { 2.16: a text that a file cannot hold (Encode) and a write-protected file refuse the change before its first byte }
+  RequireWritable(Paths);
+  for var I: Integer:= 0 to High(Paths) do
+  begin
+    { The .bak waits until something changed; it holds the original. }
+    if AWriteBackups then KeepBackup(Paths[I], Olds[I]);
+    FailWriteForTests(Touched + 1, Paths[I]);
+    TFile.WriteAllBytes(Paths[I], News[I]);
     Inc(Touched);
   end;
   Result:= Touched;

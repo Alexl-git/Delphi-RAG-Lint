@@ -2835,6 +2835,14 @@ end;
 { 2.4 DLAUTOFIX24: the FixOwnerKey of every targeted finding an edit of AEdits belongs to -- an OWNED edit names
   its finding; an unowned one (naming, doc-drift, raise-bare-exception, the per-file fixers) is matched by
   (file, line) to the fixable findings, as the --json rows have always done. }
+{ How many multi-project renames were planned and then dropped. }
+function DroppedRenames(const APlans: TArray<TTargetPlan>): Integer;
+begin
+  Result:= 0;
+  for var Plan: TTargetPlan in APlans do
+    if Plan.Decision = rdDropped then Inc(Result);
+end;
+
 { 2.12 FMT312: the files a fix is about to rewrite, for undo-change. }
 function FilesOfEdits(const AEdits: TArray<TTextEdit>): TArray<TDfmwOutput>;
 begin
@@ -2844,16 +2852,6 @@ begin
   Result:= FilesBefore(Files);
 end;
 
-{ The fix is written by now: a store that cannot be written costs the undo, not the fix. }
-procedure KeepForUndo(const ABefore: TArray<TDfmwOutput>);
-begin
-  try
-    RememberWhatChanged(ABefore);
-  except
-    on E: Exception do
-      Writeln(ErrOutput, 'drag-lint: note: undo-change will not know this fix: ', E.Message);
-  end;
-end;
 
 function FixEditedKeys(const AEdits: TArray<TTextEdit>; const ATargeted: TArray<TLintFinding>): TDictionary<string, Boolean>;
 begin
@@ -3844,6 +3842,7 @@ begin
       unit, which keeps every line below byte-identical for it. }
     var Rename: TRenameOutcome:= Default(TRenameOutcome);
     var NamingRenames: Integer:= 0; // single-project naming renames of this run (the multi-owner ones are Rename.Applied)
+    NoteFixRefusal(''); { a run in the same process may have left one }
     var NamingRefusals: TArray<string>:= nil; // 2.4 DLAUTOFIX24: the proof's refusal notes, for the possible_reason
 
     { ADF Task 8: doc-drift is store-backed, so its fix cannot be produced by the
@@ -4246,6 +4245,11 @@ begin
       Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_LINT_FIX_RULE + '-refused',
         if LastFixRefusal <> '' then LastFixRefusal else 'no literal to extract at that position'));
     end;
+    { 2.16: --apply ends with 1 when a change it was asked for is not written: a refused or dropped rename, a repair of a stale index,
+      one the unit does not compile with. It ended with 0, which a script reads as "repaired". }
+    var RefusedFix: string:= if FixCount = 0 then LastFixRefusal else '';
+    var LeftUndone: Boolean:= AArgs.Apply and ((Rename.Refusal <> '') or (RefusedFix <> '') or (NamingRefusals <> nil) or (DeclinedOwners <> nil)
+      or (NFStaleTotal + NFSkippedTotal + LooseHeld + DroppedRenames(Rename.Plans) > 0));
     if AArgs.AsJson or SameText(AArgs.Format, 'json') then
     begin
       { Structured per-finding output so an AI orchestrator can drive fixes
@@ -4303,6 +4307,7 @@ begin
               GateRefused:= True;
               FixWrite.State:= fwsRefused;
             end;
+            if Unwritten > 0 then LeftUndone:= True;
           end;
           KeepForUndo(Before);
         end;
@@ -4356,7 +4361,7 @@ begin
         EditedKeys.Free;
       end; // try
       Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply, FixWrite, Edits)); { 2.4 DLAUTOFIX24: stdout stays the array }
-      Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused or Loose.Failed then 1 else 0);
+      Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused or Loose.Failed or LeftUndone or (FixWrite.LeftOut <> nil) then 1 else 0);
     end; // if
     if VerifyExit <> 0 then Exit(VerifyExit);
 
@@ -4378,14 +4383,10 @@ begin
       write). Not "no fixable findings": ORM3 BASICS.PAS previewed 75, the apply
       dropped all 75 on an owner it could not verify, and the IDE said "no
       fixable findings (of 91)" -- the user saw nothing happen (2026-10-16). }
-    var RenameDropped: Integer:= 0;
+    var RenameDropped: Integer:= DroppedRenames(Rename.Plans);
     var DropReason: string:= '';
     for var DP: TTargetPlan in Rename.Plans do
-      if DP.Decision = rdDropped then
-      begin
-        Inc(RenameDropped);
-        if DropReason = '' then DropReason:= DP.Reason;
-      end;
+      if (DP.Decision = rdDropped) and (DropReason = '') then DropReason:= DP.Reason;
     var DropSuffix: string:= if RenameDropped > 0 then Format(', %d rename(s) not written', [RenameDropped]) else '';
 
     { Every naming finding that could have been fixed was lost to a stale index:
@@ -4415,6 +4416,7 @@ begin
     else if (FixCount = 0) and (LooseHeld > 0) then
       Writeln(Format('autofix: nothing written -- %d repair(s): %s', [LooseHeld,
         if Loose.Failed then 'the unit does not compile with them' else 'the unit could not be compiled']))
+    else if AArgs.Apply and (RefusedFix <> '') then Writeln('autofix: nothing written -- ' + RefusedFix)
     else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))'
       + (if HeldCount > 0 then Format('; %d possible fix(es) are written only with --fix-rule <id>', [HeldCount]) else ''))
     else if AArgs.Apply then
@@ -4450,6 +4452,7 @@ begin
       begin
         Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
         if (Touched = 0) and (ApplySkipped > 0) then FixWrite.State:= fwsRefused; { 2.14: the writer said why on stderr; nothing is applied }
+        if ApplySkipped > 0 then LeftUndone:= True;
       end;
       KeepForUndo(Before);
       Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, True, FixWrite, Edits));
@@ -4481,7 +4484,7 @@ begin
     { Other fixes on the line went ahead; the refused rename still has to be
       the last autofix: line the plugin reads. }
     if (FixCount > 0) and (Rename.Refusal <> '') then Writeln('autofix: rename refused -- ' + Rename.Refusal);
-    Exit(if Loose.Failed or (FixWrite.State = fwsRefused) then 1 else 0);
+    Exit(if Loose.Failed or LeftUndone or (FixWrite.State = fwsRefused) or (FixWrite.LeftOut <> nil) then 1 else 0);
   end; // if
 
   { 3: output. Compliance labels (rules\compliance.json): JSON gets a `compliance` object per labelled finding;

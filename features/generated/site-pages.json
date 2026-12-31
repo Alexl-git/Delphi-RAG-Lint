@@ -412,8 +412,8 @@
     "version": "2.11.0"
   },
   "features/document.md": {
-    "hash": "6b55c369603839bb6a79157fa107f6805c1c9ee9f3539ccdbf822481740f126a",
-    "version": "2.8.0"
+    "hash": "18fd67bb9e6b2c9be455f41005d98da244f1bf39c4d47b5a9568e49e78952fba",
+    "version": "2.15.0"
   },
   "features/drag-lint-callers-dockable.md": {
     "hash": "6b2e8a2b6c7238e04e2141189abdbba4f6177496ba46ab2d91fad97e36aad999",
@@ -608,8 +608,8 @@
     "version": "2.13.0"
   },
   "features/font-replace.md": {
-    "hash": "a67767feffc0760c09eb459107e7296e21ee0484d20dc12217eaf943664bc730",
-    "version": "2.14.0"
+    "hash": "1fe52279d2eb5123376a30bc6562fa31f8433d23579312ed139ef39488c018a4",
+    "version": "2.15.0"
   },
   "features/font-report.md": {
     "hash": "c2f70403fdc4335a1b0bc65fbfdb830ccac431a1cef165dafc74653b7c4e0c41",
@@ -840,8 +840,8 @@
     "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "42f17a92db1400e884b3e09f2dc67416e1367fce92443af00ff4a58939dc6119",
-    "version": "2.14.0"
+    "hash": "03bdade3eb812336ac795383b666cdc584a6760358d78ceea7f8bb00c7fff0a7",
+    "version": "2.15.0"
   },
   "features/lint-project.md": {
     "hash": "1d3452f6ac83bc2dc699d2a09b5e2d844709dcf42b703789e20a012d3f06f62c",
@@ -1172,8 +1172,8 @@
     "version": "2.14.0"
   },
   "features/rename-symbol.md": {
-    "hash": "f92476f9482a651a7e3382ea71ac79cbff705d1dda928545631b4c9ccb4b267d",
-    "version": "2.13.0"
+    "hash": "edf30b8c77048f076e641340fc31f076fadf7a25641521ba62b74d4fda9cda4d",
+    "version": "2.15.0"
   },
   "features/rename-unit.md": {
     "hash": "66172e29f9cc98d24452c35c2ad106629f8636259e56a5547efee493ee062f19",
@@ -1428,8 +1428,8 @@
     "version": "2.9.0"
   },
   "features/source-code-page.md": {
-    "hash": "6c842829add3a7263b29d2877dab401890c2ed4b1f13034ba8fcf6d2ff2a4898",
-    "version": "2.14.0"
+    "hash": "0d145e952bde0bd6cdb5c7662d55cf8c1ab6ee8326f44384489bd46b79df9e82",
+    "version": "2.15.0"
   },
   "features/speculative-generality.md": {
     "hash": "565471f0da0b14cddb872b1da704e75557f2ea0ce419b40ab27ecbf187ca4d27",
@@ -1548,8 +1548,8 @@
     "version": "2.7.0"
   },
   "features/undo-change.md": {
-    "hash": "6de9851b3f0e8dc5be58965b4e7c79da335a344bcdd9558253ad0087ff011eb0",
-    "version": "2.13.0"
+    "hash": "7d319e929b1bdece98d7c6d643412096f55c3472883d073de1fa3c390b382bdd",
+    "version": "2.15.0"
   },
   "features/unit-missing-from-uses.md": {
     "hash": "45ab1902fddf43c72bb6bcda078acb9a11037701a6646b6b8b8e92715abbb27b",

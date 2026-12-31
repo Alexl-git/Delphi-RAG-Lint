@@ -15669,10 +15669,10 @@
       "groupId": "refactoring",
       "entry": "undo-change",
       "title": "undo-change",
-      "about": "Takes back the last change that format-method or lint --fix wrote to a file",
+      "about": "Takes back the last change that a repair, a rename, document, font-replace or format-method wrote to a file",
       "wikiPage": "undo-change",
       "usage": "undo-change --in <U.pas> [--json]",
-      "summary": "takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none\nRefused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.\nThe copies are kept in %LOCALAPPDATA%\\drag-lint\\last-change. --json: schema undo-change/1.\nExit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.",
+      "summary": "takes back the last change that format-method, rename, document, font-replace (with --apply) or lint / lint-all --fix --apply wrote to this file: every file of that change, or none\nRefused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.\nThe copies are kept in %LOCALAPPDATA%\\drag-lint\\last-change. --json: schema undo-change/1.\nExit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.",
       "writes": true,
       "params": [
         {

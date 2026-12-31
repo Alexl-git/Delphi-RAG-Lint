@@ -19,3 +19,7 @@ Use it on one symbol or unit; `document-all` covers every indexed unit.
 
 ## Pitfalls
 - Reindex first: the comment is written from what the index holds.
+
+## Take it back
+
+Since 2.16: `drag-lint undo-change --in <U.pas>` gives every file of the change its old bytes ([undo-change](undo-change)); the run prints this command. A write-protected file refuses the change with exit code 2, and nothing is written.

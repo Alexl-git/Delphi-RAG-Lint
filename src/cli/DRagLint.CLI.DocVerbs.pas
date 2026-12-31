@@ -105,6 +105,8 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Storage.SQLite
   , DRagLint.Core.DirWalk { CreateFolderIfMissing }
+  , DRagLint.FieldRepo.DfmWrite { TDfmwOutput }
+  , DRagLint.Refactor.LastChange { undo-change }
   , DRagLint.Lint.Config  // dl:unit DRagLint.Lint.Config accepted -- default_exceptions_unit belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.RuleCatalog
   , DRagLint.Lint.Linter
@@ -226,6 +228,23 @@ const
   DOC_SELFTEST_DAMAGE_ENV = 'DRAGLINT_DOC_SELFTEST_DAMAGE';
   DAMAGE_BANNER           = 'banner';
 
+{ 2.16: undo-change knows a documentation change too. The hint goes to stderr: stdout may be a JSON document. }
+procedure KeepDocsForUndo(const ABefore: TArray<TDfmwOutput>; ATouched: Integer);
+begin
+  if (ATouched = 0) or (ABefore = nil) then Exit;
+  KeepForUndo(ABefore);
+  Writeln(ErrOutput, 'drag-lint: note: take it back with: drag-lint undo-change --in "', ABefore[0].FileName, '"');
+end;
+
+function ApplyKept(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean): Integer;
+begin
+  var Files: TArray<string>:= nil;
+  for var Edit: TTextEdit in AEdits do Files:= Files + [Edit.FilePath];
+  var Before: TArray<TDfmwOutput>:= FilesBefore(Files);
+  Result:= TTextEditApplier.Apply(AEdits, AWriteBackups);
+  KeepDocsForUndo(Before, Result);
+end;
+
 /// <summary>Applies doc edits and refuses -- restoring every touched file
 /// byte-for-byte -- if the write changed any line that is not a
 /// <c>///</c> comment.</summary>
@@ -290,6 +309,7 @@ begin
       end;
     end;
 
+    var Kept: TArray<TDfmwOutput>:= FilesBefore(Paths.ToStringArray);
     Result:= TTextEditApplier.Apply(Edits, AWriteBackups, ASkipped);
 
     for P in Paths do
@@ -316,7 +336,8 @@ begin
       for P in Paths do
         if Snapshot.TryGetValue(P, Before) then TFile.WriteAllBytes(P, Before);
       Result:= 0;
-    end;
+    end
+    else KeepDocsForUndo(Kept, Result);
   finally
     Snapshot.Free;
     Paths.Free;
@@ -631,7 +652,7 @@ begin
     Opts.Strip:= True;
     Res:= TDocBatch.DocumentUnit(Store, AArgs.DocUnit, Opts);
     Applied:= AArgs.Apply and (Length(Res.Edits) > 0);
-    if Applied then TTextEditApplier.Apply(Res.Edits, not AArgs.NoBackup);
+    if Applied then ApplyKept(Res.Edits, not AArgs.NoBackup);
     Exit(ReportStrip(AArgs, ['unit'], [AArgs.DocUnit], Res.TagsRemoved, Res.BlocksRemoved,
       Res.Edits, Applied, ' in ' + AArgs.DocUnit));
   end;
@@ -1198,7 +1219,7 @@ begin
   end;
 
   Applied:= AArgs.Apply and (Length(AllEdits) > 0);
-  if Applied then TTextEditApplier.Apply(AllEdits, not AArgs.NoBackup);
+  if Applied then ApplyKept(AllEdits, not AArgs.NoBackup);
 
   Result:= ReportStrip(AArgs, ['qname', 'file'], [AArgs.QName, Path], TagsSum, BlocksSum,
     AllEdits, Applied, ' in ' + Path, {ASkippedCount=}0);
@@ -1237,6 +1258,7 @@ begin
 
   Totals := Default(TDocForgetStats);
   Changed:= 0;
+  var Writes: TArray<TDfmwOutput>:= nil;
   for F in Files do
   begin
     Raw    := TSourceFile.ReadAllBytes(F);
@@ -1264,9 +1286,21 @@ begin
       [F, Stats.TagsRemoved, Stats.TagsRenamed, Stats.EntriesDropped, Stats.LinesDropped]));
     if AArgs.Apply then
     begin
-      if not AArgs.NoBackup then KeepBackup(F, Raw);
-      TFile.WriteAllBytes(F, Fmt.Encode(NewText, F));
+      var Write: TDfmwOutput:= Default(TDfmwOutput);
+      Write.FileName:= F;
+      Write.OldBytes:= Raw;
+      Write.NewBytes:= Fmt.Encode(NewText, F);
+      Writes:= Writes + [Write];
     end;
+  end;
+  { 2.16: every file is asked before the first one is written }
+  var Paths: TArray<string>:= nil;
+  for var Write: TDfmwOutput in Writes do Paths:= Paths + [Write.FileName];
+  RequireWritable(Paths);
+  for var Write: TDfmwOutput in Writes do
+  begin
+    if not AArgs.NoBackup then KeepBackup(Write.FileName, Write.OldBytes);
+    TFile.WriteAllBytes(Write.FileName, Write.NewBytes);
   end;
   Writeln(Format('doc-forget: %d of %d file(s) %s; %d tag(s) removed, %d renamed, %d entr(y/ies) dropped, %d line(s) dropped',
     [Changed, Length(Files), if AArgs.Apply then 'rewritten' else 'would change -- pass --apply to write',
@@ -1335,7 +1369,7 @@ begin
     Writeln(TTextEditApplier.RenderDryRun([Edit]));
     Writeln(Format('describe-in-remarks: AI lines for %s in %s -- pass --apply to write', [AArgs.QName, Path]));
   end
-  else if TTextEditApplier.Apply([Edit], not AArgs.NoBackup) = 0 then
+  else if ApplyKept([Edit], not AArgs.NoBackup) = 0 then
   begin
     Writeln(ErrOutput, 'document: ' + Path + ' changed while planning; reindex and run again');
     Result:= 1;
@@ -2183,6 +2217,7 @@ begin
     Exit(0);
   end;
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
+  RequireWritable([AArgs.Target]);
   TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   Writeln(Format('%s:%d re-hashed %d stale marker entr%s', [AArgs.Target, AArgs.FixLine, Changed, if Changed = 1 then 'y' else 'ies']));
   Result:= 0;
@@ -2579,6 +2614,7 @@ begin
   SpliceLineInto(Raw, SupLine, SupNew);
 
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
+  RequireWritable([AArgs.Target]);
   TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   if SupLine > 0 then
     Writeln(Format('%s:%d allows "%s" (superseded the marker on line %d)',

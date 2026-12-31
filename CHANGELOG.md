@@ -3,6 +3,20 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.16.0 -- unreleased
+
+### Command line
+- **Changed exit code, check your scripts:** `lint --fix --apply` and `lint-all --fix --apply` end with **1 instead of 0** when a change was refused or left out:
+  a refused rename, a repair that is not proved, a file left out by the build check. The texts are the same. A script that reads 0 as "ran to its end" must now
+  accept 1 too. A preview without `--apply` ends as before.
+- **A word that a command does not read is an error (exit code 3).** `lint-all C:\Src`, `rename Unit1.pas ...`, `document Unit1.pas` and about 40 more commands
+  ignored the first word without a flag and worked on something else than you meant. Remove the word, or give it with its flag.
+- **Write-protected files:** a change that has to write to a read-only file is refused before anything is written, and the message names the file:
+  `error[write-protected]`, exit code 2. With a build check it is `REFUSED (write-protected)`, exit code 1, and comes before the build. Until now it was
+  `FATAL` with exit code 3, sometimes after a whole build, and a copy of the file was left behind. With several files, none is changed.
+- **`undo-change` takes back more:** also `rename`, `document --apply` and `font-replace --apply`. These commands print the line to do it.
+- RAD Studio: the messages after a repair show what was written and what was refused; an engine error shows the line with the reason.
+
 ## v2.15.0 -- unreleased
 
 ### Forms

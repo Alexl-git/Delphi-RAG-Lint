@@ -30381,11 +30381,11 @@
       "owner": "ENGINE",
       "status": "experimental",
       "since": "2.12.0",
-      "summary": "Takes back the last change that format-method or lint --fix wrote to a file",
-      "intro": "Use this when a formatted method or a repair is not what you want. drag-lint keeps what the files had before each such write in your user profile. undo-change puts it back, all files of that change or none, and refuses when one of them was changed since. Call it again and the change before that comes back.",
+      "summary": "Takes back the last change that a repair, a rename, document, font-replace or format-method wrote to a file",
+      "intro": "Use this when a repair, a rename, a documentation change, a new font or a formatted method is not what you want. drag-lint keeps what the files had before each such write in your user profile. undo-change puts it back, all files of that change or none, and refuses when one of them was changed since. Call it again and the change before that comes back.",
       "help": {
-        "what": "`drag-lint undo-change --in <U.pas>` gives the files of the last change their old bytes. It knows the changes of `format-method --apply` and `lint --fix --apply` (and `lint-all`), also when they ran with `--no-backup`.",
-        "when": "Use it right after a repair or a formatted method that you do not want to keep, before you edit the unit again.",
+        "what": "`drag-lint undo-change --in <U.pas>` gives the files of the last change their old bytes. It knows the changes of `format-method --apply`, `lint --fix --apply` (and `lint-all`), `rename`, `document --apply` and `font-replace --apply` (2.16), also when they ran with `--no-backup`.",
+        "when": "Use it right after a change that you do not want to keep, before you edit the unit again.",
         "example": "```text\ndrag-lint lint --in Orders.pas --fix --apply\ndrag-lint undo-change --in Orders.pas\n```\n\nThe first command repairs the unit, the second one takes the repair back and names every file it wrote.",
         "flags": "`--in <U.pas>` is a file of the change. `--json` prints the answer for programs."
       },
@@ -30407,7 +30407,7 @@
             }
           ],
           "helpOrder": 145,
-          "help": ["  drag-lint undo-change        --in <U.pas> [--json]", "                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none", "                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.", "                               The copies are kept in %LOCALAPPDATA%\\drag-lint\\last-change. --json: schema undo-change/1.", "                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag."]
+          "help": ["  drag-lint undo-change        --in <U.pas> [--json]", "                               takes back the last change that format-method, rename, document, font-replace (with --apply) or lint / lint-all --fix --apply wrote to this file: every file of that change, or none", "                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.", "                               The copies are kept in %LOCALAPPDATA%\\drag-lint\\last-change. --json: schema undo-change/1.", "                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -30415,13 +30415,17 @@
         {
           "ask": "How do I undo a repair of lint --fix?",
           "command": "drag-lint undo-change --in <U.pas>"
+        },
+        {
+          "ask": "How do I undo a rename?",
+          "command": "drag-lint undo-change --in <U.pas>"
         }
       ],
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "d067e261968274a39f2b794c25e293f660f0750d703b0f9c337590f958238438"
+        "build": "2.15.0",
+        "surfaceHash": "84c8ddcfa8cc8ee99f215c4aaf487e431057f17e906f3a8c845c4a33850450f4"
       }
     },
     {
