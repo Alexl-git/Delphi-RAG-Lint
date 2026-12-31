@@ -9,6 +9,7 @@ unit DRagLint.V311.DialogRules;
 interface
 
 uses
+  System.Types,
   System.Generics.Collections,
   DRagLint.V311.FormCode,
   DRagLint.Visual.Model;
@@ -75,15 +76,20 @@ type
 function LineInForm(const pForm: TVisualForm; const pObj: TVisualObject): Integer;
 
 /// <summary>Do two controls stand beside each other in one row?</summary>
+/// <param name="pFirst">One control.</param>
+/// <param name="pSecond">The other one, with the same parent.</param>
+/// <returns>True when they share at least half of the smaller height; False when a place is not known.</returns>
+function InOneRow(const pFirst, pSecond: TVisualObject): Boolean; overload;
+
+/// <summary>Do two places stand beside each other in one row?</summary>
 /// <param name="pFirst">One rectangle.</param>
 /// <param name="pSecond">The other one, in the same coordinates.</param>
 /// <returns>True when they share at least half of the smaller height.</returns>
-function InOneRow(const pFirst, pSecond: TVisualObject): Boolean;
+function InOneRow(const pFirst, pSecond: TRect): Boolean; overload;
 
 implementation
 
 uses
-  System.Types,
   System.SysUtils,
   System.StrUtils,
   System.Math,
@@ -113,10 +119,13 @@ end;
 
 function InOneRow(const pFirst, pSecond: TVisualObject): Boolean;
 begin
-  if not pFirst.Bounds.Known or not pSecond.Bounds.Known then
-    Exit(False);
-  var Shared:= Min(pFirst.Bounds.Rect.Bottom, pSecond.Bounds.Rect.Bottom) - Max(pFirst.Bounds.Rect.Top, pSecond.Bounds.Rect.Top);
-  Result:= (Shared > 0) and (Shared * 2 >= Min(pFirst.Bounds.Rect.Height, pSecond.Bounds.Rect.Height));
+  Result:= pFirst.Bounds.Known and pSecond.Bounds.Known and InOneRow(pFirst.Bounds.Rect, pSecond.Bounds.Rect);
+end;
+
+function InOneRow(const pFirst, pSecond: TRect): Boolean;
+begin
+  var Shared:= Min(pFirst.Bottom, pSecond.Bottom) - Max(pFirst.Top, pSecond.Top);
+  Result:= (Shared > 0) and (Shared * 2 >= Min(pFirst.Height, pSecond.Height));
 end;
 
 function Overlap(const pFirst, pSecond: TVisualObject): Boolean;

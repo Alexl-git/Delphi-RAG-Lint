@@ -149,7 +149,8 @@ uses
   DRagLint.Lint.Compliance in '..\..\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Core.DelphiName in '..\..\core\DRagLint.Core.DelphiName.pas',
   DRagLint.Core.NameRegEx in '..\..\core\DRagLint.Core.NameRegEx.pas',
-  DRagLint.Project.LegacyOptions in '..\..\project\DRagLint.Project.LegacyOptions.pas';
+  DRagLint.Project.LegacyOptions in '..\..\project\DRagLint.Project.LegacyOptions.pas',
+  DRagLint.Core.ThreadEnd in '..\..\core\DRagLint.Core.ThreadEnd.pas';
 
 {$R 'dl-console-app.res'}
 

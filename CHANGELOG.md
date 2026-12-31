@@ -3,6 +3,26 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.15.0 -- unreleased
+
+### Forms
+- `dfm-input-no-label` (off) no longer reports a field with a label whose size is not in the form file, as DevExpress labels and labels made by code have it. 2.14.0 reported many of them wrongly. The label now has the size of its text.
+- **Forms that Delphi 5 multiplies when it loads them.** Delphi 5 and older multiply every control of a form when `TextHeight` does not fit the font. The new rule `dfm-scaled-at-load` (off) finds such forms: an error names the controls that leave the window, a warning says that they come closer to its edge or get too small for their texts. Silent for Delphi 13, which was measured not to use the value.
+- **form-check draws and judges the form after loading** for a project of Delphi 5 or older (the index knows it, or `--target-compiler 5`), and says by how much it is multiplied. `--font-as "Missing=Installed"` measures an installed font in the place of a missing one. The rules for cut texts, overlaps and controls outside their parent judge the loaded form in `lint-all` too.
+- **form-realign** writes `Scaled = False` into a form that Delphi 5 multiplies, text or binary, and then repairs its cut texts; `--target-compiler` is new. A text that has its room after loading is left alone.
+- **font-replace** warns when the `TextHeight` that stays makes the Delphi of the project multiply the form.
+- `form-check --scale` no longer changes the stored outer size of a form (`Width`, `Height`): measured with Delphi 13.
+
+### Editor and engine
+- `index`: an include file with a syntax error of its own is still not counted in `parse-errors=`, but the line no longer calls it no error: whether it is one inside its unit is not known, and `lint` reports the place.
+- `thread-not-waited-for` (off): a thread class of a library is no longer taken for a class of the same name in a project unit that the file does not use.
+- Language server with `--full-rules` (the way the VS Code extension starts it), and the DelphiLSP proxy with the same option: after a save the findings
+  of the unit no longer disappear until the full check has answered. The old ones stay, at their lines in the new text; one whose line was changed or that
+  the quick check knows to be repaired goes at once. Findings of an older text are no longer shown at wrong lines (the proxy did that after a save), and a
+  newer save, or closing the unit, now also ends a check of the older text that was still running.
+- The engine no longer leaves a thread behind when it ends. The proxy, the control channel and the data modules wait for their threads, each with a time
+  limit; in the rare case that one does not end in time, the program ends without the clean-up that crashed such a thread.
+
 ## v2.14.0 -- 2026-12-31
 
 ### Search and answers
@@ -80,7 +100,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
   units.** Cancel at the question for one folder ended the command without a word; now it goes on with the other and says so. Both also
   pass the project index, so units that nothing needs leave the uses clauses.
-- **DL Console and the HTML viewer end cleanly on a full machine.** The part of them that writes crash reports started a thread and forgot it.
+- **DL Console and the HTML viewer end cleanly on a full machine.** A component in them started a thread and forgot it.
   Very rarely that thread took its first step after the program had ended, and the exit code was 0xC0000005. It is not started any more. The
   engine itself does not have this part.
 
@@ -128,7 +148,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **The tests can judge the 32-bit engine.** The 64-bit tester reads an index with its own `sqlite3.dll` and gives the 32-bit engine a 32-bit
   Firebird; before, more than 450 checks failed on the 32-bit engine without looking at it.
 - **An engine that crashes leaves its evidence:** command line, output and work folder go to `%ProgramData%\drag-lint-tests\crashes`, limited in
-  number and size. The end of a battery run names every new EurekaLog report.
+  number and size. The end of a battery run names every new error report.
 
 ## v2.13.1 -- 2026-12-30
 

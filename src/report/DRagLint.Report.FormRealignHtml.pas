@@ -100,6 +100,8 @@ begin
     else
       pText.Append('Repaired.</p>' + LF);
   end;
+  if pPlan.Scaled.Line > 0 then
+    pText.Append('<p>The form gets <code>Scaled = False</code>.</p>' + LF);
   if pPlan.Changes = nil then
     Exit;
   pText.Append('<details><summary>').Append(Length(pPlan.Changes)).Append(if Length(pPlan.Changes) = 1 then ' number changes' else ' numbers change').Append('</summary><div class="wide"><table><tr><th>Property</th><th>Old</th><th>New</th></tr>' + LF);
@@ -135,7 +137,7 @@ begin
       AddItems(Text, Item.Plan);
       Text.Append('<div class="pair">' + LF);
       AddPicture(Text, 'before', Item.Before);
-      if Item.Plan.Changes <> nil then
+      if Item.Plan.Writes then
         AddPicture(Text, 'after', Item.After);
       Text.Append('</div>' + LF);
     end;

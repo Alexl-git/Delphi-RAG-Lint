@@ -15,6 +15,7 @@ uses
   DRagLint.V312.ShownByCode,
   DRagLint.Visual.Merge,
   DRagLint.Visual.Model,
+  DRagLint.Visual.Simulate,
   DRagLint.Visual.Text,
   DRagLint.Visual.TextPlace;
 
@@ -31,6 +32,13 @@ type
   TCodeChanges = set of TCodeChange;
 
 const
+  /// <summary>Rule id: the Delphi of the project multiplies the controls of a form when it loads it, because TextHeight does not fit the font.</summary>
+  RULE_SCALED_AT_LOAD = 'dfm-scaled-at-load';
+  /// <summary>Option of that rule, and what --font-as sets: fonts that stand in for others, "Old=New", several with ';' between them. It counts for
+  /// every visual rule.</summary>
+  OPTION_FONT_AS = 'font_as';
+  /// <summary>The same option as an environment variable, which beats the configuration: form-check hands it to the lint-all it starts.</summary>
+  ENV_FONT_AS = 'DRAGLINT_FONT_AS';
   /// <summary>What makes the text, the font or the size of a control another one than in the form file.</summary>
   LOOK_CHANGES = [ccText, ccSize, ccFont, ccHanded, ccWith];
 
@@ -62,6 +70,12 @@ type
       FDefaultFont: TArray<TVisualProp>;
       { by the path of the form file; nil = cannot be read; not assigned when every ForEach reads again }
       FKept: TObjectDictionary<string, TVisualForm>;
+      FCompiler: Integer;
+      FStandIns: TArray<TVisualChange>;
+      FVisit: TVisualVisit; { while ForEachLoaded runs }
+    function CompilerOfProject: Integer;
+    procedure VisitLoaded(const pForm: TVisualForm);
+    function GetLoading: TArray<TVisualChange>;
     function ReadForm(const pPath: string): TVisualForm;
     procedure ReadDefaultStyle;
     function IsCreated(const pClass: string): Boolean;
@@ -86,6 +100,19 @@ type
     /// <param name="pVisit">Gets the form with its layout calculated. It is freed afterwards, or after KeepForms given to the next
     /// ForEach: a rule that changes a form must put it back.</param>
     procedure ForEach(const pVisit: TVisualVisit);
+    /// <summary>As ForEach, but pVisit sees each form as the user does: after Loading. For a rule about places and sizes; one that repairs the file
+    /// needs the numbers of the file and takes ForEach.</summary>
+    /// <param name="pVisit">See ForEach. The form has the values of its files again afterwards.</param>
+    procedure ForEachLoaded(const pVisit: TVisualVisit);
+    /// <summary>Lets installed fonts stand in for others.</summary>
+    /// <param name="pText">"Old=New", several with ';' between them; '' = none.</param>
+    /// <returns>'' or what is wrong with the text.</returns>
+    function UseFontsAs(const pText: string): string;
+    /// <summary>Reads the text of --font-as.</summary>
+    /// <param name="pText">'Old=New', more than one with a semicolon between them.</param>
+    /// <param name="pChanges">The changes.</param>
+    /// <returns>'' or what is wrong with it.</returns>
+    class function ReadFontsAs(const pText: string; out pChanges: TArray<TVisualChange>): string; static;
     /// <summary>From now on ForEach keeps the forms for the next one, for several rules in one lint-all. Costs memory.</summary>
     procedure KeepForms;
     /// <summary>Is a finding about this object to be made in this form? One of an ancestor form or a frame is made there.</summary>
@@ -145,6 +172,12 @@ type
     /// has several with different fonts or was not saved at 96 pixels per inch, AutoSize whose default is not known,
     /// a class that was not drawn and measured: a descendant of a measured class can draw in its own way.</returns>
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject; pGuess: Boolean = False): TVisualTextPlace;
+    /// <summary>CompilerVersion of the Delphi of the project: that of the run (--target-compiler, the lint configuration), else the one the index was
+    /// built for, else the newest one.</summary>
+    property Compiler: Integer read FCompiler write FCompiler;
+    /// <summary>What turns the values of the files into what the user sees: the fonts that stand in for others, and what the Delphi of the project does
+    /// when it loads a form. Empty for most projects. SimulateChange takes it as pAlways.</summary>
+    property Loading: TArray<TVisualChange> read GetLoading;
     /// <summary>The project the run was made for.</summary>
     property Project: TV151ProjectCtx read FProject;
     /// <summary>Measures texts.</summary>
@@ -187,8 +220,10 @@ uses
   DRagLint.Core.NameRegEx,
   System.StrUtils,
   DRagLint.FieldRepo.DfmRead,
+  DRagLint.Lint.TargetCompiler,  // dl:unit DRagLint.Lint.TargetCompiler accepted -- default_target_compiler belongs to the interface of that unit
   DRagLint.Report.FormSource,
-  DRagLint.Visual.ClassFacts;
+  DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.LoadScale;
 
 const
   FORM_EXTENSION = '.dfm';
@@ -262,6 +297,77 @@ begin
       FFormNames.AddOrSetValue(LowerCase(Form.Objects[0].Name), True);
   ReadDefaultStyle;
   LoadWrites;
+  FCompiler:= CompilerOfProject;
+  var Given:= GetEnvironmentVariable(ENV_FONT_AS);
+  UseFontsAs(if Given <> '' then Given else pCtx.Cfg.RuleParam(RULE_SCALED_AT_LOAD, OPTION_FONT_AS, ''));
+end;
+
+{ A run that names no compiler has the number of the newest one: then the index says for which it was built. }
+function TVisualRun.CompilerOfProject: Integer;
+const
+  BUILD_OPTIONS = 'index_build_options'; { 'ext=.dpr;target=5;..', as given to --target-compiler, written by the index run }
+  TARGET = 'target=';
+begin
+  Result:= ActiveTargetCompiler;
+  if (Result <> DEFAULT_TARGET_COMPILER) or (FProject.Store = nil) then
+    Exit;
+  for var Part in FProject.Store.GetMetaValue(BUILD_OPTIONS).Split([';']) do
+    if Part.StartsWith(TARGET) then
+    begin
+      var Version: Integer;
+      var Why: string;
+      if ParseCompilerToken(Part.Substring(TARGET.Length), Version, Why) then
+        Exit(Version);
+    end;
+end;
+
+function TVisualRun.UseFontsAs(const pText: string): string;
+begin
+  Result:= ReadFontsAs(pText, FStandIns);
+end;
+
+class function TVisualRun.ReadFontsAs(const pText: string; out pChanges: TArray<TVisualChange>): string;
+begin
+  Result:= '';
+  pChanges:= nil;
+  for var Pair in pText.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var Sides:= Pair.Split(['=']);
+    if (Length(Sides) <> 2) or (Sides[0].Trim = '') or (Sides[1].Trim = '') then
+      Exit(Format('a font that stands in is written "Old=New": %s', [Pair]));
+    pChanges:= pChanges + [TVisualChange.FontAs(Sides[0].Trim, Sides[1].Trim)];
+  end;
+end;
+
+function TVisualRun.GetLoading: TArray<TVisualChange>;
+begin
+  Result:= FStandIns;
+  if LoadBehaviourOf(FCompiler) = lbScales then
+    Result:= Result + [TVisualChange.Load(FCompiler)];
+end;
+
+procedure TVisualRun.VisitLoaded(const pForm: TVisualForm);
+begin
+  WhileChanged(pForm, Loading,
+    procedure
+    begin
+      FVisit(pForm);
+    end);
+end;
+
+procedure TVisualRun.ForEachLoaded(const pVisit: TVisualVisit);
+begin
+  if Loading = nil then
+  begin
+    ForEach(pVisit);
+    Exit;
+  end;
+  FVisit:= pVisit;
+  try
+    ForEach(VisitLoaded);
+  finally
+    FVisit:= nil;
+  end;
 end;
 
 { One font for the whole program: every controller stores the same one, completely, and the form of one is made when the program starts. }

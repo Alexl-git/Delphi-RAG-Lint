@@ -585,6 +585,7 @@ type
         FDone       : TEvent        ; { StandDownComplete }
         FReplied    : TEvent        ; { the listener wrote its final reply }
         FRequested  : TEvent        ; { set while a stand-down request is pending or taken }
+        FListenerLeft: Boolean      ; { the listener did not end in time: nothing it uses is freed }
         FStatusOnly : Boolean       ; { 1.40 heartbeat pipe: answers status only; shutdown is `unknown` }
       /// <param name="AFirst">True for the instance Start makes (FILE_FLAG_FIRST_PIPE_INSTANCE: refuses a squatter).</param>
       /// <param name="AError"><!-- drag-lint:auto type -->out string</param>
@@ -659,6 +660,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
+      /// <summary>Keeps the memory of a channel whose listener did not end in time: the listener still reads it.</summary>
+      procedure FreeInstance; override;
       /// <summary>Builds the DACL, creates the first pipe instance and starts
       /// the listener. Synchronous, so the pipe exists before this returns.</summary>
       /// <param name="AError">Why it could not listen; '' on success.</param>
@@ -907,6 +910,7 @@ uses
   System.IOUtils
   , System.StrUtils { MatchText: BeatChannelEnabledFor }
   , System.Generics.Collections { TDictionary: GWriterDbs }
+  , DRagLint.Core.ThreadEnd { a listener that does not end in time }
   , DRagLint.Core.OutputEncoding { EncodeForOutput: these lines bypass ErrOutput }
   ;
 
@@ -1734,9 +1738,11 @@ begin
     if WaitForSingleObject(FListener.Handle, CC_LISTENER_JOIN_MS) = WAIT_OBJECT_0 then FreeAndNil(FListener)
     else
     begin
-      { never block process exit on a stuck listener -- detach, as the IDE server does }
-      FListener.FreeOnTerminate:= True;
-      FListener:= nil;
+      { never block process exit on a stuck listener. It reads this object, its events and its strings when it goes on, so all of them stay (2.15:
+        until 2.14 they were freed here), and the program ends without the finalization of its units. }
+      FListenerLeft:= True;
+      ThreadLeftBehind;
+      Exit;
     end;
   end;
   if FFirstPipe <> INVALID_HANDLE_VALUE then CloseHandle(FFirstPipe);
@@ -1747,6 +1753,11 @@ begin
   FDone.Free;
   FWorkLock.Free;
   inherited Destroy;
+end;
+
+procedure TControlChannel.FreeInstance;
+begin
+  if not FListenerLeft then inherited FreeInstance;
 end;
 
 function TControlChannel.CreatePipeInstance(AFirst: Boolean; out AError: string): THandle;
@@ -2096,8 +2107,12 @@ initialization
 finalization
   { document --apply --reindex opens the batch channel inside its own index run and no dispatcher closes it: its
     listener answered clients until the process was gone }
-  BatchChannelClose;
-  BeatChannelClose;
+  if not IsLibrary then { never wait for a thread under the loader lock: it cannot end there }
+  begin
+    BatchChannelClose;
+    BeatChannelClose;
+    EndWhenThreadLeft;
+  end;
   TestGate('channels'); { TEST SEAM (v169cli168a): no listener is left from here on }
   FreeAndNil(GWriterDbs);
   FreeAndNil(GBeatLock);

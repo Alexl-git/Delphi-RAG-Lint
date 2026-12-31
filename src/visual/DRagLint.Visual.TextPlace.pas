@@ -125,7 +125,13 @@ function FontUnder(const pObj: TVisualObject; const pPrefix: string; pPixelsPerI
 /// <param name="pWhy">What was assumed about the font, or why the height is not known; '' = known for sure. No full stop.</param>
 /// <returns>Pixels; 0 = not known, because the font is not or is not installed here.</returns>
 /// <remarks>Thread-safe.</remarks>
-function LineHeightOf(const pObj: TVisualObject; pPixelsPerInch: Integer; out pWhy: string): Integer;
+function LineHeightOf(const pObj: TVisualObject; pPixelsPerInch: Integer; out pWhy: string): Integer; overload;
+
+/// <summary>The height of a line in a font.</summary>
+/// <param name="pFont">The font.</param>
+/// <returns>Pixels; 0 = the font is not installed here.</returns>
+/// <remarks>Thread-safe.</remarks>
+function LineHeightOf(const pFont: TVisualFont): Integer; overload;
 
 /// <summary>In how many rows a TPageControl with MultiLine = True puts its tabs.</summary>
 /// <param name="pPages">The page control.</param>
@@ -272,6 +278,12 @@ begin
       Made.Free; { another thread was faster }
   end;
   Result:= GMeter;
+end;
+
+function LineHeightOf(const pFont: TVisualFont): Integer;
+begin
+  var Size:= SharedMeter.Measure(pFont, '', TVisualTextStyle.Plain);
+  Result:= if Size.Measured then Size.LineHeight else 0;
 end;
 
 function LineHeightOf(const pObj: TVisualObject; pPixelsPerInch: Integer; out pWhy: string): Integer;

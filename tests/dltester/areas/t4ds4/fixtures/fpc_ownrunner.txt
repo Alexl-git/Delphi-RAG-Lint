@@ -459,5 +459,6 @@ dataset-field-unknown	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
 event-never-fired	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
 property-replaces-owned-object	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
 with-takes-newer-member	tests\dltester\areas\v311prec\DLT.V311prec.Rules.pas
+dfm-scaled-at-load	tests\dltester\areas\v315formscale\DLT.V315formscale.Rule.pas
 typed-text-in-sql-literal	tests\dltester\areas\v312sql\DLT.V312sql.Rules.pas
 thread-not-waited-for	tests\dltester\areas\v315threadend\DLT.V315threadend.Rule.pas

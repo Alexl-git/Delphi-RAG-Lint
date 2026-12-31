@@ -364,6 +364,44 @@ type
     Why: string;
   end;
 
+  /// <summary>One file of a form with a TextHeight of its own, when the form is loaded.</summary>
+  TVisualLoadLevel = record
+    /// <summary>The form file.</summary>
+    Path: string;
+    /// <summary>The line of its TextHeight, 1-based.</summary>
+    Line: Integer;
+    /// <summary>TextHeight: how high a 0 was in the font of the form when the file was saved.</summary>
+    Stored: Integer;
+    /// <summary>How high it is here, at the pixels per inch the form is loaded for; 0 = not known.</summary>
+    Real: Integer;
+    /// <summary>The font measured, for the user.</summary>
+    FontText: string;
+    /// <summary>PixelsPerInch of the file.</summary>
+    PixelsPerInch: Integer;
+    /// <summary>Is everything this file places multiplied by Real / Stored? False also when both are the same.</summary>
+    Scales: Boolean;
+  end;
+
+  /// <summary>What a Delphi does with the sizes of a form while it loads it.</summary>
+  TVisualLoad = record
+    /// <summary>Did the calculation run? False: the form has the numbers of its files.</summary>
+    Done: Boolean;
+    /// <summary>Is anything multiplied?</summary>
+    Scaled: Boolean;
+    /// <summary>The CompilerVersion it was made for.</summary>
+    Compiler: Integer;
+    /// <summary>The pixels per inch of the screen.</summary>
+    PixelsPerInch: Integer;
+    /// <summary>Why it is not known what the form looks like, without a full stop; '' = known. Then nothing is multiplied.</summary>
+    Why: string;
+    /// <summary>The files with a TextHeight, an ancestor first.</summary>
+    Levels: TArray<TVisualLoadLevel>;
+    /// <summary>TVisualObject.Bounds of every object as the files give it, by Index.</summary>
+    Bounds: TArray<TVisualRect>;
+    /// <summary>TVisualObject.Client, the same way.</summary>
+    Client: TArray<TVisualRect>;
+  end;
+
   /// <summary>The layout of one form.</summary>
   /// <remarks>Owns its objects. Not thread-safe; different forms can be used from different threads.</remarks>
   TVisualForm = class
@@ -373,6 +411,8 @@ type
     FObjects: TObjectList<TVisualObject>;
     FOthers: TObjectList<TVisualObject>;
     FNotes: TList<TVisualNote>;
+    FLevels: TArray<TVisualObject>;
+    FLoad: TVisualLoad;
     function GetRoot: TVisualObject;
   public
     /// <summary>Makes an empty form. Fill it with AddObject and SetProp, then call Calculate.</summary>
@@ -426,6 +466,11 @@ type
     property Objects: TObjectList<TVisualObject> read FObjects;
     /// <summary>What is not known, in the order of the objects. A class that is no control gives no note.</summary>
     property Notes: TList<TVisualNote> read FNotes;
+    /// <summary>The form object as each file leaves it, an ancestor first; the last one is the file itself. Path is the file. Empty when the form
+    /// was read without its ancestors. Made with AddOther.</summary>
+    property Levels: TArray<TVisualObject> read FLevels write FLevels;
+    /// <summary>What loading made of the sizes; Done is only True inside a change of the kind vcLoad.</summary>
+    property Load: TVisualLoad read FLoad write FLoad;
   end;
 
 implementation

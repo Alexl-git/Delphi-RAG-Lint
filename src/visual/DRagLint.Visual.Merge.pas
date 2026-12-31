@@ -8,6 +8,7 @@ interface
 
 uses
   System.Generics.Collections,
+  System.Types,
   DRagLint.Report.FormTree,
   DRagLint.Visual.Model;
 
@@ -46,13 +47,20 @@ type
     function Read(const pPath: string): TVisualForm;
   end;
 
+/// <summary>Places an aligned or anchored control again after its parent got another size, and everything inside it.</summary>
+/// <param name="pChild">The control. A page, which stores no place, only hands the change on.</param>
+/// <param name="pMore">The pixels the parent is wider and higher; negative when it is smaller.</param>
+/// <param name="pLevels">So many aligned controls have to grow around a control before its anchors count: 0 = the size changes at run time.</param>
+/// <param name="pPath">Objects this file gives a place keep it; '' = none.</param>
+/// <remarks>Changes the values, not the layout: call TVisualForm.Calculate afterwards.</remarks>
+procedure DockAgain(const pChild: TVisualObject; const pMore: TPoint; pLevels: Integer; const pPath: string);
+
 implementation
 
 uses
   System.Math,
   System.SysUtils,
   System.StrUtils,
-  System.Types,
   DRagLint.FieldRepo.DfmRead;
 
 const
@@ -80,9 +88,9 @@ type
     FPpi: string;
     FByKey: TDictionary<string, TVisualObject>;
     procedure Apply(const pSource: TFormFile; const pScope: TVisualObject; pLevel: Integer);
+    procedure KeepLevel(const pSource: TFormFile);
     procedure StartFrom(const pSource: TFormFile; pObject: Integer; const pObj: TVisualObject; pLevel: Integer);
     function Place(const pSource: TFormFile; pObject: Integer; const pScope, pParent: TVisualObject; pLevel: Integer): TVisualObject;
-    procedure Dock(const pParent: TVisualObject; const pMore: TPoint; pAtRunTime: Boolean; const pPath: string);
   public
     constructor Create(const pForm: TVisualForm; const pAsked: TFormFile);
     destructor Destroy; override;
@@ -233,31 +241,42 @@ end;
 { An heir, or the form a frame lies on, gives an object another size than its own file did. Measured on real forms (lane FORMS311): when the
   form is shown the VCL docks the aligned children again. What is anchored moves only inside of these, because their size changes after loading;
   directly in the object it stays where its file says. Objects the file pPath gives a place itself have the right one already. }
-procedure TFormBuilder.Dock(const pParent: TVisualObject; const pMore: TPoint; pAtRunTime: Boolean; const pPath: string);
+procedure DockAgain(const pChild: TVisualObject; const pMore: TPoint; pLevels: Integer; const pPath: string);
 begin
-  for var Child in pParent.Children do
+  if not (pChild.Has(PROP_WIDTH) or pChild.Has(PROP_HEIGHT) or pChild.Has(PROP_LEFT)) then
   begin
-    if not (Child.Has(PROP_WIDTH) or Child.Has(PROP_HEIGHT) or Child.Has(PROP_LEFT)) then
-    begin
-      GrowArea(Child, pMore); { a page is as large as its page control }
-      Dock(Child, pMore, pAtRunTime, pPath);
-      Continue;
-    end;
-    var Own:= False;
-    var Prop: TVisualProp;
-    for var Name in [PROP_LEFT, PROP_TOP, PROP_WIDTH, PROP_HEIGHT] do
-      Own:= Own or Child.Find(Name, Prop) and SameText(Prop.Path, pPath);
-    var Sides:= SidesOf(Child, pAtRunTime);
-    if Own or (Sides = '') then
-      Continue;
-    var Grown: TPoint;
-    Follow(Child, PROP_LEFT, PROP_WIDTH, pMore.X, Sides.Contains('l'), Sides.Contains('r'), Grown.X);
-    Follow(Child, PROP_TOP, PROP_HEIGHT, pMore.Y, Sides.Contains('t'), Sides.Contains('b'), Grown.Y);
-    if (Grown.X = 0) and (Grown.Y = 0) then
-      Continue;
-    GrowArea(Child, Grown);
-    Dock(Child, Grown, True, pPath);
+    GrowArea(pChild, pMore); { a page is as large as its page control }
+    for var Inside in pChild.Children do
+      DockAgain(Inside, pMore, pLevels, pPath);
+    Exit;
   end;
+  var Own:= False;
+  var Prop: TVisualProp;
+  for var Name in [PROP_LEFT, PROP_TOP, PROP_WIDTH, PROP_HEIGHT] do
+    Own:= Own or pChild.Find(Name, Prop) and SameText(Prop.Path, pPath);
+  var Sides:= SidesOf(pChild, pLevels = 0);
+  if Own or (Sides = '') then
+    Exit;
+  var Grown: TPoint;
+  Follow(pChild, PROP_LEFT, PROP_WIDTH, pMore.X, Sides.Contains('l'), Sides.Contains('r'), Grown.X);
+  Follow(pChild, PROP_TOP, PROP_HEIGHT, pMore.Y, Sides.Contains('t'), Sides.Contains('b'), Grown.Y);
+  if (Grown.X = 0) and (Grown.Y = 0) then
+    Exit;
+  GrowArea(pChild, Grown);
+  for var Inside in pChild.Children do
+    DockAgain(Inside, Grown, Max(0, pLevels - 1), pPath);
+end;
+
+{ The root of the form with every value it has after this file: what this file finds when it is read. }
+procedure TFormBuilder.KeepLevel(const pSource: TFormFile);
+begin
+  var Level:= FForm.AddOther(FForm.Root.ObjName, FForm.Root.ClsName);
+  Level.Path:= pSource.Path;
+  Level.Line:= pSource.Objects[0].StartLine;
+  Level.Incomplete:= FForm.Root.Incomplete;
+  for var Prop in FForm.Root.Props do
+    Level.SetProp(Prop);
+  FForm.Levels:= FForm.Levels + [Level];
 end;
 
 procedure TFormBuilder.Apply(const pSource: TFormFile; const pScope: TVisualObject; pLevel: Integer);
@@ -297,12 +316,15 @@ begin
     for var J:= First to Next - 1 do
       if Rows[J].Depth = 0 then
         Obj.SetProp(TVisualProp.FromRow(Rows, J, pSource.Path));
+    if Obj.Parent = nil then
+      KeepLevel(pSource);
   end;
   for var I:= 0 to High(Placed) do
   begin
     var After: TPoint;
     if (Before[I] <> Point(0, 0)) and SizeOfObject(Placed[I], After) and (After <> Before[I]) then
-      Dock(Placed[I], After - Before[I], False, pSource.Path);
+      for var Child in Placed[I].Children do
+        DockAgain(Child, After - Before[I], 1, pSource.Path);
   end;
 end;
 

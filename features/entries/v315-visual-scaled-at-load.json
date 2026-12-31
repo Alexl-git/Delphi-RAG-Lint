@@ -1,0 +1,41 @@
+{
+  "id": "v315-visual-scaled-at-load",
+  "title": "Forms that Delphi multiplies when it loads them",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.15.0",
+  "summary": "Finds forms whose stored TextHeight does not fit their font, so Delphi 5 multiplies every control at loading and controls leave the window",
+  "intro": "Read this when a form looks right in the designer of an old Delphi and wrong in the running program, for example after a tool changed the font.",
+  "help": {
+    "what": "The lint rule dfm-scaled-at-load in the category visual, off by default. It measures the font of a form, compares the height of a line with TextHeight and calculates what Delphi 5 does when it loads the form. An error names the controls that leave the window; a warning says that they come closer to its edge, or become too small for their texts.",
+    "when": "Use it for a project of Delphi 5 or older after a change of fonts, and before you give the program to a PC with other fonts. For Delphi 13 it is silent: that version does not use TextHeight.",
+    "example": "drag-lint lint-all --db App.sqlite --target-compiler 5 --rule dfm-scaled-at-load",
+    "flags": "--rule `<id>` runs this rule only, --enable `<id>` adds it to the default set. --target-compiler names the Delphi when the index does not know it. form-check shows the forms after loading, with --font-as for a font that is not on this PC; form-realign writes Scaled = False."
+  },
+  "wikiPage": "visual-scaled-at-load",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --target-compiler 5 --rule dfm-scaled-at-load"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Why is my form larger in the running program than in the designer of Delphi 5?",
+      "command": "drag-lint lint-all --db <db> --target-compiler 5 --rule dfm-scaled-at-load"
+    },
+    {
+      "ask": "How do I stop Delphi 5 from multiplying the controls of a form?",
+      "command": "drag-lint form-realign --project <App.dproj> --target-compiler 5   (a preview; add --apply to write)"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "by": "ENGINE",
+    "build": "2.14.0",
+    "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
+  }
+}

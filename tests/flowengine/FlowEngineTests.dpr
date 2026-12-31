@@ -151,7 +151,8 @@ uses
   DRagLint.Index.OverloadChoice in '..\..\src\index\DRagLint.Index.OverloadChoice.pas',
   DRagLint.V312.HeldInterfaces in '..\..\src\lint\v312\DRagLint.V312.HeldInterfaces.pas',
   DRagLint.FieldRepo.SchemaKeys in '..\..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas',
-  DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas';
+  DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas',
+  DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 type
   { Toy forward analysis: "has any block with >=1 item executed upstream?" --
