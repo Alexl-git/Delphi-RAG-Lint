@@ -219,10 +219,10 @@ uses
   System.Generics.Collections,
   DLT.Engine,
   DLT.Paths,
+  DLT.SharedFixture,
   DLT.WorkDir;
 const
   HIT_MARK    = '// HIT';
-  LIB_DIR     = 'lib';
   FORM_FOLDER = 'p28a_dfm';
   SHOWN_CHARS = 300;
 
@@ -250,27 +250,6 @@ begin
   end;
 end;
 
-/// <summary>lint-all of a copy of the fixture folder with one rule; pSrc answers the copied source folder below pWork.</summary>
-function LintFixture(const pWork, pRule, pFolder: string; out pSrc: string): string;
-begin
-  pSrc:= TPath.Combine(pWork, 'src');
-  TDirectory.Copy(TDLPaths.Repo('tests\lint-project\' + pFolder), pSrc);
-  var Cfg: string:= TPath.Combine(pWork, 'empty.json');
-  TFile.WriteAllText(Cfg, '{}', TEncoding.ASCII);
-  var Db: string:= TPath.Combine(pWork, 'm.sqlite');
-  var LibDb: string:= 'none';
-  if TDirectory.Exists(TPath.Combine(pSrc, LIB_DIR)) then
-  begin
-    LibDb:= TPath.Combine(pWork, 'lib.sqlite');
-    var LibSrc: string:= TPath.Combine(pWork, LIB_DIR);
-    TDirectory.Move(TPath.Combine(pSrc, LIB_DIR), LibSrc);
-    TDLEngine.Run(['index', LibSrc, '--db', LibDb, '--library-db', 'none'], pWork);
-  end;
-  TDLEngine.Run(['index', pSrc, '--db', Db, '--library-db', LibDb], pWork);
-  Result:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', LibDb, '--json', '--quiet', '--config', Cfg,
-    '--rules-dir', TDLPaths.Repo('rules'), '--rule', pRule], pWork).StdOut;
-end;
-
 // positive-control: closure-captures-loop-local, concat-in-loop, cleartext-protocol, deep-nesting, collection-modified-in-loop, division-by-zero-literal, integer-division-to-float, constructor-call-on-instance, deprecated-rtl-function, first-char-address, empty-finally, empty-on-handler, empty-conditional
 // positive-control: classname-string-compare, filename-compare-case, loop-var-too-narrow, empty-loop-body, hardcoded-credential, hardcoded-ip-address, identity-op, ifthen-both-branches
 // positive-control: indexof-result-unchecked, global-formatsettings-modified, is-prefix-not-boolean, compiler-magic-comments, checks-disabled-directive, empty-procedure-body, empty-db-password, bare-except
@@ -280,21 +259,16 @@ end;
 // positive-control: is-always-true, infinite-loop-no-exit, for-bound-modified-in-body, const-string-param-mutated, enum-bare-read-scoped, inherited-wrong-method, function-name-reads-itself, constant-index-out-of-range, address-of-local-returned, format-argument-count, inherited-called-twice, criticalsection-not-released, free-of-owned-item, freeonterminate-then-wait, createprocess-readonly-commandline, loop-condition-invariant, cookie-without-secure
 procedure TDLTV280Prec28ATest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin
-  var Work: string:= TDLWorkDir.New('v280prec28a');
-  try
-    var Src: string;
-    var Json: string:= LintFixture(Work, pRule, pFolder, Src);
-    var Want: TArray<string>:= nil;
-    var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Src, pFile));
-    for var I: Integer:= 0 to High(Text) do
-      { a line can name the rule it is marked for }
-      if Text[I].EndsWith(HIT_MARK) or Text[I].EndsWith(HIT_MARK + ' ' + pRule) then
-        Want:= Want + [(I + 1).ToString];
-    Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
-    Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
-  finally
-    TDLWorkDir.Drop(Work);
-  end;
+  var Fixture: TDLIndexedFolder:= TDLSharedFixture.LintProject(pFolder);
+  var Json: string:= Fixture.Lint(['--rule', pRule]);
+  var Want: TArray<string>:= nil;
+  var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Fixture.Src, pFile));
+  for var I: Integer:= 0 to High(Text) do
+    { a line can name the rule it is marked for }
+    if Text[I].EndsWith(HIT_MARK) or Text[I].EndsWith(HIT_MARK + ' ' + pRule) then
+      Want:= Want + [(I + 1).ToString];
+  Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
+  Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
 end;
 
 // positive-control: dfm-control-field-type-mismatch, dfm-required-field-without-control, dfm-hardcoded-credential
@@ -306,14 +280,9 @@ end;
 // positive-control: dfm-property-not-declared, dfm-password-edit-unmasked, dfm-conflicting-accelerator
 procedure TDLTV280Prec28ATest.FormLinesIn(const pRule, pFolder, pFile, pLines: string);
 begin
-  var Work: string:= TDLWorkDir.New('v280prec28a');
-  try
-    var Src: string;
-    var Json: string:= LintFixture(Work, pRule, pFolder, Src);
-    Assert.AreEqual(pLines.Replace('-', ','), FindingLines(Json, pRule, pFile), pRule + ': finding lines');
-  finally
-    TDLWorkDir.Drop(Work);
-  end;
+  var Fixture: TDLIndexedFolder:= TDLSharedFixture.LintProject(pFolder);
+  var Json: string:= Fixture.Lint(['--rule', pRule]);
+  Assert.AreEqual(pLines.Replace('-', ','), FindingLines(Json, pRule, pFile), pRule + ': finding lines');
 end;
 
 procedure TDLTV280Prec28ATest.RulesBelowNinetyAreOff;

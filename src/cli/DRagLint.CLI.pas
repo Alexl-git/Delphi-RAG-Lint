@@ -29,6 +29,7 @@ uses
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
   , DRagLint.CLI.CodePages { 2.13 }
+  , DRagLint.Preprocess.Types { TDefineProfile }
   , DRagLint.CLI.VerbHint
   , DRagLint.Core.DirWalk { TryCreateFolder }
   , DRagLint.Core.FileTime
@@ -105,6 +106,7 @@ uses
   , DRagLint.Index.PPUnitSource
   , DRagLint.Preprocess.Decls { 2.3 G1UNITSRC: IPPUnitSource, PPUnitSource / PPSetUnitSource (BuildPlanItem) }
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V154.SCHEMA.Support { 2.15: ResetSchemaFacts }
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
   , DRagLint.CLI.RuleWatch
   , DRagLint.CLI.WriteFlags { 2.10: IgnoredWriteFlag }
@@ -3495,12 +3497,16 @@ begin
     ReportSkippedCallers; { 1.66 TAILS166-D: this Run's skipped-caller note goes to THIS Run's stderr, not to the host's exit }
     DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
     DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts;
+    { 2.15: the defines of a lint or index run too. A verb that reads the plain text (extract-method) saw that run's blanked branches. }
+    DRagLint.Diagnostics.ParseCache.TAstParseCache.SetProfileResolver(nil);
+    DRagLint.Diagnostics.ParseCache.TAstParseCache.SetPreprocess(False, Default(DRagLint.Preprocess.Types.TDefineProfile));
     EndCliRunState;
     ResetConsumerNotes;
     ClearDocFactsMemos;
     ResetSharedFactsRunState;
     ResetExistingDocMemo;
     ResetDfmaRunCaches;
+    ResetSchemaFacts;
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
     Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;

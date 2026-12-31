@@ -63,6 +63,7 @@ const
   GRACE_SEC = '120';
   EXIT_NO_RUN = 5;
   SLOW_VAR = 'DLTESTER_HYG_SLOW_MS';
+  RESULTS_FILE = 'base\results.tsv';
 
 procedure TDLTDlbatteryStopTest.Setup;
 begin
@@ -78,12 +79,13 @@ begin
   for var H: THandle in FHandles do CloseHandle(H);
 end;
 
-{ The driver with a TEMP of its own. }
+{ The driver with a TEMP and a results file of its own: a battery that keeps its results names one for all its programs. }
 procedure TDLTDlbatteryStopTest.Start(const pArgs: TArray<string>; pSlowMs: Integer);
 begin
   var Exe: string:= DLBatteryExe;
-  var Names: TArray<string>:= ['TEMP', 'TMP', 'DLTESTER_TEMP', SLOW_VAR];
-  var Values: TArray<string>:= [TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'base'), pSlowMs.ToString];
+  var Names: TArray<string>:= ['TEMP', 'TMP', 'DLTESTER_TEMP', 'DLTESTER_RESULTS', SLOW_VAR];
+  var Values: TArray<string>:= [TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'base'), TPath.Combine(FDir, RESULTS_FILE),
+    pSlowMs.ToString];
   TDLTemp.EnsureDir(Values[0]);
   TDLTemp.EnsureDir(Values[2]);
   var Saved: TArray<string>:= nil;
@@ -186,9 +188,9 @@ begin
   Assert.AreEqual(0, R.ExitCode, R.Both);
   CheckGone;
   var Ends: Integer:= 0;
-  for var L: string in TFile.ReadAllLines(TPath.Combine(FDir, 'base\results.tsv')) do
+  for var L: string in TFile.ReadAllLines(TPath.Combine(FDir, RESULTS_FILE)) do
     if L.Contains('RUN-END') and L.Contains('exit=' + DLB_EXIT_STOPPED.ToString) then Inc(Ends);
-  Assert.AreEqual(1, Ends, 'the tester ended by itself; ' + TFile.ReadAllText(TPath.Combine(FDir, 'base\results.tsv')));
+  Assert.AreEqual(1, Ends, 'the tester ended by itself; ' + TFile.ReadAllText(TPath.Combine(FDir, RESULTS_FILE)));
 end;
 
 procedure TDLTDlbatteryStopTest.BatteryWithARunnerIsStopped;
