@@ -271,11 +271,11 @@ const
   PIECES = 2000;
 begin
   var Path:= TPath.Combine(FWork, 'uLong.pas');
-  TDLWorkDir.WriteAsciiCrlf(Path, 'unit uLong;'#10'interface'#10'const'#10'  C = ''a''' + DupeString(#10'    + ''b''', PIECES) + ';'#10'implementation'#10'end.'#10);
+  TDLWorkDir.WriteAsciiCrlf(Path, 'unit uLong;'#10'interface'#10'const'#10'  C = ''a''' + DupeString(#10'    + '' b''', PIECES) + ';'#10'implementation'#10'end.'#10);
   var Found:= TextsOf([Path]);
   try
     Assert.AreEqual(1, Integer(Found.Items.Count));
-    Assert.AreEqual(PIECES + 1, Found.Items[0].Text.Length);
+    Assert.AreEqual(1 + PIECES * Length(' b'), Found.Items[0].Text.Length);
   finally
     Found.Free;
   end;
