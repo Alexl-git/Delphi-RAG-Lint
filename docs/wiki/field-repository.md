@@ -482,6 +482,11 @@ if Service.Delete(Rows[0]) then ...
 - **Known limits:** the client units have no List and no Delete (they have `DeleteByKey`); the registration unit registers `IDataService` only, so
   resolve the class, or register `IListDataService` yourself.
 
+### Labels in the row classes: `--field-labels on` (2.16)
+
+`gen-orm` and `update-orm` can write the short and the long label of a column as an attribute of its property. `update-orm` and
+`check-all` then name every label that is no longer the one of the repository. See [[repo-field-marks]].
+
 ### `begin` and `end` around one statement: `--begin-end on` (2.11)
 
 Two lint rules ask for opposite things: `redundant-begin-end` (in the profile `style`) for `if A then B;`, `missing-begin-end` (off by
