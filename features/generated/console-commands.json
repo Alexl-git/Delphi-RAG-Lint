@@ -10424,11 +10424,13 @@
         {
           "name": "--connection",
           "arg": "\"<Firebird connection string>\"",
+          "help": "the live database that is compared with the schema facts of the repository, read in a read-only transaction; without it the part database counts as not checked (exit code 2).",
           "kind": "value"
         },
         {
           "name": "--dfm",
           "arg": "<file.dfm>[;...]",
+          "help": "the forms whose field properties are compared with the repository, several with ; between them; not together with --project-dfms.",
           "kind": "path-file"
         },
         {
@@ -10439,35 +10441,42 @@
         {
           "name": "--db",
           "arg": "<project index>",
+          "help": "the index of the project whose forms --project-dfms takes.",
           "kind": "db"
         },
         {
           "name": "--code-dir",
           "arg": "<dir>",
+          "help": "the folder of the ORM units of the tables, for example uORDERS.pas; their generated regions are compared with what the generator would write now.",
           "kind": "path-dir"
         },
         {
           "name": "--server-dir",
           "arg": "<dir>",
+          "help": "the folder of the server units, for example uORDERS_SERVER.pas; without it such units in the folder of --code-dir count as not checked, those in another folder are not looked at.",
           "kind": "path-dir"
         },
         {
           "name": "--client-dir",
           "arg": "<dir>",
+          "help": "the folder of the client units, for example uORDERS_CLIENT.pas; without it such units in the folder of --code-dir count as not checked, those in another folder are not looked at.",
           "kind": "path-dir"
         },
         {
           "name": "--unit-file",
           "arg": "<registry unit>",
+          "help": "the registry unit written by repo gen-const, checked against the repository; several with ; between them.",
           "kind": "value"
         },
         {
           "name": "--skip",
           "arg": "<part>[,...]",
+          "help": "leave these parts out: repository, database, forms, units. A part that is not named here and has no input makes the exit code 2. Quote a list in PowerShell.",
           "kind": "value"
         },
         {
           "name": "--json",
+          "help": "print one JSON object (schema repo-check-all/1) instead of the text, whatever the result is.",
           "kind": "switch"
         }
       ],
@@ -10501,22 +10510,26 @@
         {
           "name": "--connection",
           "arg": "\"<first Firebird database>\"",
+          "help": "the first database; it is only read.",
           "kind": "value",
           "required": true
         },
         {
           "name": "--other-connection",
           "arg": "\"<second Firebird database>\"",
+          "help": "the second database; it is only read. It must be another one than the first.",
           "kind": "value",
           "required": true
         },
         {
           "name": "--skip",
           "arg": "<kind>[,...]",
+          "help": "leave these kinds out: tables, columns, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers, exceptions. Quote a list in PowerShell.",
           "kind": "value"
         },
         {
           "name": "--json",
+          "help": "print one JSON object (schema repo-compare-db/1) instead of the text, whatever the result is.",
           "kind": "switch"
         }
       ]

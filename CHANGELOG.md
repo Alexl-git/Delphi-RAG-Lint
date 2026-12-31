@@ -56,7 +56,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **The generators write units with a path of up to 259 characters.** From 219 on a run ended with "the path was not found". A longer path is refused
   with its length, before any unit is written.
 - **`refresh-schema` keeps `TBytes` set by hand** for a `CHAR` or `VARCHAR` column, for example one with `CHARACTER SET OCTETS`. It wrote `string` again.
-- `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause).
+- A newly written `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause). A unit you have already is kept as it is: add `Data.DB` to its uses clause yourself.
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
 - **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client

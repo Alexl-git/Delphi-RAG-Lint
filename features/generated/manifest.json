@@ -42144,6 +42144,27 @@
           "sub": "compare-db",
           "example": "drag-lint repo compare-db --connection \"<first database>\" --other-connection \"<second database>\" --json",
           "usage": "drag-lint repo compare-db --connection \"<first Firebird database>\" --other-connection \"<second Firebird database>\" [--skip <kind>[,...]] [--json]",
+          "flags": [
+            {
+              "name": "--connection",
+              "arg": "\"<first Firebird database>\"",
+              "summary": "the first database; it is only read."
+            },
+            {
+              "name": "--other-connection",
+              "arg": "\"<second Firebird database>\"",
+              "summary": "the second database; it is only read. It must be another one than the first."
+            },
+            {
+              "name": "--skip",
+              "arg": "<kind>[,...]",
+              "summary": "leave these kinds out: tables, columns, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers, exceptions. Quote a list in PowerShell."
+            },
+            {
+              "name": "--json",
+              "summary": "print one JSON object (schema repo-compare-db/1) instead of the text, whatever the result is."
+            }
+          ],
           "helpOrder": 116,
           "help": ["  drag-lint repo compare-db     --connection \"<first Firebird database>\" --other-connection \"<second Firebird database>\" [--skip <kind>[,...]] [--json]   (2.14: the structure of two databases side by side, read-only, no repository needed and no script made: tables, columns with their types, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers, exceptions; a key without a name of its own is compared by its content; of a source text the first line that differs is shown; --skip leaves kinds out. Exit 0 the same, 1 differences, 2 could not compare: a database does not answer, both connections name the same one, neither has a table, or a routine has no source text in the database. --json is one object repo-compare-db/1 for every outcome)"]
         }
@@ -47235,6 +47256,52 @@
           "sub": "check-all",
           "example": "drag-lint repo check-all --repo <file> --connection \"<database>\" --project-dfms --db <index> --code-dir <dir> --json",
           "usage": "drag-lint repo check-all (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json] (2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)",
+          "flags": [
+            {
+              "name": "--connection",
+              "arg": "\"<Firebird connection string>\"",
+              "summary": "the live database that is compared with the schema facts of the repository, read in a read-only transaction; without it the part database counts as not checked (exit code 2)."
+            },
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>[;...]",
+              "summary": "the forms whose field properties are compared with the repository, several with ; between them; not together with --project-dfms."
+            },
+            {
+              "name": "--db",
+              "arg": "<project index>",
+              "summary": "the index of the project whose forms --project-dfms takes."
+            },
+            {
+              "name": "--code-dir",
+              "arg": "<dir>",
+              "summary": "the folder of the ORM units of the tables, for example uORDERS.pas; their generated regions are compared with what the generator would write now."
+            },
+            {
+              "name": "--server-dir",
+              "arg": "<dir>",
+              "summary": "the folder of the server units, for example uORDERS_SERVER.pas; without it such units in the folder of --code-dir count as not checked, those in another folder are not looked at."
+            },
+            {
+              "name": "--client-dir",
+              "arg": "<dir>",
+              "summary": "the folder of the client units, for example uORDERS_CLIENT.pas; without it such units in the folder of --code-dir count as not checked, those in another folder are not looked at."
+            },
+            {
+              "name": "--unit-file",
+              "arg": "<registry unit>",
+              "summary": "the registry unit written by repo gen-const, checked against the repository; several with ; between them."
+            },
+            {
+              "name": "--skip",
+              "arg": "<part>[,...]",
+              "summary": "leave these parts out: repository, database, forms, units. A part that is not named here and has no input makes the exit code 2. Quote a list in PowerShell."
+            },
+            {
+              "name": "--json",
+              "summary": "print one JSON object (schema repo-check-all/1) instead of the text, whatever the result is."
+            }
+          ],
           "helpOrder": 116,
           "help": ["  drag-lint repo check-all      (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json]   (2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)"]
         }
