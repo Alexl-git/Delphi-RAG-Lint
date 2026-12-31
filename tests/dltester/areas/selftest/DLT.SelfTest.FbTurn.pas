@@ -51,6 +51,7 @@ const
   READY_MS = 30_000;
   STEP_MS = 50;
   LIMIT_S = '2';
+  TEMP_BASE_ENV = 'DLTESTER_TEMP';
 
 procedure TDLFbTurnCases.Setup;
 begin
@@ -78,7 +79,14 @@ begin
   SI.cb:= SizeOf(SI);
   var Line: string:= Format('"%s" %s "%s"', [ParamStr(0), TDLFbTurn.SWITCH, FReady]);
   UniqueString(Line);
-  Win32Check(CreateProcess(PChar(ParamStr(0)), PChar(Line), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI));
+  { The holder is killed and cannot delete the run folder it opens at its start: that one goes into the folder of this test. }
+  var Base: string:= GetEnvironmentVariable(TEMP_BASE_ENV);
+  SetEnvironmentVariable(TEMP_BASE_ENV, PChar(TPath.GetDirectoryName(FReady)));
+  try
+    Win32Check(CreateProcess(PChar(ParamStr(0)), PChar(Line), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI));
+  finally
+    SetEnvironmentVariable(TEMP_BASE_ENV, if Base = '' then nil else PChar(Base));
+  end;
   CloseHandle(PI.hThread);
   FChild:= PI.hProcess;
   var Left: Integer:= READY_MS;
