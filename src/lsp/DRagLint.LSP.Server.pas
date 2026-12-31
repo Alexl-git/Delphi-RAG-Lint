@@ -24,6 +24,7 @@ uses
   , DRagLint.Project .ContextFile { LSP-1 CORE: .dlcontext.json + central context defaults }
   , DRagLint.Lint    .TargetCompiler { 1.38: the target-compiler gate of each file's diagnostics }
   , DRagLint.Charts  .Index     { 151 CF: FExcIndex -- the Raises: line's open index }
+  , DRagLint.LSP     .HeldFindings { 2.15: what is shown of a unit until its new findings are there }
   , DRagLint.LSP     .Deferred  { v152 ASYNC: the deferred-hover slot (fast part now, slow part on the second ask) }
   ;
 
@@ -311,7 +312,9 @@ type
       FCountId      : string             ;
       FCountUri     : string             ;
       FCountStopped : Boolean            ; { it was cancelled, or its file closed }
-      FFullRulesSuperseded: Boolean      ; { the last RunFullRulesLint child was discarded because a newer save of the same file was waiting }
+      FFullRulesSuperseded: Boolean      ; { the last RunFullRulesLint child was discarded because a newer save, or the closing, of the same file was waiting }
+      FReadBehind   : Boolean            ; { 2.15: a full check runs: messages are read on behind the first one that has to wait }
+      FHeld         : TDictionary<string, THeldFindings>; { 2.15: lower(path) of an open file -> the answer of its last full check, shown until the next one }
       FStartProject : string             ; { C15: explicit --project the CLI was started with, or '' }
       FStartPlatform: string             ; { C15: explicit --platform the CLI was started with, or '' }
       FStartupTargetCompiler  : string             ; { 1.38: explicit --target-compiler the CLI was started with, or '' }
@@ -536,8 +539,11 @@ type
       procedure PublishDiagnostics(const AUri, APath: string);
       { the findings of the server's own rule pass and of the store }
       function OwnFindings(const APath: string; const AGate: TTargetRuleGate): TJSONArray;
-      { publishes ADiags, which it takes over, with AMissing in place of its unit-missing-from-uses entries }
-      procedure SendFindings(const AUri, APath: string; ADiags, AMissing: TJSONArray);
+      { publishes ADiags, which it takes over, with AMissing in place of its unit-missing-from-uses entries. ALines = the text of the file on disk that
+        ADiags belong to, AMissingLines = the text AMissing belongs to: when the editor has a newer one, each goes to its line there or is left out }
+      procedure SendFindings(const AUri, APath: string; ADiags, AMissing: TJSONArray; const ALines, AMissingLines: TArray<string>);
+      { the text the editor shows: a change that still waits in the queue, else TLiveDocuments, else the disk }
+      function EditorLines(const APath: string): TArray<string>;
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
       /// <remarks>
@@ -1829,7 +1835,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function RunFullRulesLint(const AFile: string; out AJson: string; const ARule: string = ''; const AMeanwhile: TProc = nil): Boolean;
-      /// <summary>True when a didSave/didOpen of AFile is already waiting in the deferred queue (a NEWER save of the same file).</summary>
+      /// <summary>True when a didSave/didOpen of AFile is already waiting in the deferred queue (a NEWER save of the same file), or its didClose (2.15: nobody looks at it any more).</summary>
       /// <param name="AFile">Absolute path of the file whose lint child is running.</param>
       /// <returns>True when that child's result would be stale on arrival.</returns>
       /// <remarks>
@@ -1851,7 +1857,7 @@ type
       /// <param name="AProcess">The child process.</param>
       /// <param name="AOut">The child's stdout file handle (its growth is progress).</param>
       /// <param name="ABudget">Stall budget in ms: the child is given up on only after this long with no output and no CPU.</param>
-      /// <param name="AFile">The linted file; a newer save of it supersedes the child.</param>
+      /// <param name="AFile">The linted file; a newer save or the closing of it supersedes the child.</param>
       /// <param name="ASupersedable">False for rule-scoped runs (code action), which are never superseded.</param>
       /// <returns>True when the child exited by itself; False on a stall or when superseded (FFullRulesSuperseded tells which).
       /// The caller terminates the child on False.</returns>
@@ -3154,6 +3160,7 @@ begin
   FOpenDocs      := TDictionary<string, string>.Create;
   FPublishedTarget:= TDictionary<string, Integer>.Create;
   FFixDiags      := TDictionary<string, string>.Create;
+  FHeld          := TDictionary<string, THeldFindings>.Create;
   FProxyPaths    := TList<string>.Create;
   FPending := TObjectList<TJSONObject>.Create({AOwnsObjects=}True);
 
@@ -3203,6 +3210,7 @@ begin
   FOpenDocs.Free;
   FPublishedTarget.Free;
   FFixDiags.Free;
+  FHeld.Free;
   FStopEvent.Free;
   FProxyPaths.Free;
   FWorkLock.Free;
@@ -6801,15 +6809,16 @@ procedure TLSPServer.YieldToPendingRequests;
   definition, and $/cancelRequest (a notification with nothing to answer).
   Everything else -- didChange, shutdown, another callerCounts -- is deferred
   to Run, and once anything is deferred nothing later is served early. While the notes of a file are counted the reading
-  goes on behind it: a cancel, or the closing of that file, ends the count. }
+  goes on behind it: a cancel, or the closing of that file, ends the count. While a full check runs it goes on too (2.15): an editor sends the change
+  before the save, and until 2.14 the save behind it was not seen, so the check of the old text ran to its end and its findings were shown. }
 var
   Msg   : TJSONObject;
   Method: string     ;
 begin
-  if FYielding or ((FDeferred.Count > 0) and (FCountId = '')) then Exit;
+  if FYielding or ((FDeferred.Count > 0) and (FCountId = '') and not FReadBehind) then Exit;
   FYielding:= True;
   try
-    while ((FDeferred.Count = 0) or (FCountId <> '')) and InputPending do
+    while ((FDeferred.Count = 0) or (FCountId <> '') or FReadBehind) and InputPending do
     begin
       Msg:= ReadMessage;
       if Msg = nil then
@@ -8050,15 +8059,23 @@ begin
     with the uses edits as data for the codeAction. Replaces any copy the --full-rules
     child produced (that one carries no data). }
   var MissingUses: TJSONArray:= nil;
+  var MissingLines: TArray<string>;
   var Own: TJSONArray:= nil; { shown at once; the full set replaces it }
+  var Key: string:= LowerCase(APath);
+  var Lines: TArray<string>:= SavedLines(APath); { the checks read the file on disk }
   try
     if not FFullRules then
     begin
       Own:= OwnFindings(APath, Gate);
+      MissingLines:= TLiveDocuments.ReadLines(APath);
       MissingUses:= TLspCompletion.BuildMissingUsesDiagnostics(APath, StoresForFile(APath));
-      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses, Lines, MissingLines);
       Exit;
     end;
+    { 2.15: the last full answer stays, at its lines in this text, until the new one is there (DRagLint.LSP.HeldFindings has the rules) }
+    var CheckedWith: string:= LowerCase(DbSetFor(APath, FileContext(APath)).ProjectDb) + '|' + IntToStr(Gate.Target);
+    var Held: THeldFindings;
+    if not FHeld.TryGetValue(Key, Held) or (Held.Context <> CheckedWith) then Held:= Default(THeldFindings);
     { 2.10: the full set takes minutes on a large unit. The server's own findings are made and shown while the child works;
       until 2.9 they were made first and thrown away unseen. }
     var Started: UInt64:= GetTickCount64;
@@ -8068,8 +8085,9 @@ begin
       procedure
       begin
         Own:= OwnFindings(APath, Gate);
+        MissingLines:= TLiveDocuments.ReadLines(APath);
         MissingUses:= TLspCompletion.BuildMissingUsesDiagnostics(APath, StoresForFile(APath));
-        SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+        SendFindings(AUri, APath, if Held.Shown = '' then Own.Clone as TJSONArray else Held.Meanwhile(Own, Lines), MissingUses, Lines, MissingLines);
       end;
     if RunFullRulesLint(APath, LintJson, '', ShowOwn) then Full:= TLspCompletion.DiagnosticsFromLintJson(LintJson);
     if Own = nil then ShowOwn(); { the child did not start }
@@ -8077,6 +8095,7 @@ begin
     begin
       { C1: replace the lint subset (every source='drag-lint' entry) by the full
         `lint --json` set; the store's compiler findings (source='dcc') stay. }
+      var Quick: string:= Own.ToJSON;
       for var K:= Own.Count - 1 downto 0 do
         if SameText((Own[K] as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
           Own.Remove(K).Free;
@@ -8084,15 +8103,27 @@ begin
         if not Gate.Drops((Full.Items[J] as TJSONObject).GetValue<string>('code', '')) then { 1.38 }
           Own.AddElement(Full[J].Clone as TJSONValue);
       Full.Free;
-      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses, Lines, MissingLines);
+      { only what an editor has open is held, and only when it is sure which text was checked }
+      if FOpenDocs.ContainsKey(Key) and (Lines <> nil) and TLineMap.Between(Lines, SavedLines(APath)).Same then
+      begin
+        Held.Shown  := Own.ToJSON;
+        Held.Own    := Quick;
+        Held.Text   := Lines;
+        Held.Context:= CheckedWith;
+        FHeld.AddOrSetValue(Key, Held);
+      end
+      else
+        FHeld.Remove(Key);
     end
     else if FFullRulesSuperseded then
-      Writeln(ErrOutput, 'drag-lint lsp: full-rules superseded by a newer save, result discarded: ', APath)
+      Writeln(ErrOutput, 'drag-lint lsp: full-rules superseded by a newer save or the closing, result discarded: ', APath)
     else
     begin
       Writeln(ErrOutput, 'drag-lint lsp: full-rules fallback to the subset (stalled, failed run or invalid JSON): ', APath);
+      FHeld.Remove(Key); { nothing newer comes: what is known is the quick check }
       Own.AddElement(TLspCompletion.FullCheckMissing);
-      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses, Lines, MissingLines);
     end;
     Writeln(ErrOutput, Format('drag-lint lsp: full-rules %s %d ms %d findings', [APath, GetTickCount64 - Started, Own.Count]));
   finally
@@ -8101,13 +8132,48 @@ begin
   end;
 end;
 
-procedure TLSPServer.SendFindings(const AUri, APath: string; ADiags, AMissing: TJSONArray);
+function TLSPServer.EditorLines(const APath: string): TArray<string>;
 begin
+  Result:= nil;
+  var Found: Boolean:= False;
+  for var Msg: TJSONObject in FDeferred do
+  begin
+    var Uri, Text: string;
+    var Changes: TJSONArray;
+    if (Msg.GetValue<string>('method', '') <> 'textDocument/didChange') or not Msg.TryGetValue<string>('params.textDocument.uri', Uri) or
+       not SameText(FileFromUri(Uri), APath) then Continue;
+    if not Msg.TryGetValue<TJSONArray>('params.contentChanges', Changes) or (Changes.Count = 0) then Continue;
+    var Last: TJSONValue:= Changes[Changes.Count - 1];
+    if (Last.FindValue('range') <> nil) or not Last.TryGetValue<string>('text', Text) then Continue; { as HandleDidChange: only a whole text counts }
+    Result:= TextLines(Text);
+    Found:= True;
+  end;
+  if not Found then Result:= TLiveDocuments.ReadLines(APath);
+end;
+
+procedure TLSPServer.SendFindings(const AUri, APath: string; ADiags, AMissing: TJSONArray; const ALines, AMissingLines: TArray<string>);
+begin
+  var Now_: TArray<string>:= EditorLines(APath);
+  var Map: TLineMap:= TLineMap.Between(ALines, Now_);
   for var K:= ADiags.Count - 1 downto 0 do
     if SameText((ADiags[K] as TJSONObject).GetValue<string>('code', ''), MISSING_USES_RULE) then
       ADiags.Remove(K).Free;
+  if (ALines <> nil) and not Map.Same then
+  begin
+    for var K:= 1 to ADiags.Count do
+    begin
+      var Item: TJSONObject:= ADiags.Remove(0) as TJSONObject;
+      var One: TJSONObject:= MovedFinding(Item, Map);
+      Item.Free;
+      if One <> nil then ADiags.AddElement(One);
+    end;
+  end;
+  Map:= TLineMap.Between(AMissingLines, Now_);
   for var Missing: TJSONValue in AMissing do
-    ADiags.AddElement(Missing.Clone as TJSONValue);
+  begin
+    var One: TJSONObject:= MovedFinding(Missing as TJSONObject, Map);
+    if One <> nil then ADiags.AddElement(One);
+  end;
   { No store owns the file (e.g. another worktree's copy): its findings are not backed by
     a project index, so say so in the source tag. Owned files keep 'drag-lint'. }
   if not AnyStoreOwns(APath) then
@@ -8152,7 +8218,7 @@ begin
   for var Msg: TJSONObject in FDeferred do
   begin
     var Method: string:= if Msg.GetValue('method') <> nil then Msg.GetValue('method').Value else '';
-    if (Method <> 'textDocument/didSave') and (Method <> 'textDocument/didOpen') then Continue;
+    if (Method <> 'textDocument/didSave') and (Method <> 'textDocument/didOpen') and (Method <> 'textDocument/didClose') then Continue;
     var Params: TJSONObject:= Msg.GetValue('params') as TJSONObject;
     var Doc: TJSONObject:= if Params <> nil then Params.GetValue('textDocument') as TJSONObject else nil;
     if (Doc <> nil) and (Doc.GetValue('uri') <> nil) and SameText(FileFromUri(Doc.GetValue('uri').Value), AFile) then Exit(True);
@@ -8199,8 +8265,14 @@ begin
     end;
     if GetTickCount64 >= Deadline then Exit(False);
   end;
-  Result:= True;
+  if ASupersedable then
+  begin
+    YieldToPendingRequests; { what came since the last look: a newer save makes this answer an old one }
+    FFullRulesSuperseded:= NewerSavePending(AFile);
+  end;
+  Result:= not FFullRulesSuperseded;
 end; // function
+
 function TLSPServer.RunFullRulesLint(const AFile: string; out AJson: string; const ARule: string; const AMeanwhile: TProc): Boolean;
 var
   Sa      : TSecurityAttributes;
@@ -8276,7 +8348,14 @@ begin
           TerminateProcess(Pi.hProcess, 1);
           raise;
         end;
-      if not WaitFullRulesChild(Pi.hProcess, HOut, Budget, AFile, ARule = '') then
+      var Ended: Boolean;
+      FReadBehind:= ARule = '';
+      try
+        Ended:= WaitFullRulesChild(Pi.hProcess, HOut, Budget, AFile, ARule = '');
+      finally
+        FReadBehind:= False;
+      end;
+      if not Ended then
       begin
         TerminateProcess(Pi.hProcess, 1);
         WaitForSingleObject(Pi.hProcess, LSP_FULL_RULES_REAP_MS);
@@ -8363,6 +8442,7 @@ begin
   TProjectProfileCache.Forget(ClosedPath); // LSP C10: keep the file -> .dproj memo bounded to open files
   FCtxCache.Remove(LowerCase(ClosedPath)); // LSP-1 CORE: same bound for the context memo
   FOpenDocs.Remove(LowerCase(ClosedPath));
+  FHeld.Remove(LowerCase(ClosedPath));
   { INBOX-lsp-hover-unindexed-file: the ephemeral index exists only to answer
     hovers in ONE file. Once that buffer is gone it is dead weight holding a
     temp database open, so it is evicted with the overlay and for the same
@@ -8428,6 +8508,7 @@ begin
         TLiveDocuments.Remove(DelPath);
         TProjectProfileCache.Forget(DelPath);
         if (DelPath <> '') and SameText(DelPath, FEphemFile) then DropEphemeralStore;
+        FHeld.Remove(LowerCase(DelPath));
         PublishEmptyDiagnostics(DelUri);
         Continue;
       end;

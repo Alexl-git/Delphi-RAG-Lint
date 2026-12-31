@@ -26,7 +26,8 @@ uses
   DRagLint.Core.PageHint in '..\..\..\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\..\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas',
+  DRagLint.Core.ThreadEnd in '..\..\..\core\DRagLint.Core.ThreadEnd.pas';
 
 begin
   ExitCode := RunModule(FirebirdDriverFactory());

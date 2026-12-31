@@ -300,6 +300,7 @@
         <DCCReference Include="..\mcp\DRagLint.MCP.ClientConfig.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Server.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.HeldFindings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Completion.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Settings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Facts.pas"/>
@@ -1510,6 +1511,7 @@
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplit.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplitApply.pas"/>
     <DCCReference Include="..\core\DRagLint.Core.EditorArgs.pas"/>
+    <DCCReference Include="..\core\DRagLint.Core.ThreadEnd.pas"/>
   </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

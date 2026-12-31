@@ -187,7 +187,8 @@ uses
   DRagLint.FieldRepo.CalcLoop in '..\..\src\sql\DRagLint.FieldRepo.CalcLoop.pas',
   DRagLint.FieldRepo.FieldClass in '..\..\src\sql\DRagLint.FieldRepo.FieldClass.pas',
   DRagLint.FieldRepo.ConnCharset in '..\..\src\sql\DRagLint.FieldRepo.ConnCharset.pas',
-  DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas';
+  DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas',
+  DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 const
   NOTE_TEXT = 'written by the extension';
