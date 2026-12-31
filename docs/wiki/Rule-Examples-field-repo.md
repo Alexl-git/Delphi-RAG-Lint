@@ -1215,6 +1215,106 @@ DL_INDICES: INDEX_NAME=IX_ORDERS_CUSTOMER, TABLE_NAME=ORDERS
 DL_INDEX_SEGMENTS: INDEX_NAME=IX_ORDERS_CUSTOMER, POSITION=0, COLUMN_NAME=CUSTOMER_ID
 ```
 
+## schema-sensitive-field-exposed
+
+The value of a field marked as sensitive goes into a log, a text file, a list or JSON (field repository)
+
+The field is marked as sensitive in the field repository. A log is copied, mailed and kept longer than the data itself, so the value ends where nobody protects it.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Patients.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TPatientModule = class(TDataModule)
+    Patients: TFDQuery;
+  public
+    procedure LogPatient;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, Winapi.Windows;
+
+{$R *.dfm}
+
+procedure TPatientModule.LogPatient;
+begin
+  OutputDebugString(PChar('patient ' + Patients.FieldByName('FULL_NAME').AsString));
+end;
+
+end.
+```
+
+```dfm
+object PatientModule: TPatientModule
+  object Patients: TFDQuery
+    SQL.Strings = (
+      'select ID, FULL_NAME from PATIENT')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=PATIENT, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=PATIENT, FIELD_NAME=FULL_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60, SENSITIVE=personal
+```
+
+**Right**
+
+```pascal
+unit Patients.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TPatientModule = class(TDataModule)
+    Patients: TFDQuery;
+  public
+    procedure LogPatient;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, Winapi.Windows;
+
+{$R *.dfm}
+
+procedure TPatientModule.LogPatient;
+begin
+  OutputDebugString(PChar('patient ' + Patients.FieldByName('ID').AsString));
+end;
+
+end.
+```
+
+```dfm
+object PatientModule: TPatientModule
+  object Patients: TFDQuery
+    SQL.Strings = (
+      'select ID, FULL_NAME from PATIENT')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=PATIENT, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=PATIENT, FIELD_NAME=FULL_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60, SENSITIVE=personal
+```
+
 ## schema-value-not-in-check
 
 A literal or a combo box item that the CHECK or the value list of its column does not allow (field repository)

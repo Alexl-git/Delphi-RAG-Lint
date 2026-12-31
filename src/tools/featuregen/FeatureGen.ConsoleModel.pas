@@ -131,7 +131,7 @@ const
   WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'codemap add', 'codemap edit', 'codemap group', 'codemap new', 'codemap note', 'codemap remove',
     'compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
     'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'lsp-stats', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'rule-allow', 'repo backup', 'repo import-fb',
-    'repo init', 'repo restore', 'routine-history', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'undo-change', 'warm-rule-cache', 'workspace add',
+    'repo init', 'repo long-label', 'repo restore', 'repo sensitive', 'routine-history', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'undo-change', 'warm-rule-cache', 'workspace add',
     'workspace index'];
 
   { Commands that only read: they answer, or write the one report the user names with --output. }
