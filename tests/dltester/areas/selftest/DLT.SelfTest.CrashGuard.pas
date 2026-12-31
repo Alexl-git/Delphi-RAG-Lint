@@ -137,16 +137,17 @@ end;
 procedure TDLCrashGuardCases.SilentRunIsNoResult;
 begin
   var Dir: string:= TDLWorkDir.New('silent');
-  for var Verb: string in ['lint', 'lint-all', 'query', 'index', 'usages', 'repo', 'check-init'] do
+  for var Verb: string in ['index', 'lint', 'lint-all', 'query', 'sql'] do
     Assert.Contains(TDLCrashGuard.CrashReason([Verb, '--quiet'], 0, '', ' '#13#10, Dir), 'ended from outside', Verb);
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 0, '', 'files=1', Dir), 'a message is enough');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 0, 'done', '', Dir), 'control: output');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 1, '', '', Dir), 'another exit code speaks for itself');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['lsp', '--db', 'x'], 0, '', '', Dir), 'a server answers on request');
-  Assert.AreEqual('', TDLCrashGuard.CrashReason(['dump-call-edges', '--db', 'x'], 0, '', '', Dir), 'an index without call edges has no rows to print');
-  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(['usages', '--output', 'o.txt'], 0, '', '', Dir), 'the file was not written');
+  for var Rows: string in ['dump-call-edges', 'resolve-dbs', 'doc-drift', 'menu-tree', 'migrate-dbs', 'usages'] do
+    Assert.AreEqual('', TDLCrashGuard.CrashReason([Rows, '--db', 'x'], 0, '', '', Dir), 'nothing to list is no fault: ' + Rows);
+  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(['lint', '--output', 'o.txt'], 0, '', '', Dir), 'the file was not written');
   TFile.WriteAllText(TPath.Combine(Dir, 'o.txt'), 'x');
-  Assert.AreEqual('', TDLCrashGuard.CrashReason(['usages', '--output', 'o.txt'], 0, '', '', Dir), 'the file was written');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['lint', '--output', 'o.txt'], 0, '', '', Dir), 'the file was written');
 end;
 
 { A folder of the run with a stub engine, a file in it and a store of its own. }
