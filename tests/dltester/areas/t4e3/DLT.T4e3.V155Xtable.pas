@@ -218,7 +218,7 @@ begin
   var X: string:= TPath.Combine(GWork, 'x.dlrepo');
   var R: TDLProcResult:= Eng(['repo', 'init', '--repo', X]);
   var Info: string:= Eng(['repo', 'info', '--repo', X]).StdOut;
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(Info, 'schema_version: 14') and TT4e3.Rx(Info, 'DL_RELATIONS: 0 rows') and TT4e3.Rx(Info, 'DL_RELATION_COLUMNS: 0 rows')
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(Info, 'schema_version: 15') and TT4e3.Rx(Info, 'DL_RELATIONS: 0 rows') and TT4e3.Rx(Info, 'DL_RELATION_COLUMNS: 0 rows')
     and TT4e3.Rx(Info, 'DL_FIELD_INPUTS: 0 rows'), Info);
   R:= Eng(['repo', 'restore', '--repo', X, '--in', Clean]);
   pSeq.Add(R.ExitCode = 0, R.StdOut);
@@ -227,7 +227,7 @@ begin
   var Bk: string:= TPath.Combine(GWork, 'x.txt');
   R:= Eng(['repo', 'backup', '--repo', X, '--output', Bk]);
   var CleanText: string:= TFile.ReadAllText(Clean, TEncoding.UTF8);
-  var Want: string:= CleanText.Replace('#DLREPO 4', '#DLREPO 14').Replace('META_VALUE=4', 'META_VALUE=14') + '#end DL_GRID_CONTAINERS 0'#13#10 +
+  var Want: string:= CleanText.Replace('#DLREPO 4', '#DLREPO 15').Replace('META_VALUE=4', 'META_VALUE=15') + '#end DL_GRID_CONTAINERS 0'#13#10 +
     '#end DL_TABLES_INFO 0'#13#10'#end DL_INDICES 0'#13#10'#end DL_INDEX_SEGMENTS 0'#13#10'#end DL_ENUM_TYPES 0'#13#10'#end DL_DATASET_HOMES 0'#13#10'#end DL_FIELD_PROVENANCE 0'#13#10 + '#end DL_GRID_VIEW_EVENTS 0'#13#10 + '#end DL_DATASET_ORIGINS 0'#13#10 + '#end DL_EVENT_SIDES 0'#13#10'#end DL_DATASET_EVENTS 0'#13#10;
   pSeq.Add((R.ExitCode = 0) and TFile.Exists(Bk) and (TFile.ReadAllText(Bk, TEncoding.UTF8) = Want) and CleanText.StartsWith('#DLREPO 4'), R.StdOut);
   var Planted: string:= CleanText.Replace('PATH=FK_IPCHART_INSP>FK_INSP_MSC', 'PATH=FK_INSP_MSC').Replace('{{MSC.DECIMALS}}', '{{X.DECIMALS}}');

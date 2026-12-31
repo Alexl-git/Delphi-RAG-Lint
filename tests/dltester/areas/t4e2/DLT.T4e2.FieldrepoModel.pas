@@ -63,7 +63,7 @@ begin
   var X: string:= TPath.Combine(pWork, 'x.dlrepo');
   var R: TDLProcResult:= TT4e2.Eng(['repo', 'init', '--repo', X], pWork);
   var I: string:= Info(X, pWork);
-  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(I, 'schema_version: 14') and TT4e2.Rx(I, 'DL_LAYOUT_EVENTS: 0 rows') and TT4e2.Rx(I, 'DL_GRID_COLUMNS: 0 rows'), R.StdOut + I);
+  pSeq.Add((R.ExitCode = 0) and TT4e2.Rx(I, 'schema_version: 15') and TT4e2.Rx(I, 'DL_LAYOUT_EVENTS: 0 rows') and TT4e2.Rx(I, 'DL_GRID_COLUMNS: 0 rows'), R.StdOut + I);
   R:= TT4e2.Eng(['repo', 'restore', '--repo', X, '--in', TPath.Combine(Fix, 'model_kinds.txt')], pWork);
   pSeq.Add(R.ExitCode = 0, R.StdOut);
   R:= TT4e2.Eng(['repo', 'check', '--repo', X], pWork);
@@ -85,7 +85,7 @@ begin
   var Txt: string:= '';
   if TFile.Exists(Bk) then
     Txt:= TFile.ReadAllText(Bk);
-  pSeq.Add((R.ExitCode = 0) and Txt.StartsWith('#DLREPO 14') and Txt.Contains('[DL_LAYOUT_EVENTS ORDERS|PIC|TcxGridDBBandedTableView|OnCustomDrawCell]')
+  pSeq.Add((R.ExitCode = 0) and Txt.StartsWith('#DLREPO 15') and Txt.Contains('[DL_LAYOUT_EVENTS ORDERS|PIC|TcxGridDBBandedTableView|OnCustomDrawCell]')
     and Txt.Contains('[DL_EXCEPTIONS r1||ORDERS|PIC|DisplayWidth]'), 'exit=' + IntToStr(R.ExitCode));
   var V1: string:= TPath.Combine(pWork, 'v1.dlrepo');
   R:= TT4e2.Eng(['repo', 'restore', '--repo', V1, '--in', TPath.Combine(Fix, 'golden.dlrepo.txt')], pWork);

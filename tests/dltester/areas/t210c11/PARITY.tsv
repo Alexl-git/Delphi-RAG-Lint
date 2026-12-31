@@ -4,7 +4,7 @@ autotest__run_v155_XTABLE	B0 engine exe exists	TDLT4e3V155XtableTest.T4e3V155Xta
 autotest__run_v155_XTABLE	B1 repo init creates a current-schema (10) file with the three cross-table tables	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	B2 restore of the clean fixture	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	B3 positive control: the IPCHART -> INSPRSLT -> MSCLIST fixture checks clean	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
-autotest__run_v155_XTABLE	B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 14, schema_version 14) and the empty schema-7, -8, -9 and -10 trailers	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 15, schema_version 15) and the empty schema-7, -8, -9 and -10 trailers	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	B5 the planted copy differs from the fixture (positive control of the plant)	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	B7 repo check --json lists both codes	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check

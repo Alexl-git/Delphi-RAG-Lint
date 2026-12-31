@@ -214,11 +214,11 @@ begin
   const MARKS_SCHEMA = 15;
   const LABEL_WIDTH = 220;
   const MARK_WIDTH = 20;
-  var vNoMarksIn14: Boolean := not (RepoTablesFor(14)[1].FindColumn('LONG_LABEL', vCol) or RepoTablesFor(14)[1].FindColumn('SENSITIVE', vCol));
+  var vNoMarksIn14: Boolean := not (RepoTablesFor(MARKS_SCHEMA - 1)[1].FindColumn('LONG_LABEL', vCol) or RepoTablesFor(MARKS_SCHEMA - 1)[1].FindColumn('SENSITIVE', vCol));
   var vLabelIn15: Boolean := RepoTablesFor(MARKS_SCHEMA)[1].FindColumn('LONG_LABEL', vCol) and (vCol.MaxLen = LABEL_WIDTH);
   var vMarkIn15: Boolean := RepoTablesFor(MARKS_SCHEMA)[1].FindColumn('SENSITIVE', vCol) and (vCol.MaxLen = MARK_WIDTH);
-  var vOnlyTwoMore: Boolean := (Length(RepoTablesFor(MARKS_SCHEMA)) = Length(RepoTablesFor(14)))
-    and (Length(RepoTablesFor(MARKS_SCHEMA)[1].Columns) = Length(RepoTablesFor(14)[1].Columns) + 2);
+  var vOnlyTwoMore: Boolean := (Length(RepoTablesFor(MARKS_SCHEMA)) = Length(RepoTablesFor(MARKS_SCHEMA - 1)))
+    and (Length(RepoTablesFor(MARKS_SCHEMA)[1].Columns) = Length(RepoTablesFor(MARKS_SCHEMA - 1)[1].Columns) + 2);
   Check('12g8 schema 15 adds no table, and LONG_LABEL (220 characters) and SENSITIVE (20) to DL_FIELDS_INFO; schema 14 has neither (2.15, SCHEMA315)',
     vNoMarksIn14 and vLabelIn15 and vMarkIn15 and vOnlyTwoMore);
   Check('12h FindRepoTable finds a schema-2 table', FindRepoTable('dl_exceptions', vTab));

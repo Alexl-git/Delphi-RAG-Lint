@@ -5,7 +5,7 @@ B0 engine exe exists	static	1	SKIP-ARM not printed in the seed run
 B1 repo init creates a current-schema (10) file with the three cross-table tables	static+runtime	1	
 B2 restore of the clean fixture	static+runtime	1	
 B3 positive control: the IPCHART -> INSPRSLT -> MSCLIST fixture checks clean	static+runtime	1	
-B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 14, schema_version 14) and the empty schema-7, -8, -9 and -10 trailers	static+runtime	1	
+B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 15, schema_version 15) and the empty schema-7, -8, -9 and -10 trailers	static+runtime	1	
 B5 the planted copy differs from the fixture (positive control of the plant)	static+runtime	1	
 B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named	static+runtime	1	
 B7 repo check --json lists both codes	static+runtime	1	
