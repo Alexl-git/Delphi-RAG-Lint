@@ -65,7 +65,9 @@ TDLV317TextsTest.ListsAndItems
 TDLV317TextsTest.MarkedNotHidden
 TDLV317TextsTest.NoPassword
 TDLV317TextsTest.NothingIsWritten
+TDLV317TextsTest.OldRepository
 TDLV317TextsTest.Refusals
 TDLV317TextsTest.Repository
 TDLV317TextsTest.TableForExcel
+TDLV317TextsTest.TextsOfCode
 TDLV317TextsTest.TextsOfForms
