@@ -1531,6 +1531,8 @@ uses
   DLT.Area.V315lspend in 'areas\v315lspend\DLT.Area.V315lspend.pas',
   DLT.V315lspend.Ends in 'areas\v315lspend\DLT.V315lspend.Ends.pas',
   DLT.V315lspend.Held in 'areas\v315lspend\DLT.V315lspend.Held.pas',
+  DLT.Area.V316mem in 'areas\v316mem\DLT.Area.V316mem.pas',
+  DLT.V316mem.Addresses in 'areas\v316mem\DLT.V316mem.Addresses.pas',
   DLT.Area.V315threadend in 'areas\v315threadend\DLT.Area.V315threadend.pas',
   DLT.V315threadend.Rule in 'areas\v315threadend\DLT.V315threadend.Rule.pas',
   DLT.V315threadend.Depth in 'areas\v315threadend\DLT.V315threadend.Depth.pas',

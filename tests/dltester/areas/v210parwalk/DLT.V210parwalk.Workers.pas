@@ -67,7 +67,7 @@ type
     [Test] procedure WorkerFailureOnTheLastFileIsASkip;
     /// <summary>A worker failure loses that one file only: every other file is stored.</summary>
     [Test] procedure WorkerFailureLosesOnlyThatFile;
-    /// <summary>--workers 999 is capped to the logical processors - 2 (at least 1).</summary>
+    /// <summary>--workers 999 is capped to the logical processors - 2 (at least 1), in the 32-bit engine also to 8 (2.16).</summary>
     [Test] procedure PoolIsCapped;
   end;
 
@@ -86,6 +86,7 @@ uses
   FireDAC.Stan.Async,
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
+  DLT.Companions,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
@@ -394,8 +395,10 @@ begin
 end;
 
 procedure TDLV210parwalkWorkersTest.PoolIsCapped;
+const
+  MOST_32 = 8;
 begin
-  Assert.AreEqual(Capped(StrToInt(CAP_REQUEST)), ReportedWorkers(FCapOut), '--workers ' + CAP_REQUEST + ': ' + FCapOut);
+  Assert.AreEqual(Capped(if TDLCompanions.EngineIs32Bit then MOST_32 else StrToInt(CAP_REQUEST)), ReportedWorkers(FCapOut), '--workers ' + CAP_REQUEST + ': ' + FCapOut);
 end;
 
 initialization

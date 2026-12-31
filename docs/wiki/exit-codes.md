@@ -23,6 +23,13 @@ ERROR: drag-lint cannot work: tree-sitter-delphi13.dll is damaged: it is no work
 
 `lsp` and `serve` end in the same way; the RAD Studio plugin shows the message in its status bar.
 
+Every command but `lsp` and `serve` ends with `3` when it ran out of memory (2.16), also when it could go on without the
+file or the row that did not fit. What it wrote to stdout is then not the whole answer. The 32-bit engine says:
+
+```text
+FATAL: out of memory -- the answer of this command is not complete. This is the 32-bit engine, a process of it has 4 GB of addresses at most. Use the 64-bit engine: drag-lint.exe of the win64 package.
+```
+
 | verb | found | nothing found | `--db` not there | no `--db`, none resolves | wrong usage |
 |---|---|---|---|---|---|
 | `query --name` | 0 | 1 | 2 | 2 | 2 |

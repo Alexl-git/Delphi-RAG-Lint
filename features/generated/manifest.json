@@ -949,12 +949,13 @@
             {
               "name": "--workers",
               "arg": "N",
-              "summary": "number of parallel parse workers; default: from the CPU count."
+              "summary": "threads that read files, default 1; at most the logical processors - 2, in the 32-bit engine at most 8."
             }
           ]
         }
       ],
       "audience": "both",
+      "pitfalls": ["--workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8."],
       "questions": [
         {
           "ask": "How do I index a big folder or library faster on a many-core machine?",
@@ -971,10 +972,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
+        "build": "2.15.0",
+        "surfaceHash": "ae04ca661b5340f706f105164f4df91336b3ea8a3c650fe4aaedb03349998986"
       }
     },
     {

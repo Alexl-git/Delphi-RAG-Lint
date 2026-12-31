@@ -24,6 +24,7 @@ implementation
 
 uses
   DRagLint.CLI.ClosedPipe, DRagLint.Core.CmdArgs, DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
+  DRagLint.CLI.MemoryWatch { 2.16: out of memory never ends with an exit code of an answer },
   DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
   DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
@@ -3484,6 +3485,7 @@ begin
   AnswerFromCommandLine; { 2.13: the code page of a file without an open index }
   if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
     DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
+  BeginMemoryWatch;
   try
     Result:= RunCommand(pCommand, Watch);
   finally
@@ -3508,6 +3510,7 @@ begin
     ResetDfmaRunCaches;
     ResetSchemaFacts;
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
+    if not MatchText(pCommand, ['lsp', 'serve']) then Result:= EndMemoryWatch(Result); { 2.16: a server answers its requests one by one and goes on }
     Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
 end;
@@ -3525,6 +3528,8 @@ begin
     if (Result = 0) and not MatchText(Command, ['lsp', 'serve']) and StdoutReaderGone then Result:= EndOnClosedPipe;
   except
     on TClosedPipe do Result:= EndOnClosedPipe; { a write before or behind the command }
+    { 2.16: the clean-up needs memory too; unhandled it would end with 1, which means "nothing found" }
+    on E: EOutOfMemory do Result:= EndMemoryWatch(3);
   end;
 end;
 

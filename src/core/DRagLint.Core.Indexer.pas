@@ -1200,7 +1200,7 @@ type
       /// </remarks>
       /// <summary>1.71 PARWALK: extract files on AWorkers threads; the caller's thread keeps admitting and
       /// storing them in walk order, so the rows are those of a one-thread run.</summary>
-      /// <param name="AWorkers">Requested threads; capped to the logical processors - 2. 1 or less = no
+      /// <param name="AWorkers">Requested threads; capped to the logical processors - 2, in a 32-bit program also to 8. 1 or less = no
       /// worker: every file is extracted and stored inside IndexFile, as before.</param>
       /// <param name="AQueueMB">Most source megabytes admitted but not stored yet (memory cap of the
       /// queued results, which are some 20-50 times the source size). 0 = 32.</param>
@@ -4739,9 +4739,14 @@ end;
 procedure TIndexer.SetWorkers(AWorkers: Integer; AQueueMB: Integer);
 const
   DEFAULT_QUEUE_MB = 32; { bytes of parsed files waiting for the writer, when the caller names none }
+  {$IFDEF CPU32BITS}
+  MOST_WORKERS = 8; { 2.16: each thread takes 64 MB of addresses for its stack, and 30 of them left no room for the first file }
+  {$ELSE}
+  MOST_WORKERS = MaxInt;
+  {$ENDIF}
 begin
   if FTodo <> nil then Exit; { once }
-  FWorkers:= Max(1, Min(AWorkers, TThread.ProcessorCount - 2));
+  FWorkers:= Max(1, Min(Min(AWorkers, MOST_WORKERS), TThread.ProcessorCount - 2));
   FQueueCapBytes:= Int64(if AQueueMB > 0 then AQueueMB else DEFAULT_QUEUE_MB) * BYTES_PER_KB * BYTES_PER_KB;
   GProfWorkers:= FWorkers;
   if FWorkers <= 1 then Exit;
