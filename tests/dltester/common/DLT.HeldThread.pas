@@ -222,7 +222,9 @@ begin
       Last:= Told + END_MS;
     end;
     var Since: UInt64:= if Told > ARun.HeldAt then Told else ARun.HeldAt;
-    if ARun.Out.Held and not ARun.Out.Released and (ARun.Stop <> nil) and (not Assigned(AStep) or (Told > 0)) and (GetTickCount64 - Since > HELD_RELEASE_MS) then
+    var Waits: Boolean:= ARun.Out.Held and not ARun.Out.Released and (ARun.Stop <> nil);
+    var Ending: Boolean:= not Assigned(AStep) or (Told > 0);
+    if Waits and Ending and (GetTickCount64 - Since > HELD_RELEASE_MS) then
     begin
       ARun.Out.Released:= True;
       ResumeThread(ARun.Held);

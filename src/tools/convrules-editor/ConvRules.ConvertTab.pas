@@ -122,6 +122,7 @@ type
   /// <summary>What the tab and the worker of one run share; it lives as long as either of them, or an update that is still queued.</summary>
   /// <remarks>Both flags only go from False to True. Closed is read and written on the UI thread.</remarks>
   IRunLink = interface
+    ['{6ADD9F3A-5F67-4C80-BEBD-A83C35692103}']
     /// <summary>Asks the worker to stop before the next unit.</summary>
     procedure Cancel;
     /// <summary>Whether Cancel was called.</summary>

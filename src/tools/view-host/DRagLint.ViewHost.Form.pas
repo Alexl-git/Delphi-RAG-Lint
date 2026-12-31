@@ -124,7 +124,7 @@ begin
 end;
 
 { TUserDataSlot handles the file errors itself }
-procedure TLeftoverThread.Execute;
+procedure TLeftoverThread.Execute; // dl:ok exception-escapes-thread -- REVIEWED 2026-12-31 THREADS316: RemoveLeftovers handles its file errors; the rest is one wait
 begin
   var Pass: Integer := 0;
   repeat
@@ -132,6 +132,7 @@ begin
     Inc(Pass);
   until (Pass = LEFTOVER_PASSES) or (FStop.WaitFor(LEFTOVER_PAUSE_MS) <> wrTimeout);
 end;
+
 { '' never comes here: RunViewHost has asked for the version before it made this window }
 function WebView2Version: string;
 var

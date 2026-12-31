@@ -3,7 +3,7 @@ unit DLT.V316threads.Ends;
 /// <summary>2.16 THREADS316: the settings program, the rule editor, the chart viewer and lint-all end cleanly while a thread of theirs runs.</summary>
 /// <remarks>Category v316threads. ...Held: one thread is held before its first step (DLT.HeldThread) and the program is closed: it must neither leave
 /// the thread alone nor wait for it without a limit. ...Often: the program is closed at another moment of its work each time, without a debugger;
-/// DLTESTER_THREAD_RUNS = how often, 3 without it. Each program gets a folder of its own with a stand-in for the engine; no program of Windows is
+/// DLTESTER_THREAD_RUNS = how often, 3 without it; DLTESTER_THREAD_REPORT = file for one line per program. Each program gets a folder of its own with a stand-in for the engine; no program of Windows is
 /// started.</remarks>
 
 interface
@@ -22,11 +22,11 @@ type
   TDLTV316threadsEndsTest = class
   strict private
     FFx: TC4Fx;
-    procedure HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>);
-    procedure Often(const AExe, AArgs, AFolder: string; const AMakeStep: TFunc<Integer, TDLHeldStep>);
+    class procedure HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>); static;
+    class procedure Often(const AExe, AArgs, AFolder: string; const AMakeStep: TFunc<Integer, TDLHeldStep>); static;
     function StageConfig: string;
     function StageViewer: string;
-    procedure WithEditor(const ABody: TProc);
+    class procedure WithEditor(const ABody: TProc); static;
   public
     /// <summary>Makes the scratch folder.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -75,6 +75,7 @@ uses
 const
   MOST        = 6;     { more threads than any of these programs starts }
   RUNS        = 3;
+  REPORT_ENV  = 'DLTESTER_THREAD_REPORT';
   RUNS_ENV    = 'DLTESTER_THREAD_RUNS';
   SETTLE_MS   = 500;   { from the start of the thread to the order to close }
   END_LIMIT   = 30000; { closing takes at most some seconds; the rest is for a full machine }
@@ -84,6 +85,7 @@ const
   APPLY_MS    = 20000;
   LOADER      = 'third_party\webview2\x64\WebView2Loader.dll';
   USER_DATA   = 'DRAGLINT_VIEW_USER_DATA';
+  LINT_FAILED = 2;     { exit code of a lint that could not run; 0 and 1 = no findings, findings }
   WATCH_NOTE  = 'the thread that looks for rules that never end did not stop';
 
 function InternalGetWindowText(AWnd: HWND; AText: PChar; ACount: Integer): Integer; stdcall; external user32 name 'InternalGetWindowText';
@@ -160,24 +162,25 @@ begin
 end;
 
 { Holds one thread after the other, each in a run of its own; AMin = so many there are at least. }
-procedure TDLTV316threadsEndsTest.HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>);
+class procedure TDLTV316threadsEndsTest.HoldEach(const AExe, AArgs, AFolder: string; AMin: Integer; const AMakeStep: TFunc<Integer, TDLHeldStep>);
 begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
       var Red: string:= '';
-      var All: string:= '';
+      var Lines: TArray<string>:= nil;
       var Count: Integer:= 0;
       var Plain: TDLHeldRun:= RunHeld(AExe, AArgs, AFolder, 0, AMakeStep(0));
       Assert.IsFalse(Plain.Hung or Plain.Held, 'without a held thread: ' + Plain.Text);
       for var N: Integer:= 1 to MOST do
       begin
         var Run: TDLHeldRun:= RunHeld(AExe, AArgs, AFolder, N, AMakeStep(N));
-        All:= All + Format('%d: %s'#13#10, [N, Run.Text]);
+        Insert(Format('%d: %s', [N, Run.Text]), Lines, Length(Lines));
         if not Run.Held then Break;
         Inc(Count);
         if Run.LeftAlone or Run.Crashed or Run.Released or Run.Hung or (Run.ExitCode <> Plain.ExitCode) then Red:= Red + Format('%d ', [N]);
       end;
+      var All: string:= string.Join(#13#10, Lines);
       Assert.IsTrue(Count >= AMin, 'the test held too few threads: ' + All);
       Assert.AreEqual('', Red, Format('threads left alone, waited for without a limit, or another exit code than %d:'#13#10'%s', [Plain.ExitCode, All]));
     end);
@@ -188,8 +191,15 @@ begin
   Result:= StrToIntDef(GetEnvironmentVariable(RUNS_ENV), RUNS);
 end;
 
+{ One line for the file DLTESTER_THREAD_REPORT names; nothing without it. }
+procedure Report(const ALine: string);
+begin
+  var Name: string:= GetEnvironmentVariable(REPORT_ENV);
+  if Name <> '' then TFile.AppendAllText(Name, ALine + #13#10, TEncoding.ASCII);
+end;
+
 { Starts and ends the program RunCount times. }
-procedure TDLTV316threadsEndsTest.Often(const AExe, AArgs, AFolder: string; const AMakeStep: TFunc<Integer, TDLHeldStep>);
+class procedure TDLTV316threadsEndsTest.Often(const AExe, AArgs, AFolder: string; const AMakeStep: TFunc<Integer, TDLHeldStep>);
 begin
   TDLGuiApp.OnOwnDesktop(
     procedure
@@ -205,7 +215,7 @@ begin
         { an exit code of 3 bits: an exception that ends a program has a large one }
         if Run.Hung or (Run.ExitCode > 7) or (Run.ExitCode <> Code) or (Run.EndMs > END_LIMIT) then Red:= Red + Format('%d: %s'#13#10, [N, Run.Text]);
       end;
-      Writeln(Format('%s: %d starts and ends, exit code %d, longest end %d ms', [ExtractFileName(AExe), RunCount, Code, Longest]));
+      Report(Format('%s: %d starts and ends, exit code %d, longest end %d ms', [ExtractFileName(AExe), RunCount, Code, Longest]));
       Assert.AreEqual('', Red);
     end);
 end;
@@ -222,9 +232,29 @@ begin
   Assert.AreEqual(0, Run.ExitCode);
 end;
 
+function EditorProject(AFx: TC4Fx): string;
+begin
+  Result:= AFx.P('editor');
+  if TDirectory.Exists(Result) then Exit;
+  TDirectory.CreateDirectory(Result + '\rules');
+  TDLWorkDir.WriteAsciiCrlf(Result + '\rules\Fix.rules', WORK_BOOK);
+  TDirectory.CreateDirectory(Result + '\prj');
+  TGuiStage.Project(Result + '\prj', FIX_PAS, FIX_DFM);
+end;
+
+{ A real index of one unit; --jobs 1, so no thread is a worker whose result the run needs. }
+function LintArgs(AFx: TC4Fx): string;
+begin
+  Result:= 'lint-all --jobs 1 --db "' + TT4fDb.Guard(EditorProject(AFx) + '\prj\_D-RAG\Fix.sqlite') + '"';
+  var Plain: TDLHeldRun:= RunHeld(TT3.Exe, Result, AFx.Work, 0);
+  var Text: string:= TDLWorkDir.ReadShared(AFx.Work + '\held.txt');
+  Assert.IsTrue(Plain.ExitCode < LINT_FAILED, Plain.Text + #13#10 + Text);
+  Assert.IsTrue(Text.Contains('file(s) scanned'), 'nothing was linted: ' + Text);
+end;
+
 procedure TDLTV316threadsEndsTest.LintAll_Held;
 begin
-  var Args: string:= 'lint-all --db "' + TT4fDb.Guard(FFx.P('none.sqlite')) + '"';
+  var Args: string:= LintArgs(FFx);
   HoldEach(TT3.Exe, Args, FFx.Work, 1, function(ARun: Integer): TDLHeldStep begin Result:= nil; end);
   { the held thread is named in one of the runs }
   var Named: Integer:= 0;
@@ -239,7 +269,7 @@ end;
 
 procedure TDLTV316threadsEndsTest.LintAll_Often;
 begin
-  Often(TT3.Exe, 'lint-all --db "' + TT4fDb.Guard(FFx.P('none.sqlite')) + '"', FFx.Work, function(ARun: Integer): TDLHeldStep begin Result:= nil; end);
+  Often(TT3.Exe, LintArgs(FFx), FFx.Work, function(ARun: Integer): TDLHeldStep begin Result:= nil; end);
 end;
 
 { A folder with the program, a stand-in for the engine and settings of its own. }
@@ -303,7 +333,7 @@ begin
 end;
 
 { The editor's engine is slow in the call that writes, so the program is told to quit before a unit is changed, and the stand-in ends with the editor. }
-procedure TDLTV316threadsEndsTest.WithEditor(const ABody: TProc);
+class procedure TDLTV316threadsEndsTest.WithEditor(const ABody: TProc);
 begin
   TDLGuiApp.OnOwnDesktop(
     procedure
@@ -361,16 +391,6 @@ begin
     end;
 end;
 
-function EditorProject(AFx: TC4Fx): string;
-begin
-  Result:= AFx.P('editor');
-  if TDirectory.Exists(Result) then Exit;
-  TDirectory.CreateDirectory(Result + '\rules');
-  TDLWorkDir.WriteAsciiCrlf(Result + '\rules\Fix.rules', WORK_BOOK);
-  TDirectory.CreateDirectory(Result + '\prj');
-  TGuiStage.Project(Result + '\prj', FIX_PAS, FIX_DFM);
-end;
-
 procedure TDLTV316threadsEndsTest.Editor_Held;
 begin
   WithEditor(
@@ -422,7 +442,7 @@ begin
           Ready.Ed.Free;
         end;
       end;
-      Writeln(Format('ConvRulesEditor.exe: %d starts and ends, longest end %d ms', [RunCount, Longest]));
+      Report(Format('ConvRulesEditor.exe: %d starts and ends, longest end %d ms', [RunCount, Longest]));
       Assert.AreEqual('', Red);
     end);
 end;
