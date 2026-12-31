@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV316MemAddressesTest.Find_NoAddressesLeft_NeverAShortAnswer
+TDLTV316MemAddressesTest.HeaderAsksForLargeAddresses
+TDLTV316MemAddressesTest.Index_FarTooManyWorkers_Works
+TDLTV316MemAddressesTest.Lint_NoAddressesLeft_NeverAShortReport
+TDLTV316MemAddressesTest.Lint_OnlyHighAddresses_SameReport
+TDLTV316MemWatchTest.CaughtLackOfMemory_IsNotAnAnswer
+TDLTV316MemWatchTest.OtherException_KeepsTheCode

@@ -52,6 +52,8 @@ type
     /// <summary>A second start shows its place in the open window and ends; a command that writes is refused there too.</summary>
     [Test] procedure Gui_SecondStartUsesTheOpenWindow;
     /// <summary>The mark that finds an open window is gone with the window, so starts do not fill the global atom table.</summary>
+    /// <remarks>The table is shared by all testers of the logon session: a mark that a killed console left there is removed first, and one of a console that
+    /// runs in another tester is waited for.</remarks>
     [Test] procedure Gui_LeavesNoAtom;
     /// <summary>A message with a command that writes, with a broken length or with garbage starts no process, and the window goes on.</summary>
     [Test] procedure Gui_BadMessagesRunNothing;
@@ -66,6 +68,7 @@ type
 implementation
 
 uses
+  System.Diagnostics,
   System.IOUtils,
   System.SysUtils,
   Winapi.Messages,
@@ -162,8 +165,8 @@ const
 function QueryFullProcessImageName(pProcess: THandle; pFlags: DWORD; pPath: PChar; var pSize: DWORD): BOOL; stdcall;
   external kernel32 name 'QueryFullProcessImageNameW';
 
-{ The program file of a running DL Console that is not the one under test; '' when there is none. }
-function ForeignConsole(const pOwnExe: string): string;
+{ The program file of a DL Console that runs now, of this or another test run; '' when there is none. }
+function RunningConsole(const pOwnExe: string): string;
 var
   Snap, Process: THandle;
   E: TProcessEntry32;
@@ -180,11 +183,12 @@ begin
           Continue;
         Process := OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, E.th32ProcessID);
         if Process = 0 then
-          Continue;
+          Exit(E.szExeFile);
         try
           Size := Length(Path);
-          if QueryFullProcessImageName(Process, 0, Path, Size) and not SameText(Path, pOwnExe) then
+          if QueryFullProcessImageName(Process, 0, Path, Size) then
             Exit(Path);
+          Exit(E.szExeFile);
         finally
           CloseHandle(Process);
         end;
@@ -202,6 +206,20 @@ begin
   for Name in TDLGuiStop.AtomNames do
     if Name.Contains(WINDOW_MARK) then
       Inc(Result);
+end;
+
+{ Waits until the shared atom table has no mark. One that a killed console left there is removed as soon as no console runs; it would stay until the
+  user signs out, and every later test run in this station would be red without a fault of the console. }
+function NoMarkLeft(const pOwnExe: string): Boolean;
+const
+  OTHERS_MS = 300_000; // a test with a console of another tester is done by then
+begin
+  var Watch: TStopwatch := TStopwatch.StartNew;
+  repeat
+    Result := (Marks = 0) or ((RunningConsole(pOwnExe) = '') and TDLGuiStop.DropName(WINDOW_MARK));
+    if not Result then
+      Sleep(MSecsPerSec);
+  until Result or (Watch.ElapsedMilliseconds > OTHERS_MS);
 end;
 
 { TDLTV270Console27RequestTest }
@@ -393,10 +411,10 @@ var
   App: TDLGuiApp;
 begin
   { Windows gives all test runs of one logon the same station of their own, so they share one atom table }
-  var Foreign: string := ForeignConsole(FExe);
-  if (Marks <> 0) and (Foreign <> '') then
-    Assert.Pass('SKIP: the mark in this station can belong to a DL Console of another test run: ' + Foreign);
-  Assert.AreEqual(0, Marks, 'no console of this test run left its mark');
+  if not TDLGuiStop.Interactive then
+    Assert.AreNotEqual(0, Integer(GlobalAddAtom(WINDOW_MARK)), 'planted: the mark of a console that was killed');
+  if not NoMarkLeft(FExe) then
+    Assert.Pass('SKIP: the mark in this station can belong to a DL Console of another test run: ' + RunningConsole(FExe));
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
@@ -406,7 +424,13 @@ begin
       finally
         App.Free;
       end;
-      Assert.IsTrue(WaitFor(function: Boolean begin Result := Marks = 0; end), 'after the end');
+      if not WaitFor(function: Boolean begin Result := Marks = 0; end) then
+      begin
+        var Other: string := RunningConsole(FExe);
+        if Other <> '' then
+          Assert.Pass('SKIP: a DL Console of another test run was started meanwhile: ' + Other);
+        Assert.Fail('the mark is still there after the end');
+      end;
     end);
 end;
 

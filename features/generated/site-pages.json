@@ -772,8 +772,8 @@
     "version": "2.15.0"
   },
   "features/index-workers.md": {
-    "hash": "f7f6ea9d7dc4d4cf99a6604790d2e74d541754bd26944b1066689f28825724fb",
-    "version": "2.14.0"
+    "hash": "f7debb8371b23685ec1d79f78dfe5e0134db41b1b71404252257b3ea47b6f21e",
+    "version": "2.15.0"
   },
   "features/index.md": {
     "hash": "1f5a298b8d6980a4ed09079a241802144281774cb49f4576b128646dc55b6758",
@@ -792,8 +792,8 @@
     "version": "2.7.0"
   },
   "features/installation.md": {
-    "hash": "1746bcc02f02223f5f6c39fd1cca0dabdbe4f8bb8ff1b651e9cc38f6f10c3c3c",
-    "version": "2.9.0"
+    "hash": "1c327de43f835dabf65857fd4c1869328a3efbf794cb18968740b23269b12ddd",
+    "version": "2.15.0"
   },
   "features/installed-layout-v2.md": {
     "hash": "1525fe8d1f69c9c0ec3e127dc7e02130316a80675e19b758b2425e9253f578c6",

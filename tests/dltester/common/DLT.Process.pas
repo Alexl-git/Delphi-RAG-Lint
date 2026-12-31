@@ -46,7 +46,9 @@ type
   /// <remarks>Lesson TAINTGUARD26: an engine build that died in lint-all (FATAL ERegularExpressionError, exit 3,
   /// 0 findings) made every "finding must be ABSENT" check pass vacuously. A crash is: a stderr line starting
   /// 'FATAL:' (except the usage error 'Unknown argument'), or --json output that is not JSON. A test whose
-  /// subject IS a crash opts in with pAllowCrash on Run / RunInProc / RunStdIn.</remarks>
+  /// subject IS a crash opts in with pAllowCrash on Run / RunInProc / RunStdIn.
+  /// FLAKY316: an engine that ends with exit code 0 and writes nothing, neither result nor message, is one that was ended from
+  /// outside: a verb says something when it ends by itself, also with --quiet (dump-refs and dump-call-edges print rows only).</remarks>
   TDLCrashGuard = class
   public
     /// <summary>Why a run counts as a crash, or '' when it does not.</summary>
@@ -59,6 +61,15 @@ type
     /// <remarks>With --output FILE (or --out / --report) the engine writes the JSON to FILE and leaves stdout empty, so the
     /// FILE is judged: a missing, empty or non-JSON file is a crash like empty stdout is.</remarks>
     class function CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string = ''): string;
+    /// <summary>Why a run is no result although it ended with exit code 0: it wrote nothing at all.</summary>
+    /// <param name="pArgs">As CrashReason, any verb.</param>
+    /// <param name="pExitCode">As CrashReason.</param>
+    /// <param name="pStdOut">As CrashReason.</param>
+    /// <param name="pStdErr">As CrashReason.</param>
+    /// <param name="pWorkDir">As CrashReason.</param>
+    /// <returns>One line; '' for any other exit code, any text on either stream, an --output file with content, the servers (lsp, serve, mcp), which
+    /// answer on request only, and dump-refs and dump-call-edges, which print rows only: no row, no text.</returns>
+    class function SilentReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string = ''): string;
     /// <summary>Fails the running test when CrashReason is not empty.</summary>
     /// <param name="pArgs">As CrashReason.</param>
     /// <param name="pExitCode">As CrashReason.</param>
@@ -175,6 +186,8 @@ type
     FExe: string;
     FCommandLine: string;
     FWorkDir: string;
+    FArgs: TArray<string>;
+    FLost: Boolean;
     procedure Reap;
     procedure TerminateTree;
   public
@@ -232,6 +245,8 @@ type
     function ElapsedMs: Int64;
     /// <summary>The result record of a finished child, the shape TDLProcess.Run returns.</summary>
     /// <returns>Exit code, output, elapsed time, timeout flag, CPU time.</returns>
+    /// <exception cref="EDLLostChild">Other code closed its job during the run, or it is an engine that ended with exit code 0 and wrote nothing
+    /// (TDLCrashGuard.SilentReason): no result, and no clean end.</exception>
     function Outcome: TDLProcResult;
   end;
 
@@ -527,11 +542,30 @@ end;
 
 { TDLCrashGuard }
 
+{ The file named with --output (--out, --report); '' = none. }
+function OutputFileOf(const pArgs: array of string; const pWorkDir: string): string;
+begin
+  Result:= '';
+  for var I: Integer:= 0 to High(pArgs) - 1 do
+    if MatchStr(pArgs[I], ['--output', '--out', '--report']) then Result:= pArgs[I + 1];
+  if (Result <> '') and (pWorkDir <> '') then Result:= TPath.Combine(pWorkDir, Result);
+end;
+
+class function TDLCrashGuard.SilentReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string): string;
+begin
+  Result:= '';
+  if (pExitCode <> 0) or (pStdOut.Trim <> '') or (pStdErr.Trim <> '') or ((Length(pArgs) > 0) and MatchText(pArgs[0], ['lsp', 'serve', 'mcp', 'dump-refs', 'dump-call-edges'])) then Exit;
+  var OutFile: string:= OutputFileOf(pArgs, pWorkDir);
+  if (OutFile <> '') and TFile.Exists(OutFile) and (TFile.GetSize(OutFile) > 0) then Exit;
+  Result:= 'exit code 0 but not one character of output or message: it was ended from outside, or its output was lost. Command: ' + string.Join(' ', pArgs);
+end;
+
 class function TDLCrashGuard.CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string): string;
 const
   USAGE_ERROR = '^\s*FATAL: (\w+: )?Unknown argument'; { the engine prints the exception class first: FATAL: EArgumentException: Unknown argument: --x }
 begin
-  Result:= '';
+  Result:= SilentReason(pArgs, pExitCode, pStdOut, pStdErr, pWorkDir);
+  if Result <> '' then Exit;
   { the verb is the first argument that is not a /switch (a cmd.exe stub engine of the self-test is run as /c lint ...) }
   var VerbAt: Integer:= 0;
   while (VerbAt < Length(pArgs)) and pArgs[VerbAt].StartsWith('/') do Inc(VerbAt);
@@ -561,7 +595,7 @@ class procedure TDLCrashGuard.Verify(const pArgs: array of string; pExitCode: In
 begin
   var Why: string:= CrashReason(pArgs, pExitCode, pStdOut, pStdErr, pWorkDir);
   if Why <> '' then
-    Assert.Fail('ENGINE CRASH (FATALGUARD25; an absence check over this run would pass vacuously): ' + Why
+    Assert.Fail((if SilentReason(pArgs, pExitCode, pStdOut, pStdErr, pWorkDir) = '' then 'ENGINE CRASH' else 'ENGINE WITHOUT OUTPUT') + ' (FATALGUARD25; an absence check over this run would pass vacuously): ' + Why
       + '. A test that expects the crash passes pAllowCrash=True.');
 end;
 
@@ -581,6 +615,7 @@ begin
   FExe:= pExe;
   FCommandLine:= CmdLine;
   FWorkDir:= pWorkDir;
+  for var A: string in pArgs do FArgs:= FArgs + [A];
   var Tag: string:= Format('dltester-a%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
   FOutPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.out');
   FErrPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.err');
@@ -652,13 +687,14 @@ end;
 
 procedure TDLAsyncProcess.Reap;
 var
-  Code: DWORD;
+  Code, Flags: DWORD;
   Created, Exited, Kernel, User: TFileTime;
 begin
   if FExited or (FProc = 0) then Exit;
   if WaitForSingleObject(FProc, 0) <> WAIT_OBJECT_0 then Exit;
   FExited:= True;
   FEndMs:= FSw.ElapsedMilliseconds;
+  FLost:= not GetHandleInformation(FJob, Flags); { closed by other code: that ended the child, with exit code 0 }
   if GetExitCodeProcess(FProc, Code) then FExitCode:= Integer(Code);
   if GetProcessTimes(FProc, Created, Exited, Kernel, User) then
     FCpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;
@@ -750,6 +786,7 @@ end;
 function TDLAsyncProcess.Outcome: TDLProcResult;
 begin
   Reap;
+  if FLost then raise EDLLostChild.CreateFmt('the job of %s was closed during the run: exit code %d says nothing', [FExe, FExitCode]);
   Result:= Default(TDLProcResult);
   Result.ExitCode:= ExitCode;
   Result.StdOut:= StdOutSoFar;
@@ -757,6 +794,9 @@ begin
   Result.ElapsedMs:= ElapsedMs;
   Result.TimedOut:= FKilled;
   Result.CpuMs:= FCpuMs;
+  if not FExited or FKilled or not LowerCase(ExtractFileName(FExe)).StartsWith('drag-lint') then Exit;
+  var Why: string:= TDLCrashGuard.SilentReason(FArgs, Result.ExitCode, Result.StdOut, Result.StdErr, FWorkDir);
+  if Why <> '' then raise EDLLostChild.Create('the engine: ' + Why);
 end;
 class function TDLProcess.StartFailureHint(const pExe: string; pExitCode: Integer): string;
 begin

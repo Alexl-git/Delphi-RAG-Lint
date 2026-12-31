@@ -1365,6 +1365,7 @@
         <DCCReference Include="DRagLint.CLI.RuleWatch.pas"/>
         <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
         <DCCReference Include="DRagLint.CLI.ApplyResult.pas"/>
+        <DCCReference Include="DRagLint.CLI.MemoryWatch.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonGuard.pas"/>
         <DCCReference Include="DRagLint.CLI.DbArg.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonAnswers.pas"/>

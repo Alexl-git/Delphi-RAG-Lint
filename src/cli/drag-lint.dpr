@@ -57,6 +57,14 @@ program drag_lint;
   --------------------------------------------------------------------------- }
 {$MAXSTACKSIZE 67108864}
 
+{ 2.16 LARGE ADDRESSES: Windows gives a 32-bit program 4 GB of addresses instead of 2 when its header says that it can use them. Audited: no
+  code of the engine, of the RTL heap, of SQLite and of the tree-sitter libraries takes an address for a signed number
+  (DLTester DLT.V316mem runs the 32-bit engine with everything below 2 GB taken). KEEP IT SO: no Integer(Pointer), no address compared
+  or subtracted as a signed number. }
+{$IFDEF CPU32BITS}
+  {$SETPEFLAGS $0020} { IMAGE_FILE_LARGE_ADDRESS_AWARE }
+{$ENDIF}
+
 uses
   DRagLint.CLI.HeapMM in 'DRagLint.CLI.HeapMM.pas', { 2.1 PARWALK2: MUST stay first (before System.SysUtils): process-heap memory manager when the walk runs workers }
   {$IFDEF DL_EUREKALOG} { ENGINEEL26: lane/test builds only (-NoStage); never the release engine }
@@ -1271,6 +1279,7 @@ uses
   DRagLint.CLI.RuleWatch in 'DRagLint.CLI.RuleWatch.pas',
   DRagLint.CLI.Unreadable in 'DRagLint.CLI.Unreadable.pas',
   DRagLint.CLI.ApplyResult in 'DRagLint.CLI.ApplyResult.pas',
+  DRagLint.CLI.MemoryWatch in 'DRagLint.CLI.MemoryWatch.pas',
   DRagLint.CLI.JsonGuard in 'DRagLint.CLI.JsonGuard.pas',
   DRagLint.CLI.DbArg in 'DRagLint.CLI.DbArg.pas',
   DRagLint.CLI.JsonAnswers in 'DRagLint.CLI.JsonAnswers.pas',

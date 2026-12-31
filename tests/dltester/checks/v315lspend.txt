@@ -5,6 +5,7 @@ TDLTV315lspendEndsTest.Module_Reader
 TDLTV315lspendEndsTest.Proxy_LanesAtTheirEnd
 TDLTV315lspendEndsTest.Proxy_LanesAtTheirStart
 TDLTV315lspendEndsTest.Proxy_Pumps
+TDLTV315lspendEndsTest.Proxy_ServerThatStays
 @TDLTV315lspendHeldTest.Close_TakesAllAway
 	.proxy
 	.server

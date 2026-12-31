@@ -47,6 +47,10 @@ type
     /// <remarks>A name goes only when Windows knows no process (of any program) or thread with its number at that moment; a number in use again keeps it. One
     /// cleaner at a time in the logon session. The count goes to the error output.</remarks>
     class function ReclaimAtoms: Integer; static;
+    /// <summary>Removes one name from the atom table of a station of the tests. Only when no program that uses it runs.</summary>
+    /// <param name="pName">The name, in any case.</param>
+    /// <returns>True when it is not in the table any more; on the interactive station nothing is removed.</returns>
+    class function DropName(const pName: string): Boolean; static;
     /// <summary>Notes that a window test could not run for want of atoms, also one in a second process.</summary>
     class procedure NoteNotRun; static;
     /// <summary>Why this run is not a complete one: the tester then ends with the exit code of a run without a test, which no battery takes for green.</summary>
@@ -105,6 +109,7 @@ const
   HEX_DIGITS = 8; // the VCL formats every id in an atom name with %.8X
   NAME_CHARS = 256; // an atom or desktop name has at most 255 characters
   ROUND_MS = 500; // between two rounds of WM_CLOSE
+  MAX_USERS = 1_000; // how often one name can have been added
   DESKTOP_RIGHTS = DESKTOP_READOBJECTS or DESKTOP_WRITEOBJECTS or DESKTOP_ENUMERATE or DESKTOP_CREATEWINDOW;
 
 type
@@ -359,6 +364,18 @@ begin
     NoteNotRun;
   pWhy := if Result then Format('SKIP: only %d of %d global atoms of this logon session are free (at least %d wanted), VCL programs may fail to start; remedy: sign out and in again',
     [Free, TABLE_SIZE, MinFreeAtoms]) else '';
+end;
+
+class function TDLGuiStop.DropName(const pName: string): Boolean;
+begin
+  for var I: Integer := 1 to MAX_USERS do
+  begin
+    var Item: ATOM := GlobalFindAtom(PChar(pName));
+    if (Item = 0) or Interactive then
+      Exit(Item = 0);
+    GlobalDeleteAtom(Item);
+  end;
+  Result := GlobalFindAtom(PChar(pName)) = 0;
 end;
 
 class procedure TDLGuiStop.NoteNotRun;

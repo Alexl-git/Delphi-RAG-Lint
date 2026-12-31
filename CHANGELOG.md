@@ -3,6 +3,15 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.16.0 -- unreleased
+
+### Editor and engine
+- **The 32-bit engine can use 4 GB of addresses** instead of 2, so larger projects fit. Its findings are those of the 64-bit engine.
+- **A command that runs out of memory never looks finished.** It says `FATAL: out of memory` and ends with exit code 3, and the 32-bit engine names the 64-bit one. Before, `query find --decl-contains` could print a part of its matches with exit code 0, and other commands could end with 1, which means "nothing found".
+- `query find --decl-contains` needs less memory: 0.4 instead of 1.1 GB on the index of the whole library (32-bit), 0.5 instead of 1.3 GB (64-bit).
+- 32-bit engine: `index --workers` with a high number no longer ends with `Thread creation error`; it takes at most 8 workers.
+- `lsp --proxy`: a DelphiLSP that does not end after the editor has closed the session is ended after 30 seconds (120 seconds when the editor did not ask for a shutdown). Before, the proxy waited for it without a limit and stayed in memory.
+
 ## v2.15.0 -- 2026-12-31
 
 ### Forms

@@ -4868,7 +4868,7 @@ type
     function DepthReparsed: Integer;
     /// <summary>1.71 PARWALK: extract files on worker threads; admission and every store write stay on
     /// the caller's thread, in walk order, so the rows are those of a one-thread run.</summary>
-    /// <param name="AWorkers">Requested threads, capped to the logical processors - 2; 1 or less = none.</param>
+    /// <param name="AWorkers">Requested threads, capped to the logical processors - 2, in a 32-bit program also to 8; 1 or less = none.</param>
     /// <param name="AQueueMB">Most source megabytes admitted but not stored yet; 0 = 32.</param>
     /// <remarks>Once, before the walk. With workers IndexFile may return before the file is stored: call
     /// Drain before reading the store or ending the file batch.</remarks>

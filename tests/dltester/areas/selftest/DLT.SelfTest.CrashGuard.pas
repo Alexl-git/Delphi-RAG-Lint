@@ -28,6 +28,12 @@ type
     [Test] procedure HelpTextIsNotACrash;
     /// <summary>A stub engine printing FATAL and exiting 3 fails an absence check; pAllowCrash opts out; a healthy stub passes.</summary>
     [Test] procedure StubCrashFailsTheTest;
+    /// <summary>Exit code 0 without a character of output is no result, for every verb; any text, another exit code, a written --output file or a server is.</summary>
+    [Test] procedure SilentRunIsNoResult;
+    /// <summary>A stub engine that ends that way fails the test, waited for or started beside it; its text says what is wrong.</summary>
+    [Test] procedure SilentStubFailsTheTest;
+    /// <summary>An engine that runs beside the test and whose job other code closes is no clean end either.</summary>
+    [Test] procedure LostJobOfAnAsyncRunIsNoCleanEnd;
     /// <summary>An engine that ends with 0xC0000005 leaves its command line, both outputs and its work folder in the store, and the run names the place; exit 3 and another program leave nothing.</summary>
     [Test] procedure AccessViolationIsKept;
     /// <summary>The same for an engine started with TDLAsyncProcess, also when nobody asks for its result.</summary>
@@ -45,6 +51,7 @@ uses
   DUnitX.Exceptions,
   DLT.CrashKeep,
   DLT.Process,
+  DLT.SelfTest.Harness,
   DLT.WorkDir;
 
 procedure TDLCrashGuardCases.ReasonClassifiesRuns;
@@ -127,6 +134,21 @@ begin
   end;
 end;
 
+procedure TDLCrashGuardCases.SilentRunIsNoResult;
+begin
+  var Dir: string:= TDLWorkDir.New('silent');
+  for var Verb: string in ['lint', 'lint-all', 'query', 'index', 'usages', 'repo', 'check-init'] do
+    Assert.Contains(TDLCrashGuard.CrashReason([Verb, '--quiet'], 0, '', ' '#13#10, Dir), 'ended from outside', Verb);
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 0, '', 'files=1', Dir), 'a message is enough');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 0, 'done', '', Dir), 'control: output');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 1, '', '', Dir), 'another exit code speaks for itself');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['lsp', '--db', 'x'], 0, '', '', Dir), 'a server answers on request');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['dump-call-edges', '--db', 'x'], 0, '', '', Dir), 'an index without call edges has no rows to print');
+  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(['usages', '--output', 'o.txt'], 0, '', '', Dir), 'the file was not written');
+  TFile.WriteAllText(TPath.Combine(Dir, 'o.txt'), 'x');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['usages', '--output', 'o.txt'], 0, '', '', Dir), 'the file was written');
+end;
+
 { A folder of the run with a stub engine, a file in it and a store of its own. }
 function StubFolder: string;
 begin
@@ -184,6 +206,53 @@ begin
     CheckKept(Dir);
   finally
     DropStub(Dir, Saved);
+  end;
+end;
+
+procedure TDLCrashGuardCases.SilentStubFailsTheTest;
+const
+  SILENT: array[0..2] of string = ('/c', 'exit', '0');
+begin
+  var Saved: string:= GetEnvironmentVariable('DL_CRASH_KEEP');
+  var Dir: string:= StubFolder;
+  try
+    var Stub: string:= TPath.Combine(Dir, 'drag-lint-stub.exe');
+    Assert.WillRaiseWithMessageRegex(
+      procedure
+      begin
+        TDLProcess.Run(Stub, SILENT, Dir);
+      end, ETestFailure, 'WITHOUT OUTPUT.*exit code 0 but not one character');
+    var P: TDLAsyncProcess:= TDLAsyncProcess.Start(Stub, SILENT, Dir);
+    try
+      Assert.IsTrue(P.WaitFor(60000), 'the stub ends');
+      Assert.WillRaiseWithMessageRegex(
+        procedure
+        begin
+          P.Outcome;
+        end, EDLLostChild, 'exit code 0 but not one character');
+    finally
+      P.Free;
+    end;
+    Assert.AreEqual(0, TDLProcess.Run(Stub, ['/c', 'echo', 'done'], Dir).ExitCode, 'control: one word of output');
+  finally
+    DropStub(Dir, Saved);
+  end;
+end;
+
+procedure TDLCrashGuardCases.LostJobOfAnAsyncRunIsNoCleanEnd;
+begin
+  var P: TDLAsyncProcess:= TDLAsyncProcess.Start('cmd.exe', ['/c', 'echo x & ping -n 30 127.0.0.1 >NUL']);
+  try
+    Assert.IsTrue(P.Running, 'control: it runs');
+    TDLHarnessSelfTest.CloseTheJob;
+    Assert.IsTrue(P.WaitFor(20000), 'Windows ended it');
+    Assert.WillRaiseWithMessageRegex(
+      procedure
+      begin
+        P.Outcome;
+      end, EDLLostChild, 'was closed during the run');
+  finally
+    P.Free;
   end;
 end;
 

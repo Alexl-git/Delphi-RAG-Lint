@@ -1357,6 +1357,7 @@ begin
   Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
   Writeln('       see wiki page: index-build-config');
   Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
+  Writeln('       ^ --workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8.');
   Writeln('       see wiki page: index-workers');
   Writeln('  drag-lint index --project <app.dpr> --db <file.sqlite> [--dry-run]');
   Writeln('       see wiki page: Old-program-options');
@@ -1637,6 +1638,7 @@ begin
     Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
     Writeln('       see wiki page: index-build-config');
     Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
+    Writeln('       ^ --workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8.');
     Writeln('       see wiki page: index-workers');
     Writeln('  drag-lint index --project <app.dpr> --db <file.sqlite> [--dry-run]');
     Writeln('       see wiki page: Old-program-options');

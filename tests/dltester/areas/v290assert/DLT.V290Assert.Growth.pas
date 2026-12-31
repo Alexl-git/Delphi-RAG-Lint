@@ -41,8 +41,8 @@ type
     /// <summary>Two rules that fill the stack cost their own findings, not the report. Only on an engine without EurekaLog, as it is
     /// released: the call tracer of a -NoStage build ends the process on the full stack, there the test reports itself as not checked.</summary>
     [Test] procedure LintAll_StackOverflowInRules_KeepsTheReport;
-    /// <summary>2.15: the same with the small frames of a real rule, thousands of them. Only on the 64-bit engine: Windows takes minutes to unwind them in
-    /// a large 32-bit program.</summary>
+    /// <summary>2.15: the same with the small frames of a real rule, thousands of them. In the 32-bit engine Windows needs 0.36 s of processor time for each
+    /// MB of the stack to unwind them (measured 2.16: 4 to 64 MB, 1.5 to 23 s), so it ends there too.</summary>
     [Test] procedure LintAll_StackOverflowOfSmallFrames_KeepsTheReport;
     /// <summary>2.15: the guard page cannot be set again: the run is done again without the rule on that file, and the report says so.</summary>
     [Test] procedure LintAll_StackThatStaysDamaged_KeepsTheReport;
@@ -338,8 +338,6 @@ end;
 procedure TDLV290AssertGrowthTest.LintAll_StackOverflowOfSmallFrames_KeepsTheReport;
 begin
   if HasEurekaLog(TT3.Exe) then Assert.Pass(NOT_CHECKED);
-  var Binary: DWORD;
-  if GetBinaryType(PChar(TT3.Exe), Binary) and (Binary = SCS_32BIT_BINARY) then Assert.Pass('SKIP: not checked, Windows needs minutes for it in the 32-bit engine');
   CheckReport(RunWithFault(Format('%s/EStackOverflow.Small,%s/EStackOverflow.Small', [GATE_RULE, LANE_RULE]), ['--enable', GATE_RULE + ',' + LANE_RULE]));
 end;
 
