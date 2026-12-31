@@ -19,6 +19,12 @@ uses
 /// </remarks>
 function FirebirdDialect: IFrDbDialect;
 
+/// <summary>The declaration of a binary column: BINARY(n) or VARBINARY(n).</summary>
+/// <param name="pType">Type facts of a column or domain.</param>
+/// <returns>'' when the type is no CHAR / VARCHAR with sub type 1.</returns>
+/// <remarks>CHAR(n) CHARACTER SET OCTETS is another type: Firebird 4 stores it with sub type 0. Pure.</remarks>
+function FirebirdBinaryType(const pType: TFrTypeFacts): string;
+
 /// <summary>Opens a Firebird connection for planning and (through DRagLint.FieldRepo.AlterApply) applying.</summary>
 /// <param name="pConnection">FireDAC-style 'Database=..;User_Name=..;Password=..'.</param>
 /// <returns>An open provider; it closes with its last reference.</returns>
@@ -204,6 +210,15 @@ begin
   Result := True;
   for VChar in pName do
     Result := Result and CharInSet(VChar, ['A'..'Z', 'a'..'z', '0'..'9', '_', '$']);
+end;
+
+function FirebirdBinaryType(const pType: TFrTypeFacts): string;
+var
+  VLength: Integer;
+begin
+  VLength := if pType.CharLength > 0 then pType.CharLength else pType.ByteLength;
+  Result := if (pType.SubType = SUB_OCTETS) and (VLength > 0) and (pType.FieldType in [FB_CHAR, FB_VARCHAR]) then
+    Format('%s(%d)', [if pType.FieldType = FB_CHAR then 'BINARY' else 'VARBINARY', VLength]) else '';
 end;
 
 function CharClause(const pType: TFrTypeFacts; pWithCharset: Boolean): string;

@@ -59,7 +59,8 @@ uses
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadLinks,
-  DRagLint.FieldRepo.DfmReadPlan;
+  DRagLint.FieldRepo.DfmReadPlan,
+  DRagLint.CLI.RepoDfmWrite; { DfmOwnFireDacQueries }
 
 const
   EXIT_OK = 0;

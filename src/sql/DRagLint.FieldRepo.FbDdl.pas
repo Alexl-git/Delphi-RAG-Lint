@@ -79,8 +79,9 @@ type
 /// Unquoted identifiers are upper-cased, quoted ones are kept exactly (a quoted name may contain $).
 /// BINARY(n) / VARBINARY(n) (also BINARY VARYING) read as CHAR / VARCHAR in character set OCTETS with sub type 1 (the
 /// binary flag), an x'NN' DEFAULT is kept as written (SEEDFBBINARY25).
-/// FIELD_LENGTH is the byte length: VARCHAR(n) CHARACTER SET UTF8 is 4n, any other charset n (the database default
-/// charset is not known offline); CHAR_LENGTH is always n. A column of a domain declared later in the files takes
+/// FIELD_LENGTH is the byte length: VARCHAR(n) CHARACTER SET UTF8 is 4n, any other charset n; CHAR_LENGTH is always n.
+/// Text without a character set has the DEFAULT CHARACTER SET that a CREATE DATABASE or ALTER DATABASE before it states, else
+/// '' (unknown); NCHAR is ISO8859_1. DECIMAL up to 9 digits is an INTEGER, only NUMERIC up to 4 digits is a SMALLINT (2.15). A column of a domain declared later in the files takes
 /// that domain's type at the end of the read (with its precision, charset and collation; its default stays the
 /// effective DefaultSource, never OwnDefaultSource). Schema 8: FactsVersion is 8; an identity or sequence without
 /// START WITH / INCREMENT BY gets Firebird 4's 1 / 1; a COLLATE naming the charset's default collation reads as '';
@@ -154,9 +155,10 @@ const
   PREC_SHORT = 4;
   PREC_LONG = 9;
   PREC_INT64 = 18;
-  PREC_DEFAULT = 18;
+  PREC_DEFAULT = 9;
   DEC16_DIGITS = 16;
   UTF8_BYTES = 4;
+  NATIONAL_CHARSET = 'ISO8859_1'; { of NCHAR }
   UNKNOWN_TEXT_MAX = 60;
   DEFAULT_PREFIX = 'DEFAULT ';
   { Firebird 4: an identity or sequence without START WITH / INCREMENT BY starts at 1 and steps by 1 }
@@ -236,6 +238,8 @@ type
     FNextPos: TDictionary<string, Integer>;
     { 2.6 ORMNONE26 }
     FInserts: TList<TInsert>;
+    FDefaultCharset: string; { 2.15: of CREATE / ALTER DATABASE; '' = not stated }
+    procedure ReadDefaultCharset;
     function ValueList(pOpen, pClose: Integer): TArray<string>;
     function ParseInsert: Boolean;
     procedure KeepInsertOrUnknown;
@@ -581,6 +585,11 @@ begin
   Result := if SameText(pCharset, 'UTF8') then UTF8_BYTES else 1;
 end;
 
+function IsTextBlob(const pSpec: TColSpec): Boolean;
+begin
+  Result := (pSpec.FieldType = FB_BLOB) and (pSpec.SubType = 1);
+end;
+
 { COLLATE as stored: '' when it names the charset's default collation (same name as the charset), as Firebird reads it }
 function CollationOf(const pSpec: TColSpec): string;
 begin
@@ -657,9 +666,14 @@ begin
     ReadBinary;
   end
   else if (VWord = 'CHAR') or (VWord = 'CHARACTER') or (VWord = 'NCHAR') then
-    ReadLen(FB_CHAR)
+  begin
+    ReadLen(FB_CHAR);
+    if VWord = 'NCHAR' then
+      pSpec.Charset := NATIONAL_CHARSET;
+  end
   else if (VWord = 'NATIONAL') then
   begin
+    pSpec.Charset := NATIONAL_CHARSET;
     Inc(pIdx);
     if IsWord(pIdx, 'VARYING') then
     begin
@@ -717,7 +731,7 @@ begin
         VScale := StrToIntDef(FToks[pIdx + 3].Value, 0);
       pIdx := VClose + 1;
     end;
-    pSpec.FieldType := if VPrec <= PREC_SHORT then FB_SHORT else if VPrec <= PREC_LONG then FB_LONG
+    pSpec.FieldType := if (VPrec <= PREC_SHORT) and (VWord = 'NUMERIC') then FB_SHORT else if VPrec <= PREC_LONG then FB_LONG
       else if VPrec <= PREC_INT64 then FB_INT64 else FB_INT128;
     pSpec.SubType := if VWord = 'NUMERIC' then 1 else 2;
     pSpec.Precision := VPrec;
@@ -999,6 +1013,8 @@ begin
     else
       Inc(pIdx);
   end;
+  if (pSpec.Charset = '') and (pSpec.Domain = '') and ((pSpec.FieldType in [FB_CHAR, FB_VARCHAR]) or IsTextBlob(pSpec)) then
+    pSpec.Charset := FDefaultCharset;
 end;
 
 procedure TDdlParser.ParseColumn(const pTable: string; pFrom, pTo, pLine: Integer);  // dl:ok unused-parameter@1aa1 -- REVIEWED 2026-11-22 FR-SCHEMA: kept so the three column / constraint routines share one signature
@@ -1574,6 +1590,16 @@ begin
     Inc(FSkipped);
 end;
 
+{ CREATE DATABASE .. DEFAULT CHARACTER SET x, ALTER DATABASE .. SET DEFAULT CHARACTER SET x }
+procedure TDdlParser.ReadDefaultCharset;
+var
+  VI: Integer;
+begin
+  for VI := 0 to High(FToks) do
+    if IsWord(VI, 'DEFAULT') and IsWord(VI + 1, 'CHARACTER') and IsWord(VI + 2, 'SET') then
+      FDefaultCharset := UpperCase(NameAt(VI + 3));
+end;
+
 procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b63f -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
 var
   VIdx: Integer;
@@ -1644,6 +1670,8 @@ begin
     ParseComment;
     Exit;
   end;
+  if (IsWord(0, 'CREATE') or IsWord(0, 'ALTER')) and (IsWord(1, 'DATABASE') or IsWord(1, 'SCHEMA')) then
+    ReadDefaultCharset;
   KeepInsertOrUnknown;
 end;
 

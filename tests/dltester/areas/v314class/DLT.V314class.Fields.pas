@@ -224,7 +224,7 @@ end;
 procedure TDLV314ClassTest.M1_EveryTypeAsMeasured;
 const
   WITH_SIZE = ';TBCDField;TBytesField;TVarBytesField;TStringField;TWideStringField;';
-  ACCEPTED_TOO: array[0..3] of string = ('DECIMAL(1,0)', 'DECIMAL(2,0)', 'DECIMAL(4,0)', 'BLOB SUB_TYPE TEXT CHARACTER SET UTF8');
+  ACCEPTED_TOO: array[0..0] of string = ('BLOB SUB_TYPE TEXT CHARACTER SET UTF8');
   DEFAULT_SIZES: array[0..4] of string = ('TBCDField=4', 'TBytesField=16', 'TVarBytesField=16', 'TStringField=20', 'TWideStringField=20');
 var
   VTypes: TArray<TArray<string>>;
@@ -250,8 +250,7 @@ begin
   begin
     VBlock := FieldBlock(VText, 'qC' + VI.ToString);
     VClass := Found(VBlock, '^object \w+: (\w+)');
-    { DECIMAL up to 4 digits: the import of a DDL file takes it for a SMALLINT, Firebird makes it an INTEGER; both classes open it.
-      A text blob in UTF8: narrow and wide memo open it. }
+    { A text blob in UTF8: narrow and wide memo open it. }
     if (VClass <> VTypes[VI][1]) and not (MatchStr(VTypes[VI][0], ACCEPTED_TOO) and ContainsStr(' ' + VTypes[VI][3] + ' ', ' ' + VClass + ' ')) then
       VWrong := VWrong + NL + VTypes[VI][0] + ': ' + VClass + ', FireDAC gives ' + VTypes[VI][1]
     else if ContainsStr(WITH_SIZE, ';' + VClass + ';') then

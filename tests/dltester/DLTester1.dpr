@@ -1897,6 +1897,7 @@ uses
   DLT.Area.V315reporest in 'areas\v315reporest\DLT.Area.V315reporest.pas',
   DLT.V315reporest.Base in 'areas\v315reporest\DLT.V315reporest.Base.pas',
   DLT.V315reporest.Dialogs in 'areas\v315reporest\DLT.V315reporest.Dialogs.pas',
+  DLT.V315reporest.Ddl in 'areas\v315reporest\DLT.V315reporest.Ddl.pas',
   DLT.V315reporest.ReadDfm in 'areas\v315reporest\DLT.V315reporest.ReadDfm.pas',
   DLT.V315reporest.ReadGrid in 'areas\v315reporest\DLT.V315reporest.ReadGrid.pas',
   DLT.V315reporest.Warnings in 'areas\v315reporest\DLT.V315reporest.Warnings.pas',
