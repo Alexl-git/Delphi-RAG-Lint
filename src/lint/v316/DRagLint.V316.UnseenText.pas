@@ -15,7 +15,7 @@ type
   /// whose name does not stand there is kept, so an include file alone silences nothing, except for method-could-be-static and
   /// empty-procedure-body: they speak of the whole body. method-could-be-static stays when the unread part names nothing that the read part of
   /// the routine does not name too. An include file that is not found can name anything, but not one in front of the
-  /// interface section: that is a file of defines.</remarks>
+  /// first declaration of the unit: that is a file of defines.</remarks>
   TUnseenText = class
   public
     /// <summary>Filters the findings of a lint run.</summary>
@@ -69,9 +69,10 @@ type
     FLines : TStringList;
     FHidden: THiddenNames;
     FHasAny: Boolean; { a directive that can hide text stands in the file }
-    FHead  : Integer; { line of the word interface; 0 = none }
+    FHead  : Integer; { line of the first uses clause or declaration; 0 = none }
     function LeftOut(AFirst, ALast: Integer): string;
     function NamesNothingNew(AFirst, ALast: Integer): Boolean;
+    class function IsUsedIn(const ACode, AName: string): Boolean; static;
   public
     constructor Create(const APath: string);
     destructor Destroy; override;
@@ -89,7 +90,7 @@ begin
   FHasAny:= TRegEx.IsMatch(FLines.Text, '(\{|\(\*)\$(if|i\s|include)', [roIgnoreCase]);
   if not FHasAny then Exit;
   FHidden:= THiddenNames.OfFile(APath);
-  var Head: TRegEx:= TRegEx.Create('^\s*interface\b', [roIgnoreCase]);
+  var Head: TRegEx:= TRegEx.Create('^\s*(uses|type|const|var|threadvar|resourcestring|procedure|function|implementation|begin)\b', [roIgnoreCase]);
   for var I: Integer:= 0 to FLines.Count - 1 do
     if Head.IsMatch(FLines[I]) then
     begin
@@ -146,6 +147,16 @@ begin
   end;
 end;
 
+{ Another declaration of the name, or its own one when that stands in a conditional, is no use. }
+class function TUnseenFile.IsUsedIn(const ACode, AName: string): Boolean;
+begin
+  Result:= False;
+  var Word: TRegEx:= TRegEx.Create('\b' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
+  for var Line: string in ACode.Split([#10]) do
+    for var Hit: TMatch in Word.Matches(Line) do
+      if TUnreadText.IsMention(Line, AName, umUse, Hit.Index) then Exit(True);
+end;
+
 function TUnseenFile.Disproves(const AFinding: TLintFinding): Boolean;
 begin
   if not FHasAny then Exit(False);
@@ -157,8 +168,7 @@ begin
   if not MatchText(AFinding.RuleId, BODY_RULES) then
   begin
     var Name: string:= NameIn(AFinding);
-    Result:= (Name <> '') and (FHidden.Has(Name, First, Last) or
-      TRegEx.IsMatch(LeftOut(First, Last), '\b' + TRegEx.Escape(Name) + '\b', [roIgnoreCase]));
+    Result:= (Name <> '') and (FHidden.Has(Name, First, Last) or IsUsedIn(LeftOut(First, Last), Name));
   end
   else
   begin

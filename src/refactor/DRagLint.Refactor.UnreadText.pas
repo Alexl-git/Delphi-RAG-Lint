@@ -47,13 +47,19 @@ type
     procedure NoteWords(const pCode: string; pLine: Integer);
     function LinesOf(const pPath: string): TSourceLines;
     function CanSee(const pPath, pUnitFile: string): Boolean;
-    class function IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean; static;
     function InIncludes(const pTexts: TArray<string>; pFirst: Integer; const pFolder, pName: string; pKind: TUnreadMention; pDepth: Integer): string;
   public
     /// <param name="pConn">The connection of the project index.</param>
     constructor Create(const pConn: TFDConnection);
     /// <summary>Frees the files that were read.</summary>
     destructor Destroy; override;
+    /// <summary>Is the name at a place of a line a mention of the asked kind?</summary>
+    /// <param name="pCode">One line without comments and texts.</param>
+    /// <param name="pName">The bare name.</param>
+    /// <param name="pKind">Which uses count.</param>
+    /// <param name="pAt">1-based place of the name in the line.</param>
+    /// <returns>For umUse False when the line declares the name there.</returns>
+    class function IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean; static;
     /// <summary>The first use of a name in unread text anywhere in the project.</summary>
     /// <param name="pName">The bare name.</param>
     /// <param name="pKind">Which uses count.</param>

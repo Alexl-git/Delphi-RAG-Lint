@@ -12,6 +12,11 @@ type
     FOnlyInFile: Integer;
     FOnlyInBranch: Integer;
     FNever: Integer; // HIT unused-private-member
+    {$IFDEF WIRED}
+    FOther: Byte; { the same name for another build is no use }
+    {$ELSE}
+    FOther: Integer; // HIT unused-private-member
+    {$ENDIF}
     procedure HelpFile;
     procedure HelpBranch;
     procedure HelpNever; // HIT unused-private-member

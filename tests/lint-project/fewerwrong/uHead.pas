@@ -6,6 +6,8 @@ unit uHead;
 
 interface
 
+{$I more_defines_not_here.inc}
+
 const
   LIMIT_NEVER = 1; // HIT unused-global
   LIMIT_IN_BRANCH = 2;
