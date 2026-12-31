@@ -1,6 +1,6 @@
 ---
 rule: thread-not-waited-for
-units: System.Classes, System.SysUtils, Vcl.Forms
+units: Winapi.Windows, System.Classes, System.SysUtils, System.IOUtils, Vcl.Forms
 ---
 
 # thread-not-waited-for
@@ -15,8 +15,19 @@ type
   protected
     procedure Execute; override;
   end;
+  TMailForm = class(TForm)
+    procedure SendClick(Sender: TObject);
+  end;
+procedure TMailThread.Execute;
+begin
+  try
+    TFile.WriteAllText('mail.txt', 'Hello', TEncoding.UTF8);
+  except
+    on E: EInOutError do OutputDebugString(PChar(E.Message));
+  end;
+end;
 
-procedure TMainForm.SendClick(Sender: TObject);
+procedure TMailForm.SendClick(Sender: TObject);
 begin
   TMailThread.Create(False);
 end;
@@ -30,15 +41,29 @@ type
   protected
     procedure Execute; override;
   end;
+  TMailForm = class(TForm)
+    procedure SendClick(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+  private
+    FMail: TMailThread;
+  end;
+procedure TMailThread.Execute;
+begin
+  try
+    TFile.WriteAllText('mail.txt', 'Hello', TEncoding.UTF8);
+  except
+    on E: EInOutError do OutputDebugString(PChar(E.Message));
+  end;
+end;
 
-procedure TMainForm.SendClick(Sender: TObject);
+procedure TMailForm.SendClick(Sender: TObject);
 begin
   FreeAndNil(FMail);
   FMail := TMailThread.Create(False);
 end;
 
-procedure TMainForm.FormDestroy(Sender: TObject);
+procedure TMailForm.FormDestroy(Sender: TObject);
 begin
-  FMail.Free;
+  FreeAndNil(FMail);
 end;
 ```
