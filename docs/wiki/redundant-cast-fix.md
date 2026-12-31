@@ -36,7 +36,8 @@ name). A zero fix count beside a large `not_identity` means those casts do real 
 | `generic-type` | the symbol id does not carry the type arguments |
 | `procedural-type` | a procedural value without its cast may be called instead of read (a project type, or since 1.62 a library alias) |
 | `overloaded-operand` | the index picks an overload by heuristics |
-| `conditional-decl` | the type or the operand is declared under `{$IF...}`: another configuration may differ |
+| `conditional-decl` | the type or the operand is declared under `{$IF...}`, or in an include file that a conditional takes in (2.16): another configuration may differ |
+| `unread-code` | (2.16) an include file, or a branch of a conditional that this build leaves out, declares the type or the first name of the operand again, in the routine, in its class or in the unit above the cast. In another build the cast may convert |
 | `with-body` | a `with` precedes it in the routine: its names may bind to the subject |
 | `unresolved-ancestor` | a member of an unindexed ancestor could hide these names; attach the library (`--library-db`) |
 

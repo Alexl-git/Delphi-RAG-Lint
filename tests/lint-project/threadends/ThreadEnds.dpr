@@ -7,7 +7,8 @@ uses
   uTasks in 'uTasks.pas',
   uPumps in 'uPumps.pas',
   uChannel in 'uChannel.pas',
-  uSession in 'uSession.pas';
+  uSession in 'uSession.pas',
+  uFlags in 'uFlags.pas';
 
 begin
 end.

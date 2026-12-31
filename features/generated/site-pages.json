@@ -812,8 +812,8 @@
     "version": "2.12.0"
   },
   "features/lazy-init.md": {
-    "hash": "04fcce952e7a344f62059708768d8feb0d49c2016f1b948066dccd8c5cbfcfa2",
-    "version": "2.14.0"
+    "hash": "3a9128169754f1c9f6d0a3a486e545b46e0568a30832fe3e76c1a76201d6b364",
+    "version": "2.15.0"
   },
   "features/library-drift-check.md": {
     "hash": "be3664f25cf97db01eabeeb77c532ba80a7bb8ad412165050ff792dba82547e9",
@@ -992,8 +992,8 @@
     "version": "2.8.0"
   },
   "features/narrow-param.md": {
-    "hash": "e29a68278a5fdbe9d737417337e39480c41b787fb8af5f288285a90cce5b8b0f",
-    "version": "2.13.0"
+    "hash": "c0a49624782e3a366fd7ffd4c262fcc5444e1b534b8d7718f95b815f752afb63",
+    "version": "2.15.0"
   },
   "features/no-user-defaults.md": {
     "hash": "bff45606b810165079534a9a2cae3990661ac9028f42a1dfa215b4b369f6c655",
@@ -1156,8 +1156,8 @@
     "version": "2.3.0"
   },
   "features/redundant-cast-fix.md": {
-    "hash": "d0f015f8d3a51044b1bf70a6c519ba90e57bf0ff3ab2d638ea922f48774997fe",
-    "version": "2.13.0"
+    "hash": "b40a57f13a118813461ed0464f8f9871fade2b2867b50008f4c82271971ad664",
+    "version": "2.15.0"
   },
   "features/ref-type-rules.md": {
     "hash": "2ef6cdd5d203b94b599742e4f3f6078c5aa6014231e0a99c7c9952104a798750",
@@ -1508,8 +1508,8 @@
     "version": "2.9.0"
   },
   "features/thread-not-waited-for.md": {
-    "hash": "361e60dbe3008720cde945e1a70b6c25dbfa216bfbd0f5b6c5aa526c903badb2",
-    "version": "2.14.0"
+    "hash": "5c65f9c3833e9a5a9e818a36519b9fb8125c068612cb567c52192a978c7991f1",
+    "version": "2.15.0"
   },
   "features/thread-safety-rules.md": {
     "hash": "5799d575347a258867ec65ffb54b61e48f18c9c36fd73b8618f763a74e026fd3",

@@ -360,6 +360,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.BuildOutputs.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UnitDirectives.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RedundantCast.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.UnreadText.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.NarrowParam.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ScratchGate.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.GateBaselineCache.pas"/>
@@ -745,6 +746,7 @@
         <DCCReference Include="..\lint\v314\DRagLint.V314.OrmDrift.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RepoQueryRules.pas"/>
         <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadWaits.pas"/>
+        <DCCReference Include="..\lint\v316\DRagLint.V316.UnseenText.pas"/>
         <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadEnds.pas"/>
         <DCCReference Include="..\lint\v315\DRagLint.V315.ThreadRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>

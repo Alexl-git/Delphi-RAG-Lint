@@ -330,6 +330,7 @@ uses
   DRagLint.Query.Effects in '..\src\query\DRagLint.Query.Effects.pas',
   DRagLint.Query.Effects.Maker in '..\src\query\DRagLint.Query.Effects.Maker.pas',
   DRagLint.Refactor.RedundantCast in '..\src\refactor\DRagLint.Refactor.RedundantCast.pas',
+  DRagLint.Refactor.UnreadText in '..\src\refactor\DRagLint.Refactor.UnreadText.pas',
   DRagLint.Convert.GlyphExpr in '..\src\report\DRagLint.Convert.GlyphExpr.pas',
   DRagLint.Convert.PropCache in '..\src\report\DRagLint.Convert.PropCache.pas',
   DRagLint.Convert.Rules in '..\src\report\DRagLint.Convert.Rules.pas',

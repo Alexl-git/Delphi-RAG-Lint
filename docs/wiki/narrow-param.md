@@ -37,6 +37,7 @@ not the proof. An `override` counts as a declaration, so v1 stops at the overrid
 | `member-not-in-chain`, `overloaded-member`, `binding-mismatch` | the walk cannot name one declaring class |
 | `dfm-bound` | a method outside the published section that a form file assigns to an event by name (1.51) |
 | `uses-cycle` | the narrow type's unit cannot be added without risking a cycle |
+| `unread-code` | (2.16) an include file, or a branch of a conditional that this build leaves out, takes the routine as a value, or declares a used member again in a class below the narrow one. The index has not read that text; the message names the file and the line |
 
 A narrow type outside the unit's scope adds its unit to the section's uses clause. Interface-typed parameters are left alone in v1.
 
