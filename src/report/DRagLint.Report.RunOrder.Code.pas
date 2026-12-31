@@ -144,10 +144,6 @@ type
     /// <param name="pAt">Index of the token.</param>
     /// <returns>Its name, or '' when the token is in no routine.</returns>
     function RoutineAt(pAt: Integer): string;
-    /// <summary>True when the implementation section names Variant or OleVariant: the compiler then makes the unit use System.Variants
-    /// behind its own uses clauses, without a word in the source.</summary>
-    /// <returns>True also for some units where the compiler had no need to.</returns>
-    function HandlesVariants: Boolean;
     /// <summary>All tokens of the file as one stretch.</summary>
     /// <returns>From 0 to the last token.</returns>
     function WholeFile: TCodeRange;
@@ -606,17 +602,6 @@ begin
     else
       Inc(I);
   end;
-end;
-
-function TRunCode.HandlesVariants: Boolean;
-begin
-  var Inside: Boolean:= FIsProgram;
-  for var I: Integer:= 0 to Length(FTokens) - 1 do
-    if not Inside then
-      Inside:= IsWord(I, 'implementation')
-    else if IsWord(I, 'Variant') or IsWord(I, 'OleVariant') then
-      Exit(True);
-  Result:= False;
 end;
 
 function TRunCode.Places(const pName: string): TArray<Integer>;

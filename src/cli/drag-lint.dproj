@@ -1001,6 +1001,7 @@
         <DCCReference Include="DRagLint.CLI.RunOrder.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UnitOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Code.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Variants.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Units.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Hooks.pas"/>

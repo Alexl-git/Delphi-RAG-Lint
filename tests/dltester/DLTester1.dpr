@@ -1519,6 +1519,7 @@ uses
   DLT.V314treerep.Grids in 'areas\v314treerep\DLT.V314treerep.Grids.pas',
   DLT.Area.V314startend in 'areas\v314startend\DLT.Area.V314startend.pas',
   DLT.V314startend.Order in 'areas\v314startend\DLT.V314startend.Order.pas',
+  DLT.V314startend.Map in 'areas\v314startend\DLT.V314startend.Map.pas',
   DLT.V314startend.Marks in 'areas\v314startend\DLT.V314startend.Marks.pas',
   DLT.Area.V314small in 'areas\v314small\DLT.Area.V314small.pas',
   DLT.V314small.Callers in 'areas\v314small\DLT.V314small.Callers.pas',

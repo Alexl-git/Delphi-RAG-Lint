@@ -70,6 +70,8 @@ type
     FUnits: TObjectDictionary<string, TRunUnit>;
     FOrder: TList<TRunUnit>;
     FSearch: TArray<string>;
+    FBelowVariants: TDictionary<string, Boolean>;
+    FNamesVariant: Boolean;
     procedure FindProgram;
     procedure ReadProject;
     procedure ReadProfile;
@@ -79,6 +81,9 @@ type
     function KeyOf(const pWritten: string): string;
     function NewUnit(const pName, pFile: string; pIsOwn: Boolean): string;
     procedure ReadUnit(const pKey: string);
+    procedure ListBelowVariants(const pKey: string);
+    procedure AddVariants(const pKey: string);
+    procedure PlaceUnits(const pRoots: TArray<string>);
     function UnitAt(const pKey: string): TRunUnit;
   public
     /// <summary>Reads the program and every unit it reaches.</summary>
@@ -109,7 +114,7 @@ implementation
 
 uses
   System.Classes, System.IOUtils, System.RegularExpressions,
-  DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.UnitOrder, DRagLint.Index.Closure, DRagLint.Preprocess, DRagLint.Preprocess.Profile,
+  DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.UnitOrder, DRagLint.Index.Closure, DRagLint.Report.RunOrder.Variants, DRagLint.Preprocess, DRagLint.Preprocess.Profile,
   DRagLint.Project.DefineProfile, DRagLint.Project.LegacyOptions, DRagLint.Project.Resolver, DRagLint.Project.TargetStudio;
 
 const
@@ -140,6 +145,7 @@ begin
   FKeys:= TDictionary<string, string>.Create;
   FUnits:= TObjectDictionary<string, TRunUnit>.Create([doOwnsValues]);
   FOrder:= TList<TRunUnit>.Create;
+  FBelowVariants:= TDictionary<string, Boolean>.Create;
   FindProgram;
   ReadProject;
   ReadProfile;
@@ -157,7 +163,16 @@ begin
     end;
   for var Used: TUsedUnit in FProgramCode.UsedUnits do Roots:= Roots + [KeyOf(Used.Name)];
 
-  for var Placed: TPlacedUnit in UnitRunOrder(Roots,
+  FNamesVariant:= VariantUseOf(FProgramCode) <> vuNone;
+  PlaceUnits(Roots);
+  { linked because a source names the type, and no unit needs it before itself: behind all others }
+  if FNamesVariant and (UnitAt(KeyOf(VARIANTS_UNIT)).Place = 0) then PlaceUnits(Roots + [KeyOf(VARIANTS_UNIT)]);
+end;
+
+procedure TRunUnits.PlaceUnits(const pRoots: TArray<string>);
+begin
+  FOrder.Clear;
+  for var Placed: TPlacedUnit in UnitRunOrder(pRoots,
     function(pKey: string): Boolean
     begin
       Result:= True;
@@ -176,6 +191,7 @@ end;
 destructor TRunUnits.Destroy;
 begin
   FProgramCode.Free;
+  FBelowVariants.Free;
   FOrder.Free;
   FUnits.Free;
   FKeys.Free;
@@ -325,13 +341,37 @@ begin
   Result:= FUnits[pKey];
 end;
 
+{ System.Variants and every unit it uses itself. The compiler makes none of them use System.Variants, whatever their source names. }
+procedure TRunUnits.ListBelowVariants(const pKey: string);
+begin
+  if not FBelowVariants.TryAdd(pKey, True) then Exit;
+  ReadUnit(pKey);
+  for var Used: string in UnitAt(pKey).UsedKeys do ListBelowVariants(Used);
+end;
+
+{ The use of System.Variants that no uses clause names. }
+procedure TRunUnits.AddVariants(const pKey: string);
+begin
+  if FBelowVariants.ContainsKey(pKey) then Exit;
+  var Use: TVariantUse:= VariantUseOf(UnitAt(pKey).Code);
+  if Use = vuNone then Exit;
+  if FBelowVariants.Count = 0 then
+  begin
+    for var Implied: string in IMPLIED_UNITS do FBelowVariants.AddOrSetValue(KeyOf(Implied), True);
+    ListBelowVariants(KeyOf(VARIANTS_UNIT));
+  end;
+  if FBelowVariants.ContainsKey(pKey) then Exit;
+  FNamesVariant:= True;
+  if Use = vuWorks then UnitAt(pKey).UsedKeys:= UnitAt(pKey).UsedKeys + [KeyOf(VARIANTS_UNIT)];
+end;
+
 procedure TRunUnits.ReadUnit(const pKey: string);
 begin
   var Unit_: TRunUnit:= UnitAt(pKey);
   if (Unit_.State <> usSource) or Assigned(Unit_.Code) then Exit;
   Unit_.Code:= TRunCode.Create(ActiveText(Unit_.FileName));
   for var Used: TUsedUnit in Unit_.Code.UsedUnits do Unit_.UsedKeys:= Unit_.UsedKeys + [KeyOf(Used.Name)];
-  if Unit_.Code.HandlesVariants then Unit_.UsedKeys:= Unit_.UsedKeys + [KeyOf(VARIANTS_UNIT)];
+  AddVariants(pKey);
 end;
 
 function TRunUnits.Find(const pName: string): TRunUnit;
@@ -339,7 +379,7 @@ var
   Key: string;
 begin
   if not FKeys.TryGetValue(LowerCase(pName), Key) then Key:= LowerCase(pName);
-  if not FUnits.TryGetValue(Key, Result) then Result:= nil;
+  if not FUnits.TryGetValue(Key, Result) or (Result.Place = 0) then Result:= nil;
 end;
 
 function TRunUnits.FindRoutine(pFrom: TRunUnit; const pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
