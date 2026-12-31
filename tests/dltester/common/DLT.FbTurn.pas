@@ -103,7 +103,7 @@ begin
   FGiveBack.Free;
 end;
 
-procedure TTurnThread.Execute;  // dl:ok exception-escapes-thread -- REVIEWED 2026-12-30 TESTFB315: waits, sets an event and releases; none of them raises
+procedure TTurnThread.Execute;  // dl:ok exception-escapes-thread@9786 -- waits, sets an event and releases; none of them raises (TESTFB315)
 begin
   { abandoned = the holder died: the turn is ours }
   var R: DWORD:= WaitForSingleObject(FMutex, FLimitMs);
@@ -164,7 +164,7 @@ begin
   try
     TFile.WriteAllText(HolderFile(Name), Format('pid %d, %s', [GetCurrentProcessId, ParamStr(0)]));
   except
-    on EInOutError do ;  { the message then says "not known" }  // dl:ok empty-on-handler -- REVIEWED 2026-12-30 TESTFB315: the holder file only names the holder in a time-out message
+    on EInOutError do ;  { the message then says "not known" }  // dl:ok empty-on-handler@59cd -- REVIEWED 2026-12-30 TESTFB315: the holder file only names the holder in a time-out message
   end;
 end;
 

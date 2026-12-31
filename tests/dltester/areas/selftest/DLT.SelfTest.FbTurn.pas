@@ -18,7 +18,7 @@ type
     FReady: string;
     procedure StartHolder;
     procedure KillHolder;
-    function TakeFails(out pMessage: string): Boolean;
+    class function TakeFails(out pMessage: string): Boolean; static;
   public
     /// <summary>A mutex name and a ready file of this test.</summary>
     [Setup] procedure Setup;
@@ -78,7 +78,7 @@ begin
   SI.cb:= SizeOf(SI);
   var Line: string:= Format('"%s" %s "%s"', [ParamStr(0), TDLFbTurn.SWITCH, FReady]);
   UniqueString(Line);
-  Win32Check(CreateProcess(nil, PChar(Line), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI));
+  Win32Check(CreateProcess(PChar(ParamStr(0)), PChar(Line), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI));
   CloseHandle(PI.hThread);
   FChild:= PI.hProcess;
   var Left: Integer:= READY_MS;
@@ -97,7 +97,7 @@ begin
   FChild:= 0;
 end;
 
-function TDLFbTurnCases.TakeFails(out pMessage: string): Boolean;
+class function TDLFbTurnCases.TakeFails(out pMessage: string): Boolean;
 begin
   Result:= False;
   pMessage:= '';
@@ -150,7 +150,7 @@ var
 begin
   TDLFbTurn.Take;
   Assert.IsTrue(TDLFbTurn.Held, 'taken');
-  var T: TThread:= TThread.CreateAnonymousThread(procedure begin TDLFbTurn.Release; end);
+  var T: TThread:= TThread.CreateAnonymousThread(procedure begin TDLFbTurn.Release; end);  // dl:ok exception-escapes-thread@c6b4 -- a failed release shows in the assert on Held below (TESTFB315)
   T.FreeOnTerminate:= False;
   try
     T.Start;
