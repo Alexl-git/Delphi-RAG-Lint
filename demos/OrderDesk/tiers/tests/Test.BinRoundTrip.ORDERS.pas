@@ -161,7 +161,8 @@ end;
 
 procedure TBinRoundTripORDERSTests.FilledRoundTrip;
 var
-  A, B: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -185,7 +186,8 @@ end;
 
 procedure TBinRoundTripORDERSTests.DefaultsOverwriteFilled;
 var
-  A, B: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -209,7 +211,8 @@ end;
 
 procedure TBinRoundTripORDERSTests.TruncatedStreamRaises;
 var
-  A, B: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
   S: TMemoryStream;
 begin
   A:= TmcORDERS.Create(nil);
@@ -235,7 +238,8 @@ end;
 
 procedure TBinRoundTripORDERSTests.FirstDiffNamesEachColumn;
 var
-  A, B: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
 
   { B differs from A in column pColumn only: FirstDiff names it; B is filled again for the next column }
   procedure Expect(const pColumn: string);
@@ -267,7 +271,8 @@ end;
 
 procedure TOrmObjectORDERSTests.ComponentRoundTrip;
 var
-  A, B: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -290,7 +295,8 @@ end;
 
 procedure TOrmObjectORDERSTests.AssignCopiesEveryColumn;
 var
-  A, B: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
   Diff: string;
 begin
   A:= TmcORDERS.Create(nil);
@@ -308,7 +314,9 @@ end;
 
 procedure TOrmObjectORDERSTests.AssignSharesNoObject;
 var
-  A, B, C: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
+  C: TmcORDERS;
   Diff: string;
 begin
   A:= TmcORDERS.Create(nil);
@@ -331,7 +339,9 @@ end;
 procedure TOrmObjectORDERSTests.AssignInterfaceIsDeepCopy;
 var
   Holder: TComponent;
-  A, B, C: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
+  C: TmcORDERS;
   Source: ImcORDERS;
   Diff: string;
 begin
@@ -357,7 +367,8 @@ end;
 
 procedure TOrmObjectORDERSTests.InitializeResetsEveryColumn;
 var
-  A, B: TmcORDERS;
+  A: TmcORDERS;
+  B: TmcORDERS;
   Diff: string;
 begin
   A:= TmcORDERS.Create(nil);

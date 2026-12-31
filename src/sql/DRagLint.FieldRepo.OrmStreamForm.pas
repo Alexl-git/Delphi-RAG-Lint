@@ -19,6 +19,8 @@ const
   ORM_BASE_UNITS_META_KEY = 'base_units';
   /// <summary>The DL_META key of the stored --begin-end value; '' = off.</summary>
   ORM_BEGIN_END_META_KEY = 'begin_end';
+  /// <summary>First line of the routine through which a test unit sends an object with Writer and Reader (2.17).</summary>
+  ORM_MSTREAMS_HELPER = '{ sends pFrom through Writer and Reader into pTo; the result is the number of bytes Reader left }';
   /// <summary>The --stream-form value that writes both stream forms (the default until 2.9).</summary>
   ORM_STREAM_FORM_BOTH = 'both';
   /// <summary>The --stream-form value that writes the binary form only; the form of new units when a run names none (2.10).</summary>
@@ -514,6 +516,8 @@ procedure OrmTestWithoutMStreams(pLines: TStrings);
 
 begin
   Cut('  MStreams,', 1);
+  { the routine and the blank line behind it }
+  Cut(ORM_MSTREAMS_HELPER, 16);
   { two lines of documentation, [Test], the declaration }
   Cut('    /// <summary>A filled object reads back equal through the MStreams Writer / Reader', 4);
   for var I: Integer:= pLines.Count - 1 downto 0 do
