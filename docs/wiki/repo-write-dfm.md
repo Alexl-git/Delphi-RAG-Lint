@@ -56,13 +56,34 @@ stops when the dataset is opened: `Type mismatch for field 'PRICE', expecting: B
 | the same without decimals, up to 4 / 9 / 18 digits | `TSmallintField` / `TIntegerField` / `TLargeintField` |
 | `TIME`, `TIME WITH TIME ZONE` | `TTimeField` |
 | `TIMESTAMP` / `TIMESTAMP WITH TIME ZONE` | `TSQLTimeStampField` / `TSQLTimeStampOffsetField` |
-| `CHAR` / `VARCHAR` in `UTF8` | `TWideStringField` |
+| `CHAR` / `VARCHAR`, text blob | see the next table |
 | `CHAR` / `VARCHAR` in `OCTETS` | `TBytesField` / `TVarBytesField` with the length of the column |
 
 A class of your own, `TMyQuery = class(TFDQuery)`, counts as a FireDAC dataset when the index of the project knows it (a `_D-RAG` folder at or above
 the form or the repository, or `--project`); without an index such a dataset gets the classes of the older version.
 
-The table is measured with Firebird 4.0, SQL dialect 3 and the 64-bit driver, not derived. BDE, ADO and other datasets keep the
+**Text columns and the character set of the connection.** FireDAC compares the class of a `CHAR` or `VARCHAR` field too, and which one it
+wants depends on the `CharacterSet` of the `TFDConnection`. The same form opens with one connection and stops with another.
+
+| Column | Connection without CharacterSet, or `NONE` | `UTF8`, `UNICODE_FSS` | any other, for example `WIN1252` |
+|---|---|---|---|
+| `CHAR` / `VARCHAR` in `UTF8`, `UNICODE_FSS` | `TWideStringField` | `TWideStringField` | `TStringField` |
+| `CHAR` / `VARCHAR` in `NONE` | `TStringField` | `TStringField` | `TStringField` |
+| `CHAR` / `VARCHAR` in another character set | `TStringField` | `TWideStringField` | `TStringField` |
+| text blob (FireDAC opens both memo classes) | `TMemoField` | `TWideMemoField` | `TMemoField` |
+
+`write-dfm` takes the character set from
+
+1. `--charset <name|none>`, else
+2. the connection the dataset names in the DFM (`Connection = conMain` or `Connection = dmMain.conMain`): the `CharacterSet` line in the
+   `Params` of that `TFDConnection`, in the form, a form it inherits from, or the data module.
+
+A connection without that line can get one at run time, so the character set counts as not known. It does too when the unit of the form
+or of the data module names `CharacterSet`. Then new text fields get the class they got before 2.14 (as the first string field of the
+dataset, else by the character set of the domain), text fields that are there are not checked, and one warning says why and how to state
+it. With a known character set a string field FireDAC would refuse is named and offered like the classes below, unchecked.
+
+The tables are measured with Firebird 4.0, SQL dialect 3 and the 64-bit driver, not derived. BDE, ADO and other datasets keep the
 classes they had, and so do lookup fields, which FireDAC does not compare.
 
 **Forms written before 2.14.** Up to 2.13.1 `write-dfm` gave every column with 1 to 4 decimals a `TBCDField`. It never changed a field

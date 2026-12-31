@@ -652,8 +652,8 @@ end;
 const
   EXIT_UNKNOWN_FLAG = 3; { the code of the global "Unknown argument" refusal }
   OVERWRITE_FLAG    = '--overwrite-edited';
-  OTHER_VERB_FLAGS: array[0..14] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
-    '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after');
+  OTHER_VERB_FLAGS: array[0..15] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
+    '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after', '--charset');
 
 { The first flag on the command line that pSub does not take, or ''. gen-orm reads none of --overwrite-edited (update-orm),
   --include-edited (adopt-regions), --fix-callers (upgrade-orm-headers), --tests-dir (gen-orm-tests). }

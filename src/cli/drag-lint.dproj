@@ -176,6 +176,7 @@
         <DCCReference Include="..\query\DRagLint.Query.IdentWords.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Callers.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Effects.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Effects.Maker.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallPath.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Types.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Scope.pas"/>
@@ -1169,6 +1170,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSql.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadCalc.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FieldClass.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.ConnCharset.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CalcLoop.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadPlan.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Reconcile.pas"/>
