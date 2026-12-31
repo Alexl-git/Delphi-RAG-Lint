@@ -29,7 +29,7 @@ type
     /// added when missing).</param>
     /// <param name="ACands">Candidates; their Columns are extended in place. Call TEnumCandReport.Score afterwards.</param>
     /// <exception cref="EFbConnStringError">Raised for a refused connection key, before anything is opened.</exception>
-    /// <exception cref="Exception">Raised when the database cannot be opened.</exception>
+    /// <exception cref="EFbOpenError">Raised when the database cannot be opened; the message names it and says why.</exception>
     /// <remarks>
     /// A table or column name that is not a plain upper-case identifier is skipped (DbError says so); a
     /// failing value query sets that column's DbError and the run goes on.
@@ -101,8 +101,11 @@ begin
     Result.TxOptions.AutoCommit:= False;
     Result.Open;
   except
-    Result.Free;
-    raise;
+    on E: Exception do
+    begin
+      Result.Free;
+      Exception.RaiseOuterException(EFbOpenError.Create(FbOpenProblem(E.Message, AConnection)));
+    end;
   end;
 end;
 

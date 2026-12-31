@@ -24,6 +24,11 @@ The index of every project and library is made again once after this update.
 - The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
 
 ### Field repository
+- `repo setup-like` takes the character set of the target connection from the form or data module that has the connection; `--charset <name|none>` states it. New text fields then have the class that connection asks for.
+- A Firebird database that cannot be opened: one message says which database, why, and what Firebird said. `repo compare-db` names both databases also then.
+- `repo gen-orm` / `repo update-orm --field-labels on` write the short and long label as an attribute of the property; `update-orm` and `check-all` name labels that no longer match.
+- `repo sync-events --from-repository` writes the field events of the repository into a form, handler and code in one step; a second run changes nothing. `--undo` takes the last run back. In RAD Studio: Field Repository > Write Field Events into Dataset..., Undo Field Events of This Form.
+- New: `repo runtime-sources` lists the data sources a program connects in code, for example through view models, and those nobody connects.
 - The demo with three tiers (`demos\OrderDesk\tiers`) compiles again with units that `repo gen-orm` and `repo gen-dataservice` write into empty folders. Since 2.15.0 `IThreadStorage` stands in `uMicThreadStorage`, and the demo did not know that. A test now writes the units anew and compares them.
 
 ### Editor and engine

@@ -24,7 +24,8 @@ const
   ORM_STORAGE_UNIT = 'uMicThreadStorage';
 
 /// <summary>The text of one public base unit.</summary>
-/// <param name="pUnit">A name of ORM_PUBLIC_OBJECT_UNITS or ORM_PUBLIC_SERVICE_UNITS, ORM_COLUMN_VALUES_UNIT or ORM_NEXT_NUMBER_UNIT.</param>
+/// <param name="pUnit">A name of ORM_PUBLIC_OBJECT_UNITS or ORM_PUBLIC_SERVICE_UNITS, ORM_COLUMN_VALUES_UNIT, ORM_NEXT_NUMBER_UNIT or
+/// ORM_FIELD_LABELS_UNIT.</param>
 /// <param name="pStorageUnit">The unit that declares IThreadStorage: ORM_STORAGE_UNIT, or ORM_OBJECT_UNIT in a project whose IuMicObject is of
 /// 2.13 or older. Two declarations would be two types.</param>
 /// <returns>The lines of the unit; nil for another name.</returns>
@@ -41,7 +42,8 @@ implementation
 uses
   System.SysUtils,
   System.RegularExpressions,
-  System.StrUtils;
+  System.StrUtils,
+  DRagLint.FieldRepo.OrmFieldLabels;
 
 const
   TEXT_MICSTREAMTYPES: TArray<string> = [
@@ -1478,6 +1480,8 @@ function OrmPublicUnit(const pUnit, pStorageUnit: string): TArray<string>;
 const
   USED = '  IuMicObject;';
 begin
+  if SameText(pUnit, ORM_FIELD_LABELS_UNIT) then
+    Exit(OrmFieldLabelsUnit);
   case IndexText(pUnit, ['uMicStreamTypes', 'uMicBinaryStream', 'IuMicObject', 'uMicObjectBase', 'CommonExceptions', 'uMicFieldHelpers', 'iLoggingServiceP', 'uMicThreadStorage',
     ORM_COLUMN_VALUES_UNIT, ORM_NEXT_NUMBER_UNIT]) of
     0: Result:= TEXT_MICSTREAMTYPES;
