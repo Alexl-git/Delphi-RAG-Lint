@@ -164,6 +164,10 @@ uses
   DragLint.Plugin.GridPropDiff.Form,
   DragLint.Plugin.SetupLikeModel,
   DragLint.Plugin.SetupLikeDialog,
+  DragLint.Plugin.PreviewChange,
+  DragLint.Plugin.ChartFrame,
+  DragLint.Plugin.ChartHost,
+  DragLint.Plugin.ChartView,
   DragLint.Plugin.FormApplyOta,
   {$ENDIF}
   DragLint.Plugin.Cmd.GridCopy,
@@ -195,6 +199,7 @@ const
   SETUP_LIKE_CMD_ID = 'field-repository-17-setup-like'; { 2.14 LIKETHAT314 }
   SUGGEST_CMD_ID = 'field-repository-18-suggest-by-name'; { 2.14 SUGGEST315 }
   SUB_SUGGEST = 'suggest-by-name';
+  PREVIEW_CHANGE_CMD_ID = 'field-repository-19-preview-change'; { 2.14 PREVIEW315 }
   { v162 FR3-MENU: the lookup report row }
   LOOKUP_SOURCE_CMD_ID = 'field-repository-16-lookup-source';
 
@@ -1255,6 +1260,42 @@ begin
     end);
 end;
 
+{ ---- 2.14 PREVIEW315: repo preview-change ---- }
+
+var
+  GLastPreview: TPreviewRequest; { shown again by the next dialog; the connection string is not kept }
+
+{ Read only: the page is the whole result. A refusal leaves no page, and its reason is shown. }
+procedure InvokePreviewChange(Sender: TObject);
+var
+  Exe, Project: string;
+begin
+  if not ResolveContext(Exe, Project) then Exit;
+  var Request: TPreviewRequest:= GLastPreview;
+  if not AskPreviewChange(ApplyIdeTheme, Request) then Exit;
+  var Page: string:= PreviewPagePath(Project, Request.Field);
+  try
+    TDirectory.CreateDirectory(TPath.GetDirectoryName(Page));
+    if FileExists(Page) then TFile.Delete(Page); { an old page would pass for the new one }
+  except
+    on E: Exception do
+    begin
+      IdeShowMessage('drag-lint: the page cannot be written: ' + E.Message);
+      Exit;
+    end;
+  end;
+  var Title: string:= 'Change of ' + Request.Field;
+  RunCliAsync(FieldRepoCommandLine(Exe, SUB_PREVIEW_CHANGE, Project, Request.Args(Page)),
+    procedure(pExitCode: Integer; const pOutput: string)
+    begin
+      if (pExitCode <> 0) or not FileExists(Page) then ShowRunResult(Title, pExitCode, pOutput)
+      else if ChartPanelAvailable then ShowChartBundle(Page, Title, ctmNew, '')
+      else OpenPageInBrowser(Page);
+    end, REPO_STALL_MS);
+  Request.Connection:= '';
+  GLastPreview:= Request;
+end;
+
 procedure InvokeSetupLike(Sender: TObject);
 var
   Form: TFormContext;
@@ -1335,6 +1376,11 @@ end;
 procedure InvokeLookupSource(Sender: TObject);
 begin
   Cmd152NotYetAvailable(LOOKUP_SOURCE_CMD_ID);
+end;
+
+procedure InvokePreviewChange(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(PREVIEW_CHANGE_CMD_ID);
 end;
 
 procedure InvokeSetupLike(Sender: TObject);
@@ -1428,6 +1474,7 @@ begin
   RegisterRow('field-repository-16-lookup-source', 'Lookup Sources of This Form...', True, InvokeLookupSource);
   RegisterRow('field-repository-17-setup-like', 'Set Up Dataset and Grid Like Another One...', True, InvokeSetupLike);  { 2.14; same literal rule }
   RegisterRow('field-repository-18-suggest-by-name', 'Suggest Captions and Widths by Column Name...', True, InvokeSuggestByName);  { 2.14; same literal rule }
+  RegisterRow('field-repository-19-preview-change', 'Preview a Change of a Field...', True, InvokePreviewChange);  { 2.14; same literal rule }
 end;
 
 initialization

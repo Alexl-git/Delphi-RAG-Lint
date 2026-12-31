@@ -120,6 +120,7 @@ uses
   System.SysUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.DirWalk,
+  DRagLint.Core.ThreadEnd,
   Winapi.Windows,
   System.IOUtils,
   System.Math,
@@ -135,6 +136,7 @@ const
   PROGRESS_MS = 1000;
   STALL_SLICE_MS = 100;
   JOIN_MS = 2000;
+  JOIN_STEP_MS = 50;
   GARBAGE: array[0..7] of Byte = ($47, $41, $52, $42, $41, $47, $45, $0A); { 'GARBAGE'#10 }
   POINT_HELLO = 'hello';
   POINT_READ = 'read-batch';
@@ -196,6 +198,7 @@ type
     FWriter: TPipeModFrameWriter;
     FQueue: TThreadedQueue<TPmQueued>;
     FThread: TPmReaderThread;
+    FThreadLeft: Boolean; { it did not end in time: the session, the queue and the reader stay }
     FLog: TPipeModLineProc;
     FCancel: Integer;
     FInputEnded: Integer;
@@ -240,6 +243,7 @@ type
     constructor Create(const pFactory: TPipeModDriverFactory; const pInput, pOutput: TStream;
       const pLog: TPipeModLineProc);
     destructor Destroy; override;
+    procedure FreeInstance; override;
     function Run: Integer;
     procedure Log(const pMsg: string);
     procedure Warning(const pCode, pMsg, pTable, pColumn: string);
@@ -378,27 +382,34 @@ begin
   if FThread <> nil then
   begin
     FThread.Terminate;
-    if not FThread.Finished then
-    begin
-      CancelSynchronousIo(FThread.Handle); { unblock a ReadFile on a pipe }
-      VJoined := WaitForSingleObject(FThread.Handle, JOIN_MS) = WAIT_OBJECT_0;
-    end;
-    if VJoined then
-    begin
-      { drain so a blocked PushItem returns, then join }
+    { unblock a ReadFile on a pipe, and drain so a blocked PushItem returns }
+    var VStart: UInt64 := GetTickCount64;
+    repeat
       while (FQueue <> nil) and (FQueue.QueueSize > 0) do
         FQueue.PopItem;
-      FThread.WaitFor;
-      FThread.Free;
+      VJoined := CallOffAndWait(FThread.Handle, 0, JOIN_STEP_MS);
+    until VJoined or (GetTickCount64 - VStart >= JOIN_MS);
+    if VJoined then
+      FThread.Free
+    else
+    begin
+      FThreadLeft := True;
+      ThreadLeftBehind;
     end;
   end;
   if VJoined then
   begin
     FQueue.Free;
     FReader.Free;
-  end; { else: the thread still blocks on the input; the process is about to end, leaking beats an AV }
+  end; { else: the thread still blocks on the input and reads the session when it goes on }
   FWriter.Free;
   inherited;
+end;
+
+procedure TPmSession.FreeInstance;
+begin
+  if not FThreadLeft then
+    inherited FreeInstance;
 end;
 
 function TPmSession.Scrub(const pText: string): string;
@@ -1608,7 +1619,8 @@ begin
           WriteHandleLine(VErr, pLine);
         end, VIn);
   finally
-    VIn.Free;
+    if not AnyThreadLeft then
+      VIn.Free; { else the reader thread still reads from it }
   end;
 end;
 

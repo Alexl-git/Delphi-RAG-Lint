@@ -172,8 +172,9 @@ Not checked: whether a label now reaches under another control, whether an align
 that code sets, and classes whose drawing was not measured.
 
 **TextHeight.** Many forms store `TextHeight`. `font-replace` leaves it as it is. Delphi 13 reads the value and does not use it, so the
-form keeps its size; this was measured. An older Delphi can scale the whole form when it loads it. That was not measured, so look at
-one form first.
+form keeps its size; this was measured. Delphi 5 and older multiply every control when they load the form and the value does not fit the new
+font: for a project of such a Delphi each form with a wrong `TextHeight` gets a warning with the factor and the right value
+([Forms that Delphi multiplies when it loads them](visual-scaled-at-load)). The versions between them were not measured, so look at one form first.
 
 ## What stays the same
 

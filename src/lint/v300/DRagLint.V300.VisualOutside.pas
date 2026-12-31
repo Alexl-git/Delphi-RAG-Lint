@@ -538,7 +538,7 @@ end;
 function TOutsideCheck.Run: TArray<TLintFinding>;
 begin
   Result:= nil;
-  FRun.ForEach(CheckForm);
+  FRun.ForEachLoaded(CheckForm);
   for var Found in FFindings do
   begin
     var Finding:= Default(TLintFinding);

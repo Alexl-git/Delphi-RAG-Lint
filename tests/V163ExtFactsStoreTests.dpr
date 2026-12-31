@@ -53,7 +53,9 @@ uses
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas',
   DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
-  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas';
+  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas',
+  DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas',
+  DRagLint.Core.ThreadEnd in '..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 const
   { fixture positions (any distinct values; the checks below spell the same numbers) }

@@ -278,6 +278,7 @@
         <DCCReference Include="DragLint.Plugin.FieldSelectDialog.pas"/>
         <DCCReference Include="DragLint.Plugin.SetupLikeModel.pas"/>
         <DCCReference Include="DragLint.Plugin.SetupLikeDialog.pas"/>
+        <DCCReference Include="DragLint.Plugin.PreviewChange.pas"/>
         <DCCReference Include="DragLint.Plugin.GridPropDiff.Model.pas"/>
         <DCCReference Include="DragLint.Plugin.GridPropDiff.Form.pas">
             <Form>GridPropDiffForm</Form>
@@ -330,6 +331,7 @@
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.LegacyOptions.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.ThreadEnd.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

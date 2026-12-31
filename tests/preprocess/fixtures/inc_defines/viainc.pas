@@ -7,13 +7,15 @@ unit viainc;
 
 {$I guard.inc}
 
+{ The breaker stands behind a declaration: since 2.14.0 a stop text at the head of a unit is read as text and is no error. }
+
 interface
+
+procedure Alpha;
 
 {$IFNDEF FEATURE_X}
   !! Error: FEATURE_X must come from guard.inc
 {$ENDIF}
-
-procedure Alpha;
 
 implementation
 

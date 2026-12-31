@@ -65,6 +65,9 @@ type
     FireDacQueries: TArray<string>;
     /// <summary>2.14: the same for descendants of TFDMemTable.</summary>
     FireDacMemory: TArray<string>;
+    /// <summary>2.14: character set of the FireDAC connection (option --charset), NONE = it has none; '' = as the DFM files state
+    /// it (DRagLint.FieldRepo.ConnCharset).</summary>
+    Charset: string;
   end;
 
   /// <summary>True when an event of a table's field is wanted in the form being planned.</summary>
@@ -341,6 +344,7 @@ uses
   DRagLint.FieldRepo.DatasetHome,
   DRagLint.FieldRepo.DatasetEvents,
   DRagLint.FieldRepo.FieldClass,
+  DRagLint.FieldRepo.ConnCharset,
   DRagLint.FieldRepo.Handlers;
 
 const
@@ -543,6 +547,8 @@ type
     FNewNames: TStringList;
     FModuleTargets: TArray<TLookupTarget>;
     FModulesRead: Boolean;
+    FConnCharsets: IConnCharsetFinder;
+    FTextDoubts: TStringList; // the datasets whose text classes depend on an unknown character set
     FReads: TStringList; // file=hash of everything read from disk
     FGridTable: Boolean; // the repository has DL_GRID_COLUMNS
     FEditorColumns: Boolean; // and its editor columns (schema 5)
@@ -593,9 +599,12 @@ type
     function InputBlockReason(const pRow: TRepoField; const pReaders: TArray<string>): string;
     function ClassOfRow(const pRow: TRepoField): string;
     function ClassOfData(const pRow: TRepoField): string;
-    function IsWideColumn(const pRow: TRepoField): Boolean;
+    function IsWideColumn(const pRow: TRepoField; const pNarrow: string): Boolean;
     procedure PlanClass(const pField: TDfmrField; const pRow: TRepoField);
     procedure WarnClasses;
+    procedure NoteTextDoubt(const pRow: TRepoField; const pClass: string);
+    procedure WarnTextDoubts;
+    function TextClassOf(const pRow: TRepoField; const pNarrow: string): string;
     function SizeOfRow(const pRow: TRepoField): Integer;
     function NewComponentName(const pField: string): string;
     function DeleteBlockReason(const pField: TDfmrField; const pItems: TArray<string>): string;
@@ -860,6 +869,8 @@ begin
   FPlanned := TList<TPlannedField>.Create;
   FNewNames := TStringList.Create;
   FReads := TStringList.Create(dupIgnore, True, False);
+  FTextDoubts := TStringList.Create(dupIgnore, True, False);
+  FConnCharsets := NewConnCharsetFinder(pBde.Charset);
 end;
 
 function BdePolicyOf(const pText: string): TDfmwBdePolicy;
@@ -913,6 +924,7 @@ end;
 destructor TDfmWritePlanner.Destroy;
 begin
   CloseForm;
+  FTextDoubts.Free;
   FReads.Free;
   FNewNames.Free;
   FPlanned.Free;
@@ -1328,7 +1340,14 @@ begin
   if (pField.Kind <> frkData) or (pRow.FieldType = 0) or not (IsFireDacFromDatabase and IsOwn(pField)) then
     Exit;
   VWanted := ClassOfRow(pRow);
-  if IsSameFieldClass(pField.FieldClass, VWanted)
+  if not Assigned(FEvents.Wanted) then
+    NoteTextDoubt(pRow, pField.FieldClass);
+  if IsStringClass(pField.FieldClass) and IsStringClass(VWanted) then
+  begin
+    if SameText(pField.FieldClass, VWanted) or (TextClassOf(pRow, CLASS_STRING) = '') then
+      Exit;
+  end
+  else if IsSameFieldClass(pField.FieldClass, VWanted)
     or not IsDoubtfulClass(pField.FieldClass, pRow.FieldType, pRow.SubType, pRow.Scale, pRow.OwnCharset) then
     Exit;
   VItem := NewItem(dwaClass, pField.CompName, VWanted);
@@ -1349,8 +1368,54 @@ begin
       VFields := VFields + [Format('%s %s -> %s [%d]', [FItems[VI].Component, FChanges[VI].OldValue, FChanges[VI].NewValue, VI + 1])];
   if Length(VFields) > 0 then
     FWarnings.Add(Format('%s %s: field classes that FireDAC refuses when the dataset is opened (Type mismatch for field), as write-dfm wrote '
-      + 'them before 2.14: %s. Select these changes, unless FormatOptions of the connection or the dataset maps the types',
+      + 'them before 2.14 or for another character set of the connection: %s. Select these changes, unless FormatOptions of the '
+      + 'connection or the dataset maps the types',
       [ExtractFileName(FForm.FileName), FDataset.Name, string.Join(', ', VFields)]));
+end;
+
+{ The class FireDAC gives a text column in the dataset being planned; '' = not certain, or the dataset does not get its types
+  from the database. }
+function TDfmWritePlanner.TextClassOf(const pRow: TRepoField; const pNarrow: string): string;
+var
+  VConn: TConnCharset;
+begin
+  if (pRow.Kind <> frkData) or (pRow.FieldType = 0) or not IsFireDacFromDatabase then
+    Exit('');
+  VConn := FConnCharsets.Find(FForm, FDataset.Name);
+  if VConn.Kind <> cckUnknown then
+    FReads.Add(Format('charset|%s|%s=%s', [FForm.FileName, FDataset.Name, VConn.Name])); // part of the plan id
+  Result := TextColumnClass(pNarrow, pRow.OwnCharset, VConn);
+end;
+
+{ Keeps the dataset for WarnTextDoubts when the class of this text field depends on a character set that is not known. }
+procedure TDfmWritePlanner.NoteTextDoubt(const pRow: TRepoField; const pClass: string);
+var
+  VConn: TConnCharset;
+begin
+  if (pRow.Kind <> frkData) or (pRow.FieldType = 0) or not (IsStringClass(pClass) and IsFireDacFromDatabase) then
+    Exit;
+  if SameText(pRow.OwnCharset, 'NONE') or (TextClassOf(pRow, CLASS_STRING) <> '') then
+    Exit;
+  VConn := FConnCharsets.Find(FForm, FDataset.Name);
+  FTextDoubts.Add(Format('%s %s (%s)', [ExtractFileName(FForm.FileName), FDataset.Name,
+    if VConn.Kind = cckUnknown then VConn.Why else 'the repository does not know the character set of a column']));
+end;
+
+{ One warning per plan. }
+procedure TDfmWritePlanner.WarnTextDoubts;
+const
+  SHOWN = 5;
+var
+  VShown: TArray<string>;
+begin
+  if FTextDoubts.Count = 0 then
+    Exit;
+  VShown := Copy(FTextDoubts.ToStringArray, 0, SHOWN);
+  if FTextDoubts.Count > SHOWN then
+    VShown := VShown + [Format('and %d more', [FTextDoubts.Count - SHOWN])];
+  FWarnings.Add('the class of CHAR and VARCHAR fields (TStringField or TWideStringField) depends on the character set of the connection, '
+    + 'which is not known: new text fields get the class write-dfm gave them before 2.14, existing ones are not checked: '
+    + string.Join('; ', VShown) + '. State it with --charset <name|none>, or as CharacterSet in the Params of the TFDConnection');
 end;
 
 { The column behind a dataset field; '' = the dataset does not state it. }
@@ -1798,12 +1863,14 @@ begin
       Exit(SameText(VField.FieldClass, CLASS_WIDE_STRING));
 end;
 
-{ Wide or narrow in the dataset being planned. FireDAC reads a UTF8 column wide in every connection (2.14); the others follow
-  the string fields the dataset has. }
-function TDfmWritePlanner.IsWideColumn(const pRow: TRepoField): Boolean;
+{ Wide or narrow in the dataset being planned: as FireDAC gives the column when the character set of the connection is known
+  (2.14), else as up to 2.13.1. }
+function TDfmWritePlanner.IsWideColumn(const pRow: TRepoField; const pNarrow: string): Boolean;
+var
+  VClass: string;
 begin
-  Result := (IsFireDac and (pRow.Kind = frkData) and MatchText(pRow.OwnCharset, UNICODE_CHARSETS))
-    or IsWideDataset(FDataset, pRow.Charset);
+  VClass := TextClassOf(pRow, pNarrow);
+  Result := if VClass = '' then IsWideDataset(FDataset, pRow.Charset) else not SameText(VClass, pNarrow);
 end;
 
 { The class of a column in a FireDAC dataset: the one a form stated (read-dfm stores it), else the one FireDAC gives. }
@@ -1813,8 +1880,8 @@ var
 begin
   Result := FireDacFieldClass(pRow.FieldType, pRow.SubType, pRow.Scale, pRow.OwnCharset);
   VStored := StoredFieldClass(pRow.FieldProps);
-  if VStored = '' then
-    Exit;
+  if (VStored = '') or (IsStringClass(VStored) and IsStringClass(Result)) then
+    Exit; // narrow or wide: IsWideColumn
   if (FindClassByName(VStored) <> nil) and IsSameFieldSort(VStored, Result) then
     Result := VStored
   else
@@ -1836,7 +1903,7 @@ begin
     else FieldClassForRow(pRow.FieldType, pRow.SubType, pRow.Scale, pRow.AsType, pRow.VarType);
   if (pRow.Kind = frkLookup) and FRows.TryGetValue(KeyOf(pRow.DestTable, pRow.DestValue), VDest) and (VDest.FieldType <> 0) then
     Result := FieldClassForRow(VDest.FieldType, VDest.SubType, VDest.Scale, '', '');
-  if MatchText(Result, [CLASS_STRING, CLASS_MEMO]) and IsWideColumn(pRow) then
+  if MatchText(Result, [CLASS_STRING, CLASS_MEMO]) and IsWideColumn(pRow, Result) then
     Result := if Result = CLASS_STRING then CLASS_WIDE_STRING else CLASS_WIDE_MEMO;
 end;
 
@@ -2100,6 +2167,7 @@ var
   VIndex: Integer;
 begin
   VClass := ClassOfRow(pRow);
+  NoteTextDoubt(pRow, VClass);
   VReason := InsertBlockReason(pRow, VClass);
   if VReason = '' then
     VReason := InputBlockReason(pRow, [pRow.FieldName]);
@@ -3062,6 +3130,7 @@ begin
     raise EDfmReadError.CreateFmt('no dataset %s in the DFM', [pDataset]);
   FPlan.ChangeSet.Changes := FChanges.ToArray;
   FPlan.Items := FItems.ToArray;
+  WarnTextDoubts;
   FPlan.Warnings := FWarnings.ToStringArray;
   FPlan.PlanId := PlanId;
   Result := FPlan;

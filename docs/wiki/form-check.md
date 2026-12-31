@@ -54,6 +54,19 @@ Step by step, with the repair and the way back: [Check all forms before you chan
 Only the forms of the project itself are looked at, with the rules that can compare a form with its change; the others are named in the notes. Controls that are docked or anchored
 are not moved again after the change. A form the change does not touch is shown as it is, without its findings.
 
+## The form after loading
+
+```text
+drag-lint form-check --project App.dproj --target-compiler 5 --html forms.html
+drag-lint form-check --project App.dproj --target-compiler 5 --font-as "Segoe UI Variable Text=Segoe UI" --html forms.html
+```
+
+Since 2.15. Delphi 5 multiplies the controls of a form when it loads it and `TextHeight` does not fit the font. For a project of Delphi 5 or older, Form Check draws and judges the
+form after this step and says by how much. The index knows the Delphi of a project; `--target-compiler` names another one. For Delphi 13 nothing changes: it does not use the value. What the versions
+between them do was not measured; Form Check then shows the numbers of the file and says so. More: [Forms that Delphi multiplies when it loads them](visual-scaled-at-load).
+
+`--font-as "Missing=Installed"` measures an installed font in the place of one that is not on this PC. Use it when the program brings its own font, or when Windows replaces it.
+
 ## In the DL Console
 
 The page **Form Check** does the same with the mouse: pick the change, press **Check**, and choose a form in the list to see its picture and its findings. A double click on a
@@ -74,6 +87,7 @@ names each form file and asks; only these files are written, each with a backup 
 | `--html <file>` | write the page |
 | `--pages <folder>` | write a page for each form, also without findings |
 | `--font-change`, `--scale`, `--text-growth` | see "What if" |
+| `--target-compiler`, `--font-as` | see "The form after loading" |
 | `--json` | the findings as JSON, schema `form-check/1`, with the rectangle of each control in pixels of the form |
 
 Without `--html` and `--json` the findings are printed as text. The exit code is 0 with and without findings, 1 when the check could not run, 2 for a wrong call, a missing index,

@@ -73,8 +73,9 @@ type
   end;
 
   /// <summary>What was done for a finding.</summary>
-  /// <remarks>rmFreeRoom, rmShift, rmColumn, rmFrame: the moves of the unit; rmForm: the form became larger.</remarks>
-  TRealignMove = (rmFreeRoom, rmShift, rmColumn, rmFrame, rmForm);
+  /// <remarks>rmFreeRoom, rmShift, rmColumn, rmFrame: the moves of the unit; rmForm: the form became larger;
+  /// rmScaled: the form file got Scaled = False.</remarks>
+  TRealignMove = (rmFreeRoom, rmShift, rmColumn, rmFrame, rmForm, rmScaled);
   /// <summary>Set of TRealignMove.</summary>
   TRealignMoves = set of TRealignMove;
 
@@ -134,6 +135,8 @@ type
   TRealignLimits = record
     /// <summary>The largest ClientWidth and ClientHeight; 0 = the form keeps its size along that axis.</summary>
     MaxClient: array[TRealignAxis] of Integer;
+    /// <summary>CompilerVersion of the Delphi that loads the forms; 0 = as the index says.</summary>
+    Compiler: Integer;
   end;
 
   /// <summary>One finding and what became of it.</summary>
@@ -166,6 +169,14 @@ type
     NewValue: Integer;
   end;
 
+  /// <summary>Where a form file gets Scaled = False, so that no Delphi multiplies its controls when it loads the form.</summary>
+  TRealignScaled = record
+    /// <summary>The line of Next, 1-based; 0 = the form keeps its value.</summary>
+    Line: Integer;
+    /// <summary>The property on that line: 'Scaled' when the file has Scaled = True, else the one the new line stands before.</summary>
+    Next: string;
+  end;
+
   /// <summary>The plan for one form.</summary>
   TRealignPlan = record
     /// <summary>The form file.</summary>
@@ -174,6 +185,11 @@ type
     Items: TArray<TRealignItem>;
     /// <summary>The numbers to write; empty when nothing is repaired.</summary>
     Changes: TArray<TRealignChange>;
+    /// <summary>The repair of dfm-scaled-at-load.</summary>
+    Scaled: TRealignScaled;
+    /// <summary>Is anything written?</summary>
+    /// <returns>True with a number or Scaled.</returns>
+    function Writes: Boolean;
     /// <summary>Number of findings that are repaired.</summary>
     /// <returns>The count.</returns>
     function Repaired: Integer;
@@ -189,7 +205,7 @@ const
     'parent-places-children', 'parent-kind', 'across-the-line', 'form-too-small', 'docked', 'not-in-this-file', 'tied-by-anchor', 'not-solved', 'new-finding',
     'form-file');
   /// <summary>The spelling of the moves in JSON.</summary>
-  REALIGN_MOVES: array[TRealignMove] of string = ('free-room', 'shift', 'column', 'frame', 'form');
+  REALIGN_MOVES: array[TRealignMove] of string = ('free-room', 'shift', 'column', 'frame', 'form', 'scaled');
 
 /// <summary>Plans the repair of the findings of one form.</summary>
 /// <param name="pForm">The form after TVisualForm.Calculate. Afterwards it has the planned numbers.</param>
@@ -343,6 +359,11 @@ end;
 function TRealignRefusal.Refused: Boolean;
 begin
   Result:= Reason <> rrNone;
+end;
+
+function TRealignPlan.Writes: Boolean;
+begin
+  Result:= (Changes <> nil) or (Scaled.Line > 0);
 end;
 
 function TRealignPlan.Repaired: Integer;

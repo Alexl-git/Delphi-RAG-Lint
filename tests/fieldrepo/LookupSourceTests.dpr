@@ -85,7 +85,9 @@ uses
   DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas',
   DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
-  DRagLint.Project.LegacyOptions in '..\..\src\project\DRagLint.Project.LegacyOptions.pas';
+  DRagLint.Project.LegacyOptions in '..\..\src\project\DRagLint.Project.LegacyOptions.pas',
+  DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas',
+  DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 var
   GPass: Integer = 0;

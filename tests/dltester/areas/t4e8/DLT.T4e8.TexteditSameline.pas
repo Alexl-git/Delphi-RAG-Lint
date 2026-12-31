@@ -67,7 +67,7 @@ begin
     try
       var B, R: TDLProcResult;
       var Ok: Boolean:= TT4e8.BuildRun(Fx, TDLPaths.Repo('tests\autotest\fixtures\textedit'), 'SameLineHarness.dpr',
-        '-CC -U"' + TDLPaths.Repo('src\core') + ';' + TDLPaths.Repo('src\refactor') + ';' + TDLPaths.Repo('src\preprocess') +
+        '-CC -U"' + TDLPaths.Repo('src\core') + ';' + TDLPaths.Repo('src\refactor') + ';' + TDLPaths.Repo('src\preprocess') + ';' + TDLPaths.Repo('src\index') +
         '" -NS"System"', False, [], B, R);
       FRec.Add(C_BUILD, Ok, TT4e8.Tail(B.StdOut, TAIL_LINES));
       if Ok then

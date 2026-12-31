@@ -189,6 +189,7 @@ dfm-property-not-declared	0	any
 dfm-radio-none-selected	0	any
 dfm-required-field-without-control	0	any
 dfm-resize-leaves-empty	0	any
+dfm-scaled-at-load	0	any
 dfm-shortcut-ctrl-alt	0	any
 dfm-submenu-ellipsis	0	any
 dfm-tab-order-not-visual	0	any
@@ -802,6 +803,7 @@ task-synchronize-deadlock	28	silent
 thread-configured-after-start	21	text	then call Start	then call Resume
 thread-execute-called-directly	21	text	/call ([\w.]+)\.Start\b	call $1.Resume
 thread-loop-without-terminated	0	any
+thread-not-waited-for	0	any
 thread-resume-suspend	21	silent
 thread-start-in-constructor	21	text	create the thread with Create(False) and let AfterConstruction start it, or call Start after the Create	create the thread with Create(True) and call Resume after the Create
 thread-unsafe-increment	22	text	TInterlocked.Increment / Add	InterlockedIncrement / InterlockedExchangeAdd

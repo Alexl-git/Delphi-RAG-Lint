@@ -102,6 +102,7 @@ type
     procedure AddLegend;
     procedure AddChart;
     procedure AddGraph;
+    procedure AddActions(const pActions: TArray<TRunAction>; pLeftOut: Integer);
     procedure AddSteps;
     procedure AddLimits;
     procedure Box(const pFile: string; pLine, pLeft, pTop, pWidth, pChars: Integer; const pClass, pText, pTip: string);
@@ -281,7 +282,8 @@ var
         if N = MAX_INNER then Break;
         var InnerTop: Integer:= RowTop + N * ROW_HEIGHT;
         Link(ACTION_LEFT + ACTION_WIDTH, RowTop, INNER_LEFT, InnerTop);
-        Box(Action.CalledFile, Action.Inner[N].Line, INNER_LEFT, InnerTop, INNER_WIDTH, CHARS_PER_BOX, 'act', ActionText(Action.Inner[N]), Format('%s(%d)', [Action.CalledFile, Action.Inner[N].Line]));
+        Box(Action.CalledFile, Action.Inner[N].Action.Line, INNER_LEFT, InnerTop, INNER_WIDTH, CHARS_PER_BOX, 'act', ActionText(Action.Inner[N].Action),
+          Format('%s(%d)', [Action.CalledFile, Action.Inner[N].Action.Line]));
         if N > 0 then Inc(Row);
       end;
       Inc(Row);
@@ -324,6 +326,25 @@ begin
   end;
 end;
 
+{ A list of what a stretch does; what a called routine does is a list below its call. }
+procedure TRunOrderPage.AddActions(const pActions: TArray<TRunAction>; pLeftOut: Integer);
+begin
+  for var Action: TRunAction in pActions do
+  begin
+    FText.Append('<li>').Append(Linked(if Action.CalledFile = '' then Action.FileName else Action.CalledFile,
+      if Action.CalledFile = '' then Action.Action.Line else Action.CalledLine, ActionText(Action.Action))).Append(PlaceLink(Action.FileName, Action.Action.Line));
+    if StopText(Action) <> '' then FText.Append(' <span class="muted">').Append(HtmlEscape(StopText(Action))).Append('</span>');
+    if Action.Inner <> nil then
+    begin
+      FText.Append('<ul>');
+      AddActions(Action.Inner, Action.LeftOut);
+      FText.Append('</ul>');
+    end;
+    FText.Append('</li>');
+  end;
+  if pLeftOut > 0 then FText.AppendFormat('<li class="muted">and %d more</li>', [pLeftOut]);
+end;
+
 procedure TRunOrderPage.AddSteps;
 begin
   FText.Append('<section id="text"><h2>Every step</h2><ol class="steps">' + LF);
@@ -339,19 +360,7 @@ begin
     if (Step.Marks <> nil) or (Step.Actions <> nil) then FText.Append('<ul>');
     for var Mark: TRunMark in Step.Marks do
       FText.AppendFormat('<li class="%s">%s: %s%s</li>', [if Mark.IsWarning then 'mark' else 'note', MARK_KINDS[Mark.Kind], HtmlEscape(Mark.Text), PlaceLink(Mark.FileName, Mark.Line)]);
-    for var Action: TRunAction in Step.Actions do
-    begin
-      FText.Append('<li>').Append(Linked(if Action.CalledFile = '' then Action.FileName else Action.CalledFile,
-        if Action.CalledFile = '' then Action.Action.Line else Action.CalledLine, ActionText(Action.Action))).Append(PlaceLink(Action.FileName, Action.Action.Line));
-      if Action.Inner <> nil then
-      begin
-        FText.Append('<ul>');
-        for var Inner: TCodeAction in Action.Inner do
-          FText.Append('<li>').Append(HtmlEscape(ActionText(Inner))).Append(PlaceLink(Action.CalledFile, Inner.Line)).Append('</li>');
-        FText.Append('</ul>');
-      end;
-      FText.Append('</li>');
-    end;
+    AddActions(Step.Actions, 0);
     if (Step.Marks <> nil) or (Step.Actions <> nil) then FText.Append('</ul>');
     FText.Append('</li>' + LF);
   end;
@@ -361,7 +370,7 @@ end;
 procedure TRunOrderPage.AddLimits;
 begin
   FText.Append('<section id="limits"><h2>What this page does not know</h2><ul>' + LF);
-  for var Limit: string in FReport.Limits do FText.Append('<li>').Append(HtmlEscape(Limit)).Append('</li>' + LF);
+  for var Limit: string in NotFollowedTexts(FReport, FSide) + FReport.Limits do FText.Append('<li>').Append(HtmlEscape(Limit)).Append('</li>' + LF);
   FText.Append('<li>A step with "?" may be missing in the run or stand at another place.</li></ul></section>' + LF);
 end;
 

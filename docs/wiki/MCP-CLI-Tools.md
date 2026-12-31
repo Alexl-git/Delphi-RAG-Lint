@@ -31,6 +31,7 @@ line are the supported ways to read it.
 | `repair_order` | There are many lint findings: where do I start? | none; pass `findings` (a saved `lint-all --json` file) on a large project | `metrics --repair-order --json` |
 | `find_deadcode` | What does nothing in this index use? (candidates) | `kind`, `include_private` | `find-deadcode --json` |
 | `metrics` | How large and how complex is this project, unit, class or routine? | `level`, `in`, `halstead` | `metrics --json` |
+| `run_order` | What does this program run before its window is there, or after it is closed? Which threads does nobody wait for? | **`side`** (`start` or `end`), **`project`**, `platform`, `config`, `define`, `depth`, `own`; needs no index | `run-order --json` |
 
 ## Plan-only refactoring tools
 
@@ -52,7 +53,7 @@ Eight more tools show what a refactoring would change and never change it. Each 
 | `datamodule_split_preview` | What would moving one part of this data module into a new module change? (plan only, 2.2) | **`name`**, **`part`**, **`project`**, `threshold` (a string, 0 to 1) | `datamodule split --part N --preview-json` |
 | `lsp_stats` | Where does DL bind less than DelphiLSP, and where do they disagree? (read-only, 2.3) | `facts`, `examples`, `trend` | `lsp-stats --no-record` |
 
-Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
+Every tool except those that need no index (`extract_method`, `border_links`, `run_order`) also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.
 
 ## The answer

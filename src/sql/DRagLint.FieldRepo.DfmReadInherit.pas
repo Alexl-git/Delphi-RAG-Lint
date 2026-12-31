@@ -192,7 +192,7 @@ function AncestorClassOf(const pUnitText, pClass: string): string;
 /// <param name="pOwn">The dataset as the descendant DFM states it.</param>
 /// <param name="pAncestor">The same dataset of the ancestor.</param>
 /// <returns>The ancestor's dataset with pOwn's name, class and kind; UpdateTableName, TableName, Sql, OnCalcFields
-/// and AttachedTo are pOwn's where pOwn states one; Fields = the ancestor's, then the fields pOwn adds;
+/// AttachedTo and Connection are pOwn's where pOwn states one; Fields = the ancestor's, then the fields pOwn adds;
 /// InheritedFields = pOwn's overridden fields the ancestor does not have.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -494,6 +494,8 @@ begin
     Result.OnCalcFields := pOwn.OnCalcFields;
   if pOwn.AttachedTo <> '' then
     Result.AttachedTo := pOwn.AttachedTo;
+  if pOwn.Connection <> '' then
+    Result.Connection := pOwn.Connection;
   for VField in pOwn.Fields do
     if not HasField(pAncestor.Fields, VField.CompName) then
       Result.Fields := Result.Fields + [VField];

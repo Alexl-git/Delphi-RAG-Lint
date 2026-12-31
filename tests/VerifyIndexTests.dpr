@@ -328,6 +328,7 @@ uses
   DRagLint.Lint.EffectFilter in '..\src\lint\DRagLint.Lint.EffectFilter.pas',
   DRagLint.Lint.EffectRules in '..\src\lint\DRagLint.Lint.EffectRules.pas',
   DRagLint.Query.Effects in '..\src\query\DRagLint.Query.Effects.pas',
+  DRagLint.Query.Effects.Maker in '..\src\query\DRagLint.Query.Effects.Maker.pas',
   DRagLint.Refactor.RedundantCast in '..\src\refactor\DRagLint.Refactor.RedundantCast.pas',
   DRagLint.Convert.GlyphExpr in '..\src\report\DRagLint.Convert.GlyphExpr.pas',
   DRagLint.Convert.PropCache in '..\src\report\DRagLint.Convert.PropCache.pas',
@@ -336,7 +337,9 @@ uses
   DRagLint.Report.CycleEdge in '..\src\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.CyclePlan in '..\src\report\DRagLint.Report.CyclePlan.pas',
   DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas',
-  DRagLint.FieldRepo.SchemaKeys in '..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas';
+  DRagLint.FieldRepo.SchemaKeys in '..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas',
+  DRagLint.Core.ThreadEnd in '..\src\core\DRagLint.Core.ThreadEnd.pas',
+  DRagLint.LSP.HeldFindings in '..\src\lsp\DRagLint.LSP.HeldFindings.pas';
 
 var
   Failed: Integer = 0;
