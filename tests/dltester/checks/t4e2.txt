@@ -114,8 +114,8 @@
 	.B11 restore of a #DLREPO 2 backup into a missing file creates schema 2
 	.B12 the unknown-sub-verb message lists migrate and check
 	.B13 a schema-2 file still backs up as #DLREPO 2, byte for byte
-	.B14 v2 -> v14 dry run: plan, no byte changed
-	.B15 v2 -> v14 apply: schema 14, the backup is the schema-2 text
+	.B14 v2 -> v15 dry run: plan, no byte changed
+	.B15 v2 -> v15 apply: schema 15, the backup is the schema-2 text
 	.B16 restore of a #DLREPO 3 backup into a missing file creates schema 3
 	.B2 restore model_kinds.txt
 	.B3 repo check exits 1 with the planted lines
@@ -124,8 +124,8 @@
 	.B5 restore of a #DLREPO 1 backup into a missing file creates a schema-1 file
 	.B6 migrate dry run prints the plan and changes no byte
 	.B7 a #DLREPO 2 backup into a schema-1 file is refused (exit 2)
-	.B8 migrate --apply writes the before-migrate backup and reaches schema 14
-	.B9 a second migrate says already at schema 14
+	.B8 migrate --apply writes the before-migrate backup and reaches schema 15
+	.B9 a second migrate says already at schema 15
 @TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck
 	.C0 the read runs
 	.C1 a memory table copied from an inherited dataset gets the ancestor table

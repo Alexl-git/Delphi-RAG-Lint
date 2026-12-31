@@ -718,6 +718,7 @@ schema-precision-loss	0	any
 schema-required-not-set	0	any
 schema-required-set-null	0	any
 schema-search-without-index	0	any
+schema-sensitive-field-exposed	0	any
 schema-type-mismatch	0	any
 schema-unknown-column	0	any
 schema-value-not-in-check	0	any

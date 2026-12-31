@@ -29,8 +29,9 @@ const
   /// REPO_SCHEMA_VERSION_VIEW_EVENTS) the table DL_GRID_VIEW_EVENTS; version 12 (1.71, REPO_SCHEMA_VERSION_ORIGINS) the table
   /// DL_DATASET_ORIGINS and DL_FIELDS_INFO.DESTTABLE with 68 characters instead of 35; version 13 (2.9,
   /// REPO_SCHEMA_VERSION_EVENT_SIDES) the table DL_EVENT_SIDES; version 14 (2.9, REPO_SCHEMA_VERSION_DATASET_EVENTS) the table
-  /// DL_DATASET_EVENTS.</summary>
-  REPO_SCHEMA_VERSION = 14;
+  /// DL_DATASET_EVENTS; version 15 (2.15, REPO_SCHEMA_VERSION_MARKS) no table, two columns: DL_FIELDS_INFO.LONG_LABEL /
+  /// SENSITIVE.</summary>
+  REPO_SCHEMA_VERSION = 15;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -116,6 +117,8 @@ const
   REPO_FOLDER_NAME = '_DL-REPO';
   /// <summary>Name of the key/value table with repository metadata.</summary>
   REPO_META_TABLE = 'DL_META';
+  /// <summary>META_KEY of the schema version in DL_META; the same number as PRAGMA user_version.</summary>
+  REPO_META_SCHEMA_VERSION = 'schema_version';
   /// <summary>Schema 8 (1.63, contract C3: regeneration facts, PLAN-163 G1 + N1 + addendum E2a). A reader compares
   /// RepoSchemaVersion with it before it names a schema-8 table or column.</summary>
   /// <remarks>ERRATUM (PLAN-163 0.3): the REGEN spec says "schema 7 / migration 6 -> 7 / #DLREPO 7" in its sections 2.1,
@@ -282,6 +285,19 @@ const
   /// <summary>DL_DATASET_EVENTS columns beside OWNER_NAME, EVENT_NAME, EVENT_CODE and NOTE (why the owner is no table): the
   /// fields the code touches, separated by a comma.</summary>
   REPO_COL_FIELD_NAMES = 'FIELD_NAMES';
+  /// <summary>Schema 15 (2.15): DL_FIELDS_INFO.LONG_LABEL and SENSITIVE. A reader compares RepoSchemaVersion with it before it
+  /// names one of them; a 14 file migrates by ADD COLUMN only and goes back with `repo migrate --undo`.</summary>
+  REPO_SCHEMA_VERSION_MARKS = 15;
+  /// <summary>DL_FIELDS_INFO column of schema 15: the optional long text of a field, for a hint or a place with room. Forms and
+  /// grids use DISPLAY_LABEL; NULL = there is no long text and nothing takes its place.</summary>
+  REPO_COL_LONG_LABEL = 'LONG_LABEL';
+  /// <summary>Longest LONG_LABEL.</summary>
+  LONG_LABEL_LEN = 220;
+  /// <summary>DL_FIELDS_INFO column of schema 15: the kind of sensitive data the field holds
+  /// (DRagLint.FieldRepo.FieldMarks); NULL = not marked.</summary>
+  REPO_COL_SENSITIVE = 'SENSITIVE';
+  /// <summary>Longest SENSITIVE.</summary>
+  SENSITIVE_LEN = 20;
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
@@ -421,7 +437,7 @@ function RepoTables: TArray<TRepoTable>;
 /// with the schema-8 columns appended to DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES, DL_DOMAINS,
 /// DL_CONSTRAINTS and DL_GENERATORS, then DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS and DL_ENUM_TYPES; v9 adds
 /// DL_DATASET_HOMES, v10 DL_FIELD_PROVENANCE, v11 DL_GRID_VIEW_EVENTS, v12 DL_DATASET_ORIGINS (and widens DESTTABLE), v13 DL_EVENT_SIDES,
-/// v14 DL_DATASET_EVENTS.
+/// v14 DL_DATASET_EVENTS; v15 = the tables of v14 with LONG_LABEL and SENSITIVE appended to DL_FIELDS_INFO.
 /// RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
 /// <param name="pVersion">1 to REPO_SCHEMA_VERSION.</param>
 /// <returns>A fresh array of table descriptions.</returns>
@@ -748,7 +764,6 @@ const
     REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES, REPO_TABLE_FIELD_PROVENANCE,
     REPO_TABLE_GRID_VIEW_EVENTS, REPO_TABLE_DATASET_ORIGINS, REPO_TABLE_EVENT_SIDES,
     REPO_TABLE_DATASET_EVENTS);
-  META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
   SELECT_COUNT = 'SELECT COUNT(*) FROM ';
@@ -877,6 +892,8 @@ begin
       Txt(REPO_COL_COMPUTED_SOURCE), Small(REPO_COL_IDENTITY_TYPE), Int(REPO_COL_IDENTITY_START),
       Int(REPO_COL_IDENTITY_INCREMENT), Small(REPO_COL_FIELD_PRECISION), Str(REPO_COL_CHARSET, IDENT_LEN),
       Str(REPO_COL_COLLATION, IDENT_LEN), Txt(REPO_COL_DB_DESCRIPTION), Int(REPO_COL_FIB_VERSION)];
+  if pVersion >= REPO_SCHEMA_VERSION_MARKS then
+    Result.Columns := Result.Columns + [Str(REPO_COL_LONG_LABEL, LONG_LABEL_LEN), Str(REPO_COL_SENSITIVE, SENSITIVE_LEN)];
 end;
 
 function GridColumnsTable(pVersion: Integer): TRepoTable;
@@ -1377,7 +1394,7 @@ begin
     try
       for Tab in Tables do
         Conn.ExecSQL(RepoTableDdl(Tab));
-      SetRepoMeta(Conn, META_SCHEMA_VERSION, IntToStr(pVersion));
+      SetRepoMeta(Conn, REPO_META_SCHEMA_VERSION, IntToStr(pVersion));
       Conn.Commit;
     except
       Conn.Rollback;
@@ -1432,7 +1449,11 @@ begin
     raise ERepoSchemaError.CreateFmt('Not a field repository: application_id is %d, expected %d',
       [Id, REPO_APPLICATION_ID]);
   Ver := pConnection.ExecSQLScalar('PRAGMA user_version');
-  if (Ver < REPO_SCHEMA_MIN_VERSION) or (Ver > REPO_SCHEMA_VERSION) then
+  if Ver > REPO_SCHEMA_VERSION then
+    raise ERepoSchemaError.CreateFmt('Unsupported repository schema: user_version is %d, expected %d..%d: a newer drag-lint wrote this ' +
+      'repository; nothing was changed. Update this drag-lint, or take the schema back with the newer one: repo migrate --undo',
+      [Ver, REPO_SCHEMA_MIN_VERSION, REPO_SCHEMA_VERSION]);
+  if Ver < REPO_SCHEMA_MIN_VERSION then
     raise ERepoSchemaError.CreateFmt('Unsupported repository schema: user_version is %d, expected %d..%d',
       [Ver, REPO_SCHEMA_MIN_VERSION, REPO_SCHEMA_VERSION]);
   for Tab in RepoTablesFor(Ver) do
@@ -1540,7 +1561,7 @@ begin
     MoveEvents(pConnection);
   if pTo >= VERSION_EVENT_COLUMNS then
     pConnection.ExecSQL('UPDATE ' + FIELDS_SQL + ' SET "ALIGNMENT" = NULL' + WHERE_ALIGNMENT);
-  SetRepoMeta(pConnection, META_SCHEMA_VERSION, IntToStr(pTo));
+  SetRepoMeta(pConnection, REPO_META_SCHEMA_VERSION, IntToStr(pTo));
 end;
 
 end.

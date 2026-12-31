@@ -54,6 +54,7 @@ A finding row never has a `kind` member. A row about rules that were left out (`
 | `index-rule-failed` | a rule of your own (`*.dlrule.json`) gave no findings: its file is broken, its query was refused or is wrong, or it reached its time limit; a run that would exit 0 exits 2 (2.9, see [own-rules](own-rules)) |
 | `index-rule-limited` | a rule of your own was not run because the index lacks what it needs, or not all of its rows are reported; the exit code stays (2.9) |
 | `index-rules-not-allowed` | the project has rules of your own that this machine has not allowed yet, or that are new or changed since it allowed the others (2.12), so they did not run; the text names the folder and the command `rule-allow`; a run that would exit 0 exits 2 (2.9, see [own-rules](own-rules)) |
+| `run-stopped` | a stand-down request (`stop-now`, `shutdown`, the IDE) stopped the `lint-all` part way, so findings are missing and the project-wide rules did not run. The row is also in the `--json` findings array, marked `"kind": "notice"` and `"incomplete": true`, so an answer without findings is no clean result; the exit code is 4 (2.15) |
 | `full-check-missing` | only in the editor (`lsp --full-rules`): the full check of the file did not answer, so the findings of the quick check are all there is (2.10) |
 | `lint-timings` | where the time of a lint-all went, only with `--timings` (2.9); row member `timings` (see [lint-all-speed](lint-all-speed)) |
 
