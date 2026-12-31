@@ -82,8 +82,10 @@ end;
 procedure TDLTDlbatteryStopTest.Start(const pArgs: TArray<string>; pSlowMs: Integer);
 begin
   var Exe: string:= DLBatteryExe;
-  var Names: TArray<string>:= ['TEMP', 'TMP', 'DLTESTER_TEMP', SLOW_VAR];
-  var Values: TArray<string>:= [TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'base'), pSlowMs.ToString];
+  { DLTESTER_RESULTS too: this run's logger points it at a file for children, and TesterGetsTimeToEnd reads the inner run's rows }
+  var Names: TArray<string>:= ['TEMP', 'TMP', 'DLTESTER_TEMP', SLOW_VAR, 'DLTESTER_RESULTS'];
+  var Values: TArray<string>:= [TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'base'), pSlowMs.ToString,
+    TPath.Combine(FDir, 'base\results.tsv')];
   TDLTemp.EnsureDir(Values[0]);
   TDLTemp.EnsureDir(Values[2]);
   var Saved: TArray<string>:= nil;
