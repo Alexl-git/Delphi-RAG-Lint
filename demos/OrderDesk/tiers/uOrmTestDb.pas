@@ -10,7 +10,7 @@ uses
   iLoggingServiceP,
   uMicThreadStorage;
 
-/// <summary>The test database, made anew from orderdesk.sql at the first call.</summary>
+/// <summary>The test database, made anew from orderdesk.sql and server\dl_row_lock.sql at the first call.</summary>
 /// <returns>The same storage each time; it lives until the program ends.</returns>
 function OrmTestThreadStorage: IThreadStorage;
 
@@ -39,7 +39,7 @@ begin
     Database:= DemoFile('orderdesk-tests.fdb');
     if TFile.Exists(Database) then
       TFile.Delete(Database);
-    CreateDatabase(Database, DemoFile('orderdesk.sql'));
+    CreateDatabase(Database, [DemoFile('orderdesk.sql'), DemoFile('server\dl_row_lock.sql')]);
     Connection:= OpenDatabase(Database);
     Storage:= TMicThreadStorage.Create(Connection);
   end;

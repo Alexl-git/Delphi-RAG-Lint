@@ -12,11 +12,11 @@ uses
 /// <returns>The full name; the file need not exist.</returns>
 function DemoFile(const pName: string): string;
 
-/// <summary>Creates the database and runs the script in it. An existing file is left as it is.</summary>
+/// <summary>Creates the database and runs the scripts in it. An existing file is left as it is.</summary>
 /// <param name="pDatabase">Full name of the database file.</param>
-/// <param name="pScript">Full name of the script; its statements end with a semicolon.</param>
+/// <param name="pScripts">Full names of the scripts; their statements end with a semicolon.</param>
 /// <exception cref="Exception">Firebird refused; a half-made file is deleted.</exception>
-procedure CreateDatabase(const pDatabase, pScript: string);
+procedure CreateDatabase(const pDatabase: string; const pScripts: TArray<string>);
 
 /// <summary>Opens the database.</summary>
 /// <param name="pDatabase">Full name of the database file.</param>
@@ -70,27 +70,29 @@ begin
   end;
 end;
 
-procedure RunScript(const pDatabase, pScript: string);
+procedure RunScripts(const pDatabase: string; const pScripts: TArray<string>);
 var
   Connection: TFDConnection;
+  Script: string;
   Statement: string;
 begin
   Connection:= Connect(pDatabase, MODE_CREATE);
   try
-    for Statement in TFile.ReadAllText(pScript).Split([';']) do
-      if Statement.Trim <> '' then
-        Connection.ExecSQL(Statement);
+    for Script in pScripts do
+      for Statement in TFile.ReadAllText(Script).Split([';']) do
+        if Statement.Trim <> '' then
+          Connection.ExecSQL(Statement);
   finally
     Connection.Free;
   end;
 end;
 
-procedure CreateDatabase(const pDatabase, pScript: string);
+procedure CreateDatabase(const pDatabase: string; const pScripts: TArray<string>);
 begin
   if TFile.Exists(pDatabase) then
     Exit;
   try
-    RunScript(pDatabase, pScript);
+    RunScripts(pDatabase, pScripts);
   except
     if TFile.Exists(pDatabase) then
       TFile.Delete(pDatabase);

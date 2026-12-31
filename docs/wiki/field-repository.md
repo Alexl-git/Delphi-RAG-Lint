@@ -436,6 +436,7 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
   Firebird refused every save of such a table. **Known limit:** a number you assign yourself does not move the
   sequence of the column on, so Firebird can hand out the same number later; move it with `ALTER TABLE ... ALTER ... RESTART WITH`.
 - **List and Delete (2.14):** see [below](#list-and-delete---list-delete-214).
+- **A lock on one record (2.17):** see [below](#a-lock-on-one-record---row-lock-217).
 - **A table without a key** (known limit): `Load` has nothing to look for and reads some row of the table.
 - **Known limit:** the key text of an existing `_CLIENT` unit stands outside the regions, so run `gen-dataservice` again for it; `update-orm` leaves it as it was and names the unit (2.12).
 - **A key only the repository knows** (the table has no primary key, or one of other columns) is named with `MATCHING`. Until 2.10
@@ -481,6 +482,61 @@ if Service.Delete(Rows[0]) then ...
   `update-orm` does not add them: run `gen-dataservice --list-delete --table <T>`, which writes the whole unit.
 - **Known limits:** the client units have no List and no Delete (they have `DeleteByKey`); the registration unit registers `IDataService` only, so
   resolve the class, or register `IListDataService` yourself.
+
+### A lock on one record: `--row-lock` (2.17)
+
+Two users open the same customer and both save: the second save writes over the first. With `gen-dataservice --row-lock` the first user gets the
+record with a lock, and the second reads who has it. The server units get List and Delete too.
+
+```pascal
+Service: ILockDataService<ImcCUSTOMER>;               // unit uMicServerLockService
+Lock: TRowLock;
+
+Service:= TDataService_CUSTOMER_SERVER.Create(Storage, Log);
+Customer.CUSTOMER_ID:= 1;
+case Service.LoadForEdit(Customer, 'Ann', 'PC-7', Lock) of
+  rlsDone: ShowForm(Customer, Lock.Token);
+  rlsHeldByOther: ShowMessage(Lock.LockedBy + ' edits this customer');
+end;
+...
+Service.SaveAndRelease(Customer, Lock.Token);         // Save and Exit
+```
+
+**First run the script.** The option writes `dl_row_lock.sql` beside the server units. It creates one table, `DL_ROW_LOCK`; run it once in your
+database. drag-lint never does, and no other table changes. Without the table every save fails, and the log names the script.
+
+| Call | What it does |
+|---|---|
+| `LoadForEdit(obj, user, station, lock)` | locks the record with the key of `obj`, then loads it; `rlsHeldByOther` with the name when another has it |
+| `SaveLocked(obj, token)` | saves, keeps the lock and starts its time again |
+| `SaveAndRelease(obj, token)` | saves and ends the lock, both or neither |
+| `Renew(obj, token, daysLeft)` | starts the time again; call it from a timer while the user works |
+| `Release(obj, token)` | ends the lock without saving: Cancel, or the form closes |
+| `ForceRelease(obj, user, rules)` | an admin removes the lock of a station that is gone |
+| `Locks`, `KeyText(obj)` | who has which record, for marks in a list |
+
+- **One lock is for one record.** Everybody can still read it, and can read, change and delete the records that belong to it, such as the items of a
+  locked order.
+- **It ends by itself** 15 minutes after the last `LoadForEdit`, `SaveLocked` or `Renew` (`LockDays` of the class changes that). Then anybody may take
+  the record; nobody has to clean up. Only the clock of the database counts.
+- **A user who comes back late loses nothing silently.** If another took the record, or an admin removed the lock, `SaveLocked` and `SaveAndRelease`
+  return `rlsLost` and write nothing. If a program that does not know the lock changed the record, they return `rlsChanged`. Load the
+  record again then; do not call `Save`, which would write the old values. If the time ran out but nobody touched the record, the save is done.
+- **`Save` and `Delete` without a lock** work when nobody has the record, and return False when somebody has.
+- **The admin.** `ForceRelease` asks your program two questions, through an object you pass (`IRowLockRules`): is this user an admin, and is that station
+  still connected? Answer `ssDisconnected` only when you know it. For `ssUnknown`, for an empty station name and without the object the lock stays
+  until its time ends.
+- **When every station has its own database connection**, pass `STATION_OWN_CONNECTION` as the station. The database then answers itself: the
+  station counts as connected while its connection exists, or any other connection of the same Windows user on the same computer. The admin's
+  database user needs the right to see all connections (`MONITOR_ANY_ATTACHMENT`, which SYSDBA has); without it the answer is "unknown" and the lock stays.
+  Do not pass it in a server that opens one connection for many stations.
+- **A table without a key** gets List and Delete, no lock; the command names it.
+- A unit that has the lock keeps it when `gen-dataservice` runs again without the option, and `update-orm` brings a new column or key into it. Both leave
+  an existing `uMicServerLockService` and `dl_row_lock.sql` alone.
+- **Known limits:** Firebird 4 or later. A trigger that changes the master record when a detail is saved looks like a change of another program
+  (`rlsChanged`). With a key column whose collation ignores case, `abc` and `ABC` are two locks. To delete a record you have open, call `Release`, then
+  `Delete`. After you restore a backup, empty `DL_ROW_LOCK`. The client units have no lock: send the token through your own protocol, as the demo
+  `demos\OrderDesk\tiers` does.
 
 ### Labels in the row classes: `--field-labels on` (2.16)
 
@@ -580,6 +636,7 @@ with what Delphi comes with:
 | `iLoggingServiceP` | the log interface and `TLastErrorLog`, which keeps the last failure | `gen-dataservice` |
 | `uMicThreadStorage` | `IThreadStorage` (2.14) and `TMicThreadStorage`: one connection with its transactions | `gen-dataservice` |
 | `uMicServerListService` | List and Delete of a server unit, with `--list-delete` (2.14) | `gen-dataservice` |
+| `uMicServerLockService` | the lock on one record, with `--row-lock` (2.17); needs `uMicServerListService` | `gen-dataservice` |
 
 They are yours: a unit that exists is never changed. With `--db <project index>` a unit in any other folder counts as
 existing too (2.11), and the output says where it is. The option means `--stream-form binary` and `--save-form current`

@@ -33,6 +33,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `stat-gated-destructive` no longer joins a file check with a deletion in another anonymous method. `double-free`: `TryGetValue` of a library class refills the variable.
 - `thread-not-waited-for` (off by default) knows a list of threads that is waited for. It now also reports a thread that waits without a limit for another program.
 ### Field repository
+- **A lock on one record (`repo gen-dataservice --row-lock`).** While one user edits a record, another can read it but not save it, and reads who has it. The lock ends with Save and
+  Exit, with Cancel, or by itself after 15 minutes without a sign of life; an admin can remove it when your program or the database knows that the station is gone. Records that belong to the
+  locked one stay free. You run `dl_row_lock.sql` once, which creates one table. Firebird 4 or later. Without the option the generated units are the same as before. The demo `OrderDesk\tiers` uses it.
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
 - **`repo runtime-sources`** reads each unit in its own code (UTF-8 with or without BOM, ANSI): names, right side and kind of a place were wrong or empty when letters
   outside ASCII stood before it or in its names.

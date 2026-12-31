@@ -22,6 +22,7 @@ uses
   uMicThreadStorage in 'server\uMicThreadStorage.PAS',
   uMicServerDataService in 'server\uMicServerDataService.PAS',
   uMicServerListService in 'server\uMicServerListService.PAS',
+  uMicServerLockService in 'server\uMicServerLockService.PAS',
   uCUSTOMER_SERVER in 'server\uCUSTOMER_SERVER.PAS',
   uORDERS_SERVER in 'server\uORDERS_SERVER.PAS',
   uORDER_ITEM_SERVER in 'server\uORDER_ITEM_SERVER.PAS',
@@ -36,7 +37,7 @@ var
   Database: string;
 begin
   Database:= DemoFile('orderdesk.fdb');
-  CreateDatabase(Database, DemoFile('orderdesk.sql'));
+  CreateDatabase(Database, [DemoFile('orderdesk.sql'), DemoFile('server\dl_row_lock.sql')]);
   Server:= TRowServer.Create(Database);
   try
     Writeln(Format('OrderDesk server on %s:%d, press Enter to stop', [SERVER_ADDRESS, SERVER_PORT]));

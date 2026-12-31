@@ -11,7 +11,8 @@ uses
   FireDAC.Comp.Client,
   IuMicObject,
   iLoggingServiceP,
-  uMicThreadStorage;
+  uMicThreadStorage,
+  uMicServerLockService;
 
 type
   /// <summary>A log that also tells a failure from a row that does not exist: Load gives False for both.</summary>
@@ -32,14 +33,20 @@ type
     property Failed: Boolean read FFailed;
   end;
 
-  /// <summary>Loads and saves rows of the three tables on one connection.</summary>
+  /// <summary>Loads, locks and saves rows of the three tables on one connection.</summary>
   /// <remarks>Not thread-safe: one connection and one handler per request. Free the handler before the connection.</remarks>
   TRowHandler = class
   strict private
     FConnection: TFDConnection;
     FError: string;
+    FUser: string;
+    FLock: string;
     function Refuse(pStatus: Integer; const pError: string): Integer;
-    function Answer<I: IMicObject>(const pRow: I; const pService: IDataService<I>; pLog: TRequestLog; const pAction: string;
+    function Edit<I: IMicObject>(const pRow: I; const pService: ILockDataService<I>; out pError: string): TRowLockState;
+    function Carry<I: IMicObject>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; const pAction: string;
+      out pReason: string): TRowLockState;
+    function Status(pState: TRowLockState; const pReason: string; pLog: TRequestLog): Integer;
+    function Answer<I: IMicObject>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; pLog: TRequestLog; const pAction: string;
       pRequest, pReply: TStream): Integer;
     function Customer(const pStorage: IThreadStorage; const pAction: string; pRequest, pReply: TStream): Integer;
     function Order(const pStorage: IThreadStorage; const pAction: string; pRequest, pReply: TStream): Integer;
@@ -48,20 +55,25 @@ type
     /// <summary>A handler on a connection.</summary>
     /// <param name="pConnection">The connection; not owned.</param>
     constructor Create(pConnection: TFDConnection);
-    /// <summary>Loads or saves one row.</summary>
+    /// <summary>Loads, locks or saves one row.</summary>
     /// <param name="pTable">CUSTOMER, ORDERS or ORDER_ITEM.</param>
-    /// <param name="pAction">ACTION_LOAD or ACTION_SAVE.</param>
+    /// <param name="pAction">One of the ACTION_ constants. ACTION_SAVE without Lock saves a row that was not opened for editing.</param>
     /// <param name="pRequest">The row the client sent, at its start. For a load only its key columns count.</param>
     /// <param name="pReply">Gets the row when the result is HTTP_OK, nothing otherwise.</param>
-    /// <returns>HTTP_OK, HTTP_NOT_FOUND, HTTP_BAD_REQUEST or HTTP_FAILED.</returns>
+    /// <returns>HTTP_OK, HTTP_NOT_FOUND, HTTP_CONFLICT, HTTP_BAD_REQUEST or HTTP_FAILED.</returns>
     function Handle(const pTable, pAction: string; pRequest, pReply: TStream): Integer;
     /// <summary>Why the last Handle did not give HTTP_OK; '' when it did.</summary>
     property Error: string read FError;
+    /// <summary>The user who sends the request; the others read this name when they want the same row.</summary>
+    property User: string read FUser write FUser;
+    /// <summary>The lock: ACTION_EDIT sets it, the later requests about the row need it.</summary>
+    property Lock: string read FLock write FLock;
   end;
 
 implementation
 
 uses
+  System.StrUtils,
   uMicStreamTypes,
   uOrderDeskProtocol,
   iCUSTOMER,
@@ -98,27 +110,71 @@ begin
   Result:= pStatus;
 end;
 
-function TRowHandler.Answer<I>(const pRow: I; const pService: IDataService<I>; pLog: TRequestLog; const pAction: string;
-  pRequest, pReply: TStream): Integer;
+{ the station is '': HTTP does not tell whether a client still runs, so no lock can be removed before it ends }
+function TRowHandler.Edit<I>(const pRow: I; const pService: ILockDataService<I>; out pError: string): TRowLockState;
+var
+  Lock: TRowLock;
+begin
+  Result:= pService.LoadForEdit(pRow, FUser, '', Lock);
+  FLock:= Lock.Token;
+  pError:= if Result = rlsHeldByOther then Lock.LockedBy + ' edits this row' else '';
+end;
+
+{ does what pAction, which Answer knows, says }
+function TRowHandler.Carry<I>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; const pAction: string;
+  out pReason: string): TRowLockState;
+var
+  Left: Double;
+begin
+  pReason:= '';
+  if pAction = ACTION_LOAD then
+    Result:= if pData.Load(pRow) then rlsDone else rlsNotFound
+  else if pAction = ACTION_EDIT then
+    Result:= Edit<I>(pRow, pService, pReason)
+  else if pAction = ACTION_SAVE_EXIT then
+    Result:= pService.SaveAndRelease(pRow, FLock)
+  else if pAction = ACTION_RENEW then
+    Result:= pService.Renew(pRow, FLock, Left)
+  else if pAction = ACTION_RELEASE then
+    Result:= pService.Release(pRow, FLock)
+  else if FLock <> '' then
+    Result:= pService.SaveLocked(pRow, FLock)
+  else
+    Result:= if pData.Save(pRow) then rlsDone else rlsHeldByOther;
+end;
+
+function TRowHandler.Status(pState: TRowLockState; const pReason: string; pLog: TRequestLog): Integer;
+begin
+  if pLog.Failed then
+    Exit(Refuse(HTTP_FAILED, pLog.TakeLastError));
+  case pState of
+    rlsDone: Result:= HTTP_OK;
+    rlsNotFound: Result:= Refuse(HTTP_NOT_FOUND, 'no such row');
+    rlsLost: Result:= Refuse(HTTP_CONFLICT, 'your lock on this row is lost: load it again');
+    rlsChanged: Result:= Refuse(HTTP_CONFLICT, 'the row was changed by another program: load it again');
+    rlsHeldByOther: Result:= Refuse(HTTP_CONFLICT, if pReason = '' then 'another user edits this row' else pReason);
+  else
+    Result:= Refuse(HTTP_FAILED, 'the lock table does not answer');
+  end;
+end;
+
+function TRowHandler.Answer<I>(const pRow: I; const pData: IDataService<I>; const pService: ILockDataService<I>; pLog: TRequestLog;
+  const pAction: string; pRequest, pReply: TStream): Integer;
 var
   Outcome: TMicStreamResult;
-  Done: Boolean;
+  Reason: string;
 begin
+  if not MatchStr(pAction, [ACTION_LOAD, ACTION_EDIT, ACTION_SAVE, ACTION_SAVE_EXIT, ACTION_RENEW, ACTION_RELEASE]) then
+    Exit(Refuse(HTTP_BAD_REQUEST, 'unknown action ' + pAction));
   Outcome:= pRow.ReadFrom(pRequest);
   if not Outcome.Ok then
     Exit(Refuse(HTTP_BAD_REQUEST, Outcome.Msg));
-  if pAction = ACTION_LOAD then
-    Done:= pService.Load(pRow)
-  else if pAction = ACTION_SAVE then
-    Done:= pService.Save(pRow)
-  else
-    Exit(Refuse(HTTP_BAD_REQUEST, 'unknown action ' + pAction));
-  if not Done then
-    Exit(Refuse(if pLog.Failed then HTTP_FAILED else HTTP_NOT_FOUND, pLog.TakeLastError));
+  Result:= Status(Carry<I>(pRow, pData, pService, pAction, Reason), Reason, pLog);
+  if Result <> HTTP_OK then
+    Exit;
   Outcome:= pRow.WriteTo(pReply);
   if not Outcome.Ok then
-    Exit(Refuse(HTTP_FAILED, Outcome.Msg));
-  Result:= HTTP_OK;
+    Result:= Refuse(HTTP_FAILED, Outcome.Msg);
 end;
 
 { the three below are the same but for the table: this is what a further table costs on the server }
@@ -128,8 +184,9 @@ begin
   var Log: TRequestLog:= TRequestLog.Create;
   var LogRef: IABZLoggingSys:= Log;
   var Row: ImcCUSTOMER:= TmcCUSTOMER.Create(nil);
-  var Service: IDataService<ImcCUSTOMER>:= TDataService_CUSTOMER_SERVER.Create(pStorage, LogRef);
-  Result:= Answer<ImcCUSTOMER>(Row, Service, Log, pAction, pRequest, pReply);
+  var Service: TDataService_CUSTOMER_SERVER:= TDataService_CUSTOMER_SERVER.Create(pStorage, LogRef);
+  var Data: IDataService<ImcCUSTOMER>:= Service;
+  Result:= Answer<ImcCUSTOMER>(Row, Data, Service, Log, pAction, pRequest, pReply);
 end;
 
 function TRowHandler.Order(const pStorage: IThreadStorage; const pAction: string; pRequest, pReply: TStream): Integer;
@@ -137,8 +194,9 @@ begin
   var Log: TRequestLog:= TRequestLog.Create;
   var LogRef: IABZLoggingSys:= Log;
   var Row: ImcORDERS:= TmcORDERS.Create(nil);
-  var Service: IDataService<ImcORDERS>:= TDataService_ORDERS_SERVER.Create(pStorage, LogRef);
-  Result:= Answer<ImcORDERS>(Row, Service, Log, pAction, pRequest, pReply);
+  var Service: TDataService_ORDERS_SERVER:= TDataService_ORDERS_SERVER.Create(pStorage, LogRef);
+  var Data: IDataService<ImcORDERS>:= Service;
+  Result:= Answer<ImcORDERS>(Row, Data, Service, Log, pAction, pRequest, pReply);
 end;
 
 function TRowHandler.OrderItem(const pStorage: IThreadStorage; const pAction: string; pRequest, pReply: TStream): Integer;
@@ -146,8 +204,9 @@ begin
   var Log: TRequestLog:= TRequestLog.Create;
   var LogRef: IABZLoggingSys:= Log;
   var Row: ImcORDER_ITEM:= TmcORDER_ITEM.Create(nil);
-  var Service: IDataService<ImcORDER_ITEM>:= TDataService_ORDER_ITEM_SERVER.Create(pStorage, LogRef);
-  Result:= Answer<ImcORDER_ITEM>(Row, Service, Log, pAction, pRequest, pReply);
+  var Service: TDataService_ORDER_ITEM_SERVER:= TDataService_ORDER_ITEM_SERVER.Create(pStorage, LogRef);
+  var Data: IDataService<ImcORDER_ITEM>:= Service;
+  Result:= Answer<ImcORDER_ITEM>(Row, Data, Service, Log, pAction, pRequest, pReply);
 end;
 
 function TRowHandler.Handle(const pTable, pAction: string; pRequest, pReply: TStream): Integer;
