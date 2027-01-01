@@ -69,7 +69,7 @@ RAM under 512 MB prints `LOW MEMORY`. Neither stops anything.
 `index --stall-exit-min <min>` arms an exit: a counter standing still that long ends the run with exit 8 and a
 `STALLED` line (exit 9, at a quarter of the limit, when RAM is critical). A moving counter is never stopped,
 however slow and however short memory is. Some steps have no counter (purity fixpoint, facts-inherited, COMMIT),
-so set the limit above the longest of them: 60 on a library index.
+so set the limit above the longest of them: 60 on a library index. 0 means no exit; anything but a whole number is refused with exit code 3 (since 2.19).
 
 The open transaction rolls back, as after a kill. **Re-run a library killed after its walk with `--resolve-only`:**
 a plain re-run re-parses every file, because the indexer fingerprint is stamped only at the end of a run.

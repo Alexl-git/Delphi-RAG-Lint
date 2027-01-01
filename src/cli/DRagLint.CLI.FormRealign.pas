@@ -231,7 +231,7 @@ begin
   if pPlan.Scaled.Line > 0 then
     pText.AppendLine('    form.Scaled: True -> False');
   for var Change in pPlan.Changes do
-    pText.AppendFormat('    %s.%s: %d -> %d', [if Change.Key = '' then 'form' else Change.Key, Change.Prop, Change.OldValue, Change.NewValue]).AppendLine;
+    pText.AppendFormat('    %s.%s: %d -> %d', [if Change.Key = '' then 'form' else Change.Key, Change.Shown, Change.OldValue, Change.NewValue]).AppendLine;
 end;
 
 function PlanText(const pArgs: TRealignArgs; const pRun: TRunResult): string;
@@ -279,8 +279,14 @@ begin
   for var Item in pPlan.Items do
     Items.AddElement(ItemJson(Item));
   for var Change in pPlan.Changes do
-    Changes.AddElement(TJSONObject.Create.AddPair('control', Change.Key).AddPair('property', Change.Prop).AddPair('line', TJSONNumber.Create(Change.Line))
-      .AddPair('old', TJSONNumber.Create(Change.OldValue)).AddPair('new', TJSONNumber.Create(Change.NewValue)));
+  begin
+    var Row:= TJSONObject.Create;
+    Changes.AddElement(Row);
+    Row.AddPair('control', Change.Key).AddPair('property', Change.Prop).AddPair('line', TJSONNumber.Create(Change.Line))
+      .AddPair('old', TJSONNumber.Create(Change.OldValue)).AddPair('new', TJSONNumber.Create(Change.NewValue));
+    if Change.Item > 0 then { one number of a list: 1 = the width, 2 = the height in DesignSize }
+      Row.AddPair('item', TJSONNumber.Create(Change.Item));
+  end;
 end;
 
 function PlanJson(const pArgs: TRealignArgs; const pRun: TRunResult): string;

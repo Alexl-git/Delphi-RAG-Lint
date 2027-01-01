@@ -341,7 +341,6 @@ const
     DLTester DLT.T4bs1.CyclefixTimeouts pins this default. }
   CDefaultBuildTimeoutS = 0; // seconds; 0 = no limit
   CMsPerSec         = 1000;
-  CMaxBuildTimeoutS = High(Cardinal) div CMsPerSec - 1; // --build-timeout ceiling (~49 days): below INFINITE in ms
   { the C9 bound of convert-apply's child re-index (RefreshProjectIndex): ten minutes }
   CReindexTimeoutMs = 10 * 60 * 1000;
   CPartAll          = 'all';

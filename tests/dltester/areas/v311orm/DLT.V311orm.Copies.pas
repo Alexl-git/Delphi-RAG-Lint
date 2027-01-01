@@ -36,10 +36,13 @@ type
     /// <summary>With hand code in the regions the old form stays, and the output says what that means.</summary>
     [Test]
     procedure KeptOldFormIsNamed;
-    /// <summary>An old unit update-orm does not change is named once, with the reason: a copy, a class without a table. A unit of a table that
-    /// --table leaves out is not.</summary>
+    /// <summary>An old unit update-orm does not change is named once, with the reason: a copy, a class without a table. For the units of tables that
+    /// --table leaves out there is one line, which says so; without --table there is none.</summary>
     [Test]
     procedure OtherOldUnitsAreNamed;
+    /// <summary>--table with the name the units have, FIB_THINGS for FIB$THINGS, names the table that is meant.</summary>
+    [Test]
+    procedure TableByTheNameOfItsUnit;
   end;
 
 implementation
@@ -56,6 +59,7 @@ const
   ALL_OK = 'ALL OK';
   SELF_COPY = 'copies the object onto itself';
   HAND_LINE = '      DoSomethingByHand;';
+  EXIT_WRONG_TABLE = 1;
 
 procedure TDLV311OrmCopies.Setup;
 begin
@@ -137,6 +141,7 @@ end;
 procedure TDLV311OrmCopies.OtherOldUnitsAreNamed;
 const
   MARK = 'the object is copied onto itself';
+  LEFT_OUT = '--table leaves the table of ';
 begin
   MakeOld;
   var Old: string:= FRig.Fx.Text(CLASS_UNIT);
@@ -148,6 +153,20 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(Output, 'uALLKINDS - Copy\.PAS\(\d+\): TmcALLKINDS\.Assign and TmcALLKINDS\.AssignTo: ' + MARK + '.*it looks like a copy'), Output);
   Assert.IsTrue(TRegEx.IsMatch(Output, 'uNO_TABLE\.PAS\(\d+\): .*' + MARK + '.*the repository has no table NO_TABLE'), Output);
   Assert.AreEqual(Old, FRig.Fx.Text(UNITS + '\uALLKINDS - Copy.PAS'));
+  Assert.AreEqual(1, TRegEx.Matches(Output, LEFT_OUT).Count, Output);
+  Assert.IsTrue(TRegEx.IsMatch(Output, 'skipped .*uOTHER\.PAS\(\d+\): TmcOTHER\.Assign and TmcOTHER\.AssignTo: .*' + LEFT_OUT + 'OTHER out'), Output);
+  Output:= FRig.Verb(REPO, ['update-orm', '--code-dir', FRig.Fx.P(UNITS), '--no-manifest']).Both;
+  Assert.DoesNotContain(Output, LEFT_OUT, 'control: every table is in the run');
+end;
+
+procedure TDLV311OrmCopies.TableByTheNameOfItsUnit;
+const
+  DOLLAR = 'dollar.dlrepo';
+begin
+  FRig.NewRepository(DOLLAR, 'dollar.sql');
+  Assert.Contains(FRig.Verb(DOLLAR, ['update-orm', '--code-dir', FRig.Fx.P(UNITS), '--table', 'FIB_THINGS', '--no-manifest'], EXIT_WRONG_TABLE).Both,
+    'Table <FIB_THINGS> is not in the repository; <FIB$THINGS> is');
+  Assert.DoesNotContain(FRig.Verb(DOLLAR, ['update-orm', '--code-dir', FRig.Fx.P(UNITS), '--table', 'NOTHING', '--no-manifest'], EXIT_WRONG_TABLE).Both, '$', 'control');
 end;
 
 initialization

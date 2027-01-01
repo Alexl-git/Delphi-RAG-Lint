@@ -68,6 +68,8 @@ const
   CProbeTarget = 'DragLintOutputs';
   /// <summary>The command line switch that lets a check build write where the project says.</summary>
   CBuildInProjectFlag = '--build-in-project';
+  /// <summary>The most --build-timeout takes, in seconds (about 49 days): below INFINITE in milliseconds.</summary>
+  CMaxBuildTimeoutS = High(Cardinal) div 1000 - 1;
 
 var
   /// <summary>--build-in-project: a check build is the project's own build, with its folders and events. Set once by the command line.</summary>

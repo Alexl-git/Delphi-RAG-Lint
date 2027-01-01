@@ -104,6 +104,10 @@ TDLV290RuleFileTest.Usage_Refusals
 TDLV290RulePageTest.Allow_AsksInTheConsole
 TDLV290RulePageTest.Gui_AllowButton
 TDLV290RulePageTest.Gui_BadQueryShowsTheReason
+@TDLV290RulePageTest.Gui_CloseDuringSave
+	.at once
+	.control
+	.file written
 TDLV290RulePageTest.Gui_SaveAllowsNoForeignRules
 TDLV290RulePageTest.Gui_SaveKeepsForeignFiles
 TDLV290RulePageTest.Gui_TryAndSave

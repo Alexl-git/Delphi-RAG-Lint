@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV319FlagsTest.BadTimeIsRefused
+	.budget word
+	.budget zero
+	.build negative
+	.build of a sweep
+	.build too long
+	.build word
+	.stall negative
+	.stall word
+	.wait negative
+	.wait word
+	.warmup negative
+	.warmup word
+@TDLTV319FlagsTest.OwnRefusalStays
+	.container
+	.cycles
+TDLTV319ListNumbersTest.BothNumbers
+@TDLTV319ListNumbersTest.WhatDoesNotFit
+	.binary
+	.text
