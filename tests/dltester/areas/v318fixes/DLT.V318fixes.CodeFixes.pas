@@ -19,7 +19,7 @@ type
     FFx: TC4Fx;
     FLog: string;
     FLibrary: string;
-    function UnitOf(const pBody: string): string;
+    class function UnitOf(const pBody: string): string;
     function Fixed(const pRule, pBody: string): string;
     function FixedPage(const pRule, pPage: string): string;
     procedure Becomes(const pRule, pBody, pExpected: string);
@@ -80,7 +80,7 @@ begin
 end;
 
 { pBody: the statements of Run; `~` stands for a line break. }
-function TDLV318CodeFixes.UnitOf(const pBody: string): string;
+class function TDLV318CodeFixes.UnitOf(const pBody: string): string;
 begin
   Result := ('unit uS;~interface~procedure Foo(pX: Integer);~function Run(pN: Integer; pA, pB: Boolean): Integer;~implementation~' +
     'procedure Foo(pX: Integer);~begin~  Writeln(pX);~end;~function Run(pN: Integer; pA, pB: Boolean): Integer;~begin~  Result := 0;~' +

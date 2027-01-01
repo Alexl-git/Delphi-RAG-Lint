@@ -285,9 +285,10 @@ const
   HEADING_RE = '^(?<indent>\s*)(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+(?:[^(:;]*\.)?(?<name>[A-Za-z_]\w*)(?<types>\s*<[^(:;]*)?\s*[(:;]';
 begin
   Result:= False;
-  var Inlined: string:= '';  { the interface lines with an inline routine }
+  var InlineLines: TArray<string>:= nil;  { the interface lines with an inline routine }
   for var I: Integer:= 1 to AImplAt do
-    if LineMentions(ALines, I, 'inline') then Inlined:= Inlined + ' ' + ALines[I - 1];
+    if LineMentions(ALines, I, 'inline') then InlineLines:= InlineLines + [ALines[I - 1]];
+  var Inlined: string:= string.Join(' ', InlineLines);
   var IsBound: Boolean:= False;
   for var I: Integer:= AImplAt + 1 to ALines.Count do
   begin

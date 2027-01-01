@@ -2885,13 +2885,8 @@ const
   ANY_LETTERS = #$E000;
 begin
   Result := '';
-  if not HasHighByte(pText) then
-    Exit;
-  for var VChar: Char in pText do
-    if Ord(VChar) < FIRST_NON_ASCII then
-      Result := Result + UpCase(VChar)
-    else if not Result.EndsWith(ANY_LETTERS) then
-      Result := Result + ANY_LETTERS;
+  if HasHighByte(pText) then
+    Result := TRegEx.Replace(pText, '[^\x00-\x7F]+', ANY_LETTERS).ToUpperInvariant;
 end;
 
 function TDfmDocument.NameText(const pName: string): string;
@@ -3361,8 +3356,9 @@ var
   VI, VCode: Integer;
   VText: string;
   VAfterString: Boolean;
+  VParts: TArray<string>;
 begin
-  Result := '';
+  VParts := nil;
   VAfterString := False;
   for VI := pFirst to pLast do
   begin
@@ -3370,15 +3366,16 @@ begin
     if VText.StartsWith('''') then
     begin
       if VAfterString then
-        Result := Result + ''''; // a doubled quote: the tokens are its two sides
+        VParts := VParts + ['''']; // a doubled quote: the tokens are its two sides
       VText := VText.Trim(['''']);
-      Result := Result + (if pDecoded and HasHighByte(VText) then FPage.GetString(OneBytePerChar(VText)) else VText);
+      VParts := VParts + [if pDecoded and HasHighByte(VText) then FPage.GetString(OneBytePerChar(VText)) else VText];
     end
     else if (VText <> CHARACTER_MARK) and (VText <> DIRECTIVE_MARK) and
       TryStrToInt((if FTokens[VI - 1].Text = DIRECTIVE_MARK then DIRECTIVE_MARK else '') + VText, VCode) and InRange(VCode, 1, Ord(High(Char))) then
-      Result := Result + Char(VCode);
+      VParts := VParts + [Char(VCode)];
     VAfterString := FTokens[VI].Text.StartsWith('''');
   end;
+  Result := string.Join('', VParts);
 end;
 
 { The token that names the constant whose value the literal pIndex..pLast is (`Name = 'x';`, `Name: string = 'x';`);

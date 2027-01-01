@@ -19,8 +19,8 @@ type
     FDir: string;
     function Run(const pName, pField, pFormCode, pUnitCode, pUseInCode: string; const pInForm: string = ''): TDLRunResult;
     function Plan(const pName, pField, pFormCode, pUnitCode, pUseInCode: string; const pInForm: string = ''): string;
-    procedure Blocked(const pPlan, pWhy: string);
-    procedure Free(const pPlan: string);
+    class procedure Blocked(const pPlan, pWhy: string);
+    class procedure Free(const pPlan: string);
   public
     /// <summary>A repository that knows the table.</summary>
     [Setup] procedure Setup;
@@ -147,12 +147,12 @@ begin
   Assert.Contains(Result, '] delete ' + FORM, 'no deletion planned');
 end;
 
-procedure TDLV318DeleteCheck.Blocked(const pPlan, pWhy: string);
+class procedure TDLV318DeleteCheck.Blocked(const pPlan, pWhy: string);
 begin
   Assert.Contains(pPlan, 'BLOCKED: ' + pWhy);
 end;
 
-procedure TDLV318DeleteCheck.Free(const pPlan: string);
+class procedure TDLV318DeleteCheck.Free(const pPlan: string);
 begin
   Assert.DoesNotContain(pPlan, 'BLOCKED: ');
 end;

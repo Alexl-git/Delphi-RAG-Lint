@@ -37,6 +37,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Math,
   System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
@@ -134,7 +135,7 @@ const
 
   function IsLineComment(pLine: Integer): Boolean;
   begin
-    Result:= (pLine >= 1) and (pLine <= pLines.Count) and TRegEx.IsMatch(pLines[pLine - 1], LINE_COMMENT_RE);
+    Result:= InRange(pLine, 1, pLines.Count) and TRegEx.IsMatch(pLines[pLine - 1], LINE_COMMENT_RE);
   end;
 
 begin
@@ -147,8 +148,9 @@ begin
   var Last: Integer:= pFinding.StartLine;
   while IsLineComment(Last + 1) do
     Inc(Last);
+  var Whole: TRegEx:= TRegEx.Create(WHOLE_RE);
   for var Line: Integer:= First to Last do
-    if (First < Last) and not TRegEx.IsMatch(pLines[Line - 1], WHOLE_RE) then
+    if (First < Last) and not Whole.IsMatch(pLines[Line - 1]) then
       Exit(True);
 end;
 

@@ -588,9 +588,9 @@ begin
       if LinksObjectFile(LinesOf(Path).Text) then FLinking.Add(Path);
   end;
   Result:= False;
-  var UnitName: string:= '\b' + TRegEx.Escape(ChangeFileExt(ExtractFileName(APath), '')) + '\b';
+  var UnitName: TRegEx:= TRegEx.Create('\b' + TRegEx.Escape(ChangeFileExt(ExtractFileName(APath), '')) + '\b', [roIgnoreCase]);
   for var Path: string in FLinking do
-    if SameText(Path, APath) or TRegEx.IsMatch(LinesOf(Path).Text, UnitName, [roIgnoreCase]) then Exit(True);
+    if SameText(Path, APath) or UnitName.IsMatch(LinesOf(Path).Text) then Exit(True);
 end;
 
 function TFixNets.InStringLiteral(const AName: string): Boolean;

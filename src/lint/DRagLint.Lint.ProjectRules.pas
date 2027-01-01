@@ -5348,7 +5348,7 @@ var
     An EMPTY result means "not found in either store", and the caller treats
     that as DO NOT REPORT. Silence about a unit nothing can see beats guessing. }
   function ExportNamesFor(const AUnitName: string): TDictionary<string, Boolean>;
-    procedure CollectFrom(const AFrom: ISymbolStore; const AName: string; ATo: TDictionary<string, Boolean>);
+    procedure CollectFrom(const AFrom: ISymbolStore; ATo: TDictionary<string, Boolean>);
     const
       ACCESSOR_PREFIX_LEN = 3; { 'Get' / 'Set' }
     var
@@ -5370,7 +5370,7 @@ var
 
     begin
       if AFrom = nil then Exit;
-      for U in AFrom.FindSymbolsByExactName(AName) do
+      for U in AFrom.FindSymbolsByExactName(AUnitName) do
       begin
         if U.Kind <> skUnit then Continue;
         for Ch in AFrom.FindAllChildSymbols(U.Id) do
@@ -5455,14 +5455,15 @@ var
   begin
     if ExportsOfUnit.TryGetValue(AUnitName, Cached) then Exit(Cached);
     Result:= TDictionary<string, Boolean>.Create;
-    CollectFrom(AStore, AUnitName, Result);
+    CollectFrom(AStore, Result);
     if Result.Count = 0 then
     begin
-      CollectFrom(ALibraryStore, AUnitName, Result);
+      CollectFrom(ALibraryStore, Result);
       { 2.18: `uses IOUtils` is System.IOUtils for a project with unit scope names, also when some library holds an IOUtils.pas
         of its own. Which one the compiler takes is not known here, so the names of both keep the import. }
       if (Result.Count > 0) and not AUnitName.Contains('.') then
-        for var Scope: string in UNIT_SCOPES do CollectFrom(ALibraryStore, Scope + '.' + AUnitName, Result);
+        for var Scope: string in UNIT_SCOPES do
+          for var ExportName: string in ExportNamesFor(Scope + '.' + AUnitName).Keys do Result.AddOrSetValue(ExportName, True);
     end;
     ExportsOfUnit.Add(AUnitName, Result);
   end;
