@@ -716,6 +716,8 @@ uses
   DLT.Area.V313lsp in 'areas\v313lsp\DLT.Area.V313lsp.pas',
   DLT.V313lsp.Actions in 'areas\v313lsp\DLT.V313lsp.Actions.pas',
   DLT.V313lsp.Names in 'areas\v313lsp\DLT.V313lsp.Names.pas',
+  DLT.Area.V320trans in 'areas\v320trans\DLT.Area.V320trans.pas',
+  DLT.V320trans.Passwords in 'areas\v320trans\DLT.V320trans.Passwords.pas',
   DLT.Area.V319trans in 'areas\v319trans\DLT.Area.V319trans.pas',
   DLT.V319trans.Names in 'areas\v319trans\DLT.V319trans.Names.pas',
   DLT.V319trans.Refusals in 'areas\v319trans\DLT.V319trans.Refusals.pas',

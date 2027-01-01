@@ -22,7 +22,7 @@ type
 /// <summary>Finds the single words that can be a password and are not masked.</summary>
 /// <param name="pTexts">All texts of the program: words that differ in their number only are a series of names and are left out.</param>
 /// <returns>The suspects in the order of the texts.</returns>
-/// <remarks>Pure. A password of several words, or one that is a plain word, is not found.</remarks>
+/// <remarks>Pure. A text with a Doubt is one whatever it says. A password of several words, or one that is a plain word, is found by its Doubt only.</remarks>
 function SuspiciousTexts(const pTexts: TArray<TUserText>): TArray<TSuspect>;
 
 implementation
@@ -153,6 +153,8 @@ function TSuspectFinder.WhyOf(const pText: TUserText): string;
 begin
   Result:= '';
   var Word:= pText.Text.Trim;
+  if (pText.Doubt <> '') and (Word <> MASKED_VALUE) then
+    Exit(pText.Doubt);
   if (Word.Length < SHORTEST) or (Word.Length > LONGEST) or (Word = MASKED_VALUE) or MatchStr(pText.NoText, ['font', 'GUID', 'file or address', 'no letters', 'SQL']) then
     Exit;
   for var Ch in Word do

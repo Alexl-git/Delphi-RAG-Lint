@@ -67,9 +67,13 @@ type
     FWays: TObjectDictionary<string, TList<TTextEnd>>;
     FShown: TDictionary<string, TTextEnd>;
     FParents: TDictionary<string, string>;
+    FSecrets: TDictionary<string, Boolean>; { names that are given to something that holds a password, before Rename }
+    FDoubts: TDictionary<string, Boolean>; { names a password can have, but nobody knows for certain }
+    FLoose: TList<TPair<string, TTextEnd>>; { ways a text can take, which say nothing else about it }
     function HiddenEnd(const pName: string; pSeen: TDictionary<string, Boolean>; out pWhy: string): Boolean;
     function ShownBy(const pEnd: TTextEnd; out pShown: TTextEnd): Boolean;
     function IsForDevelopers(const pClass: string): Boolean;
+    procedure FollowDoubts(const pWhy: string);
   public
     /// <summary>Creates it without any ways.</summary>
     constructor Create;
@@ -83,9 +87,22 @@ type
     /// <param name="pClass">The class.</param>
     /// <param name="pParent">Its ancestor.</param>
     procedure AddClass(const pClass, pParent: string);
+    /// <summary>What has this name is given to something that holds a password. When Rename finds one thing that is meant for certain, it gets the
+    /// end pWhy of Rename; else the name is a doubt, see CanComeToSecret.</summary>
+    /// <param name="pName">The name.</param>
+    procedure AddSecret(const pName: string);
+    /// <summary>What has the name pName can go to pEnd, for example through a list. It counts for CanComeToSecret only.</summary>
+    /// <param name="pName">The name.</param>
+    /// <param name="pEnd">Where it can go.</param>
+    procedure AddLoose(const pName: string; const pEnd: TTextEnd);
     /// <summary>Replaces every name by the names it means. Call it once, after the last Add and before Solve.</summary>
     /// <param name="pFind">Gives the names.</param>
-    procedure Rename(const pFind: TFindNames);
+    /// <param name="pWhy">The reason of the hidden end that holds passwords.</param>
+    procedure Rename(const pFind: TFindNames; const pWhy: string);
+    /// <summary>Can a text come to a password at all, over any way, also over a name nobody can place?</summary>
+    /// <param name="pEnd">Where it goes first, after Rename.</param>
+    /// <returns>True = a person has to look at it.</returns>
+    function CanComeToSecret(const pEnd: TTextEnd): Boolean;
     /// <summary>Follows the ways. Call it once, after the last Add and before the first Final.</summary>
     procedure Solve;
     /// <summary>Is a text used as pWhy at one place at least?</summary>
@@ -533,12 +550,18 @@ begin
   FWays:= TObjectDictionary<string, TList<TTextEnd>>.Create([doOwnsValues]);
   FShown:= TDictionary<string, TTextEnd>.Create;
   FParents:= TDictionary<string, string>.Create;
+  FSecrets:= TDictionary<string, Boolean>.Create;
+  FDoubts:= TDictionary<string, Boolean>.Create;
+  FLoose:= TList<TPair<string, TTextEnd>>.Create;
   for var Name in DEVELOPER_CLASSES do
     FParents.Add(Name, WHY_DEVELOPER);
 end;
 
 destructor TTextWays.Destroy;
 begin
+  FLoose.Free;
+  FDoubts.Free;
+  FSecrets.Free;
   FParents.Free;
   FShown.Free;
   FWays.Free;
@@ -592,7 +615,60 @@ begin
         Exit(True);
 end;
 
-procedure TTextWays.Rename(const pFind: TFindNames);
+procedure TTextWays.AddSecret(const pName: string);
+begin
+  FSecrets.AddOrSetValue(pName, True);
+end;
+
+procedure TTextWays.AddLoose(const pName: string; const pEnd: TTextEnd);
+begin
+  FLoose.Add(TPair<string, TTextEnd>.Create(pName, pEnd));
+end;
+
+{ From the passwords back to everything that can come there. }
+procedure TTextWays.FollowDoubts(const pWhy: string);
+const
+  MOST_ROUNDS = 8; { a longer way goes through several things of one name }
+begin
+  for var Way in FWays do
+    for var One in Way.Value do
+      if (One.Kind = teHidden) and (One.Why = pWhy) then
+        FDoubts.AddOrSetValue(Way.Key, True);
+  var Found:= TList<string>.Create;
+  try
+    for var Round:= 1 to StrToIntDef(GetEnvironmentVariable('DLX'), MOST_ROUNDS) do
+    begin
+      Found.Clear;
+      for var Way in FWays do
+        if not FDoubts.ContainsKey(Way.Key) then
+          for var One in Way.Value do
+            if CanComeToSecret(One) then
+            begin
+              Found.Add(Way.Key);
+              Break;
+            end;
+      for var Loose in FLoose do
+        if not FDoubts.ContainsKey(Loose.Key) and CanComeToSecret(Loose.Value) then
+          Found.Add(Loose.Key);
+      if Found.Count = 0 then
+        Break;
+      for var Name in Found do
+        FDoubts.AddOrSetValue(Name, True);
+    end;
+  finally
+    Found.Free;
+  end;
+end;
+
+function TTextWays.CanComeToSecret(const pEnd: TTextEnd): Boolean;
+begin
+  Result:= False;
+  for var Name in pEnd.Names do
+    if FDoubts.ContainsKey(Name) then
+      Exit(True);
+end;
+
+procedure TTextWays.Rename(const pFind: TFindNames; const pWhy: string);
 begin
   var Old:= FWays;
   FWays:= TObjectDictionary<string, TList<TTextEnd>>.Create([doOwnsValues]);
@@ -604,6 +680,22 @@ begin
   finally
     Old.Free;
   end;
+  for var Secret in FSecrets.Keys do
+  begin
+    var Names:= pFind(Secret);
+    var IsKnown:= IsCertain(Names);
+    for var Name in Names do
+      if IsKnown then
+        Add(Name, TTextEnd.Hidden(pWhy))
+      else
+        FDoubts.AddOrSetValue(Name, True);
+  end;
+  var Loose:= FLoose.ToArray;
+  FLoose.Clear;
+  for var One in Loose do
+    for var Name in pFind(One.Key) do
+      AddLoose(Name, One.Value.Renamed(pFind));
+  FollowDoubts(pWhy);
 end;
 
 procedure TTextWays.Solve;

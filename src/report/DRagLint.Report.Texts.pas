@@ -58,6 +58,9 @@ type
     MaxLength: Integer;
     /// <summary>What a translator should know; '' = nothing.</summary>
     Note: string;
+    /// <summary>Why it can be a password although it is not masked, a few words; '' = the way it takes says nothing. It is no column of the table:
+    /// SuspiciousTexts names the text at the end of the answer.</summary>
+    Doubt: string;
   end;
 
   /// <summary>What was asked for.</summary>
