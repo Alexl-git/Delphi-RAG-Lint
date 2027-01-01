@@ -17596,7 +17596,7 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-31",
+        "date": "2027-01-01",
         "by": "ENGINE",
         "build": "2.17.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
@@ -20520,7 +20520,7 @@
       "summary": "Project-wide lint rule: a field or global that is read but that nothing in the project assigns or creates",
       "intro": "Read this to see what read-never-assigned reports and what it treats as an assignment. It runs in lint-all and lint-project over a project index; hard-cast writes, var / out arguments, property write accessors, DFM-streamed fields, absolute, initialisers and initialization sections all count.",
       "help": {
-        "what": "`read-never-assigned` is a project-wide lint rule run by `drag-lint lint-all` (and lint-project): it reports a field or global variable that the code reads but nothing in the project ever assigns or creates. Hard-cast writes, var and out arguments, property write accessors, fields streamed from a DFM, absolute declarations, initialisers and initialization sections all count as assignments.",
+        "what": "`read-never-assigned` is a project-wide lint rule run by `drag-lint lint-all` (and lint-project): it reports a field or global variable that the code reads but nothing in the project ever assigns or creates. Hard-cast writes, var and out arguments, property write accessors, fields streamed from a DFM, absolute declarations, initialisers and initialization sections all count as assignments, and so does an attribute of a framework in front of a field, `[Inject]` (2.18).",
         "when": "Run it to find dead state: a field that always holds its default, usually because the code that was meant to set it was never written or was deleted.",
         "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule read-never-assigned\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nprints one finding per field with the file and line of its declaration; drag-lint itself has none. Check whether a DFM or RTTI path assigns a reported field before deleting it.",
         "flags": "`--rule read-never-assigned` runs only this rule; `--disable` switches it off; `--project <.dproj>` limits the run to one project; `--json` and `--output <file>` shape the report; `--changed-since <rev>` limits the report to files changed since a revision."
@@ -20550,10 +20550,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2027-01-01",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.17.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -22754,7 +22754,7 @@
       "summary": "Project rule, OFF by default: an interface with one implementor or a class with one direct descendant in the index (G-59)",
       "intro": "Read this to see what speculative-generality reports, why a heir outside the index is not seen, and how to review a finding. It runs in lint-all and lint-project over a project index.",
       "help": {
-        "what": "`speculative-generality` is a project rule, off by default, run by `drag-lint lint-all` and lint-project: it reports an interface with one implementor, or a class with one direct descendant, in the index. A heir that lives outside the index is seen only with `--companion-db`, so review a finding before you merge the types. An empty heir in another unit that code only casts to (the way to a protected method) and the pair `TCustomBox` / `TBox` that publishes properties are not reported (2.18).",
+        "what": "`speculative-generality` is a project rule, off by default, run by `drag-lint lint-all` and lint-project: it reports an interface with one implementor, or a class with one direct descendant, in the index. A heir that lives outside the index is seen only with `--companion-db`, so review a finding before you merge the types. An empty heir in another unit that code only casts to (the way to a protected method) and the pair `TCustomBox` / `TBox` that publishes properties are not reported (2.18), nor are a class laid out for C++ code and a class whose only heir is a stand-in of a test.",
         "when": "Use it to find abstraction that was added in case it was needed and has only one user; it is a hint for a design review, not an error.",
         "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule speculative-generality\n...\\src\\core\\DRagLint.Core.Interfaces.pas line 354  [hint] speculative-generality: Speculative generality: interface DRagLint.Core.Interf...\n...\\src\\sql\\DRagLint.FieldRepo.DbProvider.pas line 236  [hint] speculative-generality: Speculative generality: interface DRagLint.FieldRep...\n```\n\nprints each single-implementor interface and single-descendant class with the unit and line (15 for this project); mark a deliberate one with a `dl:ok` review comment.",
         "flags": "`--rule speculative-generality` runs the rule although it is off by default; `--companion-db <db>` (repeatable, 2.10) names the index of the test program, so that a test double there counts as a heir; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report."
@@ -22784,7 +22784,7 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-31",
+        "date": "2027-01-01",
         "by": "ENGINE",
         "build": "2.17.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
@@ -23027,7 +23027,7 @@
       "summary": "Ten Spring4D container rules: unregistered or per-thread-in-task Resolve, duplicate / dead / never-resolved registrations, impl mismatch, captive, build order",
       "intro": "Read this to see what the four dependency-injection rules report, how they decide that a registration or a resolve actually runs, and what they deliberately leave alone.",
       "help": {
-        "what": "Ten Spring4D container rules in `drag-lint lint-all` (they need the project index) check the registrations as a whole: `di-resolve-unregistered`, `di-per-thread-in-task`, `di-duplicate-registration`, `di-registration-unreachable`, `di-registered-never-resolved`, `di-impl-not-implementing`, `di-captive-dependency`, `di-build-missing`, `di-register-after-build` and `di-resolve-in-hot-handler`. They decide whether a registration or a resolve actually runs and leave the rest alone.",
+        "what": "Ten Spring4D container rules in `drag-lint lint-all` (they need the project index) check the registrations as a whole: `di-resolve-unregistered`, `di-per-thread-in-task`, `di-duplicate-registration`, `di-registration-unreachable`, `di-registered-never-resolved`, `di-impl-not-implementing`, `di-captive-dependency`, `di-build-missing`, `di-register-after-build` and `di-resolve-in-hot-handler`. They decide whether a registration or a resolve actually runs and leave the rest alone. Two registrations that no program uses together, or that have names of their own, are no duplicate (2.18).",
         "when": "Use it when a Resolve fails at run time with a missing registration, a singleton holds a shorter-lived dependency, or the container is built before everything is registered. One run over the project shows all of them before the program starts.",
         "example": "```text\ndrag-lint lint-all --db sc\\cap.sqlite --rule di-captive-dependency\n```\n\nrun on the repository's DI fixture (tests\\fixtures\\v165\\di-captive\\main, indexed into a scratch database) prints, exit 1:\n\n```text\n[warning] di-captive-dependency: TCacheSvc is registered as a singleton but is injected with ALog: ILogger (transient): the cont...\n[warning] di-captive-dependency: THub is registered as a singleton but is injected with AConn: IDbConn (singleton-per-thread): t...\n```\n\nThe sibling rule `di-resolve-unregistered` flags a `Resolve<I>` for an interface that no registration in the project names; both are warnings and need the project to be indexed with its registrations.",
         "flags": "`--rule <id>[,<id>...]` picks rules from the family. `--db <file.sqlite>` and `--project <dproj>` select the project index; the rules read registrations across units, so the whole project must be indexed. `--json` prints findings for scripts, `--disable id,...` leaves rules out and `--output <report.txt>` writes a file."
@@ -23159,10 +23159,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2027-01-01",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "2541153f3ed55c0d0423443afc83746e33727425d2913341878598d16b554cb0"
+        "build": "2.17.0",
+        "surfaceHash": "e8f30a21070685114cc64d865ed5484333097ecdd320d3b9c73bc5b1ed611af5"
       }
     },
     {
@@ -24572,9 +24572,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-30",
+        "date": "2027-01-01",
         "by": "ENGINE",
-        "build": "2.14.0",
+        "build": "2.17.0",
         "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
       }
     },
@@ -25520,10 +25520,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2027-01-01",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.17.0",
+        "surfaceHash": "43af290a308a1ca54920533bd0f09880fc764a0271a60bc4a636eed40e843371"
       }
     },
     {

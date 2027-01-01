@@ -320,7 +320,7 @@
     "version": "2.12.0"
   },
   "features/data-clump.md": {
-    "hash": "4a7dfaaba9e81678b99f16b1d444853ac4e16cc8bdda6d64cc3763c9adb02f69",
+    "hash": "258e7c6c5d837d80240154622cbbe78d25598e71e37d636199efbd48d7f4948d",
     "version": "2.17.0"
   },
   "features/data-modules.md": {
@@ -348,12 +348,12 @@
     "version": "2.10.0"
   },
   "features/di-ast-rules.md": {
-    "hash": "942343aba800db0a43fb666256b5adf201d3afe37d6e1e69368b62bbff31d4f9",
-    "version": "2.8.0"
+    "hash": "f084d23e49b4d15dcbcac02e6029c1814f698f01fdd5ad29511684b81095a4a7",
+    "version": "2.17.0"
   },
   "features/di-container-rules.md": {
-    "hash": "1f08eb34d8e7522ad0475173b1f44d2d70a078a7fbf98f9c325a8dffe86034a0",
-    "version": "2.9.0"
+    "hash": "c8206559d120e3c82527595609b224b72d9feb24e29a280fa27f97ede56db5af",
+    "version": "2.17.0"
   },
   "features/diff.md": {
     "hash": "2771e32ad756c96aa691d60d7ceaede6e2125b03ba3a6f847188d9d3d61b25a3",
@@ -848,11 +848,11 @@
     "version": "2.15.0"
   },
   "features/lint-project.md": {
-    "hash": "1d3452f6ac83bc2dc699d2a09b5e2d844709dcf42b703789e20a012d3f06f62c",
-    "version": "2.12.0"
+    "hash": "d21bb1d98a32561f72e737f1225a29768d8944fc43d6e8d94b127965d64758d5",
+    "version": "2.17.0"
   },
   "features/lint-repair-time.md": {
-    "hash": "fbe70099692fa1f8da6cb66e9d048277575ce8841adc073ce0781a706bb06000",
+    "hash": "4695aecb6c1afdcd42f448bfd9092b19fa2ecdefb45a741e57e868b1c9fa2f4d",
     "version": "2.17.0"
   },
   "features/lint-rules-165.md": {
@@ -1140,8 +1140,8 @@
     "version": "2.16.0"
   },
   "features/read-never-assigned.md": {
-    "hash": "30501ce6539028a67af85e4c59ff47c26acaa53f8319a7f130aa8d0c3d57119e",
-    "version": "2.11.0"
+    "hash": "7423e90940b45630276a09dfc64455768a7f6395a859d7767c6c5a71a2261ff4",
+    "version": "2.17.0"
   },
   "features/rebuild-index-for-this-project.md": {
     "hash": "5ec69f05c211b66bb90137bc77521c1da308bd1e4cb1b20ee16564d54cb871ed",
@@ -1164,7 +1164,7 @@
     "version": "2.15.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "ed791733a05d86553a028f1c5c238245752a166eff47062ac2352300515d663f",
+    "hash": "c9c9964ef0bf6a9a2a2376874bf46c5a325551d7ec4eaf6ea4b11fa6c268fee0",
     "version": "2.17.0"
   },
   "features/refactoring-overview.md": {
@@ -1444,7 +1444,7 @@
     "version": "2.15.0"
   },
   "features/speculative-generality.md": {
-    "hash": "5b1211383268fd8df17dcdb7b04206c2be4ce02c0e94b6ddbe01420014bb5798",
+    "hash": "4ea54c1c43155af6b713400f01bf90628411d0808be79a63289624985f8484d2",
     "version": "2.17.0"
   },
   "features/sql-injection-format.md": {
@@ -1516,8 +1516,8 @@
     "version": "2.9.0"
   },
   "features/thread-not-waited-for.md": {
-    "hash": "60d3aac1abc2534e03394c74c2713108d95b5585a92309816855d11f0e087772",
-    "version": "2.16.0"
+    "hash": "b6446a4d91994fd0af0f1972a1c92fd6116d146aa75fb1383f37faee09ce745a",
+    "version": "2.17.0"
   },
   "features/thread-safety-rules.md": {
     "hash": "5799d575347a258867ec65ffb54b61e48f18c9c36fd73b8618f763a74e026fd3",
@@ -1668,8 +1668,8 @@
     "version": "2.14.0"
   },
   "features/v151-wid-scm-rules.md": {
-    "hash": "4f3f716d739d4f106c386f084fe2bbf405a09934d7cb88b15b3fb31092a803df",
-    "version": "2.14.0"
+    "hash": "faf02756c8342bf61eef535b8aee98b34acc2de647de29246c284b299eda2f76",
+    "version": "2.17.0"
   },
   "features/v1511-cli-fixes.md": {
     "hash": "9ac62dae49e0e26b2d07e3b7cc12279b46deca42d1a804e506ed2e358b41d89a",
@@ -1840,7 +1840,7 @@
     "version": "2.14.0"
   },
   "features/v168-defaults.md": {
-    "hash": "d47c64868ce4f02074f6e3f2079bfb0f4f8284e1c60bff1235f6cf6cbe6ef52b",
+    "hash": "67bcdd6b86ba6ee54144f90098b16fcb990f01a50ff70d49002a72d9af5c6d2e",
     "version": "2.17.0"
   },
   "features/v168-lint-all-project-phase-speed.md": {
