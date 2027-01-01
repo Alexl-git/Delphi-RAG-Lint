@@ -33,6 +33,17 @@ type
     [Test] procedure ElseOfACase_RepeatedCondition;
     /// <summary>The same else, and a case with one arm: the if that replaces the case cannot take it.</summary>
     [Test] procedure ElseOfACase_TooFewBranches;
+    /// <summary>unused-public-symbol keeps the heading of a routine that a generic (E2506) or an inline (E2441) body uses.</summary>
+    /// <param name="pClass">The heading of the class that uses it.</param>
+    /// <param name="pHeading">The heading of its method; a comma stands for a semicolon.</param>
+    /// <param name="pMethod">The heading in the implementation.</param>
+    /// <param name="pStays">False for the positive control.</param>
+    [Test]
+    [TestCase('generic class', 'TBox<T> = class;procedure Put;TBox<T>.Put;True', ';')]
+    [TestCase('generic method', 'TBox = class;procedure Put<T>;TBox.Put<T>;True', ';')]
+    [TestCase('inline method', 'TBox = class;procedure Put, inline;TBox.Put;True', ';')]
+    [TestCase('ordinary method', 'TBox = class;procedure Put;TBox.Put;False', ';')]
+    procedure HeadingABodyNeeds(const pClass, pHeading, pMethod: string; pStays: Boolean);
   end;
 
 implementation
@@ -102,6 +113,18 @@ const
 begin
   Stays(RULE, '  case pN of~    1:~      if pA then~        if pB then~          Foo(1);~  else~    Foo(2);~  end;');
   Becomes(RULE, '  case pN of~    1:~      if pA then~        if pB then~          Foo(1);~  end;', '  if pN = 1 then~    if pA then~      if pB then~        Foo(1);');
+end;
+
+procedure TDLV318CodeFixes.HeadingABodyNeeds(const pClass, pHeading, pMethod: string; pStays: Boolean);
+const
+  HEADING = 'function Half(pX: Integer): Integer;~';
+  PAGE = 'unit uS;~interface~type~  %0:s~  public~    %1:s;~  end;~%3:simplementation~' + HEADING +
+    'begin~  Result := pX div 2;~end;~procedure %2:s;~begin~  Writeln(Half(4));~end;~end.~';
+begin
+  var Method: string := pHeading.Replace(',', ';');
+  var Before: string := Format(PAGE, [pClass, Method, pMethod, HEADING]).Replace('~', EOL);
+  var Expected: string := if pStays then Before else Format(PAGE, [pClass, Method, pMethod, '']).Replace('~', EOL);
+  Assert.AreEqual(Expected, FixedPage('unused-public-symbol', Before), FLog);
 end;
 
 initialization
