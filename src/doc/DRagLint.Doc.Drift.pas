@@ -1890,7 +1890,8 @@ end;
 
 { 2.18: a project that lists the units of the RTL has them in its own index, so the call of RaiseLastOSError or TFileStream.Create is
   resolved and no question for the library index. Its body has no `raise EFoo.Create` all the same: the class stands in the contract
-  (RaisesByContract) or goes to a helper as an argument (LibraryRaisedClasses). }
+  (RaisesByContract) or goes to a helper as an argument (LibraryRaisedClasses).
+  2.19: a routine on the way that raises with RaiseOuterException has no raise in the index either (RaisedAsOuter). }
 function IndexedRtlRaises(const AStore: ISymbolStore; const ASym: TSymbol; const ATypeName: string): Boolean;
 begin
   Result:= False;
@@ -1909,7 +1910,8 @@ begin
           Seen.Add(E.TargetSymbolId, True);
           var Callee: TSymbol:= SymbolOf(AStore, E.TargetSymbolId);
           if TDocFactsBuilder.RaisesByContract(Callee.QualifiedName, ATypeName) then Exit(True);
-          if (Callee.ImplStartLine > 0) and MatchText(ATypeName, LibraryRaisedClasses(AStore, Callee)) then Exit(True);
+          if (Callee.ImplStartLine > 0) and (MatchText(ATypeName, LibraryRaisedClasses(AStore, Callee)) or RaisedAsOuter(AStore, Callee, ATypeName)) then
+            Exit(True);
           Next:= Next + [E.TargetSymbolId];
         end;
       Frontier:= Next;
