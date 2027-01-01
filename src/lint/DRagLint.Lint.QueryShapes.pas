@@ -94,10 +94,28 @@ function IsConsoleProgram(const ASource: TBytes): Boolean;
 /// <item>drains: ANode = the do of a while loop; the condition itself does the work, and the next statement is not indented under the loop.</item>
 /// <item>empty-by-contract: ANode = a method with an empty body; it is virtual, or its class implements an interface.</item>
 /// <item>names-itself: ANode = a string constant whose text is the end of its own name AOther, an HTTP header name or a name in the registry.</item>
+/// <item>hides-nothing: ANode = a try with an empty except part; see HidesNoError.</item>
 /// <item>ends-in-raise: ANode = the statements of a handler; the last one is a plain raise.</item>
 /// <item>short-text: ANode = a loop counter; the bound AOther is the length of a short string.</item>
 /// </list>Pure; reads the syntax tree and the text of this unit only.</remarks>
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;
+
+/// <summary>Whether the protected part of a try only cleans up: Close, Free, FreeAndNil, Disconnect, CloseHandle and the like, nil or False
+/// written to a variable, and an if or begin..end of them.</summary>
+/// <param name="ATry">The `try` node.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <returns>False for an empty part.</returns>
+/// <remarks>Pure.</remarks>
+function OnlyCleansUp(const ATry: TTSNode; const ASource: TBytes): Boolean;
+
+/// <summary>Whether an empty except part hides no error (empty-except, try-except-swallowed).</summary>
+/// <param name="ATry">The `try` node.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <returns>True when the try only calls RaiseException, the way a thread gives its name to the debugger and nobody else takes it. True when it
+/// only cleans up and stands in the except part of another try of the routine: an error of the clean-up must not take the place of the first
+/// one, and the outer try is judged by itself.</returns>
+/// <remarks>Does not ask whether the except part is empty. Pure.</remarks>
+function HidesNoError(const ATry: TTSNode; const ASource: TBytes): Boolean;
 
 /// <summary>The written type of the unit variable AId names (concat-in-loop).</summary>
 /// <param name="AId">An identifier inside a routine.</param>
@@ -1056,6 +1074,72 @@ begin
   end;
 end;
 
+{ ---- a try that hides nothing ---- }
+
+{ 1.68 FP168-MISC ORM3S-16: a best-effort clean-up -- a call of one of CLEANING, nil or False written to a variable
+  (`Port.Open:= False`), an if whose arms clean up, or a begin..end of such statements. }
+function IsCleanUp(const ANode: TTSNode; const ASource: TBytes): Boolean;
+const
+  CLEANING: array[0..9] of string = ('close', 'free', 'freeandnil', 'disposeof', 'disconnect', 'release', 'terminate', 'couninitialize',
+    'closehandle', 'unlock');
+begin
+  Result:= False;
+  if ANode.IsNull then Exit;
+  var Kind: string:= ANode.NodeType;
+  if (Kind = 'statement') and (ANode.NamedChildCount > 0) then Exit(IsCleanUp(ANode.NamedChild(0), ASource));
+  if Kind = 'assignment' then Exit(MatchText(Trim(TextOf(ANode.ChildByField('rhs'), ASource)), ['nil', 'False']));
+  if MatchStr(Kind, ['block', 'statements', 'if', 'ifElse']) then
+  begin
+    var Condition: TTSNode:= ANode.ChildByField('condition');
+    for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
+    begin
+      var Part: TTSNode:= ANode.NamedChild(I);
+      if (Part.NodeType = 'comment') or Part.NodeType.StartsWith('k') or (not Condition.IsNull and (Part.StartByte = Condition.StartByte)) then Continue;
+      if not IsCleanUp(Part, ASource) then Exit(False);
+      Result:= True;
+    end;
+    Exit;
+  end;
+  var Called: TTSNode:= if Kind = 'exprCall' then ANode.ChildByField('entity') else ANode;
+  Result:= MatchStr(Called.NodeType, [NODE_IDENT, NODE_DOT]) and MatchText(LeafOf(TextOf(Called, ASource)), CLEANING);
+end;
+
+{ The statements between try and except. }
+function ProtectedPart(const ATry: TTSNode): TArray<TTSNode>;
+begin
+  Result:= nil;
+  for var I: Integer:= 0 to Integer(ATry.NamedChildCount) - 1 do
+  begin
+    var Part: TTSNode:= ATry.NamedChild(I);
+    if Part.NodeType = 'kExcept' then Break;
+    if not MatchStr(Part.NodeType, ['kTry', 'comment']) then Result:= Result + [Part];
+  end;
+end;
+
+function OnlyCleansUp(const ATry: TTSNode; const ASource: TBytes): Boolean;
+begin
+  var Parts: TArray<TTSNode>:= ProtectedPart(ATry);
+  for var Part: TTSNode in Parts do
+    if not IsCleanUp(Part, ASource) then Exit(False);
+  Result:= Parts <> nil;
+end;
+
+function HidesNoError(const ATry: TTSNode; const ASource: TBytes): Boolean;
+begin
+  var Parts: TArray<TTSNode>:= ProtectedPart(ATry);
+  if (Length(Parts) = 1) and TRegEx.IsMatch(TextOf(Parts[0], ASource), '^\s*((Winapi\.)?Windows\.)?RaiseException\s*\([^;]*;?\s*$', [roIgnoreCase]) then Exit(True);
+  Result:= False;
+  if not OnlyCleansUp(ATry, ASource) then Exit;
+  var Up: TTSNode:= ATry.Parent;
+  while not Up.IsNull and not MatchStr(Up.NodeType, [NODE_DEF, 'lambda']) do
+  begin
+    if Up.NodeType = 'try' then
+      for var I: Integer:= 0 to Integer(Up.ChildCount) - 1 do
+        if (Up.Child(I).NodeType = 'kExcept') and (Up.Child(I).EndByte <= ATry.StartByte) then Exit(True);
+    Up:= Up.Parent;
+  end;
+end;
+
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@2062 -- INT29: now too-many-exit-points 14, more branches of the same kind, the reason stands SELFLZ29: grown to too-many-exit-points 12, the reason stands; a dispatch, one Exit per named shape
 begin
   if ANode.IsNull then Exit(False);
@@ -1072,6 +1156,7 @@ begin
   if AShape = 'tls-switched-on' then Exit(SwitchesTlsOn(ANode, ASource));
   if AShape = 'clears-stored-password' then Exit(ClearsStoredPassword(ANode, ASource));
   if AShape = 'short-text' then Exit(BoundIsShortText(ANode, ASource, AOther));
+  if AShape = 'hides-nothing' then Exit(HidesNoError(ANode, ASource));
   if AShape = 'older-delphi' then Exit(not UsesDelphi13Operators(ASource));
   Result:= False;
 end;

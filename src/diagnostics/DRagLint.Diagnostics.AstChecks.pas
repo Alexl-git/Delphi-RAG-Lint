@@ -1218,6 +1218,7 @@ uses
   DRagLint.Lint.OutArgument,
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
+  DRagLint.Lint.QueryShapes, { HidesNoError }
 
 const
   { Recorded in the per-file TypeMap when a name is declared with two DIFFERENT
@@ -11747,64 +11748,6 @@ var
     Result:= True;
   end;
 
-  { 1.68 FP168-MISC ORM3S-16: True for a best-effort TEARDOWN statement -- a call of Close / Free / FreeAndNil /
-    DisposeOf / Disconnect / Release / Terminate / CoUninitialize / CloseHandle / Unlock, an assignment of nil
-    or False (`Port.Open:= False`, `Buf:= nil`), an if whose arms are teardown, or a begin..end of them. }
-  function IsTeardownStmt(const N: TTSNode): Boolean;
-  const
-    TEARDOWN_CALLS: array[0..9] of string = ('close', 'free', 'freeandnil', 'disposeof', 'disconnect',
-      'release', 'terminate', 'couninitialize', 'closehandle', 'unlock');
-  var
-    I     : Integer;
-    K, Txt: string;
-    C     : TTSNode;
-  begin
-    Result:= False;
-    K:= if N.IsNull then '' else N.NodeType;
-    if (K = 'statement') and (N.NamedChildCount > 0) then Result:= IsTeardownStmt(N.NamedChild(0))
-    else if K = 'assignment' then
-    begin
-      Txt:= LowerCase(Trim(NodeStr(N.ChildByField('rhs'))));
-      Result:= (Txt = 'nil') or (Txt = 'false');
-    end
-    else if (K = 'block') or (K = 'statements') or (K = 'if') or (K = 'ifElse') then
-      for I:= 0 to N.NamedChildCount - 1 do
-      begin
-        C:= N.NamedChild(I);
-        if (C.NodeType = 'comment') or C.NodeType.StartsWith('k') then Continue;
-        { an if's condition is not a statement: skip the child that sits before kThen }
-        if ((K = 'if') or (K = 'ifElse')) and (I + 1 < N.NamedChildCount) and (N.NamedChild(I + 1).NodeType = 'kThen') then Continue;
-        if not IsTeardownStmt(C) then Exit(False);
-        Result:= True;
-      end
-    else if K <> '' then
-    begin
-      C:= if K = 'exprCall' then N.ChildByField('entity') else N;
-      if (not C.IsNull) and ((C.NodeType = 'identifier') or (C.NodeType = 'exprDot')) then
-      begin
-        Txt:= LowerCase(Trim(NodeStr(C)));
-        if Txt.Contains('.') then Txt:= Copy(Txt, Txt.LastIndexOf('.') + 2, MaxInt);
-        Result:= IndexStr(Trim(Txt), TEARDOWN_CALLS) >= 0;
-      end;
-    end;
-  end;
-  { True when every statement of ATry's protected part (between `try` and `except`) is teardown. }
-  function TryBodyIsTeardown(const ATry: TTSNode): Boolean;
-  var
-    I: Integer;
-    C: TTSNode;
-  begin
-    Result:= False;
-    for I:= 0 to ATry.ChildCount - 1 do
-    begin
-      C:= ATry.Child(I);
-      if C.NodeType = 'kExcept' then Break;
-      if (not C.IsNamed) or (C.NodeType = 'comment') or (C.NodeType = 'kTry') then Continue;
-      if not IsTeardownStmt(C) then Exit(False);
-      Result:= True;
-    end;
-  end;
-
   { 2.1 N10: True when AHandler is an `on [E:] X do` clause with no statement after `do`. An
     explanatory comment inside it sets ADocumented. }
   function IsEmptyOnHandler(const AHandler: TTSNode; var ADocumented: Boolean): Boolean;
@@ -11873,31 +11816,6 @@ var
         ACalls:= ACalls + [LowerCase(Trim(NodeStr(N.ChildByField('entity'))) + '|' + Trim(NodeStr(Args.NamedChild(0))))];
     end;
     for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectStatusCalls(N.NamedChild(I), ACalls);
-  end;
-
-  { 2.18: an empty handler that hides nothing. (a) The try only calls RaiseException: the thread name goes to the debugger this way,
-    and without one nobody else takes it. (b) The try only cleans up and stands in the except part of another try: an error of the
-    clean-up must not take the place of the first one, and the outer try is judged by itself. }
-  function HidesNothing(const ATry: TTSNode): Boolean;
-  begin
-    var Protected: TArray<TTSNode>:= nil;
-    for var I: Integer:= 0 to ATry.NamedChildCount - 1 do
-    begin
-      var C: TTSNode:= ATry.NamedChild(I);
-      if C.NodeType = 'kExcept' then Break;
-      if not MatchStr(C.NodeType, ['kTry', 'comment']) then Protected:= Protected + [C];
-    end;
-    if (Length(Protected) = 1) and TRegEx.IsMatch(NodeStr(Protected[0]), '^\s*((Winapi\.)?Windows\.)?RaiseException\s*\([^;]*;?\s*$', [roIgnoreCase]) then Exit(True);
-    Result:= False;
-    if not TryBodyIsTeardown(ATry) then Exit;
-    var Up: TTSNode:= ATry.Parent;
-    while (not Up.IsNull) and not IsRoutineScope(Up) do
-    begin
-      if Up.NodeType = 'try' then
-        for var I: Integer:= 0 to Up.ChildCount - 1 do
-          if (Up.Child(I).NodeType = 'kExcept') and (Up.Child(I).EndByte <= ATry.StartByte) then Exit(True);
-      Up:= Up.Parent;
-    end;
   end;
 
   procedure Visit(const N: TTSNode);
@@ -12032,7 +11950,7 @@ var
               Handled:= True;
               Break;
             end;
-        if HasExcept and (not Handled) and CommentsOnly then Handled:= HidesNothing(N);
+        if HasExcept and (not Handled) and CommentsOnly then Handled:= HidesNoError(N, Src);
       finally
         HandledNames.Free;
       end;
@@ -12062,7 +11980,7 @@ var
         { 1.68 FP168-MISC ORM3S-16: an EMPTY handler around nothing but best-effort teardown
           (`try RS.Close; except end;` in a finally, a FormDestroy that frees and nils) is the
           cleanup idiom, not lost work: a hint, still visible. A handler that runs code is not this. }
-        if CommentsOnly and TryBodyIsTeardown(N) then
+        if CommentsOnly and OnlyCleansUp(N, Src) then
         begin
           F.Severity:= 'hint';
           F.Message := 'Exception swallowed around best-effort cleanup (Close / Free / nil) -- acceptable in teardown; log it if a failed cleanup matters.';

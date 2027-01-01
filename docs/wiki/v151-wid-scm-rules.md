@@ -8,7 +8,7 @@ Six built-in rules read more of the source in 1.51, and three rules gained an au
 * `locale-sensitive-conversion` also reports `Format('%f', [X])` (and `%e %g %n %m` with a non-zero precision) without a `TFormatSettings`. Since 2.7 the conversion calls are found in any letter case and with the unit name in front (`System.SysUtils.DateToStr(D)`).
 * `hardcoded-credential` also reports a property assignment such as `Params.Password := 'x'`.
 * `sql-update-delete-without-where` also reports an UPDATE / DELETE built from concatenated literals only. Since 2.9 it and `sql-select-star` read `Lines.Text := '...'` too when `Lines` is declared as `TStrings` or `TStringList`, for a literal that is a whole statement.
-* `bare-except` also reports the `else` behind the `on` handlers when it neither raises nor shows the exception, and `empty-except` an `else` without a statement (2.9). The automatic fix leaves both alone.
+* `bare-except` also reports the `else` behind the `on` handlers when it neither raises nor shows the exception, and `empty-except` an `else` without a statement (2.9). The automatic fix leaves both alone. Since 2.18 `empty-except` is silent where `try-except-swallowed` is: a `try` that only calls `RaiseException` to give the thread a name in the debugger, and a clean-up (`Free`, `Close`, `CloseHandle`) inside the except part of another `try`.
 * `classname-string-compare` also reports `ClassNameIs('TFoo')`, a bare `ClassName` and a literal on the left.
 * `division-by-zero-literal` also reports `$0` and `00`.
 
