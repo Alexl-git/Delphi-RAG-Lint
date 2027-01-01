@@ -13,6 +13,26 @@ TDLV171UpdateOrmSetColumn.ControlBinReadOfAnEnumIsRangeChecked
 TDLV171UpdateOrmSetColumn.ControlEnumColumnStartsAtLow
 TDLV171UpdateOrmSetColumn.SetColumnStartsEmpty
 TDLV171UpdateOrmSetColumn.UpdateOrmNamesTheNewUnitForTheProject
+TDLV171UpdateOrmStreamPair.ControlOtherRegionDoesNotCount
+@TDLV171UpdateOrmStreamPair.ControlOthersStartAtLow
+	.comment
+	.enumeration
+	.subrange above 0
+@TDLV171UpdateOrmStreamPair.ControlStaleAloneIsWritten
+	.both binary bodies
+	.reader
+	.writer
+TDLV171UpdateOrmStreamPair.CurrentPartnerIsNotNamed
+@TDLV171UpdateOrmStreamPair.HandCodeKeepsBoth
+	.reader
+	.writer
+@TDLV171UpdateOrmStreamPair.NumberTypeStart
+	.alias
+	.subrange round 0
+	.with None
+@TDLV171UpdateOrmStreamPair.OverwriteWritesBoth
+	.both
+	.kept one
 TDLV171UpdateOrmUses.BlanksInAUnitNameAreTheSameUnit
 TDLV171UpdateOrmUses.ControlNeededUnitIsStillAdded
 TDLV171UpdateOrmUses.ControlUnknownNameStillBlocksRemoval

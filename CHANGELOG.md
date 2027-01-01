@@ -46,6 +46,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo suggest-by-domain`: a display format, edit format and alignment for fields that have none, taken from the other fields of the same database domain. A value is offered when at least two fields have the property, 80 % of them have this value and half of the domain's fields have one. Only offered values are printed, with one line per reason for the rest; `--all` prints every value. Same picking, plan line, backup and undo as `repo suggest-by-name`. A value a field has is never changed.
 - **`repo update-orm --clean-uses`** takes the units nothing needs out of the uses clauses of existing units. It finds the index of `--project` itself and stops when there is none;
   until now the lists stayed long without `--db`, and only one line said so. The dry run lists every unit, `repo restore --run` takes a run back. The output ends with a count.
+- **`repo update-orm` keeps `Writer` and `Reader` together** (regions 10 and 11). When one holds hand code and is kept, the other is kept too
+  and named. Until now it was written again, and a new `Writer` beside an old `Reader` can read every column behind the first difference from the wrong place. If a run of `update-orm`
+  said `REFUSED region 10` or `REFUSED region 11` before, compare the two methods of that unit.
+- `repo gen-orm` / `repo update-orm`: a column whose type `MSCTYPES.PAS` declares as a number (`TLevel = type SmallInt`, or a subrange with 0 inside) starts in `Initialize` at the constant
+  `TLevel_None` when that file declares one, else at 0. It started at `Low(T)`, which is -32768 there. Enumerations still start at `Low(T)`.
 - `repo update-orm` with an index keeps a unit of your own that runs code when the program starts (initialization, finalization, class constructor) and names it; it was taken out.
 - `repo runtime-sources` and `repo field-usage` with `--project` also find an index that stands beside the project (`_D-RAG\<project>.sqlite`) when no settings file names it.
 
