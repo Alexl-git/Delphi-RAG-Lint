@@ -361,6 +361,8 @@ type
     FEnumSource: string;
     FExplicitEnums: TDictionary<string, string>;
     FHandHelpers: TDictionary<string, Boolean>;
+    { 2.18: the number types of EnumSource and their start values (ReadNumberTypes); nil until the first question }
+    FNumberTypes: TDictionary<string, string>;
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
     FKeptForeign: TArray<TOrmForeignRegion>;
@@ -406,6 +408,8 @@ type
     { 2.5 ORMENUMTYPED25: the member bytes of pEnumType when EnumSource declares it with explicit ordinals (no RTTI),
       ascending and comma separated; '' for an enumeration with RTTI, an unknown one or no source }
     function ExplicitEnumBytes(const pEnumType: string): string;
+    { 2.18: the start value of an enumeration column whose type EnumSource declares as a number; '' for any other type }
+    function NumberStart(const pType: string): string;
     { 2.5 ORMENUMTYPED25: True when a column of the loaded table has an explicit-ordinal enumeration whose helper is the
       generated one (uMicEnumHelpers), i.e. the source has no record helper for it }
     function UsesGeneratedEnumHelper: Boolean;
@@ -1394,7 +1398,9 @@ type
     /// a hash gets one). A region whose body no longer matches the hash of its marker (hand-edited) is kept byte for byte
     /// and named in KeptEdited, unless its id or ALL is in OverwriteEdited. 1.66 ORMT2-E: so is a region without a hash
     /// whose body holds a line no generator form writes (OrmLegacyForeignLines), also named in KeptForeign with those
-    /// lines; one that holds generator output only is regenerated. A region of an id it does not generate is
+    /// lines; one that holds generator output only is regenerated. 2.18: regions 10 and 11 (Writer / Reader) stay
+    /// together: when one is kept and the other would change, both are kept and StreamNotes names the second, unless it is
+    /// empty or its id is in OverwriteEdited. A region of an id it does not generate is
     /// hand code and kept. 1.65 ORMT-A3: a u unit (region 2, not pIsInterface) of a table with an enumeration column that
     /// lacks region 16 or 17 gets them -- two marker lines each, region 16 after the AssignTo declaration, region 17 after
     /// the end of Initialize (the line ending region 3), spelled like its region 2 -- and they are filled like any other.
@@ -1489,7 +1495,9 @@ type
     /// _SERVER Load of a byte column (region 8) check the byte against its members -- EMicStreamError
     /// '&lt;TABLE&gt;.&lt;COLUMN&gt;: enum byte n is not a member of T' -- and call T.FromByte; never ReadEnumByte&lt;T&gt;,
     /// GetEnumName or TypeInfo. The helper (ToInteger / ToByte / FromInteger / FromByte) is the source's own when it
-    /// declares a record helper for T, else the generated unit uMicEnumHelpers (GenerateEnumHelperUnit).</remarks>
+    /// declares a record helper for T, else the generated unit uMicEnumHelpers (GenerateEnumHelperUnit).
+    /// 2.18: a type it declares as a number (T = type SmallInt, or a subrange with 0 inside) starts in Initialize (region 3) at
+    /// the constant T_None when the file declares one, else at 0; not at Low(T).</remarks>
     property EnumSource: string read FEnumSource write SetEnumSource;
     /// <summary>Ids of hand-edited regions UpdateRegions overwrites (case-insensitive); ALL (OVERWRITE_ALL) = every one.
     /// Empty (the default) keeps every hand-edited region.</summary>
@@ -2293,6 +2301,36 @@ begin
     ParseEnumSource(TSourceFile.ReadAllText(pFile, TSourcePage.Machine), pDecls, pHelpers);
 end;
 
+{ 2.18: the types of an enumeration source file that are numbers ('T = [type] SmallInt;', a subrange with 0 inside) and the value
+  a column of each starts with: the constant T_None when the file declares it (0 can be a real value: TInspLevel_S3), else 0.
+  Low(T) is the least number there (-32768), no start value. Nothing is added when the file does not exist }
+procedure ReadNumberTypes(const pFile: string; pStarts: TDictionary<string, string>);
+const
+  DECLARED = '(?:(?<=;)|(?<=\btype))\s*([A-Za-z_]\w*)\s*=\s*';
+  NUMBERS  = '(?:type\s+)?(?:System\s*\.\s*)?(?:ShortInt|SmallInt|Integer|LongInt|Int64|NativeInt|Byte|Word|Cardinal|LongWord|UInt64|NativeUInt|U?Int(?:8|16|32))\s*(?=;)';
+  SUBRANGE = '(-?\d+)\s*\.\.\s*(-?\d+)\s*(?=;)';
+  GROUP_LOW  = 2;
+  GROUP_HIGH = 3;
+var
+  Code: string;
+
+  procedure Add(const pType: string);
+  begin
+    var NoneName: string:= pType + '_None';
+    pStarts.AddOrSetValue(pType, if TRegEx.IsMatch(Code, '(?<![\w.])' + NoneName + '\s*(?::\s*[\w.]+\s*)?=', [roIgnoreCase]) then NoneName else '0');
+  end;
+
+begin
+  if (pFile = '') or not TFile.Exists(pFile) then
+    Exit;
+  Code:= WithoutPascalComments(TSourceFile.ReadAllText(pFile, TSourcePage.Machine));
+  for var M: TMatch in TRegEx.Matches(Code, DECLARED + NUMBERS, [roIgnoreCase]) do
+    Add(M.Groups[1].Value);
+  for var M: TMatch in TRegEx.Matches(Code, DECLARED + SUBRANGE, [roIgnoreCase]) do
+    if (StrToInt64(M.Groups[GROUP_LOW].Value) <= 0) and (StrToInt64(M.Groups[GROUP_HIGH].Value) >= 0) then
+      Add(M.Groups[1].Value);
+end;
+
 function OrmEnumSourceFile(const pDirs: array of string): string;
 var
   Dir: string;
@@ -3020,6 +3058,7 @@ end;
 
 destructor TOrmGenerator.Destroy;
 begin
+  FNumberTypes.Free;
   FHandHelpers.Free;
   FExplicitEnums.Free;
   FKeyGens.Free;
@@ -3174,6 +3213,18 @@ begin
   FEnumSource:= pValue;
   FreeAndNil(FExplicitEnums);
   FreeAndNil(FHandHelpers);
+  FreeAndNil(FNumberTypes);
+end;
+
+function TOrmGenerator.NumberStart(const pType: string): string;
+begin
+  if not Assigned(FNumberTypes) then
+  begin
+    FNumberTypes:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+    ReadNumberTypes(FEnumSource, FNumberTypes);
+  end;
+  if not FNumberTypes.TryGetValue(pType, Result) then
+    Result:= '';
 end;
 
 function TOrmGenerator.ExplicitEnumBytes(const pEnumType: string): string;
@@ -6170,9 +6221,12 @@ begin
     { 1.65 ORMT-A1 (E2b, Template spec 1.3 item 3): an enumeration starts at Low(T), whatever its column default }
     if CurField.ISENUM then
     begin
+      { 2.18: Low of a number type is its least number, no start value }
+      var Start: string:= NumberStart(CurField.ENUMTYPE);
       { 1.71 UPDATEORM: a SET type has no Low (E2008) }
-      SectionCode.Add(Format(if IsSetTypeName(CurField.ENUMTYPE) then '    f%s:= %s.FromByte(0);' else '    f%s:= Low(%s);',
-        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
+      if Start = '' then
+        Start:= Format(if IsSetTypeName(CurField.ENUMTYPE) then '%s.FromByte(0)' else 'Low(%s)', [CurField.ENUMTYPE]);
+      SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Start]));
       Continue;
     end;
     { 2.6 ORMBIND26: the empty value of the column's domain, whatever its default }
@@ -7543,13 +7597,20 @@ end;
 
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
+type
+  { one region before anything is written: 2.18 decides over all of them first, a writer and its reader stay together }
+  TRegionPlan = record
+    OldBody, Body: string;
+    Kept, Changed: Boolean;
+  end;
 var
   Regions: TArray<TDlfrRegion>;
+  Plans: TArray<TRegionPlan>;
   Region: TDlfrRegion;
   SB: TStringBuilder;
   Code: TStringList;
   Kept: Integer;
-  Body, OldBody, Text, Note: string;
+  Text, Note: string;
 
   { 2.7: the columns only regions 16 / 17 would write and no DefineProperty call of the unit names, for the note that the unit
     cannot take those regions; '' = none. The binary reader (region 19) names every column too, that is no component stream }
@@ -7620,6 +7681,68 @@ var
     FDrafts:= FDrafts + [Draft];
   end;
 
+  { the new body of one region, and whether the old one stays because it holds hand code }
+  function PlanOf(const pRegion: TDlfrRegion): TRegionPlan;
+  begin
+    Code.Clear;
+    GenerateRegion(pRegion.Id, pIsInterface, Code);
+    ApplyParamNames(Code);
+    { 1.67 ORM167 (ORMGEN7): a regenerated body carries no trailing whitespace; a body that differs from the unit's
+      only in whitespace is still kept byte for byte below }
+    TrimLineEnds(Code);
+    Result.Body:= OrmJoinLines(Code);
+    if ofoBinaryObjects in FForm then
+      Result.Body:= OwnStreamText(Result.Body);
+    var Short: string:= Result.Body;
+    if ofoBeginEnd in FForm then
+      Result.Body:= OrmWithBlocks(Short);
+    Result.OldBody:= Copy(Text, pRegion.Body.First, pRegion.Body.Last - pRegion.Body.First);
+    Result.Kept:= False;
+    Result.Changed:= False;
+    var Overwrite: Boolean:= MatchText(pRegion.Id, FOverwriteEdited) or MatchText(OVERWRITE_ALL, FOverwriteEdited);
+    { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
+    if not Overwrite and OrmRegionEdited(Text, pRegion) then
+    begin
+      FKeptEdited:= FKeptEdited + [pRegion.Id];
+      Result.Kept:= True;
+    end
+    { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
+    else if OrmContentHash(Result.OldBody) = OrmContentHash(Result.Body) then
+      Result.Body:= Result.OldBody
+    else
+    begin
+      Result.Kept:= (pRegion.Hash = '') and not Overwrite and KeepsForeign(pRegion.Id, Result.OldBody, Short);
+      Result.Changed:= not Result.Kept;
+    end;
+  end;
+
+  { 2.18: what one region of a pair writes the other one reads, column by column. When one stays as hand code and the other
+    would change, both stay: a new Writer beside an old Reader shifts every column behind the first difference. An empty
+    region is filled (nothing to lose), one named in OverwriteEdited is written }
+  procedure KeepPair(const pFirst, pSecond: string);
+  var
+    Holder: string;
+  begin
+    Holder:= '';
+    for var I: Integer:= 0 to High(Regions) do
+      if Plans[I].Kept and MatchText(Regions[I].Id, [pFirst, pSecond]) then
+        Holder:= Regions[I].Id;
+    if Holder = '' then
+      Exit;
+    for var I: Integer:= 0 to High(Regions) do
+    begin
+      var Id: string:= Regions[I].Id;
+      if not Plans[I].Changed or not MatchText(Id, [pFirst, pSecond]) or (Plans[I].OldBody.Trim = '') or MatchText(Id, FOverwriteEdited) then
+        Continue;
+      Plans[I].Kept:= True;
+      Plans[I].Changed:= False;
+      { the holder has its own line already }
+      if not SameText(Id, Holder) then
+        FStreamNotes:= FStreamNotes + [Format('REFUSED region %s, it has to fit region %s, which is kept (one writes what the other reads); ' +
+          'kept -- --overwrite-edited %s,%s overwrites both', [Id, Holder, pFirst, pSecond])];
+    end;
+  end;
+
 begin
   pRegionCount:= 0;
   if FLoadedTable <> pTableName then
@@ -7661,43 +7784,20 @@ begin
   Code:= TStringList.Create;
   try
     Kept:= 1;
-    for Region in Regions do
+    SetLength(Plans, Length(Regions));
+    for var I: Integer:= 0 to High(Regions) do
+      Plans[I]:= PlanOf(Regions[I]);
+    KeepPair('10', '11'); { Writer / Reader; BinWrite and BinRead stand in one region, 19 }
+    for var I: Integer:= 0 to High(Regions) do
     begin
-      Code.Clear;
-      GenerateRegion(Region.Id, pIsInterface, Code);
-      ApplyParamNames(Code);
-      { 1.67 ORM167 (ORMGEN7): a regenerated body carries no trailing whitespace; a body that differs from the unit's
-        only in whitespace is still kept byte for byte below }
-      TrimLineEnds(Code);
-      Body:= OrmJoinLines(Code);
-      if ofoBinaryObjects in FForm then
-        Body:= OwnStreamText(Body);
-      var Short: string:= Body;
-      if ofoBeginEnd in FForm then
-        Body:= OrmWithBlocks(Short);
-      OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
-      { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
-      if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
-        not MatchText(OVERWRITE_ALL, FOverwriteEdited) then
-      begin
-        FKeptEdited:= FKeptEdited + [Region.Id];
-        AddDraft(Region.Id, OldBody, Body, {pKept=}True);
+      Region:= Regions[I];
+      AddDraft(Region.Id, Plans[I].OldBody, Plans[I].Body, Plans[I].Kept);
+      if Plans[I].Kept then
         Continue;
-      end;
-      { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
-      if OrmContentHash(OldBody) = OrmContentHash(Body) then
-        Body:= OldBody
-      else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
-        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Short) then
-      begin
-        AddDraft(Region.Id, OldBody, Body, {pKept=}True);
-        Continue;
-      end
-      else
-        FChangedRegions:= FChangedRegions + [Format('%s: %d', [Region.Id, DifferingLines(OldBody, Body)])];
-      AddDraft(Region.Id, OldBody, Body, {pKept=}False);
-      SB.Append(Copy(Text, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
-        .Append(Copy(Text, Region.Start.Finish, Region.Body.First - Region.Start.Finish)).Append(Body);
+      if Plans[I].Changed then
+        FChangedRegions:= FChangedRegions + [Format('%s: %d', [Region.Id, DifferingLines(Plans[I].OldBody, Plans[I].Body)])];
+      SB.Append(Copy(Text, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Plans[I].Body))
+        .Append(Copy(Text, Region.Start.Finish, Region.Body.First - Region.Start.Finish)).Append(Plans[I].Body);
       Kept:= Region.Body.Last;
     end;
     pRegionCount:= Length(Regions);

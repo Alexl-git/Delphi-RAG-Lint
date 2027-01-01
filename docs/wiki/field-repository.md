@@ -135,6 +135,10 @@ still updates the other regions of the unit, lists it as
   A pipe, a file, no console or a redirected stderr (a script, an agent, a CI step, the IDE menu command) never waits: the
   region is kept and refused, the refusals are listed and the exit code is 4 after the other units were written.
 
+Regions 10 and 11 stay together (2.18): region 10 (`Writer`) writes what region 11 (`Reader`) reads, column by column. When one of them is kept as hand code and the other would change, both are kept and the second is named:
+`<file>: REFUSED region 10, it has to fit region 11, which is kept (...); kept -- --overwrite-edited 10,11 overwrites both`. A new `Writer` beside
+an old `Reader` compiles, but every column behind the first difference would be read from the wrong place.
+
 ### One table, one unit set (2.6)
 
 The units of a table (`i<T>`, `u<T>`, `u<T>_SERVER`, `u<T>_CLIENT`) share its columns. When a region is kept as hand code, or a unit is
