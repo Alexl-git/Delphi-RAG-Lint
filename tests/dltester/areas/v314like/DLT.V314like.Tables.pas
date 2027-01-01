@@ -23,7 +23,7 @@ type
     function Like(const pMore: array of string): TDLRunResult;
     function Named: TDLRunResult;
     procedure AddCalc;
-    procedure Fails(const pRun: TDLRunResult; pExitCode: Integer; const pWhy: string);
+    class procedure Fails(const pRun: TDLRunResult; pExitCode: Integer; const pWhy: string); static;
   public
     /// <summary>A copy of the forms.</summary>
     [Setup] procedure Setup;
@@ -136,7 +136,7 @@ begin
   Result := TDLEngine.Run(VArgs, FDir);
 end;
 
-procedure TDLV314LikeTablesTest.Fails(const pRun: TDLRunResult; pExitCode: Integer; const pWhy: string);
+class procedure TDLV314LikeTablesTest.Fails(const pRun: TDLRunResult; pExitCode: Integer; const pWhy: string);
 begin
   Assert.AreEqual<Integer>(pExitCode, pRun.ExitCode, pRun.Both);
   Assert.Contains(pRun.Both, pWhy);
