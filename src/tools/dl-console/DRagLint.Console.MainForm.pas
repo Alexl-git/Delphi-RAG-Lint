@@ -307,7 +307,7 @@ begin
   while FRuleTab.IsWriting and (GetTickCount64 - Started < LIMIT_MS) do
   begin
     FQuestions.PollAll;
-    Sleep(STEP_MS);  // dl:ok sleep-in-vcl -- the window is hidden and closing, its timer no longer runs
+    Sleep(STEP_MS);  // dl:ok sleep-in-vcl@b696 -- the window is hidden and closing, its timer no longer runs
   end;
 end;
 
