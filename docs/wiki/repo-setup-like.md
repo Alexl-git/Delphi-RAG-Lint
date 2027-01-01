@@ -37,7 +37,10 @@ Source and target can be on the same form. No repository is needed and none is c
 | code of the grid | `OnCustomDrawCell` and the other column and view events drag-lint can read |
 | order | columns the target has already are moved to the order of the source; fields only when you choose that change, because code can count them (`Fields[0]`) |
 
-Component names follow the target: `qOrdersQTY` becomes `qPickQTY`, also inside the code. Each handler is a generated region
+Component names follow the target: `qOrdersQTY` becomes `qPickQTY`, also inside the code. Since 2.19 the grid view and its columns
+do so too: a column belongs to the one that shows the same field, so `tvOrdersQTY.Index` becomes `tvPickQTY.Index`. `Self.`, a cast to the
+form class or the variable of the form may stand in front; `frmOrders.tvOrdersQTY` becomes `Self.tvPickQTY`. Strings, comments and local
+variables are not touched. Each handler is a generated region
 (`{$REGION 'DLFR ...'}`), as `repo write-dfm` and `repo sync-events` write it. A second run has nothing to do.
 
 A dataset without persistent fields gets its first ones here. From then on it has only persistent fields at run time: a column of
@@ -50,6 +53,19 @@ A **blocked** change stands in the plan with its reason and is not written; the 
 * The SQL of the target does not return the field. The calculated fields and grid columns that need it are blocked with it.
 * A handler in the target was written by hand, or a generated one was edited. It stays.
 * A lookup names a dataset the target form does not have.
+* The code of a grid event names a column without a counterpart, because it shows no field, or because several columns of the target show
+  that field and none has the same name: `the code uses tvOrdersQTY, which has no counterpart here: QTY is shown by colOne and colTwo`.
+* The code of a grid event names another component, method or constant of the source form that the target does not have.
+
+A change is **unchecked**, with the names in its note, when drag-lint cannot say that the code compiles in the target:
+`not checked, declared in neither form: clInfoBk (Vcl.Graphics)`. A name is known when
+
+* the unit of the target uses it already, or
+* both forms have the same ancestor class and the target unit uses every unit the source unit uses, or
+* an index shows that a unit the target uses declares it: the library index of the configuration or of `--library-db <file>`, and with
+  `--project` the index of the project.
+
+Add the missing unit to the target and run the command again, or choose the change with `--select`.
 
 The command is **refused** (exit code 1, nothing written) when it is not clear what is meant:
 

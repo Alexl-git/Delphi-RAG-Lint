@@ -8,10 +8,10 @@
   "summary": "repo setup-like: gives one dataset and its grid the fields, captions, events, calculated fields and columns of another one, as one plan with undo",
   "intro": "Read this when one form is finished and the next one shows the same table. repo setup-like gives the second dataset the persistent fields, captions, formats, event code and calculated fields of the first one, and its grid the same columns in the same order. It shows one plan, writes it in one step and can take it back.",
   "help": {
-    "what": "`drag-lint repo setup-like --from <form.dfm> --dataset <name> --to <form.dfm> --to-dataset <name>` prints one plan: new persistent fields in the order of the source, the captions, formats and visibility of fields that are there, the grid columns with captions and widths in the order of the source grid, and the event code under names of the target, `OnCalcFields` with each field computed before it is read. `--apply` writes the form and its unit, both or neither, with backups; `--undo` takes the run back. No field repository is needed and none is changed. What the SQL of the target does not return is blocked with the reason, a handler written by hand stays, and the command is refused when it is not clear which table or grid is meant. In RAD Studio the menu item Field Repository > Set Up Dataset and Grid Like Another One shows the same plan and has the undo. The character set of the connection, stated in the forms or with `--charset`, decides between TStringField and TWideStringField.",
+    "what": "`drag-lint repo setup-like --from <form.dfm> --dataset <name> --to <form.dfm> --to-dataset <name>` prints one plan: new persistent fields in the order of the source, the captions, formats and visibility of fields that are there, the grid columns with captions and widths in the order of the source grid, and the event code under names of the target, `OnCalcFields` with each field computed before it is read. `--apply` writes the form and its unit, both or neither, with backups; `--undo` takes the run back. No field repository is needed and none is changed. Code that names the grid view or its columns gets the view and the columns of the target that show the same field; a name without one counterpart blocks the change and is named. What the SQL of the target does not return is blocked with the reason, a handler written by hand stays, and the command is refused when it is not clear which table or grid is meant. In RAD Studio the menu item Field Repository > Set Up Dataset and Grid Like Another One shows the same plan and has the undo. The character set of the connection, stated in the forms or with `--charset`, decides between TStringField and TWideStringField.",
     "when": "Use it when a second query on the same table needs the fields, the code and the grid columns of a dataset that is finished.",
     "example": "```text\ndrag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick\n[11] insert OrderPick.dfm tvPickQTY:  -> TcxGridDBColumn QTY\n  note: caption 'Pieces', width 50\n  needs change 3\n```\n\nshows that the grid of the second dataset gets the column QTY; repeat with `--apply` to write the whole plan.",
-    "flags": "`--from <form.dfm>` and `--dataset <name>` name the finished dataset, `--to <form.dfm>` and `--to-dataset <name>` the one to set up. `--view <grid view>` and `--to-view <grid view>` name the grids when there are several, `--view none` leaves the grid out. `--repo <file>` or `--project <project file>` adds what a field repository knows. `--charset <name|none>` states the character set of the connection when the forms do not. `--apply`, `--select <id file>`, `--undo` or `--dry-run`; `--json`."
+    "flags": "`--from <form.dfm>` and `--dataset <name>` name the finished dataset, `--to <form.dfm>` and `--to-dataset <name>` the one to set up. `--view <grid view>` and `--to-view <grid view>` name the grids when there are several, `--view none` leaves the grid out. `--repo <file>` or `--project <project file>` adds what a field repository knows. `--charset <name|none>` states the character set of the connection when the forms do not. `--library-db <file>` names the library index that tells which unit declares a name. `--apply`, `--select <id file>`, `--undo` or `--dry-run`; `--json`."
   },
   "wikiPage": "repo-setup-like",
   "surfaces": [
@@ -20,7 +20,7 @@
       "verb": "repo",
       "sub": "setup-like",
       "example": "drag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick",
-      "usage": "drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--apply | --select <id file>] [--dry-run] [--json]",
+      "usage": "drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]",
       "flags": [
         {
           "name": "--from",
@@ -68,6 +68,11 @@
           "summary": "the character set of the connection of the dataset to set up, none = it has none; without it the CharacterSet of the TFDConnection in the form or its data module counts (2.16)."
         },
         {
+          "name": "--library-db",
+          "arg": "<file>",
+          "summary": "the library index that tells which unit declares a name in event code; without it the one of the configuration."
+        },
+        {
           "name": "--apply",
           "summary": "write every checked change; without it the command is a dry run."
         },
@@ -94,16 +99,27 @@
         }
       ],
       "helpOrder": 122,
-      "help": ["  drag-lint repo setup-like     --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--apply | --select <id file>] [--dry-run] [--json]   (2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)"]
+      "help": [
+        "  drag-lint repo setup-like     --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]   (2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; event code gets the names of the target for fields and, since 2.19, for the grid view and its columns; a name without one counterpart is BLOCKED, one of a unit the target does not use is unchecked (--library-db names the library index that knows units); what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)"
+      ]
     },
     {
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...",
-      "steps": ["Open the form to set up; select the dataset in the designer, or choose it in the dialog", "Choose drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...", "Choose the finished dataset and its grid, on this form or with Browse... on another one, and press Show Plan...", "Check the changes you want and press Apply (repo setup-like --select); the form is loaded again", "Undo Last Run in the same dialog takes it back (repo setup-like --undo)"]
+      "steps": [
+        "Open the form to set up; select the dataset in the designer, or choose it in the dialog",
+        "Choose drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...",
+        "Choose the finished dataset and its grid, on this form or with Browse... on another one, and press Show Plan...",
+        "Check the changes you want and press Apply (repo setup-like --select); the form is loaded again",
+        "Undo Last Run in the same dialog takes it back (repo setup-like --undo)"
+      ]
     }
   ],
   "audience": "both",
-  "related": ["repo-sync-events", "repo-write-dfm"],
+  "related": [
+    "repo-sync-events",
+    "repo-write-dfm"
+  ],
   "questions": [
     {
       "ask": "How do I give a second query the same fields, events and grid columns as the first one?",
