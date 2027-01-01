@@ -44,9 +44,13 @@ type
     [TestCase('TiedOnTheOtherPage', 'Page|Last.Top: 140 -> 183', '|')]
     [TestCase('NextToThePageControl', 'Page|After.Top: 204 -> 247', '|')]
     [TestCase('PanelOnAPage', 'Inner|Pages.Height: 200 -> 224', '|')]
+    [TestCase('PageWithDesignSize', 'Design|Pages.Height: 200 -> 243', '|')]
+    [TestCase('TheDesignSizeToo', 'Design|Sheet.DesignSize (height): 172 -> 215', '|')]
+    [TestCase('BothNumbersOfIt', 'Corner|Sheet.DesignSize (width): 292 -> 305', '|')]
+    [TestCase('ThatOfTheOtherPage', 'Corner|Other.DesignSize (height): 172 -> 215', '|')]
     procedure Grows(const pForm, pSaid: string);
     /// <summary>What is not repaired, with the reason: a fill that would lose more than a quarter or whose own controls would be cut, a control that is tied to the side or starts
-    /// before the left edge, a page whose size Delphi stored or whose tabs can change their rows, the form without a limit, and a stack with a control of unknown size whose stored places are not those of the stack.</summary>
+    /// before the left edge, a page whose tabs can change their rows, the form without a limit, and a stack with a control of unknown size whose stored places are not those of the stack.</summary>
     [Test]
     [TestCase('FillTooSmall', 'Small|not repaired: the form would have to become', '|')]
     [TestCase('FillWouldCut', 'Cuts|not repaired: the change would make a new finding', '|')]
@@ -54,7 +58,6 @@ type
     [TestCase('CodeSetsThisAxis', 'Higher|not repaired: the code of uHigher.pas decides', '|')]
     [TestCase('Tied', 'Tied|not repaired: it is tied to the bottom edge', '|')]
     [TestCase('Left', 'Left|not repaired: it is tied to the left edge', '|')]
-    [TestCase('PageWithDesignSize', 'Design|DesignSize of Sheet stores the size of the pages', '|')]
     [TestCase('PageWithRowsOfTabs', 'Rows|can put its tabs in other rows', '|')]
     [TestCase('PageControlFillsTheForm', 'Whole|not repaired: the form would have to become', '|')]
     [TestCase('Form', 'Open|not repaired: the form would have to become 13 px wider, and no limit', '|')]
@@ -170,6 +173,7 @@ end;
 procedure TDLTV316RealignRoomTest.SetupFixture;
 const
   MEMO = 'Align = alClient';
+  DESIGN = 'DesignSize = (' + EOL + '292' + EOL + '172)' + EOL;
 begin
   FWork:= TDLWorkDir.New(AREA);
   TDirectory.CreateDirectory(TPath.Combine(FWork, APP));
@@ -193,7 +197,8 @@ begin
   AddForm('Page', DIALOG, Pages([0, 0, 300, 200], Button('HitButton', 8, 190), Control('Notes', 'TMemo', [0, 0, 200, 172], 'Align = alLeft') +
     Button('Last', 210, 140, 'Anchors = [akLeft, akBottom]')) + Button('After', 8, 204));
   AddForm('Inner', DIALOG, Pages([0, 0, 300, 200], Box([0, 68, 280, 100], Button('HitButton', 8, 99))));
-  AddForm('Design', DIALOG, Pages([0, 0, 300, 200], 'DesignSize = (' + EOL + '292' + EOL + '172)' + EOL + Button('HitButton', 8, 190) + Button('Last', 210, 140, 'Anchors = [akLeft, akBottom]')));
+  AddForm('Design', DIALOG, Pages([0, 0, 300, 200], DESIGN + Button('HitButton', 8, 190) + Button('Last', 210, 140, 'Anchors = [akLeft, akBottom]')));
+  AddForm('Corner', DIALOG, Pages([0, 0, 300, 200], DESIGN + Button('HitButton', 230, 190), DESIGN + Button('Last', 210, 140, 'Anchors = [akRight, akBottom]')));
   AddForm('Rows', DIALOG, Pages([0, 0, 300, 200], Button('HitButton', 230, 8), '', 'MultiLine = True' + EOL));
   AddForm('Whole', DIALOG, Pages([0, 0, 640, 400], Button('HitButton', 8, 390), '', 'Align = alClient' + EOL));
   AddForm('Open', '', Button('HitButton', 578, 8));
@@ -305,7 +310,7 @@ begin
     Assert.AreEqual('', CutOff(Path), Path);
     Assert.AreNotEqual('', CutOff(Before), 'control: ' + Before);
   end;
-  Assert.AreEqual(' uBelow uBoth uFill uInner uLabel uNested uNext uOpen uPage uStack uTwo uUnder uWide uWider', Written, Plan);
+  Assert.AreEqual(' uBelow uBoth uCorner uDesign uFill uInner uLabel uNested uNext uOpen uPage uStack uTwo uUnder uWide uWider', Written, Plan);
   Realign(LIVE, ['--undo']);
   for var Path in TDirectory.GetFiles(TPath.Combine(FWork, LIVE), '*.dfm') do
     Assert.AreEqual(TFile.ReadAllText(TPath.Combine(FWork, APP + '\' + ExtractFileName(Path))), TFile.ReadAllText(Path), Path);
