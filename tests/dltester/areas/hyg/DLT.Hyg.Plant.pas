@@ -4,7 +4,8 @@ unit DLT.Hyg.Plant;
 /// leaks a file OUTSIDE the run root (the temp-growth guard must go RED) and slow tests
 /// that keep a run alive long enough for `--status` and `stop` to be asked.</summary>
 /// <remarks>Inert unless switched on: DLTESTER_PLANT_LEAK=1 plants the leak;
-/// DLTESTER_HYG_SLOW_MS=&lt;n&gt; makes each Slow test sleep n ms. Category hygplant (never
+/// DLTESTER_HYG_SLOW_MS=&lt;n&gt; makes each Slow test sleep n ms; DLTESTER_PLANT_WORK=1 gives Slow1 and Slow2 a work folder
+/// (plant-red-*, plant-green-*), which DLTESTER_PLANT_HOLD=1 makes the current folder in Slow2, so its delete fails. Category hygplant (never
 /// part of the hyg shard, so a normal run neither sleeps nor leaks).</remarks>
 
 interface
@@ -40,7 +41,17 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.WorkDir;
+
+{ A work folder with a file in it; '' when that plant is off. }
+function PlantedWork(const pTag: string): string;
+begin
+  Result:= '';
+  if GetEnvironmentVariable('DLTESTER_PLANT_WORK') <> '1' then Exit;
+  Result:= TDLWorkDir.New(pTag);
+  TFile.WriteAllText(TPath.Combine(Result, 'evidence.txt'), pTag);
+end;
 
 procedure SleepIfAsked;
 begin
@@ -66,13 +77,24 @@ end;
 
 procedure THygPlantTests.Slow1;
 begin
-  if GetEnvironmentVariable('DLTESTER_PLANT_RED') = '1' then Assert.AreEqual(388, 368, 'planted');
-  SleepIfAsked;
+  var Work: string:= PlantedWork('plant-red');
+  try
+    if GetEnvironmentVariable('DLTESTER_PLANT_RED') = '1' then Assert.AreEqual(388, 368, 'planted');
+    SleepIfAsked;
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 procedure THygPlantTests.Slow2;
 begin
-  SleepIfAsked;
+  var Work: string:= PlantedWork('plant-green');
+  if (Work <> '') and (GetEnvironmentVariable('DLTESTER_PLANT_HOLD') = '1') then Assert.IsTrue(SetCurrentDir(Work), 'premise: the current folder');
+  try
+    SleepIfAsked;
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 procedure THygPlantTests.Slow3;

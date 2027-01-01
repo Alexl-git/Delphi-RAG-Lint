@@ -48,6 +48,10 @@ type
     /// <summary>DeleteTree removes a tree whose paths pass MAX_PATH (an npm node_modules under a long run root; HYGFIX-168)
     /// and a read-only file in it: it returns True and the folder is gone.</summary>
     [Test] procedure DeleteTreeRemovesOverMaxPathTree;
+    /// <summary>A junction inside the tree, and a junction given as the tree, is taken away; the files behind it stay.</summary>
+    [Test] procedure DeleteTreeNeverFollowsAJunction;
+    /// <summary>The root that holds the folder of a red test is not swept by a later run, however old it is. CONTROL: without a red test it is gone at once.</summary>
+    [Test] procedure KeptRootIsNotSwept;
   end;
 
   /// <summary>TDLTemp.EnsureDir under a concurrent create (INTFIX-167).</summary>
@@ -103,6 +107,7 @@ uses
   DRagLint.Project.Settings,
   DRagLint.Core.DirWalk,
   DLT.Paths,
+  DLT.Process,
   DLT.Temp,
   DLT.WorkDir,
   DLT.RunLogger;
@@ -304,6 +309,51 @@ begin
   CloseHandle(H);
   Assert.IsTrue(TDLTemp.DeleteTree(Top), 'DeleteTree result');
   Assert.IsFalse(TDirectory.Exists(Top), 'folder gone');
+end;
+
+procedure THygTempTests.DeleteTreeNeverFollowsAJunction;
+const
+  JUNCTION_MS = 30_000;
+begin
+  var Top: string:= TDLTemp.NewTestDir('HygTemp', 'junction');
+  var Other: string:= TPath.Combine(Top, 'other');
+  var Tree: string:= TPath.Combine(Top, 'tree\sub');
+  TDirectory.CreateDirectory(Other);
+  TDirectory.CreateDirectory(Tree);
+  var Mine: string:= TPath.Combine(Other, 'not-ours.txt');
+  TFile.WriteAllText(Mine, 'x');
+  for var Link: string in [TPath.Combine(Tree, 'link'), TPath.Combine(Top, 'link')] do
+  begin
+    var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', 'mklink', '/J', Link, Other], Top, JUNCTION_MS);
+    Assert.IsTrue(TFile.Exists(TPath.Combine(Link, 'not-ours.txt')), 'premise: a junction; ' + R.Both);
+  end;
+  Assert.IsTrue(TDLTemp.DeleteTree(TPath.Combine(Top, 'tree')), 'the tree is gone');
+  Assert.IsTrue(TFile.Exists(Mine), 'the file behind a junction in the tree');
+  Assert.IsTrue(TDLTemp.DeleteTree(TPath.Combine(Top, 'link')), 'the junction is gone');
+  Assert.IsFalse(TDirectory.Exists(TPath.Combine(Top, 'link')), 'the junction is gone');
+  Assert.IsTrue(TFile.Exists(Mine), 'the file behind a junction that was the tree');
+end;
+
+procedure THygTempTests.KeptRootIsNotSwept;
+begin
+  var Base: string:= TDLTemp.NewTestDir('HygTemp', 'keptsweep');
+  for var Red: Boolean in [True, False] do
+  begin
+    var R: TDLTempRun:= TDLTempRun.Create(Base, if Red then '20261201-000000-' + IntToStr(DeadPid) else '20261201-000001-' + IntToStr(DeadPid), True);
+    try
+      R.EnterTest;
+      var D: string:= R.NewTestDir('TFix', 'Kept');
+      R.LeaveTest(Red);
+      R.EndRun;
+      Assert.AreEqual(Red, TDirectory.Exists(D), 'after the run');
+      Assert.AreEqual(Red, TDirectory.Exists(R.Root), 'the root after the run');
+      if Red then TDirectory.SetCreationTime(R.Root, Now - TWO_HOURS);
+      Assert.AreEqual(0, TDLTemp.SweepStale(Base, STALE_SEC), 'a later run sweeps nothing');
+      Assert.AreEqual(Red, TDirectory.Exists(D), 'after the sweep');
+    finally
+      R.Free;
+    end;
+  end;
 end;
 
 procedure THygTempTests.RunRootIsLongPathForShortBase;
