@@ -1984,6 +1984,7 @@ uses
   DLT.V314captions.Sources in 'areas\v314captions\DLT.V314captions.Sources.pas',
   DLT.Area.V314like in 'areas\v314like\DLT.Area.V314like.pas',
   DLT.V314like.SetupLike in 'areas\v314like\DLT.V314like.SetupLike.pas',
+  DLT.V314like.Tables in 'areas\v314like\DLT.V314like.Tables.pas',
   DLT.V314like.Dialog in 'areas\v314like\DLT.V314like.Dialog.pas',
   DLT.Area.V315reporest in 'areas\v315reporest\DLT.Area.V315reporest.pas',
   DLT.V315reporest.Base in 'areas\v315reporest\DLT.V315reporest.Base.pas',
