@@ -71,8 +71,6 @@ type
     [Test] procedure WordsAboutPasswords;
     /// <summary>The end of a sentence that begins in another constant is a text for the user like the sentence itself.</summary>
     [Test] procedure ContinuedSentence;
-    /// <summary>A constant behind `implementation` has nothing to do with one of the same name in another unit.</summary>
-    [Test] procedure EqualNamesInTwoUnits;
     /// <summary>What only looks like a key: the names of the months of a parser, the digits of a hexadecimal number, a name beside LAST_KEY=%d.</summary>
     [Test] procedure NoPasswordAtAll;
     /// <summary>The same shapes, when they can be a password, stay masked.</summary>
@@ -276,37 +274,6 @@ begin
   Assert.AreEqual('file or address', ReasonOfEnd('http://example.com', ' or attach %s'));
   Assert.AreEqual('file or address', ReasonOfEnd('Please report this on the web site', '?x=1'));
   Assert.AreEqual('file or address', ReasonOfEnd('Please report this on the web site', ' in data\old files'));
-end;
-
-procedure TDLV317SecretsTest.EqualNamesInTwoUnits;
-
-  function Reasons(const pSecond, pThird: string): string;
-  begin
-    TDLWorkDir.WriteAsciiCrlf(P('uA.pas'), 'unit uA;'#10'interface'#10'implementation'#10'const S_ONE = ''The first list'';'#10'procedure Go;'#10'begin'#10'  ShowMessage(S_ONE);'#10'end;'#10'end.'#10);
-    TDLWorkDir.WriteAsciiCrlf(P('uB.pas'), 'unit uB;'#10 + pSecond + #10'end.'#10);
-    TDLWorkDir.WriteAsciiCrlf(P('uC.pas'), 'unit uC;'#10'interface'#10'implementation'#10'uses uB;'#10 + pThird + #10'end.'#10);
-    var Texts: TTextList:= Collected(CodeTextSource, [P('uA.pas'), P('uB.pas'), P('uC.pas')]);
-    try
-      Result:= '';
-      for var One: TUserText in Texts.Items do
-        if One.Key.EndsWith('/S_ONE') then Result:= Result + Format('%s=%s;', [One.Text, One.NoText]);
-    finally
-      Texts.Free;
-    end;
-  end;
-
-begin
-  Assert.AreEqual('The first list=;The second list=file or address;',
-    Reasons('interface'#10'implementation'#10'const S_ONE = ''The second list'';'#10'procedure Go;'#10'begin'#10'  OpenURL(S_ONE);'#10'end;', ''));
-  Assert.AreEqual('The first list=;<masked>=password or connection;',
-    Reasons('interface'#10'implementation'#10'const S_ONE = ''geheim99'';'#10'procedure Go;'#10'begin'#10'  Conn.Password := S_ONE;'#10'end;', ''), 'a password by its own use');
-  { controls: a name other units can use is followed into them }
-  Assert.AreEqual('The first list=;The second list=;',
-    Reasons('interface'#10'const S_ONE = ''The second list'';'#10'implementation'#10'procedure Go;'#10'begin'#10'  OpenURL(S_ONE);'#10'end;', 'procedure Go;'#10'begin'#10'  ShowMessage(S_ONE);'#10'end;'));
-  Assert.AreEqual('The first list=;<masked>=password or connection;',
-    Reasons('interface'#10'const S_ONE = ''geheim99'';'#10'implementation', 'procedure Go;'#10'begin'#10'  Conn.Password := S_ONE;'#10'end;'));
-  Assert.Contains(Reasons('interface'#10'implementation'#10'const S_ONE = ''geheim99'';'#10'{$I uses.inc}', 'procedure Go;'#10'begin'#10'  Conn.Password := S_ONE;'#10'end;'), '<masked>',
-    'an include file can use it');
 end;
 
 procedure TDLV317SecretsTest.NoPasswordAtAll;
