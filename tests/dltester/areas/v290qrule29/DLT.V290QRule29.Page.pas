@@ -24,6 +24,7 @@ type
     function Engine(const pArgs: TArray<string>): Integer;
     function StartArgs(const pName: string): TArray<string>;
     procedure TypeRule(const pApp: TDLGuiApp);
+    function WaitAllowed(const pId: string): Boolean;
   public
     /// <summary>Builds the console and the project.</summary>
     [Setup] procedure Setup;
@@ -123,6 +124,13 @@ begin
   pApp.SetText('memRuleSql', QUERY);
 end;
 
+{ Save shows 'saved: ' first and then starts rule-allow in a thread: for a moment there is no child process although the answer is
+  still open, and closing the window ends the question. So the wait asks the engine itself. }
+function TDLV290RulePageTest.WaitAllowed(const pId: string): Boolean;
+begin
+  Result := Waited(function: Boolean begin Result := Engine(['rule-allow', RuleFile(pId), '--dry-run']) = 0; end);
+end;
+
 procedure TDLV290RulePageTest.Gui_TryAndSave;
 begin
   TDLGuiApp.OnOwnDesktop(
@@ -142,6 +150,7 @@ begin
         Assert.Contains(TFile.ReadAllText(Scratch('try.log')), 'uSmall.pas:6', 'the second row opens its place');
         App.Click('btnRuleSave');
         Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));
+        Assert.IsTrue(WaitAllowed('own-bad-type'), 'the saved rule is allowed');
         Assert.IsTrue(App.WaitNoChildren, 'idle');
         Assert.IsFalse(App.Shown('pnlRuleAllow'), 'the first own rule needs no question');
       finally
@@ -246,6 +255,7 @@ begin
         App.SetText('edtRuleId', 'own-mine');
         App.Click('btnRuleSave');
         Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));
+        Assert.IsTrue(WaitAllowed('own-mine'), 'the saved rule is allowed');
         Assert.IsTrue(App.WaitNoChildren, 'idle');
         Assert.IsTrue(App.Shown('pnlRuleAllow'), 'the question stays');
         Assert.Contains(App.Text('lblRuleAllow'), 'own-foreign');
