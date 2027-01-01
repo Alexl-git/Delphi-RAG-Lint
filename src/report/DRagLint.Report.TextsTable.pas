@@ -56,9 +56,9 @@ function ReadTextTable(const pBytes: TBytes; const pLanguage: string): TTextTabl
 implementation
 
 uses
-  Winapi.Windows,
   System.Generics.Collections,
   System.StrUtils,
+  DRagLint.Core.Encoding,
   DRagLint.Report.Texts;
 
 const
@@ -130,17 +130,9 @@ begin
   var Encoding: TEncoding:= nil;
   var Mark:= TEncoding.GetBufferEncoding(pBytes, Encoding, TEncoding.UTF8);
   pHasMark:= Mark > 0;
-  var Strict:= TMBCSEncoding.Create(CP_UTF8, MB_ERR_INVALID_CHARS, 0);
-  try
-    try
-      Result:= if Encoding = TEncoding.UTF8 then Strict.GetString(pBytes, Mark, Length(pBytes) - Mark) else Encoding.GetString(pBytes, Mark, Length(pBytes) - Mark);
-    except
-      on EEncodingError do
-        raise ETextTable.Create('the letters are stored in a code page of Windows, some can be lost: ' + SAVE_HINT);
-    end;
-  finally
-    Strict.Free;
-  end;
+  if (Encoding = TEncoding.UTF8) and not IsValidUtf8(pBytes) then
+    raise ETextTable.Create('the letters are stored in a code page of Windows, some can be lost: ' + SAVE_HINT);
+  Result:= Encoding.GetString(pBytes, Mark, Length(pBytes) - Mark);
   if Result.Trim = '' then
     raise ETextTable.Create('the file is empty');
 end;

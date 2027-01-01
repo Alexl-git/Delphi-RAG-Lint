@@ -94,7 +94,7 @@ function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedS
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.Encoding, { TSourceFile, TSourcePage }
   System.SysUtils
   , System.Classes
   , System.Math
@@ -580,7 +580,7 @@ var
         Break;
       end;
       try
-        Parts:= Parts + [TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Name))];
+        Parts:= Parts + [TSourcePage.ByteText(TSourceFile.ReadAllBytes(Name))];
       except
         on EInOutError do Exit(UNREAD); { not cached: the next question reads it again }
       end;
