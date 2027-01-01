@@ -5846,6 +5846,9 @@ type
     Line     : Integer       ;
     Col      : Integer       ;
     Holds    : TArray<string>; { lowercased interface names held via strong fields }
+    Fields   : TArray<string>; { field=interface of every strong field, both lowercased }
+    Written  : TArray<string>; { fields that a property writes }
+    Fixed    : TArray<string>; { those of Holds whose every field is set in the constructor only, to a parameter: the object behind it is older }
     Elements : TArray<string>; { those of Holds that are elements of a list or an array }
     Parent   : string        ; { the first name of the ancestor list }
     Counts   : Boolean       ; { the class declares its own _AddRef }
@@ -5897,12 +5900,15 @@ end;
 class function TAstChecker.CheckInterfaceCycles(const AFiles: TArray<string>): TArray<TLintFinding>;
 const
   CWEAK_LOOKBACK = 80; { bytes before a field searched for its [weak] / [unsafe] attribute list }
+  OWN_FIELD      = '=own';
 var
   Findings : TList<TLintFinding>                    ;
   Nodes    : TList<TCycNode>                        ;
   NodeIx   : TDictionary<string, Integer>           ; { TCycNode.Key -> index in Nodes (extraction only: Nodes is sorted later) }
   UnitPath : TDictionary<string, string>            ; { unitLower -> the first file that declares it }
   IntfUnits: TObjectDictionary<string, TStringList> ; { intfLower -> unit keys that declare it }
+  FieldOwners: TDictionary<string, Boolean>         ; { class.field of the interface fields of the unit being read }
+  Later    : TDictionary<Int64, Boolean>            ; { edges that can be set when both objects exist: every real ring has one }
   Covered  : TDictionary<Int64, Boolean>            ; { edges that are part of a reported cycle }
   Adj      : TArray<TArray<Integer>>                ; { class -> classes that implement an interface it holds, ascending }
   Path     : string                                 ;
@@ -5960,7 +5966,18 @@ var
 
     { IFACECYCLE25: [weak]/[unsafe] fields hold no strong reference and add no edge. A same-interface wrapper
       field is NOT skipped: static analysis cannot tell a decorator chain from a real cycle (folder/file nodes). }
-    procedure CollectFields(const N: TTSNode; AHolds: TList<string>; var AElements: TArray<string>);
+    { a private field without an attribute: only this unit sets it, and no container does }
+    function IsOwnField(const N: TTSNode): Boolean;
+    begin
+      var Before: Integer:= Integer(N.StartByte);
+      while (Before > 0) and (Src[Before - 1] <= Ord(' ')) do Dec(Before);
+      if NodeStr(N).StartsWith('[') or ((Before > 0) and (Src[Before - 1] = Ord(']'))) then Exit(False);
+      Result:= False;
+      for var I: Integer:= 0 to N.Parent.NamedChildCount - 1 do Result:= Result or (N.Parent.NamedChild(I).NodeType = 'kPrivate');
+    end;
+
+    { AFields: name=interface, name=interface=own for the fields of IsOwnField }
+    procedure CollectFields(const N: TTSNode; AHolds: TList<string>; var AElements, AFields: TArray<string>);  // dl:ok deep-nesting@7158 -- REVIEWED 2027-01-01: FALSE318C: one more step in a walk over fields and interfaces; a split would only carry the same variables along
     var
       I  : Integer;
       Tn : TTSNode;
@@ -5978,10 +5995,14 @@ var
           begin
             AHolds.AddRange(Held);
             AElements:= AElements + Elements;
+            var Own: string:= if IsOwnField(N) then OWN_FIELD else '';
+            for var K: Integer:= 0 to N.NamedChildCount - 1 do
+              if N.NamedChild(K).NodeType = 'identifier' then
+                for var Name: string in Held do AFields:= AFields + [LowerCase(NodeStr(N.NamedChild(K))) + '=' + Name + Own];
           end;
         end;
       end;
-      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds, AElements);
+      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds, AElements, AFields);
     end;
 
     { the node of kind AKind that a type declaration's right side is, or holds directly }
@@ -6036,12 +6057,15 @@ var
       end;
       Holds:= TList<string>.Create;
       try
-        CollectFields(ACls, Holds, Nd.Elements);
+        CollectFields(ACls, Holds, Nd.Elements, Nd.Fields);
         Nd.Holds:= Holds.ToArray;
       finally
         Holds.Free;
       end;
-      Nd.Counts:= ContainsText(NodeStr(ACls), '_AddRef');
+      var Declared: string:= NodeStr(ACls);
+      Nd.Counts:= ContainsText(Declared, '_AddRef');
+      for var Writer: TMatch in TRegEx.Matches(Declared, '\bwrite\s+(\w+)', [roIgnoreCase]) do Nd.Written:= Nd.Written + [LowerCase(Writer.Groups[1].Value)];
+      for var Field: string in Nd.Fields do FieldOwners.AddOrSetValue(Nd.NameLow.Split(['<'])[0] + '.' + Field.Split(['='])[0], True);
       Pt:= ANameN.StartPoint;
       Nd.UnitKey  := UnitKey;
       Nd.UnitDisp := UnitDisp;
@@ -6089,6 +6113,105 @@ var
       for I:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), Outer);
     end;
 
+    { 2.18: the interfaces whose fields a class sets in its constructor only, and to a parameter of it. Such an object is older than
+      its holder, so a ring of such fields alone cannot close. AFirst: the first class of this file in Nodes. }
+    procedure FindFixedFields(AFirst: Integer);
+    const
+      BY_PARAMETER = '|param';
+      TO_NIL       = '|nil';
+    var
+      Writes: TArray<string>; { class|field|how; no class when the object is named }
+      Handed: TStringList   ;
+
+      function ClassOfMethod(const AProc: TTSNode): string;  // dl:ok routine-nesting-depth@dd38 -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        Result:= '';
+        if AProc.IsNull then Exit;
+        var Name: string:= LowerCase(TRegEx.Replace(NodeStr(AProc.ChildByField('header').ChildByField('name')), '<[^<>]*>|\s', ''));
+        Name:= TRegEx.Replace(Name, '<[^<>]*>', '');
+        var Dot: Integer:= Name.LastIndexOf('.');
+        if Dot < 0 then Exit;
+        Name:= Name.Substring(0, Dot);
+        Result:= Name.Substring(Name.LastIndexOf('.') + 1);
+      end;
+
+      function IsParameterOfConstructor(const AProc, AValue: TTSNode): Boolean;  // dl:ok routine-nesting-depth@f0ff -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        if AProc.IsNull or (AValue.NodeType <> 'identifier') then Exit(False);
+        var Header: string:= NodeStr(AProc.ChildByField('header'));
+        Result:= StartsText('constructor', Header.Trim)
+          and TRegEx.IsMatch(Header, '[(;,]\s*((const|\[\w+\])\s+)*([\w\s,]*,\s*)?' + TRegEx.Escape(NodeStr(AValue)) + '\s*[,:;)]', [roIgnoreCase]);
+      end;
+
+      procedure Scan(const N, AProc: TTSNode);  // dl:ok routine-nesting-depth@6a75 -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        if N.IsNull then Exit;
+        if N.NodeType = 'assignment' then
+        begin
+          var Target: TTSNode:= N.ChildByField('lhs');
+          var Value: TTSNode:= N.ChildByField('rhs');
+          var Name: string:= LowerCase(NodeStr(Target));
+          var Owner: string:= '';
+          if Name.StartsWith('self.') then Name:= Name.Substring(Length('self.'));
+          if not Name.Contains('.') then Owner:= ClassOfMethod(AProc);
+          Name:= Name.Substring(Name.LastIndexOf('.') + 1);
+          var How: string:= '|other';
+          if SameText(NodeStr(Value), 'nil') then How:= TO_NIL
+          else if (Owner <> '') and IsParameterOfConstructor(AProc, Value) then How:= BY_PARAMETER;
+          Writes:= Writes + [Owner + '|' + Name + How];
+        end
+        else if N.NodeType = 'exprCall' then
+        begin
+          { Supports(X, IFoo, FFoo): a call may set what it is given, but a constructor only reads it }
+          var Arguments: TTSNode:= N.ChildByField('args');
+          if not Arguments.IsNull and not EndsText('.Create', NodeStr(N.ChildByField('entity'))) then
+            for var I: Integer:= 0 to Arguments.NamedChildCount - 1 do
+              if Arguments.NamedChild(I).NodeType = 'identifier' then Handed.Add(LowerCase(NodeStr(Arguments.NamedChild(I))));
+        end;
+        for var I: Integer:= 0 to N.NamedChildCount - 1 do Scan(N.NamedChild(I), if N.NodeType = 'defProc' then N else AProc);
+      end;
+
+      { AIsOwn: nothing outside this unit sets the field, so one that is never set holds nothing }
+      function IsFixed(const ANode: TCycNode; const AField: string; AIsOwn: Boolean): Boolean;  // dl:ok routine-nesting-depth@d8ed -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        Result:= False;
+        if Handed.IndexOf(AField) >= 0 then Exit;
+        Result:= AIsOwn;
+        var Name: string:= ANode.NameLow.Split(['<'])[0];
+        for var Write: string in Writes do
+        begin
+          var Part: TArray<string>:= Write.Split(['|']);
+          if (Part[1] <> AField) or Write.EndsWith(TO_NIL) then Continue;
+          { a method of another class of the unit that has the same field name sets its own }
+          if (Part[0] <> Name) and (Part[0] <> '') and FieldOwners.ContainsKey(Part[0] + '.' + AField) then Continue;
+          if (Part[0] <> Name) or not Write.EndsWith(BY_PARAMETER) then Exit(False);
+          Result:= True;
+        end;
+      end;
+
+    begin
+      if FieldOwners.Count = 0 then Exit;
+      Writes:= nil;
+      Handed:= TStringList.Create;
+      try
+        Handed.Sorted:= True;
+        Handed.Duplicates:= dupIgnore;
+        Scan(PF.Tree.RootNode, Default(TTSNode));
+        for var I: Integer:= AFirst to Nodes.Count - 1 do
+        begin
+          var Nd: TCycNode:= Nodes[I];
+          var Open: TArray<string>:= nil;
+          for var Pair: string in Nd.Fields do
+            if not IsFixed(Nd, Pair.Split(['='])[0], Pair.EndsWith(OWN_FIELD)) or MatchStr(Pair.Split(['='])[0], Nd.Written) then Open:= Open + [Pair.Split(['='])[1]];
+          for var Name: string in Nd.Holds do
+            if not MatchStr(Name, Open) then Nd.Fixed:= Nd.Fixed + [Name];
+          Nodes[I]:= Nd;
+        end;
+      finally
+        Handed.Free;
+      end;
+    end;
+
     { the unit's own name (the file name for a program or an include file) }
     procedure ReadUnitName;
     var
@@ -6121,7 +6244,10 @@ var
     if PF.Tree = nil then Exit;
     Src:= PF.Src;
     ReadUnitName;
+    FieldOwners.Clear;
+    var First: Integer:= Nodes.Count;
     Walk(PF.Tree.RootNode, '');
+    FindFixedFields(First);
   end; // ExtractFile
 
   { the interface AName means inside class ANode, as 'unit|name': its own unit, else the last used unit that declares it,
@@ -6181,7 +6307,25 @@ var
       if ResolveIntf(ANode, Own) = Id then Exit(True);
   end;
 
-  procedure BuildEdges;
+  function EdgeId(AFrom, ATo: Integer): Int64;
+  begin
+    Result:= Int64(AFrom) * Nodes.Count + ATo;
+  end;
+
+  { 2.18: IEnumerable, INotifyPropertyChanged: behind a field of an interface that many classes implement can be any of them, and
+    naming each pair of them as a ring is a guess. }
+  function HasManyClasses(const AImplementors: TList<Integer>): Boolean;
+  const
+    MANY = 3; { a class, one for the tests and one more still name the partner }
+  begin
+    if AImplementors.Count <= MANY then Exit(False);
+    var Names: TArray<string>:= nil;
+    for var I: Integer in AImplementors do
+      if not MatchStr(Nodes[I].NameLow, Names) then Names:= Names + [Nodes[I].NameLow];
+    Result:= Length(Names) > MANY;
+  end;
+
+  procedure BuildEdges;  // dl:ok deep-nesting@f4db -- REVIEWED 2027-01-01: FALSE318C: one more step in a walk over fields and interfaces; a split would only carry the same variables along
   var
     ImplBy : TObjectDictionary<string, TList<Integer>>; { resolved interface -> implementing classes }
     Targets: TList<Integer>                           ;
@@ -6213,22 +6357,22 @@ var
         Targets.Clear;
         for Nm in Nodes[I].Holds do
           { 2.8: a field of a root interface says nothing about the class behind it }
-          if (not MatchStr(Copy(Nm, LastDelimiter('.', Nm) + 1, MaxInt), ['iinterface', 'iunknown', 'idispatch'])) and not IsTreePart(Nodes[I], Nm) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
+          if (not MatchStr(Copy(Nm, LastDelimiter('.', Nm) + 1, MaxInt), ['iinterface', 'iunknown', 'idispatch'])) and not IsTreePart(Nodes[I], Nm) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst)
+            and not HasManyClasses(Lst) then
             for var B: Integer in Lst do
               { a self-reference is not a cycle; 2.11: nor is one to the same class in another copy of the unit (a version folder) }
               if (B <> I) and not (SameText(Nodes[B].Disp, Nodes[I].Disp) and SameText(Nodes[B].UnitDisp, Nodes[I].UnitDisp))
-                and not Targets.BinarySearch(B, At) then Targets.Insert(At, B);
+              then
+              begin
+                if not Targets.BinarySearch(B, At) then Targets.Insert(At, B);
+                if not MatchStr(Nm, Nodes[I].Fixed) then Later.AddOrSetValue(EdgeId(I, B), True);
+              end;
         Adj[I]:= Targets.ToArray;
       end;
     finally
       Targets.Free;
       ImplBy.Free;
     end;
-  end;
-
-  function EdgeId(AFrom, ATo: Integer): Int64;
-  begin
-    Result:= Int64(AFrom) * Nodes.Count + ATo;
   end;
 
   { ACycle: the classes in holding order, starting at the lowest one }
@@ -6272,11 +6416,11 @@ var
   begin
     for var A: Integer:= 0 to High(Adj) do
       for var B: Integer in Adj[A] do
-        if (B > A) and TArray.BinarySearch<Integer>(Adj[B], A, At) then Report([A, B]);
+        if (B > A) and TArray.BinarySearch<Integer>(Adj[B], A, At) and (Later.ContainsKey(EdgeId(A, B)) or Later.ContainsKey(EdgeId(B, A))) then Report([A, B]);
     for var A: Integer:= 0 to High(Adj) do
       for var B: Integer in Adj[A] do
       begin
-        if Covered.ContainsKey(EdgeId(A, B)) then Continue;
+        if Covered.ContainsKey(EdgeId(A, B)) or not Later.ContainsKey(EdgeId(A, B)) then Continue;
         Cyc:= CycShortestPath(Adj, B, A);
         if Length(Cyc) = 0 then Continue;
         Lead:= 0;
@@ -6293,6 +6437,8 @@ begin
   NodeIx   := TDictionary<string, Integer>.Create;
   UnitPath := TDictionary<string, string>.Create;
   IntfUnits:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
+  FieldOwners:= TDictionary<string, Boolean>.Create;
+  Later    := TDictionary<Int64, Boolean>.Create;
   Covered  := TDictionary<Int64, Boolean>.Create;
   try
     for Path in AFiles do
@@ -6309,6 +6455,8 @@ begin
     Result:= Findings.ToArray;
   finally
     Covered.Free;
+    Later.Free;
+    FieldOwners.Free;
     IntfUnits.Free;
     UnitPath.Free;
     NodeIx.Free;

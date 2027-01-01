@@ -137,6 +137,13 @@ Only the phases the run selects appear (`--rule <id>` runs fewer). `--quiet`, `-
 and `--format sarif` suppress the lines; the report on stdout and the findings are
 unchanged.
 
+## interface-reference-cycle (warning)
+
+Classes that hold each other through strong interface fields: under reference counting none of them is ever freed. A ring is reported when at least one of its
+fields can get its value after both objects exist. Since 2.18 a ring in which every field is set only in a constructor, from a parameter, is not reported (a
+decorator, an adapter, an iterator over a source: the object it gets is always older than itself), and a field of an interface that more than three classes
+implement (`IEnumerable<T>`, `INotifyPropertyChanged`) makes no ring: nobody can tell which of them stands behind it.
+
 ## Which drag-lint-lint.json a run uses
 
 `lint`, `lint-all` and `lint --project` take the FIRST config found, in this order:
