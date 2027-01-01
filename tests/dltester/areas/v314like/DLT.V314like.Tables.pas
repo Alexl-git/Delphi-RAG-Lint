@@ -400,12 +400,13 @@ begin
   Change(UNIT_A, '    procedure memASTATUSGetText', '    procedure memAAfterOpen(DataSet: TDataSet);' + NL + '    procedure memASTATUSGetText');
   Change(UNIT_A, '{$R *.dfm}' + NL, '{$R *.dfm}' + NL + NL + 'procedure TfrmMemA.memAAfterOpen(DataSet: TDataSet);' + NL + 'begin' + NL +
     '  Tag := memA.RecordCount + memAQTY.AsInteger;' + NL + 'end;' + NL);
-  VArgs := ['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS', '--apply'];
+  VArgs := ['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS'];
   if pView = 'none' then
     VArgs := VArgs + ['--view', 'none']
   else
     VArgs := VArgs + ['--to-view', pView];
-  VR := Like(VArgs);
+  TFile.WriteAllText(Path('chosen.txt'), SelectAll(Like(VArgs).StdOut)); // events of a dataset are never ticked
+  VR := Like(VArgs + ['--select', 'chosen.txt']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(TextOf(UNIT_B), 'Tag := memB.RecordCount + memBQTY.AsInteger;');
 end;

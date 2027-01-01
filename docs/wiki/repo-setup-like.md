@@ -47,7 +47,7 @@ follow code that fills a `TFDMemTable` at run time.
 
 With field names only the line gives the count, `field names only: 39 of the 57 fields of memParts are in memPick, which has 122`, and names
 fields of another class and other datasets that fit as well. Without `--to-dataset` the dataset of the target form with the most common
-names is taken; when two fit equally well the run is refused and names both.
+names is taken when it has at least half of them; when two fit equally well the run is refused and names both.
 
 ## What is taken over
 
