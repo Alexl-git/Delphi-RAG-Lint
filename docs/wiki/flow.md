@@ -24,7 +24,7 @@ component, such as `OnTimer`, names nothing. `--to` takes the same names.
 | `message` | `PostMessage`, `SendMessage` (and Notify, Timeout, Callback), `Perform` | the method declared `message <number>` in the class of the window |
 | `timer` | `Timer1.Enabled:= True`, `Timer1.Interval:= 500`, `SetTimer(Handle, 1, 500, nil)` | the `OnTimer` handler, from the form file or from code; the method for `WM_TIMER` |
 | `timer` | `SetTimer(0, 0, 500, @Tick)` | the procedure `Tick` (2.20) |
-| `timer` | `TfrmA.Create`, `Application.CreateForm` of a form with a timer that is on in the form file | its `OnTimer` handler, `medium`: code can switch the timer off before it runs (2.20) |
+| `timer` | `TfrmA.Create`, `Application.CreateForm` of a form with a timer that is on in the form file | its `OnTimer` handler, `medium`: code can switch the timer off before it runs; `low` when the constructor or `OnCreate` of the form does so (2.20) |
 | `event` | `FOnDone(Self)`, `Button1.OnClick(Self)`, `Button1.Click`, `Action1.Execute`, a method passed as an argument | the handlers assigned to it |
 | `form` | `TfrmA.Create`, `Application.CreateForm`, `Show`, `ShowModal`, `Visible:= True`, `Hide`, `Close`, `ModalResult:= mrOk`, `Free`, `Release` | `OnCreate`, `OnShow`, `OnActivate`, `OnCloseQuery`, `OnClose`, `OnHide`, `OnDestroy`, the destructor, and the form's own `DoShow`, `Loaded` and the like |
 | `thread` | `TWorker.Create(False)`, `Resume`, `Start`, `Synchronize`, `Queue` | `Execute`, the method that is handed over, `OnTerminate` |

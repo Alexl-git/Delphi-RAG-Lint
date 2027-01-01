@@ -10,10 +10,13 @@ type
   TfrmMain = class(TForm)
     tmrAuto: TTimer;
     tmrOff: TTimer;
+    tmrHeld: TTimer;
     btnGo: TButton;
     pbView: TPaintBox;
     procedure tmrAutoTimer(Sender: TObject);
     procedure tmrOffTimer(Sender: TObject);
+    procedure tmrHeldTimer(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
     procedure btnGoClick(Sender: TObject);
     procedure pbViewPaint(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -63,6 +66,16 @@ end;
 procedure TfrmMain.tmrOffTimer(Sender: TObject);
 begin
   LastStep;
+end;
+
+procedure TfrmMain.tmrHeldTimer(Sender: TObject);
+begin
+  Beep;
+end;
+
+procedure TfrmMain.FormCreate(Sender: TObject);
+begin
+  tmrHeld.Enabled:= False;
 end;
 
 procedure TfrmMain.WMTick(var Msg: TMessage);

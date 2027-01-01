@@ -4,6 +4,7 @@ object frmMain: TfrmMain
   Caption = 'Main'
   ClientHeight = 200
   ClientWidth = 300
+  OnCreate = FormCreate
   OnShow = FormShow
   object btnGo: TButton
     Left = 8
@@ -23,6 +24,9 @@ object frmMain: TfrmMain
   object tmrAuto: TTimer
     Interval = 500
     OnTimer = tmrAutoTimer
+  end
+  object tmrHeld: TTimer
+    OnTimer = tmrHeldTimer
   end
   object tmrOff: TTimer
     Enabled = False

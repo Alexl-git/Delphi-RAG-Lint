@@ -122,6 +122,8 @@ type
     FHasFields: Boolean;
     FStarts: TList<TBinding>;                                // every handler of a component, in the order of the index
     function FormOrigin(const ABinding: TBinding): TFlowOrigin;
+    function UsesOf(ARoutine: TPathRoutine): TObjectList<TTimerUse>;
+    function IsStoppedAtCreate(AClassId: Int64; const AComponent: string): Boolean;
     class procedure Put(AMap: TObjectDictionary<string, TList<TBinding>>; const AKey: string; const ABinding: TBinding); static;
     procedure LoadBindings;
     procedure LoadUnindexed;
@@ -313,6 +315,9 @@ const
   NOTE_NO_FORM = 'the form file of %s is not in the index, and no %s handler in code';
   FORM_ENDS: array[0..2] of string = ('Form', 'Frame', 'DataModule');
   NOTE_FORM_ON = 'on in the form file: runs unless code switches it off';
+  NOTE_FORM_STOPPED = 'on in the form file, but the form switches it off when it is made';
+  E_CREATE = 'OnCreate';
+  M_CREATE = 'Create';
   NOTE_ON = 'on in the form file';
   NOTE_FORM_OFF = 'off in the form file';
   NOTE_IN_CODE = 'assigned in code';
@@ -665,6 +670,36 @@ begin
   Result.Note:= if LTimer.Enabled and (LTimer.Interval > 0) then NOTE_ON else NOTE_FORM_OFF;
 end;
 
+{ The constructor of the form or its OnCreate handler switches the timer off and not on again. }
+function TFlowEvents.IsStoppedAtCreate(AClassId: Int64; const AComponent: string): Boolean;
+var
+  LMember: TFlowMember;
+  LRoutine: TPathRoutine;
+  LList: TList<TBinding>;
+begin
+  Result:= False;
+  var LIds: TArray<Int64>:= nil;
+  if FScope.FindMember(AClassId, M_CREATE, LMember) then LIds:= [LMember.Id];
+  if FBindings.TryGetValue(KEY_ROOT + LowerCase(E_CREATE), LList) then
+    for var LBinding: TBinding in LList do
+      if FScope.DescendsFrom(AClassId, LBinding.RootClass) then LIds:= LIds + [LBinding.TargetId];
+  for var LId: Int64 in LIds do
+  begin
+    if not FPaths.Find(LId, LRoutine) then Continue;
+    var LUses: TObjectList<TTimerUse>:= UsesOf(LRoutine);
+    try
+      for var LUse: TTimerUse in LUses do
+        if SameText(LUse.Part.Name, AComponent) then
+        begin
+          if LUse.Starts then Exit(False);
+          Result:= Result or LUse.Stops;
+        end;
+    finally
+      LUses.Free;
+    end;
+  end;
+end;
+
 procedure TFlowEvents.AddFormTimers(AClassId: Int64; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
 begin
   var LSeen: TArray<string>:= nil;
@@ -684,7 +719,8 @@ begin
       LLink.Time:= ftDelayed;
       LLink.Via:= Format(VIA_FORM_TIMER, [ABase.Via, LBinding.Component]);
       LLink.DelayMs:= LTimer.Interval;
-      AddList(LLink, [LBinding.TargetId], fcMedium, NOTE_FORM_ON, ALinks);
+      if IsStoppedAtCreate(AClassId, LBinding.Component) then AddList(LLink, [LBinding.TargetId], fcLow, NOTE_FORM_STOPPED, ALinks)
+      else AddList(LLink, [LBinding.TargetId], fcMedium, NOTE_FORM_ON, ALinks);
     end;
 end;
 
@@ -1199,12 +1235,13 @@ begin
   AddList(LLink, LIds, fcLow, NOTE_BY_NAME, ALinks);
 end;
 
-procedure TFlowEvents.AddTimers(ARoutine: TPathRoutine; const ABase: TFlowBase; ALinks: TList<TFlowLink>);
+{ What a routine does with each timer. The caller frees the list. }
+function TFlowEvents.UsesOf(ARoutine: TPathRoutine): TObjectList<TTimerUse>;
 var
   LProperty: string;
   LPart: TPart;
 begin
-  var LUses: TObjectList<TTimerUse>:= TObjectList<TTimerUse>.Create(True);
+  Result:= TObjectList<TTimerUse>.Create(True);
   var LNodes: TList<TTSNode>:= TList<TTSNode>.Create;
   try
     V210Collect(FPaths.Body(ARoutine), V210_ASSIGN, LNodes);
@@ -1212,20 +1249,28 @@ begin
     begin
       if not TimerAt(ARoutine, LNode.ChildByField(V210_F_LHS), LProperty, LPart) or FPaths.IsDead(ARoutine, LNode) then Continue;
       var LUse: TTimerUse:= nil;
-      for var LOld: TTimerUse in LUses do
+      for var LOld: TTimerUse in Result do
         if (LOld.Part.Known = LPart.Known) and (LOld.Part.OwnerId = LPart.OwnerId) and
           SameText(if LPart.Known then LOld.Part.Name else LOld.Part.Shown, if LPart.Known then LPart.Name else LPart.Shown) then LUse:= LOld;
       if LUse = nil then
       begin
         LUse:= TTimerUse.Create;
         LUse.Part:= LPart;
-        LUses.Add(LUse);
+        Result.Add(LUse);
       end;
       Take(ARoutine, LUse, LProperty, LNode);
     end;
-    for var LUse: TTimerUse in LUses do AddTimer(ARoutine, LUse, ABase, ALinks);
   finally
     LNodes.Free;
+  end;
+end;
+
+procedure TFlowEvents.AddTimers(ARoutine: TPathRoutine; const ABase: TFlowBase; ALinks: TList<TFlowLink>);
+begin
+  var LUses: TObjectList<TTimerUse>:= UsesOf(ARoutine);
+  try
+    for var LUse: TTimerUse in LUses do AddTimer(ARoutine, LUse, ABase, ALinks);
+  finally
     LUses.Free;
   end;
 end;

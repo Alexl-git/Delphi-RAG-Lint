@@ -58,7 +58,7 @@ const
   F_FROM = '--from';
   F_TO = '--to';
 
-  CASES: array[0..35] of TLinkCase = (
+  CASES: array[0..36] of TLinkCase = (
     { SetTimer with a callback: one line, sure }
     (Id: 'callback'; Flag: F_FROM; Name: P + 'StartTick'; Depth: '1'; Must: '(?m)^  timer   SetTimer after 250 ms -> uPump\.TickProc  uPump\.pas:\d+  \[line \d+\](  \.\.)?\r?$'; MustNot: '\?|passed as a callback'),
     (Id: 'callback_plain'; Flag: F_FROM; Name: P + 'StartTickNamed'; Depth: '1'; Must: 'timer   SetTimer after 250 ms -> uPump\.TickProc '; MustNot: '\?|passed as a callback'),
@@ -78,6 +78,7 @@ const
     (Id: 'keep_number_param'; Flag: F_FROM; Name: M + 'PostParam'; Depth: '1'; Must: '-> \?  .*\(the message number is only known at run time\)'; MustNot: 'medium|WMTick'),
     { a timer that is on in the form file }
     (Id: 'form_timer'; Flag: F_FROM; Name: 'uMain.OpenMain'; Depth: '1'; Must: '(?m)^  timer   Create / tmrAuto after 500 ms -> uMain\.TfrmMain\.tmrAutoTimer .*  medium  \(on in the form file'; MustNot: 'tmrOff|\?'),
+    (Id: 'form_timer_held'; Flag: F_FROM; Name: 'uMain.OpenMain'; Depth: '1'; Must: '(?s)candidates, not sure:.*tmrHeldTimer .*  low  \(on in the form file, but the form switches it off when it is made\)'; MustNot: 'tmrHeldTimer .*medium'),
     (Id: 'program_timer'; Flag: F_FROM; Name: 'LinksDemo'; Depth: '1'; Must: 'timer   CreateForm / tmrAuto after 500 ms -> uMain\.TfrmMain\.tmrAutoTimer '; MustNot: 'tmrOff'),
     { a component event as the start }
     (Id: 'from_component'; Flag: F_FROM; Name: 'tmrAuto'; Depth: '6'; Must: '(?s)^timer   TfrmMain\.tmrAuto\.OnTimer after 500 ms  uMain\.dfm:\d+  \(on in the form file\) runs\r?\nuMain\.TfrmMain\.tmrAutoTimer .*WMTick .*tmrOffTimer .*TfrmMain\.LastStep '; MustNot: 'not found'),
