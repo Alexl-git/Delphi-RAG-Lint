@@ -37,7 +37,7 @@ folder: every missing source file is listed at once, nothing is copied.
 
 The setup and the Win64 zip hold the same end-user programs: drag-lint.exe (64-bit), drag-lint-config, drag-lint-switch, drag-lint-open, drag-lint-view, dl-console + console-commands.json, dl-project-setup, drag_lint_graph, ConvRulesEditor, dl-field-repo (+std), and the data modules with `modules\x86\dl-data-paradox.exe` as a 32-bit program. People without Delphi 13 or without a loadable BPL (Delphi 5) work with DL this way, without IDE and AI. The pack reads the engine (64) and the Paradox module (32) bitness from the finished zip; `DLT.T4e4.ReleasePackPayloadGuard` checks the set (program by program) and the bitness checks. `DragLintGraphViewer.exe` is the older 32-bit viewer that `drag_lint_graph.exe` replaces (the plugin tries both names, `drag_lint_graph.exe` first); it is not shipped. None of these programs needs a DLL beyond the engine folder and the Windows system set.
 
-## 3. Two steps that stay manual (they depend on live state)
+## 3. Steps that stay manual (they depend on live state)
 
 - **`-OldCopyDir` order (gap 6).** `tools\reparse-libraries.ps1 -OldCopyDir <dir>` copies every
   project DB, including `-wal` and `-shm`. A DB that another session is indexing right now (a
@@ -46,6 +46,13 @@ The setup and the Win64 zip hold the same end-user programs: drag-lint.exe (64-b
 - **Keep the explain base (gap 7).** No `explain-<ver>-base.txt` survives between releases (the accept
   folders are deleted). Copy the base of the release you ship into the next lane folder
   (as `explain-<ver>-base.txt`) before the accept folders go.
+- **Old library backups.** Each re-parse leaves a pair of old libraries beside the live ones (`library-Win32` / `Win64`
+  `*.sqlite.before-*`, about 9 GB). When the check after the re-parse is green, keep the newest pair only:
+  `tools\reparse-libraries.ps1 -PruneBackups -DryRun` lists what stays and what goes, and
+  `-PruneBackups -ReleaseCheck <report>` deletes. It refuses (exit 6) unless the last line of the report is
+  `REPARSE ACCEPTANCE: PASS` or `RENEW DONE` and the report is newer than the newest backup.
+- **Start of the battery.** Start it with `tools\release\start-detached.ps1 -File <battery script> -Log <file>`, not with
+  `Start-Process -RedirectStandardOutput`: that one keeps the output of the freeze script open until the battery ends.
 
 ## 4. Never
 

@@ -1,7 +1,7 @@
 unit DLT.Hyg.Temp;
 
 /// <summary>Pins DLT.Temp (PLAN-dltester-temp-hygiene-and-progress section 1): one run
-/// root, per-test folders deleted on PASS and on FAIL, DLTESTER_KEEP_TEMP keeping failed
+/// root, per-test folders deleted on PASS, those of a FAIL kept, DLTESTER_KEEP_TEMP=0 deleting failed
 /// tests only, the run end deleting the root, the crashed-run sweep and the TEMP redirect.</summary>
 /// <remarks>Replaces no PowerShell runner (harness self-test, DTEST-HYG 1.66). Category hyg.
 /// Each test builds a PRIVATE TDLTempRun under its own TDLTemp.NewTestDir folder, so the
@@ -23,9 +23,9 @@ type
     [Test] procedure NewTestDirIsUnderRunRootWork;
     /// <summary>A test-scope folder is deleted when its test passes.</summary>
     [Test] procedure LeaveTestDeletesOnPass;
-    /// <summary>A test-scope folder is deleted when its test fails (no KEEP_TEMP).</summary>
+    /// <summary>A test-scope folder is deleted when its test fails and nothing is to be kept (DLTESTER_KEEP_TEMP=0).</summary>
     [Test] procedure LeaveTestDeletesOnFail;
-    /// <summary>KEEP_TEMP keeps the failed test's folder and deletes the passed test's.</summary>
+    /// <summary>Keeping is on: it keeps the failed test's folder and deletes the passed test's.</summary>
     [Test] procedure KeepFailedKeepsOnlyFailedTests;
     /// <summary>A folder made outside a test (SetupFixture) survives the fixture's tests and dies with the fixture.</summary>
     [Test] procedure FixtureScopeOutlivesTestsOnly;
@@ -48,6 +48,22 @@ type
     /// <summary>DeleteTree removes a tree whose paths pass MAX_PATH (an npm node_modules under a long run root; HYGFIX-168)
     /// and a read-only file in it: it returns True and the folder is gone.</summary>
     [Test] procedure DeleteTreeRemovesOverMaxPathTree;
+    /// <summary>A junction inside the tree, and a junction given as the tree, is taken away; the files behind it stay.</summary>
+    [Test] procedure DeleteTreeNeverFollowsAJunction;
+    /// <summary>The root that holds the folder of a red test is not swept by a later run, however old it is. CONTROL: without a red test it is gone at once.</summary>
+    [Test] procedure KeptRootIsNotSwept;
+    /// <summary>A folder a test gives back: gone when the test ends green, still there when it ends red; the same for a fixture. Given back
+    /// outside both, or from outside the run root, the caller deletes it himself.</summary>
+    /// <param name="pFixture">True = in the fixture's own set-up and tear-down.</param>
+    [Test]
+    [TestCase('Test', 'False')]
+    [TestCase('Fixture', 'True')]
+    procedure DroppedFolderWaitsForTheVerdict(pFixture: Boolean);
+    /// <summary>A folder made in a red test and never given back stays; one made in a green test lives until the run ends.</summary>
+    [Test] procedure ForgottenFolderOfRedTestStays;
+    /// <summary>The base folder is never in the user temp folder, whichever variable names it, also below it, in 8.3 form or in other
+    /// letters; CONTROL: any other folder is taken as it is, also one whose name only begins like the user temp folder.</summary>
+    [Test] procedure BaseIsNeverInUserTemp;
   end;
 
   /// <summary>TDLTemp.EnsureDir under a concurrent create (INTFIX-167).</summary>
@@ -79,9 +95,9 @@ type
   [Category('hyg')]
   THygUndeletedTests = class
   public
-    /// <summary>TDLWorkDir.Drop of a folder something still pins (here: the process cwd in a
-    /// subfolder) reports it -- the note names the folder and what is left in it, the run total
-    /// grows; released, the same Drop deletes it and reports nothing (positive control).
+    /// <summary>A green test's folder that something still pins (here: the process cwd in a
+    /// subfolder) is reported -- the note names the folder and what is left in it, the run total
+    /// grows; released, the run end deletes it and reports nothing (positive control).
     /// 1.66 TAILS166-D: Drop used to fail silently (TDirectory.Delete never raises).</summary>
     [Test] procedure DropReportsHeldFolder;
     /// <summary>A results-line message carries the undeleted notes after the DUnitX message;
@@ -103,6 +119,7 @@ uses
   DRagLint.Project.Settings,
   DRagLint.Core.DirWalk,
   DLT.Paths,
+  DLT.Process,
   DLT.Temp,
   DLT.WorkDir,
   DLT.RunLogger;
@@ -304,6 +321,125 @@ begin
   CloseHandle(H);
   Assert.IsTrue(TDLTemp.DeleteTree(Top), 'DeleteTree result');
   Assert.IsFalse(TDirectory.Exists(Top), 'folder gone');
+end;
+
+procedure THygTempTests.DeleteTreeNeverFollowsAJunction;
+const
+  JUNCTION_MS = 30_000;
+begin
+  var Top: string:= TDLTemp.NewTestDir('HygTemp', 'junction');
+  var Other: string:= TPath.Combine(Top, 'other');
+  var Tree: string:= TPath.Combine(Top, 'tree\sub');
+  TDirectory.CreateDirectory(Other);
+  TDirectory.CreateDirectory(Tree);
+  var Mine: string:= TPath.Combine(Other, 'not-ours.txt');
+  TFile.WriteAllText(Mine, 'x');
+  for var Link: string in [TPath.Combine(Tree, 'link'), TPath.Combine(Top, 'link')] do
+  begin
+    var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', 'mklink', '/J', Link, Other], Top, JUNCTION_MS);
+    Assert.IsTrue(TFile.Exists(TPath.Combine(Link, 'not-ours.txt')), 'premise: a junction; ' + R.Both);
+  end;
+  Assert.IsTrue(TDLTemp.DeleteTree(TPath.Combine(Top, 'tree')), 'the tree is gone');
+  Assert.IsTrue(TFile.Exists(Mine), 'the file behind a junction in the tree');
+  Assert.IsTrue(TDLTemp.DeleteTree(TPath.Combine(Top, 'link')), 'the junction is gone');
+  Assert.IsFalse(TDirectory.Exists(TPath.Combine(Top, 'link')), 'the junction is gone');
+  Assert.IsTrue(TFile.Exists(Mine), 'the file behind a junction that was the tree');
+end;
+
+procedure THygTempTests.DroppedFolderWaitsForTheVerdict(pFixture: Boolean);
+begin
+  var R: TDLTempRun:= PrivateRun(True);
+  try
+    for var Red: Boolean in [False, True] do
+    begin
+      R.EnterFixture;
+      if not pFixture then R.EnterTest;
+      var D: string:= TPath.Combine(R.Root, 'work\dropped' + Ord(Red).ToString);
+      TDirectory.CreateDirectory(TPath.Combine(D, 'sub'));
+      Assert.IsFalse(R.GivenBack(D), 'still in use');
+      Assert.IsTrue(R.DropLater(D), 'taken over');
+      Assert.IsTrue(R.GivenBack(D), 'given back');
+      Assert.IsTrue(R.DropLater(TPath.Combine(D, 'sub')), 'a part of it too');
+      Assert.IsTrue(TDirectory.Exists(D), 'there until the verdict');
+      if not pFixture then R.LeaveTest(Red);
+      R.LeaveFixture(Red);
+      Assert.AreEqual(Red, TDirectory.Exists(D), 'after the verdict');
+    end;
+    Assert.AreEqual(1, Integer(Length(R.Kept)), 'one folder, not its part: ' + string.Join(' ', R.Kept));
+    Assert.IsFalse(R.DropLater(TPath.Combine(R.Root, 'work\late')), 'no test and no fixture runs');
+    R.EnterTest;
+    Assert.IsFalse(R.DropLater(R.Base), 'not under work\');
+    R.LeaveTest(False);
+    R.EndRun;
+    Assert.IsTrue(TDirectory.Exists(R.Kept[0]), 'the red one stays after the run');
+    Assert.IsTrue(TDirectory.Exists(R.Base), 'the base stays');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.ForgottenFolderOfRedTestStays;
+begin
+  var R: TDLTempRun:= PrivateRun(True);
+  try
+    var Dirs: TArray<string>:= nil;
+    for var Red: Boolean in [False, True] do
+    begin
+      R.EnterTest;
+      Dirs:= Dirs + [TPath.Combine(R.Root, 'work\made' + Ord(Red).ToString)];
+      TDirectory.CreateDirectory(Dirs[High(Dirs)]);
+      R.NoteMade(Dirs[High(Dirs)]);
+      R.LeaveTest(Red);
+    end;
+    Assert.IsTrue(TDirectory.Exists(Dirs[0]), 'a later test may still use it');
+    R.EndRun;
+    Assert.IsFalse(TDirectory.Exists(Dirs[0]), 'green: gone with the run');
+    Assert.IsTrue(TDirectory.Exists(Dirs[1]), 'red: stays');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.BaseIsNeverInUserTemp;
+var
+  Buf: array[0..MAX_PATH] of Char;
+begin
+  var User: string:= TDLTemp.UserTemp;
+  Assert.EndsWith('\Temp', User, 'premise');
+  var Own: string:= ExtractFileDrive(ParamStr(0)) + DLT_OWN_TEMP + '\dltester';
+  var N: Cardinal:= GetShortPathName(PChar(User), Buf, Length(Buf));
+  for var Bad: string in [User, User + '\', User.ToUpper, User + '\a\not there', Copy(string(Buf), 1, N)] do
+  begin
+    Assert.AreEqual(Own, TDLTemp.BaseFor('', Bad), 'TEMP ' + Bad);
+    Assert.AreEqual(Own, TDLTemp.BaseFor(Bad, Bad), 'DLTESTER_TEMP ' + Bad);
+  end;
+  Assert.AreEqual(Own, TDLTemp.BaseFor('', ''), 'TEMP is not set');
+  var Mine: string:= TDLTemp.NewTestDir('HygTemp', 'base');
+  Assert.AreEqual(Mine, TDLTemp.BaseFor(Mine, User), 'control: DLTESTER_TEMP elsewhere');
+  Assert.AreEqual(Mine + '\dltester', TDLTemp.BaseFor('', Mine), 'control: TEMP elsewhere');
+  Assert.AreEqual(User + 'X\dltester', TDLTemp.BaseFor('', User + 'X'), 'control: a neighbour');
+end;
+
+procedure THygTempTests.KeptRootIsNotSwept;
+begin
+  var Base: string:= TDLTemp.NewTestDir('HygTemp', 'keptsweep');
+  for var Red: Boolean in [True, False] do
+  begin
+    var R: TDLTempRun:= TDLTempRun.Create(Base, if Red then '20261201-000000-' + IntToStr(DeadPid) else '20261201-000001-' + IntToStr(DeadPid), True);
+    try
+      R.EnterTest;
+      var D: string:= R.NewTestDir('TFix', 'Kept');
+      R.LeaveTest(Red);
+      R.EndRun;
+      Assert.AreEqual(Red, TDirectory.Exists(D), 'after the run');
+      Assert.AreEqual(Red, TDirectory.Exists(R.Root), 'the root after the run');
+      if Red then TDirectory.SetCreationTime(R.Root, Now - TWO_HOURS);
+      Assert.AreEqual(0, TDLTemp.SweepStale(Base, STALE_SEC), 'a later run sweeps nothing');
+      Assert.AreEqual(Red, TDirectory.Exists(D), 'after the sweep');
+    finally
+      R.Free;
+    end;
+  end;
 end;
 
 procedure THygTempTests.RunRootIsLongPathForShortBase;
@@ -543,30 +679,35 @@ end;
 
 procedure THygUndeletedTests.DropReportsHeldFolder;
 begin
-  TDLTemp.Run.TakeUndeleted; { notes of earlier tests are theirs, not this test's }
-  var Dir: string:= TDLWorkDir.New('hyg-drop-held');
-  var Pinned: string:= TPath.Combine(Dir, 'pinned');
-  TDirectory.CreateDirectory(Pinned);
-  TFile.WriteAllText(TPath.Combine(Pinned, 'x.sqlite'), 'x');
-  { An in-process open file does not keep its folder on this platform (the delete goes through);
-    the process cwd does -- the shape a straggler leaves when it sits in a work folder. }
-  var OldCwd: string:= GetCurrentDir;
-  Assert.IsTrue(SetCurrentDir(Pinned), 'precondition: cwd into the folder');
+  var R: TDLTempRun:= PrivateRun(True);
   try
-    var TotalBefore: Integer:= TDLTemp.Run.UndeletedTotal;
-    TDLWorkDir.Drop(Dir);
-    Assert.IsTrue(TDirectory.Exists(Dir), 'precondition: the pinned folder survives the delete');
-    var Notes: TArray<string>:= TDLTemp.Run.TakeUndeleted;
-    Assert.AreEqual(1, Integer(Length(Notes)), 'Drop must report the folder it could not delete');
-    Assert.Contains(Notes[0], Dir, 'the note names the folder');
-    Assert.Contains(Notes[0], 'pinned', 'the note names what is left in it');
-    Assert.AreEqual(TotalBefore + 1, TDLTemp.Run.UndeletedTotal, 'the run total counts it');
+    R.EnterTest;
+    var Dir: string:= R.NewTestDir('TFix', 'held');
+    var Pinned: string:= TPath.Combine(Dir, 'pinned');
+    TDirectory.CreateDirectory(Pinned);
+    TFile.WriteAllText(TPath.Combine(Pinned, 'x.sqlite'), 'x');
+    { An in-process open file does not keep its folder on this platform (the delete goes through);
+      the process cwd does -- the shape a straggler leaves when it sits in a work folder. }
+    var OldCwd: string:= GetCurrentDir;
+    Assert.IsTrue(SetCurrentDir(Pinned), 'precondition: cwd into the folder');
+    try
+      Assert.IsTrue(R.DropLater(Dir), 'given back twice is given back once');
+      R.LeaveTest(False);
+      Assert.IsTrue(TDirectory.Exists(Dir), 'precondition: the pinned folder survives the delete');
+      var Notes: TArray<string>:= R.TakeUndeleted;
+      Assert.AreEqual(1, Integer(Length(Notes)), 'the folder that could not be deleted is reported, once');
+      Assert.Contains(Notes[0], Dir, 'the note names the folder');
+      Assert.Contains(Notes[0], 'pinned', 'the note names what is left in it');
+      Assert.AreEqual(1, R.UndeletedTotal, 'the run total counts it');
+    finally
+      SetCurrentDir(OldCwd);
+    end;
+    R.EndRun;
+    Assert.IsFalse(TDirectory.Exists(R.Root), 'released: the run end deletes it');
+    Assert.AreEqual(0, Integer(Length(R.TakeUndeleted)), 'and reports nothing');
   finally
-    SetCurrentDir(OldCwd);  // dl:ok ignored-must-use-result@aae9 -- restores the tester's cwd in a finally; it existed a moment ago
+    R.Free;
   end;
-  TDLWorkDir.Drop(Dir);
-  Assert.IsFalse(TDirectory.Exists(Dir), 'released: Drop deletes the folder');
-  Assert.AreEqual(0, Integer(Length(TDLTemp.Run.TakeUndeleted)), 'a successful Drop reports nothing');
 end;
 
 procedure THygUndeletedTests.ResultMessageCarriesUndeleted;

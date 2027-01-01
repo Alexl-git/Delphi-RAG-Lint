@@ -4,8 +4,8 @@ unit DLT.WorkDir;
 /// TEMP-growth guard is structural (PLAN-DTEST 3.3 DLTest.WorkDir).</summary>
 /// <remarks>Root = &lt;DLT.Temp run root&gt;\work (since DTEST-HYG, 1.66; was
 /// %TEMP%\dltester-&lt;pid&gt;): the run end deletes it with the run root, so a folder a
-/// fixture forgets to Drop never outlives the run. DLTESTER_KEEP_TEMP=1 (DLT.Temp) keeps
-/// only failed tests' TDLTemp.NewTestDir folders. Thread-safe.</remarks>
+/// fixture forgets to Drop never outlives the run. The folders of a failed test or fixture stay
+/// (DLT.Temp). Thread-safe.</remarks>
 
 interface
 
@@ -17,11 +17,12 @@ type
     /// <param name="pTag">A short readable name (fixture / test); made unique by a GUID suffix.</param>
     /// <returns>The absolute path; the folder exists.</returns>
     class function New(const pTag: string): string;
-    /// <summary>Removes a folder made by New; a folder it cannot remove is REPORTED, never raised:
+    /// <summary>Gives back a folder made by New. Inside a test or a fixture it is deleted when that ends green and stays when it is
+    /// red, so the files of a failed test can be read; a caller that needs it gone at once calls TDLTemp.DeleteTree. Elsewhere it is removed now; a folder it cannot remove is REPORTED, never raised:
     /// TDLTemp.Run.NoteUndeleted names it and what is left in it (ErrOutput at once, and the current
     /// test's results line via DLT.RunLogger).</summary>
     /// <param name="pDir">The folder; '' or a missing folder is ignored.</param>
-    /// <remarks>One attempt, no retry wait (the run end deletes the root again). What keeps a folder:
+    /// <remarks>Few attempts (the run end deletes the root again). What keeps a folder:
     /// a process cwd inside it or a file another process holds (measured 2026-12-04, Windows 11
     /// build 26300: an open handle of THIS Delphi process did not stop the delete).</remarks>
     class procedure Drop(const pDir: string);
@@ -72,13 +73,13 @@ class function TDLWorkDir.New(const pTag: string): string;
 begin
   Result:= TPath.Combine(Root, pTag + '-' + UniqueTag);
   TDirectory.CreateDirectory(Result);
+  TDLTemp.Run.NoteMade(Result);
 end;
 
 class procedure TDLWorkDir.Drop(const pDir: string);
 begin
-  if (pDir = '') or not TDirectory.Exists(pDir) then Exit;
-  { TDirectory.Delete skips what it cannot delete and never raises: the folder still being there is
-    the only sign. Report it (results line + ErrOutput), never fail the test; the run end retries. }
+  if (pDir = '') or not TDirectory.Exists(pDir) or TDLTemp.Run.DropLater(pDir) then Exit;
+  { Report what cannot be deleted (results line + ErrOutput), never fail the test; the run end retries. }
   if not TDLTemp.DeleteTree(pDir, 1) then
     TDLTemp.Run.NoteUndeleted(pDir + ' -- left: ' + TDLTemp.Remnant(pDir));
 end;
