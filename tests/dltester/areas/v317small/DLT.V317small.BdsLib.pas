@@ -19,7 +19,7 @@ type
     FStudio: string;
     FOldFixture: string;
     FRun: string;
-    procedure WriteUnit(const pFolder, pName: string);
+    class procedure WriteUnit(const pFolder, pName: string); static;
     function IndexLibrary(const pPlatform, pSearchPath: string): string;
     function FilesNamed(const pDb, pFileName: string): string;
   public
@@ -68,7 +68,7 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLTV317BdsLibTest.WriteUnit(const pFolder, pName: string);
+class procedure TDLTV317BdsLibTest.WriteUnit(const pFolder, pName: string);
 begin
   TDirectory.CreateDirectory(pFolder);
   TFile.WriteAllText(TPath.Combine(pFolder, pName + '.pas'), Format(UNIT_TEXT, [pName, pName, pName]), TEncoding.ASCII);
