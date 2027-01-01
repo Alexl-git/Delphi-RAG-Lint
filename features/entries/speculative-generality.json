@@ -8,7 +8,7 @@
   "summary": "Project rule, OFF by default: an interface with one implementor or a class with one direct descendant in the index (G-59)",
   "intro": "Read this to see what speculative-generality reports, why a heir outside the index is not seen, and how to review a finding. It runs in lint-all and lint-project over a project index.",
   "help": {
-    "what": "`speculative-generality` is a project rule, off by default, run by `drag-lint lint-all` and lint-project: it reports an interface with one implementor, or a class with one direct descendant, in the index. A heir that lives outside the index is seen only with `--companion-db`, so review a finding before you merge the types. An empty heir in another unit that code only casts to (the way to a protected method) and the pair `TCustomBox` / `TBox` that publishes properties are not reported (2.18).",
+    "what": "`speculative-generality` is a project rule, off by default, run by `drag-lint lint-all` and lint-project: it reports an interface with one implementor, or a class with one direct descendant, in the index. A heir that lives outside the index is seen only with `--companion-db`, so review a finding before you merge the types. An empty heir in another unit that code only casts to (the way to a protected method) and the pair `TCustomBox` / `TBox` that publishes properties are not reported (2.18), nor are a class laid out for C++ code and a class whose only heir is a stand-in of a test.",
     "when": "Use it to find abstraction that was added in case it was needed and has only one user; it is a hint for a design review, not an error.",
     "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule speculative-generality\n...\\src\\core\\DRagLint.Core.Interfaces.pas line 354  [hint] speculative-generality: Speculative generality: interface DRagLint.Core.Interf...\n...\\src\\sql\\DRagLint.FieldRepo.DbProvider.pas line 236  [hint] speculative-generality: Speculative generality: interface DRagLint.FieldRep...\n```\n\nprints each single-implementor interface and single-descendant class with the unit and line (15 for this project); mark a deliberate one with a `dl:ok` review comment.",
     "flags": "`--rule speculative-generality` runs the rule although it is off by default; `--companion-db <db>` (repeatable, 2.10) names the index of the test program, so that a test double there counts as a heir; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report."
@@ -38,7 +38,7 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "by": "ENGINE",
     "build": "2.17.0",
     "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
