@@ -44,7 +44,7 @@ answer says how many there are and how many are marked.
 | `property` | the property, the column of the repository or the constant |
 | `item` | the number in a list, or among the texts of a routine; empty when the text has a name |
 | `max_length` | the longest text the origin can hold: 40 for the label of a field. A guide for the translation |
-| `note` | what a translator should know: whose text it replaces, which forms show it too, and what must stay as it is: `keep %s, %d`. `%%` is one percent sign and stays doubled |
+| `note` | what a translator should know: whose text it replaces, which forms show it too, and what must stay as it is: `keep %s, %d`. `%%` is one percent sign and stays doubled. `50%discount` alone is a percentage before a word and has no such note |
 | `text_hash` | changes when the text changes |
 
 A text that Excel would change when it opens the file (`=Price`, `007`, `3/4`, `Sept 5`) has one apostrophe in front.

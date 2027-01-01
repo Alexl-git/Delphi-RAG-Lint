@@ -73,6 +73,8 @@ type
     [Test] procedure Accelerators;
     /// <summary>Longer than the origin, another number of lines, other blanks at the ends, another width: taken with a warning.</summary>
     [Test] procedure Warnings;
+    /// <summary>"50%discount" is a percentage before a word and no placeholder; every real placeholder is checked as before.</summary>
+    [Test] procedure PercentBeforeAWord;
     /// <summary>A question mark the text does not have is a lost letter when the file does not say how it is stored.</summary>
     [Test] procedure LostLetters;
   end;
@@ -313,6 +315,23 @@ begin
   Assert.AreEqual('', string.Join('|', Judge('a'#13#10'b', 'a'#10'b').Warnings), 'the kind of line end does not count');
   Assert.Contains(string.Join('|', Judge('Total: ', 'Summe:').Warnings), 'blanks');
   Assert.Contains(string.Join('|', Judge('%.2f', '%.1f').Warnings), '%.2f');
+end;
+
+procedure TDLV318RulesTest.PercentBeforeAWord;
+begin
+  Assert.AreEqual('', Judge('50%discount', '50 % Rabatt').Refusal);
+  Assert.AreEqual('', Judge('50%discount', '50%duurder').Refusal);
+  Assert.Contains(string.Join('|', Judge('50%discount', '50 % Rabatt').Warnings), '%d', 'the translator can look');
+  Assert.AreEqual('', string.Join('|', Judge('50%discount', '50%duurder').Warnings));
+  { controls }
+  Assert.Contains(Judge('50%discount', '%s Rabatt').Refusal, '%s');
+  Assert.Contains(Judge('50%discount for %s', '50 % Rabatt auf %s').Refusal, 'is missing', 'Format reads this text');
+  Assert.Contains(Judge('50%discount, 10%% off', '50 % Rabatt, 10%% weniger').Refusal, '%d is missing', 'Format reads this text');
+  Assert.Contains(Judge('%discount', 'Rabatt').Refusal, '%d is missing');
+  Assert.Contains(Judge('0%d pieces', 'Teile').Refusal, '%d is missing');
+  Assert.Contains(Judge('Nr 5%s', 'Nr 5').Refusal, '%s is missing');
+  Assert.Contains(Judge('5%1:sizes', '5').Refusal, '%1:s is missing');
+  Assert.Contains(Judge('100%% of it', '100% davon').Refusal, 'write %%');
 end;
 
 procedure TDLV318RulesTest.LostLetters;

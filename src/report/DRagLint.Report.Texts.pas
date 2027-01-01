@@ -208,7 +208,8 @@ uses
   System.RegularExpressions,
   DRagLint.Core.Encoding,
   DRagLint.Core.NameRegEx,
-  DRagLint.Parser.SecretMask;
+  DRagLint.Parser.SecretMask,
+  DRagLint.Report.TextsRules;
 
 const
   HASH_MARK = 'h';
@@ -372,9 +373,13 @@ end;
 function Placeholders(const pText: string): string;
 begin
   var Marks: TArray<string>:= nil;
+  var IsFormat:= False;
   for var Match in TRegEx.Matches(pText, '%%|%(\d+:)?-?(\d+|\*)?(\.(\d+|\*))?[sdnfgmpxueSDNFGMPXUE]') do
+  begin
     Marks:= Marks + [Match.Value];
-  Result:= string.Join(', ', Marks);
+    IsFormat:= IsFormat or not IsPercentBeforeWord(pText, Match.Index - 1);
+  end;
+  Result:= if IsFormat then string.Join(', ', Marks) else '';
 end;
 
 { ---------- the table ---------- }

@@ -276,6 +276,13 @@ begin
   finally
     Texts.Free;
   end;
+  Texts:= FormTexts('Caption = ''50%discount''|Hint = ''50%discount for %s''');
+  try
+    Assert.AreEqual('', Texts.Items[1].Note, 'a percentage before a word');
+    Assert.AreEqual('keep %d, %s', Texts.Items[2].Note);
+  finally
+    Texts.Free;
+  end;
 end;
 
 { ---------- the place of a text without a name ---------- }

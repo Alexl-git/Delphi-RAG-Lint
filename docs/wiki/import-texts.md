@@ -52,7 +52,7 @@ A refused row is named with its row number as Excel counts, the reason and the t
 | something like a password | it is not repeated in the answer or the report. A word with digits that stands in the text, `(BLOBS=1?)`, may stand in the translation |
 
 Only a warning: the `&` is missing, the translation is longer than the origin can hold, it has another number of lines or other blanks at the
-ends, another width (`%.1f` for `%.2f`), or the text probably is none for the user.
+ends, another width (`%.1f` for `%.2f`), the `%d` of a text like `50%discount` is not there, or the text probably is none for the user.
 
 A whole file is refused (exit code 2, nothing is written) when it is a workbook, its letters are stored in a code page of Windows, a column is
 missing, or fewer than half of its rows belong to this program.

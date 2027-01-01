@@ -34,9 +34,18 @@ type
 /// <remarks>Pure. Placeholders are compared by the argument they take and its type, so their order is free when they are numbered.</remarks>
 function JudgeTranslation(const pText: TTranslationToJudge): TTranslationVerdict;
 
+/// <summary>Is a percent sign the one of a percentage that a word follows without a blank: `50%discount`?</summary>
+/// <param name="pText">The text.</param>
+/// <param name="pStart">0-based position of the sign.</param>
+/// <returns>True = a digit stands before it and a word of three letters or more behind it. Format would read a placeholder there, so this
+/// counts only in a text without any other placeholder and without `%%`.</returns>
+/// <remarks>Pure.</remarks>
+function IsPercentBeforeWord(const pText: string; pStart: Integer): Boolean;
+
 implementation
 
 uses
+  System.Character,
   System.Generics.Collections,
   System.RegularExpressions,
   System.SysUtils,
@@ -63,6 +72,15 @@ const
   PERCENT = '%';
   TYPE_LETTERS = 'deufgnmpsx';
   STAR = '*';
+
+function IsPercentBeforeWord(const pText: string; pStart: Integer): Boolean;
+const
+  SHORTEST_WORD = 3;
+begin
+  Result:= (pStart > 0) and CharInSet(pText.Chars[pStart - 1], ['0'..'9']) and (pStart + SHORTEST_WORD < pText.Length);
+  for var I:= 1 to SHORTEST_WORD do
+    Result:= Result and pText.Chars[pStart + I].IsLetter;
+end;
 
 { Reads digits from pPos on, or a star. }
 function NumberAt(const pText: string; var pPos: Integer): string;
@@ -200,12 +218,33 @@ begin
   end;
 end;
 
+{ The placeholders of a text without those of `50%discount`. }
+function WithoutPercentages(const pText: string; const pMarks: TArray<TPlaceholder>): TArray<TPlaceholder>;
+begin
+  Result:= nil;
+  for var Mark in pMarks do
+    if not IsPercentBeforeWord(pText, Mark.Start) then
+      Result:= Result + [Mark];
+end;
+
+{ `50%discount` alone: nothing says that Format reads this text. The translator is told when the sign does not come back. }
+procedure DropPercentages(const pText: TTranslationToJudge; var pFrom, pInto: TFormatText; var pWarnings: TArray<string>);
+begin
+  if (pFrom.Marks = nil) or (pFrom.Doubled > 0) or (WithoutPercentages(pText.Source, pFrom.Marks) <> nil) then
+    Exit;
+  if KindsOf(pFrom.Marks) <> KindsOf(pInto.Marks) then
+    pWarnings:= pWarnings + [Format('%s is taken for a percentage before a word; when the program puts a value there, it must stay', [pFrom.Marks[0].Sign])];
+  pFrom.Marks:= nil;
+  pInto.Marks:= WithoutPercentages(pText.Translation, pInto.Marks);
+end;
+
 { The values Format puts in must be the same ones; pWarnings gets another width or precision. }
 function FormatProblem(const pText: TTranslationToJudge; var pWarnings: TArray<string>): string;
 begin
   Result:= '';
   var From:= ReadFormat(pText.Source);
   var Into:= ReadFormat(pText.Translation);
+  DropPercentages(pText, From, Into, pWarnings);
   if (From.Marks = nil) and (Into.Marks <> nil) then
     Exit(Format('%s would be a placeholder, and the text has none: put a blank behind %%', [Into.Marks[0].Sign]));
   var Missing:= '';
