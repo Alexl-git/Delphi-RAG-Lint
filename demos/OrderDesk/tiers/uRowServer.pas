@@ -33,7 +33,6 @@ implementation
 
 uses
   System.Classes,
-  System.NetEncoding,
   IdSocketHandle,
   FireDAC.Comp.Client,
   uOrderDeskProtocol,
@@ -78,16 +77,12 @@ begin
   try
     Handler:= TRowHandler.Create(Connection);
     Reply:= TMemoryStream.Create;
-    Handler.User:= TNetEncoding.URL.Decode(pRequest.RawHeaders.Values[HEADER_USER]);
-    Handler.Lock:= pRequest.RawHeaders.Values[HEADER_LOCK];
     pRequest.PostStream.Position:= 0;
     Status:= Handler.Handle(pTable, pAction, pRequest.PostStream, Reply);
     if Status = HTTP_OK then
     begin
       Reply.Position:= 0;
       pResponse.ContentType:= MIME_ROW;
-      if pAction = ACTION_EDIT then
-        pResponse.CustomHeaders.Values[HEADER_LOCK]:= Handler.Lock;
       { the response frees the stream after sending it }
       pResponse.ContentStream:= Reply;
       Reply:= nil;

@@ -9865,8 +9865,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> [--client-dir <folder>] [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--list-delete] [--row-lock] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.14: without --client-dir only the server units are written; --list-delete gives the server units List(filter, values, rows) and Delete(object) through unit uMicServerListService; a unit that has them keeps them; 2.17: --row-lock gives them the lock on one record too (LoadForEdit, SaveLocked, SaveAndRelease, Renew, Release, ForceRelease, Locks) through unit uMicServerLockService and writes dl_row_lock.sql, the table of the locks, which you run once in your database (Firebird 4); a table without a key gets no lock; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> [--client-dir <folder>] [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--list-delete] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.14: without --client-dir only the server units are written; --list-delete gives the server units List(filter, values, rows) and Delete(object) through unit uMicServerListService; a unit that has them keeps them; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
           "name": "--repo",
@@ -9957,11 +9957,6 @@
         {
           "name": "--list-delete",
           "help": "2.14: the _SERVER units get List(filter, values, rows) and Delete(object) through the class TMicServerListService and the interface IListDataService (unit uMicServerListService, written when absent). List takes the text behind FROM with parameters; Delete looks at the key columns only. Each call is one transaction. A unit that has them keeps them in later runs without the option; update-orm brings new columns into them.",
-          "kind": "switch"
-        },
-        {
-          "name": "--row-lock",
-          "help": "2.17: the _SERVER units get a lock on one record through the class TMicServerLockService and the interface ILockDataService (unit uMicServerLockService, written when absent), and List and Delete with it. LoadForEdit locks and loads, SaveLocked saves and renews, SaveAndRelease is Save and Exit, Release is Cancel, ForceRelease is for an admin when the station is gone. Save and Delete refuse a record another user has. Writes dl_row_lock.sql, the table of the locks: run it once in your database (Firebird 4 or later). A table without a key gets no lock and is named. A unit that has it keeps it in later runs without the option.",
           "kind": "switch"
         },
         {
@@ -14934,6 +14929,68 @@
           "alternatives": [
             ["--json"],
             ["--format"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "export-texts",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-texts",
+      "title": "export-texts",
+      "about": "Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays",
+      "wikiPage": "export-texts",
+      "usage": "export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]",
+      "summary": "every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)\nColumns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.\nkey names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.\nno_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.\nA form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.\nA text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.\nNot read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).\nExit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project whose own units and forms are read; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "help": "read every Delphi file below a folder instead of a project.",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--repo",
+          "arg": "<repository>",
+          "help": "also the texts of this field repository; it is opened read-only.",
+          "kind": "value"
+        },
+        {
+          "name": "--output",
+          "arg": "<file.csv>",
+          "help": "write to a file (UTF-8 with byte order mark) instead of stdout; a file of the project is refused.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--separator",
+          "arg": "comma|semicolon|tab",
+          "help": "what stands between the cells; comma without it.",
+          "kind": "enum",
+          "values": ["comma", "semicolon", "tab"]
+        },
+        {
+          "name": "--skip-marked",
+          "help": "leave out the texts that probably are none for the user.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--root"]
           ]
         }
       ]

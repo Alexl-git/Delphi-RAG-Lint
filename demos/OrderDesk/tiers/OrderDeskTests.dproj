@@ -51,7 +51,6 @@
         <DCCReference Include="server\uMicThreadStorage.PAS"/>
         <DCCReference Include="server\uMicServerDataService.PAS"/>
         <DCCReference Include="server\uMicServerListService.PAS"/>
-        <DCCReference Include="server\uMicServerLockService.PAS"/>
         <DCCReference Include="server\uCUSTOMER_SERVER.PAS"/>
         <DCCReference Include="server\uORDERS_SERVER.PAS"/>
         <DCCReference Include="server\uORDER_ITEM_SERVER.PAS"/>
@@ -67,7 +66,6 @@
         <DCCReference Include="tests\Test.ServerLoad.ORDER_ITEM.pas"/>
         <DCCReference Include="Test.RowHandler.pas"/>
         <DCCReference Include="Test.ListDelete.pas"/>
-        <DCCReference Include="Test.RowLock.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

@@ -11,7 +11,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo update-orm` with an index keeps a unit of your own that runs code when the program starts (initialization, finalization, class constructor) and names it; it was taken out.
 - `repo runtime-sources` and `repo field-usage` with `--project` also find an index that stands beside the project (`_D-RAG\<project>.sqlite`) when no settings file names it.
 
-## v2.17.0 -- unreleased
+## v2.17.0 -- 2026-12-31
+
+### Translation
+- **`export-texts` writes every text a program can show into one table that Excel opens**: captions, hints and lists of the forms (text and binary, inherited forms, frames, components of other makers), labels, long labels, captions and value texts of the field repository, and the texts in the code. Each text has its place, a key that stays when other texts change, and a hash that shows later that it was changed itself. Names of fields, SQL, fonts and settings are marked, not hidden; passwords are masked in every column, also when only the name beside them says that they are one. A password under a name that says nothing is not recognised: look through the table before you send it to somebody. The note names what must stay in a translation (`keep %s, %d`). Read-only, without an index, nothing is sent anywhere. Page: docs/wiki/export-texts.md.
 
 ### Command line
 - **An empty value is refused**, for example `--members ""`: exit code 3 (`repo` commands 1), and the message names the option. Before, the empty value was dropped and the option behind it became the value. `--enable ""` and `--disable ""` still mean none.
@@ -40,10 +43,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unit-missing-from-uses` knows the values of an enumeration inside a class, and a `with` statement in the initialization part.
 - `stat-gated-destructive` no longer joins a file check with a deletion in another anonymous method. `double-free`: `TryGetValue` of a library class refills the variable.
 - `thread-not-waited-for` (off by default) knows a list of threads that is waited for. It now also reports a thread that waits without a limit for another program.
+
 ### Field repository
-- **A lock on one record (`repo gen-dataservice --row-lock`).** While one user edits a record, another can read it but not save it, and reads who has it. The lock ends with Save and
-  Exit, with Cancel, or by itself after 15 minutes without a sign of life; an admin can remove it when your program or the database knows that the station is gone. Records that belong to the
-  locked one stay free. You run `dl_row_lock.sql` once, which creates one table. Firebird 4 or later. Without the option the generated units are the same as before. The demo `OrderDesk\tiers` uses it.
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
 - **`repo runtime-sources`** reads each unit in its own code (UTF-8 with or without BOM, ANSI): names, right side and kind of a place were wrong or empty when letters
   outside ASCII stood before it or in its names.

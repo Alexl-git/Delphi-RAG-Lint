@@ -98,7 +98,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..33] of TSelfParsing = (
+  SELF_PARSING: array[0..34] of TSelfParsing = (
     (Verb: 'run-order'; Rel: 'src\cli\DRagLint.CLI.RunOrder.pas'; ConstName: 'RUN_ORDER_FLAG_NAMES'; TypeName: 'TRunOrderFlag'; MinCount: 8),
     (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
@@ -111,6 +111,7 @@ const
     (Verb: 'map-report'; Rel: 'src\cli\DRagLint.CLI.MapReport.pas'; ConstName: 'MAP_REPORT_FLAG_NAMES'; TypeName: 'TMapReportFlag'; MinCount: 4),
     (Verb: 'component-report'; Rel: 'src\cli\DRagLint.CLI.ComponentReport.pas'; ConstName: 'COMPONENT_REPORT_FLAG_NAMES'; TypeName: 'TComponentReportFlag'; MinCount: 12),
     (Verb: 'font-report'; Rel: 'src\cli\DRagLint.CLI.FontReport.pas'; ConstName: 'FONT_REPORT_FLAG_NAMES'; TypeName: 'TFontReportFlag'; MinCount: 6),
+    (Verb: 'export-texts'; Rel: 'src\cli\DRagLint.CLI.ExportTexts.pas'; ConstName: 'EXPORT_TEXTS_FLAG_NAMES'; TypeName: 'TExportTextsFlag'; MinCount: 6),
     (Verb: 'codemap'; Rel: 'src\cli\DRagLint.CLI.CodeMap.pas'; ConstName: 'CODE_MAP_FLAG_NAMES'; TypeName: 'TCodeMapFlag'; MinCount: 10),
     (Verb: 'form-check'; Rel: 'src\cli\DRagLint.CLI.FormCheck.pas'; ConstName: 'FORM_CHECK_FLAG_NAMES'; TypeName: 'TFormCheckFlag'; MinCount: 6),
     (Verb: 'format-method'; Rel: 'src\cli\DRagLint.CLI.FormatMethod.pas'; ConstName: 'FORMAT_METHOD_FLAG_NAMES'; TypeName: 'TFormatMethodFlag'; MinCount: 12),
@@ -162,17 +163,17 @@ function RepoVerbFlagExempt: TArray<TRepoExempt>;
 begin
   SetLength(Result, REPO_EXEMPT_VERBS);
   Result[0].Verb:= 'gen-orm';
-  Result[0].Flags:= ['--new-key-reply', '--list-delete', '--row-lock', '--legacy-exit-codes', '--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[0].Flags:= ['--new-key-reply', '--list-delete', '--legacy-exit-codes', '--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[1].Verb:= 'gen-dataservice';
   Result[1].Flags:= ['--legacy-exit-codes', '--fix-callers', '--include-edited', '--overwrite-edited', '--tests-dir'];
   Result[2].Verb:= 'update-orm';
-  Result[2].Flags:= ['--row-lock', '--fix-callers', '--include-edited', '--tests-dir'];
+  Result[2].Flags:= ['--fix-callers', '--include-edited', '--tests-dir'];
   Result[3].Verb:= 'upgrade-orm-headers';
-  Result[3].Flags:= ['--new-key-reply', '--list-delete', '--row-lock', '--legacy-exit-codes', '--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[3].Flags:= ['--new-key-reply', '--list-delete', '--legacy-exit-codes', '--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[4].Verb:= 'adopt-regions';
-  Result[4].Flags:= ['--new-key-reply', '--list-delete', '--row-lock', '--legacy-exit-codes', '--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
+  Result[4].Flags:= ['--new-key-reply', '--list-delete', '--legacy-exit-codes', '--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
   Result[5].Verb:= 'gen-orm-tests';
-  Result[5].Flags:= ['--new-key-reply', '--list-delete', '--row-lock', '--legacy-exit-codes', '--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest',
+  Result[5].Flags:= ['--new-key-reply', '--list-delete', '--legacy-exit-codes', '--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest',
     '--overwrite-edited', '--run-dir', '--save', '--save-form', '--server-dir', '--timestamp-bind'];
 end;
 

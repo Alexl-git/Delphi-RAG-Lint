@@ -392,7 +392,6 @@ type
     FNewKeyRefusal: string;
     { 2.14: List and Delete in the _SERVER unit; the unit that declares IThreadStorage, '' = the one of the table of names }
     FListService: Boolean;
-    FLockService: Boolean;
     FStorageUnit: string;
     procedure SetForm(pValue: TOrmFormOptions);
     function NewKeyField: TOrmField;
@@ -466,7 +465,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmStreamForm.OrmPublicText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure FinishUses(pUnit: TStrings; pLockNames: Boolean = False);
+    procedure FinishUses(pUnit: TStrings);
     { the key strings of a _CLIENT unit: parameter list, arguments from the object / the parameters, log format }
     /// <summary><!-- drag-lint:auto sum -->the key strings of a _CLIENT unit: parameter
     /// list, arguments from the object / the parameters, log format</summary>
@@ -1452,21 +1451,11 @@ type
     property NewKeyRefusal: string read FNewKeyRefusal write FNewKeyRefusal;
     /// <summary>2.14: GenerateNewServerObject derives the service from TMicServerListService, which adds List and Delete.</summary>
     property ListService: Boolean read FListService write FListService;
-    /// <summary>2.17: GenerateNewServerObject derives the service from TMicServerLockService: the lock on a record, List and Delete. A table without
-    /// a key gets List and Delete only.</summary>
-    property LockService: Boolean read FLockService write FLockService;
     /// <summary>2.14: the unit the generated text takes IThreadStorage from (OrmStorageUnit); '' = IuMicObject.</summary>
     property StorageUnit: string read FStorageUnit write FStorageUnit;
     /// <summary>2.14: writes the unit uMicServerListService, its uses clauses computed like those of every unit.</summary>
     /// <param name="pOut">Receives the lines; not cleared.</param>
     procedure GenerateListUnit(pOut: TStringList);
-    /// <summary>2.17: writes the unit uMicServerLockService, its uses clauses computed like those of every unit.</summary>
-    /// <param name="pOut">Receives the lines; not cleared.</param>
-    procedure GenerateLockUnit(pOut: TStringList);
-    /// <summary>2.17: whether the repository knows a key of a table.</summary>
-    /// <param name="pTable">The table as the repository names it.</param>
-    /// <returns>False when a record of it cannot be locked.</returns>
-    function TableHasKey(const pTable: string): Boolean;
     /// <summary>2.12: the routines of a data service that stand outside the regions and are not those the generator writes now: the key
     /// text and the key parameters of a _CLIENT unit, NextID and the sequence of a _SERVER unit.</summary>
     /// <param name="pFile">Full path of the unit, for the message.</param>
@@ -2072,7 +2061,6 @@ uses
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmFile,
   DRagLint.FieldRepo.OrmListService,
-  DRagLint.FieldRepo.OrmLockService,
   DRagLint.FieldRepo.OrmBlocks,
   DRagLint.FieldRepo.OrmNewKey,  // dl:unit DRagLint.FieldRepo.OrmNewKey accepted -- the id of the region belongs to the unit that inserts it; the generator fills it
   DRagLint.FieldRepo.OrmPublicBase,
@@ -5211,8 +5199,7 @@ begin
   Result:= TRegEx.Replace(pText.Replace(STPicture, 'TMemoryStream'), '(\.CopyFrom\([\w.&]+), 0\);', '$1);');
 end;
 
-{ pLockNames: the unit is uMicServerLockService, which names more of the RTL than every other template }
-procedure TOrmGenerator.FinishUses(pUnit: TStrings; pLockNames: Boolean);
+procedure TOrmGenerator.FinishUses(pUnit: TStrings);
 var
   Map: TOrmUnitMap;
   Text: string;
@@ -5231,9 +5218,6 @@ begin
   end;
   Map:= UnitMap;
   try
-    if pLockNames then
-      for var I: Integer:= 0 to High(ORM_LOCK_NAMES) do
-        Map.AddOrSetValue(ORM_LOCK_NAMES[I, 0], ORM_LOCK_NAMES[I, 1]);
     pUnit.Text:= OrmComputeUses(pUnit.Text, BoundResolver(), Map);
   finally
     Map.Free;
@@ -5255,24 +5239,11 @@ begin
   FinishUses(pOut);
 end;
 
-procedure TOrmGenerator.GenerateLockUnit(pOut: TStringList);
-begin
-  GenerateLockServiceUnit(pOut);
-  FinishUses(pOut, {pLockNames=}True);
-end;
-
-function TOrmGenerator.TableHasKey(const pTable: string): Boolean;
-begin
-  LoadTable(pTable);
-  Result:= FKeyFields.Count > 0;
-end;
-
 { v159 ORMGEN2 S4: a thin _SERVER unit -- the per-table overrides of TMicServerDataService, each body a region }
 procedure TOrmGenerator.GenerateThinServerObject(const pTable: string; pOut: TStringList);
 var
   TableId: string;
   Code: TStringList;
-  WithList: Boolean;
 
   procedure Method(const pHeader, pRegion: string);
   begin
@@ -5293,7 +5264,6 @@ begin
   UseFreshParamNames;
   UseFreshFieldNames;
   FThin:= True;
-  WithList:= FListService or FLockService;
   Code:= TStringList.Create;
   try
     pOut.Add(Format('unit u%s_SERVER;', [TableId]));
@@ -5301,9 +5271,7 @@ begin
     pOut.Add(Format('// %s SERVER-side data service: IDataService<Imc%s> through FireDAC on TMicServerDataService', [TableId, TableId]));
     pOut.Add('// (uMicServerDataService), which owns the connection, the transactions, the logging and the');
     pOut.Add('// Load / Save / NextID flow. This unit holds the per-table parts only.');
-    if FLockService then
-      pOut.Add('// The lock on a record, List and Delete come from ' + ORM_LOCK_CLASS + ' (' + ORM_LOCK_UNIT + ').')
-    else if FListService then
+    if FListService then
       pOut.Add('// List and Delete come from ' + ORM_LIST_CLASS + ' (' + ORM_LIST_UNIT + ').');
     pOut.Add('');
     pOut.Add('interface');
@@ -5313,11 +5281,8 @@ begin
     { 2.12: NextID of the base class knows a sequence by its name only and is not virtual, so the class names its interface again }
     var OwnNextId: Boolean:= not FHasGenerator and Assigned(FIdentityField);
     { 2.14: IListDataService has NextID too }
-    var Again: string:= if not OwnNextId then '' else Format(if WithList then ', IDataService<Imc%s>, ' + ORM_LIST_INTERFACE + '<Imc%0:s>' else ', IDataService<Imc%s>', [TableId]);
-    if OwnNextId and FLockService then
-      Again:= Again + ', ' + ORM_LOCK_INTERFACE + '<Imc' + TableId + '>';
-    var Base: string:= if FLockService then ORM_LOCK_CLASS else if FListService then ORM_LIST_CLASS else ORM_SERVER_BASE_CLASS;
-    pOut.Add(Format('  TDataService_%s_SERVER = class(%s<Imc%s>%s)', [TableId, Base, TableId, Again]));
+    var Again: string:= if not OwnNextId then '' else Format(if FListService then ', IDataService<Imc%s>, ' + ORM_LIST_INTERFACE + '<Imc%0:s>' else ', IDataService<Imc%s>', [TableId]);
+    pOut.Add(Format('  TDataService_%s_SERVER = class(%s<Imc%s>%s)', [TableId, if FListService then ORM_LIST_CLASS else ORM_SERVER_BASE_CLASS, TableId, Again]));
     pOut.Add('  protected');
     pOut.Add('    procedure PrepareLoadSql; override;');
     pOut.Add('    procedure PrepareSaveSql; override;');
@@ -5325,7 +5290,7 @@ begin
     pOut.Add(Format('    procedure ReadRow(const Obj: Imc%s); override;', [TableId]));
     pOut.Add(Format('    procedure SaveKeys(const Obj: Imc%s); override;', [TableId]));
     pOut.Add(Format('    procedure WriteParams(const Obj: Imc%s); override;', [TableId]));
-    if WithList then
+    if FListService then
       pOut.Add(Format('    function NewRow: Imc%s; override;', [TableId]));
     pOut.Add('  public');
     pOut.Add('    /// <summary>The service on a thread storage; Spring4D injects both.</summary>');
@@ -5349,7 +5314,7 @@ begin
     Method(Format('ReadRow(const Obj: Imc%s)', [TableId]), '8');
     Method(Format('SaveKeys(const Obj: Imc%s)', [TableId]), '9K');
     Method(Format('WriteParams(const Obj: Imc%s)', [TableId]), '9');
-    if WithList then
+    if FListService then
     begin
       pOut.Add(Format('function TDataService_%s_SERVER.NewRow: Imc%s;', [TableId, TableId]));
       pOut.Add('begin');
@@ -7032,7 +6997,7 @@ var
   M: TMatch;
 begin
   { v159 ORMGEN2 S4: a thin service unit declares no field; its base class has the v2 names }
-  FThin:= TRegEx.IsMatch(pText, '(?i)\bclass\s*\(\s*(' + ORM_SERVER_BASE_CLASS + '|' + ORM_LIST_CLASS + '|' + ORM_LOCK_CLASS + '|' + ORM_CLIENT_BASE_CLASS + ')\s*<');
+  FThin:= TRegEx.IsMatch(pText, '(?i)\bclass\s*\(\s*(' + ORM_SERVER_BASE_CLASS + '|' + ORM_LIST_CLASS + '|' + ORM_CLIENT_BASE_CLASS + ')\s*<');
   for I:= Low(FParamNames) to High(FParamNames) do
   begin
     M:= TRegEx.Match(pText, PARAM_HEADER_PATTERNS[I]);
@@ -7456,7 +7421,6 @@ begin
   Result:= True;
   var Code: string:= CodeOnly(pText);
   FListService:= OrmHasListService(pText);
-  FLockService:= OrmHasLockService(pText);
   if FListService or TRegEx.IsMatch(Code, '(?i)\bclass\s*\(\s*' + ORM_SERVER_BASE_CLASS + '\s*<') then
     GenerateThinServerObject(pTable, pOut)
   else if TRegEx.IsMatch(Code, '(?i)\bTDataService_\w+_CLIENT\s*=\s*class\b') then
@@ -7530,13 +7494,13 @@ begin
   end;
 end;
 
-{ ofoNewKey, ofoListDelete, ofoRowLock and the labels are no stream form: the rest of the generator asks whether FForm is empty }
+{ ofoNewKey, ofoListDelete and the labels are no stream form: the rest of the generator asks whether FForm is empty }
 procedure TOrmGenerator.SetForm(pValue: TOrmFormOptions);
 begin
   FNewKeyWanted:= ofoNewKey in pValue;
   FLabelForm:= pValue * [ofoFieldLabels, ofoNoFieldLabels];
   FWithLabels:= ofoFieldLabels in pValue;
-  FForm:= pValue - [ofoNewKey, ofoListDelete, ofoRowLock, ofoFieldLabels, ofoNoFieldLabels];
+  FForm:= pValue - [ofoNewKey, ofoListDelete, ofoFieldLabels, ofoNoFieldLabels];
 end;
 
 function TOrmGenerator.NewKeyColumn: string;

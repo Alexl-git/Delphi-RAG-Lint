@@ -784,10 +784,9 @@ begin
   Writeln('  drag-lint repo gen-orm-tests  (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--apply [--no-backup]]   (2.10: --stream-form both adds the MStreams test; 1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip ' +
     '(WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project''s uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints ''add to project: <file>'' per new unit; ''skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...'' and ''skipped <file>: no SERVER Load test: <why>'' (no key, or a key that is not an integer / string). Exit ' +
     '1 without --tests-dir <existing folder> or for an unknown table.)');
-  Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> [--client-dir <folder>] [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--list-delete] [--row-lock] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a ' +
-    'method changed by hand is kept and named; 2.14: without --client-dir only the server units are written; --list-delete gives the server units List(filter, values, rows) and Delete(object) through unit uMicServerListService; a unit that has them keeps them; 2.17: --row-lock gives them the lock on one record too (LoadForEdit, SaveLocked, SaveAndRelease, Renew, Release, ForceRelease, Locks) through unit uMicServerLockService and writes dl_row_lock.sql, the table of the locks, which you run once in your database (Firebird 4); a table without a key gets no lock; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + ' +
-    'u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema ' +
-    '9, 1.67) is never generated.');
+  Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> [--client-dir <folder>] [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--list-delete] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by ' +
+    'hand is kept and named; 2.14: without --client-dir only the server units are written; --list-delete gives the server units List(filter, values, rows) and Delete(object) through unit uMicServerListService; a unit that has them keeps them; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a ' +
+    'customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
   Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--undo] [--apply]   (schema 1 .. 14 -> 15: 15 adds DL_FIELDS_INFO.LONG_LABEL and SENSITIVE (repo long-label, repo sensitive, 2.15); 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, ' +
     'DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ' +
     'ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-15 file prints already at schema 15; the rows of every table are counted before and after, a difference writes nothing; --undo takes a schema-15 file back to schema 14 for a drag-lint before 2.15 and says how many long labels and marks get lost, dry run unless --apply, <repo>.before-undo-<yyyymmdd-hhnnss>.txt first; no other command changes the schema of a file)');
@@ -1118,6 +1117,15 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+  Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
+  Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
+  Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
+  Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+  Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+  Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
+  Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+  Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
   Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)');
   Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
@@ -2886,10 +2894,9 @@ begin
     Writeln('  drag-lint repo gen-orm-tests  (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--apply [--no-backup]]   (2.10: --stream-form both adds the MStreams test; 1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip ' +
     '(WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project''s uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints ''add to project: <file>'' per new unit; ''skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...'' and ''skipped <file>: no SERVER Load test: <why>'' (no key, or a key that is not an integer / string). Exit ' +
     '1 without --tests-dir <existing folder> or for an unknown table.)');
-    Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> [--client-dir <folder>] [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--list-delete] [--row-lock] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a ' +
-    'method changed by hand is kept and named; 2.14: without --client-dir only the server units are written; --list-delete gives the server units List(filter, values, rows) and Delete(object) through unit uMicServerListService; a unit that has them keeps them; 2.17: --row-lock gives them the lock on one record too (LoadForEdit, SaveLocked, SaveAndRelease, Renew, Release, ForceRelease, Locks) through unit uMicServerLockService and writes dl_row_lock.sql, the table of the locks, which you run once in your database (Firebird 4); a table without a key gets no lock; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + ' +
-    'u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema ' +
-    '9, 1.67) is never generated.');
+    Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> [--client-dir <folder>] [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--list-delete] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by ' +
+    'hand is kept and named; 2.14: without --client-dir only the server units are written; --list-delete gives the server units List(filter, values, rows) and Delete(object) through unit uMicServerListService; a unit that has them keeps them; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a ' +
+    'customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
     Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--undo] [--apply]   (schema 1 .. 14 -> 15: 15 adds DL_FIELDS_INFO.LONG_LABEL and SENSITIVE (repo long-label, repo sensitive, 2.15); 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, ' +
     'DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ' +
     'ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-15 file prints already at schema 15; the rows of every table are counted before and after, a difference writes nothing; --undo takes a schema-15 file back to schema 14 for a drag-lint before 2.15 and says how many long labels and marks get lost, dry run unless --apply, <repo>.before-undo-<yyyymmdd-hhnnss>.txt first; no other command changes the schema of a file)');
@@ -3276,6 +3283,19 @@ begin
     Writeln('                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other');
     Writeln('                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.');
     Writeln('                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'export-texts' then
+  begin
+    Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+    Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
+    Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
+    Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
+    Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+    Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+    Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
+    Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+    Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'font-replace' then
@@ -3792,6 +3812,8 @@ begin
       '--library-db'];
   if pName = 'export' then
     Result := ['--db', '--format', '--output', '--output-dir', '--open'];
+  if pName = 'export-texts' then
+    Result := ['--project', '--root', '--repo', '--output', '--separator', '--skip-marked'];
   if pName = 'extract-interface' then
     Result := ['--preview-json', '--class', '--members', '--name', '--own-unit', '--reparent-interfaced[=norefcount]',
       '--retype-consumer', '--plan', '--apply', '--project', '--db', '--no-backup',
@@ -4029,20 +4051,20 @@ begin
       '--code-dir', '--library-db', '--stream-form', '--base-units', '--begin-end', '--field-labels',
       '--field-events', '--domain-bind', '--save', '--run-dir', '--no-manifest', '--server-dir',
       '--client-dir', '--save-form', '--timestamp-bind', '--new-key-reply', '--clean-uses', '--list-delete',
-      '--overwrite-edited', '--legacy-exit-codes', '--fix-callers', '--row-lock', '--undo', '--from',
-      '--to', '--stats', '--depth', '--unit', '--datamodule', '--dry-run',
-      '--unit-file', '--tests-dir', '--project-dfms', '--dataset', '--direction', '--form',
-      '--view', '--kinds', '--field-marks', '--event-sides', '--include-edited', '--safe-path',
-      '--rename', '--order', '--hook', '--backup-dir', '--backup-name', '--max-rows',
-      '--verify', '--to-bytetag', '--map', '--skip', '--other-connection', '--event',
-      '--from-column', '--to-column', '--list', '--keep', '--set', '--derive',
-      '--mode', '--impl', '--tables', '--field', '--server-unit', '--explain',
-      '--fail-on', '--change', '--max-places', '--html', '--charset', '--size',
-      '--source', '--seed-dir', '--plan-dir', '--target', '--for-swap', '--backup-manifest',
-      '--discard', '--via-modules', '--phase', '--constraints-late', '--none-record', '--to-dataset',
-      '--to-view', '--offers-only', '--from-repository', '--to-server', '--targets', '--server-project',
-      '--before', '--after', '--run', '--names', '--columns', '--header-hints',
-      '--property', '--only-status', '--include-agree', '--absent-votes', '--per-field'];
+      '--overwrite-edited', '--legacy-exit-codes', '--fix-callers', '--undo', '--from', '--to',
+      '--stats', '--depth', '--unit', '--datamodule', '--dry-run', '--unit-file',
+      '--tests-dir', '--project-dfms', '--dataset', '--direction', '--form', '--view',
+      '--kinds', '--field-marks', '--event-sides', '--include-edited', '--safe-path', '--rename',
+      '--order', '--hook', '--backup-dir', '--backup-name', '--max-rows', '--verify',
+      '--to-bytetag', '--map', '--skip', '--other-connection', '--event', '--from-column',
+      '--to-column', '--list', '--keep', '--set', '--derive', '--mode',
+      '--impl', '--tables', '--field', '--server-unit', '--explain', '--fail-on',
+      '--change', '--max-places', '--html', '--charset', '--size', '--source',
+      '--seed-dir', '--plan-dir', '--target', '--for-swap', '--backup-manifest', '--discard',
+      '--via-modules', '--phase', '--constraints-late', '--none-record', '--to-dataset', '--to-view',
+      '--offers-only', '--from-repository', '--to-server', '--targets', '--server-project', '--before',
+      '--after', '--run', '--names', '--columns', '--header-hints', '--property',
+      '--only-status', '--include-agree', '--absent-votes', '--per-field'];
   if pName = 'report' then
     Result := ['--db', '--limit', '--format', '--json', '--output', '--render'];
   if pName = 'resolve-dbs' then
@@ -4196,19 +4218,19 @@ begin
     '--resolution', '--retype-consumer', '--revision', '--root', '--routine', '--rsvars',
     '--rule', '--rule-cache-warm', '--rules', '--rules-dir', '--run', '--run-dir',
     '--sample', '--save-form', '--scale', '--scm', '--scope', '--seconds',
-    '--seed', '--seed-dir', '--select', '--server-db', '--server-dir', '--server-project',
-    '--server-unit', '--set', '--shadow', '--shadow-out', '--shared-db', '--show',
-    '--signature', '--since', '--sites-file', '--size', '--size-guard-mb', '--size-map',
-    '--skip', '--slowest', '--snapshot-dir', '--sort', '--source', '--sql-db',
-    '--stall-exit-min', '--stand-in-for', '--standard', '--step-size', '--store', '--stream-form',
-    '--surface-cap', '--symbol-budget', '--table', '--table-prefix', '--taint-profile', '--target',
-    '--target-compiler', '--targets', '--tests-dir', '--text', '--text-growth', '--text-size',
-    '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind', '--to', '--to-class',
-    '--to-column', '--to-dataset', '--to-line', '--to-server', '--to-unit', '--to-view',
-    '--top', '--trace', '--typefacts-budget-ms', '--under', '--unit', '--unit-file',
-    '--unproved', '--verify', '--vex', '--via', '--view', '--wait',
-    '--wait-library', '--warmup-ms', '--wiki', '--with-docs', '--workers', '--write-baseline',
-    '--yadf-path', '--zone'];
+    '--seed', '--seed-dir', '--select', '--separator', '--server-db', '--server-dir',
+    '--server-project', '--server-unit', '--set', '--shadow', '--shadow-out', '--shared-db',
+    '--show', '--signature', '--since', '--sites-file', '--size', '--size-guard-mb',
+    '--size-map', '--skip', '--slowest', '--snapshot-dir', '--sort', '--source',
+    '--sql-db', '--stall-exit-min', '--stand-in-for', '--standard', '--step-size', '--store',
+    '--stream-form', '--surface-cap', '--symbol-budget', '--table', '--table-prefix', '--taint-profile',
+    '--target', '--target-compiler', '--targets', '--tests-dir', '--text', '--text-growth',
+    '--text-size', '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind', '--to',
+    '--to-class', '--to-column', '--to-dataset', '--to-line', '--to-server', '--to-unit',
+    '--to-view', '--top', '--trace', '--typefacts-budget-ms', '--under', '--unit',
+    '--unit-file', '--unproved', '--verify', '--vex', '--via', '--view',
+    '--wait', '--wait-library', '--warmup-ms', '--wiki', '--with-docs', '--workers',
+    '--write-baseline', '--yadf-path', '--zone'];
 end;
 
 end.
