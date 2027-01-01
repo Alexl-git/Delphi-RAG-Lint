@@ -43,13 +43,14 @@ A refused row is named with its row number as Excel counts, the reason and the t
 | `%d von %s` for `%s of %d` | the program would stop with an error. The answer says what to write: `%1:d von %0:s` |
 | `nur %s` for `%s of %d` | a value is missing |
 | `100% sicher %s` | a single `%` cuts the text: write `%%` |
+| `50%steuer` for `Half of it` | `%s` would be a placeholder. A percentage is free where the text has one too: `5%-Schritte` for `5% steps` |
 | `{1}` missing or once more | it stands for a part the program puts in |
 | `&Si&chern` | a caption has one key; `&&` is the sign itself |
 | `#NAME?`, `04-Mar`, `1.2E+19` | the spreadsheet made a formula, a date or a number of it: type an apostrophe in front |
 | a `?` the text does not have, in a file that is not UTF-8 | a lost letter |
 | two rows of one key with different words | nobody knows which one is meant |
 | a key that is not in the program | the text is gone. When its words stand at exactly one other place, the translation goes there |
-| something like a password | it is not repeated in the answer or the report. A word with digits that stands in the text, `(BLOBS=1?)`, may stand in the translation |
+| something like a password | it is not repeated in the answer or the report. A word with digits that stands in the text, `(BLOBS=1?)`, may stand in the translation, also with an ending (`2FA-Code`) or with other letters between the same signs (`(Felder=1?)`); so may a number of the text with a word behind a hyphen (`8-stellig` for `8 digits`). A good translation that is refused all the same: write it in other words |
 
 Only a warning: the `&` is missing, the translation is longer than the origin can hold, it has another number of lines or other blanks at the
 ends, another width (`%.1f` for `%.2f`), the `%d` of a text like `50%discount` is not there, or the text probably is none for the user.
