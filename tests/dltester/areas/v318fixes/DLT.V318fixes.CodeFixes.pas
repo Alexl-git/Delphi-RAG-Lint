@@ -1,0 +1,110 @@
+unit DLT.V318fixes.CodeFixes;
+
+/// <summary>2.18: an automatic fix never breaks code. Each case is a shape that a fix got wrong in a real unit, with the same shape a
+/// fix may take as positive control.</summary>
+/// <remarks>Category v318fixes.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>One unit, one rule, `lint-all --fix --apply` in a private folder.</summary>
+  [TestFixture]
+  [Category('v318fixes')]
+  TDLV318CodeFixes = class
+  strict private
+    FFx: TC4Fx;
+    FLog: string;
+    function UnitOf(const pBody: string): string;
+    function Fixed(const pRule, pBody: string): string;
+    function FixedPage(const pRule, pPage: string): string;
+    procedure Becomes(const pRule, pBody, pExpected: string);
+    procedure Stays(const pRule, pBody: string);
+  public
+    /// <summary>A private work folder per test.</summary>
+    [Setup] procedure Setup;
+    /// <summary>Deletes it.</summary>
+    [TearDown] procedure TearDown;
+    /// <summary>`case N of 1: if A then if B then X; else Y; end`: the else is the one of the case. repeated-else-if-condition took it for
+    /// the else of the if, and its fix deleted the else part of the case.</summary>
+    [Test] procedure ElseOfACase_RepeatedCondition;
+    /// <summary>The same else, and a case with one arm: the if that replaces the case cannot take it.</summary>
+    [Test] procedure ElseOfACase_TooFewBranches;
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+const
+  EOL = #13#10;
+  SOURCE = 'uS.pas';
+
+procedure TDLV318CodeFixes.Setup;
+begin
+  FFx := TC4Fx.Create('v318fixesc');
+end;
+
+procedure TDLV318CodeFixes.TearDown;
+begin
+  FreeAndNil(FFx);
+end;
+
+{ pBody: the statements of Run; `~` stands for a line break. }
+function TDLV318CodeFixes.UnitOf(const pBody: string): string;
+begin
+  Result := ('unit uS;~interface~procedure Foo(pX: Integer);~function Run(pN: Integer; pA, pB: Boolean): Integer;~implementation~' +
+    'procedure Foo(pX: Integer);~begin~  Writeln(pX);~end;~function Run(pN: Integer; pA, pB: Boolean): Integer;~begin~  Result := 0;~' +
+    pBody + '~end;~end.~').Replace('~', EOL);
+end;
+
+function TDLV318CodeFixes.Fixed(const pRule, pBody: string): string;
+begin
+  Result := FixedPage(pRule, UnitOf(pBody));
+end;
+
+function TDLV318CodeFixes.FixedPage(const pRule, pPage: string): string;
+begin
+  FFx.Put(SOURCE, pPage);
+  var Indexed: TC4Res := FFx.Run(['index', FFx.P(SOURCE), '--db', FFx.P('a.sqlite'), '--library-db', 'none']);
+  Assert.AreEqual(0, Indexed.Code, Indexed.Out);
+  FLog := FFx.Run(['lint-all', '--db', FFx.P('a.sqlite'), '--library-db', 'none', '--rule', pRule, '--enable', pRule, '--fix', '--no-backup',
+    '--no-compile-gate', '--apply']).Out;
+  Result := FFx.Text(SOURCE);
+end;
+
+procedure TDLV318CodeFixes.Becomes(const pRule, pBody, pExpected: string);
+begin
+  Assert.AreEqual(UnitOf(pExpected), Fixed(pRule, pBody), FLog);
+end;
+
+procedure TDLV318CodeFixes.Stays(const pRule, pBody: string);
+begin
+  Becomes(pRule, pBody, pBody);
+end;
+
+procedure TDLV318CodeFixes.ElseOfACase_RepeatedCondition;
+const
+  RULE = 'repeated-else-if-condition';
+begin
+  Stays(RULE, '  case pN of~    0: Foo(0);~    1: if pA then~         if pB then~           Result := 1;~  else~    if pA then~      Result := 3;~  end;');
+  Stays(RULE, '  case pN of~    0: Foo(0);~    1: if pA then Foo(1) else if pB then Foo(2) else if pA then if pB then Foo(3);~  else~    Foo(4);~  end;');
+  Becomes(RULE, '  if pA then~    Foo(1)~  else if pB then~    Foo(2)~  else if pA then~    Foo(3);', '  if pA then~    Foo(1)~  else if pB then~    Foo(2);');
+end;
+
+procedure TDLV318CodeFixes.ElseOfACase_TooFewBranches;
+const
+  RULE = 'case-with-too-few-branches';
+begin
+  Stays(RULE, '  case pN of~    1:~      if pA then~        if pB then~          Foo(1);~  else~    Foo(2);~  end;');
+  Becomes(RULE, '  case pN of~    1:~      if pA then~        if pB then~          Foo(1);~  end;', '  if pN = 1 then~    if pA then~      if pB then~        Foo(1);');
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLV318CodeFixes);
+
+end.

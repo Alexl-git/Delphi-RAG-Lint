@@ -1560,6 +1560,7 @@ uses
   DLT.Area.V318fixes in 'areas\v318fixes\DLT.Area.V318fixes.pas',
   DLT.V318fixes.DeleteCheck in 'areas\v318fixes\DLT.V318fixes.DeleteCheck.pas',
   DLT.V318fixes.EventWords in 'areas\v318fixes\DLT.V318fixes.EventWords.pas',
+  DLT.V318fixes.CodeFixes in 'areas\v318fixes\DLT.V318fixes.CodeFixes.pas',
   DLT.Area.V317small in 'areas\v317small\DLT.Area.V317small.pas',
   DLT.V317small.Flags in 'areas\v317small\DLT.V317small.Flags.pas',
   DLT.V317small.Callees in 'areas\v317small\DLT.V317small.Callees.pas',

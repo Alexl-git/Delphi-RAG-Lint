@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V318fixes.DeleteCheck,
-  DLT.V318fixes.EventWords;
+  DLT.V318fixes.EventWords,
+  DLT.V318fixes.CodeFixes;
 
 end.
