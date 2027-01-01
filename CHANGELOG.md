@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Library index
+- **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: COUNTTEXT.
+- **Renew the library indexes after the update**, once for each platform (`index --all --only Library --platform win32`, likewise `win64`). It is the same single index renewal that 2.20 asks for; no extra one is needed.
+
 ## v2.19.0 -- unreleased
 
 ### Field repository
