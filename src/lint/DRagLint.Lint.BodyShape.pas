@@ -43,6 +43,14 @@ type
     /// <param name="pCol">Its column in characters, from 1.</param>
     /// <returns>The shape; 0 and 0 when no statement starts there.</returns>
     class function At(const pRoot: TTSNode; const pSource: TBytes; pLine, pCol: Integer): TBodyShape; static;
+    /// <summary>Does a finding on an if..else, on its else or on an arm speak about the else part of a case (IsElseOfCase)?</summary>
+    /// <param name="pRoot">The root of the parsed unit.</param>
+    /// <param name="pSource">The bytes it was parsed from.</param>
+    /// <param name="pLine">Line of the finding, from 1.</param>
+    /// <param name="pCol">Column of the finding in characters, from 1.</param>
+    /// <returns>True when the if that starts there, or the one whose else starts there, has no else of its own, and for a later
+    /// statement of that else part, which the grammar reads as an arm.</returns>
+    class function IsAtElseOfCase(const pRoot: TTSNode; const pSource: TBytes; pLine, pCol: Integer): Boolean; static;
     /// <summary>True when the body is complex enough to need begin-end.</summary>
     /// <param name="pMaxWords">The most control words a body may hold without begin-end.</param>
     /// <returns>True from MIN_LINES lines on when the body holds more control words than pMaxWords.</returns>
@@ -58,6 +66,7 @@ const
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.StrUtils,
   DRagLint.Core.Encoding;
 
@@ -117,7 +126,11 @@ begin
     end;
     Exit;
   end;
-  for var I: Integer:= 0 to pNode.ChildCount - 1 do Measure(pNode.Child(I), pShape, pLastRow);
+  for var I: Integer:= 0 to pNode.ChildCount - 1 do
+  begin
+    if (pNode.Child(I).NodeType = 'kElse') and IsElseOfCase(pNode) then Exit; { the rest is the else part of the case }
+    Measure(pNode.Child(I), pShape, pLastRow);
+  end;
 end;
 
 class function TBodyShape.At(const pRoot: TTSNode; const pSource: TBytes; pLine, pCol: Integer): TBodyShape;
@@ -127,6 +140,26 @@ begin
   if Body.IsNull then Exit;
   var LastRow: Integer:= -1;
   Measure(Body, Result, LastRow);
+end;
+
+class function TBodyShape.IsAtElseOfCase(const pRoot: TTSNode; const pSource: TBytes; pLine, pCol: Integer): Boolean;
+begin
+  Result:= False;
+  var Node: TTSNode:= NodeStartingAt(pRoot, pSource, pLine - 1, pCol);
+  while not Node.IsNull do
+  begin
+    if Node.NodeType = 'kElse' then Exit(IsElseOfCase(Node.Parent));
+    if IsElseOfCase(Node) then Exit(True);
+    if (Node.NodeType = 'caseCase') and (Node.Parent.NodeType = 'case') then
+      for var I: Integer:= 0 to Node.Parent.ChildCount - 1 do
+      begin
+        var Arm: TTSNode:= Node.Parent.Child(I);
+        if Arm.StartByte >= Node.StartByte then Break;
+        if (Arm.NodeType = 'caseCase') and not IfWithElseOfCase(Arm.ChildByField('body')).IsNull then Exit(True);
+      end;
+    if Node.ChildCount = 0 then Exit;
+    Node:= Node.Child(0);
+  end;
 end;
 
 function TBodyShape.NeedsBeginEnd(pMaxWords: Integer): Boolean;

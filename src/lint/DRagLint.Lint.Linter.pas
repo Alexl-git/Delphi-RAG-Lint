@@ -1798,6 +1798,9 @@ begin
             branch's last child, so it fired whether or not the comment was
             there and the documented escape hatch did not exist. Honour it. }
           if SameText(F.RuleId, 'empty-case-branch') and EmptyBranchIsCommented(Source, F.StartLine) then Continue;
+          { their patterns take the else of a case for the one of the if before it }
+          if MatchText(F.RuleId, ['empty-conditional', 'empty-case-branch', 'boolean-assign-if', 'boolean-result-returned-directly', 'ifthen-to-if-expression', 'prefer-case'])
+            and TBodyShape.IsAtElseOfCase(Tree.RootNode, ColSource, F.StartLine, F.StartCol) then Continue;
           if SameText(F.RuleId, 'missing-begin-end') then
           begin
             if BodyLines = nil then BodyLines:= TEncoding.UTF8.GetString(ColSource).Replace(#13#10, #10).Split([#10]);

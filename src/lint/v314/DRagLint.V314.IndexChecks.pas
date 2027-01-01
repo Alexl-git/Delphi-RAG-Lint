@@ -26,6 +26,7 @@ procedure ScanIndexChecks(const AUnit: TV210Unit; const AOut: TList<TLintFinding
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
@@ -155,7 +156,7 @@ begin
   Result:= True;
   var LStatement: TTSNode:= LTop.Parent;
   if LStatement.IsNull or not MatchStr(LStatement.NodeType, [IF_PLAIN, IF_ELSE, WHILE_LOOP]) then Exit;
-  var LElse: TTSNode:= LStatement.ChildByField('else');
+  var LElse: TTSNode:= OwnElse(LStatement);
   if not ACheck.Rejects then AEnd:= if LElse.IsNull then LStatement.EndByte else LElse.StartByte
   else if LStatement.NodeType = WHILE_LOOP then Exit
   else if not LElse.IsNull then
@@ -191,7 +192,7 @@ begin
   Result:= False;
   var LIf: TTSNode:= ATest.Parent;
   if not MatchStr(LIf.NodeType, [IF_PLAIN, IF_ELSE]) or (AAccess.EndByte > LIf.EndByte) then Exit;
-  var LElse: TTSNode:= LIf.ChildByField('else');
+  var LElse: TTSNode:= OwnElse(LIf);
   if not LElse.IsNull and (AAccess.StartByte >= LElse.StartByte) then Exit;
   var LTest: TMatch:= TRegEx.Match(FUnit.Low(ATest), REST_NOT_EMPTY);
   if not LTest.Success then Exit;

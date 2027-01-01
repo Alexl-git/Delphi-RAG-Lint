@@ -1571,6 +1571,7 @@ uses
   DLT.V318right.Rules in 'areas\v318right\DLT.V318right.Rules.pas',
   DLT.Area.V319fixes in 'areas\v319fixes\DLT.Area.V319fixes.pas',
   DLT.V319fixes.Slashes in 'areas\v319fixes\DLT.V319fixes.Slashes.pas',
+  DLT.V319fixes.CaseElse in 'areas\v319fixes\DLT.V319fixes.CaseElse.pas',
   DLT.Area.V318fixes in 'areas\v318fixes\DLT.Area.V318fixes.pas',
   DLT.V318fixes.DeleteCheck in 'areas\v318fixes\DLT.V318fixes.DeleteCheck.pas',
   DLT.V318fixes.EventWords in 'areas\v318fixes\DLT.V318fixes.EventWords.pas',

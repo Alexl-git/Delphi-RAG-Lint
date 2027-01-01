@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V319fixes.Slashes;
+  DLT.V319fixes.Slashes,
+  DLT.V319fixes.CaseElse;
 
 end.

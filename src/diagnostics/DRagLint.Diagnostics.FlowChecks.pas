@@ -1819,6 +1819,7 @@ begin
     else if C.NodeType = 'kElse' then ElseIx := I + 1;
   end;
   if (CondIx < 0) or (ThenIx < 0) or (CondIx >= AIf.ChildCount) or (ThenIx >= AIf.ChildCount) then Exit;
+  if IsElseOfCase(AIf) then ElseIx := -1;
   { WHICH ARM, rather than "the THEN arm or nothing".
 
     C4: this used to refuse an else-arm child outright, reasoning that such a
@@ -2006,7 +2007,7 @@ begin
     var Flag: string := '';
     if MatchStr(Child.NodeType, ['if', 'ifElse']) then
     begin
-      var Other: TTSNode := Child.ChildByField('else');
+      var Other: TTSNode := OwnElse(Child);
       var Cond: TMatch := IfNot.Match(CodeOf(Child));
       if Cond.Success and (Other.IsNull or (ADeref.StartByte < Other.StartByte)) then Flag := Cond.Groups[1].Value;
       var Good: TMatch := IfGood.Match(CodeOf(Child));
@@ -2814,7 +2815,7 @@ end;
 function PartBehind(const AStmt: TTSNode; const AWord: string): TTSNode;
 begin
   Result := Default(TTSNode);
-  if AStmt.IsNull then Exit;
+  if AStmt.IsNull or ((AWord = 'kElse') and IsElseOfCase(AStmt)) then Exit;
   var Found: Boolean := False;
   for var I: Integer := 0 to Integer(AStmt.ChildCount) - 1 do
     if Found and (AStmt.Child(I).NodeType <> 'comment') then Exit(AStmt.Child(I))
@@ -4375,7 +4376,7 @@ var
 begin
   Result := False;
   ALine := 0;
-  if AIf.NodeType <> 'ifElse' then Exit;
+  if (AIf.NodeType <> 'ifElse') or IsElseOfCase(AIf) then Exit;
   ThenIx := -1;
   ElseIx := -1;
   for I := 0 to AIf.ChildCount - 1 do

@@ -103,6 +103,7 @@ type
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   DRagLint.Core.Encoding,
   DRagLint.Core.DelphiName,
   DRagLint.Lint.InReach,
@@ -3038,7 +3039,7 @@ begin
   if MatchStr(T, ['if', 'while']) then Exit(Overwrites(N.ChildByField('condition'), AIdx));
   if T = 'ifElse' then
     Exit(Overwrites(N.ChildByField('condition'), AIdx)
-      or (Overwrites(N.ChildByField('then'), AIdx) and Overwrites(N.ChildByField('else'), AIdx)));
+      or (Overwrites(N.ChildByField('then'), AIdx) and Overwrites(OwnElse(N), AIdx)));
   if T = 'for' then Exit(Overwrites(N.ChildByField('start').ChildByField('rhs'), AIdx) or Overwrites(N.ChildByField('end'), AIdx));
   if T = 'foreach' then Exit(Overwrites(N.ChildByField('iterable'), AIdx));
   Result:= False;
@@ -3333,7 +3334,7 @@ begin
   if P.NodeType = 'ifElse' then
   begin
     BW:= P.ChildByField('then');
-    BA:= P.ChildByField('else');
+    BA:= OwnElse(P);
     Exit((NodeWithin(W, BW) and NodeWithin(AAccess, BA)) or (NodeWithin(W, BA) and NodeWithin(AAccess, BW)));
   end;
   if P.NodeType = 'case' then
@@ -3463,7 +3464,7 @@ begin
   begin
     if not HoldsSince(ACtx, P.ChildByField('condition').EndByte) then Exit;
     if P.ChildByField('then') = C then CondFacts(ACtx, P.ChildByField('condition'), False)
-    else if P.ChildByField('else') = C then CondFacts(ACtx, P.ChildByField('condition'), True);
+    else if OwnElse(P) = C then CondFacts(ACtx, P.ChildByField('condition'), True);
   end
   else if P.NodeType = 'exprIf' then
   begin
@@ -5728,7 +5729,7 @@ begin
   end;
   if N.NodeType = 'exprIf' then
   begin
-    if UpperConstOf(N.ChildByField('then'), ADepth + 1, A) and UpperConstOf(N.ChildByField('else'), ADepth + 1, B) then
+    if UpperConstOf(N.ChildByField('then'), ADepth + 1, A) and UpperConstOf(OwnElse(N), ADepth + 1, B) then
     begin
       AValue:= if A > B then A else B;
       Result:= True;
@@ -6373,7 +6374,7 @@ begin
   if F1.IsNull or (TightText(Txt(F1.ChildByField('start'))) <> TightText(Txt(F.ChildByField('start')))) then Exit;
   Body1:= OneStmt(F1.ChildByField('body'));
   if Body1.IsNull or (Body1.NodeType <> 'if') or (TightText(Txt(Body1.ChildByField('condition'))) <> Cond)
-    or not Body1.ChildByField('else').IsNull then Exit;
+    or not OwnElse(Body1).IsNull then Exit;
   W:= OneStmt(Body1.ChildByField('then'));
   if W.IsNull or not StepWrite(W, CName) or ((W.NodeType = 'exprCall') and (BareIdent(W.ChildByField('args').NamedChild(0)) <> CName)) then Exit;
   { C: that step plus constant writes before F1, nothing else; no pass by reference }
@@ -7057,9 +7058,9 @@ begin
   P:= C.Parent;
   while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
   begin
-    if ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (P.ChildByField('else') = C)) then
+    if ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (OwnElse(P) = C)) then
     begin
-      if AbsHi(P.ChildByField('condition'), P.ChildByField('else') = C, G) and ((not HaveHi) or (G < Hi)) then
+      if AbsHi(P.ChildByField('condition'), OwnElse(P) = C, G) and ((not HaveHi) or (G < Hi)) then
       begin
         Hi:= G;
         HaveHi:= True;
@@ -7174,7 +7175,7 @@ begin
   end;
   if N.NodeType = 'exprIf' then
   begin
-    if EvalBound(N.ChildByField('then'), AAt, AUpper, ADepth + 1, A) and EvalBound(N.ChildByField('else'), AAt, AUpper, ADepth + 1, B) then
+    if EvalBound(N.ChildByField('then'), AAt, AUpper, ADepth + 1, A) and EvalBound(OwnElse(N), AAt, AUpper, ADepth + 1, B) then
     begin
       AV:= JoinBound(A, B, AUpper);
       Result:= True;
@@ -7428,9 +7429,9 @@ begin
     P:= C.Parent;
     while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
     begin
-      InBranch:= ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (P.ChildByField('else') = C));
+      InBranch:= ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (OwnElse(P) = C));
       if InBranch and (P.ChildByField('condition').StartByte > LastByte)
-        and CondBound(P.ChildByField('condition'), AX, P.ChildByField('else') = C, AUpper, G) then
+        and CondBound(P.ChildByField('condition'), AX, OwnElse(P) = C, AUpper, G) then
         Tighten(G)
       else if (P.NodeType = 'while') and (P.ChildByField('body') = C) and (P.ChildByField('condition').StartByte > LastByte)
         and CondBound(P.ChildByField('condition'), AX, False, AUpper, G) then
@@ -8864,7 +8865,7 @@ begin
     if (T = 'if') or (T = 'ifElse') then
     begin
       if P.ChildByField('then') = C then Result:= GuardHolds(Cond, False, Cond.EndByte, AX, AAt, AQ, AOff, ADepth)
-      else if P.ChildByField('else') = C then Result:= GuardHolds(Cond, True, Cond.EndByte, AX, AAt, AQ, AOff, ADepth);
+      else if OwnElse(P) = C then Result:= GuardHolds(Cond, True, Cond.EndByte, AX, AAt, AQ, AOff, ADepth);
     end
     else if (T = 'exprIf') and not (Cond = C) then  // dl:ok nonminimal-bool@fff6 -- REVIEWED 2026-11-23 SLZ-IDXFP: TTSNode declares Equal but no NotEqual; <> does not compile
     begin
@@ -9018,7 +9019,7 @@ begin
     T:= P.NodeType;
     Cond:= P.ChildByField('condition');
     if ((T = 'if') or (T = 'ifElse')) and (P.ChildByField('then') = C) then Take(Cond, False, Cond.EndByte)
-    else if (T = 'ifElse') and (P.ChildByField('else') = C) then Take(Cond, True, Cond.EndByte)
+    else if (T = 'ifElse') and (OwnElse(P) = C) then Take(Cond, True, Cond.EndByte)
     else if (T = 'while') and (P.ChildByField('body') = C) then Take(Cond, False, Cond.EndByte)
     else if T = 'exprBinary' then
     begin
@@ -10244,7 +10245,7 @@ begin
       if (P.NodeType = 'if') or (P.NodeType = 'ifElse') then
       begin
         if P.ChildByField('then') = C then K:= LeastWhereHolds(S, AArr)
-        else if P.ChildByField('else') = C then K:= LeastWhereFails(S, AArr);
+        else if OwnElse(P) = C then K:= LeastWhereFails(S, AArr);
       end
       else if (P.NodeType = 'while') and (P.ChildByField('body') = C) then K:= LeastWhereHolds(S, AArr);
       if (K > Result) and AppendsOnlySince(S) then Result:= K;
@@ -10315,7 +10316,7 @@ begin
   end;
   if N.NodeType = 'exprIf' then
     Exit((SideOf(N.ChildByField('then'), AQ, AOff, ADepth + 1) or ChosenSide(N, False, AQ, AOff, ADepth))
-      and (SideOf(N.ChildByField('else'), AQ, AOff, ADepth + 1) or ChosenSide(N, True, AQ, AOff, ADepth)));
+      and (SideOf(OwnElse(N), AQ, AOff, ADepth + 1) or ChosenSide(N, True, AQ, AOff, ADepth)));
   if N.NodeType = 'exprSubscript' then
     Exit(ElementSide(BareIdent(N.ChildByField('entity')), AQ, AOff, ADepth + 1));
   if N.NodeType = 'exprCall' then Exit(CallSide(N, AQ, AOff, ADepth));
@@ -10354,7 +10355,7 @@ begin
   Result:= False;
   C:= Peeled(AIf.ChildByField('condition'));
   if C.IsNull or (C.NodeType <> 'exprBinary') then Exit;
-  V:= TightText(Txt(if AElse then AIf.ChildByField('else') else AIf.ChildByField('then')));
+  V:= TightText(Txt(if AElse then OwnElse(AIf) else AIf.ChildByField('then')));
   Op:= OperatorType(C);
   if TightText(Txt(C.ChildByField('lhs'))) = V then Other:= C.ChildByField('rhs')
   else if TightText(Txt(C.ChildByField('rhs'))) = V then
@@ -10823,8 +10824,8 @@ begin
   P:= C.Parent;
   while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
   begin
-    if ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (P.ChildByField('else') = C))  // dl:ok boolean-expression-complexity@fda6 -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
-      and LengthCond(P.ChildByField('condition'), P.ChildByField('else') = C, A, B)
+    if ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (OwnElse(P) = C))  // dl:ok boolean-expression-complexity@fda6 -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
+      and LengthCond(P.ChildByField('condition'), OwnElse(P) = C, A, B)
       and SizesKept(A, B, P.ChildByField('condition').EndByte) then Exit(True);
     if (P.NodeType = 'block') or (P.NodeType = 'statements') then
     begin

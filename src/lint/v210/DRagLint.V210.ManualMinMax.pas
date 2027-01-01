@@ -24,6 +24,7 @@ function CheckManualMinMax(AUnit: TBugShapeUnit): TArray<TModernHit>;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -106,6 +107,7 @@ end;
 function ReadChoice(AUnit: TBugShapeUnit; const ANode: TTSNode; out AChoice: TChoice): Boolean;
 begin
   AChoice:= Default(TChoice);
+  if IsElseOfCase(ANode) then Exit(False);
   var LParts: TArray<TTSNode>:= TModern.Parts(ANode);
   if Length(LParts) <= IDX_THEN then Exit(False);
   var LCond: TTSNode:= TBugShapeUnit.Strip(LParts[IDX_COND]);

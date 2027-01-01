@@ -73,13 +73,6 @@ type
     function Exec(const ANode: TTSNode; var AState: S): Boolean;
   end;
 
-/// <summary>Does the grammar give an if the else part of the case around it?</summary>
-/// <param name="AIfElse">An ifElse node; any other node answers False.</param>
-/// <param name="ASrc">The bytes the tree was parsed from.</param>
-/// <returns>True when a `;` ends the then part: `case N of 1: if A then if B then X; else Y; end`. Delphi closes both ifs at that
-/// `;`, so the else is the one of the case, and nothing may be read from, or written to, it as a branch of the if.</returns>
-function IsElseOfCase(const AIfElse: TTSNode; const ASrc: TBytes): Boolean;
-
 /// <summary>Removes the brackets around an expression.</summary>
 /// <param name="ANode">Any node.</param>
 /// <returns>The first node inside that is not a bracket pair; ANode itself when there is none.</returns>
@@ -91,21 +84,6 @@ uses
   System.StrUtils
   , DRagLint.Analysis.Cfg
   ;
-
-function IsElseOfCase(const AIfElse: TTSNode; const ASrc: TBytes): Boolean;
-begin
-  Result:= False;
-  if AIfElse.IsNull or (AIfElse.NodeType <> 'ifElse') then Exit;
-  var At: Integer:= 0;  { the last byte of the then part that is no blank }
-  for var I: Integer:= 0 to AIfElse.ChildCount - 1 do
-  begin
-    var Kid: TTSNode:= AIfElse.Child(I);
-    if Kid.NodeType = 'kElse' then Break;
-    if Kid.NodeType <> 'comment' then At:= Integer(Kid.EndByte) - 1;
-  end;
-  while (At > 0) and (At < Length(ASrc)) and (ASrc[At] <= Ord(' ')) do Dec(At);
-  Result:= (At > 0) and (At < Length(ASrc)) and (ASrc[At] = Ord(';'));
-end;
 
 function InsideParens(const ANode: TTSNode): TTSNode;
 begin
@@ -170,13 +148,14 @@ begin
       else if ThenN.IsNull then ThenN:= ANode.NamedChild(I)
       else if ElseN.IsNull then ElseN:= ANode.NamedChild(I);
     end;
+  if IsElseOfCase(ANode) then ElseN:= Default(TTSNode); { CaseStmt and Handlers walk it }
   if Cond.IsNull then Exit(True);
   var Outer: TTSNode:= ANode.Parent;
   if (not Outer.IsNull) and (Outer.NodeType = 'statement') then Outer:= Outer.Parent;
   IsElse:= False;
   if not Outer.IsNull then
   begin
-    var OuterElse: TTSNode:= Outer.ChildByField('else');
+    var OuterElse: TTSNode:= OwnElse(Outer);
     IsElse:= (not OuterElse.IsNull) and (OuterElse.StartByte = ANode.StartByte);
   end;
   Condition(Cond, IsElse, not (ElseN.IsNull or OnlyRaises(ElseN)), AState);
@@ -220,6 +199,15 @@ begin
       var Arm: S:= AState;
       AssumeLabel(Selector, Kid.ChildByField('label'), Arm);
       if Exec(Kid.ChildByField('body'), Arm) then Meet(Arm, After, AnyFalls);
+      var Lent: TTSNode:= IfWithElseOfCase(Kid.ChildByField('body'));
+      if Lent.IsNull then Continue;
+      HasElse:= True;
+      var Other: S:= AState;
+      var Falls: Boolean:= Exec(Lent.ChildByField('else'), Other);
+      { the later statements of the else part follow as arms without a label }
+      if Falls then List(ANode, I + 1, 'kEnd', Other, Falls);
+      if Falls then Meet(Other, After, AnyFalls);
+      Break;
     end
     else if Kid.NodeType = 'kElse' then
     begin
@@ -257,8 +245,17 @@ begin
     var Falls: Boolean:= True;
     if Kid.NodeType = 'exceptionHandler' then Falls:= Exec(Kid.ChildByField('body'), Way)
     else List(Kid, 0, '', Way, Falls);
-    if ABodyFalls and FNormalWay then ForgetWrites(Kid, AState)
-    else if Falls then Meet(Way, AState, Result);
+    if ABodyFalls and FNormalWay then
+    begin
+      ForgetWrites(Kid, AState);
+      Continue;
+    end;
+    if Falls then Meet(Way, AState, Result);
+    if Kid.NodeType <> 'exceptionHandler' then Continue;
+    var Lent: TTSNode:= IfWithElseOfCase(Kid.ChildByField('body'));
+    if Lent.IsNull then Continue;
+    Way:= ABefore;
+    if Exec(Lent.ChildByField('else'), Way) then Meet(Way, AState, Result);
   end;
   if Seen or (ABodyFalls and FNormalWay) then Exit;
   { `except end` swallows everything }

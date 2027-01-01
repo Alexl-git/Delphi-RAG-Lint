@@ -55,6 +55,7 @@ type
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.Math
   , System.StrUtils
@@ -794,8 +795,8 @@ begin
   else if (Last.NodeType = 'if') or (Last.NodeType = 'ifElse') then
   begin
     Branch:= Last.ChildByField('then');
-    if Last.ChildByField('else').IsNull or not IsOnly(Branch, AWord) then CheckTail(Branch, AWord, AMessage, AEndLine);
-    CheckTail(Last.ChildByField('else'), AWord, AMessage, AEndLine);
+    if OwnElse(Last).IsNull or not IsOnly(Branch, AWord) then CheckTail(Branch, AWord, AMessage, AEndLine);
+    CheckTail(OwnElse(Last), AWord, AMessage, AEndLine);
   end;
 end;
 
@@ -833,7 +834,7 @@ begin
     IsArm:= (not P.IsNull) and (P.NodeType = 'ifElse');
     if IsArm then
     begin
-      ElseN:= P.ChildByField('else');
+      ElseN:= OwnElse(P);
       IsArm:= (not ElseN.IsNull) and (ElseN.StartByte = Cur.StartByte);
     end;
     if IsArm and (not BranchLeaves(P.ChildByField('then'))) then Exit(False);
@@ -849,7 +850,7 @@ var
   C: TTSNode;
   I: Integer;
 begin
-  if (not BranchLeaves(N.ChildByField('then'))) or (not ChainArmsLeave(N)) then Exit;
+  if IsElseOfCase(N) or (not BranchLeaves(N.ChildByField('then'))) or (not ChainArmsLeave(N)) then Exit;
   for I:= 0 to N.ChildCount - 1 do
   begin
     C:= N.Child(I);
@@ -917,7 +918,7 @@ begin
       Exit;
     end;
     Result:= ListCallsSelf(S.ChildByField('then'), AName, AIsFunc);
-    Other := ListCallsSelf(S.ChildByField('else'), AName, AIsFunc);
+    Other := ListCallsSelf(OwnElse(S), AName, AIsFunc);
     if Result.IsNull or Other.IsNull then Result:= Default(TTSNode);
     AStop:= HasExit(S, 0);
     Exit;

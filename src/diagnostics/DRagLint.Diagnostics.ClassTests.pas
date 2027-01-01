@@ -70,6 +70,7 @@ type
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.StrUtils
   , System.RegularExpressions
   , DRagLint.Core.NameRegEx
@@ -294,7 +295,7 @@ begin
   if ABranch.IsNull then Exit(False);
   var Last: TTSNode:= LastStatement(ABranch);
   if Last.IsNull then Exit(False);
-  if Last.NodeType = N_IF_ELSE then Exit(Leaves(Last.ChildByField(F_THEN)) and Leaves(Last.ChildByField(F_ELSE)));
+  if Last.NodeType = N_IF_ELSE then Exit(Leaves(Last.ChildByField(F_THEN)) and Leaves(OwnElse(Last)));
   Result:= TRegEx.IsMatch(Text(Last), LEAVING, [roIgnoreCase]);
 end;
 
@@ -378,7 +379,7 @@ end;
 function TClassTests.IsSideOfIf(const AIf, ACast: TTSNode; AWhenTrue, AWhenFalse: Boolean; const AOperand: string): Boolean;  // dl:ok too-many-exit-points@40c1 -- REVIEWED 2027-01-01: FALSE318C: a row of guards, each Exit answers one shape of the code around the test
 begin
   var Yes: TTSNode:= AIf.ChildByField(F_THEN);
-  var No: TTSNode:= AIf.ChildByField(F_ELSE);
+  var No: TTSNode:= OwnElse(AIf);
   if LiesIn(ACast, Yes) then Exit(AWhenTrue and not Assigns(Yes, ACast, AOperand, Yes.StartByte, ACast.StartByte));
   if LiesIn(ACast, No) then Exit(AWhenFalse and not Assigns(No, ACast, AOperand, No.StartByte, ACast.StartByte));
   { behind the if }

@@ -22,6 +22,7 @@ function CheckDanglingElse(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.StrUtils
   , TreeSitter
@@ -50,7 +51,7 @@ begin
   for var LInner: TTSNode in AUnit.Nodes('ifElse') do
   begin
     var LElse: TTSNode:= ShapeChild(LInner, 'kElse');
-    if LElse.IsNull or (AUnit.TextBefore(LElse).Trim <> '') then Continue;
+    if LElse.IsNull or IsElseOfCase(LInner) or (AUnit.TextBefore(LElse).Trim <> '') then Continue;
     var LIndent: string:= AUnit.TextBefore(LElse);
     var LInnerIndent: string:= AUnit.Indent(LInner);
     if not (StartsStr(LIndent, LInnerIndent) and (Length(LInnerIndent) > Length(LIndent))) then Continue;
