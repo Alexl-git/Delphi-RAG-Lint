@@ -241,6 +241,7 @@ uses
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
   , DRagLint.Hover.Renderer { ParseSignatureParams }
+  , DRagLint.Analysis.StructWalk
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
   , TreeSitter
@@ -3767,7 +3768,7 @@ var
     begin
       var Par: TTSNode:= N.Parent;
       var IsCont: Boolean:= False;
-      if (not Par.IsNull) and ((Par.NodeType = 'if') or (Par.NodeType = 'ifElse')) then
+      if (not Par.IsNull) and ((Par.NodeType = 'if') or (Par.NodeType = 'ifElse')) and not IsElseOfCase(Par, Src) then
       begin
         var PElse: TTSNode:= Par.ChildByField('else');
         IsCont:= (not PElse.IsNull) and (Integer(PElse.StartByte) = Integer(N.StartByte));
@@ -3812,7 +3813,7 @@ var
               end;
             end;
             var Els: TTSNode:= Cur.ChildByField('else');
-            if (not Els.IsNull) and ((Els.NodeType = 'if') or (Els.NodeType = 'ifElse')) then
+            if (not Els.IsNull) and ((Els.NodeType = 'if') or (Els.NodeType = 'ifElse')) and not IsElseOfCase(Cur, Src) then
               Cur:= Els
             else
               Break;

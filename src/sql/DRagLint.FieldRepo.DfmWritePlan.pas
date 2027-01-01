@@ -2818,9 +2818,9 @@ begin
   for VProp in pString.ItemProp.Split(['.']) do
     if MatchText(VProp, UNBOUND_PROPS) then
       Exit(False);
-  VName := TRegEx.Escape(pFieldName) + '(?!\w)';
+  VName := TRegEx.Escape(pFieldName.ToUpperInvariant) + '(?!\w)';
   VName := (if ContainsText(pString.ItemProp, 'SQL') or ContainsText(pString.ItemProp, 'CommandText') then ':(OLD_|NEW_)?' else '(?<!\w)') + VName;
-  Result := TRegEx.IsMatch(pString.Text, VName, [roIgnoreCase]);
+  Result := TRegEx.IsMatch(pString.Text.ToUpperInvariant, NamePattern(VName), [roIgnoreCase]);
 end;
 
 { Every place of the form that binds the field by its name. A persistent field of another dataset only has the same name. }
@@ -2865,9 +2865,9 @@ begin
   if FUnit = nil then
     Exit;
   VDeclared := if IndexOfDecl(FUnit.Declarations(FForm.FormClass), pField.CompName) >= 0 then 1 else 0;
-  if FUnit.Mentions(pField.CompName) > VDeclared then
+  if FUnit.UsesOf(FDoc, pField.CompName) > VDeclared then
     Result := 'used in the code of the unit'
-  else if FUnit.NamesInString(pField.FieldName) then
+  else if FUnit.NamesInString(pField.FieldName, FDoc.LettersAreKnown) then
     Result := 'the unit names ' + QuotedStr(pField.FieldName);
 end;
 
@@ -2884,7 +2884,7 @@ begin
   if FUnit = nil then
     Exit;
   VDeclared := if IndexOfDecl(FUnit.Declarations(FForm.FormClass), pName) >= 0 then 1 else 0;
-  if FUnit.Mentions(pName) > VDeclared then
+  if FUnit.UsesOf(FDoc, pName) > VDeclared then
     Result := 'used in the code of the unit';
 end;
 

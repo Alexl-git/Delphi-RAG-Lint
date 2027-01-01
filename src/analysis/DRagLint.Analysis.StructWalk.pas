@@ -73,6 +73,13 @@ type
     function Exec(const ANode: TTSNode; var AState: S): Boolean;
   end;
 
+/// <summary>Does the grammar give an if the else part of the case around it?</summary>
+/// <param name="AIfElse">An ifElse node; any other node answers False.</param>
+/// <param name="ASrc">The bytes the tree was parsed from.</param>
+/// <returns>True when a `;` ends the then part: `case N of 1: if A then if B then X; else Y; end`. Delphi closes both ifs at that
+/// `;`, so the else is the one of the case, and nothing may be read from, or written to, it as a branch of the if.</returns>
+function IsElseOfCase(const AIfElse: TTSNode; const ASrc: TBytes): Boolean;
+
 /// <summary>Removes the brackets around an expression.</summary>
 /// <param name="ANode">Any node.</param>
 /// <returns>The first node inside that is not a bracket pair; ANode itself when there is none.</returns>
@@ -84,6 +91,21 @@ uses
   System.StrUtils
   , DRagLint.Analysis.Cfg
   ;
+
+function IsElseOfCase(const AIfElse: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  if AIfElse.IsNull or (AIfElse.NodeType <> 'ifElse') then Exit;
+  var At: Integer:= 0;  { the last byte of the then part that is no blank }
+  for var I: Integer:= 0 to AIfElse.ChildCount - 1 do
+  begin
+    var Kid: TTSNode:= AIfElse.Child(I);
+    if Kid.NodeType = 'kElse' then Break;
+    if Kid.NodeType <> 'comment' then At:= Integer(Kid.EndByte) - 1;
+  end;
+  while (At > 0) and (At < Length(ASrc)) and (ASrc[At] <= Ord(' ')) do Dec(At);
+  Result:= (At > 0) and (At < Length(ASrc)) and (ASrc[At] = Ord(';'));
+end;
 
 function InsideParens(const ANode: TTSNode): TTSNode;
 begin

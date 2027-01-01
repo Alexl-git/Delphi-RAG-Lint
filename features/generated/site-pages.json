@@ -44,8 +44,8 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "8487178508e45f04b8506f2f62698f9543c0eedebebcd09d3705094acdcab73c",
-    "version": "2.12.0"
+    "hash": "c4b9c2db3e0bfcc6e30bef66aa67050ba99ad258c2583414c1b0cd3af7f38a0c",
+    "version": "2.17.0"
   },
   "features/autofix-wave.md": {
     "hash": "0ed4e01003b549f6634a1eef162c881a5a047b23e7bc385311cb1499ef6113af",
@@ -1312,8 +1312,8 @@
     "version": "2.15.0"
   },
   "features/repo-write-dfm.md": {
-    "hash": "08898f2b99c52c32effef34865c0d7b59267d1158977aa4644235a44324d2c59",
-    "version": "2.15.0"
+    "hash": "6ff7f2bf451fbc3be12651070cc6f9f6336ba3cead37db00dbc2690536565da2",
+    "version": "2.17.0"
   },
   "features/repo-write-grid.md": {
     "hash": "9cdbcbd9e1d999f9ca00d1fbfcfb28f501d4e02295b2bf5ed200f9d5ca111bc3",

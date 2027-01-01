@@ -5446,13 +5446,25 @@ var
           Not the one in the folder of the importing file alone: it may hold the name in a branch the index does not see. }
       end;
     end;
+  const
+    { the unit scope names of a new project, and FMX }
+    UNIT_SCOPES: array[0..17] of string = ('System', 'System.Win', 'Winapi', 'Vcl', 'Vcl.Imaging', 'Vcl.Touch', 'Vcl.Samples', 'Vcl.Shell',
+      'Data', 'Data.Win', 'Datasnap', 'Web', 'Web.Win', 'Soap', 'Xml', 'Xml.Win', 'Bde', 'FMX');
   var
     Cached: TDictionary<string, Boolean>;
   begin
     if ExportsOfUnit.TryGetValue(AUnitName, Cached) then Exit(Cached);
     Result:= TDictionary<string, Boolean>.Create;
     CollectFrom(AStore, Result);
-    if Result.Count = 0 then CollectFrom(ALibraryStore, Result);
+    if Result.Count = 0 then
+    begin
+      CollectFrom(ALibraryStore, Result);
+      { 2.18: `uses IOUtils` is System.IOUtils for a project with unit scope names, also when some library holds an IOUtils.pas
+        of its own. Which one the compiler takes is not known here, so the names of both keep the import. }
+      if (Result.Count > 0) and not AUnitName.Contains('.') then
+        for var Scope: string in UNIT_SCOPES do
+          for var ExportName: string in ExportNamesFor(Scope + '.' + AUnitName).Keys do Result.AddOrSetValue(ExportName, True);
+    end;
     ExportsOfUnit.Add(AUnitName, Result);
   end;
 

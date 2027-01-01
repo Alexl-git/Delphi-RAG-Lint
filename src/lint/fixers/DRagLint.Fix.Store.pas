@@ -34,7 +34,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.RegularExpressions, DRagLint.Core.DelphiName, System.StrUtils,
   System.Generics.Collections, System.Math,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof,
+  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof, DRagLint.Lint.FixTier,
   DRagLint.Lint.SharedUnit, DRagLint.Lint.InReach, DRagLint.Fix.ProjectWide,
   DRagLint.Doc.Harvest; { IsBannerSlashLine }
 
@@ -277,6 +277,32 @@ begin
   Result.Text    := AText;
 end;
 
+{ Does a body use AName that the compiler lets see only what the interface declares? That is a method of a generic type and a
+  generic method (E2506), and a routine the interface declares inline (E2441). AImplAt: the line of the word implementation. A
+  heading with an indent does not end the body before it: it can be a nested routine. }
+function NeedsInterfaceSymbol(ALines: TStrings; AImplAt: Integer; const AName: string): Boolean;
+const
+  HEADING_RE = '^(?<indent>\s*)(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+(?:[^(:;]*\.)?(?<name>[A-Za-z_]\w*)(?<types>\s*<[^(:;]*)?\s*[(:;]';
+begin
+  Result:= False;
+  var InlineLines: TArray<string>:= nil;  { the interface lines with an inline routine }
+  for var I: Integer:= 1 to AImplAt do
+    if LineMentions(ALines, I, 'inline') then InlineLines:= InlineLines + [ALines[I - 1]];
+  var Inlined: string:= string.Join(' ', InlineLines);
+  var IsBound: Boolean:= False;
+  for var I: Integer:= AImplAt + 1 to ALines.Count do
+  begin
+    var M: TMatch:= TNameRegEx.Match(ALines[I - 1], HEADING_RE, [roIgnoreCase]);
+    if M.Success then
+    begin
+      var Head: string:= M.Value;
+      IsBound:= Head.Contains('<') or TNameRegEx.IsMatch(Inlined, '\b' + M.Groups['name'].Value + '\b', [roIgnoreCase])
+        or (IsBound and (M.Groups['indent'].Length > 0));
+    end;
+    if IsBound and LineMentions(ALines, I, AName) then Exit(True);
+  end;
+end;
+
 { unused-public-symbol, own-unit tier ("only referenced within its own unit"):
   delete the interface prototype; a '///' doc run above it moves onto the
   implementation header. Declines unless the prototype is one line without
@@ -304,6 +330,11 @@ begin
   DocAt:= DocRunStart(ALines, AFinding.StartLine);
   for var I:= 1 to First - 1 do
     if ((I < DocAt) or (I > AFinding.StartLine)) and LineMentions(ALines, I, Name) then Exit;
+  if NeedsInterfaceSymbol(ALines, ImplAt, Name) then
+  begin
+    NoteFixRefused(AFinding, 'a generic or inline routine uses it, and that one may use only what the interface declares');
+    Exit;
+  end;
   Result:= [DeleteLines(AFinding.FilePath, DocAt, AFinding.StartLine)];
   if DocAt < AFinding.StartLine then
   begin
@@ -348,10 +379,12 @@ begin
   try
     TTextFileFormat.ReadFile(APath, Body);   { the applier's decoder: columns count the characters it will write (CLIFIX C3) }
     Lines.Text:= Body;
+    var IsLinking: Boolean:= LinksObjectFile(Body);
     for var F0: TLintFinding in AFindings do
     begin
       if not SameText(F0.RuleId, 'unused-unit-in-uses') or not SameText(F0.FilePath, APath) then Continue;
       { 2.4 UNUSEDUNIT24: possible (or no category) is never removed }
+      if Stays(F0, IsLinking, 'the file links an object file, and the linker can need the unit for it') then Continue;
       if Stays(F0, F0.Certainty <> 'certain', 'the unit can be needed for what it does when the program starts; uses-fix tries it with the compiler') then Continue;
       var F: TLintFinding:= WithCharColumns(F0, Lines);   { index columns are UTF-8 bytes (CLIFIX C3) }
       M:= TNameRegEx.Match(F.Message, '^Unit ''([A-Za-z_][\w.]*)''');

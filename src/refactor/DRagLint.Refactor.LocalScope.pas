@@ -409,7 +409,7 @@ begin
   else if MatchStr(Kind, BLOCK_NODES) then CollectChildren(ANode, TByteSpan.Of_(ANode), ARoutine, AWith, False)
   else if (Kind = 'declClass') or (Kind = 'declIntf') or (Kind = 'declHelper') then CollectChildren(ANode, ABlock, ARoutine, AWith, True)
   else if Kind = 'asmBody' then FAsm.Add(TByteSpan.Of_(ANode))
-  else if (Kind = 'exprDot') or (Kind = 'genericDot') then Collect(ANode.ChildByField('lhs'), ABlock, ARoutine, AWith, AInClass) { the right side is a member }
+  else if MatchStr(Kind, ['exprDot', 'genericDot', 'typerefDot']) then Collect(ANode.ChildByField('lhs'), ABlock, ARoutine, AWith, AInClass) { the right side is a member }
   else if MatchStr(Kind, GENERIC_NODES) then CollectGeneric(ANode, ABlock, ARoutine, AWith, AInClass)
   else if Kind = 'inherited' then Exit { the name behind it is a member of the ancestor }
   else if Kind = 'with' then

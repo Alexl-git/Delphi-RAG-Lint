@@ -164,11 +164,11 @@ var
       Exit;
     end;
     VText := TextOf(pNode);
-    VMatch := TRegEx.Match(VText, PAT_HEAD, [roIgnoreCase]);
+    VMatch := TRegEx.Match(VText, NamePattern(PAT_HEAD), [roIgnoreCase]);
     if not VMatch.Success then
       Exit;
-    VName := UpperCase(VMatch.Groups[1].Value);
-    if (pClass <> '') and VName.StartsWith(UpperCase(pClass) + '.') then
+    VName := VMatch.Groups[1].Value.ToUpperInvariant;
+    if (pClass <> '') and VName.StartsWith(pClass.ToUpperInvariant + '.') then
       VName := VName.Substring(Length(pClass) + 1);
     if VName.Contains('.') then
       Exit; // a method of another class: a bare name does not call it
@@ -187,8 +187,8 @@ begin
   if not TFile.Exists(pFileName) then
     Exit;
   VBytes := EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pFileName), pFileName);
-  for VMatch in TRegEx.Matches(ScanPascal(TEncoding.UTF8.GetString(VBytes)).Code, PAT_WORD) do
-    FWords.AddOrSetValue(UpperCase(VMatch.Value), True);
+  for VMatch in TRegEx.Matches(ScanPascal(TEncoding.UTF8.GetString(VBytes)).Code, NamePattern(PAT_WORD)) do
+    FWords.AddOrSetValue(VMatch.Value.ToUpperInvariant, True);
   VTree := ParseDelphiUtf8(VBytes, pFileName);
   if VTree = nil then
     Exit;
@@ -208,12 +208,12 @@ end;
 
 function TFrUnitRoutines.TryRoutine(const pName: string; out pText: string): Boolean;
 begin
-  Result := FRoutines.TryGetValue(UpperCase(pName), pText);
+  Result := FRoutines.TryGetValue(pName.ToUpperInvariant, pText);
 end;
 
 function TFrUnitRoutines.HasWord(const pWord: string): Boolean;
 begin
-  Result := FWords.ContainsKey(UpperCase(pWord.Substring(pWord.LastIndexOf('.') + 1)));
+  Result := FWords.ContainsKey(pWord.Substring(pWord.LastIndexOf('.') + 1).ToUpperInvariant);
 end;
 
 { TFrFormCode }
@@ -243,7 +243,7 @@ begin
     VUnit.Free;
   end;
   VCode := ScanPascal(TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(VPas), VPas))).Code;
-  VMatch := TRegEx.Match(VCode, Format(PAT_ANCESTOR, [FFormClass]), [roIgnoreCase]);
+  VMatch := TRegEx.Match(VCode, NamePattern(Format(PAT_ANCESTOR, [FFormClass])), [roIgnoreCase]);
   if VMatch.Success then
     FIsInherited := FIsInherited or not MatchText(VMatch.Groups[1].Value.Substring(VMatch.Groups[1].Value.LastIndexOf('.') + 1), PLAIN_ANCESTORS);
 end;
@@ -257,10 +257,10 @@ end;
 
 function TFrFormCode.UnitOf(const pFileName: string): TFrUnitRoutines;
 begin
-  if FUnits.TryGetValue(UpperCase(pFileName), Result) then
+  if FUnits.TryGetValue(pFileName.ToUpperInvariant, Result) then
     Exit;
   Result := TFrUnitRoutines.Create(pFileName, if FFormUnit = nil then FFormClass else ''); // the first unit is the form's own
-  FUnits.Add(UpperCase(pFileName), Result);
+  FUnits.Add(pFileName.ToUpperInvariant, Result);
 end;
 
 function TFrFormCode.ComponentIndex(const pName: string): Integer;
@@ -334,7 +334,7 @@ var
     VUse: string;
   begin
     Result := '';
-    if not pSeen.TryAdd(UpperCase(pOwner.FileName + '|' + VName), True) then
+    if not pSeen.TryAdd((pOwner.FileName + '|' + VName).ToUpperInvariant, True) then
       Exit;
     VUse := UseIn(pOwner, VText, pSeen, False);
     if VUse <> '' then

@@ -88,6 +88,7 @@ uses
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixProof
   , DRagLint.Lint.TargetCompiler { INLINE_VAR_SINCE -- the 10.3 gate on the inline-var fixers }
+  , DRagLint.Analysis.StructWalk
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Core.Encoding { 1.52 BK-COLS2: EnsureUtf8Bytes -- lines decoded as the parser decodes them }
@@ -524,7 +525,8 @@ begin
 end;
 
 { node N's text as lines at AIndent: the first row cut at N's start, the last
-  at its end, the rows between shifted left as far as the first one moved }
+  at its end, the rows between shifted left as far as the first one moved. Behind other text (`else if A then begin`, `1: begin`)
+  the rows below count from the row of N, or a STEP deeper when none of them is at that indent. }
 function NodeLines(const AFx: TFx; const N: TTSNode; const AIndent: string): TArray<string>;
 var
   R, Delta: Integer;
@@ -536,8 +538,11 @@ begin
     Exit;
   end;
   Result:= [AIndent + Copy(AFx.Line(Row(N)), Col(N) + 1, MaxInt)];
-  Delta:= if Trim(AFx.Before(N)) = '' then Col(N) - Length(AIndent)
-    else Length(AFx.Indent(Row(N))) + Length(STEP) - Length(AIndent);
+  Delta:= if Trim(AFx.Before(N)) = '' then Col(N) else Length(AFx.Indent(Row(N))) + Length(STEP);
+  if Trim(AFx.Before(N)) <> '' then
+    for R:= Row(N) + 1 to ERow(N) do
+      if Trim(AFx.Line(R)) <> '' then Delta:= Max(Length(AFx.Indent(Row(N))), Min(Delta, Length(AFx.Indent(R))));
+  Dec(Delta, Length(AIndent));
   for R:= Row(N) + 1 to ERow(N) do
   begin
     S:= AFx.Line(R);
@@ -929,6 +934,15 @@ begin
   Result:= [ReplaceRows(Fx, Row(N), ERow(ElseN), Part)];
 end;
 
+{ True when N is, or holds, an if that the grammar gave the else of a case. }
+function HoldsElseOfCase(const AFx: TFx; const N: TTSNode): Boolean;
+begin
+  Result:= IsElseOfCase(N, AFx.Src);
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    if Result then Break
+    else Result:= HoldsElseOfCase(AFx, N.NamedChild(I));
+end;
+
 { case-with-too-few-branches: one arm with ONE plain label -> an if. Ranges,
   label lists, comments inside the case, and an arm that holds an if while
   the case has an else part (dangling else) stay. }
@@ -970,6 +984,11 @@ begin
           or ((V.NodeType = 'exprUnary') and IsSideEffectFree(V))) then Exit;
   if (Length(Els) > 0) and ((Body.NodeType = 'if') or HasDescendant(Body, 'if')) then Exit;
   if StripSemi(Fx.Txt(Body)) = '' then Exit;
+  if HoldsElseOfCase(Fx, Body) then
+  begin
+    NoteFixRefused(AFinding, 'the else part of the case would belong to the if in its branch');
+    Exit;
+  end;
   if (Length(Els) = 0) and ElseFollows(ALines, ERow(N) + 1, TAstParseCache.CharCol(Fx.Path, N.EndPoint)) then
   begin
     NoteFixRefused(AFinding, 'the else behind the case would belong to the new if');
@@ -2107,11 +2126,16 @@ begin
   if C.IsNull or C.Parent.IsNull or not StartsAt(C, AFinding.StartLine, AFinding.StartCol) then Exit;
   IfN:= C.Parent;
   G:= IfN.Parent;
-  if (G.NodeType <> 'ifElse') or not SameNode(G.ChildByField('else'), IfN) then Exit;
+  if (G.NodeType <> 'ifElse') or not SameNode(G.ChildByField('else'), IfN) or IsElseOfCase(G, Fx.Src) then Exit;
+  if HoldsElseOfCase(Fx, IfN) then
+  begin
+    NoteFixRefused(AFinding, 'the else behind the branch is the one of the case');
+    Exit;
+  end;
   DefProc:= Ancestor(IfN, 'defProc');
   if DefProc.IsNull or not Ancestor(IfN, 'with').IsNull then Exit;
   Top:= IfN;
-  while (Top.Parent.NodeType = 'ifElse') and SameNode(Top.Parent.ChildByField('else'), Top) do Top:= Top.Parent;
+  while (Top.Parent.NodeType = 'ifElse') and SameNode(Top.Parent.ChildByField('else'), Top) and not IsElseOfCase(Top.Parent, Fx.Src) do Top:= Top.Parent;
   Seen:= False;
   Cur:= Top;
   while not SameNode(Cur, IfN) do

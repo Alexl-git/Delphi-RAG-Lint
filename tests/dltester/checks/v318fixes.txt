@@ -1,0 +1,42 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV318CodeFixes.AddressInTheOtherBranch
+TDLV318CodeFixes.DocTagInARegionIsRenamed
+TDLV318CodeFixes.ElseOfACase_RepeatedCondition
+TDLV318CodeFixes.ElseOfACase_TooFewBranches
+@TDLV318CodeFixes.HeadingABodyNeeds
+	.generic class
+	.generic method
+	.inline method
+	.ordinary method
+TDLV318CodeFixes.LineOfALongerComment
+TDLV318CodeFixes.LocalNamedAsTheCompilerDoes
+TDLV318CodeFixes.NameAnObjectFileCanUse
+TDLV318CodeFixes.NameOfACHeader
+TDLV318CodeFixes.ParameterNamedAsAType
+TDLV318CodeFixes.ParameterOfAConstrainedGeneric
+TDLV318CodeFixes.RowsBelowKeepTheirIndent
+TDLV318CodeFixes.ShortNameOfAScopedUnit
+TDLV318CodeFixes.UnitAnObjectFileCanNeed
+TDLV318DeleteCheck.AsciiFieldWithNumbers
+@TDLV318DeleteCheck.ComponentNameIsRefused
+	.ANSI form
+	.UTF-8 form
+@TDLV318DeleteCheck.FieldInAString
+	.ANSI form, UTF-8 unit
+	.UTF-8 form, ANSI unit
+	.UTF-8 form, UTF-8 unit
+	.UTF-8 form, UTF-8 unit without BOM
+TDLV318DeleteCheck.HardSpaceBehindTheName
+TDLV318DeleteCheck.NamedInTheForm
+TDLV318DeleteCheck.NotSureIsBlocked
+TDLV318DeleteCheck.UnusedIsOffered
+@TDLV318DeleteCheck.UsesOfAName
+	.ANSI unit
+	.UTF-8 unit
+	.UTF-8 unit without BOM
+TDLV318EventWords.DeclaredInOtherCase
+TDLV318EventWords.HardSpaceIsABlank
+TDLV318EventWords.OuterNamesAreWhole
+TDLV318EventWords.PieceOfANameIsNoUiUse
+TDLV318EventWords.RoutineOfTheUnit

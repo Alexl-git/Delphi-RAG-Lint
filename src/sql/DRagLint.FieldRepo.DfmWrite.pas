@@ -896,6 +896,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReferencesTo(const pName: string): TArray<string>;
+    /// <summary>A name of the form as characters.</summary>
+    /// <param name="pName">A name as Objects has it: one character per byte of the file.</param>
+    /// <returns>The name decoded as the form reader does: UTF-8 behind a BOM, else the declared page, else the page of this PC.</returns>
+    function NameText(const pName: string): string;
+    /// <summary>Whether the letters outside ASCII of this form are certain.</summary>
+    /// <returns>True with a BOM or a declared code page; False for a form that is read with the page of this PC.</returns>
+    function LettersAreKnown: Boolean;
     /// <summary>Every string of every property (collection items and string lists included; a string list gives one
     /// entry per line).</summary>
     /// <returns>The strings in file order; binary data is not searched.</returns>
@@ -962,6 +969,12 @@ type
     FTokens: TArray<TDfmwToken>;
     FComments: TArray<TDfmwToken>; // directives included
     FConditionals: TArray<TDfmwToken>; // Text = IFDEF, ELSE, ENDIF, ...
+    FPage: TEncoding;       { how the bytes above 127 are read; nil = there are none }
+    FLettersKnown: Boolean; { nothing about FPage is a guess }
+    function HasName(const pToken, pName, pSkeleton: string): Boolean;
+    function EndOfLiteral(pFirst: Integer): Integer;
+    function LiteralText(pFirst, pLast: Integer; pDecoded: Boolean): string;
+    function CountName(const pName, pSkeleton: string): Integer;
     /// <summary><!-- drag-lint:auto sum -->IFDEF of the directive that starts at pStart;
     /// '' for a comment.</summary>
     /// <param name="pStart"><!-- drag-lint:auto type -->Integer</param>
@@ -1179,7 +1192,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AssignContext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ConstName(pIndex: Integer): Integer;
+    function ConstName(pIndex, pLast: Integer): Integer;
     /// <param name="pIndex"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto type -->Boolean</returns>
     /// <remarks>
@@ -1340,9 +1353,10 @@ type
     /// </remarks>
     function UsesAny(const pUnits: TArray<string>): Boolean;
     /// <summary>How many times a token occurs in the code (comments excluded).</summary>
-    /// <param name="pText">An identifier or a string literal with its quotes (case-insensitive).</param>
+    /// <param name="pText">An identifier or a string literal with its quotes (case-insensitive, outside ASCII too).</param>
     /// <returns>The number of tokens.</returns>
     /// <remarks>
+    /// A letter outside ASCII is compared as the unit's code page reads it and, for a name taken from a form, byte by byte.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.CheckUnit (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.DeleteBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ItemDeleteReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ModuleTargets (DRagLint.FieldRepo.DfmWritePlan.pas) (+8 more)</para>
     /// <para>Calls: System.SysUtils.SameText/2</para>
@@ -1355,6 +1369,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Mentions(const pText: string): Integer;
+    /// <summary>How many times the code may use a component of a form: the question before the component is deleted.</summary>
+    /// <param name="pForm">The form that holds the component.</param>
+    /// <param name="pName">The name as pForm.Objects has it.</param>
+    /// <returns>The number of tokens, the declaration included. Where the code page of the form or of the unit is a guess, a name that differs
+    /// only in its letters outside ASCII counts too: better a component that stays than one that is missing.</returns>
+    function UsesOf(pForm: TDfmDocument; const pName: string): Integer;
     /// <summary>True when the code of the unit may declare an identifier: as a field, variable, parameter, constant, type,
     /// routine, property or unit.</summary>
     /// <param name="pName">The identifier (case-insensitive).</param>
@@ -1384,6 +1404,8 @@ type
     /// SQL.Text). A constant `C = 'F'` or `C: string = 'F'` of the unit counts where its NAME stands in one of those
     /// places.</summary>
     /// <param name="pName">A field name (case-insensitive).</param>
+    /// <param name="pLettersKnown">False: the letters of pName outside ASCII are not certain; any such letter in a string of the unit
+    /// then counts as theirs.</param>
     /// <returns>True when found.</returns>
     /// <remarks>
     /// 1.55 Q17 B (owner 2026-11-26): any other string (a message, a caption, a log line, a set constructor,
@@ -1404,7 +1426,7 @@ type
     /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function NamesInString(const pName: string): Boolean;
+    function NamesInString(const pName: string; pLettersKnown: Boolean = True): Boolean;
     /// <summary>Records: declare a component.</summary>
     /// <param name="pClass">The form class.</param>
     /// <param name="pName">Component name.</param>
@@ -1738,6 +1760,9 @@ const
   NEW_FILE_STAMP = '.write-dfm-new';
   OLD_FILE_STAMP = '.write-dfm-old'; // the file being replaced, for the moment of the replacement
   DIRECTIVE_MARK = '$';
+  CHARACTER_MARK = '#';
+  HARD_SPACE = #$00A0;
+  BYTE_ORDER_MARK = #$FEFF;
   PAREN_COMMENT_LENGTH = 2; // (* and //
   CONDITIONAL_OPENS: array[0..3] of string = ('IF', 'IFDEF', 'IFNDEF', 'IFOPT');
   CONDITIONAL_BRANCHES: array[0..1] of string = ('ELSE', 'ELSEIF');
@@ -2853,19 +2878,50 @@ begin
   Result := WithHeader(FBinaryHeader, DfmTextToBinary(VText));
 end;
 
+{ The name with one mark for each run of letters outside ASCII, in capital letters: equal for two names that only a code page can tell apart.
+  '' for a name of ASCII letters. }
+function SkeletonOf(const pText: string): string;
+const
+  ANY_LETTERS = #$E000;
+begin
+  Result := '';
+  if HasHighByte(pText) then
+    Result := TRegEx.Replace(pText, '[^\x00-\x7F]+', ANY_LETTERS).ToUpperInvariant;
+end;
+
+function TDfmDocument.NameText(const pName: string): string;
+begin
+  Result := if HasHighByte(pName) then DecodeRun(pName, FUtf8, FPage) else pName;
+end;
+
+function TDfmDocument.LettersAreKnown: Boolean;
+begin
+  Result := FUtf8 or (FPage <> nil);
+end;
+
 function TDfmDocument.ReferencesTo(const pName: string): TArray<string>;
 var
   VObject: TDfmwObject;
   VProp: TDfmwProp;
-  VValue: string;
+  VValue, VName: string;
+
+  function NamesIt: Boolean;
+  begin
+    Result := ContainsText(VValue, pName) and MatchText(pName, VValue.Split(REFERENCE_BREAKS));
+    if not Result and HasHighByte(pName) and HasHighByte(VValue) then
+      for var VPart: string in NameText(VValue).Split(REFERENCE_BREAKS) do
+        Result := Result or IsSameName(VPart, VName);
+  end;
+
 begin
   Result := nil;
+  VName := NameText(pName);
   for VObject in FObjects do
     if not SameText(VObject.Name, pName) then
       for VProp in VObject.Props do
       begin
         VValue := Slice(VProp.ValueStart, VProp.ValueEnd);
-        if ContainsText(VValue, pName) and MatchText(pName, VValue.Split(REFERENCE_BREAKS)) then
+        if NamesIt then
           Result := Result + [VObject.Name + '.' + VProp.Name];
       end;
 end;
@@ -2927,6 +2983,10 @@ end;
 constructor TDfmUnitDocument.Create(const pBytes: TBytes; const pFileName: string);
 begin
   inherited Create(pBytes, pFileName);
+  var VPage: TSourcePage := TSourcePage.OfFile(pFileName, pBytes, spfEdit);
+  if VPage.Origin <> spoAscii then
+    FPage := VPage.Encoding;
+  FLettersKnown := (VPage.Origin = spoAscii) or VPage.Origin.IsDeclared or (VPage.CodePage = Integer(TEncoding.UTF8.CodePage));
   Tokenize;
 end;
 
@@ -3257,12 +3317,73 @@ begin
   end;
 end;
 
-{ The token that names the constant whose value the string token at pIndex is (`Name = 'x';`, `Name: string = 'x';`);
+{ The last token of the literal that starts at pFirst: strings and character numbers without a blank between them ('GR'#214'SSE'). }
+function TDfmUnitDocument.EndOfLiteral(pFirst: Integer): Integer;
+var
+  VNext, VAfter: Integer;
+
+  function Touches(pIndex: Integer): Boolean;
+  begin
+    Result := (pIndex <= High(FTokens)) and (FTokens[pIndex].Pos = FTokens[pIndex - 1].Pos + FTokens[pIndex - 1].Len);
+  end;
+
+begin
+  Result := pFirst;
+  if FTokens[pFirst].Text = CHARACTER_MARK then
+    Result := pFirst - 1; // the number behind the mark is read below
+  repeat
+    VNext := Result + 1;
+    VAfter := VNext;
+    if (VNext > High(FTokens)) or ((VNext > pFirst) and not Touches(VNext)) then
+      Exit;
+    if FTokens[VNext].Text = CHARACTER_MARK then
+    begin
+      Inc(VAfter);
+      if Touches(VAfter) and (FTokens[VAfter].Text = DIRECTIVE_MARK) then // #$D6
+        Inc(VAfter);
+      if not Touches(VAfter) then
+        Exit;
+    end
+    else if not FTokens[VNext].Text.StartsWith('''') then
+      Exit;
+    Result := VAfter;
+  until False;
+end;
+
+{ What the literal pFirst..pLast stands for, its strings with one character per byte or decoded. }
+function TDfmUnitDocument.LiteralText(pFirst, pLast: Integer; pDecoded: Boolean): string;
+var
+  VI, VCode: Integer;
+  VText: string;
+  VAfterString: Boolean;
+  VParts: TArray<string>;
+begin
+  VParts := nil;
+  VAfterString := False;
+  for VI := pFirst to pLast do
+  begin
+    VText := FTokens[VI].Text;
+    if VText.StartsWith('''') then
+    begin
+      if VAfterString then
+        VParts := VParts + ['''']; // a doubled quote: the tokens are its two sides
+      VText := VText.Trim(['''']);
+      VParts := VParts + [if pDecoded and HasHighByte(VText) then FPage.GetString(OneBytePerChar(VText)) else VText];
+    end
+    else if (VText <> CHARACTER_MARK) and (VText <> DIRECTIVE_MARK) and
+      TryStrToInt((if FTokens[VI - 1].Text = DIRECTIVE_MARK then DIRECTIVE_MARK else '') + VText, VCode) and InRange(VCode, 1, Ord(High(Char))) then
+      VParts := VParts + [Char(VCode)];
+    VAfterString := FTokens[VI].Text.StartsWith('''');
+  end;
+  Result := string.Join('', VParts);
+end;
+
+{ The token that names the constant whose value the literal pIndex..pLast is (`Name = 'x';`, `Name: string = 'x';`);
   -1 = the string is no constant. }
-function TDfmUnitDocument.ConstName(pIndex: Integer): Integer;
+function TDfmUnitDocument.ConstName(pIndex, pLast: Integer): Integer;
 begin
   Result := -1;
-  if (pIndex < OFFSET_CONST) or (pIndex >= High(FTokens)) or (FTokens[pIndex + 1].Text <> ';') or (FTokens[pIndex - 1].Text <> '=') then
+  if (pIndex < OFFSET_CONST) or (pLast >= High(FTokens)) or (FTokens[pLast + 1].Text <> ';') or (FTokens[pIndex - 1].Text <> '=') then
     Exit;
   if (pIndex >= OFFSET_TYPED_CONST) and (FTokens[pIndex - OFFSET_TYPED_CONST + 1].Text = ':') then
     Result := pIndex - OFFSET_TYPED_CONST
@@ -3272,43 +3393,96 @@ begin
     Result := -1;
 end;
 
-function TDfmUnitDocument.NamesInString(const pName: string): Boolean;
+function TDfmUnitDocument.NamesInString(const pName: string; pLettersKnown: Boolean): Boolean;
 var
-  VIndex, VUse, VConst: Integer;
-  VWord, VParam: string;
+  VIndex, VLast, VUse, VConst: Integer;
+  VPattern: array[STRING_FIELD..STRING_SQL] of string; // the field as a word; a parameter of its name
+  VSkeleton: string;
+  VFound: array[STRING_FIELD..STRING_SQL] of Boolean;
+
+  function PatternOf(const pText: string; pContext: Integer): string;
+  begin
+    Result := NamePattern((if pContext = STRING_SQL then ':(OLD_|NEW_)?' else '(?<!\w)') + TRegEx.Escape(pText) + '(?!\w)');
+  end;
+
+  procedure Look(const pText, pOther: string);
+  begin
+    for var VContext: Integer := STRING_FIELD to STRING_SQL do
+      VFound[VContext] := VFound[VContext] or TRegEx.IsMatch(pText, if pOther = '' then VPattern[VContext] else PatternOf(pOther, VContext), [roIgnoreCase]);
+  end;
 
   function Refers(pContext: Integer): Boolean;
   begin
-    Result := ((pContext = STRING_FIELD) and TRegEx.IsMatch(FTokens[VIndex].Text, VWord, [roIgnoreCase])) or
-      ((pContext = STRING_SQL) and TRegEx.IsMatch(FTokens[VIndex].Text, VParam, [roIgnoreCase]));
+    Result := InRange(pContext, STRING_FIELD, STRING_SQL) and VFound[pContext];
   end;
 
 begin
   Result := False;
-  VWord := '(?<!\w)' + TRegEx.Escape(pName) + '(?!\w)';
-  VParam := ':(OLD_|NEW_)?' + TRegEx.Escape(pName) + '(?!\w)';
+  for var VContext: Integer := STRING_FIELD to STRING_SQL do
+    VPattern[VContext] := PatternOf(pName.ToUpperInvariant, VContext);
+  VSkeleton := if pLettersKnown and FLettersKnown then '' else SkeletonOf(pName);
+  VLast := -1;
   for VIndex := 0 to High(FTokens) do
-    if FTokens[VIndex].Text.StartsWith('''') and (TRegEx.IsMatch(FTokens[VIndex].Text, VWord, [roIgnoreCase]) or TRegEx.IsMatch(FTokens[VIndex].Text, VParam, [roIgnoreCase])) then
-    begin
-      if Refers(TokenContext(VIndex)) then
+  begin
+    if (VIndex <= VLast) or not (FTokens[VIndex].Text.StartsWith('''') or (FTokens[VIndex].Text = CHARACTER_MARK)) then
+      Continue;
+    VLast := EndOfLiteral(VIndex);
+    VFound[STRING_FIELD] := False;
+    VFound[STRING_SQL] := False;
+    Look(LiteralText(VIndex, VLast, True).ToUpperInvariant, '');
+    if VSkeleton <> '' then
+      Look(SkeletonOf(LiteralText(VIndex, VLast, False)), VSkeleton);
+    if not VFound[STRING_FIELD] and not VFound[STRING_SQL] then
+      Continue;
+    if Refers(TokenContext(VIndex)) then
+      Exit(True);
+    { a constant: every place its name stands in }
+    VConst := ConstName(VIndex, VLast);
+    if VConst < 0 then
+      Continue;
+    for VUse := 0 to High(FTokens) do
+      if (VUse <> VConst) and HasName(FTokens[VUse].Text, FTokens[VConst].Text, '') and Refers(TokenContext(VUse)) then
         Exit(True);
-      { a constant: every place its name stands in }
-      VConst := ConstName(VIndex);
-      if VConst < 0 then
-        Continue;
-      for VUse := 0 to High(FTokens) do
-        if (VUse <> VConst) and SameText(FTokens[VUse].Text, FTokens[VConst].Text) and Refers(TokenContext(VUse)) then
-          Exit(True);
-    end;
+  end;
 end;
-function TDfmUnitDocument.Mentions(const pText: string): Integer;
+
+{ Whether a token is the name, read byte by byte or as the page of the unit says. A hard space is a blank to the compiler: it ends a name.
+  pSkeleton <> '': a token that only a code page could tell from the name counts too. }
+function TDfmUnitDocument.HasName(const pToken, pName, pSkeleton: string): Boolean;
+begin
+  Result := SameText(pToken, pName);
+  if Result or not HasHighByte(pToken) then
+    Exit;
+  var VText: string := FPage.GetString(OneBytePerChar(pToken));
+  if pToken.StartsWith('''') then
+    Exit(IsSameName(VText, pName));
+  for var VPart: string in VText.Split([HARD_SPACE, BYTE_ORDER_MARK]) do
+    if IsSameName(VPart, pName) then
+      Exit(True);
+  Result := IsSameName(pToken, pName) or ((pSkeleton <> '') and (SkeletonOf(pToken) = pSkeleton));
+end;
+
+function TDfmUnitDocument.CountName(const pName, pSkeleton: string): Integer;
 var
   VToken: TDfmwToken;
 begin
   Result := 0;
   for VToken in FTokens do
-    if SameText(VToken.Text, pText) then
+    if HasName(VToken.Text, pName, pSkeleton) then
       Inc(Result);
+end;
+
+function TDfmUnitDocument.Mentions(const pText: string): Integer;
+begin
+  Result := CountName(pText, '');
+end;
+
+function TDfmUnitDocument.UsesOf(pForm: TDfmDocument; const pName: string): Integer;
+var
+  VSkeleton: string;
+begin
+  VSkeleton := if pForm.LettersAreKnown and FLettersKnown then '' else SkeletonOf(pName);
+  Result := Max(CountName(pName, VSkeleton), CountName(pForm.NameText(pName), VSkeleton));
 end;
 
 function TDfmUnitDocument.MayDeclare(const pName: string): Boolean;
