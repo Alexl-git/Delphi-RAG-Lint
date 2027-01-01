@@ -974,7 +974,9 @@ begin
         var Args: TArgs:= Default(TArgs);
         Args.ProjectPath:= pProject;
         var LibraryDb: string:= CommandLineValue('--library-db', '');
-        var Dbs: TArray<string>:= if LibraryDb <> '' then [LibraryDb] else ResolveLibraryDbs(Args);
+        var Dbs: TArray<string>:= [LibraryDb];
+        if LibraryDb = '' then
+          Dbs:= ResolveLibraryDbs(Args);
         if pProject <> '' then
           Dbs:= [ResolveUsageDb(pProject)] + Dbs;
         Resolver:= IndexUnitResolver(Dbs);
