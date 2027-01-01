@@ -356,7 +356,9 @@ begin
       if not pFixture then R.EnterTest;
       var D: string:= TPath.Combine(R.Root, 'work\dropped' + Ord(Red).ToString);
       TDirectory.CreateDirectory(TPath.Combine(D, 'sub'));
+      Assert.IsFalse(R.GivenBack(D), 'still in use');
       Assert.IsTrue(R.DropLater(D), 'taken over');
+      Assert.IsTrue(R.GivenBack(D), 'given back');
       Assert.IsTrue(R.DropLater(TPath.Combine(D, 'sub')), 'a part of it too');
       Assert.IsTrue(TDirectory.Exists(D), 'there until the verdict');
       if not pFixture then R.LeaveTest(Red);

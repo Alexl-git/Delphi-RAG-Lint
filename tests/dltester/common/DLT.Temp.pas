@@ -87,6 +87,10 @@ type
     /// <param name="pDir">The folder.</param>
     /// <returns>False when the caller has to delete it himself: no test and no fixture runs, the folder is not under work\, or nothing is kept.</returns>
     function DropLater(const pDir: string): Boolean;
+    /// <summary>For a test of a runner that has to clean up after itself.</summary>
+    /// <param name="pDir">The folder.</param>
+    /// <returns>True when it is gone, or was given back by DropLater and goes with the verdict of the running test.</returns>
+    function GivenBack(const pDir: string): Boolean;
     /// <summary>Starts a fixture scope (the logger's OnStartTestFixture).</summary>
     procedure EnterFixture;
     /// <summary>Ends the fixture scope: deletes its folders (kept when pFailed and KeepFailed).</summary>
@@ -403,6 +407,17 @@ begin
     if not Result then Exit;
     var Dirs: TList<string>:= if FInTest then FTestDirs else FFixtureDirs;
     if not Dirs.Contains(Dir) then Dirs.Add(Dir);
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+function TDLTempRun.GivenBack(const pDir: string): Boolean;
+begin
+  TMonitor.Enter(FLock);
+  try
+    var Dir: string:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(pDir));
+    Result:= not TDirectory.Exists(Dir) or FTestDirs.Contains(Dir) or FFixtureDirs.Contains(Dir);
   finally
     TMonitor.Exit(FLock);
   end;
