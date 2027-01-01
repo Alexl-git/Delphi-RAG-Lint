@@ -29,6 +29,7 @@ type
     FDraftFolder: string;
     FSaved: string;       { the file this window has saved last: only that one is overwritten }
     FTry: Integer;        { counts the tries; an old answer is dropped }
+    FOpenWrites: Integer; { questions that save or allow a rule and have no answer yet }
     FRows: TArray<TDLRuleRow>;
     FId: TEdit;
     FTitle: TEdit;
@@ -72,6 +73,9 @@ type
     /// <param name="pEngine">Full path of drag-lint.exe; '' = none found.</param>
     /// <param name="pDb">The project bar's database; '' = none.</param>
     procedure Configure(const pEngine, pDb: string);
+    /// <summary>A rule is being saved or allowed, and the engine has not answered yet.</summary>
+    /// <returns>True until the last answer came; a window that closes waits for it.</returns>
+    function IsWriting: Boolean;
   end;
 
 implementation
@@ -127,6 +131,11 @@ begin
   BuildAllowBar;
   BuildWork;
   SetButtons(False);
+end;
+
+function TDLRuleTab.IsWriting: Boolean;
+begin
+  Result := FOpenWrites > 0;
 end;
 
 destructor TDLRuleTab.Destroy;
@@ -345,12 +354,15 @@ begin
   var Folder: string := RulesFolderOf(FDb);
   if (Folder = '') or not TDirectory.Exists(Folder) then
     Exit;
+  var Allows: Integer := Ord(pMore = '');
   FAsk('rule-allow ' + QuoteArg(if pOnlyFile <> '' then pOnlyFile else Folder) + pMore + ' --json',
     procedure(pExit: Integer; pText: string)
     begin
+      Dec(FOpenWrites, Allows);
       if SameText(Folder, RulesFolderOf(FDb)) then
         ShowRules(ProjectRulesOf(pText));
     end);
+  Inc(FOpenWrites, Allows);
 end;
 
 procedure TDLRuleTab.ShowRules(const pRules: TDLProjectRules);
@@ -398,9 +410,11 @@ begin
   var ThisTry: Integer := FTry;
   SetButtons(True);
   FState.Caption := 'asking the engine';
+  var Saves: Integer := Ord(Assigned(pOnWorks));
   FAsk('rule-check ' + QuoteArg(DraftFile) + ' --db ' + QuoteArg(FDb) + ' --json',
     procedure(pExit: Integer; pText: string)
     begin
+      Dec(FOpenWrites, Saves);
       if ThisTry <> FTry then
         Exit;  // another project was opened meanwhile
       SetButtons(False);
@@ -409,6 +423,7 @@ begin
       if Answer.Works and Assigned(pOnWorks) then
         pOnWorks(Tried);
     end);
+  Inc(FOpenWrites, Saves);
 end;
 
 procedure TDLRuleTab.ShowAnswer(const pAnswer: TDLRuleAnswer);
