@@ -634,6 +634,66 @@ var
   end;
 
   { ---- case-same-branches ---- }
+
+  { 2.18: True for a body of one simple statement on one or two lines, with or without `begin .. end` around it: the row of a table;
+    and for a block that holds comments only. An if, a case or a loop is no row unless it stands on one line. }
+  function IsRow(const ABody: TTSNode): Boolean;
+  begin
+    Result:= False;
+    var Block: TTSNode:= if (ABody.NodeType = 'statement') and (ABody.NamedChildCount = 1) then ABody.NamedChild(0) else ABody;
+    if Block.NodeType <> 'block' then Exit((Block.EndPoint.Row - Block.StartPoint.Row <= 1) and not SIMPLE_BODY_BLOCKERS.Contains(Block.NodeType + ';'));
+    var Only: TTSNode:= Default(TTSNode);
+    for var I: Integer:= 0 to Block.NamedChildCount - 1 do
+    begin
+      var Child: TTSNode:= Block.NamedChild(I);
+      if MatchStr(Child.NodeType, ['kBegin', 'kEnd', 'comment']) then Continue;
+      if not Only.IsNull then Exit; { a second statement }
+      Only:= Child;
+    end;
+    Result:= Only.IsNull or (Only.StartPoint.Row = Only.EndPoint.Row)
+      or ((Only.EndPoint.Row - Only.StartPoint.Row = 1) and not SIMPLE_BODY_BLOCKERS.Contains(Only.NodeType + ';'));
+  end;
+
+  { 2.18: 'TOOMANYLISTS' of the label ERR_TOOMANYLISTS, 'Roff' of kiRoff; '' for a short or a compound label. }
+  function LabelTail(const AArm: TTSNode): string;
+  const
+    TELLS_SOMETHING = 4;
+  begin
+    Result:= Squash(NodeText(AArm.ChildByField('label'), Src)).TrimRight([':', ' ']);
+    if not TRegEx.IsMatch(Result, '^\w+$') then Exit('');
+    Result:= TRegEx.Replace(Result, '^([a-z]+(?=[A-Z])|[A-Za-z0-9]+_)', '');
+    if Length(Result) < TELLS_SOMETHING then Result:= '';
+  end;
+
+  { 2.18: True when the row AText is the only one that repeats another while at least three other rows of the case are the same
+    statement with a text of their own ('gdfA', 'ndfA', 'odfA') or with the name of their label (ERR_NOLIST: Fail(SNOLIST)): a copy
+    that was not changed. }
+  function IsOddRowOut(const N: TTSNode; const AText: string): Boolean;
+  const
+    OTHER_ROWS = 3;
+  begin
+    var Words: TRegEx:= TRegEx.Create(if AText.Contains('''') then '''[^'']*''' else '\w+');
+    var Mask: string:= Words.Replace(AText, '_');
+    var Rows: Integer:= 0;
+    var Named: Integer:= 0;
+    var Texts: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    try
+      for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      begin
+        if N.NamedChild(I).NodeType <> 'caseCase' then Continue;
+        var Row: string:= Squash(NodeText(N.NamedChild(I).ChildByField('body'), Src)).TrimRight([';', ' ']);
+        if Words.Replace(Row, '_') <> Mask then Continue;
+        Inc(Rows);
+        Texts.AddOrSetValue(Row, True);
+        var Tail: string:= LabelTail(N.NamedChild(I));
+        if (Tail <> '') and ContainsText(Row, Tail) then Inc(Named);
+      end;
+      Result:= (Rows - Texts.Count = 1) and (Texts.Count > OTHER_ROWS) and (AText.Contains('''') or (Named = Rows - 1));
+    finally
+      Texts.Free;
+    end;
+  end;
+
   procedure CheckCase(const N: TTSNode);
   var
     I: Integer;
@@ -673,6 +733,10 @@ var
         { 2.8: branches that do nothing are a list of the known values, and a branch between two directives may be left out }
         if SameText(StringReplace(Txt, ' ', '', [rfReplaceAll]), 'beginend')
           or (OpenDirectives(PF.RawSrc, Integer(N.StartByte), Integer(Arm.StartByte)) > 0) then Continue;
+        { 2.18: the same row written with begin .. end, or over two lines }
+        if IsRow(Body) and not IsOddRowOut(N, Txt) then Continue;
+        { 2.18: two branches that differ in a part this build leaves out (a line of a debug build) are not the same }
+        Txt:= Squash(TSourcePage.ByteText(PF.RawSrc, Integer(Body.StartByte), Integer(Body.EndByte) - Integer(Body.StartByte))).TrimRight([';', ' ']);
         if Seen.TryGetValue(Txt, FirstLine) then
           EmitAt(Arm, 'case-same-branches',
             Format('Case branch has the same body as the branch at line %d; merge the labels', [FirstLine]),
