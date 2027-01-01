@@ -47,7 +47,9 @@ uses
   DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
   DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
-  DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas';
+  DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas',
+  TreeSitter in '..\third_party\delphi-tree-sitter\TreeSitter.pas',
+  TreeSitterLib in '..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
 
 var
   GPass, GFail: Integer;

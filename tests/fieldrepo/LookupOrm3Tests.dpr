@@ -112,7 +112,8 @@ uses
   DRagLint.Project.LegacyOptions in '..\..\src\project\DRagLint.Project.LegacyOptions.pas',
   DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas',
   DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas',
-  DRagLint.FieldRepo.OrmFieldLabels in '..\..\src\sql\DRagLint.FieldRepo.OrmFieldLabels.pas';
+  DRagLint.FieldRepo.OrmFieldLabels in '..\..\src\sql\DRagLint.FieldRepo.OrmFieldLabels.pas',
+  DRagLint.Lint.Config in '..\..\src\lint\DRagLint.Lint.Config.pas';
 
 const
   ORM3_SERVER_FILE = 'C:\Projects\DB\ORM3\SERVER\uDLLookupCache_SERVER.PAS';

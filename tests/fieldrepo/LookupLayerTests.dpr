@@ -92,7 +92,8 @@ uses
   DRagLint.Project.LegacyOptions in '..\..\src\project\DRagLint.Project.LegacyOptions.pas',
   DRagLint.Index.NonUnit in '..\..\src\index\DRagLint.Index.NonUnit.pas',
   DRagLint.Core.ThreadEnd in '..\..\src\core\DRagLint.Core.ThreadEnd.pas',
-  DRagLint.FieldRepo.OrmFieldLabels in '..\..\src\sql\DRagLint.FieldRepo.OrmFieldLabels.pas';
+  DRagLint.FieldRepo.OrmFieldLabels in '..\..\src\sql\DRagLint.FieldRepo.OrmFieldLabels.pas',
+  DRagLint.Lint.Config in '..\..\src\lint\DRagLint.Lint.Config.pas';
 
 const
   MAX_ASCII = 127;
