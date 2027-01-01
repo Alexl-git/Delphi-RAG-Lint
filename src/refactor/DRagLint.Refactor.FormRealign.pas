@@ -171,12 +171,17 @@ type
     Key: string;
     /// <summary>The property.</summary>
     Prop: string;
+    /// <summary>0, or the 1-based place of the number in a list: 1 = the width and 2 = the height in DesignSize.</summary>
+    Item: Integer;
     /// <summary>The line of the property, 1-based; for a binary form the line of its text form.</summary>
     Line: Integer;
     /// <summary>The number now.</summary>
     OldValue: Integer;
     /// <summary>The planned number.</summary>
     NewValue: Integer;
+    /// <summary>The property as a plan names it.</summary>
+    /// <returns>Prop; for DesignSize with the side, as in DesignSize (height).</returns>
+    function Shown: string;
   end;
 
   /// <summary>Where a form file gets Scaled = False, so that no Delphi multiplies its controls when it loads the form.</summary>
@@ -242,6 +247,7 @@ const
   PANEL_PROPS: array[TRealignAxis] of string = ('PanelWidth', 'PanelHeight');
   COUNT_PROPS: array[TRealignAxis] of string = ('ColCount', 'RowCount');
   PAGE_ENDS: array[TRealignAxis] of string = ('ClientRectRight', 'ClientRectBottom'); { where a cx page control stores the end of its pages }
+  DESIGN_SIZE = 'DesignSize';
   LIMIT_PROPS: array[TRealignAxis] of string = ('Constraints.MaxWidth', 'Constraints.MaxHeight');
   { a cx label sets its place again from these when it is loaded }
   ANCHOR_POINTS: array[TRealignAxis] of string = ('AnchorX', 'AnchorY');
@@ -325,6 +331,8 @@ type
     function FollowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function FollowOne(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function PutValue(const pObj: TVisualObject; const pProp: string; pPixels: Integer): Boolean;
+    function PutDesignSize(const pPage: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+    function PutInside(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function PutAnchor(const pObj: TVisualObject; pAxis: TRealignAxis; const pStep: TDisplacement): Boolean;
     function PutValues: Boolean;
     procedure TakeBack;
@@ -357,6 +365,13 @@ class function TRealignWay.PushAway(pAxis: TRealignAxis): TRealignWay;
 begin
   Result:= Default(TRealignWay);
   Result.Axes:= [pAxis];
+end;
+
+function TRealignChange.Shown: string;
+const
+  SIDES: array[1..2] of string = (' (width)', ' (height)');
+begin
+  Result:= Prop + (if Item in [1, 2] then SIDES[Item] else '');
 end;
 
 function TRealignNeed.Id: string;
@@ -1006,7 +1021,7 @@ begin
   Result:= FollowParent(pParent, pAxis, pPixels);
 end;
 
-{ Does every page become larger by what the page control becomes larger, and does the form file need no other number for it? }
+{ Does every page become larger by what the page control becomes larger? }
 function TPlanner.PagesMayGrow(const pPages: TVisualObject; pAxis: TRealignAxis): Boolean;
 const
   TAB_ROWS: array[TRealignAxis, 0..1] of string = (('MultiLine', 'Properties.MultiLine'), ('TabPosition', 'Properties.TabPosition'));
@@ -1015,10 +1030,6 @@ begin
   for var Name in TAB_ROWS[pAxis] do
     if MatchText(pPages.Text(Name), MORE_ROWS) then
       Exit(Refuse(rrParentKind, '%s would have to become %s, and it can put its tabs in other rows then', [NameOf(pPages), LARGER[pAxis]]));
-  for var Page in pPages.Children do
-    if Page.Has('DesignSize') then
-      Exit(Refuse(rrParentKind, '%s would have to become %s, and DesignSize of %s stores the size of the pages, which only Delphi writes: do it in the form designer',
-        [NameOf(pPages), LARGER[pAxis], NameOf(Page)]));
   Result:= True;
 end;
 
@@ -1057,6 +1068,10 @@ begin
     Add(pObj, pAxis, 0, 0, pPixels);
   { the panel of a TDBCtrlGrid grows by a part of this: see GrowParent }
   Result:= (pObj.Facts.Role = vrRepeater) or FollowParent(pObj, pAxis, pPixels);
+  if Result and (pObj.Facts.Role = vrPages) then
+    for var Page in pObj.Children do
+      if Page.Has(DESIGN_SIZE) then { after FollowParent, which passes over what a step was planned for }
+        Add(Page, pAxis, 0, 0, pPixels);
 end;
 
 { The parent became larger: docked controls follow as Delphi docks them, anchored ones as they would with the window. }
@@ -1122,6 +1137,37 @@ begin
   Result:= True;
 end;
 
+{ The size of a page is one of the two numbers of its DesignSize. }
+function TPlanner.PutDesignSize(const pPage: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+begin
+  var Size: TPoint;
+  var Old: TOldValue;
+  Old.Obj:= pPage;
+  if not pPage.Find(DESIGN_SIZE, Old.Prop) or not pPage.DesignSize(Size) then
+    Exit(Refuse(rrSizeNotKnown, '%s of %s is no pair of whole numbers', [DESIGN_SIZE, NameOf(pPage)]));
+  if not SameText(Old.Prop.Path, FForm.Path) then
+    Exit(Refuse(rrNotInThisFile, '%s of %s is set in %s', [DESIGN_SIZE, NameOf(pPage), ExtractFileName(Old.Prop.Path)]));
+  FOld.Add(Old);
+  if pAxis = raAcross then
+    Inc(Size.X, pPixels)
+  else
+    Inc(Size.Y, pPixels);
+  var New:= Old.Prop;
+  New.Text:= Format('%d %d', [Size.X, Size.Y]);
+  pPage.SetProp(New);
+  Result:= True;
+end;
+
+{ The size inside that a file stores: of the pages, of the panel of a TDBCtrlGrid. }
+function TPlanner.PutInside(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+begin
+  if pPixels = 0 then
+    Exit(True);
+  if pObj.Facts.Role = vrPages then
+    Exit(PutValue(pObj, PAGE_ENDS[pAxis], pPixels));
+  Result:= if pObj.Facts.Role = vrRepeater then PutValue(pObj, PANEL_PROPS[pAxis], pPixels) else PutDesignSize(pObj, pAxis, pPixels);
+end;
+
 { AnchorX or AnchorY of a label that moves or grows. A live point moves with the label, a stored one is what Delphi would write. }
 function TPlanner.PutAnchor(const pObj: TVisualObject; pAxis: TRealignAxis; const pStep: TDisplacement): Boolean;
 begin
@@ -1153,7 +1199,7 @@ begin
     for var Axis:= Low(TRealignAxis) to High(TRealignAxis) do
       if not PutValue(Obj, PLACE_PROPS[Axis], Step.Shift[Axis]) or
         not PutValue(Obj, if (Obj.Parent = nil) and Obj.Has(CLIENT_PROPS[Axis]) then CLIENT_PROPS[Axis] else SIZE_PROPS[Axis], Step.Grow[Axis]) or
-        not PutValue(Obj, if Obj.Facts.Role = vrPages then PAGE_ENDS[Axis] else PANEL_PROPS[Axis], Step.Panel[Axis]) or not PutAnchor(Obj, Axis, Step) then
+        not PutInside(Obj, Axis, Step.Panel[Axis]) or not PutAnchor(Obj, Axis, Step) then
         Exit(False);
   end;
   FForm.Calculate;
@@ -1331,9 +1377,16 @@ begin
       Change.Key:= Obj.Key;
       Change.Prop:= Prop.Name;
       Change.Line:= Prop.Line;
-      Change.OldValue:= StrToInt(Old);
-      Change.NewValue:= StrToInt(Prop.Text);
-      Result:= Result + [Change];
+      var Before:= Old.Split([' ']);
+      var Now:= Prop.Text.Split([' ']);
+      for var I:= 0 to High(Now) do { DesignSize has two numbers }
+      begin
+        Change.Item:= if Length(Now) = 1 then 0 else I + 1;
+        Change.OldValue:= StrToInt(Before[I]);
+        Change.NewValue:= StrToInt(Now[I]);
+        if Change.OldValue <> Change.NewValue then
+          Result:= Result + [Change];
+      end;
     end;
 end;
 
