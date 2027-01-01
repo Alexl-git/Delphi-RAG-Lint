@@ -40,6 +40,7 @@ type
     TSideControls = record
       Datasets: TArray<TSlDataset>;
       DatasetBox: TComboBox;
+      TableEdit: TEdit;
       ViewBox: TComboBox;
     end;
   strict private
@@ -61,6 +62,8 @@ type
     function AddButton(const pCaption: string; pLeft, pTop, pWidth: Integer; pClick: TNotifyEvent): TButton;
     procedure FillDatasets(var pSide: TSideControls);
     procedure FillViews(const pSide: TSideControls);
+    function AddTableEdit(pRow: Integer): TEdit;
+    procedure FillTable(const pSide: TSideControls);
     procedure DatasetChanged(pSender: TObject);
     procedure ViewChanged(pSender: TObject);
     procedure BrowseClick(pSender: TObject);
@@ -91,6 +94,10 @@ type
     property TargetBox: TComboBox read FTarget.DatasetBox;
     /// <summary>The grid of the target.</summary>
     property TargetViewBox: TComboBox read FTarget.ViewBox;
+    /// <summary>The table of the source: the one its form states, or the one the user types (2.20).</summary>
+    property SourceTable: TEdit read FSource.TableEdit;
+    /// <summary>The table of the target (2.20).</summary>
+    property TargetTable: TEdit read FTarget.TableEdit;
     /// <summary>The character set of the connection; the first line leaves it to the form.</summary>
     property CharsetBox: TComboBox read FCharsetBox;
     /// <summary>Makes the plan; enabled when everything is chosen.</summary>
@@ -124,25 +131,28 @@ uses
 
 const
   FORM_WIDTH = 560;
-  FORM_HEIGHT = 352;
+  FORM_HEIGHT = 416;
   STATUS_HEIGHT = 34; // two lines
   MARGIN = 12;
   ROW_HEIGHT = 32;
   ROW_SOURCE_HEAD = 0;
   ROW_FILE = 1;
   ROW_SOURCE = 2;
-  ROW_SOURCE_VIEW = 3;
-  ROW_TARGET_HEAD = 4;
-  ROW_TARGET = 5;
-  ROW_TARGET_VIEW = 6;
-  ROW_CHARSET = 7;
-  ROW_STATUS = 8;
+  ROW_SOURCE_TABLE = 3;
+  ROW_SOURCE_VIEW = 4;
+  ROW_TARGET_HEAD = 5;
+  ROW_TARGET = 6;
+  ROW_TARGET_TABLE = 7;
+  ROW_TARGET_VIEW = 8;
+  ROW_CHARSET = 9;
+  ROW_STATUS = 10;
   LABEL_WIDTH = 90;
   LABEL_DROP = 4;
   BUTTON_WIDTH = 100;
   BUTTON_HEIGHT = 26;
   UNDO_WIDTH = 130;
   TEXT_NO_GRID = '(leave the grid alone)';
+  TEXT_NO_TABLE = 'the form names none: type it, or match by field names';
   TEXT_CHARSET_OF_FORM = '(as the form states it)';
 
 constructor TSetupLikeForm.CreateFor(const pTargetDfm: string; const pSelected: TArray<string>; pCanUndo: Boolean; const pLister: TSlLister;
@@ -196,6 +206,17 @@ begin
   Result.Anchors := [akLeft, akTop, akRight];
 end;
 
+function TSetupLikeForm.AddTableEdit(pRow: Integer): TEdit;
+begin
+  AddLabel('Table:', pRow);
+  Result := TEdit.Create(Self);
+  Result.Parent := Self;
+  Result.SetBounds(ScaleValue(MARGIN + LABEL_WIDTH), ScaleValue(MARGIN + pRow * ROW_HEIGHT), ClientWidth - ScaleValue(LABEL_WIDTH + MARGIN + MARGIN), Result.Height);
+  Result.Anchors := [akLeft, akTop, akRight];
+  Result.Enabled := False;
+  Result.OnChange := ViewChanged;
+end;
+
 function TSetupLikeForm.AddButton(const pCaption: string; pLeft, pTop, pWidth: Integer; pClick: TNotifyEvent): TButton;
 begin
   Result := TButton.Create(Self);
@@ -221,6 +242,7 @@ begin
   AddButton('Browse...', VLeft, VTop, ScaleValue(BUTTON_WIDTH), BrowseClick).Anchors := [akTop, akRight];
   FSource.DatasetBox := AddBox(ROW_SOURCE, 'Dataset:');
   FSource.DatasetBox.OnChange := DatasetChanged;
+  FSource.TableEdit := AddTableEdit(ROW_SOURCE_TABLE);
   FSource.ViewBox := AddBox(ROW_SOURCE_VIEW, 'Grid:');
   FSource.ViewBox.OnChange := ViewChanged;
 end;
@@ -230,6 +252,7 @@ begin
   AddLabel('Set up on ' + ExtractFileName(FTargetDfm), ROW_TARGET_HEAD).Font.Style := [fsBold];
   FTarget.DatasetBox := AddBox(ROW_TARGET, 'Dataset:');
   FTarget.DatasetBox.OnChange := DatasetChanged;
+  FTarget.TableEdit := AddTableEdit(ROW_TARGET_TABLE);
   FTarget.ViewBox := AddBox(ROW_TARGET_VIEW, 'Grid:');
   FTarget.ViewBox.OnChange := ViewChanged;
   FCharsetBox := AddBox(ROW_CHARSET, 'Character set:');
@@ -280,12 +303,26 @@ begin
   FillViews(pSide);
 end;
 
+{ The table the form states for the chosen dataset; only without one the user can type it. }
+procedure TSetupLikeForm.FillTable(const pSide: TSideControls);
+var
+  VTable: string;
+  VIsChosen: Boolean;
+begin
+  VIsChosen := pSide.DatasetBox.ItemIndex >= 0;
+  VTable := if VIsChosen then pSide.Datasets[pSide.DatasetBox.ItemIndex].Table else '';
+  pSide.TableEdit.Enabled := VIsChosen and (VTable = '');
+  pSide.TableEdit.TextHint := if pSide.TableEdit.Enabled then TEXT_NO_TABLE else '';
+  pSide.TableEdit.Text := VTable;
+end;
+
 { The grids of the chosen dataset; the only one is chosen, of several none is. }
 procedure TSetupLikeForm.FillViews(const pSide: TSideControls);
 var
   VView, VDefault: string;
 begin
   pSide.ViewBox.Items.Clear;
+  FillTable(pSide);
   if pSide.DatasetBox.ItemIndex < 0 then
     Exit;
   pSide.ViewBox.Items.BeginUpdate;
@@ -311,20 +348,26 @@ begin
 end;
 
 { The names one side has chosen. }
-function SideOf(const pDfm: string; const pDatasets: TArray<TSlDataset>; pDatasetBox, pViewBox: TComboBox): TSlSide;
+function SideOf(const pDfm: string; const pDatasets: TArray<TSlDataset>; pDatasetBox, pViewBox: TComboBox; pTableEdit: TEdit): TSlSide;
 begin
   Result := Default(TSlSide);
   Result.Dfm := pDfm;
   if pDatasetBox.ItemIndex >= 0 then
+  begin
     Result.Dataset := pDatasets[pDatasetBox.ItemIndex].Name;
+    Result.OwnTable := pDatasets[pDatasetBox.ItemIndex].Table;
+    Result.FieldNames := pDatasets[pDatasetBox.ItemIndex].FieldNames;
+  end;
+  if Result.OwnTable = '' then
+    Result.TypedTable := Trim(pTableEdit.Text);
   if pViewBox.ItemIndex >= 0 then
     Result.View := if pViewBox.Text = TEXT_NO_GRID then SL_NO_VIEW else pViewBox.Text;
 end;
 
 function TSetupLikeForm.Request: TSlRequest;
 begin
-  Result.Source := SideOf(FSourceDfm, FSource.Datasets, FSource.DatasetBox, FSource.ViewBox);
-  Result.Target := SideOf(FTargetDfm, FTarget.Datasets, FTarget.DatasetBox, FTarget.ViewBox);
+  Result.Source := SideOf(FSourceDfm, FSource.Datasets, FSource.DatasetBox, FSource.ViewBox, FSource.TableEdit);
+  Result.Target := SideOf(FTargetDfm, FTarget.Datasets, FTarget.DatasetBox, FTarget.ViewBox, FTarget.TableEdit);
   Result.Charset := if FCharsetBox.ItemIndex > 0 then FCharsetBox.Text else '';
 end;
 
@@ -333,7 +376,7 @@ var
   VProblem: string;
 begin
   VProblem := if FLoadError <> '' then FLoadError else Request.Problem;
-  FStatus.Caption := if VProblem = '' then 'Nothing is written before you apply the plan.' else VProblem;
+  FStatus.Caption := if VProblem = '' then Request.MatchText + ' Nothing is written before you apply the plan.' else VProblem;
   FPlanButton.Enabled := VProblem = '';
 end;
 

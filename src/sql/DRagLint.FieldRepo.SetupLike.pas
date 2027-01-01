@@ -4,6 +4,9 @@ unit DRagLint.FieldRepo.SetupLike;
   fields, captions, formats, event code, code of the calculated fields and grid columns of one dataset for another dataset
   on the same table, as ONE plan.
 
+  2.20: a dataset may name no table, as most memory tables. Then the user names it, or the field names are the match: such a
+  plan is made under the name of no table, and none of its changes is ticked.
+
   Nothing is planned here that another command plans already. The source form is read into a private copy of the repository
   (DfmReadPlan, GridReadPlan); what the repository says about these fields from other forms is cleared there first, so that the
   source form alone decides. Then the target is written in steps on private copies of its two files: fields and properties
@@ -77,14 +80,42 @@ type
     View: string;
   end;
 
+  /// <summary>A table the user names for a dataset (2.20).</summary>
+  TFslNamedTable = record
+    /// <summary>Name of the dataset component, of the source or of the target.</summary>
+    Dataset: string;
+    /// <summary>The table whose rows it holds.</summary>
+    TableName: string;
+  end;
+
+  /// <summary>What says that the two datasets hold the same rows (2.20).</summary>
+  TFslBasis = (
+    /// <summary>Both forms state one table, themselves or through a link that the code makes.</summary>
+    fsbTable,
+    /// <summary>One table, named by the user for at least one dataset.</summary>
+    fsbNamed,
+    /// <summary>The field names alone.</summary>
+    fsbFieldNames);
+
+  /// <summary>How the two datasets were matched (2.20).</summary>
+  TFslMatch = record
+    Basis: TFslBasis;
+    /// <summary>One line for the user, with the table or with how many field names of how many.</summary>
+    Text: string;
+    /// <summary>Number of field names both datasets have.</summary>
+    Common: Integer;
+  end;
+
   /// <summary>What to do.</summary>
   TFslOptions = record
     /// <summary>The field repository; '' = none, the source form alone is enough. It is only read.</summary>
     RepoPath: string;
     /// <summary>The dataset to be like.</summary>
     Source: TFslPlace;
-    /// <summary>The dataset to set up.</summary>
+    /// <summary>The dataset to set up. Without a name the one that fits the source best is taken (2.20).</summary>
     Target: TFslPlace;
+    /// <summary>2.20: the tables the user names for datasets whose form names none.</summary>
+    Tables: TArray<TFslNamedTable>;
     /// <summary>The BDE policy of the target form, and in Charset the character set of the connection of the dataset to set up;
     /// '' = as the forms state it.</summary>
     Bde: TDfmwBdeRules;
@@ -108,6 +139,7 @@ type
     FRepo: string;        // the private repository
     FWork: string;        // the private copy of the target DFM; its unit is beside it
     FTable: string;
+    FMatch: TFslMatch;
     FSource: TDfmrDataset;
     FTarget: TDfmrDataset;
     FGrid: TSourceGrid;
@@ -122,6 +154,11 @@ type
     procedure Note(const pText: string);
     function TargetPas: string;
     procedure CheckFiles;
+    procedure CheckTarget;
+    procedure MatchDatasets;
+    procedure MatchByNames;
+    procedure FindTarget(pRepo: TFDConnection);
+    procedure StateTables(const pFiles: array of string);
     procedure CopyTarget;
     procedure CopyRepository;
     procedure ReadSource;
@@ -176,8 +213,11 @@ type
     function Apply(const pChosen: TArray<TFrChange>): TArray<string>;
     /// <summary>Facts to look at that belong to no change: what is not taken over and why.</summary>
     property Notes: TArray<string> read FNotes;
-    /// <summary>The table both datasets are on.</summary>
-    property Table: string read FTable;
+    /// <summary>The table both datasets are on; '' = the field names alone are the match.</summary>
+    /// <returns>Name of the table.</returns>
+    function Table: string;
+    /// <summary>What the match of the two datasets rests on (2.20).</summary>
+    property Match: TFslMatch read FMatch;
     /// <summary>The two places with the names of the views that were found; '' = no grid is part of the run.</summary>
     property Options: TFslOptions read FOptions;
     /// <summary>Hash of everything the plan was made from: two plans with one id mean the same by every id.</summary>
@@ -196,6 +236,10 @@ type
     FieldCount: Integer;
     /// <summary>The grid views of the form that show it.</summary>
     Views: TArray<string>;
+    /// <summary>The table it is on, by its form or by a link the code makes; '' = not known, or more than one (2.20).</summary>
+    TableName: string;
+    /// <summary>The field names of its persistent fields (2.20).</summary>
+    FieldNames: TArray<string>;
   end;
 
 /// <summary>The datasets of a form with the grids that show them.</summary>
@@ -208,6 +252,11 @@ function SetupLikeDatasets(const pForm: string): TArray<TFslDataset>;
 /// <param name="pPart">The part.</param>
 /// <returns>field, property, column, column-property, event, grid-event or order.</returns>
 function FslPartName(pPart: TFslPart): string;
+
+/// <summary>The word for a basis in the JSON.</summary>
+/// <param name="pBasis">The basis.</param>
+/// <returns>table, named or field-names.</returns>
+function FslBasisName(pBasis: TFslBasis): string;
 
 /// <summary>The file with which the last Apply on a form is taken back.</summary>
 /// <param name="pForm">The .dfm file of the target.</param>
@@ -267,6 +316,9 @@ const
   READ_COLUMN_PROPS: array[0..7] of string = ('Caption', 'DataBinding.FieldName', 'Width', 'PropertiesClassName', 'Properties.', 'Position.',
     'LayoutItem', 'DataBinding.');
   PARAMS_DATASET = 'DataSet: TDataSet';
+  BASIS_NAMES: array[TFslBasis] of string = ('table', 'named', 'field-names');
+  { stands for the table while a plan rests on field names; it is in the private copies only }
+  TABLE_OF_NAMES = 'FIELD_NAMES_ONLY';
   SQL_STORED_CODE = 'SELECT "FIELD_NAME", "%0:s" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) AND COALESCE("%0:s", '''') <> ''''';
   SQL_NEW_CODE = 'UPDATE "DL_FIELDS_INFO" SET "%s" = :C WHERE UPPER("TABLE_NAME") = UPPER(:T) AND "FIELD_NAME" = :F';
   PROP_VISIBLE = 'VISIBLE';
@@ -281,9 +333,52 @@ begin
   Result := PART_NAMES[pPart];
 end;
 
+function FslBasisName(pBasis: TFslBasis): string;
+begin
+  Result := BASIS_NAMES[pBasis];
+end;
+
+{ The names of the persistent fields of a dataset. }
+function FieldNamesOf(const pDataset: TDfmrDataset): TArray<string>;
+var
+  VField: TDfmrField;
+begin
+  Result := nil;
+  for VField in pDataset.Fields do
+    Result := Result + [VField.FieldName];
+end;
+
+{ The report of read-dfm about the datasets of a form, made with an empty repository; pDataset = '' means all. }
+function DatasetReports(const pForm, pDataset: string): TArray<TDfmrDatasetReport>;
+var
+  VFile: string;
+  VRepo: TFDConnection;
+begin
+  VFile := TPath.Combine(TPath.GetTempPath, 'dl-list-' + TGuid.NewGuid.ToString.Trim(['{', '}']) + '.dlrepo');
+  CreateRepository(VFile);
+  try
+    VRepo := OpenRepository(VFile, True);
+    try
+      Result := PlanDfmRead(VRepo, [pForm], pDataset).Datasets;
+    finally
+      VRepo.Free;
+    end;
+  finally
+    TFile.Delete(VFile);
+  end;
+end;
+
+{ The one table of a dataset; '' = its form names none, or several. }
+function OwnTable(const pReport: TDfmrDatasetReport): string;
+begin
+  Result := if (pReport.Home <> '') or (pReport.JoinTables <> nil) then '' else pReport.TableName;
+end;
+
 function SetupLikeDatasets(const pForm: string): TArray<TFslDataset>;
 var
   VDataset: TDfmrDataset;
+  VReport: TDfmrDatasetReport;
+  VReports: TArray<TDfmrDatasetReport>;
   VOne: TFslDataset;
   VView: TFrGridReadView;
   VViews: TArray<TFrGridReadView>;
@@ -291,11 +386,17 @@ var
 begin
   Result := nil;
   VViews := ReadGridForm(DfmTextBytes(pForm, VIsBinary), pForm, '').Views;
+  VReports := DatasetReports(pForm, '');
   for VDataset in LoadDfmForm(pForm).Datasets do
   begin
     VOne.Name := VDataset.Name;
     VOne.DatasetClass := VDataset.DatasetClass;
     VOne.FieldCount := Length(VDataset.Fields);
+    VOne.FieldNames := FieldNamesOf(VDataset);
+    VOne.TableName := '';
+    for VReport in VReports do
+      if SameText(VReport.Dataset, VDataset.Name) then
+        VOne.TableName := OwnTable(VReport);
     VOne.Views := nil;
     for VView in VViews do
       if SameText(VView.Dataset, VDataset.Name) then
@@ -369,14 +470,16 @@ begin
   FOptions.Source.FileName := ExpandFileName(FOptions.Source.FileName);
   FOptions.Target.FileName := ExpandFileName(FOptions.Target.FileName);
   CheckFiles;
+  FFolder := TPath.Combine(TPath.GetTempPath, 'dl-like-' + TGuid.NewGuid.ToString.Trim(['{', '}']));
+  CreateFolderIfMissing(FFolder);
+  CopyRepository;
+  MatchDatasets;
   { asked here: a data module in another folder has no copy beside the working copy }
   if FOptions.Bde.Charset = '' then
     FOptions.Bde.Charset := NewConnCharsetFinder('').Find(LoadDfmForm(FOptions.Target.FileName), FTarget.Name).Name;
-  FFolder := TPath.Combine(TPath.GetTempPath, 'dl-like-' + TGuid.NewGuid.ToString.Trim(['{', '}']));
-  CreateFolderIfMissing(FFolder);
   CopyTarget;
+  StateTables([FOptions.Source.FileName, FOptions.Target.FileName, FWork]);
   FindViews;
-  CopyRepository;
   ReadSource;
   RunSteps;
   NoteLeftOut;
@@ -386,6 +489,7 @@ end;
 
 destructor TSetupLike.Destroy;
 begin
+  ForgetDfmTables;
   FChosen.Free;
   FRows.Free;
   if (FFolder <> '') and TDirectory.Exists(FFolder) then
@@ -432,9 +536,15 @@ begin
     Refuse('%s is an inherited form or a frame in use: which fields and handlers its ancestor has is not clear from this file',
       [ExtractFileName(FOptions.Target.FileName)]);
   FSource := DatasetOf(FOptions.Source);
-  FTarget := DatasetOf(FOptions.Target);
+  if FOptions.Target.Dataset <> '' then
+    CheckTarget;
   if FSource.Fields = nil then
     Refuse('%s of %s has no persistent fields: there is nothing to take over', [FSource.Name, ExtractFileName(FOptions.Source.FileName)]);
+end;
+
+procedure TSetupLike.CheckTarget;
+begin
+  FTarget := DatasetOf(FOptions.Target);
   if not SameText(FTarget.ObjKind, KIND_OBJECT) then
     Refuse('%s is inherited or in a frame: its fields belong to another form', [FTarget.Name]);
 end;
@@ -548,20 +658,232 @@ begin
   SetRepoMeta(pRepo, REPO_META_VISIBLE_STATED, '1');
 end;
 
-{ The one table of a dataset; refused when there is none or more than one. }
-function TableOf(pRepo: TFDConnection; const pPlace: TFslPlace): string;
+{ ---- the match of the two datasets ---- }
+
+type
+  { What is known about the table of one side. }
+  TSideTable = record
+    TableName: string;
+    How: string;  // what says so
+    Why: string;  // no table: the sentence for the user
+    IsNamed: Boolean;
+  end;
+
+{ The table of a dataset: as its form says, or as the user says when the form does not. Refused when the two differ, and when the form
+  reads several tables and the user names none. }
+function TableOf(pRepo: TFDConnection; const pPlace: TFslPlace; const pTables: TArray<TFslNamedTable>): TSideTable;
+var
+  VReport: TDfmrDatasetReport;
+  VNamed: TFslNamedTable;
+  VForm: string;
+begin
+  VForm := ExtractFileName(pPlace.FileName);
+  Result := Default(TSideTable);
+  for VNamed in pTables do
+    if SameText(VNamed.Dataset, pPlace.Dataset) then
+      Result.TableName := UpperCase(VNamed.TableName);
+  VReport := PlanDfmRead(pRepo, [pPlace.FileName], pPlace.Dataset).Datasets[0];
+  if OwnTable(VReport) <> '' then
+  begin
+    if (Result.TableName <> '') and not SameText(Result.TableName, VReport.TableName) then
+      Refuse('%s of %s is on table %s, not on %s', [pPlace.Dataset, VForm, VReport.TableName, Result.TableName]);
+    Result.TableName := VReport.TableName;
+    Result.How := if VReport.Via = '' then 'as its form states' else 'by ' + VReport.Via;
+    Exit;
+  end;
+  Result.IsNamed := Result.TableName <> '';
+  if Result.IsNamed then
+  begin
+    Result.How := 'as named with --table';
+    Exit;
+  end;
+  VReport := PlanDfmRead(pRepo, [pPlace.FileName], pPlace.Dataset).Datasets[0];
+  if VReport.JoinTables <> nil then
+    Refuse('%s of %s reads several tables (%s): which table a field belongs to is not clear in the other dataset',
+      [pPlace.Dataset, VForm, string.Join(', ', VReport.JoinTables)]);
+  Result.Why := if VReport.Home <> '' then Format('%s of %s names no table', [pPlace.Dataset, VForm])
+    else Format('the table of %s of %s is not known: %s', [pPlace.Dataset, VForm, VReport.Unresolved]);
+end;
+
+{ Number of field names two datasets have both; pOther = how many of them have another class. }
+function CommonFields(const pA, pB: TDfmrDataset; out pOther: Integer): Integer;
+var
+  VA, VB: TDfmrField;
+begin
+  Result := 0;
+  pOther := 0;
+  for VA in pA.Fields do
+    for VB in pB.Fields do
+      if SameText(VA.FieldName, VB.FieldName) then
+      begin
+        Inc(Result);
+        if not SameText(VA.FieldClass, VB.FieldClass) then
+          Inc(pOther);
+        Break;
+      end;
+end;
+
+{ The datasets of a form that have the most field names in common with one dataset, and of these the ones with the fewest other fields;
+  pNames limits them to these names. }
+function BestByNames(const pSource: TDfmrDataset; const pForm, pExcept: string; const pNames: TArray<string>; out pCommon: Integer): TArray<string>;
+var
+  VDataset: TDfmrDataset;
+  VCommon, VOther, VExtra: Integer;
+begin
+  Result := nil;
+  pCommon := 0;
+  VExtra := 0;
+  for VDataset in LoadDfmForm(pForm).Datasets do
+  begin
+    if SameText(VDataset.Name, pExcept) or not MatchText(VDataset.Name, pNames) then
+      Continue;
+    VCommon := CommonFields(pSource, VDataset, VOther);
+    if (VCommon = 0) or (VCommon < pCommon) or ((VCommon = pCommon) and (Length(VDataset.Fields) - VCommon > VExtra)) then
+      Continue;
+    if (VCommon > pCommon) or (Length(VDataset.Fields) - VCommon < VExtra) then
+      Result := nil;
+    pCommon := VCommon;
+    VExtra := Length(VDataset.Fields) - VCommon;
+    Result := Result + [VDataset.Name];
+  end;
+end;
+
+{ The datasets of a form on one table; pTable = '' means those that name none. }
+function DatasetsOn(pRepo: TFDConnection; const pForm, pExcept, pTable: string): TArray<string>;
 var
   VReport: TDfmrDatasetReport;
 begin
-  VReport := PlanDfmRead(pRepo, [pPlace.FileName], pPlace.Dataset).Datasets[0];
-  if VReport.JoinTables <> nil then
-    raise EFslRefused.CreateFmt('%s of %s reads several tables (%s): which table a field belongs to is not clear in the other dataset',
-      [pPlace.Dataset, ExtractFileName(pPlace.FileName), string.Join(', ', VReport.JoinTables)]);
-  if VReport.Home <> '' then
-    raise EFslRefused.CreateFmt('%s of %s names no table', [pPlace.Dataset, ExtractFileName(pPlace.FileName)]);
-  if VReport.TableName = '' then
-    raise EFslRefused.CreateFmt('the table of %s of %s is not known: %s', [pPlace.Dataset, ExtractFileName(pPlace.FileName), VReport.Unresolved]);
-  Result := VReport.TableName;
+  Result := nil;
+  for VReport in PlanDfmRead(pRepo, [pForm], '').Datasets do
+    if not SameText(VReport.Dataset, pExcept) and (VReport.JoinTables = nil) and SameText(OwnTable(VReport), pTable) then
+      Result := Result + [VReport.Dataset];
+end;
+
+{ No target was named: the one dataset on the table of the source, or the one that fits best by field names. }
+procedure TSetupLike.FindTarget(pRepo: TFDConnection);
+var
+  VTable, VForm, VExcept: string;
+  VFound: TArray<string>;
+  VCommon: Integer;
+begin
+  VForm := ExtractFileName(FOptions.Target.FileName);
+  VExcept := if SameText(FOptions.Source.FileName, FOptions.Target.FileName) then FSource.Name else '';
+  VTable := TableOf(pRepo, FOptions.Source, FOptions.Tables).TableName;
+  if VTable <> '' then
+  begin
+    VFound := DatasetsOn(pRepo, FOptions.Target.FileName, VExcept, VTable);
+    if VFound = nil then
+      Refuse('no dataset of %s is on table %s: name one with --to-dataset', [VForm, VTable]);
+    if Length(VFound) > 1 then
+      Refuse('%s of %s are on table %s: name one with --to-dataset', [string.Join(' and ', VFound), VForm, VTable]);
+  end
+  else
+  begin
+    VFound := BestByNames(FSource, FOptions.Target.FileName, VExcept, DatasetsOn(pRepo, FOptions.Target.FileName, VExcept, ''), VCommon);
+    if VCommon * 2 < Length(FSource.Fields) then
+      Refuse('no dataset of %s without a table has half of the field names of %s%s: name one with --to-dataset', [VForm, FSource.Name,
+        if VFound = nil then '' else Format(' (best: %s, %d of %d)', [string.Join(' and ', VFound), VCommon, Length(FSource.Fields)])]);
+    if Length(VFound) > 1 then
+      Refuse('%s of %s fit %s equally well (%d of %d field names): name one with --to-dataset', [string.Join(' and ', VFound), VForm,
+        FSource.Name, VCommon, Length(FSource.Fields)]);
+  end;
+  FOptions.Target.Dataset := VFound[0];
+  CheckTarget;
+end;
+
+{ Neither dataset names a table. }
+procedure TSetupLike.MatchByNames;
+var
+  VOther, VBest: Integer;
+  VRival: string;
+  VRivals: TArray<string>;
+  VDataset: TDfmrDataset;
+begin
+  if FTarget.Fields = nil then
+    Refuse('%s of %s has no persistent fields, so its field names say nothing: name the table of both datasets with --table',
+      [FTarget.Name, ExtractFileName(FOptions.Target.FileName)]);
+  FMatch.Basis := fsbFieldNames;
+  FMatch.Common := CommonFields(FSource, FTarget, VOther);
+  if FMatch.Common = 0 then
+    Refuse('neither dataset names a table, and no field name of %s is in %s', [FSource.Name, FTarget.Name]);
+  FMatch.Text := Format('field names only: %d of the %d fields of %s are in %s, which has %d', [FMatch.Common, Length(FSource.Fields), FSource.Name,
+    FTarget.Name, Length(FTarget.Fields)]);
+  if VOther > 0 then
+    FMatch.Text := FMatch.Text + Format('; %d of them %s another class', [VOther, if VOther = 1 then 'has' else 'have']);
+  VRivals := nil;
+  for VDataset in LoadDfmForm(FOptions.Target.FileName).Datasets do
+    if not SameText(VDataset.Name, FTarget.Name) and
+      not (SameText(VDataset.Name, FSource.Name) and SameText(FOptions.Source.FileName, FOptions.Target.FileName)) then
+    begin
+      VBest := CommonFields(FSource, VDataset, VOther);
+      if (VBest > FMatch.Common) or ((VBest = FMatch.Common) and (Length(VDataset.Fields) <= Length(FTarget.Fields))) then
+        VRivals := VRivals + [VDataset.Name];
+    end;
+  VRival := string.Join(' and ', VRivals);
+  if VRival <> '' then
+    FMatch.Text := FMatch.Text + '; ' + VRival + (if Length(VRivals) = 1 then ' fits' else ' fit') + ' as well';
+  FTable := TABLE_OF_NAMES;
+end;
+
+{ Finds what the two datasets have to do with each other: a table, or field names. }
+procedure TSetupLike.MatchDatasets;
+var
+  VRepo: TFDConnection;
+  VFrom, VTo: TSideTable;
+  VNamed: TFslNamedTable;
+begin
+  VRepo := OpenRepository(FRepo, True);
+  try
+    if FOptions.Target.Dataset = '' then
+      FindTarget(VRepo);
+    for VNamed in FOptions.Tables do
+      if not MatchText(VNamed.Dataset, [FSource.Name, FTarget.Name]) then
+        Refuse('--table names %s, which is no dataset of this run (%s, %s)', [VNamed.Dataset, FSource.Name, FTarget.Name]);
+    VFrom := TableOf(VRepo, FOptions.Source, FOptions.Tables);
+    VTo := TableOf(VRepo, FOptions.Target, FOptions.Tables);
+  finally
+    VRepo.Free;
+  end;
+  if (VFrom.TableName = '') and (VTo.TableName = '') then
+  begin
+    MatchByNames;
+    Exit;
+  end;
+  if VFrom.TableName = '' then
+    Refuse('%s; %s is on table %s: if %s holds rows of it, add --table %3:s=%2:s', [VFrom.Why, FTarget.Name, VTo.TableName, FSource.Name]);
+  if VTo.TableName = '' then
+    Refuse('%s; %s is on table %s: if %s holds rows of it, add --table %3:s=%2:s', [VTo.Why, FSource.Name, VFrom.TableName, FTarget.Name]);
+  if not SameText(VFrom.TableName, VTo.TableName) then
+    Refuse('%s is on table %s and %s on table %s', [FSource.Name, VFrom.TableName, FTarget.Name, VTo.TableName]);
+  FTable := VFrom.TableName;
+  FMatch.Basis := if VFrom.IsNamed or VTo.IsNamed then fsbNamed else fsbTable;
+  var VOther: Integer;
+  FMatch.Common := CommonFields(FSource, FTarget, VOther);
+  FMatch.Text := Format('table %s: %s %s, %s %s', [FTable, FSource.Name, VFrom.How, FTarget.Name, VTo.How]);
+end;
+
+{ The planners read the table from the form: they are told it where the form does not have it. }
+procedure TSetupLike.StateTables(const pFiles: array of string);
+var
+  VFile: string;
+begin
+  ForgetDfmTables;
+  if FMatch.Basis = fsbTable then
+    Exit;
+  for VFile in pFiles do
+  begin
+    if SameText(VFile, FOptions.Source.FileName) then
+      StateDfmTable(VFile, FSource.Name, FTable);
+    if not SameText(VFile, FOptions.Source.FileName) or SameText(VFile, FOptions.Target.FileName) then
+      StateDfmTable(VFile, FTarget.Name, FTable);
+  end;
+  if SameText(FOptions.Source.FileName, FOptions.Target.FileName) then
+    StateDfmTable(FWork, FSource.Name, FTable);
+end;
+
+function TSetupLike.Table: string;
+begin
+  Result := if FMatch.Basis = fsbFieldNames then '' else FTable;
 end;
 
 procedure TSetupLike.ReadSource;
@@ -570,14 +892,10 @@ var
   VPlan: TDfmrPlan;
   VChange: TFrChange;
   VChosen: TArray<TFrChange>;
-  VLine, VOther: string;
+  VLine: string;
 begin
   VRepo := OpenRepository(FRepo, False);
   try
-    FTable := TableOf(VRepo, FOptions.Source);
-    VOther := TableOf(VRepo, FOptions.Target);
-    if not SameText(FTable, VOther) then
-      Refuse('%s is on table %s and %s on table %s', [FSource.Name, FTable, FTarget.Name, VOther]);
     ClearStated(VRepo);
     VPlan := PlanDfmRead(VRepo, [FOptions.Source.FileName], FOptions.Source.Dataset);
     VChosen := nil;
@@ -728,11 +1046,15 @@ begin
   VRow.Change := pChange;
   VRow.Change.Id := FRows.Count + 1;
   VRow.Change.Checked := pChange.Checked and (pChange.Blocked = '');
+  Result := VRow.Change.Checked; // what the steps behind this one see
+  if FMatch.Basis = fsbFieldNames then
+    VRow.Change.Checked := False; // that the datasets belong together is for the user to say
   VRow.Part := pPart;
   VRow.Key := LowerCase(PART_NAMES[pPart] + KEY_BREAK + pKey);
   VRow.Note := pNote;
   FRows.Add(VRow);
-  Result := if FChosen = nil then VRow.Change.Checked else FChosen.ContainsKey(VRow.Key) and (VRow.Change.Blocked = '');
+  if FChosen <> nil then
+    Result := FChosen.ContainsKey(VRow.Key) and (VRow.Change.Blocked = '');
 end;
 
 { Id of the change that brings a component; 0 = the target has it already. }
@@ -1684,6 +2006,7 @@ var
 begin
   VText := TStringBuilder.Create;
   try
+    VText.Append(FMatch.Text).Append(#10);
     for VPlace in [FOptions.Source, FOptions.Target] do
       VText.Append(VPlace.Dataset).Append(#9).Append(VPlace.View).Append(#10);
     for VFile in [FOptions.Source.FileName, ChangeFileExt(FOptions.Source.FileName, EXT_PAS), FOptions.Target.FileName, TargetPas,

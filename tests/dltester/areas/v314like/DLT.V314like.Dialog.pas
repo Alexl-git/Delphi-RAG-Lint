@@ -18,6 +18,7 @@ type
   strict private
     FDir: string;
     function Path(const pFile: string): string;
+    procedure TakeTables;
     function List(const pDfm: string; out pDatasets: TArray<TSlDataset>): string;
   public
     /// <summary>A copy of the forms.</summary>
@@ -45,6 +46,11 @@ type
     /// <summary>Apply in the window of the plan: the arguments of the dialog and the --select file go to the engine as separate words, and it
     /// writes the chosen changes. Seen red in RAD Studio 13: "no grid view or grid grdNew--select".</summary>
     [Test] procedure D7_ApplyWrites;
+    /// <summary>2.20: datasets that name no table. The status line says what the match rests on; a typed table goes to the engine; the
+    /// window of the plan shows the match, and a plan by field names has no change ticked.</summary>
+    [Test] procedure D8_NoTable;
+    /// <summary>2.20: a table that the form states cannot be typed over; the other side must be on the same one.</summary>
+    [Test] procedure D9_OneTableKnown;
   end;
 
 implementation
@@ -226,6 +232,68 @@ begin
           [VForm.Controls[VI].ClassName, VOne.Top, VForm.Controls[VJ].ClassName, VTwo.Top]));
       end;
     end;
+  finally
+    VForm.Free;
+  end;
+end;
+
+{ The forms whose datasets name no table. }
+procedure TDLV314LikeDialogTest.TakeTables;
+begin
+  TDirectory.Copy(TDLPaths.Repo('tests\fixtures\fieldrepo\mem320'), FDir);
+end;
+
+procedure TDLV314LikeDialogTest.D8_NoTable;
+var
+  VForm: TSetupLikeForm;
+  VPlan: TFsPlan;
+  VError: string;
+begin
+  TakeTables;
+  VForm := TSetupLikeForm.CreateFor(Path('uMemB.dfm'), ['memB'], False, List, 0);
+  try
+    VForm.UseSource(Path('uMemA.dfm'));
+    VForm.SourceBox.ItemIndex := 0;
+    VForm.SourceBox.OnChange(VForm.SourceBox);
+    Assert.IsTrue(VForm.PlanButton.Enabled, VForm.Status.Caption);
+    Assert.StartsWith('Match: field names only, 3 of 5. No change will be ticked.', VForm.Status.Caption);
+    Assert.IsTrue(ParsePlan(RunLine(VForm.Request.Args + ' --json', FDir).StdOut, VPlan, VError), VError);
+    Assert.AreEqual<Integer>(0, VPlan.CheckedCount);
+    Assert.StartsWith('match: field names only: 3 of the 5 fields', VPlan.Warnings[0]);
+    Assert.IsTrue(VForm.SourceTable.Enabled and VForm.TargetTable.Enabled);
+    VForm.SourceTable.Text := 'PARTS';
+    Assert.IsFalse(VForm.PlanButton.Enabled);
+    Assert.AreEqual('memB names no table. If it holds rows of PARTS, type PARTS as its table.', VForm.Status.Caption);
+    VForm.TargetTable.Text := 'PARTS';
+    Assert.IsTrue(VForm.PlanButton.Enabled, VForm.Status.Caption);
+    Assert.StartsWith('Match: table PARTS, named by you for memA and memB.', VForm.Status.Caption);
+    Assert.IsTrue(ParsePlan(RunLine(VForm.Request.Args + ' --json', FDir).StdOut, VPlan, VError), VError);
+    Assert.IsTrue(VPlan.CheckedCount > 0, 'ticked');
+    Assert.StartsWith('match: table PARTS: memA as named with --table', VPlan.Warnings[0]);
+  finally
+    VForm.Free;
+  end;
+end;
+
+procedure TDLV314LikeDialogTest.D9_OneTableKnown;
+var
+  VForm: TSetupLikeForm;
+begin
+  TakeTables;
+  VForm := TSetupLikeForm.CreateFor(Path('uMemB.dfm'), ['memB'], False, List, 0);
+  try
+    VForm.UseSource(Path(SOURCE_FORM));
+    VForm.SourceBox.ItemIndex := INDEX_A;
+    VForm.SourceBox.OnChange(VForm.SourceBox);
+    Assert.AreEqual('ORDERS', VForm.SourceTable.Text);
+    Assert.IsFalse(VForm.SourceTable.Enabled);
+    Assert.AreEqual('memB names no table. If it holds rows of ORDERS, type ORDERS as its table.', VForm.Status.Caption);
+    VForm.TargetTable.Text := 'PARTS';
+    Assert.AreEqual('qA is on table ORDERS and memB on table PARTS.', VForm.Status.Caption);
+    VForm.TargetTable.Text := 'ORDERS';
+    Assert.Contains(VForm.Request.Args, ' --table memB=ORDERS');
+    Assert.DoesNotContain(VForm.Request.Args, 'qA=ORDERS');
+    Assert.IsTrue(VForm.PlanButton.Enabled, VForm.Status.Caption);
   finally
     VForm.Free;
   end;

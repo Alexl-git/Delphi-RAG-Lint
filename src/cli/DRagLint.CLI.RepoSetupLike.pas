@@ -18,7 +18,7 @@ const
 function IsRepoSetupLikeSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo setup-like --from FORM.dfm --dataset NAME [--view NAME] --to FORM.dfm --to-dataset NAME
-/// [--to-view NAME] [--charset CS] [--apply | --select FILE]`, `--undo --to FORM.dfm`, or `--list --to FORM.dfm`.</summary>
+/// [--to-view NAME] [--table DATASET=TABLE ...] [--charset CS] [--apply | --select FILE]`, `--undo --to FORM.dfm`, or `--list --to FORM.dfm`.</summary>
 /// <param name="pRepoPath">The repository file; '' = none, the source form alone is enough.</param>
 /// <param name="pJson">One JSON document instead of text.</param>
 /// <param name="pUnitsOf">Asked for the units that declare a name the code of an event uses (2.19); nil = nobody knows.</param>
@@ -49,6 +49,8 @@ const
   FLAG_TO = '--to';
   FLAG_LIST = '--list';
   FLAG_CHARSET = '--charset';
+  FLAG_TABLE = '--table';
+  NO_TABLE = '-';
   PLAN_MARK = '# plan ';
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
 
@@ -139,7 +141,8 @@ var
   VRow: TFslRow;
   VI: Integer;
 begin
-  Writeln('table  ', pPlan.Table);
+  Writeln('table  ', if pPlan.Table = '' then NO_TABLE else pPlan.Table);
+  Writeln('match  ', pPlan.Match.Text);
   Writeln('like   ', PlaceText(pPlan.Options.Source));
   Writeln('set up ', PlaceText(pPlan.Options.Target));
   for VLine in pBde do
@@ -148,6 +151,8 @@ begin
   for VRow in pPlan.Rows do
     PrintRow(VRow);
   Writeln(PLAN_MARK, pPlan.PlanId);
+  if (pPlan.Match.Basis = fsbFieldNames) and (pPlan.Rows <> nil) then
+    Writeln('no change is ticked: only field names say that the two datasets belong together. Choose with ', FLAG_SELECT, ', or name the table of both with ', FLAG_TABLE, ' <dataset>=<table>');
   for VLine in pPlan.Notes do
     Writeln('warning: ', VLine);
   if not pWrite then
@@ -186,12 +191,17 @@ end;
 
 procedure PrintPlanJson(pPlan: TSetupLike; const pBde: TArray<string>; const pWritten: TWritten);
 var
-  VRoot: TJSONObject;
+  VRoot, VMatch: TJSONObject;
 begin
   VRoot := TJSONObject.Create;
   try
     VRoot.AddPair('verb', SUB_NAME);
     VRoot.AddPair('table', pPlan.Table);
+    VMatch := TJSONObject.Create;
+    VRoot.AddPair('match', VMatch);
+    VMatch.AddPair('basis', FslBasisName(pPlan.Match.Basis));
+    VMatch.AddPair('text', pPlan.Match.Text);
+    VMatch.AddPair('common', TJSONNumber.Create(pPlan.Match.Common));
     VRoot.AddPair('source', PlaceJson(pPlan.Options.Source));
     VRoot.AddPair('target', PlaceJson(pPlan.Options.Target));
     VRoot.AddPair('bde', StringsJson(pBde));
@@ -256,7 +266,7 @@ begin
   begin
     for VDataset in SetupLikeDatasets(VForm) do
       Writeln(VDataset.Name, ' (', VDataset.DatasetClass, '), ', VDataset.FieldCount, ' fields, grids: ',
-        if VDataset.Views = nil then '-' else string.Join(', ', VDataset.Views));
+        if VDataset.Views = nil then '-' else string.Join(', ', VDataset.Views), ', table: ', if VDataset.TableName = '' then NO_TABLE else VDataset.TableName);
     Exit;
   end;
   VRoot := TJSONObject.Create;
@@ -273,10 +283,33 @@ begin
       VItem.AddPair('class', VDataset.DatasetClass);
       VItem.AddPair('fields', TJSONNumber.Create(VDataset.FieldCount));
       VItem.AddPair('views', StringsJson(VDataset.Views));
+      VItem.AddPair('table', VDataset.TableName);
+      VItem.AddPair('fieldNames', StringsJson(VDataset.FieldNames));
     end;
     Writeln(VRoot.ToJSON);
   finally
     VRoot.Free;
+  end;
+end;
+
+{ The values of --table: <dataset>=<table>, more than once. }
+function NamedTables: TArray<TFslNamedTable>;
+var
+  VI: Integer;
+  VParts: TArray<string>;
+  VOne: TFslNamedTable;
+begin
+  Result := nil;
+  for VI := 1 to ParamCount do
+  begin
+    if not SameText(ParamStr(VI), FLAG_TABLE) then
+      Continue;
+    VParts := ParamStr(VI + 1).Split(['=']);
+    if (Length(VParts) <> 2) or (Trim(VParts[0]) = '') or (Trim(VParts[1]) = '') then
+      raise EUsage.CreateFmt('%s wants <dataset>=<table>, not "%s"', [FLAG_TABLE, ParamStr(VI + 1)]);
+    VOne.Dataset := Trim(VParts[0]);
+    VOne.TableName := Trim(VParts[1]);
+    Result := Result + [VOne];
   end;
 end;
 
@@ -288,7 +321,8 @@ begin
   Result.Source.Dataset := Needed('--dataset', 'the dataset to be like');
   Result.Source.View := CommandLineValue('--view');
   Result.Target.FileName := TPath.GetFullPath(Needed(FLAG_TO, 'the form to set up'));
-  Result.Target.Dataset := Needed('--to-dataset', 'the dataset to set up');
+  Result.Target.Dataset := if CommandLineFlag('--to-dataset') then Needed('--to-dataset', 'the dataset to set up') else '';
+  Result.Tables := NamedTables;
   Result.Target.View := CommandLineValue('--to-view');
 end;
 
