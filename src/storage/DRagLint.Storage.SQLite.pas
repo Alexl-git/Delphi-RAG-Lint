@@ -7213,6 +7213,9 @@ type
       /// <param name="ACompiledAt">Stored with each of AFileIds; 0 = not stored.</param>
       /// <exception cref="Exception">Of the database, after the rollback.</exception>
       procedure ReplaceCompilerFindings(const AFileIds: TArray<Int64>; const AFindings: TArray<TCompilerFinding>; ACompiledAt: Int64);
+      /// <summary>Implements ISymbolStore.RelinkCompilerFindings.</summary>
+      /// <returns>How many paths were found.</returns>
+      function RelinkCompilerFindings: Integer;
       /// <summary>Implements ISymbolStore.FileIdsWithCompilerErrors: distinct non-NULL file_id of Error / Fatal rows.</summary>
       /// <returns>The file ids.</returns>
       function FileIdsWithCompilerErrors: TArray<Int64>;
@@ -24676,6 +24679,7 @@ procedure TSQLiteSymbolStore.ReplaceCompilerFindings(const AFileIds: TArray<Int6
 begin
   FConn.StartTransaction;
   try
+    RelinkCompilerFindings;
     for var FileId: Int64 in AFileIds do
     begin
       ClearCompilerFindingsForFile(FileId);
@@ -24686,6 +24690,33 @@ begin
   except
     if NativeInTransaction then FConn.Rollback else ResyncLostTransaction;
     raise;
+  end;
+end;
+
+function TSQLiteSymbolStore.RelinkCompilerFindings: Integer;
+begin
+  Result:= 0;
+  var Paths: TStringList:= TStringList.Create;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT DISTINCT raw_path FROM compiler_findings WHERE file_id IS NULL';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      Paths.Add(Q.Fields[0].AsWideString);
+      Q.Next;
+    end;
+    for var Path: string in Paths do
+    begin
+      var FileId: Int64:= FindFileIdByPath(Path);
+      if FileId <= 0 then Continue; { a unit outside this index }
+      ExecWide(FConn, 'UPDATE compiler_findings SET file_id = ? WHERE file_id IS NULL AND raw_path = ?', [FileId, Path]);
+      Inc(Result);
+    end;
+  finally
+    Q.Free;
+    Paths.Free;
   end;
 end;
 

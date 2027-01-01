@@ -35,6 +35,8 @@ type
     [Test] procedure BrokenWrite_KeepsTheOldOnes;
     /// <summary>The first unit does not compile: its error is stored, the unit the compiler did not come to keeps its old finding.</summary>
     [Test] procedure FailedCompile_KeepsTheOtherFiles;
+    /// <summary>index --rebuild keeps the findings at their files, and the next compile replaces them.</summary>
+    [Test] procedure Rebuild_KeepsThemAtTheirFiles;
   end;
 
 implementation
@@ -187,6 +189,24 @@ begin
   Assert.AreEqual(0, Count(OLD_ONES + ' AND raw_path LIKE ''%UA.pas'''), 'the unit with the error has only its new findings');
   Assert.AreEqual(0, Count(STAMPED), 'stays stale');
   Assert.AreEqual(1, Count(OLD_ONES + ' AND raw_path LIKE ''%UB.pas'''), 'the other unit keeps its old finding');
+end;
+
+procedure TDLTV320FindingsTest.Rebuild_KeepsThemAtTheirFiles;
+const
+  AT_A_FILE = 'SELECT count(*) FROM compiler_findings c JOIN files f ON f.id = c.file_id WHERE f.path = c.raw_path';
+begin
+  Assert.AreEqual(0, TT4eDcc.GatedRun(TT3.Exe, Words, FWork).ExitCode, 'the first compile');
+  var Before: Integer:= Count(AT_A_FILE);
+  Assert.IsTrue(Before >= 2, 'control');
+  for var Round: Integer:= 1 to 2 do
+  begin
+    var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', 'src', '--db', FDb, '--library-db', 'none', '--rule-cache-warm', 'off', '--rebuild'], FWork, RUN_MS);
+    Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
+    Assert.AreEqual(Before, Count(AT_A_FILE), 'after the rebuild');
+    Assert.AreEqual(0, TT4eDcc.GatedRun(TT3.Exe, Words, FWork).ExitCode, 'the next compile');
+    Assert.AreEqual(Before, Count(AT_A_FILE), 'after the next compile');
+    Assert.AreEqual(Before, Count('SELECT count(*) FROM compiler_findings'), 'each of them once');
+  end;
 end;
 
 initialization

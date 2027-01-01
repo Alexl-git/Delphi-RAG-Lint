@@ -1345,6 +1345,7 @@ begin
 end;
 procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const AIndexer: IIndexer);
 begin
+  AStore.RelinkCompilerFindings; { 2.20: --rebuild took the file from each of them }
   Stage(AIndent, 'uses-targets',    procedure begin AStore.ResolveUnitUseTargets; end);
   Stage(AIndent, 'ancestry',        procedure begin AStore.ResolveAncestry; end); { v11 (M1): link class/interface heritage cross-unit }
   var Marker   := AStore.GetMetaValue(PROP_TYPES_META_KEY);

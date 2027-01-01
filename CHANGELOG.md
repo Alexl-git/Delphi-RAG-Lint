@@ -9,6 +9,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **A rule that runs out of memory no longer costs the whole report** of `lint` and `lint-all`, which happened mostly with the 32-bit engine. The findings of the other rules are written, the report names the rule and the file (`rule-skipped-error`), and the exit code is 3, as for every command that ran out of memory.
 - **`index --workers` refuses a value that is no whole number from 1** with exit code 2; before, `0` and `many` meant one worker without a word. The same holds for `DRAGLINT_INDEX_WORKERS`.
 - `index --workers` also looks at the free memory: 2048 MB stay free, and each worker counts as 128 MB. When fewer workers run than were asked for, a line on stderr says how many, and why.
+- **`index --rebuild` no longer hides the compiler findings.** They lost their file, and the next `refresh-findings` could not store the same finding again, so the editor did not show it.
 - **Compiler findings in the index are replaced all at once.** A `refresh-findings`, `reconcile-project` or `compile-check` that is stopped or breaks while it writes leaves the old findings; before, a part of them was lost. After a compile that failed, units without a new message keep their old ones.
 
 ## v2.19.0 -- unreleased

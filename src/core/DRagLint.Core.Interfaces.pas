@@ -2482,6 +2482,11 @@ type
     /// <exception cref="Exception">Of the database; the old findings are then all still there.</exception>
     /// <remarks>One transaction (2.20): a run that is stopped or crashes in the middle leaves the old findings, and a reader never sees a part.</remarks>
     procedure ReplaceCompilerFindings(const AFileIds: TArray<Int64>; const AFindings: TArray<TCompilerFinding>; ACompiledAt: Int64);
+    /// <summary>Gives the compiler findings that lost their file the file of the same path again.</summary>
+    /// <returns>How many paths were found.</returns>
+    /// <remarks>2.20: index --rebuild clears the files table, which takes file_id from every finding; without a file nobody
+    /// shows the finding, and its row kept the same new finding out.</remarks>
+    function RelinkCompilerFindings: Integer;
     /// <summary>The indexed files that hold at least one stored Error or Fatal compiler finding (1.70 lane HINTS).
     /// A unit with an error has no up-to-date DCU, so the next successful compile of its project recompiled it:
     /// compile-check uses this list to clear such rows once the error is fixed.</summary>
