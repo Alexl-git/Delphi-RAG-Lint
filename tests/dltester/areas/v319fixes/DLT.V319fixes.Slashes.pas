@@ -97,12 +97,14 @@ const
   PAGE = 'unit uS;~interface~function InRange(pN: Integer): Boolean;~procedure Go(var pN: Integer);~implementation~uses System.Math;~' +
     'function InRange(pN: Integer): Boolean;~begin~  Result := pN > 0;~end;~procedure Go(var pN: Integer);~begin~  if (pN >= 1) and (pN <= 9) then pN := 0;~end;~end.~';
 begin
-  var Before: string := PAGE.Replace('~', EOL);
-  FFx.Put(SOURCE, Before);
+  { An ANSI letter and no line end at the end: what a rewrite of the file could change without touching the code. }
+  var Before: TBytes := TEncoding.ANSI.GetBytes(PAGE.Replace('~', EOL) + EOL + '// ' + #$00E4);
+  TFile.WriteAllBytes(FFx.P(SOURCE), Before);
   var R: TC4Res := FFx.Run(['lint', Spelled(SOURCE, pHow), '--rule', 'manual-inrange', '--enable', 'manual-inrange', '--fix', '--apply']);
-  Assert.AreEqual(Before, FFx.Text(SOURCE), R.Out);
+  Assert.AreEqual<TBytes>(Before, TFile.ReadAllBytes(FFx.P(SOURCE)), 'the source, byte for byte: ' + R.Out);
   Assert.AreEqual(1, R.Code, R.Out);
-  Assert.Contains(R.Out, 'Nothing was written', R.Out);
+  Assert.Contains(R.Out, 'REFUSED (does-not-compile): uS.pas compiles now and does not with the repairs: uS.pas(', R.Out);
+  Assert.Contains(R.Out, 'Nothing was written to it.', R.Out);
   Assert.IsFalse(TFile.Exists(FFx.P(SOURCE + '.bak')), 'no backup of a file that stays');
 end;
 

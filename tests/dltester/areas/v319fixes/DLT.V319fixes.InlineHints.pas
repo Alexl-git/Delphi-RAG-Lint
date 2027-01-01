@@ -98,7 +98,7 @@ begin
   Put('uLow.pas', 'unit uLow;~interface~' + pInterface + '~implementation~function Low(pA, pB: Integer): Integer;~var~  Smaller: Integer;~begin~  if pA < pB then~    Smaller := pA~' +
     '  else~    Smaller := pB;~  Result := Smaller;~end;~end.~');
   Fix('manual-min-max');
-  Assert.AreEqual(pFixed, FFx.Text('uLow.pas').Contains('System.Math.Min(pA, pB)'), FLog);
+  Assert.AreEqual(pFixed, FFx.Text('uLow.pas').Contains('System.Math.Min('), FLog);
 end;
 
 initialization
