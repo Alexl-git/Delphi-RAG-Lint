@@ -5890,7 +5890,7 @@ end;
 
 ## unused-global
 
-A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.51), that no ref names -- implementation-section ones are unit-private so the check is exact; interface-section const/var/type need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)
+A unit-level const, var or type, or an implementation-only free function / procedure (1.51), that no ref names. By default only the implementation section is judged (2.18): its names are unit-private, so the check is exact; the setting sections = all adds interface-section const/var/type that need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)
 
 A constant or variable that nothing uses is left over from a change and makes the reader look for its use.
 

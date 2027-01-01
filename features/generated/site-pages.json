@@ -548,7 +548,7 @@
     "version": "2.15.0"
   },
   "features/field-repository.md": {
-    "hash": "9299b185dce2efe5782f219f28f675ae0ba04dfcc1e49ef1a462bbcf72cc5d62",
+    "hash": "3f9cedcfc5b3e608359d83a8b5c8723a0253d63c72574da5fdb2f2c6e59a5dcb",
     "version": "2.17.0"
   },
   "features/fieldrepo-describe.md": {
@@ -720,7 +720,7 @@
     "version": "2.11.0"
   },
   "features/house-style-profiles.md": {
-    "hash": "4e276df0d8d396f4759a3df70f9f9dad59cee5ee9aa6ba40a458b31e9bb37480",
+    "hash": "d27dff11542b384e2034336e4fe702416e55dfed1b63ed22d09926d1fd52ee1b",
     "version": "2.17.0"
   },
   "features/hover-at-cursor.md": {
@@ -832,7 +832,7 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "bfff686d0181f3cd4dc5644fed62f9f1a8470b6a2e0877ff4b23d57368aee66a",
+    "hash": "495f12df14640c5fe809ea06882d3a5cca84538fd3fa3560437bb9fb36393a5f",
     "version": "2.17.0"
   },
   "features/lint-buffer-unsaved.md": {
@@ -972,8 +972,8 @@
     "version": "2.16.0"
   },
   "features/metrics.md": {
-    "hash": "97cdbea7f9c30ea620386360890d7fa39851832ef7af933f0dfa331061fdb640",
-    "version": "2.16.0"
+    "hash": "8cd21e9b90c27c4d7ab0b60e3d1a1a170ccfee01e9338aa22f2d0f2d24a50740",
+    "version": "2.17.0"
   },
   "features/migrate-dbs.md": {
     "hash": "3ba2891a5df998ef3d49b92261b33967e2848b4ee40b6f7da3e4cecd58d3a908",
@@ -1392,8 +1392,8 @@
     "version": "2.7.0"
   },
   "features/shared-unit.md": {
-    "hash": "cdfd52cac7adef52acb7827ce2fac8bac0d3665f97d1b03a0db57cc4e48a4e9e",
-    "version": "2.11.0"
+    "hash": "166d9b9b324e7c81336a97335d617c9e73e1ce4f574e385cc52cff107ce33d9b",
+    "version": "2.17.0"
   },
   "features/show-as-graph.md": {
     "hash": "dbfd4683fcb5aaa6598aac81cc8d76b92cf788d272a9ca66b19a92f41b7b7f4b",
@@ -1644,7 +1644,7 @@
     "version": "2.14.0"
   },
   "features/v151-sty-rules.md": {
-    "hash": "bd35b5bb339e92b4cc70a902c07b6a6adcedb9a085e34cbd5890f332721cb44c",
+    "hash": "1d3154e4d6a7cf17ffeec4a75349237498acb9b80f97503331fb4b9dd7f8295b",
     "version": "2.17.0"
   },
   "features/v151-thr-a-rules.md": {

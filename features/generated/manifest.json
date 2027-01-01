@@ -23221,7 +23221,7 @@
       "summary": "Eleven style and loop lint rules (begin/end, if-chains, SetLength and repaint in loops, loop bounds, method order); five are on by default",
       "intro": "Read this when you want lint to flag loop and layout habits that cost time or hide bugs. Run `drag-lint lint <unit.pas>` or `lint-all`; the style rules (missing-begin-end, redundant-begin-end, prefer-case, string-if-chain, method-order, processmessages-in-handler) are off by default and are switched on with `--rule <id>` or the enabled list of the lint config. boolean-assign-if has a safe autofix.",
       "help": {
-        "what": "`drag-lint lint` rules for loop and layout habits: `setlength-in-loop`, `processmessages-in-loop`, `missing-begin-update`, `boolean-assign-if`, `boolean-result-returned-directly`, `loop-off-by-one`, `off-by-one-count`, `redundant-begin-end`, `prefer-case`, `string-if-chain`, `processmessages-in-handler` and the opt-in `missing-begin-end` and `method-order`. The setting `bodies: compound` limits `missing-begin-end` to bodies that are compound statements themselves.",
+        "what": "`drag-lint lint` rules for loop and layout habits: `setlength-in-loop`, `processmessages-in-loop`, `missing-begin-update`, `boolean-assign-if`, `boolean-result-returned-directly`, `loop-off-by-one`, `off-by-one-count`, `redundant-begin-end`, `prefer-case`, `string-if-chain`, `processmessages-in-handler` and the opt-in `missing-begin-end` and `method-order`. `missing-begin-end` asks for begin..end round a body of four lines and more with two control words and more (2.18); the setting `bodies` takes `all` or `compound` instead.",
         "when": "Use them when you want the lint to flag habits that cost time (growing an array one element per iteration, repainting a list item by item) or hide bugs (a loop that runs one too many times), or to enforce a layout convention.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule setlength-in-loop\nsrc\\cli\\DRagLint.CLI.pas:<line>:<col>  [warning] setlength-in-loop: SetLength(A, Length(A) + 1) in a loop reallocates and copies the array on every iteration; size it once up front or grow it in larger steps.\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule missing-begin-end,method-order\nsrc\\analysis\\DRagLint.Analysis.Flow.Lattices.pas:<line>:<col>  [hint] method-order: Body of TRoutineVarTable.IndexOf is out of order: method bodies should follow the order of the class declaration.\n```\n\n`setlength-in-loop` is on by default; the second line names the two opt-in style rules (`missing-begin-end` and `method-order`), which only run when asked for. Both are very chatty on a large code base: DL's own source gives 41470 missing-begin-end hints and 159 method-order hints.",
         "flags": "--rule runs named rules (and enables an opt-in one); --disable mutes one; --json for tools; --fix with --apply for the rules that have a safe fixer, such as `boolean-assign-if`."
@@ -66859,7 +66859,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.5... (project-wide, hint, fixable)",
+        "summary": "A unit-level const, var or type, or an implementation-only free function / procedure (1.51), that no ref names. By default only... (project-wide, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
