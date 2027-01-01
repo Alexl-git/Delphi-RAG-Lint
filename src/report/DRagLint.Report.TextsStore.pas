@@ -69,6 +69,7 @@ uses
   System.Hash,
   System.IOUtils,
   System.StrUtils,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile;
 
@@ -368,7 +369,7 @@ begin
     raise ETranslationStore.CreateFmt('%s was changed by somebody else in the meantime; nothing is written. Run the import again', [FFile]);
   var Before:= if Exists then TSourceFile.ReadAllBytes(FFile) else nil;
   var After:= TEncoding.UTF8.GetBytes(Written(pAll));
-  TDirectory.CreateDirectory(ExtractFileDir(FFile));
+  CreateFolderIfMissing(ExtractFileDir(FFile));
   FHash:= THashSHA2.GetHashString(TEncoding.UTF8.GetString(After));
   WriteFileAtomic(UndoFile, TEncoding.ASCII.GetBytes(FHash + LF) + Before);
   WriteFileAtomic(FFile, After);
