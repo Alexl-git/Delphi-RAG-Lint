@@ -17,14 +17,19 @@ type
   TDLTDlbatteryWorkFoldersTest = class
   strict private
     FDir: string;
-    function Run(const pCategories: string; const pPlants: TArray<string>): TDLProcResult;
+    function Run(const pCategories: string; const pPlants: TArray<string>; const pBase: string): TDLProcResult;
     function Folders(const pBelow, pMask: string): TArray<string>;
   public
     /// <summary>A scratch folder with a TEMP and a base of its own.</summary>
     [Setup] procedure Setup;
     /// <summary>A red and a green area in one run: of the red one the folder of its process and that of the red test stay, without the copy of the
     /// engine; of the green area and of the green tests nothing stays. The run names both places.</summary>
-    [Test] procedure RedAreaStaysGreenAreaGoes;
+    /// <param name="pBase">The folder of the tester's run roots: base = named by DLTESTER_TEMP; tmp\dltester = the default below TEMP, where a
+    /// tester that is started by another one (--own-station) must not work inside the folder of the first.</param>
+    [Test]
+    [TestCase('Named', 'base')]
+    [TestCase('Default', 'tmp\dltester')]
+    procedure RedAreaStaysGreenAreaGoes(const pBase: string);
     /// <summary>CONTROL: the same run without the planted fault leaves no folder at all.</summary>
     [Test] procedure GreenRunLeavesNothing;
     /// <summary>A green test whose folder cannot be deleted (it is the current folder) stays green, and so does the run.</summary>
@@ -46,8 +51,7 @@ uses
 const
   LIMIT_MS = 600_000;
   EXIT_RED = 1;
-  CLEANER_MS = 40_000;
-  SLICE_MS = 200;
+  NAMED_BASE = 'base';
   RED_CATEGORY = 'hygplant';
   GREEN_CATEGORY = 'v1691reparse';
   PLANT_WORK = 'DLTESTER_PLANT_WORK';
@@ -78,12 +82,12 @@ begin
   end;
 end;
 
-function TDLTDlbatteryWorkFoldersTest.Run(const pCategories: string; const pPlants: TArray<string>): TDLProcResult;
+function TDLTDlbatteryWorkFoldersTest.Run(const pCategories: string; const pPlants: TArray<string>; const pBase: string): TDLProcResult;
 var
   Res: TDLProcResult;
 begin
   var Names: TArray<string>:= ['TEMP', 'TMP', 'DLTESTER_TEMP', 'DLTESTER_RESULTS', 'DLTESTER_KEEP_TEMP', 'DL_KEEP_WORKDIR'];
-  var Values: TArray<string>:= [TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'base'), TPath.Combine(FDir, 'results.tsv'), '', ''];
+  var Values: TArray<string>:= [TPath.Combine(FDir, 'tmp'), TPath.Combine(FDir, 'tmp'), pBase, TPath.Combine(FDir, 'results.tsv'), '', ''];
   for var P: string in pPlants do
   begin
     Names:= Names + [P];
@@ -103,9 +107,9 @@ begin
   Result:= TDirectory.GetDirectories(TPath.Combine(FDir, pBelow), pMask, TSearchOption.soAllDirectories);
 end;
 
-procedure TDLTDlbatteryWorkFoldersTest.RedAreaStaysGreenAreaGoes;
+procedure TDLTDlbatteryWorkFoldersTest.RedAreaStaysGreenAreaGoes(const pBase: string);
 begin
-  var R: TDLProcResult:= Run(RED_CATEGORY + ',' + GREEN_CATEGORY, [PLANT_WORK, PLANT_RED]);
+  var R: TDLProcResult:= Run(RED_CATEGORY + ',' + GREEN_CATEGORY, [PLANT_WORK, PLANT_RED], if pBase = NAMED_BASE then TPath.Combine(FDir, pBase) else '');
   Assert.AreEqual(EXIT_RED, R.ExitCode, R.Both);
   Assert.IsMatch('shard=' + GREEN_CATEGORY + ' tests=[1-9]\d* pass=[1-9]\d* fail=0 ', R.StdOut, 'premise: one area is green; ' + R.Both);
   var Runs: TArray<string>:= TDirectory.GetDirectories(TPath.Combine(FDir, 'tmp'), RUN_MASK);
@@ -114,26 +118,23 @@ begin
   var Areas: TArray<string>:= TDirectory.GetDirectories(Runs[0]);
   Assert.AreEqual(1, Integer(Length(Areas)), 'only the folder of the red area, no green one and no copy of the engine: ' + string.Join(' ', Areas));
   Assert.Contains(TFile.ReadAllText(TPath.Combine(Areas[0], 'results.xml')), 'planted', 'it is the one of the red area');
-  var Reds: TArray<string>:= Folders('base', 'plant-red-*');
+  var Reds: TArray<string>:= Folders(pBase, 'plant-red-*');
   Assert.AreEqual(1, Integer(Length(Reds)), 'the work folder of the red test, although the test dropped it; ' + R.Both);
   Assert.IsTrue(TFile.Exists(TPath.Combine(Reds[0], 'evidence.txt')), 'with its files');
   Assert.Contains(R.StdOut, ExtractFileDir(ExtractFileDir(Reds[0])), 'the run names it');
-  Assert.AreEqual(0, Integer(Length(Folders('base', 'plant-green-*'))), 'nothing of a green test');
+  Assert.AreEqual(0, Integer(Length(Folders(pBase, 'plant-green-*'))), 'nothing of a green test');
 end;
 
 procedure TDLTDlbatteryWorkFoldersTest.GreenRunLeavesNothing;
 begin
-  var R: TDLProcResult:= Run(RED_CATEGORY + ',' + GREEN_CATEGORY, [PLANT_WORK]);
+  var R: TDLProcResult:= Run(RED_CATEGORY + ',' + GREEN_CATEGORY, [PLANT_WORK], TPath.Combine(FDir, NAMED_BASE));
   Assert.AreEqual(0, R.ExitCode, R.Both);
-  { what the tester itself held open goes right after its end, by its exit cleaner }
-  var Until_: UInt64:= GetTickCount64 + CLEANER_MS;
-  while (Length(Folders('tmp', '*') + Folders('base', '*')) > 0) and (GetTickCount64 < Until_) do Sleep(SLICE_MS);
   Assert.AreEqual('', string.Join(' ', Folders('tmp', '*') + Folders('base', '*')), R.Both);
 end;
 
 procedure TDLTDlbatteryWorkFoldersTest.FailedDeleteIsNoRed;
 begin
-  var R: TDLProcResult:= Run(RED_CATEGORY, [PLANT_WORK, PLANT_HOLD]);
+  var R: TDLProcResult:= Run(RED_CATEGORY, [PLANT_WORK, PLANT_HOLD], TPath.Combine(FDir, NAMED_BASE));
   Assert.AreEqual(0, R.ExitCode, R.Both);
   Assert.IsMatch('Slow2.*undeleted: .*plant-green-', TFile.ReadAllText(TPath.Combine(FDir, 'results.tsv')), 'control: the delete did fail, and the result line says so');
 end;
@@ -165,8 +166,9 @@ begin
   Assert.IsTrue((Logs_ <> '') and TDirectory.Exists(Logs_), 'premise: the run names its log folder; ' + Res.Both);
   try
     Assert.IsFalse(Logs_.StartsWith(UserTemp, True), 'the log folder is in the user temp folder: ' + Logs_);
-    var Text: string:= '';
-    for var F: string in TDirectory.GetFiles(Logs_, '*run_temp.ps1.log') do Text:= Text + TFile.ReadAllText(F);
+    var Runners: TArray<string>:= TDirectory.GetFiles(Logs_, '*run_temp.ps1.log');
+    Assert.AreEqual(1, Integer(Length(Runners)), 'premise: one log of the runner');
+    var Text: string:= TFile.ReadAllText(Runners[0]);
     Assert.Contains(Text, 'TEMP=', 'premise: the runner ran');
     Assert.DoesNotContain(Text, UserTemp, 'a runner gets another TEMP too');
   finally

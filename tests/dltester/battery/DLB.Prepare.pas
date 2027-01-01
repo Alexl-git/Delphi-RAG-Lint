@@ -102,7 +102,7 @@ begin
   FOpt:= pOpt;
   if FOpt.Exe = '' then FOpt.Exe:= Repo(DLB_BUILT_ENGINE);
   if not Wants(STEP_SELF_INDEX) then FOpt.SkipSelfIndex:= True;
-  FWork:= TPath.Combine(TPath.GetTempPath, Format('dlb-prepare-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));  // dl:ok magic-literal -- REVIEWED 2027-01-01 SPACE319: 8 GUID characters: a folder no other run can have
+  FWork:= TPath.Combine(TPath.GetTempPath, Format('dlb-prepare-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));  // dl:ok magic-literal@3947 -- REVIEWED 2027-01-01 SPACE319: 8 GUID characters: a folder no other run can have
 end;
 
 function TDLBPrepare.Repo(const pRel: string): string;  // dl:ok method-order@6fed -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller

@@ -11,8 +11,9 @@ program DLTester1;
   Exit code: 0 = every test passed, 1 = a failure or error, 4 = ended by a `stop` request.
 
   Hygiene (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md): every run gets ONE
-  temp root %DLTESTER_TEMP%\<runId> (default %TEMP%\dltester\<runId>) that TEMP/TMP of the
-  run and its children point into and that is deleted at run end; one line per test is
+  temp root %DLTESTER_TEMP%\<runId> (default %TEMP%\dltester\<runId>, never in the user temp
+  folder) that TEMP/TMP of the run and its children point into and that is deleted at run end,
+  except for the folders of red tests; one line per test is
   appended to %DLTESTER_RESULTS% (default <base>\results.tsv); progress.json + the pipe
   \\.\pipe\dltester-<pid> answer `status` / `stop`.
     DLTester1.exe --status [--pid N]     one JSON line per running tester; exit 1 = none }

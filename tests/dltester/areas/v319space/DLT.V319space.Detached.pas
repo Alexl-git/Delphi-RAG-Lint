@@ -106,7 +106,7 @@ begin
     Si.hStdError:= WriteEnd;
     var Cmd: string:= Format('pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%s"', [Script]);
     UniqueString(Cmd);
-    var Started: Boolean:= CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(FDir), Si, Pi);
+    var Started: Boolean:= CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(FDir), Si, Pi);  // dl:ok unsafe-shellexecute -- REVIEWED 2027-01-01 SPACE319: a test starts pwsh with a script that it wrote itself
     CloseHandle(WriteEnd);
     Assert.IsTrue(Started, 'premise: pwsh starts');
     CloseHandle(Pi.hThread);

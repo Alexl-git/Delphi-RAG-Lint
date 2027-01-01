@@ -43,12 +43,17 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
 ## Temp, results, progress (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md)
 
 * ONE temp root per run: `%DLTESTER_TEMP%\<runId>` (default `%TEMP%\dltester\<runId>`, runId = `yyyymmdd-hhnnss-<pid>`).
+  Never in the user temp folder (`AppData\Local\Temp`): when TEMP or `DLTESTER_TEMP` points there, DLTester and DLBattery use `\TEMP\dlt` on the
+  drive they run from, and their children too (`TDLTemp.LeaveUserTemp`).
   TEMP / TMP / DRAGLINT_TEMP of the tester and every child it spawns point at `<root>\tmp`; the run end deletes the root.
   Crashed runs (dead pid, older than 1 h) are swept at the next start.
-* Scratch folders: `TDLTemp.NewTestDir(Fixture, Test)` (deleted when the test ends, PASS or FAIL; a folder made in
-  `[SetupFixture]` when the fixture ends) or `TDLWorkDir.New` (under `<root>\work`, deleted at the latest at run end).
+* Scratch folders: `TDLTemp.NewTestDir(Fixture, Test)` (deleted when the test ends green; a folder made in
+  `[SetupFixture]` when the fixture ends) or `TDLWorkDir.New` (under `<root>\work`, deleted at the latest at run end; `TDLWorkDir.Drop` hands it back, and it
+  goes when the test or fixture ends green). A test that needs a folder gone at once calls `TDLTemp.DeleteTree`.
   Never a bare TEMP path: `DLT.T4as5.V166DtestHygNoBareTemp` fails on one (`// dl-hyg:ok <why>` for fixture TEXT).
-* `DLTESTER_KEEP_TEMP=1` keeps the folders of FAILED tests only (`DL_KEEP_WORKDIR` is gone).
+* The folders of a FAILED test or fixture stay: the run prints `DLT.Temp: kept n work folder(s) of red tests under <root>`. No later run deletes them, so
+  delete them when you have read them (48 hours at most). `DLTESTER_KEEP_TEMP=0` deletes them like the green ones.
+* A delete never follows a junction or symbolic link, and a folder that cannot be deleted never makes a green test red.
 * Compiler gate (`TT4eDcc.Slot`, semaphore `Global\DLTester.T4e.DccSlots.2`): `DLTESTER_DCC_SLOTS` = slots (1..64; default
   Max(3, Min(cores/4, RAM GB/4)), 8 on a 32-core / 96 GB box); `DLTESTER_DCC_MAX_WAIT_S` = the gate budget (default 600 s,
   per twin between `BeginTwinBudget`/`EndTwinBudget`). A wait prints `DLT.T4e.Dcc: waiting for a dcc slot (n/m slots held,

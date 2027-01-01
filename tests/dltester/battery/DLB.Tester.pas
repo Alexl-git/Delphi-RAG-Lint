@@ -158,7 +158,7 @@ type
     procedure StopHere(pRunning: TList<TDLBShard>);
     function Verdict: Integer;
     function OwnWork: Boolean;
-    procedure DeleteWork(const pDir: string; pTries: Integer);
+    class procedure DeleteWork(const pDir: string; pTries: Integer); static;
     function CleanUp(pExit: Integer): Integer;
   public
     /// <summary>A run with pOpt.</summary>
@@ -833,7 +833,11 @@ begin
     TDLBReport.N1(pShard.Seconds), pShard.Skip]));
   for var L: string in Err.Replace(#13, '').Split([#10]) do
     if L.StartsWith(FOpt.Tester + ERROR_MARK) then Say('[FAIL] ' + L)
-    else if L.StartsWith(DLT_KEPT_NOTE) then Say('  ' + L);
+    else if L.StartsWith(DLT_HELD_NOTE) then
+    begin
+      if not TDLTemp.DeleteLeftRoot(L.Substring(Length(DLT_HELD_NOTE))) then Say('  (left behind: ' + L.Substring(Length(DLT_HELD_NOTE)) + ')');
+    end
+    else if (pShard.Fail > 0) and L.StartsWith(DLT_KEPT_NOTE) then Say('  ' + L); { a green area tests this with runs of its own }
   if (pShard.Fail > 0) or (pShard.ExitCode <> '0') then
   begin
     pShard.State:= STATE_FAIL;
@@ -853,7 +857,7 @@ begin
 end;
 
 { A folder that cannot be deleted is named; it changes no result. }
-procedure TDLBTesterRun.DeleteWork(const pDir: string; pTries: Integer);
+class procedure TDLBTesterRun.DeleteWork(const pDir: string; pTries: Integer);
 begin
   if not TDLTemp.DeleteTree(pDir, pTries) then Say(Format('  (left behind: %s -- %s)', [pDir, TDLTemp.Remnant(pDir)]));
 end;

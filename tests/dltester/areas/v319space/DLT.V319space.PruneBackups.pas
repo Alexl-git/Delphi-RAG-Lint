@@ -77,6 +77,7 @@ begin
   var L: TStringList:= TStringList.Create;
   try
     L.Delimiter:= ' ';
+    L.StrictDelimiter:= True;
     L.DelimitedText:= pNames.Trim;
     L.Sort;
     Result:= L.DelimitedText;
@@ -107,9 +108,7 @@ end;
 
 function TDLTV319PruneBackupsTest.Names: string;
 begin
-  Result:= '';
-  for var F: string in TDirectory.GetFiles(FDir) do Result:= Result + ' ' + ExtractFileName(F);
-  Result:= Sorted(Result);
+  Result:= Sorted(string.Join(' ', TDirectory.GetFiles(FDir)).Replace(FDir + '\', ''));
 end;
 
 function TDLTV319PruneBackupsTest.Prune(const pArgs: array of string): TDLProcResult;

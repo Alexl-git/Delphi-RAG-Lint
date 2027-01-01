@@ -32,6 +32,9 @@ const
   DLT_KEPT_MARKER = 'dltester-kept.marker';
   /// <summary>How a tester's line on stderr begins that says which folders of red tests it kept; DLBattery repeats it.</summary>
   DLT_KEPT_NOTE = 'DLT.Temp: kept ';
+  /// <summary>How the line begins that names the run root which the tester itself still holds. Its exit cleaner deletes it; DLBattery does it too,
+  /// because the cleaner ends with the job of the tester.</summary>
+  DLT_HELD_NOTE = 'DLT.Temp: held until the tester has ended, then deleted: ';
   /// <summary>Where the work folders go when TEMP is the user temp folder: this folder of the drive the program runs from.</summary>
   DLT_OWN_TEMP = '\TEMP\dlt';  // dl-hyg:ok the one place that names it
 
@@ -141,6 +144,10 @@ type
     class function EndRun: Integer;
     /// <summary>Called right after the root is deleted: the program stops whatever would write there while it ends.</summary>
     class var AfterEnd: TProc;
+    /// <summary>Deletes the run root a tester named as still held (DLT_HELD_NOTE), once that tester is gone.</summary>
+    /// <param name="pDir">The folder.</param>
+    /// <returns>False when it is there afterwards: not a run root, its tester still runs, or a file in it is held.</returns>
+    class function DeleteLeftRoot(const pDir: string): Boolean;
     /// <summary>A fresh per-test folder in the process run.</summary>
     /// <param name="pFixture">Fixture name.</param>
     /// <param name="pTest">Test name or tag.</param>
@@ -814,6 +821,13 @@ begin
     if Result and (I <> DATE_LEN + 1) and (I <> TIME_END + 1) then Result:= CharInSet(pName[I], ['0'..'9']);
 end;
 
+class function TDLTemp.DeleteLeftRoot(const pDir: string): Boolean;
+begin
+  if not TDirectory.Exists(pDir) then Exit(True);
+  var Name: string:= ExtractFileName(pDir);
+  Result:= IsRunIdName(Name) and not PidAlive(PidOfRunName(Name)) and DeleteTree(pDir);
+end;
+
 class function TDLTemp.SweepStale(const pBase: string; pMinAgeSec: Integer): Integer;
 begin
   Result:= 0;
@@ -874,7 +888,7 @@ begin
       Result:= GRun.EndRun;
       if (Length(GRun.Kept) = 0) and TDirectory.Exists(GRun.Root) then
         if ScheduleDeleteAfterExit(GRun.Root) then
-          Writeln(ErrOutput, 'DLT.Temp: the run root is still held by this process; a cleaner deletes it after exit')
+          Writeln(ErrOutput, DLT_HELD_NOTE, GRun.Root)
         else
           Writeln(ErrOutput, 'DLT.Temp: could not start the exit cleaner; the next run sweeps ', GRun.Root, ' after 1 h');
     finally
