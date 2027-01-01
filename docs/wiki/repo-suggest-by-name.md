@@ -33,7 +33,8 @@ dry run: nothing written (--select <file> with the # plan line and the ids you c
 * A caption that differs prevents the offer also when that column has another type. A width of another type does not.
 * These say nothing and are left out: a caption that is only the column name (`OperID` for `OPERID`), a placeholder (`ZZ`,
   `Label12`, `N/A`), a width of 0, a view.
-* Display formats and edit formats are never suggested: tables with the same column name rarely agree on them.
+* Display formats and edit formats are never suggested: tables with the same column name rarely agree on them. The database domain does:
+  [[repo-suggest-by-domain]].
 
 A column gets suggestions when its caption is empty or exactly the column name, or its width is 0. A property somebody decided
 before (`repo reconcile`, or a suggestion you accepted) is left alone.

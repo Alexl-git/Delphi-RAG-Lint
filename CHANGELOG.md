@@ -17,6 +17,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.
   A `--wait` that is no whole number is an error (exit code 3); it also meant 5 seconds.
 - **A time of 0 is refused**, also a negative one or a word: `ide-release --seconds` and `--timeout-ms` of `sql`, `verify-edit`, `verify-index` and `typefacts`. Before, the default time was used without a word.
+## v2.18.0 -- unreleased
+
+## v2.17.0 -- unreleased
 
 ### Forms
 - **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box

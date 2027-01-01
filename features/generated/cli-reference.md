@@ -3140,6 +3140,7 @@ drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW 
 drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record "<TABLE>:<COLUMN>=<value>;..." [--save]] [--json]
 drag-lint repo runtime-sources (--project <project file> | --db <project index>) [--json]
 drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--all] [--select <id file> [--apply]] [--dry-run] [--json]
 drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]
 drag-lint repo sync-events (--from <form.dfm> | --from-repository) [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]
@@ -3321,6 +3322,7 @@ Described in:
 * [Database regeneration: plan, build and verify](../../docs/wiki/repo-regen-db.md)
 * [Data sources that the program connects at run time](../../docs/wiki/repo-runtime-sources.md)
 * [Field repository: set up a dataset and its grid like another one](../../docs/wiki/repo-setup-like.md)
+* [Field repository: suggest formats and alignment from the domain](../../docs/wiki/repo-suggest-by-domain.md)
 * [Field repository: suggest captions and widths by column name](../../docs/wiki/repo-suggest-by-name.md)
 * [Field repository: the events of one form in every form and server module](../../docs/wiki/repo-sync-events.md)
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
