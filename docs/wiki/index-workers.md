@@ -19,6 +19,15 @@ drag-lint index --all --only <Section> --workers 6
 * N is capped to the logical processors minus 2. The default is 1 (the old path, unchanged).
 * The 32-bit engine takes at most 8 workers (2.16): each thread needs 64 MB of addresses for its stack, and with 30 of
   them the run ended with `Thread creation error`.
+* N is also limited by the free memory (2.20): 2048 MB stay free, and each worker counts as 128 MB. One worker always runs.
+  When fewer workers run than you asked for, stderr says how many, and why:
+
+```text
+NOTE: index: --workers 999: 30 used: this computer has 32 logical processors, 2 stay free
+```
+
+* A value that is no whole number from 1 ends the run with exit code 2 before anything is indexed (2.20), also when it comes
+  from `DRAGLINT_INDEX_WORKERS`.
 * The queue of extracted-but-not-stored files is capped by source size (32 MB of source), so memory
   stays bounded however far the workers run ahead.
 

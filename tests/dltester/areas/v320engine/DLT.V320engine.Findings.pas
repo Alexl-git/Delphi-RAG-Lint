@@ -109,6 +109,7 @@ procedure TDLTV320FindingsTest.Setup;
 begin
   FWork:= TDLWorkDir.New('v320findings');
   FDb  := TPath.Combine(FWork, 'pair.sqlite');
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'src'));
   for var Name: string in TArray<string>.Create('UA', 'UB') do
     TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'src\' + Name + '.pas'), Format(UNIT_TEXT, [Name]));
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'src\Pair.dpr'), DPR_TEXT);

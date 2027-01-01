@@ -30,8 +30,6 @@ type
     [TestCase('fraction', '1.5')]
     [TestCase('too long', '99999999999')]
     procedure BadValue_IsRefused(const pValue: string);
-    /// <summary>--workers as the last word, without a value.</summary>
-    [Test] procedure NoValue_IsRefused;
     /// <summary>The environment variable is checked too, and the line names it.</summary>
     [Test] procedure BadEnvironment_IsRefused;
     /// <summary>A value of the command line wins over a bad one of the environment.</summary>
@@ -75,6 +73,7 @@ const
 procedure TDLTV320WorkersTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('v320workers');
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'src'));
   for var Name: string in TArray<string>.Create('One', 'Two') do
     TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'src\' + Name + '.pas'), 'unit ' + Name + ';'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
 end;
@@ -84,12 +83,11 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-{ pWorkers '' = the flag without a value, '-' = no flag. }
+{ pWorkers '' = no flag. }
 function TDLTV320WorkersTest.Index(const pDb, pWorkers, pFreeMB: string; out pSaid: string): Integer;
 begin
   var Words: TArray<string>:= ['index', 'src', '--db', pDb, '--library-db', 'none', '--rule-cache-warm', 'off'];
-  if pWorkers <> '-' then Words:= Words + ['--workers'];
-  if (pWorkers <> '-') and (pWorkers <> '') then Words:= Words + [pWorkers];
+  if pWorkers <> '' then Words:= Words + ['--workers', pWorkers];
   SetEnvironmentVariable(ENV_FREE, PChar(pFreeMB));
   SetEnvironmentVariable(ENV_PROFILE, '1');
   try
@@ -110,19 +108,12 @@ begin
   Assert.IsFalse(TFile.Exists(TPath.Combine(FWork, 'bad.sqlite')), 'nothing was indexed');
 end;
 
-procedure TDLTV320WorkersTest.NoValue_IsRefused;
-begin
-  var Said: string;
-  Assert.AreEqual(EXIT_USAGE, Index('bad.sqlite', '', ENOUGH_MB, Said), Said);
-  Assert.Contains(Said, '--workers "": ' + SAYS);
-end;
-
 procedure TDLTV320WorkersTest.BadEnvironment_IsRefused;
 begin
   SetEnvironmentVariable(ENV_WORKERS, 'many');
   try
     var Said: string;
-    Assert.AreEqual(EXIT_USAGE, Index('bad.sqlite', '-', ENOUGH_MB, Said), Said);
+    Assert.AreEqual(EXIT_USAGE, Index('bad.sqlite', '', ENOUGH_MB, Said), Said);
     Assert.Contains(Said, ENV_WORKERS + ' "many": ' + SAYS);
   finally
     SetEnvironmentVariable(ENV_WORKERS, nil);

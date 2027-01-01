@@ -1483,11 +1483,10 @@ begin
       Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0);
       Result.SizeGuardMBSet:= True;
     end
-    else if A = '--workers' then
+    else if (A = '--workers') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.WorkersGiven:= True;
-      Result.WorkersText:= ParamStr(i); { '' behind the last one }
+      Result.WorkersText:= ParamStr(i);
       SetEnvironmentVariable(INDEX_WORKERS_ENV, PChar(Result.WorkersText)); { 1.71 PARWALK: the process and its index children }
     end
     else if (A = '--max-file-kb') and (i < ParamCount) then

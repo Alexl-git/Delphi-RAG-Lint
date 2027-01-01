@@ -46,6 +46,9 @@ file or the row that did not fit. What it wrote to stdout is then not the whole 
 FATAL: out of memory -- the answer of this command is not complete. This is the 32-bit engine, a process of it has 4 GB of addresses at most. Use the 64-bit engine: drag-lint.exe of the win64 package.
 ```
 
+In `lint` and `lint-all` a rule that runs out of memory costs only its own findings (2.20): the report holds those of the other
+rules and a `rule-skipped-error` row that names the rule and the file, and the exit code is `3`.
+
 | verb | found | nothing found | `--db` not there | no `--db`, none resolves | wrong usage |
 |---|---|---|---|---|---|
 | `query --name` | 0 | 1 | 2 | 2 | 2 |

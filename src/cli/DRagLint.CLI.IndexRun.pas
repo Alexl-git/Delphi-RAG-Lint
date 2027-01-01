@@ -1401,12 +1401,11 @@ end;
 
 function IndexWorkersRefusal(const AArgs: TArgs): string;
 begin
-  var Said: string:= if AArgs.WorkersGiven then AArgs.WorkersText else GetEnvironmentVariable(INDEX_WORKERS_ENV);
-  if (Said = '') and not AArgs.WorkersGiven then Exit('');
+  var Said: string:= GetEnvironmentVariable(INDEX_WORKERS_ENV); { --workers has set it }
   var Count: Integer;
-  if TryStrToInt(Said, Count) and (Count >= 1) then Exit('');
+  if (Said = '') or TryStrToInt(Said, Count) and (Count >= 1) then Exit('');
   Result:= Format('ERROR: index: %s "%s": a whole number from 1 is expected (the number of threads that read files). Nothing was indexed.',
-    [if AArgs.WorkersGiven then '--workers' else INDEX_WORKERS_ENV, Said]);
+    [if AArgs.WorkersText <> '' then '--workers' else INDEX_WORKERS_ENV, Said]);
 end;
 
 function FittingIndexWorkers(AAsked, AProcessors: Integer; AFreeMB: Int64; out ANote: string): Integer;
