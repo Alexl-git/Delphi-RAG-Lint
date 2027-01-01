@@ -49,6 +49,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### DL Console
 - A window that is closed right after **Save as rule** writes and allows the rule first. Before, the rule was lost or stayed not allowed.
 
+### For developers: tests and scripts no longer fill the disk
+- **The test runner deletes the work folder of a green area as soon as the area ends**; before, it waited for the end of the whole run. The folders of red tests stay and the run names their place. `DLTESTER_KEEP_TEMP=0` deletes them too.
+- **No work folder goes to the user temp folder any more** (`AppData\Local\Temp`). When TEMP points there, the runner and the tester use `\TEMP\dlt` on the drive they run from.
+- **Deleting a test folder never follows a junction.** Before, files behind a junction in a work folder were deleted as well. A folder that cannot be deleted is named and does not turn a green area red.
+- **`tools\reparse-libraries.ps1 -PruneBackups`** keeps the newest pair of library backups and deletes the older ones, about 9 GB each, but only with a green release check (`-ReleaseCheck <report>`). `-DryRun` lists what it would delete.
+- **`tools\release\start-detached.ps1`** starts a long script in the background with a log. The caller's output is free at once; before, a freeze script did not return until its battery had ended.
+
 ## v2.18.0 -- 2027-01-01
 
 ### Rules: fewer wrong findings

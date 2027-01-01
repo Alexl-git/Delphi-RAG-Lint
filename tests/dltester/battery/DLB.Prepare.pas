@@ -73,7 +73,8 @@ uses
   DLB.Engine,  // dl:ok uses-global-census@0dd2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Inputs,
   DLB.Report,
-  DLB.Spawn;
+  DLB.Spawn,
+  DLT.Temp;
 
 const
   EXIT_OK = 0;
@@ -101,7 +102,7 @@ begin
   FOpt:= pOpt;
   if FOpt.Exe = '' then FOpt.Exe:= Repo(DLB_BUILT_ENGINE);
   if not Wants(STEP_SELF_INDEX) then FOpt.SkipSelfIndex:= True;
-  FWork:= TPath.Combine(TPath.GetTempPath, Format('dlb-prepare-%d', [GetCurrentProcessId]));
+  FWork:= TPath.Combine(TPath.GetTempPath, Format('dlb-prepare-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));  // dl:ok magic-literal@3947 -- REVIEWED 2027-01-01 SPACE319: 8 GUID characters: a folder no other run can have
 end;
 
 function TDLBPrepare.Repo(const pRel: string): string;  // dl:ok method-order@6fed -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
@@ -363,7 +364,7 @@ begin
     end;
     if not FOpt.SkipSelfIndex then SelfIndex;
   finally
-    TDirectory.Delete(FWork, True);
+    if not TDLTemp.DeleteTree(FWork) then Say('left behind: ' + FWork);
   end;
   if Length(FMissing) = 0 then
   begin

@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV319DetachedTest.ArgumentsAndLogArrive
+TDLTV319DetachedTest.ControlRedirectHoldsThePipe
+TDLTV319DetachedTest.PipeClosesWhileChildRuns
+TDLTV319PruneBackupsTest.DryRunNamesAndKeepsAll
+TDLTV319PruneBackupsTest.GreenReportLeavesNewestPair
+TDLTV319PruneBackupsTest.HeldFileIsNamed
+TDLTV319PruneBackupsTest.NewerSingleStays
+@TDLTV319PruneBackupsTest.NotGreenRefuses
+	.LiveRed
+	.Missing
+	.Old
+	.Red
+	.ReparseOnly
+@TDLTV319PruneBackupsTest.NothingWithoutPairOrLive
+	.NoLive
+	.NoPair

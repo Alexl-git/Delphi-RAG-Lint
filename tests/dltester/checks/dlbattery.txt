@@ -84,6 +84,12 @@ TDLTDlbatteryRunTest.SkippedRunIsNoPass
 TDLTDlbatteryStopTest.BatteryWithARunnerIsStopped
 TDLTDlbatteryStopTest.StopEndsTheTree
 TDLTDlbatteryStopTest.TesterGetsTimeToEnd
+TDLTDlbatteryWorkFoldersTest.FailedDeleteIsNoRed
+TDLTDlbatteryWorkFoldersTest.GreenRunLeavesNothing
+@TDLTDlbatteryWorkFoldersTest.RedAreaStaysGreenAreaGoes
+	.Default
+	.Named
+TDLTDlbatteryWorkFoldersTest.UserTempIsNotUsed
 TGlobTests.BareWordIsSubstring
 TGlobTests.CaseInsensitive
 TGlobTests.CharacterClass

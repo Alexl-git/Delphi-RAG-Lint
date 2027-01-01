@@ -39,6 +39,7 @@ uses
   DLT.Engine,
   DLT.Paths,
   DLT.T2o1.ViewhostStage,
+  DLT.Temp,
   DLT.TwinKit;
 
 const
@@ -198,7 +199,7 @@ begin
     finally
       StageRec.Free;
     end;
-    FRec.Add('no dl-viewstage-* work dir is left behind after the runner dies', (Died <> '') and (StageWork <> '') and not TDirectory.Exists(StageWork),
+    FRec.Add('no dl-viewstage-* work dir is left behind after the runner dies', (Died <> '') and (StageWork <> '') and TDLTemp.Run.GivenBack(StageWork),
       'died with "' + Died + '", work folder ' + StageWork);
   finally
     Fx.Free;
