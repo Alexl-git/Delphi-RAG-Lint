@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V319fixes.Slashes,
-  DLT.V319fixes.CaseElse;
+  DLT.V319fixes.CaseElse,
+  DLT.V319fixes.InlineHints;
 
 end.
