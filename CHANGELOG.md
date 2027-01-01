@@ -10,6 +10,21 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A name without a counterpart, or with two, blocks the change and the message names it. Code with a name of a unit the target does not use is unchecked, also in field events; before it was written. Another component of the source form in the code of a column blocks the change too.
 - A view event that only uses names of units both forms use (`clInfoBk` with `Vcl.Graphics`) is no longer "declared in neither form".
 - New flag `--library-db <file>`: the library index that tells which unit declares a name; without it the one of the configuration.
+- **`repo update-orm --table X` says when it leaves out units whose Assign copies nothing.** An old `Assign` that copies the object to itself was not mentioned when
+  `--table` left its table out. Now one line names the first such unit and counts the others. `--table` with the name of a unit (`FIB_THINGS`) says which
+  table is meant (`FIB$THINGS`).
+
+### Command line
+- **Time options refuse a value that is no time.** `--build-timeout`, `--stall-exit-min`, `--wait-library`, `--warmup-ms` and `--budget-s` took a word or a negative number
+  without a message and worked with the default, for a build that is "no limit". Now the message names the option, what it takes and the value (exit code 3, for
+  `verify-index` and `typefacts` 2). `--budget-s 0` is refused too.
+
+### Forms
+- **`form-realign` also repairs tab pages that store `DesignSize`.** The page control grows and the stored size of every page with it, in text and binary form files. In 2.18
+  such a page was refused.
+
+### DL Console
+- A window that is closed right after **Save as rule** writes and allows the rule first. Before, the rule was lost or stayed not allowed.
 
 ## v2.18.0 -- 2027-01-01
 

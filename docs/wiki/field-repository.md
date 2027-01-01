@@ -282,7 +282,8 @@ units: `update-orm`, build, then `upgrade-orm-headers`; commit both. `update-orm
 still compiles: it only rewrites the regions, and the regions are valid under the old headers and under `AssignI`. Since 2.11 a unit whose
 old Assign or AssignTo stays (hand code in the region, a refused table) is named in the output: `TmcX.Assign copies the object onto itself, ...`;
 and a column with a dollar sign in its name no longer makes `update-orm` take the old form for hand code. An old unit in the folders that `update-orm` does not change (a
-file like `uORDERS - Copy.PAS`, a class without a table in the repository) is named too, one line with the reason. A table with a column named `SOURCE` / `DEST`
+file like `uORDERS - Copy.PAS`, a class without a table in the repository) is named too, one line with the reason. Old units of tables that `--table` leaves
+out get one line together (since 2.19): run `update-orm` for them too. A table with a column named `SOURCE` / `DEST`
 needs `upgrade-orm-headers` first (`update-orm` skips such a unit and says so).
 
 **AssignI is now an overload of Assign (1.54).** `i<T>.PAS` declares `procedure Assign(const IValue: Imc<T>);` and
