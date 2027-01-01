@@ -63,6 +63,8 @@ begin
   try
     var Src: string:= TPath.Combine(Work, 'src');
     TDirectory.Copy(TDLPaths.Repo('tests\lint-project\' + pFolder), Src);
+    { marks of unused-global stand in the interface part too, which the rule judges only with this setting (2.18) }
+    TFile.WriteAllText(TPath.Combine(Work, 'drag-lint-lint.json'), '{"params":{"unused-global":{"sections":"all"}}}', TEncoding.ASCII);
     var Find: TRegEx:= TRegEx.Create(MARK_RX);
     for var F: string in TDirectory.GetFiles(Src, '*.*', TSearchOption.soAllDirectories) do
       for var Line: string in TFile.ReadAllLines(F) do
