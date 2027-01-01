@@ -101,6 +101,9 @@ const
   SESSION_MS = 30000;
   STABLE_MS = 1500;
   EXIT_WAIT_MS = 10000;
+  { The byte-identity guard reads the exit code: a kill makes it -1, so the wait is long enough for a process that is only
+    starved. One that has not ended by then hangs: it is killed and the check on the code reports it. }
+  IDENTITY_EXIT_WAIT_MS = 120000;
   DRAIN_MS = 3000;
   READ_SLICE_MS = 20;
   CODE_BAD_ARG = 3;
@@ -254,7 +257,7 @@ begin
         Break;
     end;
     P.CloseStdIn;
-    if not P.WaitExit(EXIT_WAIT_MS) then
+    if not P.WaitExit(IDENTITY_EXIT_WAIT_MS) then
       P.Kill;
     Acc:= Acc + P.ReadToEnd(DRAIN_MS);
     Result.Out:= Acc;
