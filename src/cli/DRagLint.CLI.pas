@@ -1062,7 +1062,7 @@ begin
       Result.LibraryDbs[High(Result.LibraryDbs)]:= NativePath(ParamStr(i));
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end  // dl:ok multiple-statements-per-line@09d8 -- REVIEWED 2026-12-25 INT28: one line per option, as the options around it
-    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= NativeIfPath(FileFromArgs(ParamStr, ParamCount, i)); end  // dl:ok multiple-statements-per-line@57d7 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
+    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= NativeIfPath(FileFromArgs(ParamStr, ParamCount, i)); end  // dl:ok multiple-statements-per-line@2629 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
     else if (A = '--names'     ) and (i < ParamCount) then
     begin
       Inc(i);
@@ -2027,7 +2027,7 @@ begin
       Writeln(ErrOutput, Format('drag-lint: warning: allow ignored the extra argument "%s". A value with spaces or commas ' +
         'must reach the engine as ONE argument: quote it (--reason "a, b, c"); in PowerShell pass it as a single array element.', [A]))
     else if (Result.Command = 'workspace') and (Result.SubCommand = 'add') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
-    else if (A = '--dir') and (i < ParamCount) then begin Inc(i); Result.Path:= NativeIfPath(ParamStr(i)); Result.PathFromConfig:= False; end  // dl:ok multiple-statements-per-line@a652 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; W5-C adds the config-flag reset to it
+    else if (A = '--dir') and (i < ParamCount) then begin Inc(i); Result.Path:= NativeIfPath(ParamStr(i)); Result.PathFromConfig:= False; end  // dl:ok multiple-statements-per-line@0219 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; W5-C adds the config-flag reset to it
     else if (A = '--parent-pid') and (i < ParamCount) then
     begin
       Inc(i);

@@ -10824,7 +10824,7 @@ begin
   P:= C.Parent;
   while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
   begin
-    if ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (OwnElse(P) = C))  // dl:ok boolean-expression-complexity@fda6 -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
+    if ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and ((P.ChildByField('then') = C) or (OwnElse(P) = C))  // dl:ok boolean-expression-complexity@b32f -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
       and LengthCond(P.ChildByField('condition'), OwnElse(P) = C, A, B)
       and SizesKept(A, B, P.ChildByField('condition').EndByte) then Exit(True);
     if (P.NodeType = 'block') or (P.NodeType = 'statements') then

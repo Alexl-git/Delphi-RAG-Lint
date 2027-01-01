@@ -195,8 +195,6 @@ begin
   Result:= REASON_OPERAND_TYPE;
 end;
 
-{ Attaches the rewrite `Target:= System.Math.<ACall>`, or the bare call for an if expression. The call is qualified, so a
-  Min of this unit cannot take it. }
 { Does the interface part declare the routine of ANode, or one of its name, as inline? }
 function IsExpandedElsewhere(AUnit: TBugShapeUnit; const ANode: TTSNode): Boolean;
 
@@ -211,13 +209,16 @@ begin
   var LRoutine: TTSNode:= AUnit.OuterRoutine(ANode);
   if LRoutine.IsNull then Exit;
   var LName: string:= NameOf(LRoutine.ChildByField('header'));
+  var LInline: TRegEx:= TRegEx.Create(';\s*inline\b', [roIgnoreCase]);
   for var LDecl: TTSNode in AUnit.Nodes('declProc') do
   begin
     if (NameOf(LDecl) <> LName) or (LDecl.Parent.NodeType = 'defProc') then Continue;
-    if TRegEx.IsMatch(AUnit.Text(LDecl), ';\s*inline\b', [roIgnoreCase]) then Exit(True);
+    if LInline.IsMatch(AUnit.Text(LDecl)) then Exit(True);
   end;
 end;
 
+{ Attaches the rewrite `Target:= System.Math.<ACall>`, or the bare call for an if expression. The call is qualified, so a
+  Min of this unit cannot take it. }
 procedure AddFix(AUnit: TBugShapeUnit; var AHit: TModernHit; const ANode, ATarget: TTSNode; const ACall: string);
 begin
   if TModern.InWith(ANode) then Exit;

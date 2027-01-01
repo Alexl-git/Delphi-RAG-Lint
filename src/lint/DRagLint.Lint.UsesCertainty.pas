@@ -47,7 +47,7 @@ type
         Inactive     : string;   { inactive-branch evidence ('' = none) }
         Dfm          : string;   { dfm-streamed classes ('' = none) }
         Unread       : string;   { an include file of the host that was not found ('' = none) }
-    InlineUse    : string;   { a member the host names that has the type of an inline operator ('' = none) }
+        InlineUse    : string;   { a member the host names that has the type of an inline operator ('' = none) }
         HostHasInit  : Boolean;
         DeadByFacts  : Boolean;
         SharedHost   : Boolean;  { the host lies outside every project folder of the index (a shared root) }
@@ -538,21 +538,20 @@ begin
   FResources.Add(Key, Result);
 end;
 
-{ Check 3: the unit's exported classes that a project .dfm streams (component class names). }
 function TUsesCertainty.InlineOperatorUse(AHostFid: Int64; const AUnitName: string): string;
 begin
   Result:= '';
   var At: TUnitAt:= FindUnit(AUnitName);
   if not At.Found then Exit;
-  var Names: string:= '';
+  var Names: TArray<string>:= nil;
   for var S: TSymbol in At.Store.FindSymbolsByFile(At.Store.GetFilePath(At.Sym.FileId)) do
   begin
     if not S.IsClassMethod or (S.Kind <> skMethod) or not ContainsText(S.Directives, 'inline') then Continue;
     var Owner: TSymbol:= At.Store.GetSymbolById(S.ParentId);
-    if Owner.Kind = skRecord then Names:= Names + (if Names = '' then '' else '|') + TRegEx.Escape(Owner.Name);
+    if Owner.Kind = skRecord then Names:= Names + [TRegEx.Escape(Owner.Name)];
   end;
-  if Names = '' then Exit;
-  var Re: TRegEx:= TRegEx.Create('\b(' + Names + ')\b', [roIgnoreCase]);
+  if Names = nil then Exit;
+  var Re: TRegEx:= TRegEx.Create('\b(' + string.Join('|', Names) + ')\b', [roIgnoreCase]);
   for var R: TReference in FStore.GetReferencesFromFile(AHostFid) do
   begin
     var Target: TSymbol:= Default(TSymbol);
@@ -565,6 +564,7 @@ begin
   end;
 end;
 
+{ Check 3: the unit's exported classes that a project .dfm streams (component class names). }
 function TUsesCertainty.DfmClassesOf(const AExports: TDictionary<string, Boolean>): string;
 begin
   if FDfmClasses = nil then
