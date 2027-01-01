@@ -320,8 +320,8 @@
     "version": "2.12.0"
   },
   "features/data-clump.md": {
-    "hash": "dea59e84fef5ea2be416249b3d0936a2731fedf7ba8842d1e75c0e695d829934",
-    "version": "2.9.0"
+    "hash": "4a7dfaaba9e81678b99f16b1d444853ac4e16cc8bdda6d64cc3763c9adb02f69",
+    "version": "2.18.0"
   },
   "features/data-modules.md": {
     "hash": "e618ee803e9d8ad9bcae19ca5aabba647fb38458c2e016f35cca1aba2bdabe66",
@@ -852,8 +852,8 @@
     "version": "2.12.0"
   },
   "features/lint-repair-time.md": {
-    "hash": "2defa5c659cdac2831b67d6d3a794fe05346aad779e7a293f0b747d73019d1a9",
-    "version": "2.9.0"
+    "hash": "fbe70099692fa1f8da6cb66e9d048277575ce8841adc073ce0781a706bb06000",
+    "version": "2.18.0"
   },
   "features/lint-rules-165.md": {
     "hash": "7db0167d097ad5580f7e7bbbe64ca0b9f1485c74a0e408fa47a84ef8d11c617f",
@@ -1028,8 +1028,8 @@
     "version": "2.17.0"
   },
   "features/own-rules.md": {
-    "hash": "3587dd2f6193dd6af8621b11c33b4a49618b463ddaaf60c5360ac004236ef0fd",
-    "version": "2.11.0"
+    "hash": "9237bd20efc916c25dce3603f08dce5c3f15d6fd817feab74542a92443e4e108",
+    "version": "2.18.0"
   },
   "features/parameter-type-too-wide.md": {
     "hash": "40e97d53526ca3dfa11a6f55f540885f393b3ca974c5af4e576191c4a10cc516",
@@ -1164,8 +1164,8 @@
     "version": "2.15.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "2ef6cdd5d203b94b599742e4f3f6078c5aa6014231e0a99c7c9952104a798750",
-    "version": "2.11.0"
+    "hash": "ed791733a05d86553a028f1c5c238245752a166eff47062ac2352300515d663f",
+    "version": "2.18.0"
   },
   "features/refactoring-overview.md": {
     "hash": "58bb57aca0bdb101d393f8a10c6a40eecbc00a457a44eb9c080b560e116a39a4",
@@ -1299,25 +1299,29 @@
     "hash": "367de92b54f979bb491c6e63af1386ce5ff717aff579d4e207df07e8605a9cff",
     "version": "2.15.0"
   },
+  "features/repo-suggest-by-domain.md": {
+    "hash": "912a7c4dd62e891aa6a6f053f83d9f5a394178da81777346a205d82b59ceace3",
+    "version": "2.18.0"
+  },
   "features/repo-suggest-by-name.md": {
-    "hash": "fd4edb24468c932284460f6d628ed3138013a9d4be31e31fc6bdf836b8d9274b",
-    "version": "2.15.0"
+    "hash": "30399c6bf7b41fc13ee86c97e7220a0546500346981bc8146a66091ee52cefef",
+    "version": "2.18.0"
   },
   "features/repo-sync-events.md": {
-    "hash": "74090f050bffda92406c40ce367dbdc24681cf5ebc90957a3bcb0dd8431bd280",
-    "version": "2.15.0"
+    "hash": "798c08d8e5d55b0881fad4eb2e8b98f04283810752d77912a50d48086fe32b5e",
+    "version": "2.18.0"
   },
   "features/repo-verify-preserve.md": {
-    "hash": "6429295b1b97b33647ebf8d34ec7591ed5b0846354b1c3f2902d0d97fe56966a",
-    "version": "2.15.0"
+    "hash": "9d617d6cf05a63d9770f6b94f2d521606834f7671bfcca452e82b2dbcf6529e8",
+    "version": "2.18.0"
   },
   "features/repo-write-dfm.md": {
-    "hash": "08898f2b99c52c32effef34865c0d7b59267d1158977aa4644235a44324d2c59",
-    "version": "2.15.0"
+    "hash": "f68fffcaf0a718f6e2fed929312da47557212fbdab180040fa04b99f9e97a700",
+    "version": "2.18.0"
   },
   "features/repo-write-grid.md": {
-    "hash": "9cdbcbd9e1d999f9ca00d1fbfcfb28f501d4e02295b2bf5ed200f9d5ca111bc3",
-    "version": "2.15.0"
+    "hash": "6a112e85b997565c7bffb224e7b4d6f4626513ba427ba0c9b668678e261cbf23",
+    "version": "2.18.0"
   },
   "features/rescan-this-unit.md": {
     "hash": "f1456165cc69215a104940a6c293ffbdfff55a840aa58cae13322e50849f22bc",
@@ -1424,8 +1428,8 @@
     "version": "2.16.0"
   },
   "features/shutdown.md": {
-    "hash": "dc7383dea22fa270866baaeb8cd253ebecdfd483d672975b3462bea1695c0b11",
-    "version": "2.17.0"
+    "hash": "f5fb0ea9366d2f5159a83ba71762a1c4eff8f813438c5c0edc1b57e740885ff2",
+    "version": "2.18.0"
   },
   "features/simplification-rules.md": {
     "hash": "9cdce7ea142bcebcc8df5820b334723215b1eaba6466501f84ff3b68c36febdb",
@@ -1444,8 +1448,8 @@
     "version": "2.15.0"
   },
   "features/speculative-generality.md": {
-    "hash": "565471f0da0b14cddb872b1da704e75557f2ea0ce419b40ab27ecbf187ca4d27",
-    "version": "2.9.0"
+    "hash": "5b1211383268fd8df17dcdb7b04206c2be4ce02c0e94b6ddbe01420014bb5798",
+    "version": "2.18.0"
   },
   "features/sql-injection-format.md": {
     "hash": "0311055baa08386ca84e283eaa579f3a92a31d9900f5516891d411eaa5ac40c0",
@@ -1460,8 +1464,8 @@
     "version": "2.8.0"
   },
   "features/sql.md": {
-    "hash": "5891b4bae057da0d419676c96f987945b2a418a55ff080b47699c055286f07c7",
-    "version": "2.17.0"
+    "hash": "107766c7e6433e8f1e913939ef503a26594b1310408105bc573ff5078f1e7438",
+    "version": "2.18.0"
   },
   "features/stream-buffer-after-free.md": {
     "hash": "80133e195149fc6990ff2df305524fae277040dd6a12c03f70627d689d72773c",
@@ -1528,12 +1532,12 @@
     "version": "2.16.0"
   },
   "features/tt-recon-reconcile.md": {
-    "hash": "7db6311de933ae75a9e78486246894e232be5b01f8a4399e4aea49e6d1bcc92b",
-    "version": "2.15.0"
+    "hash": "8a0b299dab0af95c7fa507bbc2a19d3a76324b9676f454520eb1f0bb6577cd10",
+    "version": "2.18.0"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "b9ac72c840330672d65348f77bf064a73d902427febdc893c3ba9877038dacc5",
-    "version": "2.15.0"
+    "hash": "df9310512a9c526c476a9c5ebcdbce3a05ed335701202cb835b535e14d510350",
+    "version": "2.18.0"
   },
   "features/type-at-cursor.md": {
     "hash": "561658e3677d2347ca462c078768a19b876ffd6df7f4cc8ab5ff25471e52ad4b",
@@ -1840,8 +1844,8 @@
     "version": "2.14.0"
   },
   "features/v168-defaults.md": {
-    "hash": "a567495d0ab54921bc6d9e07ab3e5020d071dd088dd0e412ee55bb5ab8c83ba0",
-    "version": "2.14.0"
+    "hash": "d47c64868ce4f02074f6e3f2079bfb0f4f8284e1c60bff1235f6cf6cbe6ef52b",
+    "version": "2.18.0"
   },
   "features/v168-lint-all-project-phase-speed.md": {
     "hash": "a823bef7a8b3b28297b73543644c1149baff70696d03eb140ddcaeab2e6d0b2b",
@@ -2132,8 +2136,8 @@
     "version": "2.12.0"
   },
   "features/wikigen-gen-wiki.md": {
-    "hash": "61e598b501e8e185b5b8a8e5e3216ee5cf3c57a02b9cab6c8dc99166dc3cfd96",
-    "version": "2.15.0"
+    "hash": "0a3af7444b5224bd442e80954d17485fb7f8e31e1f1badc1ea914bc310f1c513",
+    "version": "2.18.0"
   },
   "features/workspace-add.md": {
     "hash": "c8f5c11a6d6a8cf478398efcb42a0c1f76323a6bd80d077e868410aad7f58c50",
