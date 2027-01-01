@@ -1483,7 +1483,13 @@ begin
       Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0);
       Result.SizeGuardMBSet:= True;
     end
-    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }  // dl:ok multiple-statements-per-line@0fca -- REVIEWED 2026-12-20 INT21: one line per flag, as every neighbour of this argument table
+    else if A = '--workers' then
+    begin
+      Inc(i);
+      Result.WorkersGiven:= True;
+      Result.WorkersText:= ParamStr(i); { '' behind the last one }
+      SetEnvironmentVariable(INDEX_WORKERS_ENV, PChar(Result.WorkersText)); { 1.71 PARWALK: the process and its index children }
+    end
     else if (A = '--max-file-kb') and (i < ParamCount) then
     begin
       Inc(i);
@@ -3023,6 +3029,12 @@ begin
       begin
         Writeln(ErrOutput, 'ERROR: --rebuild and --recompile are mutually exclusive ' +
           '(--rebuild clears every indexed file from the DB first; --recompile updates it in place).');
+        Exit(2);
+      end;
+      var NoWorkers: string:= IndexWorkersRefusal(Args);
+      if NoWorkers <> '' then
+      begin
+        Writeln(ErrOutput, NoWorkers);
         Exit(2);
       end;
       { 2.14: --define was read for other verbs and had no effect here }

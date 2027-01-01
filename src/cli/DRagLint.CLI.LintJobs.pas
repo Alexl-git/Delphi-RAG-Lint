@@ -173,6 +173,7 @@ uses
   System.StrUtils,
   Winapi.PsAPI,
   Winapi.Windows,
+  DRagLint.CLI.MemoryWatch,
   DRagLint.CLI.RuleWatch,
   DRagLint.CLI.Support,
   DRagLint.Core.ControlChannel,
@@ -202,7 +203,6 @@ const
   AUTO_FREE_PART  = 4;
   AUTO_ENV        = 'DRAGLINT_LINT_JOBS'; { AUTO_MAX }
   TEST_LIMIT_ENV  = 'DRAGLINT_TEST_LINT_SCAN_MB'; { test seam: LIMIT_MB }
-  TEST_FREE_ENV   = 'DRAGLINT_TEST_AVAIL_PHYS_MB'; { test seam: the free memory }
   BYTES_PER_MB    = 1024 * 1024;
   FAULT_EXIT      = 9;
   FAULT_CRASH     = $C00000FD; { what Windows answers for a stack overflow }
@@ -562,17 +562,6 @@ begin
 end;
 
 { ---- how many -------------------------------------------------------------------------------- }
-
-{ Megabytes that new processes can use: free memory, or what the page file still backs when that is less. }
-function FreeMemoryMB: Int64;
-begin
-  Result:= StrToInt64Def(GetEnvironmentVariable(TEST_FREE_ENV), -1);
-  if Result >= 0 then Exit;
-  var Status: TMemoryStatusEx:= Default(TMemoryStatusEx);
-  Status.dwLength:= SizeOf(Status);
-  if not GlobalMemoryStatusEx(Status) then Exit(0);
-  Result:= Min(Int64(Status.ullAvailPhys), Int64(Status.ullAvailPageFile)) div BYTES_PER_MB;
-end;
 
 function LimitPerProcessMB: Int64;
 begin

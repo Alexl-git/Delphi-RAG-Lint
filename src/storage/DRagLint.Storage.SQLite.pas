@@ -7207,6 +7207,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ClearCompilerFindingsForFile(AFileId: Int64);
+      /// <summary>Implements ISymbolStore.ReplaceCompilerFindings in one transaction.</summary>
+      /// <param name="AFileIds">The files whose old findings go.</param>
+      /// <param name="AFindings">The new findings.</param>
+      /// <param name="ACompiledAt">Stored with each of AFileIds; 0 = not stored.</param>
+      /// <exception cref="Exception">Of the database, after the rollback.</exception>
+      procedure ReplaceCompilerFindings(const AFileIds: TArray<Int64>; const AFindings: TArray<TCompilerFinding>; ACompiledAt: Int64);
       /// <summary>Implements ISymbolStore.FileIdsWithCompilerErrors: distinct non-NULL file_id of Error / Fatal rows.</summary>
       /// <returns>The file ids.</returns>
       function FileIdsWithCompilerErrors: TArray<Int64>;
@@ -24664,6 +24670,23 @@ end;
 procedure TSQLiteSymbolStore.ClearCompilerFindingsForFile(AFileId: Int64);
 begin
   ExecWide(FConn, 'DELETE FROM compiler_findings WHERE file_id = ?', [AFileId]);
+end;
+
+procedure TSQLiteSymbolStore.ReplaceCompilerFindings(const AFileIds: TArray<Int64>; const AFindings: TArray<TCompilerFinding>; ACompiledAt: Int64);
+begin
+  FConn.StartTransaction;
+  try
+    for var FileId: Int64 in AFileIds do
+    begin
+      ClearCompilerFindingsForFile(FileId);
+      if ACompiledAt > 0 then SetFileCompiledAt(FileId, ACompiledAt);
+    end;
+    for var Finding: TCompilerFinding in AFindings do InsertCompilerFinding(Finding);
+    FConn.Commit;
+  except
+    if NativeInTransaction then FConn.Rollback else ResyncLostTransaction;
+    raise;
+  end;
 end;
 
 function TSQLiteSymbolStore.FileIdsWithCompilerErrors: TArray<Int64>;

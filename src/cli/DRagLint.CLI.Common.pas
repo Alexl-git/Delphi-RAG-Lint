@@ -410,6 +410,8 @@ type
     // v0.45: index manifest (Task 8)
     Jobs: Integer; // --jobs <n>  parallel worker processes (0 = manifest/auto)
     JobsText: string; // the same as written: lint-all refuses what is no number
+    WorkersText: string; // --workers <n> as written: index refuses what is no number from 1
+    WorkersGiven: Boolean; // --workers was there, also without a value
     // v0.45: index manifest (Task 9) -- DB selection + size guard
     Force32       : Boolean; // --force32  treat this run as 32-bit for size-guard testing
     ForceReparse  : Boolean; // INBOX 2.3: --force-reparse  ignore the incremental up-to-date skip

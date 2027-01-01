@@ -2475,6 +2475,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ClearCompilerFindingsForFile(AFileId: Int64);
+    /// <summary>Puts the findings of a finished compile in the place of the old ones, all or nothing.</summary>
+    /// <param name="AFileIds">The files whose old findings go.</param>
+    /// <param name="AFindings">The new findings; also of other files and with FileId -1 (a path that is not indexed).</param>
+    /// <param name="ACompiledAt">The moment of the compile (Unix seconds), stored with each of AFileIds; 0 = not stored, the files stay stale.</param>
+    /// <exception cref="Exception">Of the database; the old findings are then all still there.</exception>
+    /// <remarks>One transaction (2.20): a run that is stopped or crashes in the middle leaves the old findings, and a reader never sees a part.</remarks>
+    procedure ReplaceCompilerFindings(const AFileIds: TArray<Int64>; const AFindings: TArray<TCompilerFinding>; ACompiledAt: Int64);
     /// <summary>The indexed files that hold at least one stored Error or Fatal compiler finding (1.70 lane HINTS).
     /// A unit with an error has no up-to-date DCU, so the next successful compile of its project recompiled it:
     /// compile-check uses this list to clear such rows once the error is fixed.</summary>
