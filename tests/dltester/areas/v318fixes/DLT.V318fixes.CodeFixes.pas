@@ -40,6 +40,8 @@ type
     [Test] procedure RowsBelowKeepTheirIndent;
     /// <summary>param-name-prefix finds the body of a generic method: the constraint stands in the class only (E2037).</summary>
     [Test] procedure ParameterOfAConstrainedGeneric;
+    /// <summary>A parameter named as a type: `Windows.HWND` in the routine is that type still (E2003).</summary>
+    [Test] procedure ParameterNamedAsAType;
     /// <summary>A renamed parameter keeps its documentation when the comment stands in a region of its own.</summary>
     [Test] procedure DocTagInARegionIsRenamed;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
@@ -169,6 +171,14 @@ const
     'function TLazy<K, V>.Two<T>(%0:s: T; %1:s: Integer): T;~begin~  Writeln(%1:s);~  Result := %0:s;~end;~end.~';
 begin
   Assert.AreEqual(Format(PAGE, ['pItem', 'pCount']).Replace('~', EOL), FixedPage('param-name-prefix', Format(PAGE, ['item', 'count']).Replace('~', EOL)), FLog);
+end;
+
+procedure TDLV318CodeFixes.ParameterNamedAsAType;
+const
+  PAGE = 'unit uS;~interface~uses Windows;~procedure Show(%0:s: HWND);~implementation~procedure Show(%0:s: HWND);~var~  Active: Windows.HWND;~' +
+    'begin~  Active := %0:s;~  Writeln(Active);~end;~end.~';
+begin
+  Assert.AreEqual(Format(PAGE, ['pHWnd']).Replace('~', EOL), FixedPage('param-name-prefix', Format(PAGE, ['hWnd']).Replace('~', EOL)), FLog);
 end;
 
 procedure TDLV318CodeFixes.HeadingABodyNeeds(const pClass, pHeading, pMethod: string; pStays: Boolean);
