@@ -181,6 +181,26 @@ const
   /// <summary>Repo-relative folder of the screenshots (git-ignored; FEATHELP24).</summary>
   SHOTS_DIR = 'features\shots';
 
+/// <summary>True when pName is an entry key this build of featuregen knows.</summary>
+/// <param name="pName">Top-level key of an entry file (ordinal match).</param>
+/// <returns>True for the properties of entry.schema.json as of this build.</returns>
+function IsKnownEntryKey(const pName: string): Boolean;
+
+/// <summary>Refuses a registry that holds something this build of featuregen would drop from its outputs.</summary>
+/// <param name="pRepo">Root holding a features folder.</param>
+/// <exception cref="EFeatureJson">An entry file has a key, a surface type or an example kind this build does not
+/// know (message names the file), or is not readable JSON.</exception>
+/// <remarks>The command line calls it before every command but check, which reports these itself.</remarks>
+procedure RequireKnownRegistry(const pRepo: string);
+
+/// <summary>Finds a featuregen source under pRepo that is newer than the program.</summary>
+/// <param name="pRepo">Repo root; one without the sources (a fixture) reads as current.</param>
+/// <param name="pExePath">Full path of the running featuregen.exe.</param>
+/// <returns>The file name (no folder) of the first newer source; '' when the program is current.</returns>
+/// <remarks>Looks at the files tools\featuregen-ensure.ps1 looks at: *.pas / *.dpr of src\tools\featuregen (not
+/// its tests) and the console model unit featuregen compiles too.</remarks>
+function NewerFeatureGenSource(const pRepo, pExePath: string): string;
+
 /// <summary>The file name a screenshot of an entry must have, without extension: FEATURE_&lt;id&gt;_SHOT&lt;n&gt;.</summary>
 /// <param name="pId">Entry id, as registered.</param>
 /// <param name="pN">Shot number, 1-based.</param>
@@ -219,8 +239,115 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , System.RegularExpressions
+  , System.StrUtils
   , FeatureGen.Json
   ;
+
+{ The keys THIS build reads. A key missing here would be dropped without a word from every generated output, so
+  Load refuses it: a schema or generator change adds it here (test Unknown.SchemaKeysAllKnown). The surface keys are
+  the union over the surface types; the checker holds the list per type. }
+const
+  ENTRY_KEYS: array[0..33] of string = ('id', 'title', 'group', 'owner', 'status', 'since', 'summary', 'intro', 'help',
+    'shots', 'wikiPage', 'helpContext', 'surfaces', 'audience', 'requires', 'aliases', 'related', 'examples', 'pitfalls',
+    'questions', 'notes', 'access', 'noFlags', 'accessReviewed', 'supersededBy', 'removedIn', 'family', 'lastVerified',
+    'verified', 'homeOrder', 'tests', 'parent', 'subgroup', 'emitter');
+  SURFACE_KEYS: array[0..18] of string = ('type', 'verb', 'sub', 'example', 'usage', 'flags', 'helpOrder', 'help', 'path',
+    'steps', 'host', 'caption', 'keys', 'method', 'tool', 'args', 'name', 'menu', 'doc');
+
+function IsKnownEntryKey(const pName: string): Boolean;
+begin
+  Result := MatchStr(pName, ENTRY_KEYS);
+end;
+
+{ pValue: one object or an array of objects; anything else is the checker's business. }
+procedure RequireKnownKeys(const pValue: TJSONValue; const pKnown: array of string; const pFile, pWhere: string);
+begin
+  if pValue is TJSONArray then
+  begin
+    for var i := 0 to TJSONArray(pValue).Count - 1 do
+      RequireKnownKeys(TJSONArray(pValue).Items[i], pKnown, pFile, pWhere);
+    Exit;
+  end;
+  if pValue is not TJSONObject then
+    Exit;
+  for var i := 0 to TJSONObject(pValue).Count - 1 do
+  begin
+    var lName := TJSONObject(pValue).Pairs[i].JsonString.Value;
+    if not MatchStr(lName, pKnown) then
+      raise EFeatureJson.CreateFmt('%s: unknown key ''%s'' in %s -- this featuregen does not know it and would drop it: '
+        + 'it is out of date (rebuild it with build\_build_featuregen_local.bat) or the key is misspelt', [pFile, lName, pWhere]);
+  end;
+end;
+
+{ The 'type' of every surface and the 'kind' of every example select how it is rendered. }
+procedure RequireKnownValues(const pList: TJSONValue; const pName: string; const pKnown: array of string; const pFile, pWhere: string);
+begin
+  if pList is not TJSONArray then
+    Exit;
+  for var i := 0 to TJSONArray(pList).Count - 1 do
+  begin
+    var lValue := Prop(TJSONArray(pList).Items[i], pName);
+    if (lValue <> '') and not MatchStr(lValue, pKnown) then
+      raise EFeatureJson.CreateFmt('%s: unknown %s ''%s'' in %s -- this featuregen does not know it and would drop it: '
+        + 'it is out of date (rebuild it with build\_build_featuregen_local.bat) or it is misspelt', [pFile, pName, lValue, pWhere]);
+  end;
+end;
+
+procedure RequireKnownEntry(const pEntry: TJSONObject; const pFile: string);
+begin
+  RequireKnownValues(pEntry.GetValue('surfaces'), 'type', ['cli', 'ide-menu', 'ide-context', 'ide-about', 'tool-window',
+    'shortcut', 'lsp', 'mcp', 'script', 'exe', 'workflow'], pFile, 'surfaces[]');
+  RequireKnownValues(pEntry.GetValue('examples'), 'kind', ['command', 'file', 'image'], pFile, 'examples[]');
+  RequireKnownKeys(pEntry, ENTRY_KEYS, pFile, 'the entry');
+  RequireKnownKeys(pEntry.GetValue('surfaces'), SURFACE_KEYS, pFile, 'surfaces[]');
+  var lSurfaces := pEntry.GetValue('surfaces');
+  if lSurfaces is TJSONArray then
+    for var i := 0 to TJSONArray(lSurfaces).Count - 1 do
+      if TJSONArray(lSurfaces).Items[i] is TJSONObject then
+        RequireKnownKeys(TJSONObject(TJSONArray(lSurfaces).Items[i]).GetValue('flags'), ['name', 'arg', 'summary', 'default'],
+          pFile, 'flags[]');
+  RequireKnownKeys(pEntry.GetValue('help'), ['what', 'when', 'example', 'flags', 'more'], pFile, 'help');
+  RequireKnownKeys(pEntry.GetValue('shots'), ['n', 'caption', 'alt'], pFile, 'shots[]');
+  RequireKnownKeys(pEntry.GetValue('examples'), ['kind', 'text', 'path', 'note'], pFile, 'examples[]');
+  RequireKnownKeys(pEntry.GetValue('questions'), ['ask', 'command'], pFile, 'questions[]');
+  RequireKnownKeys(pEntry.GetValue('lastVerified'), ['date', 'by', 'build'], pFile, 'lastVerified');
+  RequireKnownKeys(pEntry.GetValue('verified'), ['date', 'by', 'build', 'surfaceHash'], pFile, 'verified');
+end;
+
+procedure RequireKnownRegistry(const pRepo: string);
+begin
+  var lDir := TPath.Combine(pRepo, 'features\entries');
+  if not TDirectory.Exists(lDir) then
+    Exit;
+  for var lFile in TDirectory.GetFiles(lDir, '*.json') do
+  begin
+    var lRoot := ReadJsonFile(lFile);
+    try
+      if lRoot is TJSONObject then
+        RequireKnownEntry(TJSONObject(lRoot), lFile);
+    finally
+      lRoot.Free;
+    end;
+  end;
+end;
+
+function NewerFeatureGenSource(const pRepo, pExePath: string): string;
+var
+  lBuilt: TDateTime;
+begin
+  Result := '';
+  if not TFile.Exists(pExePath) then
+    Exit;
+  lBuilt := TFile.GetLastWriteTimeUtc(pExePath);
+  var lDir := TPath.Combine(pRepo, 'src\tools\featuregen');
+  if TDirectory.Exists(lDir) then
+    for var lFile in TDirectory.GetFiles(lDir) do
+      if MatchText(TPath.GetExtension(lFile), ['.pas', '.dpr']) and (TFile.GetLastWriteTimeUtc(lFile) > lBuilt) then
+        Exit(TPath.GetFileName(lFile));
+  var lModel := TPath.Combine(pRepo, 'src\tools\dl-console\DRagLint.Console.Model.pas');
+  if TFile.Exists(lModel) and (TFile.GetLastWriteTimeUtc(lModel) > lBuilt) then
+    Result := TPath.GetFileName(lModel);
+end;
 
 function ShotStem(const pId: string; pN: Integer): string;
 begin

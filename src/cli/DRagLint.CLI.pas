@@ -48,6 +48,7 @@ uses
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.ComponentReport { v311: component-report verb: own flags }
 , DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
+, DRagLint.CLI.ExportTexts { 2.17 TRANSA317: export-texts verb: own flags }
   , DRagLint.CLI.RoutineHistory { v290 HISTORY29: routine-history verb: own flags }
   , DRagLint.CLI.CodeMap { 2.9: codemap verb: own flags }
   , DRagLint.CLI.FormRealign { 2.10 FORM-V14: form-realign verb: own flags }
@@ -299,7 +300,7 @@ const
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
     (Name: 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';       Purpose: 'test hook: delay per indexed file'),
     (Name: 'DRAGLINT_TEST_LINT_FILE_DELAY_MS';        Purpose: 'test hook: delay per linted file'),
-    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, cut/<n>, memory/<n> or phase/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end, raises in a project-wide pass'),
+    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, held/<n>, cut/<n>, memory/<n> or phase/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end, raises in a project-wide pass'),
     (Name: 'DRAGLINT_TEST_LINT_SCAN_MB';              Purpose: 'test hook: lint-all --jobs: memory limit per scan process in MB'),
     (Name: 'DRAGLINT_TEST_MAX_PIECE_CHARS';           Purpose: 'test hook: longest piece of text (characters) a document writer may emit at once'),
     (Name: 'DRAGLINT_TEST_METRIC_ALGO_BUMP';          Purpose: 'test hook: bumps the routine-metric marker hash version'),
@@ -922,7 +923,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'form-remove-container' { v314: DRagLint.CLI.FormRemoveContainer }, 'format-method' { v312: DRagLint.CLI.FormatMethod }, 'undo-change' { v312 FMT312: DRagLint.CLI.UndoChange }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'run-order' { v314: DRagLint.CLI.RunOrder }, 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'export-texts' { 2.17: DRagLint.CLI.ExportTexts }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'form-remove-container' { v314: DRagLint.CLI.FormRemoveContainer }, 'format-method' { v312: DRagLint.CLI.FormatMethod }, 'undo-change' { v312 FMT312: DRagLint.CLI.UndoChange }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'run-order' { v314: DRagLint.CLI.RunOrder }, 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -1510,6 +1511,9 @@ begin
     begin
       Inc(i);
       Result.HoldSeconds:= StrToIntDef(ParamStr(i), 0);
+      { 0 stands for "not given": a typed 0, a negative or a word used to hold for the default time }
+      if Result.HoldSeconds < 1 then
+        raise Exception.CreateFmt('--seconds must be a whole number of seconds, 1 or more, got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception@6c49 -- INT37: ParseArgs answers every bad argument with Exception; the caller prints the message and ends with code 3
     end
     else if A = '--resume' then Result.Resume:= True
     else if A = '--status' then Result.StatusOnly:= True
@@ -1527,7 +1531,10 @@ begin
     else if (A = '--wait') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0);
+      Result.WaitSeconds:= StrToIntDef(ParamStr(i), -1);
+      if Result.WaitSeconds < 0 then
+        raise Exception.CreateFmt('--wait must be a whole number of seconds, 0 or more (0 = ask once, do not wait), got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception@1ad0 -- ParseArgs' contract: every bad argument raises Exception, DoRun maps it to exit 3 (cf. --merge-budget-ms)
+      Result.WaitGiven:= True;
     end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin
@@ -1544,6 +1551,7 @@ begin
     begin
       Inc(i);
       Result.TimeoutMs:= StrToIntDef(ParamStr(i), 0);
+      if Result.TimeoutMs < 1 then Result.TimeoutMs:= -1; // given and no time; 0 = not given
     end
     else if (A = '--term') and (i < ParamCount) then
     begin
@@ -2836,6 +2844,8 @@ begin
   SetVerbOptions(VerbOptions);
   SetClosedPipeAction(if MatchText(ParamStr(1), ['lsp', 'serve']) then cpaError else cpaStop);
   BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
+  { 2.17: ParamStr leaves an empty value out and the next option became the value. The repo commands end with 1 for a bad argument. }
+  if EmptyValueRefused(ValueOptions) then Exit(if SameText(ParamStr(1), 'repo') then 1 else EXIT_UNKNOWN_OPTION);
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
   if (ParamStr(1) = '--selftest-schema') then Exit(DoSelfTestSchema(ParamStr(SELFTEST_SCHEMA_DB_ARG)));
   { PR #8 (extractor 1.27.0): preprocess for the Delphi the environment names. $BDS (or
@@ -3095,6 +3105,7 @@ begin
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'font-report'       then Result:= RunFontReportVerb { v270 FONTS27 }
+    else if Args.Command = 'export-texts'      then Result:= RunExportTextsVerb { 2.17 TRANSA317 }
   else if Args.Command = 'component-report'  then Result:= RunComponentReportVerb { v311 CENSUS311 }
     else if Args.Command = 'codemap'           then Result:= RunCodeMapVerb { v290 }
     else if Args.Command = 'form-realign'      then Result:= RunFormRealignVerb { v300 FORM-V14 }

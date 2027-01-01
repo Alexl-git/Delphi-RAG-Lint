@@ -1118,6 +1118,25 @@ Described in:
 * [Export Enums (Delphi const)](../../docs/wiki/Export-Enums-Delphi-const.md)
 * [Export to Obsidian](../../docs/wiki/Export-to-Obsidian.md)
 
+### export-texts
+
+Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays.
+
+```text
+drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project whose own units and forms are read; a .dpr needs no .dproj. |  |
+| `--root` | `<folder>` | read every Delphi file below a folder instead of a project. |  |
+| `--repo` | `<repository>` | also the texts of this field repository; it is opened read-only. |  |
+| `--output` | `<file.csv>` | write to a file (UTF-8 with byte order mark) instead of stdout; a file of the project is refused. |  |
+| `--separator` | `comma\|semicolon\|tab` | what stands between the cells; comma without it. |  |
+| `--skip-marked` |  | leave out the texts that probably are none for the user. |  |
+
+Described in [export-texts](../../docs/wiki/export-texts.md).
+
 ### extract-interface
 
 Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate.
@@ -3672,7 +3691,7 @@ Described in [Symbol Slice](../../docs/wiki/Symbol-Slice.md).
 Table-by-table reference of the SQLite index file: every table, column, key, writer pass and schema version 23 to 27.
 
 ```text
-drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)
+drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3706,7 +3725,7 @@ drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [
 | --- | --- | --- | --- |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--exe-dir` | `<folder>` | ask only engines whose drag-lint.exe lies directly in this folder; every other engine is sent nothing. |  |
-| `--wait` | `<sec>` | seconds to wait for the engines to stand down. |  |
+| `--wait` | `<sec>` | seconds to wait for the engines to stand down; default 5, 0 asks once and does not wait. |  |
 | `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 | `--force` |  | proceed even when the safety check would refuse (a running instance, an existing registration). |  |
 

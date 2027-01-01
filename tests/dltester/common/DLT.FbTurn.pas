@@ -4,7 +4,7 @@ unit DLT.FbTurn;
 /// <remarks>Embedded Firebird names its shared memory once per PC (C:\ProgramData\firebird). Measured 2026-12-30: several test
 /// programs side by side answer "Timeout when waiting callback from other process" or hang, and a lock folder of its own
 /// (FIREBIRD_LOCK) fails with "Wrong file for memory mapping". So the turn is a named mutex of the machine. TDLFbScratch takes it
-/// before it makes a copy of Firebird; TDLRunLogger gives it back when the fixture ends. A process that dies gives it back by
+/// before it makes a copy of Firebird, and TDLCompanions.EnterChild before each start of a program that FIREBIRD gives one; TDLRunLogger gives it back when the fixture ends. A process that dies gives it back by
 /// itself. The mutex is owned by a thread of its own, so a test on another thread ([MaxTime]) may take or release it.
 /// Environment: DLT_FB_TURN_LIMIT_S (longest wait, default 1800), DLT_FB_TURN_NAME (another mutex, for the self test),
 /// DLT_FB_TURN_LOG (file that gets one line per turn: what the turns cost), DLT_FB_TURN_HELD (set by the holder, so that a
@@ -45,6 +45,10 @@ type
     /// <remarks>Measured 2026-12-31: creating a database fails with it after 15.7 s while a second program with an embedded Firebird stands
     /// still, and works again when that one goes on.</remarks>
     class function StoodStill(const pOutput: string): Boolean;
+    /// <summary>Which programs of the PC have one of these DLLs loaded: the ones that can stand still in a Firebird of their own.</summary>
+    /// <param name="pDlls">File names without folder.</param>
+    /// <returns>'pid 12 C:\x\a.exe; pid 13 C:\x\b.exe', '' when there is none. This process and programs of other users are left out.</returns>
+    class function ProgramsWith(const pDlls: array of string): string;
     /// <summary>Child mode for the self test: takes the turn, writes the ready file, keeps it until killed (2 minutes at most).</summary>
     /// <param name="pExitCode">0.</param>
     /// <returns>True when this process was started for that; the caller must exit.</returns>
@@ -54,7 +58,9 @@ type
 implementation
 
 uses
+  Winapi.TlHelp32,
   Winapi.Windows,
+  System.StrUtils,
   System.Classes,
   System.SyncObjs,
   System.Diagnostics,
@@ -200,6 +206,55 @@ end;
 class function TDLFbTurn.StoodStill(const pOutput: string): Boolean;
 begin
   Result:= pOutput.Contains('Timeout when waiting callback from other process');
+end;
+
+{ The full name of a program that has one of the DLLs loaded, '' when it has none or may not be read. }
+function ProgramWith(pPid: DWORD; const pDlls: array of string): string;
+const
+  MODULES_32 = $10;  { TH32CS_SNAPMODULE32, not in Winapi.TlHelp32: the DLLs of a 32-bit program too }
+begin
+  Result:= '';
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or MODULES_32, pPid);
+  if Snap = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    var M: TModuleEntry32:= Default(TModuleEntry32);
+    M.dwSize:= SizeOf(M);
+    if not Module32First(Snap, M) then
+      Exit;
+    var Exe: string:= M.szExePath;  { the first module is the program }
+    repeat
+      if MatchText(M.szModule, pDlls) then
+        Exit(Exe);
+    until not Module32Next(Snap, M);
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
+class function TDLFbTurn.ProgramsWith(const pDlls: array of string): string;
+begin
+  Result:= '';
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if Snap = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    var Found: TArray<string>:= [];
+    var P: TProcessEntry32:= Default(TProcessEntry32);
+    P.dwSize:= SizeOf(P);
+    if not Process32First(Snap, P) then
+      Exit;
+    repeat
+      if (P.th32ProcessID = 0) or (P.th32ProcessID = GetCurrentProcessId) then
+        Continue;
+      var Exe: string:= ProgramWith(P.th32ProcessID, pDlls);
+      if Exe <> '' then
+        Found:= Found + [Format('pid %d %s', [P.th32ProcessID, Exe])];
+    until not Process32Next(Snap, P);
+    Result:= string.Join('; ', Found);
+  finally
+    CloseHandle(Snap);
+  end;
 end;
 
 class function TDLFbTurn.HandleCommandLine(out pExitCode: Integer): Boolean;

@@ -20,7 +20,7 @@ References of kind call, read, write, write-through, type_use, member-access, pr
 | match | a DelphiLSP location is in the expected file and on the declaration lines, or on the implementation line | yes |
 | mismatch | DelphiLSP answered with locations and none matches | yes |
 | empty | `null` or `[]`, also after one retry of that reference | no |
-| error | an error response or no answer within `--timeout-ms` | no |
+| error | an error response or no answer within `--timeout-ms` (from 1; 0 is refused) | no |
 | skipped | the source line no longer starts with the name (file changed since the index), a non-ASCII character precedes the column, or the file cannot be read | no |
 
 Rate = mismatch / (match + mismatch), 0 when that denominator is 0. `empty`, `error` and `skipped` stay out so they cannot fake accuracy. Text output: one summary line, then one tab-separated row per non-match reference (file:line:col, name, kind, drag-lint's answer, DelphiLSP's answer). `--json` writes one document with `counts`, `rate` and the same rows.

@@ -50,7 +50,10 @@ The rule is built to be quiet rather than wrong. It reports nothing when:
   parameter, an anonymous-method parameter);
 * the name follows a dot (`Obj.CodeSite` is a member, not a unit-level name);
 * inside a method, the name is also a member of some class (it may be
-  inherited); inside a routine with `with`, a member of any type;
+  inherited); inside a routine with `with`, and below a `with` of the
+  initialization or finalization part (2.17), a member of any type;
+* the name is a value of an enumeration that a class of a used unit declares
+  inside itself, without `{$SCOPEDENUMS ON}` (2.17);
 * the file uses a unit the index does not know, or no platform library is
   available -- either could declare the name;
 * the code sits in an inactive `{$IFDEF}` branch;

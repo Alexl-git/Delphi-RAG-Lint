@@ -36,6 +36,14 @@ type
     [Test] procedure C3_ModuleInAnotherFolder;
     /// <summary>A character set that gives another class is another plan: ids chosen under one are refused under the other.</summary>
     [Test] procedure C4_PlanId;
+    /// <summary>C8 (2.17): the lookup dataset is in a data module whose unit name has letters outside ASCII, in each code a unit can have: it is found.</summary>
+    /// <param name="pCode">utf8 = with BOM, utf8-plain = without, ansi = Windows-1252, ascii = the control: a unit name of ASCII letters.</param>
+    [Test]
+    [TestCase('ASCII name', 'ascii')]
+    [TestCase('UTF-8 with BOM', 'utf8')]
+    [TestCase('UTF-8 without BOM', 'utf8-plain')]
+    [TestCase('ANSI', 'ansi')]
+    procedure C8_ModuleWithLetters(const pCode: string);
     /// <summary>--charset without a value, with a name Firebird does not have, and OCTETS: exit code 2, nothing written.</summary>
     [Test] procedure C5_WrongValue;
     /// <summary>With a stated character set, but no repository that knows the one of the column, the warning asks for the repository and
@@ -161,6 +169,44 @@ begin
   TFile.WriteAllText(Path('uNew.pas'), VText.Replace('implementation', 'implementation' + NL + NL + 'uses' + NL + '  uData in ''dm\uData.pas'';'), TEncoding.ANSI);
   TDLWorkDir.WriteAsciiCrlf(Path('App.dpr'), 'program App;'#10'uses'#10'  uNew in ''uNew.pas'' {frmNew},'#10'  uData in ''dm\uData.pas'' {dmData: TDataModule};'#10'begin'#10'end.'#10);
   ExpectNote(['--repo', REPO], WIDE);
+end;
+
+procedure TDLV316SetupCharset.C8_ModuleWithLetters(const pCode: string);
+const
+  LETTERS = #$DC'berGr'#$F6#$DF'e';
+  ANSI_PAGE = 1252;
+var
+  VText, VModule: string;
+  VCode: TEncoding;
+  VR: TDLRunResult;
+
+  procedure Put(const pFile, pText: string);
+  begin
+    TFile.WriteAllBytes(Path(pFile), (if pCode = 'utf8' then VCode.GetPreamble else nil) + VCode.GetBytes(pText));
+  end;
+
+begin
+  MakeRepository;
+  VModule := if pCode = 'ascii' then 'uData' else LETTERS;
+  TDLWorkDir.WriteAsciiCrlf(Path(VModule + '.dfm'), 'object dmData: TdmData'#10'  object qryCust: TFDQuery'#10'    SQL.Strings = ('#10 +
+    '      ''SELECT CUSTOMER_ID, NAME, DISCOUNT FROM CUSTOMERS'')'#10'  end'#10'end'#10);
+  VText := TFile.ReadAllText(Path(NEW_FORM), TEncoding.ANSI);
+  TFile.WriteAllText(Path(NEW_FORM), VText.Remove(VText.IndexOf('  object qryCust'), VText.IndexOf('  object qN:') - VText.IndexOf('  object qryCust')), TEncoding.ANSI);
+  VText := TFile.ReadAllText(Path('uNew.pas'), TEncoding.ANSI).Replace('    qryCust: TFDQuery;' + NL, '');
+  VCode := if pCode = 'ansi' then TEncoding.GetEncoding(ANSI_PAGE) else TEncoding.UTF8;
+  try
+    Put('uNew.pas', '{ ' + LETTERS + ' }' + NL + VText.Replace('implementation', 'implementation' + NL + NL + 'uses' + NL + '  { ' + LETTERS + ' } ' + VModule + ';'));
+    Put(VModule + '.pas', 'unit ' + VModule + ';' + NL + 'interface' + NL + 'uses System.Classes, FireDAC.Comp.Client;' + NL + 'type' + NL +
+      '  TdmData = class(TDataModule)' + NL + '    qryCust: TFDQuery;' + NL + '  end;' + NL + 'var dmData: TdmData;' + NL + 'implementation' + NL +
+      '{$R *.dfm}' + NL + 'end.' + NL);
+  finally
+    if pCode = 'ansi' then
+      VCode.Free;
+  end;
+  VR := Like(['--repo', REPO]);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, 'dmData.qryCust');
+  Assert.DoesNotContain(VR.Both, 'no dataset of the form');
 end;
 
 procedure TDLV316SetupCharset.C4_PlanId;

@@ -14,6 +14,7 @@ TDLCompanionCases.DllsFitTheTester
 TDLCompanionCases.HeldFileIsCopiedOrNamed
 TDLCompanionCases.OldProgramIsNotUsed
 TDLCompanionCases.OneUnitMakesTheFirebird
+TDLCompanionCases.ProgramWithAFirebirdTakesTheTurn
 TDLCompanionCases.WidthIsReadFromTheFile
 TDLCrashGuardCases.AccessViolationIsKept
 TDLCrashGuardCases.AccessViolationIsKeptOfAnAsyncRun
@@ -29,6 +30,8 @@ TDLCrashGuardCases.StubCrashFailsTheTest
 TDLFbTurnCases.ChildOfTheHolderDoesNotWait
 TDLFbTurnCases.DeadHolderGivesItBack
 TDLFbTurnCases.EmbedTakesTheTurn
+TDLFbTurnCases.HalfMadeDatabaseOfAScriptIsRemoved
+TDLFbTurnCases.ProgramsWithADllAreNamed
 TDLFbTurnCases.ReleaseFromAnotherThread
 TDLFbTurnCases.SecondProcessWaitsAndSaysWho
 @TDLFbTurnCases.StoodStillIsRepeated
@@ -72,6 +75,7 @@ TDLRunNameFilterE2E.CutOffNameSelectsNothing
 	.TwoWordsAreNoCategory
 TDLUnderLoadCases.HoldDoubles
 TDLUnderLoadCases.LoadIsAPercentage
+TDLUnderLoadCases.WaitUntilLooks
 @TDLUnderLoadCases.Measured
 	.a lasting red stays red
 	.green at once

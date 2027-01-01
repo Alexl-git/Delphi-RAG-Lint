@@ -418,7 +418,7 @@
           "type": "cli",
           "verb": "sql",
           "example": "drag-lint sql --db <file.sqlite> --query \"SELECT a.attr_name, a.arg_text, s.qualified_name FROM attributes a JOIN symbols s ON s.id = a.symbol_id\"",
-          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)",
+          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)",
           "flags": [
             {
               "name": "--query"
@@ -862,7 +862,7 @@
         {
           "type": "cli",
           "verb": "sql",
-          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)",
+          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)",
           "flags": [
             {
               "name": "--query",
@@ -24540,9 +24540,9 @@
       "status": "shipped",
       "since": "2.14.0",
       "summary": "Reports a thread or task that is started and that nobody waits for before the program ends, with what can happen and what to do",
-      "intro": "Read this when a program crashes or hangs now and then while it ends. The page shows the six ways to lose a thread, what the rule accepts as a wait, and what it found in real code.",
+      "intro": "Read this when a program crashes or hangs now and then while it ends. The page shows the six ways to lose a thread, the wait that never ends, what the rule accepts as a wait, and what it found in real code.",
       "help": {
-        "what": "The lint rule thread-not-waited-for, OFF by default and without an automatic fix. It reports BeginThread and CreateThread with a handle that is dropped or closed, a TThread object nobody keeps or frees, a wait with a time limit that then lets go, FreeOnTerminate and anonymous threads that nothing counts, and TTask.Run without Wait. The same threads are marked in `drag-lint run-order end`.",
+        "what": "The lint rule thread-not-waited-for, OFF by default and without an automatic fix. It reports BeginThread and CreateThread with a handle that is dropped or closed, a TThread object nobody keeps or frees, a wait with a time limit that then lets go, FreeOnTerminate and anonymous threads that nothing counts, TTask.Run without Wait, and a wait without a time limit for a thread that itself waits for another program. The same threads are marked in `drag-lint run-order end`.",
         "when": "Use it when a program gives an access violation or does not end after its window was closed, and before you ship a program that starts threads of its own.",
         "example": "drag-lint lint-all --db App.sqlite --rule thread-not-waited-for",
         "flags": "--enable `<id>` adds the rule to the default set; --rule `<id>` runs only this one. --db names the index; with it the thread classes of other units are known. --json prints the findings as JSON."
@@ -34638,6 +34638,80 @@
       }
     },
     {
+      "id": "export-texts",
+      "title": "export-texts",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.17.0",
+      "summary": "Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays",
+      "intro": "Read this when you want to translate an application, or read all its texts in one go. export-texts reads the text and binary .dfm files, the field repository and the code of a project and writes one CSV file: each text once, with its place, a key that survives changes elsewhere and a hash that shows later that the text was changed. Names of fields, fonts, SQL and settings are in the table too, marked as no text for the user. Nothing is sent anywhere and nothing is written into the project.",
+      "help": {
+        "what": "`drag-lint export-texts --project <x.dproj> --output texts.csv` writes one row for each text of the forms, the field repository and the code. A text that probably is none for the user is marked with the reason, never left out.",
+        "when": "Use it before a translation, to see how many texts there are and where; to check the wording of a whole application; or to compare two versions by their keys and hashes.",
+        "example": "```text\ndrag-lint export-texts --project App.dproj --repo App.dlrepo --output texts.csv\n```\n\nOpen texts.csv in Excel and filter the column no_user_text for empty cells: these are the texts for the translator.",
+        "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--repo <repository>` adds the labels, hints and value texts of the field repository. `--output <file>` writes the file; without it the table goes to the console. `--separator semicolon` is for an Excel that expects semicolons. `--skip-marked` leaves out what probably is no text for the user."
+      },
+      "wikiPage": "export-texts",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "export-texts",
+          "usage": "drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr|x.dpk>",
+              "summary": "the project whose own units and forms are read; a .dpr needs no .dproj."
+            },
+            {
+              "name": "--root",
+              "arg": "<folder>",
+              "summary": "read every Delphi file below a folder instead of a project."
+            },
+            {
+              "name": "--repo",
+              "arg": "<repository>",
+              "summary": "also the texts of this field repository; it is opened read-only."
+            },
+            {
+              "name": "--output",
+              "arg": "<file.csv>",
+              "summary": "write to a file (UTF-8 with byte order mark) instead of stdout; a file of the project is refused."
+            },
+            {
+              "name": "--separator",
+              "arg": "comma|semicolon|tab",
+              "summary": "what stands between the cells; comma without it."
+            },
+            {
+              "name": "--skip-marked",
+              "summary": "leave out the texts that probably are none for the user."
+            }
+          ],
+          "helpOrder": 142,
+          "help": ["  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]", "                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)", "                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.", "                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.", "                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.", "                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.", "                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.", "                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).", "                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which texts of my application must be translated?",
+          "command": "drag-lint export-texts --project <App.dproj> --skip-marked --output texts.csv"
+        },
+        {
+          "ask": "Where does this text on the screen come from?",
+          "command": "drag-lint export-texts --project <App.dproj> --output texts.csv   (search the text; columns place, file and line)"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-31",
+        "by": "ENGINE",
+        "build": "2.16.0",
+        "surfaceHash": "5bfc517a0a7040478d3b892cbd81b66cc427d6b9e1882cb2894d81f91b040bcd"
+      }
+    },
+    {
       "id": "find-dead-code",
       "title": "Find Dead Code",
       "group": "graphs-reports",
@@ -41360,7 +41434,7 @@
           "type": "cli",
           "verb": "sql",
           "example": "drag-lint sql --query <select> --db <db> --json --output-encoding utf8",
-          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)",
+          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)",
           "flags": [
             {
               "name": "--query"
@@ -48892,14 +48966,14 @@
         "what": "`drag-lint sql --query \"SELECT ...\"` runs one read-only SQL statement against an index database and prints the result set, for the questions that have no verb of their own, such as a join across symbols, refs and files. Exactly one statement is allowed; an authorizer refuses ATTACH, PRAGMA, DDL and writes. The row cap is 200 and the time cap 10000 ms.",
         "when": "Use it when no verb answers your question: ask `drag-lint schema --db <index>` for the table and column names, then write the query.",
         "example": "```text\ndrag-lint sql --query \"select path from files\" --db src\\cli\\_D-RAG\\drag-lint.sqlite --limit 3 --format json\n{ \"schema\": \"sql/1\", \"columns\": [ { \"name\": \"path\", \"type\": \"WideMemo\" } ], \"rows\": [ [ \"...\\\\src\\\\ai\\\\DRagLint.Ai.Credentials.pas\" ], ... ], \"row_count\": 3, \"truncated\": true, \"total_rows\": 910, \"row_limit\": 3, ... }\n```\n\nprints at most 3 file paths as JSON (rows are positional arrays, matched to `columns`), and says `truncated` and the `total_rows` when it cut the list.",
-        "flags": "`--query \"SELECT ...\"` or `--in <q.sql>` gives the statement; `--db <file.sqlite>` names the index; `--format text|json` or `--json`; `--limit N` sets the row cap (`--limit 0` is every row; with `--output` there is no cap unless you give one); `--timeout-ms N` sets the time cap; `--output <file>` writes the result to a file."
+        "flags": "`--query \"SELECT ...\"` or `--in <q.sql>` gives the statement; `--db <file.sqlite>` names the index; `--format text|json` or `--json`; `--limit N` sets the row cap (`--limit 0` is every row; with `--output` there is no cap unless you give one); `--timeout-ms N` sets the time cap (default 10000; a statement it stops has no answer and ends with 2); `--output <file>` writes the result to a file."
       },
       "wikiPage": "sql",
       "surfaces": [
         {
           "type": "cli",
           "verb": "sql",
-          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)",
+          "usage": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>] (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)",
           "flags": [
             {
               "name": "--query"
@@ -48937,7 +49011,7 @@
             }
           ],
           "helpOrder": 53,
-          "help": ["  drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)"]
+          "help": ["  drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)"]
         }
       ],
       "audience": "both",
@@ -48963,10 +49037,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "dcd99ec57a49268a963ebd7556f5b32a418dc5cf98520fa44dc8a32551cd582e"
+        "build": "2.17.0",
+        "surfaceHash": "c0a699b46e00ac55358e91b3dbcc9f05993727c35118baf8cc84c7d3baabd892"
       }
     },
     {
@@ -48982,7 +49056,7 @@
         "what": "`drag-lint stop-now` asks running engines (the language server, `cycles --fix`, and the long `index` and `lint-all` runs) to close their stores and stand down, without killing them; only `--force` terminates an engine that does not answer. The request travels over a named pipe that only the creating user can open. An `index` or `lint-all` run exits 4 when it was stopped this way.",
         "when": "Use it when you need to rebuild an index that running engines hold open, or replace a running engine, and you want the stores closed cleanly first.",
         "example": "```text\ndrag-lint stop-now --db src\\cli\\_D-RAG\\drag-lint.sqlite --dry-run\nno running drag-lint engine of this user/session holds the named database(s) (13 engine(s) reachable).\ndrag-lint stop-now --db src\\cli\\_D-RAG\\drag-lint.sqlite --wait 30\n```\n\nthe first lists the engines it would ask (here none holds that database); the second (not run here) asks them and waits up to 30 seconds for them to stand down.",
-        "flags": "`--db <file.sqlite>` (repeatable) limits the request to engines holding that index; `--exe-dir <folder>` limits it to engines running from that folder; `--wait <sec>` waits for them to finish; `--dry-run` only lists them; `--force` terminates an engine that does not answer."
+        "flags": "`--db <file.sqlite>` (repeatable) limits the request to engines holding that index; `--exe-dir <folder>` limits it to engines running from that folder; `--wait <sec>` waits for them to finish (default 5; 0 asks once and does not wait); `--dry-run` only lists them; `--force` terminates an engine that does not answer."
       },
       "wikiPage": "Features",
       "surfaces": [
@@ -49004,7 +49078,7 @@
             {
               "name": "--wait",
               "arg": "<sec>",
-              "summary": "seconds to wait for the engines to stand down."
+              "summary": "seconds to wait for the engines to stand down; default 5, 0 asks once and does not wait."
             },
             {
               "name": "--dry-run",
@@ -49016,7 +49090,7 @@
             }
           ],
           "helpOrder": 51,
-          "help": ["  drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [--dry-run] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)", "                               transport: a Windows NAMED PIPE, never a TCP port -- \\\\.\\pipe\\drag-lint-ctl-<sid>-s<session>-p<pid>, created with an", "                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in", "                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files or (1.69) mid-file / mid-calls with that work rolled back, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every", "                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.", "                               --exe-dir <folder> (2.6) keeps only engines whose exe lies directly in that folder (no subfolder); an engine elsewhere is sent nothing, not even a status request, so a busy index run of another copy goes on. With --db both must match. A missing or empty folder, or --all beside it, is refused (exit 2, nobody asked).", "                               --db also takes a data export's output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s (\"no reply within 5000 ms\"); the shutdown request waits at most --wait + 75 s.", "                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps", "                               running (exit 1). --force TerminateProcess'es ONLY an engine that refused or did not answer, and says", "                               ESCALATING when it does. Every honoured or refused request is audited on the engine's stderr and in", "                               %LOCALAPPDATA%\\drag-lint\\control-channel-audit.log (who asked: pid + exe, when)."]
+          "help": ["  drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [--dry-run] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)", "                               transport: a Windows NAMED PIPE, never a TCP port -- \\\\.\\pipe\\drag-lint-ctl-<sid>-s<session>-p<pid>, created with an", "                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in", "                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files or (1.69) mid-file / mid-calls with that work rolled back, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every", "                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.", "                               --exe-dir <folder> (2.6) keeps only engines whose exe lies directly in that folder (no subfolder); an engine elsewhere is sent nothing, not even a status request, so a busy index run of another copy goes on. With --db both must match. A missing or empty folder, or --all beside it, is refused (exit 2, nobody asked).", "                               --db also takes a data export's output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s (\"no reply within 5000 ms\"); the shutdown request waits at most --wait + 75 s.", "                               --wait (default 5 s; 0 = ask once, do not wait) bounds the graceful wait per engine: one inside a request answers BUSY and keeps", "                               running (exit 1). --force TerminateProcess'es ONLY an engine that refused or did not answer, and says", "                               ESCALATING when it does. Every honoured or refused request is audited on the engine's stderr and in", "                               %LOCALAPPDATA%\\drag-lint\\control-channel-audit.log (who asked: pid + exe, when)."]
         }
       ],
       "audience": "both",
@@ -49041,10 +49115,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "88b71511d77bbc3153d30c345d022d4b8a3af6365e0d707bb9f48c0527bea3d8"
+        "build": "2.17.0",
+        "surfaceHash": "7f75f0823cbb164c471fffc6349b129a7c1c6c13a98b5d809f5a37854d4a210a"
       }
     },
     {

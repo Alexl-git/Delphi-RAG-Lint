@@ -70,13 +70,19 @@ write to `sqlite_master`, because that is the action SQLite authorizes first.
 | `--in <q.sql>` | read the statement from a file instead |
 | `--db <file.sqlite>` | the index to query (required) |
 | `--limit N` | row cap; default 200 (no cap with `--output`); `0` = every row. `--max-rows N`, the name other commands use, does the same (2.11) |
-| `--timeout-ms N` | wall-clock cap; default 10000. There is no "unlimited" -- pass a bigger number |
+| `--timeout-ms N` | wall-clock cap, a whole number from 1; default 10000. Anything else is an error (exit code 2). There is no "unlimited" -- pass a bigger number |
 | `--format json` / `--json` | emit the stable `sql/1` JSON document |
 | `--output <file>` | write to a file instead of stdout |
 
 Exit codes: `0` success; `2` usage error (no query, both sources, more than one
 statement, missing or absent `--db`) or the query hit the time cap; `1` the query
 was refused or failed in SQLite.
+
+A query that is stopped has **no complete answer**. stderr says
+`ERROR: stopped after 10 s, no complete answer -- ...` and names `--timeout-ms`. With
+`--json`, stdout holds an object with `error` = `time-cap`,
+`message` and `timeout_ms`, and no `rows` (2.17; before, stdout was empty). A script must
+check the exit code or `error` before it reads empty output as "no rows".
 
 ## Know the columns before you write the query
 

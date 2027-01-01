@@ -163,10 +163,11 @@ The limit for one tester is `DLTESTER_WORKERS`. `DLBattery.exe` sets it: `--work
 
 ## Time limits
 
-A fixed limit that is missed on a full machine says nothing about the product. Two helpers in `common\DLT.UnderLoad.pas`; do not raise a limit instead:
+A fixed limit that is missed on a full machine says nothing about the product. The helpers in `common\DLT.UnderLoad.pas`; do not raise a limit instead:
 
 - `TDLUnderLoad.Measure` (`TC4Rec.Timed`, `S3Timed`): a red group is measured again, with the SAME limits, only when the processors were at 85 % or more
   during the red run, five runs at most. A red on a free machine and a lasting red stay red. Each repeat prints `DLT.Note: REPEATED ...`, also in a green run.
+- `TDLUnderLoad.WaitUntil`: a wait for an event. Its limit begins again while the machine is full, five times at most. `DLT.GuiDriver` waits with it.
 - `HoldUntilSeen`: for a test that looks at a running engine a number of times. The engine's test seam holds the step longer until there were enough looks.
 
 Better than both: wait for an event, not for a time (`DLT.T5cs3.ProcrunStanddown`: the child says that it is ready, then the cancel comes).
