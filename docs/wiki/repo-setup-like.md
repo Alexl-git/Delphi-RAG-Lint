@@ -53,8 +53,8 @@ A **blocked** change stands in the plan with its reason and is not written; the 
 * The SQL of the target does not return the field. The calculated fields and grid columns that need it are blocked with it.
 * A handler in the target was written by hand, or a generated one was edited. It stays.
 * A lookup names a dataset the target form does not have.
-* The code of a grid event names a column without a counterpart, because it shows no field, or because several columns of the target show
-  that field and none has the same name: `the code uses tvOrdersQTY, which has no counterpart here: QTY is shown by colOne and colTwo`.
+* The code of a grid event names a column without a counterpart, because no column of the target shows its field, or because several do
+  and none has the same name: `the code uses tvOrdersQTY, which has no counterpart here: QTY is shown by colOne and colTwo`.
 * The code of a grid event names another component, method or constant of the source form that the target does not have.
 
 A change is **unchecked**, with the names in its note, when drag-lint cannot say that the code compiles in the target:

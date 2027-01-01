@@ -79,7 +79,8 @@ type
     [Test] procedure N1_ColumnNamesInColumnCode;
     /// <summary>2.19: the event of the view too, with the view, the fields and the dataset.</summary>
     [Test] procedure N2_ColumnNamesInViewCode;
-    /// <summary>2.19: a column without a counterpart (it shows no field) blocks the event of a column and of the view; the message names it.</summary>
+    /// <summary>2.19: a column without a counterpart (the SQL of the target lacks its field) blocks the event of a column and of the view; the
+    /// message names it.</summary>
     [Test] procedure N3_NoCounterpart;
     /// <summary>2.19: two columns of the target show the field: which one is meant is not clear, blocked with the name.</summary>
     [Test] procedure N4_TwoCounterparts;
@@ -93,6 +94,10 @@ type
     [Test] procedure N8_SelectNeedsTheColumn;
     /// <summary>2.19: the code of a field that uses a unit the target does not use is unchecked and names it.</summary>
     [Test] procedure N9_FieldCodeOfAnotherUnit;
+    /// <summary>2.19: --library-db tells which unit declares a name: known when the target uses that unit, else named in the note.</summary>
+    [Test] procedure N10_LibraryIndex;
+    /// <summary>2.19: a column without a field has a counterpart too, the one this run adds.</summary>
+    [Test] procedure N11_ColumnWithoutField;
   end;
 
 implementation
@@ -660,14 +665,66 @@ end;
 
 procedure TDLV314LikeTest.N3_NoCounterpart;
 const
-  FREE_COLUMN = '      object tvqAFREE: TcxGridDBColumn' + NL + '        Caption = ''Free''' + NL + '      end' + NL;
+  PART_FORM = 'uPart.dfm';
+  WHY = 'BLOCKED: the code uses tvqAPRICE, which has no counterpart here: no column of tvqP shows PRICE';
+  ASSIGNED = '        OnCustomDrawCell = tvqAPRICECustomDrawCell' + NL;
+var
+  VR: TDLRunResult;
 begin
-  Change(SOURCE_FORM, '      object tvqAORDER_ID: TcxGridDBColumn' + NL, FREE_COLUMN + '      object tvqAORDER_ID: TcxGridDBColumn' + NL);
-  Change(SOURCE_UNIT, '    tvqAORDER_ID: TcxGridDBColumn;' + NL, '    tvqAORDER_ID: TcxGridDBColumn;' + NL + '    tvqAFREE: TcxGridDBColumn;' + NL);
+  { the draw event is the one of QTY here; the SQL of qP does not return PRICE }
+  Change(SOURCE_FORM, ASSIGNED, '');
+  Change(SOURCE_FORM, '        Caption = ''Pieces''' + NL, '        Caption = ''Pieces''' + NL + ASSIGNED);
+  Change(SOURCE_UNIT, '  if qAPRICE.AsCurrency > 100 then', '  if qAQTY.AsInteger > 100 then');
+  ColumnCode('  ADone := tvqAPRICE.Visible;');
+  ViewCode('  ADone := Self.tvqAPRICE.Visible;');
+  VR := Like(PART_FORM, 'qP', ['--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(ChangeText(VR.StdOut, ' tvqPQTY OnCustomDrawCell:'), WHY);
+  Assert.Contains(ChangeText(VR.StdOut, ' tvqP OnCustomDrawCell:'), WHY);
+  Assert.DoesNotContain(TextOf('uPart.pas'), 'DrawCell');
+  Assert.Contains(TextOf('uPart.pas'), 'tvqPQTY: TcxGridDBColumn;', 'control: the rest is written');
+end;
+
+{ An index of a library with one unit: Vcl.Graphics, which declares clInfoBk. }
+procedure TDLV314LikeTest.N10_LibraryIndex;
+var
+  VR: TDLRunResult;
+begin
+  TDirectory.CreateDirectory(Path('lib'));
+  TFile.WriteAllText(Path('lib\Vcl.Graphics.pas'), 'unit Vcl.Graphics;' + NL + 'interface' + NL + 'const' + NL + '  clInfoBk = 1;' + NL + 'implementation' + NL +
+    'end.' + NL);
+  VR := TDLEngine.Run(['index', 'lib', '--db', 'lib.sqlite'], FDir);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Change(SOURCE_UNIT, 'Vcl.Forms,', 'Vcl.Forms, Vcl.Graphics, Vcl.Dialogs,');
+  ColumnCode('  ACanvas.Brush.Color := clInfoBk;');
+  VR := Like(NEW_FORM, 'qN', ['--library-db', 'lib.sqlite']);
+  Assert.Contains(ChangeText(VR.StdOut, COLUMN_EVENT), 'not checked, declared in neither form: clInfoBk (Vcl.Graphics)');
+  Change(NEW_UNIT, 'Vcl.Forms,', 'Vcl.Forms, Graphics,');
+  VR := Like(NEW_FORM, 'qN', []);
+  Assert.Contains(ChangeText(VR.StdOut, COLUMN_EVENT), 'clInfoBk', 'control: without the index nobody knows');
+  VR := Like(NEW_FORM, 'qN', ['--library-db', 'lib.sqlite', '--apply']);
+  Assert.DoesNotContain(ChangeText(VR.StdOut, COLUMN_EVENT), 'not checked');
+  Assert.Contains(TextOf(NEW_UNIT), 'clInfoBk');
+end;
+
+{ A column without a field comes to the target as a column of its own, and the code names that one. }
+procedure TDLV314LikeTest.N11_ColumnWithoutField;
+const
+  FREE_COLUMN = '      object tvqAFREE: TcxGridDBColumn' + NL + '        Caption = ''Free''' + NL + '      end' + NL;
+  AHEAD_IN_FORM = '      object tvqAORDER_ID: TcxGridDBColumn' + NL;
+  AHEAD_IN_UNIT = '    tvqAORDER_ID: TcxGridDBColumn;' + NL;
+var
+  VR: TDLRunResult;
+  VUnit: string;
+begin
+  Change(SOURCE_FORM, AHEAD_IN_FORM, FREE_COLUMN + AHEAD_IN_FORM);
+  Change(SOURCE_UNIT, AHEAD_IN_UNIT, AHEAD_IN_UNIT + '    tvqAFREE: TcxGridDBColumn;' + NL);
   ColumnCode('  ADone := tvqAFREE.Visible;');
-  ViewCode('  ADone := Self.tvqAFREE.Visible;');
-  NotWritten(COLUMN_EVENT, 'BLOCKED', 'tvqAFREE');
-  NotWritten(VIEW_EVENT, 'BLOCKED', 'tvqAFREE');
+  VR := Like(NEW_FORM, 'qN', ['--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VUnit := TextOf(NEW_UNIT);
+  Assert.Contains(VUnit, 'ADone := tvqNFREE.Visible;');
+  Assert.Contains(VUnit, 'tvqNFREE: TcxGridDBColumn;');
 end;
 
 procedure TDLV314LikeTest.N4_TwoCounterparts;
@@ -752,7 +809,7 @@ begin
   Assert.Contains(VText, 'not checked');
   Assert.Contains(VText, 'RoundTo');
   Assert.DoesNotContain(TextOf(NEW_UNIT), 'RoundTo');
-  Assert.Contains(TextOf(NEW_UNIT), 'qNQTYValidate', 'control: code without such a name is written');
+  Assert.Contains(TextOf(NEW_UNIT), 'qNSTATUSGetText', 'control: code without such a name is written');
 end;
 
 initialization
