@@ -33,6 +33,8 @@ type
     [Test] procedure ElseOfACase_RepeatedCondition;
     /// <summary>The same else, and a case with one arm: the if that replaces the case cannot take it.</summary>
     [Test] procedure ElseOfACase_TooFewBranches;
+    /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
+    [Test] procedure NameAnObjectFileCanUse;
     /// <summary>unused-public-symbol keeps the heading of a routine that a generic (E2506) or an inline (E2441) body uses.</summary>
     /// <param name="pClass">The heading of the class that uses it.</param>
     /// <param name="pHeading">The heading of its method; a comma stands for a semicolon.</param>
@@ -125,6 +127,27 @@ begin
   var Before: string := Format(PAGE, [pClass, Method, pMethod, HEADING]).Replace('~', EOL);
   var Expected: string := if pStays then Before else Format(PAGE, [pClass, Method, pMethod, '']).Replace('~', EOL);
   Assert.AreEqual(Expected, FixedPage('unused-public-symbol', Before), FLog);
+end;
+
+procedure TDLV318CodeFixes.NameAnObjectFileCanUse;
+const
+  PAGE = 'unit uS;~interface~implementation~const~  %0:s: array[0..1] of Integer = (1, 2);~%1:s~procedure Run;~begin~  Writeln(%0:s[0]);~end;~' +
+    'initialization~  Run;~end.~';
+begin
+  for var Link: string in ['{$L sort.obj}', '(*$LINK sort.obj*)'] do
+  begin
+    var Linked: string := Format(PAGE, ['rNums', Link]).Replace('~', EOL);
+    Assert.AreEqual(Linked, FixedPage('const-casing', Linked), FLog);
+    Assert.Contains(FLog, 'links an object file');
+  end;
+  { the unit that uses it links one }
+  var Alone: string := Format(PAGE, ['rNums', '']).Replace('~', EOL);
+  FFx.Put('uL.pas', 'unit uL;~interface~uses uS;~{$L sort.obj}~implementation~end.~'.Replace('~', EOL));
+  var Indexed: TC4Res := FFx.Run(['index', FFx.P('uL.pas'), '--db', FFx.P('a.sqlite'), '--library-db', 'none']);
+  Assert.AreEqual(0, Indexed.Code, Indexed.Out);
+  Assert.AreEqual(Alone, FixedPage('const-casing', Alone), FLog);
+  FFx.Put('uL.pas', 'unit uL;~interface~uses uS;~implementation~end.~'.Replace('~', EOL));
+  Assert.AreEqual(Format(PAGE, ['RNums', '{$L-}']).Replace('~', EOL), FixedPage('const-casing', Format(PAGE, ['rNums', '{$L-}']).Replace('~', EOL)), FLog);
 end;
 
 initialization

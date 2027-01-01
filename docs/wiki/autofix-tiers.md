@@ -40,13 +40,13 @@ When two certain fixes rewrite the same code, one run writes one of them and the
 - `cross-project-referenced` -- a counterpart index (`--counterpart-db`) names the symbol.
 - `cross-project-unverified` / `cross-project-stale` -- a project that compiles the unit could not be verified.
 - `dfm-referenced`, `dfm-unindexed`, `with-block` -- the rename could not be proved complete (form files, a bare read inside `with`).
-- `not-proved`, `no-library` -- the rename proof could not decide every occurrence (without `--library-db` field renames are refused).
+- `not-proved`, `no-library` -- the rename proof could not decide every occurrence (without `--library-db` field renames are refused), or the unit or one that uses it links an object file (`{$L ..}`) that can use the old name (2.18, `const-casing` and `method-pascalcase`).
 - `arm-evaluation` -- `IfThen()` evaluates both arms, an if-expression one: the rewrite changes what runs. Where an arm dereferences what the condition guards (`IfThen(X <> nil, X.Name, '')`) the `ifthen-both-branches` warning says so: a possible access violation. The rewrite to `if X <> nil then X.Name else ''` is made only on request: `drag-lint lint <file> --db <db> --fix --fix-line <L> --fix-rule ifthen-both-branches --apply`.
 - `result-may-differ` (2.7) -- the program could give another result for some input after the fix. Either the fix is a repair that changes the result on purpose (a loop bound, a missing `inherited`, an epsilon compare; these rules have `fix_tier` `possible` in `rules --json`), or it changes something only at some places (`FreeAndNil`, `const` on a parameter; see "Fixes that change a result" below), or it is a rewrite that keeps the result only for some operand types, and this place is not proved (see below), or nobody has shown yet that the result stays the same (`redundant-cast`, `interface-without-guid`, `enum-bare-read-scoped`, `unit-missing-from-uses`, `param-name-mismatch`, `inherited-bare`). It is written when the run names the rule: `--fix --fix-rule <rule> --apply`, with `--fix-line <L>` for one place; the summary then ends with `(possible fix: the result can change for some input)`.
 - `text-may-be-wanted` (2.8) -- `commented-out-code` on a comment of several lines. Deleting it does not change the program, but it can be text
   somebody keeps on purpose. A batch lists it, `--fix-rule commented-out-code` deletes it, and only when every line is a statement: a
   block with prose, a licence, a `dl:ok`, a conditional or another comment inside, a doc comment and a block before a declaration stay.
-  Comments of one line are `certain`, as before.
+  Comments of one line are `certain`, as before. A `//` line that is a part of a longer comment stays when the other lines would stay (2.18).
 - `resolver-uncertain` -- `unwith` could not prove the `with` target.
 - `nan-semantics`, `unordered-bounds`, `operand-type` -- `manual-min-max` over floating operands, unproven `EnsureRange` bounds, or operands not proven Integer / Int64.
 - `dcc-shape` -- an `ifthen-to-if-expression` statement shape the compiler cannot take.
