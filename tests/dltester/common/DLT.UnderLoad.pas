@@ -42,6 +42,14 @@ type
     /// <param name="pRun">Runs it once and returns what is red, '' = green.</param>
     /// <returns>The answer of the last run.</returns>
     class function Measure(const pName: string; const pRun: TFunc<string>): string; static;
+    /// <summary>Waits until something is true. The limit holds on a free machine; while the processors are full it begins again, LOAD_ATTEMPTS times in all.</summary>
+    /// <param name="pName">What is waited for, for the note.</param>
+    /// <param name="pCondition">Asked every pStepMs milliseconds, once at least.</param>
+    /// <param name="pLimitMs">The limit on a free machine.</param>
+    /// <param name="pStepMs">Pause between two looks.</param>
+    /// <returns>True as soon as pCondition is true; False when the limit is over.</returns>
+    /// <remarks>Not for a wait that has to end with False: that one takes LOAD_ATTEMPTS times as long on a full machine. From any thread.</remarks>
+    class function WaitUntil(const pName: string; const pCondition: TFunc<Boolean>; pLimitMs, pStepMs: Cardinal): Boolean; static;
     /// <summary>The rule of Measure with a given load, for its own tests.</summary>
     /// <param name="pName">Name of the check.</param>
     /// <param name="pRun">Runs it once and returns what is red, '' = green.</param>
@@ -137,6 +145,20 @@ begin
     begin
       System.Writeln(ErrOutput, pLine);
     end);
+end;
+
+class function TDLUnderLoad.WaitUntil(const pName: string; const pCondition: TFunc<Boolean>; pLimitMs, pStepMs: Cardinal): Boolean;
+begin
+  Result:= Measure(pName,
+    function: string
+    begin
+      var Last: UInt64:= GetTickCount64 + pLimitMs;
+      repeat
+        if pCondition() then Exit('');
+        Sleep(pStepMs);
+      until GetTickCount64 > Last;
+      Result:= Format('not within %d ms', [pLimitMs]);
+    end) = '';
 end;
 
 end.

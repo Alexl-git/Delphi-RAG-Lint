@@ -11,6 +11,7 @@ interface
 
 uses
   System.Classes,
+  System.SysUtils,
   System.SyncObjs;
 
 var
@@ -30,7 +31,8 @@ type
     /// <param name="pAfterMs">Milliseconds until the process ends.</param>
     /// <param name="pMessage">The line written to stderr before it ends.</param>
     /// <param name="pExitCode">The exit code of the process.</param>
-    constructor Create(pAfterMs: Cardinal; const pMessage: string; pExitCode: Integer);
+    /// <param name="pBeforeEnd">Writes the answer for stdout, on the thread of the clock, just before the process ends; nil = none.</param>
+    constructor Create(pAfterMs: Cardinal; const pMessage: string; pExitCode: Integer; const pBeforeEnd: TProc);
     destructor Destroy; override;
   end;
 
@@ -39,7 +41,7 @@ implementation
 uses
   Winapi.Windows;
 
-constructor TSqlDeadline.Create(pAfterMs: Cardinal; const pMessage: string; pExitCode: Integer);
+constructor TSqlDeadline.Create(pAfterMs: Cardinal; const pMessage: string; pExitCode: Integer; const pBeforeEnd: TProc);
 begin
   inherited Create;
   if not GSqlDeadlineMayEndProcess then Exit;
@@ -50,8 +52,12 @@ begin
       if FDone.WaitFor(pAfterMs) <> wrTimeout then Exit;
       Writeln(ErrOutput, pMessage);
       Flush(ErrOutput);
-      { not ExitProcess: the other thread is inside SQLite and may hold its locks }
-      TerminateProcess(GetCurrentProcess, Cardinal(pExitCode)); // dl:ok halt-in-library@c9ab -- the one way to end a statement SQLite cannot stop; only the read-only sql verb creates this object
+      try
+        if Assigned(pBeforeEnd) then pBeforeEnd();
+      finally
+        { not ExitProcess: the other thread is inside SQLite and may hold its locks }
+        TerminateProcess(GetCurrentProcess, Cardinal(pExitCode)); // dl:ok halt-in-library@c9ab -- the one way to end a statement SQLite cannot stop; only the read-only sql verb creates this object
+      end;
     end);
   FWatch.FreeOnTerminate:= False;
   FWatch.Start;

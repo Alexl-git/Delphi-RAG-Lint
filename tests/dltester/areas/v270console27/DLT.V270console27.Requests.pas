@@ -81,6 +81,7 @@ uses
   DLT.T4e.BuiltExes,
   DLT.T4e10.Common,
   DLT.Temp,
+  DLT.UnderLoad,
   DRagLint.Console.Editors,
   DRagLint.Console.Handover,
   DRagLint.Console.IndexWatch,
@@ -101,17 +102,9 @@ const
     + '    procedure Move;'#13#10'  end;'#13#10'procedure SmallHello;'#13#10'implementation'#13#10'procedure TShape.Draw;'#13#10'begin'#13#10
     + '  Move;'#13#10'end;'#13#10'procedure TShape.Move;'#13#10'begin'#13#10'end;'#13#10'procedure SmallHello;'#13#10'begin'#13#10'end;'#13#10;
 
-function WaitFor(const pCondition: TFunc<Boolean>; pMs: Cardinal = START_MS): Boolean;
-var
-  Until_: UInt64;
+function WaitFor(const pCondition: TFunc<Boolean>): Boolean;
 begin
-  Until_ := GetTickCount64 + pMs;
-  repeat
-    if pCondition() then
-      Exit(True);
-    Sleep(STEP_MS);
-  until GetTickCount64 > Until_;
-  Result := False;
+  Result := TDLUnderLoad.WaitUntil('DL Console', pCondition, START_MS, STEP_MS);
 end;
 
 function Data(const pText: string; pId: NativeUInt): TCopyDataStruct;
@@ -353,7 +346,7 @@ begin
   try
     if pTaken then
     begin
-      Assert.IsTrue(Second.WaitFor(START_MS), 'the second start ends');
+      Assert.IsTrue(WaitFor(function: Boolean begin Result := Second.WaitFor(0); end), 'the second start ends');
       Assert.AreEqual(0, Second.ExitCode);
     end
     else

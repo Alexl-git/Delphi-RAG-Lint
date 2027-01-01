@@ -33,6 +33,11 @@ function ParamStr(AIndex: Integer): string;
 /// a folder followed by a file name ("C:\dir\"file.txt).</remarks>
 function SplitCommandLine(const ALine: string; out AEscaped: Boolean): TArray<string>;
 
+/// <summary>The arguments of this process with the empty ones ("") in their places. ParamStr leaves an empty argument out, so the
+/// argument behind it looks like the value of the option before it.</summary>
+/// <returns>The program at index 0, then the arguments; '' for an empty one.</returns>
+function ArgumentsWithEmptyOnes: TArray<string>;
+
 implementation
 
 uses
@@ -165,7 +170,8 @@ begin
   end;
 end;
 
-function SplitCommandLine(const ALine: string; out AEscaped: Boolean): TArray<string>;
+{ SplitCommandLine; AKeepEmpty = a pair of quotes between blanks is an argument too }
+function Split(const ALine: string; AKeepEmpty: Boolean; out AEscaped: Boolean): TArray<string>;
 var
   At    : Integer;
   Start : Integer;
@@ -181,7 +187,11 @@ begin
     begin
       { an empty pair of quotes between blanks is no argument for System.ParamStr either }
       while (At <= Length(ALine)) and ((ALine[At] <= LAST_BLANK) or ((ALine[At] = QUOTE) and (CharAt(ALine, At + 1) = QUOTE))) do
-        Inc(At, if ALine[At] = QUOTE then PAIR_LEN else 1);
+      begin
+        var Pair: Boolean:= ALine[At] = QUOTE;
+        Inc(At, if Pair then PAIR_LEN else 1);
+        if Pair and AKeepEmpty and IsBlankOrEnd(CharAt(ALine, At)) then Result:= Result + [''];
+      end;
       if At > Length(ALine) then Break;
       Start:= At;
       ReadPlain(ALine, At, Arg, Escape);
@@ -197,6 +207,18 @@ begin
   finally
     Arg.Free;
   end;
+end;
+
+function SplitCommandLine(const ALine: string; out AEscaped: Boolean): TArray<string>;
+begin
+  Result:= Split(ALine, False, AEscaped);
+end;
+
+function ArgumentsWithEmptyOnes: TArray<string>;
+var
+  Escaped: Boolean;
+begin
+  Result:= Split(GetCommandLine, True, Escaped);
 end;
 
 procedure ReadOnce;

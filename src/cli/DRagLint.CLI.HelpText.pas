@@ -22,6 +22,10 @@ function WriteVerbHelp(const pVerb: string): Boolean;
 /// <returns>--db, --json, ...; empty for a verb without options and for a name that is no verb.</returns>
 function VerbOptions(const pName: string): TArray<string>;
 
+/// <summary>The options that take a value, from the flags of all registry surfaces.</summary>
+/// <returns>--db, --members, ...; an option that takes one in some verbs only is among them.</returns>
+function ValueOptions: TArray<string>;
+
 implementation
 
 procedure WriteVerbReference;
@@ -485,7 +489,7 @@ begin
   Writeln('                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.');
   Writeln('                               --exe-dir <folder> (2.6) keeps only engines whose exe lies directly in that folder (no subfolder); an engine elsewhere is sent nothing, not even a status request, so a busy index run of another copy goes on. With --db both must match. A missing or empty folder, or --all beside it, is refused (exit 2, nobody asked).');
   Writeln('                               --db also takes a data export''s output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s ("no reply within 5000 ms"); the shutdown request waits at most --wait + 75 s.');
-  Writeln('                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps');
+  Writeln('                               --wait (default 5 s; 0 = ask once, do not wait) bounds the graceful wait per engine: one inside a request answers BUSY and keeps');
   Writeln('                               running (exit 1). --force TerminateProcess''es ONLY an engine that refused or did not answer, and says');
   Writeln('                               ESCALATING when it does. Every honoured or refused request is audited on the engine''s stderr and in');
   Writeln('                               %LOCALAPPDATA%\drag-lint\control-channel-audit.log (who asked: pid + exe, when).');
@@ -495,7 +499,7 @@ begin
   Writeln('  drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.');
   Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | <folder>\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
   Writeln('  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)');
-  Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)');
+  Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)');
   Writeln('  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.');
   Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\Wiki-Blocks-Authoring.md beside the program)');
   Writeln('       further options:');
@@ -1113,6 +1117,15 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+  Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
+  Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
+  Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
+  Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+  Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+  Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
+  Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+  Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
   Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)');
   Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
@@ -2272,7 +2285,7 @@ begin
     Writeln('                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.');
     Writeln('                               --exe-dir <folder> (2.6) keeps only engines whose exe lies directly in that folder (no subfolder); an engine elsewhere is sent nothing, not even a status request, so a busy index run of another copy goes on. With --db both must match. A missing or empty folder, or --all beside it, is refused (exit 2, nobody asked).');
     Writeln('                               --db also takes a data export''s output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s ("no reply within 5000 ms"); the shutdown request waits at most --wait + 75 s.');
-    Writeln('                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps');
+    Writeln('                               --wait (default 5 s; 0 = ask once, do not wait) bounds the graceful wait per engine: one inside a request answers BUSY and keeps');
     Writeln('                               running (exit 1). --force TerminateProcess''es ONLY an engine that refused or did not answer, and says');
     Writeln('                               ESCALATING when it does. Every honoured or refused request is audited on the engine''s stderr and in');
     Writeln('                               %LOCALAPPDATA%\drag-lint\control-channel-audit.log (who asked: pid + exe, when).');
@@ -2302,7 +2315,7 @@ begin
   end;
   if pVerb = 'sql' then
   begin
-    Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)');
+    Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement it stops has no answer: exit 2, `stopped after 10 s, no complete answer` on stderr, and with --json an object with the key `error` on stdout; --timeout-ms gives it longer); ask `schema --format json` for the columns)');
     Exit;
   end;
   if pVerb = 'ai-credential' then
@@ -3272,6 +3285,19 @@ begin
     Writeln('                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.');
     Exit;
   end;
+  if pVerb = 'export-texts' then
+  begin
+    Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+    Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
+    Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
+    Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
+    Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+    Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+    Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
+    Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+    Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
+    Exit;
+  end;
   if pVerb = 'font-replace' then
   begin
     Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
@@ -3786,6 +3812,8 @@ begin
       '--library-db'];
   if pName = 'export' then
     Result := ['--db', '--format', '--output', '--output-dir', '--open'];
+  if pName = 'export-texts' then
+    Result := ['--project', '--root', '--repo', '--output', '--separator', '--skip-marked'];
   if pName = 'extract-interface' then
     Result := ['--preview-json', '--class', '--members', '--name', '--own-unit', '--reparent-interfaced[=norefcount]',
       '--retype-consumer', '--plan', '--apply', '--project', '--db', '--no-backup',
@@ -4145,6 +4173,64 @@ begin
     Result := ['--qname', '--db', '--format', '--coverage'];
   if pName = 'workspace' then
     Result := ['--config'];
+end;
+
+function ValueOptions: TArray<string>;
+begin
+  Result := ['--a', '--add', '--add-project', '--after', '--algorithm', '--allowed-fonts',
+    '--also-project', '--app-version', '--at', '--b', '--backup-dir', '--backup-manifest',
+    '--backup-name', '--base', '--base-dir', '--base-unit', '--base-units', '--baseline',
+    '--batch-rows', '--before', '--begin-end', '--body-args', '--branch', '--budget-s',
+    '--buffer', '--build-config', '--build-timeout', '--bundle', '--by', '--cap',
+    '--castlib', '--catalogue', '--category', '--change', '--changed-since', '--changes-since',
+    '--charset', '--class', '--client-dir', '--code-dir', '--codepage', '--col',
+    '--columns', '--commit-time', '--community', '--companion-db', '--concept', '--config',
+    '--config-path', '--conn-env', '--conn-file', '--connection', '--context', '--control',
+    '--counterpart-db', '--coverage-db', '--creator', '--creator-email', '--cycle', '--datamodule',
+    '--dataset', '--db', '--ddl', '--decl-contains', '--define', '--delphi-lsp',
+    '--delphi-lsp-bits', '--delphi-lsp-config', '--depth', '--describe', '--describe-in-remarks', '--dfm',
+    '--dir', '--direction', '--disable', '--dl-version', '--do', '--doc-contains',
+    '--doc-tag', '--domain-bind', '--dproj', '--enable', '--endpoint', '--engine',
+    '--event', '--examples', '--exclude', '--exclude-under', '--exe', '--exe-dir',
+    '--expr', '--facts', '--fail-on', '--fail-under', '--feature', '--field',
+    '--field-events', '--field-labels', '--fields', '--file-name', '--findings', '--fit',
+    '--fix-line', '--fix-rule', '--font-as', '--font-change', '--form', '--format',
+    '--formatter', '--fresh-into', '--from', '--from-block', '--from-column', '--from-line',
+    '--group', '--guides', '--handler', '--hook', '--hops', '--hpp-dir',
+    '--html', '--if-leaves', '--impl', '--in', '--in-flight', '--include-only',
+    '--ini', '--integration', '--interval', '--job-dir', '--jobs', '--keep',
+    '--kind', '--kinds', '--layers', '--legacy', '--level', '--library-db',
+    '--limit', '--line', '--link', '--links', '--manifest', '--map',
+    '--max-body-tokens', '--max-callers', '--max-client-height', '--max-client-width', '--max-dependants', '--max-depth',
+    '--max-file-kb', '--max-files', '--max-pages', '--max-places', '--max-routines', '--max-rows',
+    '--max-seconds', '--max-sites', '--members', '--merge-budget-ms', '--methods', '--min-confidence',
+    '--min-new-coverage', '--min-support', '--mode', '--n', '--name', '--name-like',
+    '--names', '--names-file', '--near', '--new', '--node-limit', '--none-record',
+    '--notices-file', '--numeric', '--of', '--old', '--old-db', '--old-platform-db',
+    '--only', '--only-status', '--only-type', '--order', '--other-connection', '--out-root',
+    '--output', '--output-dir', '--overlays', '--overwrite-edited', '--own-root', '--own-unit',
+    '--owner', '--pages', '--pairs-file', '--param', '--parent-pid', '--part',
+    '--pattern', '--phase', '--place', '--plan-dir', '--plan-hash', '--platform',
+    '--position', '--preset', '--previous', '--profile', '--progress-form', '--progress-interval',
+    '--progress-sec', '--project', '--property', '--qname', '--query', '--question',
+    '--raise-encoding', '--range', '--rationale', '--rationale-max', '--reason', '--receiver-type',
+    '--region', '--registry', '--remove', '--rename', '--render', '--repo',
+    '--resolution', '--retype-consumer', '--revision', '--root', '--routine', '--rsvars',
+    '--rule', '--rule-cache-warm', '--rules', '--rules-dir', '--run', '--run-dir',
+    '--sample', '--save-form', '--scale', '--scm', '--scope', '--seconds',
+    '--seed', '--seed-dir', '--select', '--separator', '--server-db', '--server-dir',
+    '--server-project', '--server-unit', '--set', '--shadow', '--shadow-out', '--shared-db',
+    '--show', '--signature', '--since', '--sites-file', '--size', '--size-guard-mb',
+    '--size-map', '--skip', '--slowest', '--snapshot-dir', '--sort', '--source',
+    '--sql-db', '--stall-exit-min', '--stand-in-for', '--standard', '--step-size', '--store',
+    '--stream-form', '--surface-cap', '--symbol-budget', '--table', '--table-prefix', '--taint-profile',
+    '--target', '--target-compiler', '--targets', '--tests-dir', '--text', '--text-growth',
+    '--text-size', '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind', '--to',
+    '--to-class', '--to-column', '--to-dataset', '--to-line', '--to-server', '--to-unit',
+    '--to-view', '--top', '--trace', '--typefacts-budget-ms', '--under', '--unit',
+    '--unit-file', '--unproved', '--verify', '--vex', '--via', '--view',
+    '--wait', '--wait-library', '--warmup-ms', '--wiki', '--with-docs', '--workers',
+    '--write-baseline', '--yadf-path', '--zone'];
 end;
 
 end.

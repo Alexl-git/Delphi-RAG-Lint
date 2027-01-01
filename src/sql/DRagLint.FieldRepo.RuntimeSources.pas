@@ -125,7 +125,7 @@ begin
   Starts := [0];
   if not TFile.Exists(pFileName) then
     Exit;
-  Raw := TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pFileName));
+  Raw := ReadSourceFileText(pFileName); // the columns of the index count the characters of this text
   Code := ScanPascal(Raw).Code;
   for VI := 1 to Length(Code) do
     if Code[VI] = #10 then
@@ -163,8 +163,8 @@ begin
   VEnd := VText.IndexOf(';', VAssign.Length);
   Result := (if VEnd < 0 then VText else VText.Substring(0, VEnd)).Substring(VAssign.Length);
   { `if A then X.DataSet := B else ...` and a last statement without a semicolon }
-  Result := TRegEx.Split(Result, '\b(?:else|end|until)\b', [roIgnoreCase])[0].TrimRight;
-  if TRegEx.IsMatch(Result, PAT_PATH) then
+  Result := TRegEx.Split(Result, NamePattern('\b(?:else|end|until)\b'), [roIgnoreCase])[0].TrimRight;
+  if TRegEx.IsMatch(Result, NamePattern(PAT_PATH)) then
     pLastName := pOffset + VAssign.Length + Result.LastIndexOf('.') + 1;
   while (pLastName > 0) and CharInSet(pCode.Chars[pLastName], [' ', #9, #13, #10]) do
     Inc(pLastName);

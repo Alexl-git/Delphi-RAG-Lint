@@ -71,7 +71,8 @@ drag-lint stop-now --exe-dir <engine folder> --wait 30   # the engines running f
 
 `stop-now` (1.52; formerly `shutdown`, still accepted as a hidden alias) asks running `lsp` engines (over their per-user maintenance pipe) to
 stand down: close every store, exit 0. Its flags (`--db`, `--exe-dir`, `--wait`,
-`--dry-run`, `--force`) are on its `drag-lint --help` line. Always give
+`--dry-run`, `--force`) are on its `drag-lint --help` line. `--wait 0` asks once and
+does not wait: an engine at work answers BUSY and goes on. Always give
 `--exe-dir` (2.6) when the goal is to replace files in one folder: without it
 every engine of this user is asked, also a copy elsewhere in the middle of a
 long index run. `ide-release --resume`

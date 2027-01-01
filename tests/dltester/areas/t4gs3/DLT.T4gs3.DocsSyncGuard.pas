@@ -98,7 +98,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..33] of TSelfParsing = (
+  SELF_PARSING: array[0..34] of TSelfParsing = (
     (Verb: 'run-order'; Rel: 'src\cli\DRagLint.CLI.RunOrder.pas'; ConstName: 'RUN_ORDER_FLAG_NAMES'; TypeName: 'TRunOrderFlag'; MinCount: 8),
     (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
@@ -111,6 +111,7 @@ const
     (Verb: 'map-report'; Rel: 'src\cli\DRagLint.CLI.MapReport.pas'; ConstName: 'MAP_REPORT_FLAG_NAMES'; TypeName: 'TMapReportFlag'; MinCount: 4),
     (Verb: 'component-report'; Rel: 'src\cli\DRagLint.CLI.ComponentReport.pas'; ConstName: 'COMPONENT_REPORT_FLAG_NAMES'; TypeName: 'TComponentReportFlag'; MinCount: 12),
     (Verb: 'font-report'; Rel: 'src\cli\DRagLint.CLI.FontReport.pas'; ConstName: 'FONT_REPORT_FLAG_NAMES'; TypeName: 'TFontReportFlag'; MinCount: 6),
+    (Verb: 'export-texts'; Rel: 'src\cli\DRagLint.CLI.ExportTexts.pas'; ConstName: 'EXPORT_TEXTS_FLAG_NAMES'; TypeName: 'TExportTextsFlag'; MinCount: 6),
     (Verb: 'codemap'; Rel: 'src\cli\DRagLint.CLI.CodeMap.pas'; ConstName: 'CODE_MAP_FLAG_NAMES'; TypeName: 'TCodeMapFlag'; MinCount: 10),
     (Verb: 'form-check'; Rel: 'src\cli\DRagLint.CLI.FormCheck.pas'; ConstName: 'FORM_CHECK_FLAG_NAMES'; TypeName: 'TFormCheckFlag'; MinCount: 6),
     (Verb: 'format-method'; Rel: 'src\cli\DRagLint.CLI.FormatMethod.pas'; ConstName: 'FORMAT_METHOD_FLAG_NAMES'; TypeName: 'TFormatMethodFlag'; MinCount: 12),
@@ -982,8 +983,8 @@ begin
         var HelpUnit: string:= TPath.Combine(Repo, 'src\cli\DRagLint.CLI.HelpText.pas');
         FRec.Add('check 9: the generated help unit is present', TFile.Exists(HelpUnit), 'src\cli\DRagLint.CLI.HelpText.pas -- run featuregen build --all');
         var SrcHelp: string:= PhSpan.Value;
-        { VerbOptions is no help text: it lists the options of the hidden verbs too, for the message on an unknown option }
-        if TFile.Exists(HelpUnit) then SrcHelp:= SrcHelp + TRegEx.Replace(ReadDoc(HelpUnit), '(?s)\r?\nfunction VerbOptions\([^\r\n]*\r?\nbegin.*?\r?\nend;', '');
+        { VerbOptions and ValueOptions are no help text: they list the options of the hidden verbs too, for the messages on an unknown option and on an empty value }
+        if TFile.Exists(HelpUnit) then SrcHelp:= SrcHelp + TRegEx.Replace(ReadDoc(HelpUnit), '(?s)\r?\nfunction (VerbOptions\(|ValueOptions:)[^\r\n]*\r?\nbegin.*?\r?\nend;', '');
         var SrcSet: TT4gStrSet:= FlagSet(SrcHelp, FLAG_RX);
         var F0Src: TList<string>:= TList<string>.Create;
         var F0Exe: TList<string>:= TList<string>.Create;
