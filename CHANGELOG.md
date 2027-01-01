@@ -3,6 +3,21 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.19.0 -- unreleased
+
+### Repairs: a file is never changed without a backup
+- **`lint <file> --fix --apply` with forward slashes in the path could overwrite the source (2.18.0 and before).** For a file of no project, written `C:/x/uS.pas`, the trial copy
+  for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
+  Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
+  unit, and `find-unit --apply` finds the project of a path with forward slashes.
+
+### Rules: fewer wrong findings and repairs
+- **The `else` of a `case` is no longer taken for the one of an `if` in its last arm** (`1: if A then if B then X; else Y;`, also after `except on E do`). This gave wrong findings of
+  `case-without-else`, `exhaustive-enum-case`, `empty-conditional`, `empty-case-branch`, `missing-begin-end`, `negated-condition-with-else`, `nil-then-used`, `syntax-error`
+  and others; their repairs and `extract-method` follow the case too.
+- `unused-unit-in-uses` no longer removes a unit whose inline `class operator` the code can need; the finding is "possible" with the reason `inline-operator`. `manual-min-max` leaves
+  inline routines of the interface part alone (reason `inline-routine`). After both repairs the compiler said H2443.
+
 ## v2.18.0 -- 2027-01-01
 
 ### Rules: fewer wrong findings
