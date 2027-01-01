@@ -722,10 +722,10 @@ begin
     interface
 
     const
-      CAfterParen = 1;
-      CAfterBrace = 2;
-      CInTriple   = 4;
-      CDead       = 5;
+      CAfterParen = 10;
+      CAfterBrace = 35;
+      CInTriple   = 47;
+      CDead       = 58;
 
     procedure Run;
 
