@@ -1033,7 +1033,7 @@ begin
     lE := EntryById(lReg, 'v2-sample');
     lO := EntryById(lReg, 'outline');
     Check('Model.ReadsV2Fields',
-      (Length(lE.Surfaces) = 2) and (lE.Surfaces[0].Usage = 'drag-lint v2verb go --name <N> [--db <db>]')  // dl:ok boolean-expression-complexity@8e47 -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare
+      (Length(lE.Surfaces) = 2) and (lE.Surfaces[0].Usage = 'drag-lint v2verb go --name <N> [--db <db>]')
       and (Length(lE.Surfaces[0].Flags) = 2) and (lE.Surfaces[0].Flags[0].Name = '--name') and (lE.Surfaces[0].Flags[0].Arg = '<N>')
       and (lE.Surfaces[0].Flags[0].Summary = 'The bare member name') and (lE.Surfaces[0].Flags[0].DefaultValue = 'none')
       and (lE.Surfaces[0].Flags[1].DefaultValue = '<db>')
@@ -4837,7 +4837,7 @@ begin
   for i := 1 to 2 do
     try
       CachedRegEx('(unclosed').IsMatch('x');
-    except  // dl:ok try-except-swallowed@2ae9 -- REVIEWED 2026-12-13: the raise is the asserted outcome; counted and checked below
+    except
       on ERegularExpressionError do
         Inc(lRaised);
     end;

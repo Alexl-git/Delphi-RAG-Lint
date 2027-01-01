@@ -724,7 +724,7 @@ begin
         try
           Win32Check(SetThreadDesktop(Desktop));
           TDLBeeps.Watched(pBody);
-        except  // dl:ok bare-except@b457, try-except-swallowed@b457 -- REVIEWED 2026-12-23 MENUENTER25: nothing is lost, the exception object is carried to the calling thread and re-raised there
+        except  // dl:ok bare-except@b457 -- REVIEWED 2026-12-23 MENUENTER25: nothing is lost, the exception object is carried to the calling thread and re-raised there
           Failure := AcquireExceptionObject;
         end;
       end);

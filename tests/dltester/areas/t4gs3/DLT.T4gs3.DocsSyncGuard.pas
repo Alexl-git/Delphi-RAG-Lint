@@ -408,7 +408,7 @@ begin
   Result:= R.StdOut + R.StdErr;
 end;
 
-procedure TDLT4gs3DocsSyncGuardTest.SetupFixture;  // dl:ok method-too-long@4381, cyclomatic-complexity@e903, cognitive-complexity@2163 -- REVIEWED 2026-12-23 LINTSWEEP24: DTEST4G: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the run state
+procedure TDLT4gs3DocsSyncGuardTest.SetupFixture;  // dl:ok method-too-long@a962, cyclomatic-complexity@9e46, cognitive-complexity@b166 -- REVIEWED 2026-12-23 LINTSWEEP24: DTEST4G: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the run state
 begin
   FRec:= TC4Rec.Create;
   var Repo: string:= TDLPaths.RepoRoot;
@@ -541,7 +541,7 @@ begin
     finally
       Cat.Free;
     end;
-    FRec.Add('live rule catalog read', (Total > 0) and (Fixable > 0) and (DefaultOn > 0) and (CatCount > 0) and (Builtin > 0) and (External > 0),  // dl:ok boolean-expression-complexity@1e2c -- REVIEWED 2026-12-06 DTEST4G: the runner check condition, transcribed as one expression so the test reads like the Check line
+    FRec.Add('live rule catalog read', (Total > 0) and (Fixable > 0) and (DefaultOn > 0) and (CatCount > 0) and (Builtin > 0) and (External > 0),
       Format('total=%d fixable=%d defaultOn=%d categories=%d builtin=%d external=%d', [Total, Fixable, DefaultOn, CatCount, Builtin, External]));
     FRec.Add('builtin + external accounts for every rule', (Builtin + External + Queries) = Total, Format('%d + %d, and %d queries on the index, vs total %d', [Builtin, External, Queries, Total]));
     var CountDocs: TList<string>:= TList<string>.Create;

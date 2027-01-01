@@ -139,7 +139,7 @@ type
   end;
 
   /// <summary>One CheckInstanceField call: holds the index caches and the fixpoint.</summary>
-  TFieldSolver = class  // dl:ok god-class@282c, high-response@282c -- REVIEWED 2026-11-17 v152 HBFIELDS: one query = one object holding the class family, the call caches and the MustF fixpoint; its methods are the steps of spec 5.5, covered by 20 fields cases
+  TFieldSolver = class  // dl:ok god-class@282c -- REVIEWED 2026-11-17 v152 HBFIELDS: one query = one object holding the class family, the call caches and the MustF fixpoint; its methods are the steps of spec 5.5, covered by 20 fields cases
   strict private
     FIndex: TChartsIndex;
     FStore: ISymbolStore;
