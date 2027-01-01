@@ -7,6 +7,7 @@ like the first one. It shows one plan; nothing is written without `--apply` or `
 ```
 drag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick
 table  ORDERS
+match  table ORDERS: qOrders as its form states, qPick as its form states
 like   OrderList.dfm qOrders, grid tvOrders
 set up OrderPick.dfm qPick, grid tvPick
 direction repo-to-dfm, 21 changes, 0 blocked, 0 unchecked
@@ -24,6 +25,29 @@ dry run: nothing written (add --apply, or --select <file> with the # plan line a
 Source and target can be on the same form. No repository is needed and none is changed.
 
 `--list --to OrderList.dfm` names the datasets of a form and the grids that show them.
+
+## What the match rests on
+
+The line `match` says why the two datasets belong together. There are three cases:
+
+| match | when | changes |
+|---|---|---|
+| the table, as the forms state | the SQL or the `TableName` of both datasets names one table | checked as usual |
+| the table, as named with `--table` | a dataset names no table, such as a `TFDMemTable` that the program fills: you say which table its rows come from | checked as usual |
+| field names only | neither dataset names a table | none is checked: choose with `--select` |
+
+```
+drag-lint repo setup-like --from PartList.dfm --dataset memParts --to PartPick.dfm --to-dataset memPick --table memParts=PARTS --table memPick=PARTS
+match  table PARTS: memParts as named with --table, memPick as named with --table
+```
+
+Give `--table` once for each dataset that names no table. A table that the form states cannot be replaced. When only one of the two
+datasets names a table, the run is refused and the message shows the `--table` that is missing: drag-lint does not guess, and it does not
+follow code that fills a `TFDMemTable` at run time.
+
+With field names only the line gives the count, `field names only: 39 of the 57 fields of memParts are in memPick, which has 122`, and names
+fields of another class and other datasets that fit as well. Without `--to-dataset` the dataset of the target form with the most common
+names is taken; when two fit equally well the run is refused and names both.
 
 ## What is taken over
 
@@ -46,6 +70,9 @@ variables are not touched. Each handler is a generated region
 A dataset without persistent fields gets its first ones here. From then on it has only persistent fields at run time: a column of
 its SQL that gets none is gone for code and controls. The plan warns about it.
 
+Code with a `with` statement is taken over when the `with` opens the field of the event as a class of `Data.DB`
+(`with Sender as TFloatField do`): the names inside are known then. Code with another `with` stays where it is, with a warning.
+
 ## Blocked and refused
 
 A **blocked** change stands in the plan with its reason and is not written; the others are.
@@ -58,18 +85,23 @@ A **blocked** change stands in the plan with its reason and is not written; the 
 * The code of a grid event names another component, method or constant of the source form that the target does not have.
 
 A change is **unchecked**, with the names in its note, when drag-lint cannot say that the code compiles in the target:
-`not checked, declared in neither form: clInfoBk (Vcl.Graphics)`. A name is known when
+`not checked, declared in neither form: clInfoBk (Vcl.Graphics)`. So is code with a member
+of a helper whose unit the target does not use: `Text[1].IsDigit` needs `System.Character`. A name is known when
 
 * the unit of the target uses it already, or
 * both forms have the same ancestor class and the target unit uses every unit the source unit uses, or
 * an index shows that a unit the target uses declares it: the library index of the configuration or of `--library-db <file>`, and with
   `--project` the index of the project.
 
+A new calculated field is unchecked when the `OnCalcFields` that computes it is blocked or unchecked: the field would stay empty. Its note
+names that change, and what needs the field is unchecked too.
+
 Add the missing unit to the target and run the command again, or choose the change with `--select`.
 
 The command is **refused** (exit code 1, nothing written) when it is not clear what is meant:
 
-* the two datasets are on different tables, on several tables, or the table is not known;
+* the two datasets are on different tables or on several tables, or only one of them names its table;
+* neither names a table and they have no field name in common, or two datasets of the target form fit equally well;
 * two grids show the dataset: name one with `--view` or `--to-view`, or leave the grid out with `--view none`;
 * the grids are of different kinds;
 * the target form or dataset is inherited, or the form file is binary;
@@ -102,7 +134,8 @@ a warning says so.
 ## In RAD Studio
 Open the form to set up and choose **drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...**. Choose the
 finished dataset and its grid, on this form or with **Browse...** on another one, and the dataset to set up; a dataset you
-selected in the designer is chosen already. **Show Plan...** lists the changes; only the checked ones are written, and the form is
+selected in the designer is chosen already. **Table** beside each dataset shows the table its form states; where it is empty you can type
+it. The list of changes starts with the match. **Show Plan...** lists the changes; only the checked ones are written, and the form is
 loaded again. **Character set** is for a connection whose character set the forms do not state. **Undo Last Run** in the same dialog takes the last run on this form back. Both forms must be saved.
 
 ## Take it back

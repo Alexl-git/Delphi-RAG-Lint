@@ -416,6 +416,7 @@ type
   strict private
     FObjects: TArray<TDfmwObject>;
     FUtf8: Boolean;
+    FStrings: TArray<TDfmwString>; // made by the first call of Strings
     FPage: TEncoding;       { the declared page of the file; nil = none }
     FHasByteCodes: Boolean; { a form of Delphi 2007 or older: #128 to #255 are bytes of FPage }
     FPos: Integer;
@@ -2920,6 +2921,8 @@ begin
     if not SameText(VObject.Name, pName) then
       for VProp in VObject.Props do
       begin
+        if Bytes[VProp.ValueStart] = Ord('{') then
+          Continue; // binary data, a picture for example
         VValue := Slice(VProp.ValueStart, VProp.ValueEnd);
         if NamesIt then
           Result := Result + [VObject.Name + '.' + VProp.Name];
@@ -2966,6 +2969,8 @@ var
   VI, VJ: Integer;
   VList: TList<TDfmwString>;
 begin
+  if FStrings <> nil then
+    Exit(FStrings); // the bytes of the document never change
   VList := TList<TDfmwString>.Create;
   try
     for VI := 0 to High(FObjects) do
@@ -2973,6 +2978,7 @@ begin
         if Bytes[FObjects[VI].Props[VJ].ValueStart] <> Ord('{') then
           CollectStrings(VI, VJ, VList);
     Result := VList.ToArray;
+    FStrings := Result;
   finally
     VList.Free;
   end;
@@ -3399,6 +3405,7 @@ var
   VPattern: array[STRING_FIELD..STRING_SQL] of string; // the field as a word; a parameter of its name
   VSkeleton: string;
   VFound: array[STRING_FIELD..STRING_SQL] of Boolean;
+  VIsPlain: Boolean; // the name has no letter outside ASCII
 
   function PatternOf(const pText: string; pContext: Integer): string;
   begin
@@ -3407,6 +3414,8 @@ var
 
   procedure Look(const pText, pOther: string);
   begin
+    if VIsPlain and not ContainsText(pText, if pOther = '' then pName else pOther) then
+      Exit; // cheap, and true of nearly every string of a unit
     for var VContext: Integer := STRING_FIELD to STRING_SQL do
       VFound[VContext] := VFound[VContext] or TRegEx.IsMatch(pText, if pOther = '' then VPattern[VContext] else PatternOf(pOther, VContext), [roIgnoreCase]);
   end;
@@ -3420,6 +3429,7 @@ begin
   Result := False;
   for var VContext: Integer := STRING_FIELD to STRING_SQL do
     VPattern[VContext] := PatternOf(pName.ToUpperInvariant, VContext);
+  VIsPlain := not HasHighByte(pName);
   VSkeleton := if pLettersKnown and FLettersKnown then '' else SkeletonOf(pName);
   VLast := -1;
   for VIndex := 0 to High(FTokens) do

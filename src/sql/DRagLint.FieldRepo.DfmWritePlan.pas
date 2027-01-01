@@ -2809,10 +2809,25 @@ end;
 
 { True when a string of the DFM names a field: the name as a word (a `;` list, an expression, a filter). In a SQL text
   only a parameter of that name counts: it is filled from the field of a master dataset. }
+const
+  MAX_ASCII = 127;
+
+{ True when a name has a letter outside ASCII. }
+function HasHighByteText(const pText: string): Boolean;
+var
+  VChar: Char;
+begin
+  Result := False;
+  for VChar in pText do
+    Result := Result or (Ord(VChar) > MAX_ASCII);
+end;
+
 function NamesField(const pString: TDfmwString; const pFieldName: string): Boolean;
 var
   VName, VProp: string;
 begin
+  if not HasHighByteText(pFieldName) and not ContainsText(pString.Text, pFieldName) then
+    Exit(False); // cheap, and true of nearly every string of a form
   if MatchText(pString.Prop, UNBOUND_PROPS) then
     Exit(False);
   for VProp in pString.ItemProp.Split(['.']) do

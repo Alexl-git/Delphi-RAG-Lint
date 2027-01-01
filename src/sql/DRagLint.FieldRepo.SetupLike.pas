@@ -186,6 +186,8 @@ type
     procedure StepEvents;
     procedure StepGridEvents;
     procedure StepOrder;
+    procedure MarkEmptyCalc;
+    procedure UntickDependants;
     procedure OrderChildren(const pParent, pWhat: string; const pWanted: TArray<string>; pChecked: Boolean);
     procedure MakePlanId;
     function Outputs: TArray<TDfmwOutput>;
@@ -321,7 +323,12 @@ const
   TABLE_OF_NAMES = 'FIELD_NAMES_ONLY';
   SQL_STORED_CODE = 'SELECT "FIELD_NAME", "%0:s" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) AND COALESCE("%0:s", '''') <> ''''';
   SQL_NEW_CODE = 'UPDATE "DL_FIELDS_INFO" SET "%s" = :C WHERE UPPER("TABLE_NAME") = UPPER(:T) AND "FIELD_NAME" = :F';
+  SQL_STORED_DATASET_CODE = 'SELECT "EVENT_NAME", "EVENT_CODE" FROM "DL_DATASET_EVENTS" WHERE UPPER("OWNER_NAME") = UPPER(:T)';
+  SQL_NEW_DATASET_CODE = 'UPDATE "DL_DATASET_EVENTS" SET "EVENT_CODE" = :C WHERE UPPER("OWNER_NAME") = UPPER(:T) AND "EVENT_NAME" = :E';
   PROP_VISIBLE = 'VISIBLE';
+  EVENT_CALC_FIELDS = 'OnCalcFields';
+  KIND_CALCULATED = 'FieldKind = fkCalculated';
+  WHY_EMPTY = 'the field stays empty: change %d, the OnCalcFields of %s that computes it, is %s';
   PROP_READ_ONLY = 'Options.Editing'; // written for a calculated field
   { the columns of DL_FIELDS_INFO that hold what a form says about a field, and the value that says nothing }
   SQL_CLEAR = 'UPDATE "DL_FIELDS_INFO" SET "DISPLAY_LABEL" = NULL, "DISPLAY_FORMAT" = NULL, "EDIT_FORMAT" = NULL, "ALIGNMENT" = NULL, ' +
@@ -482,6 +489,8 @@ begin
   FindViews;
   ReadSource;
   RunSteps;
+  MarkEmptyCalc;
+  UntickDependants;
   NoteLeftOut;
   NoteKept;
   MakePlanId;
@@ -614,9 +623,10 @@ end;
 procedure TSetupLike.FindViews;
 var
   VForm: TFrGridReadForm;
-  VHasSource, VHasTarget: Boolean;
+  VHasSource, VHasTarget, VIsBinary: Boolean;
 begin
   FHasGrid := False;
+  FGrid.Form := ReadGridForm(DfmTextBytes(FOptions.Source.FileName, VIsBinary), FOptions.Source.FileName, '');
   if SameText(FOptions.Source.View, FSL_NO_VIEW) or SameText(FOptions.Target.View, FSL_NO_VIEW) then
   begin
     FOptions.Source.View := '';
@@ -629,6 +639,7 @@ begin
   begin
     Note(Format('no grid columns: %s has no grid that shows %s', [ExtractFileName(if VHasSource then FOptions.Target.FileName else FOptions.Source.FileName),
       if VHasSource then FOptions.Target.Dataset else FOptions.Source.Dataset]));
+    FGrid.View := Default(TFrGridReadView);
     FOptions.Source.View := '';
     FOptions.Target.View := '';
     Exit;
@@ -639,6 +650,7 @@ begin
   if FGrid.View.Columns = nil then
   begin
     Note(Format('no grid columns: %s of %s has none', [FGrid.View.ViewName, ExtractFileName(FOptions.Source.FileName)]));
+    FGrid.View := Default(TFrGridReadView);
     FOptions.Source.View := '';
     FOptions.Target.View := '';
     Exit;
@@ -1440,6 +1452,7 @@ var
   VUnit: TDfmrUnit;
   VTarget: TFrGridReadForm;
   VColumn: TFrGridColumnInfo;
+  VIsBinary: Boolean;
 begin
   inherited Create;
   FNew := TDictionary<string, string>.Create;
@@ -1452,10 +1465,14 @@ begin
   finally
     VUnit.Free;
   end;
-  FindView(pTo, '--to-view', VTarget, FView);
+  if pView.ViewName = '' then
+    VTarget := ReadGridForm(DfmTextBytes(pTo.FileName, VIsBinary), pTo.FileName, '') // the grids are no part of the run
+  else
+    FindView(pTo, '--to-view', VTarget, FView);
   FNew.AddOrSetValue(UpperCase(FFormClass), VTarget.FormClass);
   FNew.AddOrSetValue(UpperCase(pFrom.Dataset), pTo.Dataset);
-  FNew.AddOrSetValue(UpperCase(pView.ViewName), FView.ViewName);
+  if pView.ViewName <> '' then
+    FNew.AddOrSetValue(UpperCase(pView.ViewName), FView.ViewName);
   MapFields(pFrom, pTo);
   for VColumn in pView.Columns do
     MapColumn(VColumn);
@@ -1554,44 +1571,69 @@ begin
     end);
 end;
 
-{ The code of field events names columns and the view too: it gets the names of the target in the working copy of the sync. A name without
-  a counterpart stays, and the sync says that the form does not have it. }
+{ The stored code of one event, or of all dataset events, gets the names of the target; the keys are the fields or the events. }
+procedure RenameRows(pRepo: TFDConnection; pNames: TSourceNames; const pSelect, pUpdate, pTable: string; const pParamsOf: TFunc<string, string>);
+var
+  VQuery: TFDQuery;
+  VTaken: TTakenCode;
+  VRows: TArray<TArray<string>>; // the new code and the key
+  VRow: TArray<string>;
+begin
+  VRows := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pRepo;
+    OpenWide(VQuery, pSelect, [pTable]);
+    while not VQuery.Eof do
+    begin
+      VTaken := pNames.Take(VQuery.Fields[1].AsString, pParamsOf(VQuery.Fields[0].AsString));
+      if VTaken.Code <> VQuery.Fields[1].AsString then
+        VRows := VRows + [[VTaken.Code, VQuery.Fields[0].AsString]];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+  for VRow in VRows do
+    ExecWide(pRepo, pUpdate, [VRow[0], pTable, VRow[1]]);
+end;
+
+{ The code of field and dataset events names columns, the view and the dataset too: it gets the names of the target in the working copy of
+  the sync. A name without a counterpart stays, and the sync says that the form does not have it. }
 procedure TSetupLike.RenameStored(pRepo: TFDConnection);
 var
   VNames: TSourceNames;
   VPlace: TFslPlace;
-  VQuery: TFDQuery;
   VEvent: TFrEventColumn;
-  VTaken: TTakenCode;
-  VRows: TArray<TArray<string>>; // the new code and the field
-  VRow: TArray<string>;
+  VParams: string;
 begin
   VPlace := FOptions.Target;
   VPlace.FileName := FWork;
-  VQuery := nil;
   VNames := TSourceNames.Create(FGrid.Form, FGrid.View, FOptions.Source, VPlace);
   try
-    VQuery := TFDQuery.Create(nil);
-    VQuery.Connection := pRepo;
     for VEvent in FR_EVENT_COLUMNS do
     begin
       if VEvent.IsGrid then
         Continue; // StepGridEvents
-      VRows := nil;
-      OpenWide(VQuery, Format(SQL_STORED_CODE, [VEvent.Column]), [FTable]);
-      while not VQuery.Eof do
-      begin
-        VTaken := VNames.Take(VQuery.Fields[1].AsString, VEvent.Params);
-        if VTaken.Code <> VQuery.Fields[1].AsString then
-          VRows := VRows + [[VTaken.Code, VQuery.Fields[0].AsString]];
-        VQuery.Next;
-      end;
-      VQuery.Close;
-      for VRow in VRows do
-        ExecWide(pRepo, Format(SQL_NEW_CODE, [VEvent.Column]), [VRow[0], FTable, VRow[1]]);
+      VParams := VEvent.Params;
+      RenameRows(pRepo, VNames, Format(SQL_STORED_CODE, [VEvent.Column]), Format(SQL_NEW_CODE, [VEvent.Column]), FTable,
+        function(pField: string): string
+        begin
+          Result := VParams;
+        end);
     end;
+    if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_DATASET_EVENTS then
+      RenameRows(pRepo, VNames, SQL_STORED_DATASET_CODE, SQL_NEW_DATASET_CODE, FTable,
+      function(pEvent: string): string
+      var
+        VType: TFrDatasetEventType;
+      begin
+        Result := PARAMS_DATASET;
+        for VType in FR_DATASET_EVENTS do
+          if SameText(VType.Event, pEvent) then
+            Result := VType.Params;
+      end);
   finally
-    VQuery.Free;
     VNames.Free;
   end;
 end;
@@ -1603,11 +1645,12 @@ var
   VEvent: TFrEventSide;
   VUses: TArray<TDfmrNameUse>;
   VUse: TDfmrNameUse;
-  VAsked: TArray<string>;
+  VAsked, VMembers: TArray<string>;
   VParams: string;
 begin
   pUsed := nil;
   VAsked := nil;
+  VMembers := nil;
   for VEvent in pEvents do
   begin
     VParams := FieldEventParams(VEvent.Event);
@@ -1619,8 +1662,9 @@ begin
         if not MatchText(VUse.Name, pKnown) then
           VAsked := VAsked + [VUse.Name];
       end;
+    VMembers := VMembers + pScope.UnknownMembers(VEvent.Code);
   end;
-  Result := string.Join(', ', pScope.Unknown(VAsked));
+  Result := string.Join(', ', pScope.Unknown(VAsked) + VMembers);
 end;
 
 { The handlers of the target dataset and its fields, OnCalcFields among them; the other datasets of the form get nothing. }
@@ -1663,8 +1707,7 @@ begin
   VTarget.FileName := FWork;
   VTarget.Side := EVENT_SIDE_CLIENT;
   VOptions.Targets := [VTarget];
-  if FHasGrid then
-    VOptions.Prepare := RenameStored;
+  VOptions.Prepare := RenameStored;
   VScope := nil;
   VSync := TEventSync.Create(FRepo, VOptions);
   try
@@ -1832,6 +1875,56 @@ begin
       Note(FOptions.Target.View + ': ' + VLine);
   if VIds <> nil then
     Save(ApplyEventGen(VPlan, VIds));
+end;
+
+{ A new calculated field gets its value in OnCalcFields. When that code does not come over, the field stays empty: it is not ticked,
+  and its note says why. }
+procedure TSetupLike.MarkEmptyCalc;
+var
+  VRow, VEvent: TFslRow;
+  VI: Integer;
+  VWhy: string;
+begin
+  VWhy := '';
+  for VEvent in FRows do
+    if (VEvent.Part = fspEvent) and SameText(VEvent.Change.Prop, EVENT_CALC_FIELDS) and SameText(ComponentOf(VEvent.Change.Target), FTarget.Name) then
+      if VEvent.Change.Blocked <> '' then
+        VWhy := Format(WHY_EMPTY, [VEvent.Change.Id, FTarget.Name, 'blocked'])
+      else if not VEvent.Change.Checked and (FMatch.Basis <> fsbFieldNames) then
+        VWhy := Format(WHY_EMPTY, [VEvent.Change.Id, FTarget.Name, 'not ticked']);
+  if VWhy = '' then
+    Exit;
+  for VI := 0 to FRows.Count - 1 do
+  begin
+    VRow := FRows[VI];
+    if (VRow.Part <> fspField) or not VRow.Change.NewValue.Contains(KIND_CALCULATED) then
+      Continue;
+    VRow.Note := VRow.Note + (if VRow.Note = '' then '' else '; ') + VWhy;
+    VRow.Change.Checked := False;
+    FRows[VI] := VRow;
+  end;
+end;
+
+{ What needs a change that is not ticked is not ticked either: the ticked changes are a choice that can be applied. }
+procedure TSetupLike.UntickDependants;
+var
+  VRow: TFslRow;
+  VI, VNeeded: Integer;
+  VIsChanged: Boolean;
+begin
+  repeat
+    VIsChanged := False;
+    for VI := 0 to FRows.Count - 1 do
+      for VNeeded in FRows[VI].Requires do
+        if FRows[VI].Change.Checked and not FRows[VNeeded - 1].Change.Checked then
+        begin
+          VRow := FRows[VI];
+          VRow.Change.Checked := False;
+          VRow.Note := VRow.Note + (if VRow.Note = '' then '' else '; ') + Format('change %d is not ticked', [VNeeded]);
+          FRows[VI] := VRow;
+          VIsChanged := True;
+        end;
+  until not VIsChanged;
 end;
 
 { ---- the order ---- }

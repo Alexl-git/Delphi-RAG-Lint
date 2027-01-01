@@ -23,6 +23,9 @@ const
   /// <remarks>OrmRefreshUses asks it for a name more than one unit declares: the unit compiles with the units it lists, so the
   /// name is one of the listed ones among them.</remarks>
   ORM_UNITS_QUERY = '@units:';
+  /// <summary>2.20: the prefix of the question 'which units have a helper with this member?' a TOrmUnitResolver answers
+  /// ('@helpers:IsDigit' -> 'System.Character'; '' = none, or the resolver does not know the question).</summary>
+  ORM_HELPERS_QUERY = '@helpers:';
   /// <summary>2.11: the prefix of the question 'in which file is this unit?' a TOrmUnitResolver answers ('@file:uMicObjectBase' ->
   /// its full path; '' = not indexed, the file is gone, or the resolver does not know the question).</summary>
   ORM_UNIT_FILE_QUERY = '@file:';

@@ -3,6 +3,25 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Field repository
+- **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
+  once for each dataset. When neither dataset names one, the names of the fields decide: then no change is checked, and two datasets that
+  fit equally well are refused and named. The line `match` (`match` in `--json`) always says what the two share. The dialog has a field **Table**
+  beside each dataset and shows the match above the changes.
+- `--to-dataset` can be left out when one dataset of the target form fits.
+- A calculated field whose `OnCalcFields` is blocked or unchecked is unchecked too, with a note that names the change; before, the field was written
+  and stayed empty.
+- **`repo setup-like` and `repo read-dfm` take over event code with `with Sender as TFloatField do`** (every field class of `Data.DB`). Code with another
+  `with` still stays where it is.
+- `repo setup-like` also replaces the name of the dataset in event code when no grid is part of the run.
+- `repo setup-like` is much faster on large forms.
+- **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
+  change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
+- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
+  before it was written and did not compile.
+
 ## v2.19.0 -- unreleased
 
 ### Field repository

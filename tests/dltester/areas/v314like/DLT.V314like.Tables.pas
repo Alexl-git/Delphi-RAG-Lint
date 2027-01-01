@@ -21,6 +21,8 @@ type
     function TextOf(const pFile: string): string;
     procedure Change(const pFile, pOld, pNew: string);
     function Like(const pMore: array of string): TDLRunResult;
+    function Named: TDLRunResult;
+    procedure AddCalc;
     procedure Fails(const pRun: TDLRunResult; pExitCode: Integer; const pWhy: string);
   public
     /// <summary>A copy of the forms.</summary>
@@ -48,6 +50,32 @@ type
     [Test] procedure T9_Json;
     /// <summary>A name without a counterpart blocks the change in a plan by field names too.</summary>
     [Test] procedure T10_BlockedToo;
+    /// <summary>A `with` over the field of the event as a class of Data.DB: what its body names is known, and the code comes over.</summary>
+    [Test] procedure W1_WithOverTheField;
+    /// <summary>Every other `with`, and a parameter whose standard name is a member of the field: the code stays where it is.</summary>
+    [Test]
+    [TestCase('other', 'with tvMemA do|Sender', '|')]
+    [TestCase('two', 'with Sender as TIntegerField, tvMemA do|Sender', '|')]
+    [TestCase('class', 'with Sender as TStrangeField do|Sender', '|')]
+    procedure W2_OtherWith(const pWith, pSender: string);
+    /// <summary>A parameter under another name would get the name of a member of the field.</summary>
+    [Test] procedure W3_ParameterHidden;
+    /// <summary>A calculated field whose OnCalcFields is blocked is not ticked, its note names the event, and what needs the field is not
+    /// ticked either.</summary>
+    [Test] procedure C1_CalcFieldStaysEmpty;
+    /// <summary>With OnCalcFields free the calculated field is ticked and has no such note.</summary>
+    [Test] procedure C2_CalcFieldFilled;
+    /// <summary>Without a grid the code gets the name of the target dataset too.</summary>
+    /// <summary>A member of a helper whose unit the target does not use: the code would not compile there, so it is not ticked.</summary>
+    [Test] procedure M1_MemberOfHelper;
+    /// <summary>The index finds the helpers of other units.</summary>
+    [Test] procedure M2_MemberFromIndex;
+    [Test] procedure G1_DatasetNameWithoutGrid;
+    /// <summary>The code of an event of the dataset itself gets the name of the target dataset, with a grid and without one.</summary>
+    [Test]
+    [TestCase('grid', 'tvMemB')]
+    [TestCase('none', 'none')]
+    procedure G2_DatasetEvent(const pView: string);
   end;
 
 implementation
@@ -126,7 +154,7 @@ begin
   Assert.Contains(VR.Both, 'table  -' + NL);
   Assert.Contains(VR.Both, BY_NAMES);
   Assert.Contains(VR.Both, 'memBSTATUS OnGetText:');
-  Assert.Contains(VR.Both, '8 changes, 0 blocked, 8 unchecked');
+  Assert.Contains(VR.Both, '7 changes, 0 blocked, 7 unchecked');
   VR := Like(['--to-dataset', 'memB', '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(VR.Both, 'applied: 0 changes');
@@ -167,7 +195,7 @@ begin
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(VR.Both, 'table  PARTS' + NL);
   Assert.Contains(VR.Both, 'match  table PARTS: memA as named with --table, memB as named with --table');
-  Assert.Contains(VR.Both, '0 unchecked');
+  Assert.Contains(VR.Both, '0 blocked, 1 unchecked', 'the order of the fields');
   Assert.Contains(TextOf(UNIT_B), OPEN_TEXT);
   Assert.DoesNotContain(TextOf(FORM_B), 'TableName', 'the form does not get the table');
 end;
@@ -260,6 +288,159 @@ begin
   VR := Like(['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.DoesNotContain(VR.Both, '0 blocked, 0 unchecked', 'code with a component of the source form');
+end;
+
+{ Both datasets on PARTS. }
+function TDLV314LikeTablesTest.Named: TDLRunResult;
+begin
+  Result := Like(['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS']);
+  Assert.AreEqual<Integer>(0, Result.ExitCode, Result.Both);
+end;
+
+const
+  OLD_BODY = '  if memASTATUS.AsInteger + memAQTY.AsInteger = 0 then' + NL + '    Text := ''Open'';' + NL;
+
+procedure TDLV314LikeTablesTest.W1_WithOverTheField;
+var
+  VR: TDLRunResult;
+  VHead: string;
+begin
+  for VHead in ['with Sender as TIntegerField do', 'with TIntegerField(Sender) do', 'with Sender do', 'with (Sender as TIntegerField) do'] do
+  begin
+    TearDown;
+    Setup;
+    Change(UNIT_A, OLD_BODY, '  ' + VHead + NL + '    if (AsInteger + memAQTY.AsInteger = 0) and not DataSet.Eof then' + NL + '      Text := DisplayName;' + NL);
+    VR := Named;
+    Assert.DoesNotContain(VR.Both, 'a with statement', VHead);
+    Assert.Contains(VR.Both, 'memBSTATUS OnGetText:', VHead);
+    Assert.DoesNotContain(VR.Both, 'not checked, declared in neither form', VHead);
+    VR := Like(['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS', '--apply']);
+    Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+    Assert.Contains(TextOf(UNIT_B), VHead);
+    Assert.Contains(TextOf(UNIT_B), 'if (AsInteger + memBQTY.AsInteger = 0) and not DataSet.Eof then');
+  end;
+end;
+
+procedure TDLV314LikeTablesTest.W2_OtherWith(const pWith, pSender: string);
+var
+  VR: TDLRunResult;
+begin
+  Change(UNIT_A, OLD_BODY, '  ' + pWith + NL + '    if Tag = 0 then' + NL + '      ' + pSender + '.Tag := 1;' + NL);
+  VR := Named;
+  Assert.Contains(VR.Both, 'a with statement');
+  Assert.DoesNotContain(VR.Both, 'memBSTATUS OnGetText:');
+end;
+
+procedure TDLV314LikeTablesTest.W3_ParameterHidden;
+const
+  HEAD = 'memASTATUSGetText(Sender: TField; var Text: string';
+  OTHER = 'memASTATUSGetText(Sender: TField; var aText: string';
+begin
+  Change(UNIT_A, HEAD, OTHER);
+  Change(UNIT_A, OLD_BODY, '  with Sender as TIntegerField do' + NL + '    aText := DisplayName;' + NL);
+  Assert.Contains(Named.Both, 'a with statement');
+end;
+
+{ A calculated field TWICE in memA, shown by the grid. }
+procedure TDLV314LikeTablesTest.AddCalc;
+begin
+  Change(FORM_A, '  object memA: TFDMemTable' + NL, '  object memA: TFDMemTable' + NL + '    OnCalcFields = memACalcFields' + NL + '    object memATWICE: TIntegerField' + NL +
+    '      FieldKind = fkCalculated' + NL + '      FieldName = ''TWICE''' + NL + '      Calculated = True' + NL + '    end' + NL);
+  Change(FORM_A, '      object tvMemAQTY: TcxGridDBColumn' + NL, '      object tvMemATWICE: TcxGridDBColumn' + NL + '        DataBinding.FieldName = ''TWICE''' + NL +
+    '      end' + NL + '      object tvMemAQTY: TcxGridDBColumn' + NL);
+  Change(UNIT_A, '    memARID: TIntegerField;' + NL, '    memATWICE: TIntegerField;' + NL + '    memARID: TIntegerField;' + NL + '    tvMemATWICE: TcxGridDBColumn;' + NL);
+  Change(UNIT_A, '    procedure memASTATUSGetText', '    procedure memACalcFields(DataSet: TDataSet);' + NL + '    procedure memASTATUSGetText');
+  Change(UNIT_A, '{$R *.dfm}' + NL, '{$R *.dfm}' + NL + NL + 'procedure TfrmMemA.memACalcFields(DataSet: TDataSet);' + NL + 'begin' + NL +
+    '  memATWICE.AsInteger := 2 * memAQTY.AsInteger;' + NL + 'end;' + NL);
+end;
+
+procedure TDLV314LikeTablesTest.C1_CalcFieldStaysEmpty;
+var
+  VR: TDLRunResult;
+begin
+  AddCalc;
+  Change(FORM_B, '  object memB: TFDMemTable' + NL, '  object memB: TFDMemTable' + NL + '    OnCalcFields = memBCalcFields' + NL);
+  Change(UNIT_B, '    lvl: TcxGridLevel;' + NL, '    lvl: TcxGridLevel;' + NL + '    procedure memBCalcFields(DataSet: TDataSet);' + NL);
+  Change(UNIT_B, '{$R *.dfm}' + NL, '{$R *.dfm}' + NL + NL + 'procedure TfrmMemB.memBCalcFields(DataSet: TDataSet);' + NL + 'begin' + NL + '  Tag := 1;' + NL + 'end;' + NL);
+  VR := Named;
+  Assert.IsMatch('memBTWICE: [^\r\n]*fkCalculated[^\r\n]*\r?\n  \(unchecked\)\r?\n  note: the field stays empty: change \d+, the OnCalcFields of memB that computes it, is blocked',
+    VR.Both);
+  Assert.IsMatch('\(unchecked\)\r?\n  note: change \d+ is not ticked', VR.Both, 'the column of the field');
+  VR := Like(['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS', '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.DoesNotContain(TextOf(FORM_B), 'TWICE');
+end;
+
+procedure TDLV314LikeTablesTest.C2_CalcFieldFilled;
+var
+  VR: TDLRunResult;
+begin
+  AddCalc;
+  VR := Named;
+  Assert.DoesNotContain(VR.Both, 'stays empty');
+  Assert.Contains(VR.Both, '0 blocked, 1 unchecked');
+end;
+
+procedure TDLV314LikeTablesTest.G1_DatasetNameWithoutGrid;
+var
+  VR: TDLRunResult;
+begin
+  Change(UNIT_A, 'memASTATUS.AsInteger + memAQTY', 'memA.RecordCount + memAQTY');
+  VR := Like(['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS', '--view', 'none', '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(TextOf(UNIT_B), 'if memB.RecordCount + memBQTY.AsInteger = 0 then');
+end;
+
+procedure TDLV314LikeTablesTest.G2_DatasetEvent(const pView: string);
+var
+  VR: TDLRunResult;
+  VArgs: TArray<string>;
+begin
+  Change(FORM_A, STATED, STATED + '    AfterOpen = memAAfterOpen' + NL);
+  Change(UNIT_A, '    procedure memASTATUSGetText', '    procedure memAAfterOpen(DataSet: TDataSet);' + NL + '    procedure memASTATUSGetText');
+  Change(UNIT_A, '{$R *.dfm}' + NL, '{$R *.dfm}' + NL + NL + 'procedure TfrmMemA.memAAfterOpen(DataSet: TDataSet);' + NL + 'begin' + NL +
+    '  Tag := memA.RecordCount + memAQTY.AsInteger;' + NL + 'end;' + NL);
+  VArgs := ['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS', '--apply'];
+  if pView = 'none' then
+    VArgs := VArgs + ['--view', 'none']
+  else
+    VArgs := VArgs + ['--to-view', pView];
+  VR := Like(VArgs);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(TextOf(UNIT_B), 'Tag := memB.RecordCount + memBQTY.AsInteger;');
+end;
+
+procedure TDLV314LikeTablesTest.M1_MemberOfHelper;
+const
+  NOTE = 'not checked, declared in neither form: IsDigit (System.Character)';
+var
+  VR: TDLRunResult;
+begin
+  Change(UNIT_A, OLD_BODY, '  if Text.Chars[0].IsDigit then' + NL + '    Text := ''Open'';' + NL);
+  Assert.DoesNotContain(Named.Both, 'IsDigit', 'control: the source does not use the unit, so it is a member of something else');
+  Change(UNIT_A, 'Vcl.Forms,', 'Vcl.Forms, System.Character, Vcl.Dialogs,');
+  VR := Named;
+  Assert.IsMatch('memBSTATUS OnGetText: [^\r\n]*\r?\n  \(unchecked\)', VR.Both);
+  Assert.Contains(VR.Both, NOTE);
+  Change(UNIT_B, 'Vcl.Forms,', 'Vcl.Forms, System.Character,');
+  Assert.DoesNotContain(Named.Both, NOTE);
+end;
+
+procedure TDLV314LikeTablesTest.M2_MemberFromIndex;
+var
+  VR: TDLRunResult;
+begin
+  TDirectory.CreateDirectory(Path('lib'));
+  TFile.WriteAllText(Path('lib\uTextHelp.pas'), 'unit uTextHelp;' + NL + 'interface' + NL + 'type' + NL + '  TTextHelp = record helper for string' + NL +
+    '    function Twice: string;' + NL + '  end;' + NL + 'implementation' + NL + 'function TTextHelp.Twice: string;' + NL + 'begin' + NL + '  Result := Self + Self;' + NL +
+    'end;' + NL + 'end.' + NL);
+  VR := TDLEngine.Run(['index', 'lib', '--db', 'lib.sqlite'], FDir);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Change(UNIT_A, OLD_BODY, '  Text := Text.Twice;' + NL);
+  Change(UNIT_A, 'Vcl.Forms,', 'Vcl.Forms, uTextHelp,');
+  VR := Like(['--to-dataset', 'memB', '--table', 'memA=PARTS', '--table', 'memB=PARTS', '--library-db', 'lib.sqlite']);
+  Assert.Contains(VR.Both, 'not checked, declared in neither form: Twice (uTextHelp)');
+  Assert.DoesNotContain(Named.Both, 'Twice', 'control: without an index nobody knows');
 end;
 
 initialization

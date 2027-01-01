@@ -23,6 +23,7 @@ type
   strict private
     FKit: TDLGridEventsKit;
     function Rows: string;
+    procedure StoreAndTakeOut;
   public
     /// <summary>A copy of the colevents171 form and an empty repository.</summary>
     [Setup] procedure Setup;
@@ -43,6 +44,9 @@ type
     /// editor event), handler named as the IDE does, declaration with the event type's parameters, region with the stored
     /// code, macros expanded.</summary>
     [Test] procedure C5_GenEventsWritesThemBack;
+    /// <summary>2.20: with an index, stored code with a name that neither the unit nor a unit it uses declares is not written by --apply; the
+    /// note names it.</summary>
+    [Test] procedure C6_UnknownNameNotTicked;
   end;
 
 implementation
@@ -211,7 +215,8 @@ begin
   Assert.DoesNotContain(Rows, '''closeup ''');
 end;
 
-procedure TDLV171ColumnEventsTest.C5_GenEventsWritesThemBack;
+{ The events of WRITTEN in the repository, and out of the form. }
+procedure TDLV171ColumnEventsTest.StoreAndTakeOut;
 var
   VR: TDLRunResult;
   VDfm, VPas, VName: string;
@@ -232,6 +237,15 @@ begin
   Assert.DoesNotContain(VDfm, 'Properties.OnButtonClick', 'control: the DFM line is gone');
   TFile.WriteAllText(FKit.Dfm, VDfm, TEncoding.ASCII);
   FKit.PutPas(VPas);
+end;
+
+procedure TDLV171ColumnEventsTest.C5_GenEventsWritesThemBack;
+var
+  VR: TDLRunResult;
+  VDfm, VPas, VName: string;
+  VI: Integer;
+begin
+  StoreAndTakeOut;
   VR := FKit.Repo_('gen-events', ['--to', 'tvOrders', '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   VDfm := FKit.DfmText;
@@ -244,6 +258,28 @@ begin
     Assert.Contains(VPas, WRITTEN[VI, 3]);
     Assert.Contains(RegionOf(VPas, WRITTEN[VI, 0] + '.' + WRITTEN[VI, 1]), WRITTEN[VI, 4]);
   end;
+end;
+
+procedure TDLV171ColumnEventsTest.C6_UnknownNameNotTicked;
+var
+  VLib: string;
+  VR: TDLRunResult;
+begin
+  StoreAndTakeOut;
+  FKit.Sql(['UPDATE "DL_LAYOUT_EVENTS" SET "EVENT_CODE" = ''PaintLikeBefore(ACanvas);'' WHERE "EVENT_NAME" = ''OnCustomDrawHeader''']);
+  VLib := TPath.Combine(TPath.GetDirectoryName(FKit.Dfm), 'lib');
+  TDirectory.CreateDirectory(VLib);
+  TFile.WriteAllText(TPath.Combine(VLib, 'uPaint.pas'), 'unit uPaint;' + NL + 'interface' + NL + 'procedure PaintLikeBefore(pCanvas: TObject);' + NL + 'implementation' + NL +
+    'procedure PaintLikeBefore(pCanvas: TObject);' + NL + 'begin' + NL + 'end;' + NL + 'end.' + NL);
+  Assert.AreEqual<Integer>(0, TDLEngine.Run(['index', VLib, '--db', VLib + '.sqlite'], TPath.GetDirectoryName(FKit.Dfm)).ExitCode, 'index');
+  Assert.DoesNotContain(FKit.Repo_('gen-events', ['--to', 'tvOrders']).Both, '(unchecked)', 'control: nobody knows without an index');
+  VR := FKit.Repo_('gen-events', ['--to', 'tvOrders', '--library-db', VLib + '.sqlite']);
+  Assert.IsMatch('OnCustomDrawHeader: [^\r\n]*\r?\n +\(unchecked\)', VR.Both);
+  Assert.Contains(VR.Both, 'not checked, declared in neither form: PaintLikeBefore (uPaint)');
+  VR := FKit.Repo_('gen-events', ['--to', 'tvOrders', '--library-db', VLib + '.sqlite', '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.DoesNotContain(FKit.PasText, 'PaintLikeBefore');
+  Assert.Contains(FKit.PasText, 'procedure tvOrdersNOTEPropertiesButtonClick(', 'control: the other code is written');
 end;
 
 initialization
