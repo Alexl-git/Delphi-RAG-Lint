@@ -1072,6 +1072,7 @@ uses
   DRagLint.Diagnostics.FreedUse in '..\diagnostics\DRagLint.Diagnostics.FreedUse.pas',
   DRagLint.Diagnostics.LeakProof in '..\diagnostics\DRagLint.Diagnostics.LeakProof.pas',
   DRagLint.Diagnostics.UnassignedProof in '..\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas',
+  DRagLint.Diagnostics.ClassTests in '..\diagnostics\DRagLint.Diagnostics.ClassTests.pas',
   DRagLint.Diagnostics.FlowChecks in '..\diagnostics\DRagLint.Diagnostics.FlowChecks.pas',
   DRagLint.Output.Sarif in '..\output\DRagLint.Output.Sarif.pas',
   DRagLint.Output.ExitCode in '..\output\DRagLint.Output.ExitCode.pas',

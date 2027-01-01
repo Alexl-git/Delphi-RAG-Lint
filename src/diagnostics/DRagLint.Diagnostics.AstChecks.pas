@@ -1209,6 +1209,8 @@ uses
   DRagLint.Core.CodeTokens, { SpellingIn }
   DRagLint.Diagnostics.TextOrigin, { FPFIX26-6: string comparisons that are exact by construction }
   DRagLint.Diagnostics.FreedUse, { 2.7 RULEFIX27: use-after-free }
+  DRagLint.Diagnostics.ClassTests,
+  DRagLint.Diagnostics.LeakProof, { TKnownClasses }
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
   System.Math,
   System.Generics.Defaults,
@@ -1216,9 +1218,9 @@ uses
   DRagLint.Lint.InReach,
   DRagLint.V312.HeldInterfaces, { 2.12: what a field of a type holds, for interface-reference-cycle }
   DRagLint.Lint.OutArgument,
+  DRagLint.Lint.QueryShapes, { HidesNoError }
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
-  DRagLint.Lint.QueryShapes, { HidesNoError }
 
 const
   { Recorded in the per-file TypeMap when a name is declared with two DIFFERENT
@@ -3511,6 +3513,23 @@ begin
   end;
 end;
 
+{ Which class descends from which: by the classes one file declares (each with its ancestor, lower case), and above them by the indexes. }
+function DescendsIn(const AClasses: TDictionary<string, string>; const AStore, ALibStore: ISymbolStore; AFileId: Int64): TClassIsKindOf;
+begin
+  Result:=
+    function(const AClass, AAncestor: string): Boolean
+    begin
+      var Name: string:= AClass;
+      for var Step: Integer:= 1 to AClasses.Count + 1 do { a circle of names ends here }
+      begin
+        if Name = AAncestor then Exit(True);
+        if not AClasses.ContainsKey(Name) then Break;
+        Name:= AClasses[Name];
+      end;
+      Result:= ((AStore <> nil) and AStore.IsDescendantOf(Name, AAncestor, AFileId)) or ((ALibStore <> nil) and ALibStore.IsDescendantOf(Name, AAncestor, 0));
+    end;
+end;
+
 class function TAstChecker.CheckTypeAware(const AFile: string; const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore; // dl:ok routine-nesting-depth@eba5 -- REVIEWED 2026-12-23 PROFILECERT26: the 31 nested routines predate this lane (it only added the AKeep parameter); hoisting them is a separate refactor
   const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
@@ -3521,7 +3540,9 @@ var
   Findings: TList<TLintFinding>       ;
   Reported: array[TTaRule] of Integer ; { 2.6 TYPEAWARECAP26: findings of the walk's rules so far, see AddCapped }
   TypeMap : TDictionary<string,string>;
-  Guards  : TDictionary<string,Integer>; { v0.71: 'proc|x|TFoo' set of 'x is TFoo' guards; 2.5 LOOKSLIKECLASS25: keyed by the enclosing routine }
+  Tests   : TClassTests; { which 'x is TFoo' speaks for a cast }
+  FileClasses: TDictionary<string,string>; { the classes this file declares -> first ancestor, lower case }
+  FileUses: TArray<string>;
   FileTypes: TDictionary<string,Integer>; { 2.5 LOOKSLIKECLASS25: lower-cased names of the types this file declares }
   EnumMems: TDictionary<string,TStringList>; { v0.74: same-file enum type (lower) -> member names }
   Scopes  : TObjectList<TDictionary<string,string>>; { INLINEVAR-SCOPE: routine / block decl maps, innermost last }
@@ -3737,26 +3758,6 @@ var
   end;
 
 
-  { v0.71: collect 'x is TFoo' guards into a set of 'x|TFoo' keys (both lowercased).
-    lhs must be a simple identifier; rhs is taken by source text (single token) so
-    this is independent of whether the grammar labels the type node identifier/typeref.
-    The operator is matched by TEXT ('is') to avoid depending on its node-kind name.
-    Backs unsafe-typecast-without-is: a hard cast TFoo(x) is suppressed when some
-    'x is TFoo' guard exists anywhere in the file (flat, file-scoped like TypeMap). }
-  { 2.5 LOOKSLIKECLASS25: start byte of the routine (defProc) enclosing N, 0 outside any routine. }
-  function EnclosingProcStart(const N: TTSNode): Cardinal;
-  begin
-    var Up: TTSNode:= N.Parent;
-    while (not Up.IsNull) and (Up.NodeType <> 'defProc') do Up:= Up.Parent;
-    Result:= if Up.IsNull then 0 else Up.StartByte;
-  end;
-
-  { 2.5 LOOKSLIKECLASS25: the guard-set key; a guard is only a guard inside the routine that holds it. }
-  function GuardKey(const N: TTSNode; const AX, AT: string): string;
-  begin
-    Result:= IntToStr(EnclosingProcStart(N)) + '|' + LowerCase(AX) + '|' + LowerCase(AT);
-  end;
-
   { 2.5 LOOKSLIKECLASS25: collect the names of the types the file declares (declType nodes). }
   procedure CollectFileTypes(const N: TTSNode);
   begin
@@ -3769,117 +3770,57 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectFileTypes(N.NamedChild(I));
   end;
 
-  procedure CollectGuards(const N: TTSNode);
-  var
-    I      : Integer;
-    Op, L, R: TTSNode;
-    RT     : string ;
+  { 2.18: the classes this file declares, lower case, each with its first ancestor, and the units it uses. }
+  procedure CollectFileClasses(const N: TTSNode);
   begin
     if N.IsNull then Exit;
-    if N.NodeType = 'exprBinary' then
+    if N.NodeType = 'moduleName' then FileUses:= FileUses + [Trim(NodeStr(N))]
+    else if N.NodeType = 'declType' then
     begin
-      Op:= N.ChildByField('operator');
-      if (not Op.IsNull) and SameText(Trim(NodeStr(Op)), 'is') then
-      begin
-        L:= N.ChildByField('lhs');
-        R:= N.ChildByField('rhs');
-        if (not L.IsNull) and (L.NodeType = 'identifier') and (not R.IsNull) then
-        begin
-          RT:= Trim(NodeStr(R));
-          if (RT <> '') and (not RT.Contains(' ')) then
-            Guards.AddOrSetValue(GuardKey(N, NodeStr(L), RT), 1);
-        end;
-      end;
+      var Body: TTSNode:= N.ChildByField('type');
+      if not Body.IsNull and (Body.NodeType <> 'declClass') and (Body.NamedChildCount > 0) then Body:= Body.NamedChild(0);
+      if Body.IsNull or (Body.NodeType <> 'declClass') or not StartsText('class', Trim(NodeStr(Body))) then Exit;
+      var Name: string:= LowerCase(Trim(NodeStr(N.ChildByField('name')))).Split(['<'])[0];
+      var Ancestor: string:= 'tobject';
+      for var I: Integer:= Integer(Body.NamedChildCount) - 1 downto 0 do
+        if Body.NamedChild(I).NodeType = 'typeref' then Ancestor:= LowerCase(Trim(NodeStr(Body.NamedChild(I)))).Split(['<'])[0];
+      { a forward declaration has no ancestor }
+      if not FileClasses.ContainsKey(Name) or (Ancestor <> 'tobject') then FileClasses.AddOrSetValue(Name, Ancestor.Substring(Ancestor.LastIndexOf('.') + 1).Trim);
+      Exit;
     end;
-    for I:= 0 to N.ChildCount - 1 do CollectGuards(N.Child(I));
+    for var I: Integer:= 0 to Integer(N.NamedChildCount) - 1 do CollectFileClasses(N.NamedChild(I));
   end;
 
-  { 2.5 ISNOTGUARD25: the early-exit guard 'if X is not T then Exit;' (also 'then raise ..',
-    'then Continue' / 'then Break', alone or as the last statement of a begin..end) proves X
-    is a T for every later statement of the same statement list. True when an earlier sibling
-    statement of the cast, or of an ancestor of the cast, is such a guard on the SAME X and the
-    SAME T and no assignment to X sits between the guard and the cast. A guard on another
-    variable or type, one whose then-branch can fall through, or an 'else' arm never counts. }
-  function IsNotGuarded(const ACast: TTSNode; const AX, AT: string): Boolean;
-  const
-    EXIT_WORDS: array[0..3] of string = ('exit', 'raise', 'continue', 'break');
-  var
-    Cond: TRegEx;
-
-    function Unwrap(const S: TTSNode): TTSNode;
-    begin
-      Result:= S;
-      while (not Result.IsNull) and (Result.NodeType = 'statement') and (Result.NamedChildCount = 1) do
-        Result:= Result.NamedChild(0);
-    end;
-
-    function LastStatement(const S: TTSNode): TTSNode;
-    begin
-      Result:= Unwrap(S);
-      while (not Result.IsNull) and MatchStr(Result.NodeType, ['block', 'statements']) do
-      begin
-        var Last: TTSNode:= Default(TTSNode);
-        for var K: Integer:= Result.NamedChildCount - 1 downto 0 do
-        begin
-          var C: string:= Result.NamedChild(K).NodeType;
-          if (Length(C) > 1) and (C[1] = 'k') and CharInSet(C[2], ['A'..'Z']) then Continue;
-          Last:= Unwrap(Result.NamedChild(K));
-          Break;
-        end;
-        Result:= Last;
-      end;
-    end;
-
-    function BranchLeaves(const AIf: TTSNode): Boolean;
-    begin
-      var L: TTSNode:= LastStatement(AIf.ChildByField('then'));
-      Result:= False;
-      if L.IsNull or MatchStr(L.NodeType, ['if', 'ifElse']) then Exit;
-      var Txt: string:= LowerCase(Trim(NodeStr(L)));
-      for var W: string in EXIT_WORDS do
-        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not IsNameChar(Txt[Length(W) + 1])) then
-          Exit(True);
-    end;
-
-    function NamesGuard(const AIf: TTSNode): Boolean;
-    begin
-      var M: TMatch:= Cond.Match(NodeStr(AIf.ChildByField('condition')));
-      Result:= M.Success and SameText(M.Groups[1].Value, AX) and SameText(M.Groups[2].Value, AT);
-    end;
-
-    function AssignsX(const N: TTSNode; AFrom, ATo: Cardinal): Boolean;
-    begin
-      Result:= False;
-      if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) then Exit;
-      if (N.NodeType = 'assignment') and (N.StartByte >= AFrom) and (N.StartByte < ATo)
-         and SameText(Trim(NodeStr(N.ChildByField('lhs'))), AX) then Exit(True);
-      for var K: Integer:= 0 to N.NamedChildCount - 1 do
-        if AssignsX(N.NamedChild(K), AFrom, ATo) then Exit(True);
-    end;
-
-  var
-    Child: TTSNode;
-    Up   : TTSNode;
+  { One of the classes every Delphi has, whose unit this file uses. }
+  function KnownClass(const AName: string): string;
   begin
-    Result:= False;
-    Cond:= TRegEx.Create('^\(*\s*(\w+)\s+is\s+not\s+([\w.]+)\s*\)*$', [roIgnoreCase]);
-    Child:= ACast;
-    Up   := ACast.Parent;
-    while not Up.IsNull do
+    Result:= TKnownClasses.Find(FileUses, AName, 0);
+  end;
+
+  function IsClassName(const AName: string): Boolean;
+  begin
+    Result:= FileClasses.ContainsKey(LowerCase(AName)) or (KnownClass(AName) <> '') or (CatOf(AName) = tcClass);
+  end;
+
+  { 2.18: can a cast of an AFrom to ATo find another object? Told from the classes this file declares, from the index and from the
+    classes every Delphi has; the shape of a name proves nothing. A class of this file is above no class of another unit, so a cast
+    to it fails unless AFrom descends from it here. AIsReceiver: `TFoo(X).Bar`, which no value type allows for an object. }
+  function CastCanFail(const AFrom, ATo: string; AIsReceiver: Boolean): Boolean;
+  begin
+    var Source: string:= LowerCase(Trim(AFrom));
+    if Source = 'tobject' then Exit(AIsReceiver or IsClassName(ATo));
+    if not IsClassName(ATo) or not IsClassName(Source) then Exit(False);
+    var Steps: Integer:= FileClasses.Count;
+    while FileClasses.ContainsKey(Source) and not SameText(Source, ATo) and (Steps >= 0) do
     begin
-      if MatchStr(Up.NodeType, ['block', 'statements']) then
-        for var K: Integer:= 0 to Up.NamedChildCount - 1 do
-        begin
-          var S: TTSNode:= Up.NamedChild(K);
-          if S.StartByte >= Child.StartByte then Break;
-          var G: TTSNode:= Unwrap(S);
-          if (G.NodeType = 'if') and NamesGuard(G) and BranchLeaves(G)
-             and not AssignsX(Up, G.EndByte, ACast.StartByte) then
-            Exit(True);
-        end;
-      Child:= Up;
-      Up   := Up.Parent;
+      Source:= FileClasses[Source];
+      Dec(Steps);
     end;
+    if SameText(Source, ATo) then Exit(False);
+    if FileClasses.ContainsKey(LowerCase(ATo)) or (Source = 'tobject') then Exit(True);
+    { both end in other units }
+    if (KnownClass(Source) <> '') and (KnownClass(ATo) <> '') then Exit(not TKnownClasses.IsBase(ATo));
+    Result:= ((AStore <> nil) and AStore.IsDescendantOf(ATo, Source, AFileId)) or ((ALibStore <> nil) and ALibStore.IsDescendantOf(ATo, Source, 0));
   end;
 
   { v0.74: collect same-file enum types -> member-name lists. A declType whose
@@ -4869,9 +4810,8 @@ var
             if (A0.NodeType = 'identifier') and LookupType(A0, T) then
             begin
               var Xn: string:= NodeStr(A0);
-              if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
-                 and not Guards.ContainsKey(GuardKey(N, Xn, Un))
-                 and not IsNotGuarded(N, Xn, Un)
+              if CastCanFail(T, Un, IsReceiver)
+                 and not Tests.Protects(N, Xn, Un, DescendsIn(FileClasses, AStore, ALibStore, AFileId))
                  and not IsOutArgument(N, Src, AStore, ALibStore, AFileId)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
@@ -5232,7 +5172,9 @@ begin
       if not AKeep(TA_RULE_IDS[R]) then Reported[R]:= TA_MAX_PER_RULE;
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
-  Guards  := TDictionary<string,Integer>.Create;
+  Tests   := nil;
+  FileClasses:= TDictionary<string,string>.Create;
+  FileUses:= nil;
   FileTypes:= TDictionary<string,Integer>.Create;
   EnumMems:= TDictionary<string,TStringList>.Create;
   Scopes  := TObjectList<TDictionary<string,string>>.Create(True);
@@ -5246,7 +5188,8 @@ begin
     begin
       CollectDeclTypes(PF.Tree.RootNode, Src, TypeMap, True); { inline `var X: T` too (Gitea #5) }
       CollectFileTypes(PF.Tree.RootNode);
-      CollectGuards(PF.Tree.RootNode);
+      CollectFileClasses(PF.Tree.RootNode);
+      Tests:= TClassTests.Create(PF.Tree.RootNode, Src);
       CollectEnums (PF.Tree.RootNode);
       CheckExpr    (PF.Tree.RootNode);
       if KeepDual then VisitProcsDualHandle(PF.Tree.RootNode); { v0.82 #4 first cut (OFF): interface-object-mixing }
@@ -5260,7 +5203,8 @@ begin
     Reader.Free;
     ScopeEnd.Free;
     Scopes.Free;
-    Guards.Free;
+    FileClasses.Free;
+    Tests.Free;
     FileTypes.Free;
     TypeMap.Free;
     Findings.Free;

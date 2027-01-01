@@ -447,6 +447,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.RenameUnit.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LeakProof.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ClassTests.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.FlowChecks.pas"/>
         <DCCReference Include="..\output\DRagLint.Output.Sarif.pas"/>
         <DCCReference Include="..\output\DRagLint.Output.ExitCode.pas"/>
