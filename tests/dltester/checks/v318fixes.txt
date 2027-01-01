@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV318DeleteCheck.AsciiFieldWithNumbers
+@TDLV318DeleteCheck.ComponentNameIsRefused
+	.ANSI form
+	.UTF-8 form
+@TDLV318DeleteCheck.FieldInAString
+	.ANSI form, UTF-8 unit
+	.UTF-8 form, ANSI unit
+	.UTF-8 form, UTF-8 unit
+	.UTF-8 form, UTF-8 unit without BOM
+TDLV318DeleteCheck.HardSpaceBehindTheName
+TDLV318DeleteCheck.NamedInTheForm
+TDLV318DeleteCheck.NotSureIsBlocked
+TDLV318DeleteCheck.UnusedIsOffered
+@TDLV318DeleteCheck.UsesOfAName
+	.ANSI unit
+	.UTF-8 unit
+	.UTF-8 unit without BOM

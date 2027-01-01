@@ -1,0 +1,12 @@
+unit DLT.Area.V318fixes;
+
+/// <summary>Area manifest "v318fixes": leftovers of 2.17 in the field repository, and automatic fixes proved on real code.</summary>
+
+interface
+
+implementation
+
+uses
+  DLT.V318fixes.DeleteCheck;
+
+end.

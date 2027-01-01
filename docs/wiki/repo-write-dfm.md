@@ -166,7 +166,9 @@ dataset; on a BDE dataset (TTable, TQuery, TStoredProc, TBDE*) under the project
 form or its unit still needs. "Needs" is wide: the component, or the field name as a word of any string of the DFM
 (`DataField`, `DataBinding.FieldName`, `KeyFields`, `LookupResultField`, `MasterFields`, `IndexFieldNames`, an
 expression or filter, a SQL parameter; captions and hints do not count), or as a word of a string in the unit that is a reference (an argument of `FieldByName` / `FindField` / `Locate` / `Lookup`, an expression walked whole (`Format(...)`, a concatenation, `DataSet['X']`, a unit constant given to `FieldByName`, 1.55), an index of `FieldValues[...]`, a value given to `Filter`, `IndexFieldNames`, `MasterFields`, `KeyFields`, `LookupKeyFields`, `LookupResultField`, `ListField`, `DataField`, `FieldName` or `Sort`, a `:parameter` of `SQL.Add` / `SQL.Text`; 1.55: a message or a log line that happens to have the word does not count). A control of
-another dataset that binds the same name counts too. A selection that deletes a field and also makes the form name it is
+another dataset that binds the same name counts too. Letters outside ASCII are compared as the code page of each file reads them, and a string
+written with character numbers (`'GR'#214'SSE'`) counts as its text (2.18). Where the code page of the form or of the unit is not known for
+certain, a name that differs only in such letters blocks the removal too. A selection that deletes a field and also makes the form name it is
 refused (exit 2). Other forms and units are not searched.
 
 **Safety.** Every byte outside a change stays the same: encoding, line ends, indentation, hand formatting. A
