@@ -1,18 +1,21 @@
 {
   "id": "own-class-member-count",
   "title": "A class has more than 60 members",
-  "description": "Sample. Methods, fields and properties count; the number is in the HAVING line.",
+  "description": "Sample. Methods, fields and properties count; the number is in the HAVING line. A property counts once together with its accessors and its field F<name>; a property that is only published again does not count.",
   "severity": "info",
   "category": "structure",
   "enabled": false,
   "message": "{symbol} has {members} members",
-  "needs": { "tables": ["symbols", "files"] },
+  "needs": { "tables": ["symbols", "files", "refs"] },
   "sql": [
     "SELECT f.path AS file, c.start_line AS line, c.start_col AS col, c.name AS symbol, count(*) AS members",
     "FROM symbols c",
     "JOIN symbols m ON m.parent_id = c.id AND m.kind IN ('method', 'constructor', 'destructor', 'field', 'property')",
     "JOIN files f ON f.id = c.file_id",
     "WHERE c.kind = 'class'",
+    "AND NOT (m.kind = 'property' AND ifnull(m.prop_access, '') = '')",
+    "AND NOT (m.kind IN ('method', 'field') AND EXISTS (SELECT 1 FROM refs r WHERE r.symbol_id = m.id AND r.kind = 'property-spec'))",
+    "AND NOT (m.kind = 'field' AND EXISTS (SELECT 1 FROM symbols p WHERE p.parent_id = c.id AND p.kind = 'property' AND lower(m.name) = 'f' || lower(p.name)))",
     "GROUP BY c.id",
     "HAVING count(*) > 60",
     "ORDER BY members DESC"

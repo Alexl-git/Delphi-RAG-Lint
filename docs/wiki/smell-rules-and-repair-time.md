@@ -31,7 +31,11 @@ Silent since 2.7, each only when code other than the heir's own declaration name
 * an interface whose one direct implementor has descendants: they implement it too, so there are several;
 * an interface whose one implementor is a `TInterfacedObject` of the same unit: it is there for the reference count, and inlining it would mean freeing the object by hand.
 
-Still reported: an exception base that is neither raised nor caught, an interface nothing holds (also when its implementor has descendants), an interface declared in another unit than its implementor, and one whose implementor is not reference-counted.
+Silent since 2.18:
+* a class whose one heir is an empty class of another unit that code only casts to, `TPartAccess = class(TPart);` with `TPartAccess(APart).Hidden`: the heir is there to reach a protected method. The test units that `repo gen-orm-tests` writes hold one for each table;
+* a class `TCustomBox` whose one heir `TBox` publishes its properties: the usual form of a component that others may derive from.
+
+Still reported: a base whose empty heir is created, asked for with `is`, passed as a class or named by the head of a routine, a `TCustomBox` whose heir publishes nothing, an exception base that is neither raised nor caught, an interface nothing holds (also when its implementor has descendants), an interface declared in another unit than its implementor, and one whose implementor is not reference-counted.
 
 A second heir in another project (2.10): the test double of an interface usually lives in the test program, which has its own
 index. Name that index and the interface is not reported:
