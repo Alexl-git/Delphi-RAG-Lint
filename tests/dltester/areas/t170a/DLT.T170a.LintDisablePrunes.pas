@@ -51,7 +51,10 @@ uses
 
 const
   MaxRatio = 0.25;
+  { The big fixture starts at BigLines and is doubled until the unflagged run spends MeasurableS in both compared phases: a fast
+    PC gets more work to time instead of a lower floor. MaxBigLines ends the doubling; the two CONTROL checks then report it. }
   BigLines = 2500;
+  MaxBigLines = 40000;
   DupProcs = 450;
   MeasurableS = 0.5;
   CloneMinS = 0.2;
@@ -153,34 +156,39 @@ begin
   Result:= FloatToStr(RoundTo(pValue, -3), TFormatSettings.Invariant);  // dl:ok magic-literal@3d7b -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
 end;
 
+{ The run_lsp_loose_open_scaling_guard.ps1 shape at pLines lines: one large const array and one long routine. }
+procedure WriteBigUnit(const pPath: string; pLines: Integer);
+begin
+  var NA: Integer:= pLines div 4;  // dl:ok magic-literal@aa29 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
+  var NB: Integer:= pLines - NA;
+  var SB: TStringBuilder:= TStringBuilder.Create;
+  try
+    SB.Append('unit uBig;'#13#10#13#10'interface'#13#10#13#10'const'#13#10'  CBig: array[0..' + IntToStr(NA - 1) + '] of Integer = ('#13#10);
+    for var I: Integer:= 0 to NA - 2 do
+      SB.Append('    ' + IntToStr(I) + ','#13#10);
+    SB.Append('    ' + IntToStr(NA - 1) + ');'#13#10#13#10'procedure Big;'#13#10#13#10'implementation'#13#10#13#10'procedure Big;'#13#10'var'#13#10'  X: Integer;'#13#10 +
+      '  P: PChar;'#13#10'begin'#13#10'  X := 0;'#13#10);
+    for var I: Integer:= 0 to NB - 1 do
+      SB.Append('  X := X + ' + IntToStr(I) + '; // step'#13#10);
+    SB.Append('  P := P + 1;'#13#10'end;'#13#10#13#10'end.'#13#10);
+    TFile.WriteAllText(pPath, SB.ToString, TEncoding.ASCII);
+  finally
+    SB.Free;
+  end;
+end;
+
 procedure TDLT170aLintDisablePrunesTest.SetupFixture;
 begin
   FRec:= TS8Rec.Create('T1DisablePrunesCheck');
   var Work: string:= TDLWorkDir.New('disableprune');
   var Exe: string:= TT3.Exe;
   try
-    // Fixture 1: the run_lsp_loose_open_scaling_guard.ps1 shape at 2500 lines.
+    // Fixture 1: the run_lsp_loose_open_scaling_guard.ps1 shape (size: see BigLines).
     var Big: string:= TPath.Combine(Work, 'uBig.pas');
-    var NA: Integer:= BigLines div 4;  // dl:ok magic-literal@aa29 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
-    var NB: Integer:= BigLines - NA;
-    var SB: TStringBuilder:= TStringBuilder.Create;
-    try
-      SB.Append('unit uBig;'#13#10#13#10'interface'#13#10#13#10'const'#13#10'  CBig: array[0..' + IntToStr(NA - 1) + '] of Integer = ('#13#10);
-      for var I: Integer:= 0 to NA - 2 do
-        SB.Append('    ' + IntToStr(I) + ','#13#10);
-      SB.Append('    ' + IntToStr(NA - 1) + ');'#13#10#13#10'procedure Big;'#13#10#13#10'implementation'#13#10#13#10'procedure Big;'#13#10'var'#13#10'  X: Integer;'#13#10 +
-        '  P: PChar;'#13#10'begin'#13#10'  X := 0;'#13#10);
-      for var I: Integer:= 0 to NB - 1 do
-        SB.Append('  X := X + ' + IntToStr(I) + '; // step'#13#10);
-      SB.Append('  P := P + 1;'#13#10'end;'#13#10#13#10'end.'#13#10);
-      TFile.WriteAllText(Big, SB.ToString, TEncoding.ASCII);
-    finally
-      SB.Free;
-    end;
 
     // Fixture 2: distinct copies of one routine body -> duplicate-code findings.
     var Dup: string:= TPath.Combine(Work, 'uDup.pas');
-    SB:= TStringBuilder.Create;
+    var SB: TStringBuilder:= TStringBuilder.Create;
     try
       SB.Append('unit uDup;'#13#10#13#10'interface'#13#10#13#10'implementation'#13#10#13#10);
       for var K: Integer:= 0 to DupProcs - 1 do
@@ -215,7 +223,16 @@ begin
     end;
     FRec.Add('CONTROL: rules --json lists default-on rules', Length(On) > MinDefaultOnRules, 'count=' + IntToStr(Length(On)));
 
-    var Base: TLintRun:= ProfiledLint(Exe, Work, ['lint', Big, '--json']);
+    var Lines: Integer:= BigLines;
+    var Base: TLintRun;
+    repeat
+      WriteBigUnit(Big, Lines);
+      Base:= ProfiledLint(Exe, Work, ['lint', Big, '--json']);
+      if ((Base.Time('scm-rules') >= MeasurableS) and (BuiltinOf(Base) >= MeasurableS)) or (Lines >= MaxBigLines) then
+        Break;
+      Base.Phase.Free;
+      Lines:= Lines * 2;
+    until False;
     var BasePchar: Integer:= Base.Count('pchar-arithmetic');
     FRec.Add('CONTROL: the unflagged run reports findings', Length(Base.Rules) > 0, 'count=' + IntToStr(Length(Base.Rules)));
     FRec.Add('CONTROL: the unflagged run reports pchar-arithmetic', BasePchar > 0, 'count=' + IntToStr(BasePchar));
@@ -240,12 +257,12 @@ begin
     FRec.Add('CONTROL: the profile times the type-oracle lookup apart (scm-oracle)',
       Base.Phase.ContainsKey('scm-oracle') and All.Phase.ContainsKey('scm-oracle') and All.Phase.ContainsKey('file-setup'),
       'phases=' + string.Join(',', Base.Phase.Keys.ToArray));
-    FRec.Add('CONTROL: the unflagged run spends measurable time in scm-rules', BScm >= MeasurableS, 'scm-rules=' + Fmt(BScm) + ' s');
+    FRec.Add('CONTROL: the unflagged run spends measurable time in scm-rules', BScm >= MeasurableS, 'scm-rules=' + Fmt(BScm) + ' s, lines=' + IntToStr(Lines));
     FRec.Add('--disable <every rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)', AScm < BScm * MaxRatio,
       'disabled=' + Fmt(AScm) + ' s unflagged=' + Fmt(BScm) + ' s');
     var BBi: Double:= BuiltinOf(Base);
     var ABi: Double:= BuiltinOf(Nothing);
-    FRec.Add('CONTROL: the unflagged run spends measurable time in the built-in checkers', BBi >= MeasurableS, 'builtin=' + Fmt(BBi) + ' s');
+    FRec.Add('CONTROL: the unflagged run spends measurable time in the built-in checkers', BBi >= MeasurableS, 'builtin=' + Fmt(BBi) + ' s, lines=' + IntToStr(Lines));
     FRec.Add('--disable <every default-on rule> skips the built-in checkers (under 0.25 x the unflagged built-in phases)', ABi < BBi * MaxRatio,
       'disabled=' + Fmt(ABi) + ' s unflagged=' + Fmt(BBi) + ' s');
 
