@@ -68,7 +68,7 @@ begin
   FWork:= TDLWorkDir.New('v319flags');
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'One.pas'), 'unit One;'#13#10'interface'#13#10'type'#13#10'  TOne = class end;'#13#10'implementation'#13#10'end.'#13#10);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'P.dpr'), 'program P;'#13#10'uses One in ''One.pas'';'#13#10'begin'#13#10'end.'#13#10);
-  var Indexed:= TDLEngine.Run(['index'] + PROJECT, FWork);
+  var Indexed:= TDLEngine.Run('index'.Split([' ']) + PROJECT, FWork);
   Assert.AreEqual(0, Indexed.ExitCode, Indexed.Both);
 end;
 
