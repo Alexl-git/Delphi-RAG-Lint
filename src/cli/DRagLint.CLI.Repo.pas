@@ -516,6 +516,36 @@ begin
       end;
 end;
 
+{ v240 ORMGEN24: '@unit:X' asks whether an index knows unit X at all (OrmRefreshUses removes only such a unit); '' = none does }
+function IndexedUnitName(const pStores: TArray<ISymbolStore>; const pName: string): string;
+begin
+  Result:= '';
+  for var St: ISymbolStore in pStores do
+    for var S: TSymbol in St.FindSymbolsByExactName(pName) do
+      if S.Kind = skUnit then
+        Exit(S.Name);
+end;
+
+{ 2.6 ORMRESID26: every unit that declares pName outside its implementation part, with commas between them }
+function DeclaringUnits(const pStores: TArray<ISymbolStore>; const pName: string): string;
+begin
+  var Units: TArray<string>:= nil;
+  for var St: ISymbolStore in pStores do
+    for var H: TOrmSymbolHit in HitsOf(St, pName) do
+      if (H.AtUnitLevel or H.UnscopedEnumValue) and not H.InImplementation and not MatchText(H.UnitName, Units) then
+        Units:= Units + [H.UnitName];
+  Result:= string.Join(',', Units);
+end;
+
+{ The unit the first index that can decide gives for pSymbol; '' = none can }
+function PickedUnit(const pStores: TArray<ISymbolStore>; const pSymbol: string): string;
+begin
+  for var St: ISymbolStore in pStores do
+    if OrmPickUnit(pSymbol, HitsOf(St, pSymbol), Result) then
+      Exit;
+  Result:= '';
+end;
+
 type
   { 2.6 ORMRESID26: the answers a resolver gave in this run; an interface, so it lives as long as the closure that holds it }
   IResolverAnswers = interface
@@ -584,38 +614,16 @@ begin
     Exit;
   Ask:= function(const pSymbol: string): string
     begin
-      Result:= '';
-      { v240 ORMGEN24: '@unit:X' asks whether an index knows unit X at all (OrmRefreshUses removes only such a unit) }
       if pSymbol.StartsWith(ORM_UNIT_QUERY, True) then
-      begin
-        var UnitName: string:= pSymbol.Substring(Length(ORM_UNIT_QUERY));
-        for var St: ISymbolStore in Stores do
-        begin
-          for var S: TSymbol in St.FindSymbolsByExactName(UnitName) do
-          begin
-            if S.Kind = skUnit then
-              Exit(S.Name);
-          end;
-        end;
-        Exit;
-      end;
-      if pSymbol.StartsWith(ORM_UNIT_FILE_QUERY, True) then
-        Exit(UnitFileOf(Stores, pSymbol.Substring(Length(ORM_UNIT_FILE_QUERY))));
-      if pSymbol.StartsWith(ORM_UNIT_START_QUERY, True) then
-        Exit(UnitWithStartCode(Stores, pSymbol.Substring(Length(ORM_UNIT_START_QUERY))));
-      if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
-      begin
-        var Units: TArray<string>:= nil;
-        for var St: ISymbolStore in Stores do
-          for var H: TOrmSymbolHit in HitsOf(St, pSymbol.Substring(Length(ORM_UNITS_QUERY))) do
-            if (H.AtUnitLevel or H.UnscopedEnumValue) and not H.InImplementation and not MatchText(H.UnitName, Units) then
-              Units:= Units + [H.UnitName];
-        Exit(string.Join(',', Units));
-      end;
-      for var St: ISymbolStore in Stores do
-        if OrmPickUnit(pSymbol, HitsOf(St, pSymbol), Result) then
-          Exit;
-      Result:= '';
+        Result:= IndexedUnitName(Stores, pSymbol.Substring(Length(ORM_UNIT_QUERY)))
+      else if pSymbol.StartsWith(ORM_UNIT_FILE_QUERY, True) then
+        Result:= UnitFileOf(Stores, pSymbol.Substring(Length(ORM_UNIT_FILE_QUERY)))
+      else if pSymbol.StartsWith(ORM_UNIT_START_QUERY, True) then
+        Result:= UnitWithStartCode(Stores, pSymbol.Substring(Length(ORM_UNIT_START_QUERY)))
+      else if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
+        Result:= DeclaringUnits(Stores, pSymbol.Substring(Length(ORM_UNITS_QUERY)))
+      else
+        Result:= PickedUnit(Stores, pSymbol);
     end;
   Answers:= TResolverAnswers.Create;
   Result:= function(const pSymbol: string): string
