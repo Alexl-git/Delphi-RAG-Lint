@@ -33,7 +33,7 @@ type
     [Test] procedure KilledRun_KeepsTheOldOnes;
     /// <summary>The database refuses a row in the middle: the same.</summary>
     [Test] procedure BrokenWrite_KeepsTheOldOnes;
-    /// <summary>A unit does not compile: its error is stored, the other unit keeps its old finding.</summary>
+    /// <summary>The first unit does not compile: its error is stored, the unit the compiler did not come to keeps its old finding.</summary>
     [Test] procedure FailedCompile_KeepsTheOtherFiles;
   end;
 
@@ -180,13 +180,13 @@ end;
 
 procedure TDLTV320FindingsTest.FailedCompile_KeepsTheOtherFiles;
 begin
-  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'src\UB.pas'), Format(UNIT_TEXT, ['UB']).Replace('begin end;', 'begin Nowhere; end;'));
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'src\UA.pas'), Format(UNIT_TEXT, ['UA']).Replace('begin end;', 'begin Nowhere; end;'));
   var Ran: TDLProcResult:= TT4eDcc.GatedRun(TT3.Exe, Words, FWork);
   Assert.AreEqual(1, Ran.ExitCode, Ran.Both);
-  Assert.AreEqual(1, Count('SELECT count(*) FROM compiler_findings c JOIN files f ON f.id = c.file_id WHERE f.path LIKE ''%UB.pas'' AND c.code = ''E2003'''), 'the error is stored');
-  Assert.AreEqual(0, Count(OLD_ONES + ' AND raw_path LIKE ''%UB.pas'''), 'the unit with the error has only its new findings');
+  Assert.AreEqual(1, Count('SELECT count(*) FROM compiler_findings c JOIN files f ON f.id = c.file_id WHERE f.path LIKE ''%UA.pas'' AND c.code = ''E2003'''), 'the error is stored');
+  Assert.AreEqual(0, Count(OLD_ONES + ' AND raw_path LIKE ''%UA.pas'''), 'the unit with the error has only its new findings');
   Assert.AreEqual(0, Count(STAMPED), 'stays stale');
-  Assert.AreEqual(1, Count('SELECT count(DISTINCT file_id) FROM compiler_findings WHERE raw_path LIKE ''%UA.pas'''), 'the other unit still has a finding: the old one, or its hint of this compile');
+  Assert.AreEqual(1, Count(OLD_ONES + ' AND raw_path LIKE ''%UB.pas'''), 'the other unit keeps its old finding');
 end;
 
 initialization
