@@ -234,12 +234,19 @@ begin
   inherited;
 end;
 
+{ Hex = '0123456789ABCDEF': the digits a number is written with. Under another name they can be a key. }
+function IsHexDigits(const pRow: TUserText): Boolean;
+begin
+  Result:= (pRow.Kind in [tkConst, tkLiteral]) and TRegEx.IsMatch(pRow.Prop, '(?i)^c?_?hex_?(digits?|chars?)?$') and
+    TRegEx.IsMatch(pRow.Text, '^0123456789(ABCDEF|abcdef)[ >]*$');
+end;
+
 procedure TTextList.Add(const pText: TUserText);
 begin
   if pText.Text = '' then
     Exit;
   var Row:= pText;
-  if (Row.NoText = SECRET_REASON) or FSecrets.IsSecret(Row.Text, Row.NoText = '') then
+  if (Row.NoText = SECRET_REASON) or not IsHexDigits(Row) and FSecrets.IsSecret(Row.Text, Row.NoText = '') then
   begin
     Row.Text:= MASKED_VALUE;
     Row.Key:= Row.Key.Replace(TextHash(pText.Text), TextHash(MASKED_VALUE));

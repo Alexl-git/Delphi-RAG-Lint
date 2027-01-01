@@ -411,7 +411,8 @@ begin
   Piece(pNode, Join);
   Emit(Join, pGoal, pKind, if pKind = tkLiteral then FScope.Name else pOwner, pProp, pItem);
   { Format('Password=%s', ['x']) }
-  var IsPair:= TRegEx.IsMatch(Join.Bare, '(?i)(password|passwd|pwd|passwort|secret|token|key)"?\s*[=:]');
+  { a number behind LAST_KEY= is no text }
+  var IsPair:= TRegEx.IsMatch(Join.Bare, '(?i)((password|passwd|pwd|passwort|secret|token)"?\s*[=:]|key"?\s*[=:](?!\s*%[-\d:.*]*[dux]))');
   for var Part in Join.Rest do
     ReadSecret(Part, pGoal, FIsSecret or IsPair);
 end;
@@ -911,7 +912,7 @@ end;
 function IsCode(const pText: string): Boolean;
 begin
   var Text:= pText.Trim;
-  Result:= TRegEx.IsMatch(Text, '^</?[A-Za-z!?][^>]*>?$|^(--?|/)[a-z][\w-]*([ =].*)?$|:=|^\w+=\S*$|^[\[{]"|^\\\w|^\(\?|^&#?\w+;$|^<[!?]|^[a-z-]+/[a-z-]+$');
+  Result:= TRegEx.IsMatch(Text, '^</?[A-Za-z!?][^>]*>?$|^(--?|/)[a-z][\w-]*([ =].*)?$|:=|^\w+=\S*$|^[\[{]"|^\\\w|^\(\?|^&#?\w+;$|^<[!?]|^[a-z-]+/[a-z-]+$|^0123456789');
 end;
 
 { `Monday` and `Open...` can be a text, `abc`, `USD`, `x` in an unknown place mostly are none. }
@@ -1002,13 +1003,19 @@ begin
     Result:= ReasonOfUnknown(pFound);
 end;
 
+{ `JAN|JANUARY|ENERO` in an array Tokens: the words a parser knows, which it copies into a Token }
+function IsWordOfParser(const pFound: TFoundText): Boolean;
+begin
+  Result:= (pFound.Row.Kind = tkConst) and SameText(pFound.Row.Prop, 'Tokens[]') and TRegEx.IsMatch(pFound.Bare, '^[A-Za-z]+(\|[A-Za-z]+)+$');
+end;
+
 { Is it a word that is given to something that holds a password, at once or over a constant, a variable or a parameter? }
 function IsSecretWord(const pFound: TFoundText; const pGoal: TTextEnd; pWays: TTextWays): Boolean;
 const
   MOST_STEPS = 3; { a longer way can go through two things of one name }
 begin
   Result:= (pFound.Row.Kind <> tkResourceString) and CanBeSecret(pFound.Bare) and
-    (pFound.IsSecret or pWays.ComesTo(pFound.Goal, SECRET_REASON, if pGoal.Kind = teShown then 1 else MOST_STEPS));
+    (pFound.IsSecret or not IsWordOfParser(pFound) and pWays.ComesTo(pFound.Goal, SECRET_REASON, if pGoal.Kind = teShown then 1 else MOST_STEPS));
 end;
 
 { Numbers the texts without a name: the hash in the key changes with the text, the number does not. The texts of an array have theirs. }
