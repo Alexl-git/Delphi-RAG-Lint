@@ -23038,6 +23038,14 @@
       "about": "repo setup-like: gives one dataset and its grid the fields, captions, events, calculated fields and columns of another one, as one plan with undo"
     },
     {
+      "path": "drag-lint > Field Repository > Suggest Formats and Alignment by Domain...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-suggest-by-domain",
+      "title": "Field repository: suggest formats and alignment from the domain",
+      "about": "repo suggest-by-domain: suggests format and alignment for fields that have none, from the fields of the same database domain"
+    },
+    {
       "path": "drag-lint > Field Repository > Suggest Captions and Widths by Column Name...",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",

@@ -1,9 +1,9 @@
 unit DLT.T5cs4.V152TtideMenu;
 
-/// <summary>Twin of tests\plugin\run_v152_TTIDE_menu.ps1: the Field Repository submenu -- 21 TTIDE rows under "Field
+/// <summary>Twin of tests\plugin\run_v152_TTIDE_menu.ps1: the Field Repository submenu -- 22 TTIDE rows under "Field
 /// Repository", the six 1.52 items visible, every row off shows none, the generator / dry-run / command-line helpers, and the six
 /// FULL ide-menu paths of features\entries\field-repository.json.</summary>
-/// <remarks>71 tests: the 54 checks of the runner's generated FieldRepoMenuCheck.dpr and 7 of 2.14, 4 of 2.16 (linked in-process: Cmd152 + Cmd.FieldRepo,
+/// <remarks>78 tests: the 54 checks of the runner's generated FieldRepoMenuCheck.dpr and 7 of 2.14, 4 of 2.16, 7 of 2.20 (linked in-process: Cmd152 + Cmd.FieldRepo,
 /// whose ToolsAPI half sits behind {$IFNDEF CONSOLE}; DLTester builds with -CC; the TTIDE rows are filtered from the process-global
 /// table, as the program does) and the runner's 6 entry-path checks. Category t5cs4.</remarks>
 
@@ -43,11 +43,13 @@ uses
   DragLint.Plugin.Cmd.FieldRepo;
 
 const
-  CHECKS = 71;
-  TTIDE_ROWS = 21;
+  CHECKS = 78;
+  TTIDE_ROWS = 22;
   SUMMARY_CAP = 10;
   SUMMARY_SMALL_CAP = 2;
   ENTRY = 'features\entries\field-repository.json';
+  DOMAIN_ENTRY = 'features\entries\repo-suggest-by-domain.json';
+  DOMAIN_CAPTION = 'Suggest Formats and Alignment by Domain...';
   SHOWN: array[0..5] of string = ('Open Field Repository Editor...', 'Refresh Schema from Database...', 'FDMemTable from CSV...',
     'Generate / Update ORM Source...', 'Generate DataService Units...', 'Param Array Assistant...');
 
@@ -75,7 +77,7 @@ begin
     SetLength(lMine, 0);
     for lCmd in lTable do
       if lCmd.OwnerLane = 'TTIDE' then lMine:= lMine + [lCmd];
-    Check(Length(lMine) = TTIDE_ROWS, 'twenty-one rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows, two 1.61 gen rows, one 1.62 lookup-source row, one 2.14 setup-like row, one 2.14 suggest-by-name row, one 2.14 preview-change row, two 2.16 field event rows), got ' + IntToStr(Length(lMine)));
+    Check(Length(lMine) = TTIDE_ROWS, 'twenty-two rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows, two 1.61 gen rows, one 1.62 lookup-source row, one 2.14 setup-like row, one 2.14 suggest-by-name row, one 2.14 preview-change row, two 2.16 field event rows, one 2.20 suggest-by-domain row), got ' + IntToStr(Length(lMine)));
     for lCmd in lMine do Check(lCmd.ParentPath = 'Field Repository', lCmd.Id + ' parent path');
     lRoot:= Fixture;
     try
@@ -115,6 +117,10 @@ begin
     Check(FieldRepoCommandLine('e.exe', 'info', 'a.dproj', '') = '"e.exe" repo info --project "a.dproj"', 'command line without extra');
     { masked input: the VCL InputQuery masks the edit when the prompt starts with #31 }
     Check(MaskedPrompt('Pw:') = #31 + 'Pw:', 'MaskedPrompt prefixes #31');
+    { 2.20: what the two suggest rows ask }
+    Check(FieldRepoSuggestArgs(True, ' ORDERS, "RET" ') = '--table "ORDERS,RET" --all', 'domain with tables: ' + FieldRepoSuggestArgs(True, ' ORDERS, "RET" '));
+    Check(FieldRepoSuggestArgs(True, ' ') = '', 'domain without tables: ' + FieldRepoSuggestArgs(True, ' '));
+    Check((FieldRepoSuggestArgs(False, '') = '--offers-only') and (FieldRepoSuggestArgs(False, 'A') = '--table "A"'), 'by name as before');
     { 2.14: the index of the project goes to the engine, else "uses clauses not cleaned: no index (--db)" }
     Check(FieldRepoIndexArgs('C:\p q\a.sqlite', 'L.sqlite') = '--db "C:\p q\a.sqlite" --library-db "L.sqlite"', 'index args: ' + FieldRepoIndexArgs('C:\p q\a.sqlite', 'L.sqlite'));  // dl:ok hardcoded-absolute-path -- fixture path, never opened on disk
     Check(FieldRepoIndexArgs('a.sqlite', '') = '--db "a.sqlite"', 'index args without a library: ' + FieldRepoIndexArgs('a.sqlite', ''));
@@ -140,6 +146,12 @@ begin
     var Paths: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-menu', 'path', '');
     for var C: string in SHOWN do
       Check(S4Has(Paths, 'drag-lint > Field Repository > ' + C), 'entry lacks ide-menu path ''drag-lint > Field Repository > ' + C + '''');
+    { 2.20: the row of repo suggest-by-domain, its entry and its caption }
+    Check(S4Has(S4EntrySurfaces(DOMAIN_ENTRY, 'ide-menu', 'path', ''), 'drag-lint > Field Repository > ' + DOMAIN_CAPTION), 'the entry of suggest-by-domain names the menu item');
+    var HasRow: Boolean:= False;
+    for var Row: TCmd152Command in Cmd152Table do
+      HasRow:= HasRow or (Row.Visible and (Row.Id = 'field-repository-22-suggest-by-domain') and (Row.Caption = DOMAIN_CAPTION));
+    Check(HasRow, 'a visible row for suggest-by-domain');
   finally
     GS3Rec:= nil;
   end;

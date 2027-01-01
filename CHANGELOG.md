@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### RAD Studio
+- **New menu item Field Repository > Suggest Formats and Alignment by Domain...** runs `repo suggest-by-domain`: give the tables, check the values you want, apply.
+
 ## v2.19.0 -- unreleased
 
 ### Field repository

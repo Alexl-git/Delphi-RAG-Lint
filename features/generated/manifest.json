@@ -45872,6 +45872,11 @@
           ],
           "helpOrder": 123,
           "help": ["  drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--all] [--select <id file> [--apply]] [--dry-run] [--json]   (2.18; a display format, edit format and alignment for fields that have none, from the other fields of the same database domain; a value is offered when at least two fields of the domain have the property, at least 80 % of them have this value and at least half of the domain's fields have one, only offered values are printed, with one line per reason for the rest, --all prints every value; a value a field has is never changed; --select, --apply and the # plan line as repo suggest-by-name; DL_FIELD_PROVENANCE keeps the source (ORIGIN_KIND domain); a text backup first; repo suggest-by-domain --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Field Repository > Suggest Formats and Alignment by Domain...",
+          "steps": ["Open the project; the field repository belongs to it", "Choose drag-lint > Field Repository > Suggest Formats and Alignment by Domain...", "Give the tables to fill, or leave the field empty for every table; then only the offered values are listed", "Check the values you want: nothing is checked at the start, and Check all takes the offered ones only", "Press Apply (repo suggest-by-domain --select); repo suggest-by-domain --undo takes the run back"]
         }
       ],
       "audience": "both",
