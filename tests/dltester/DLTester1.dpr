@@ -1569,6 +1569,8 @@ uses
   DLT.V318rules.Globals in 'areas\v318rules\DLT.V318rules.Globals.pas',
   DLT.Area.V318right in 'areas\v318right\DLT.Area.V318right.pas',
   DLT.V318right.Rules in 'areas\v318right\DLT.V318right.Rules.pas',
+  DLT.Area.V319fixes in 'areas\v319fixes\DLT.Area.V319fixes.pas',
+  DLT.V319fixes.Slashes in 'areas\v319fixes\DLT.V319fixes.Slashes.pas',
   DLT.Area.V318fixes in 'areas\v318fixes\DLT.Area.V318fixes.pas',
   DLT.V318fixes.DeleteCheck in 'areas\v318fixes\DLT.V318fixes.DeleteCheck.pas',
   DLT.V318fixes.EventWords in 'areas\v318fixes\DLT.V318fixes.EventWords.pas',

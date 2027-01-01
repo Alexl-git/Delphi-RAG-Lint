@@ -1062,7 +1062,7 @@ begin
       Result.LibraryDbs[High(Result.LibraryDbs)]:= NativePath(ParamStr(i));
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end  // dl:ok multiple-statements-per-line@09d8 -- REVIEWED 2026-12-25 INT28: one line per option, as the options around it
-    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end  // dl:ok multiple-statements-per-line@57d7 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
+    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= NativeIfPath(FileFromArgs(ParamStr, ParamCount, i)); end  // dl:ok multiple-statements-per-line@57d7 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
     else if (A = '--names'     ) and (i < ParamCount) then
     begin
       Inc(i);
@@ -1955,7 +1955,7 @@ begin
     else if (A = '--add-project') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.AddProjectNames:= Result.AddProjectNames + [ParamStr(i)];
+      Result.AddProjectNames:= Result.AddProjectNames + [NativeIfPath(ParamStr(i))];
     end
     else if (A = '--shadow') and (i < ParamCount) then
     begin
@@ -2027,7 +2027,7 @@ begin
       Writeln(ErrOutput, Format('drag-lint: warning: allow ignored the extra argument "%s". A value with spaces or commas ' +
         'must reach the engine as ONE argument: quote it (--reason "a, b, c"); in PowerShell pass it as a single array element.', [A]))
     else if (Result.Command = 'workspace') and (Result.SubCommand = 'add') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
-    else if (A = '--dir') and (i < ParamCount) then begin Inc(i); Result.Path:= ParamStr(i); Result.PathFromConfig:= False; end  // dl:ok multiple-statements-per-line@a652 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; W5-C adds the config-flag reset to it
+    else if (A = '--dir') and (i < ParamCount) then begin Inc(i); Result.Path:= NativeIfPath(ParamStr(i)); Result.PathFromConfig:= False; end  // dl:ok multiple-statements-per-line@a652 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; W5-C adds the config-flag reset to it
     else if (A = '--parent-pid') and (i < ParamCount) then
     begin
       Inc(i);
@@ -2123,17 +2123,18 @@ begin
     else if (A = '--unit') and (i < ParamCount) then
     begin
       Inc(i);
+      var Named: string:= NativeIfPath(ParamStr(i));
       if (Result.Command = 'document') or (Result.Command = 'document-all') then
       begin
-        if (Result.DocUnit <> '') and (not SameText(Result.DocUnit, ParamStr(i))) and (Result.DocUnitConflict = '') then
-          Result.DocUnitConflict:= Result.DocUnit + ', ' + ParamStr(i);
-        Result.DocUnit:= ParamStr(i);
+        if (Result.DocUnit <> '') and (not SameText(Result.DocUnit, Named)) and (Result.DocUnitConflict = '') then
+          Result.DocUnitConflict:= Result.DocUnit + ', ' + Named;
+        Result.DocUnit:= Named;
       end
-      else if Result.Command = 'query' then Result.UnitName:= ParamStr(i)
+      else if Result.Command = 'query' then Result.UnitName:= Named
       else
       begin
-        Result.GhostUnit   := ParamStr(i);
-        Result.ConvertUnits:= Result.ConvertUnits + [ParamStr(i)];
+        Result.GhostUnit   := Named;
+        Result.ConvertUnits:= Result.ConvertUnits + [Named];
       end;
     end
     // AutoDocument batch: --stubs opt-in (flips the facts-only default for
@@ -2284,7 +2285,7 @@ begin
     else if (A = '--scope') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.DocForgetScope:= ParamStr(i);
+      Result.DocForgetScope:= NativeIfPath(ParamStr(i));
     end
     else if (A = '--rename') and (i < ParamCount) then
     begin
@@ -2452,7 +2453,7 @@ begin
         + (if (Result.InFile <> '') and not TFile.Exists(Result.InFile) then ', and there is no file ' + Result.InFile + ' (a name with a blank needs quotes)' else ''))
     else if ((Result.Path = '') or Result.PathFromConfig) and (not A.StartsWith('--')) then
     begin
-      Result.Path          := A;
+      Result.Path          := NativeIfPath(A);
       Result.PathFromConfig:= False;
     end
     { 1.52 TTGEN: repo gen-orm / update-orm / gen-dataservice read these values with ParamStr (CLI.Repo) }
