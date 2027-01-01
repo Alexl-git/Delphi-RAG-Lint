@@ -1,7 +1,7 @@
 unit DLT.V318rules.Cyclomatic;
 
 /// <summary>2.18 RULES318: a group of one-statement arms is one decision for the limit of cyclomatic-complexity.</summary>
-/// <remarks>Each test writes one routine with ARMS arms, more than the limit of 30. Category v318rules.</remarks>
+/// <remarks>Each test writes one routine with ARM_COUNT arms, more than the limit of 30. Category v318rules.</remarks>
 
 interface
 
@@ -64,7 +64,7 @@ uses
 const
   AREA = 'v318rules';
   RULE = 'cyclomatic-complexity';
-  ARMS = 40;
+  ARM_COUNT = 40;
   UNIT_NAME = 'uArms.pas';
 
 procedure TDLTV318CyclomaticTest.Setup;
@@ -80,9 +80,11 @@ end;
 { The message of the only finding, '' when there is none. }
 function TDLTV318CyclomaticTest.Message(const pFirst, pArm, pLast: string): string;
 begin
-  var Text: string:= 'unit uArms;'#13#10'interface'#13#10'implementation'#13#10'procedure P(N, M: Integer);'#13#10'begin'#13#10'  ' + pFirst + #13#10;
-  for var I: Integer:= 1 to ARMS do Text:= Text + '    ' + pArm.Replace('#', I.ToString) + #13#10;
-  Text:= Text + '  ' + pLast + #13#10'end;'#13#10'end.'#13#10;
+  var Arms: TArray<string>;
+  SetLength(Arms, ARM_COUNT);
+  for var I: Integer:= 1 to ARM_COUNT do Arms[I - 1]:= '    ' + pArm.Replace('#', I.ToString);
+  var Text: string:= 'unit uArms;'#13#10'interface'#13#10'implementation'#13#10'procedure P(N, M: Integer);'#13#10'begin'#13#10'  ' + pFirst + #13#10 +
+    string.Join(#13#10, Arms) + #13#10'  ' + pLast + #13#10'end;'#13#10'end.'#13#10;
   var Path: string:= TPath.Combine(FWork, UNIT_NAME);
   TFile.WriteAllText(Path, Text, TEncoding.ASCII);
   var Json: string:= TDLEngine.Run(['lint', Path, '--library-db', 'none', '--rule', RULE, '--json'], FWork).StdOut;
