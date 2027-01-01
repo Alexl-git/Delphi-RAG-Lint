@@ -45,6 +45,7 @@ uses
   DRagLint.Lint.Compliance in '..\..\src\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Lint.MarkerHash in '..\..\src\lint\DRagLint.Lint.MarkerHash.pas',
   DRagLint.Lint.ReviewMarker in '..\..\src\lint\DRagLint.Lint.ReviewMarker.pas',
+  DRagLint.Analysis.Cfg in '..\..\src\analysis\DRagLint.Analysis.Cfg.pas',
   DRagLint.Lint.BodyShape in '..\..\src\lint\DRagLint.Lint.BodyShape.pas',
   DRagLint.Lint.RuleCatalog in '..\..\src\lint\DRagLint.Lint.RuleCatalog.pas',
   DRagLint.Parser.DFM in '..\..\src\parser\DRagLint.Parser.DFM.pas',

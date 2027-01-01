@@ -17,6 +17,19 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `doc-drift` no longer says that a documented exception is never raised when a routine of the project that the body calls raises it with
   `Exception.RaiseOuterException(ENew.Create(..))`. It knew that only in the body itself.
 
+### Repairs: a file is never changed without a backup
+- **`lint <file> --fix --apply` with forward slashes in the path could overwrite the source (2.18.0 and before).** For a file of no project, written `C:/x/uS.pas`, the trial copy
+  for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
+  Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
+  unit, and `find-unit --apply` finds the project of a path with forward slashes.
+
+### Rules: fewer wrong findings and repairs
+- **The `else` of a `case` is no longer taken for the one of an `if` in its last arm** (`1: if A then if B then X; else Y;`, also after `except on E do`). This gave wrong findings of
+  `case-without-else`, `exhaustive-enum-case`, `empty-conditional`, `empty-case-branch`, `missing-begin-end`, `negated-condition-with-else`, `nil-then-used`, `syntax-error`
+  and others; their repairs and `extract-method` follow the case too.
+- `unused-unit-in-uses` no longer removes a unit whose inline `class operator` the code can need; the finding is "possible" with the reason `inline-operator`. `manual-min-max` leaves
+  inline routines of the interface part alone (reason `inline-routine`). After both repairs the compiler said H2443.
+
 ### Field repository
 - **`repo setup-like` takes the names of grid columns over in event code.** Code with `tvOpenAMOUNT.Index` came to the other form as it was and did not compile there. Now a column is replaced by the one of the target that shows the same field, in the events of columns, of the view and of fields; the view, the fields and the dataset in a view event too. `Self.`, a cast or the form variable may stand in front; strings and comments stay.
 - A name without a counterpart, or with two, blocks the change and the message names it. Code with a name of a unit the target does not use is unchecked, also in field events; before it was written. Another component of the source form in the code of a column blocks the change too.

@@ -229,6 +229,7 @@ type
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   DRagLint.Core.Encoding, { TSourceFile }
   System.StrUtils
   , DRagLint.Diagnostics.ParseCache
@@ -247,7 +248,6 @@ const
   N_CASE = 'case';
   N_CASE_CASE = 'caseCase';
   N_CASE_LABEL = 'caseLabel';
-  N_ELSE = 'kElse';
   N_TRUE = 'kTrue';
   F_LHS = 'lhs';
   F_RHS = 'rhs';
@@ -728,11 +728,8 @@ begin
     CmpCollect(ARoot, N_CASE, LCases);
     for var LCase: TTSNode in LCases do
     begin
-      var LHasElse: Boolean:= False;
+      if CaseHasElse(LCase) then Continue;
       var LLiteral: Boolean:= False;
-      for var I: Integer:= 0 to LCase.ChildCount - 1 do
-        if LCase.Child(I).NodeType = N_ELSE then LHasElse:= True;
-      if LHasElse then Continue;
       for var I: Integer:= 0 to LCase.NamedChildCount - 1 do
       begin
         var LArm: TTSNode:= LCase.NamedChild(I);

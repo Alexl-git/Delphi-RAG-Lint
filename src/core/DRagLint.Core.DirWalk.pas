@@ -41,6 +41,11 @@ function TryCreateFolder(const pDir: string): Boolean;
 /// know `\` only: the folder of `_D-RAG/App.sqlite` came out empty and was not made.</remarks>
 function NativePath(const pPath: string): string;
 
+/// <summary>A word of the command line that can be a path: in the spelling of NativePath when a file or a folder has that name.</summary>
+/// <param name="pWord">The word as the user typed it.</param>
+/// <returns>NativePath of it when something is there; else the word unchanged, as a command can take a text or a name in that place.</returns>
+function NativeIfPath(const pWord: string): string;
+
 /// <summary>Whether a file is Pascal source by its extension: .pas, .dpr, .dpk, .inc, .pp or .lpr, in any letter case.</summary>
 /// <param name="pFile">The file; it need not exist.</param>
 /// <returns>False for every other file, a form file among them.</returns>
@@ -63,6 +68,11 @@ end;
 function NativePath(const pPath: string): string;
 begin
   Result:= pPath.Replace('/', PathDelim);
+end;
+
+function NativeIfPath(const pWord: string): string;
+begin
+  Result:= if pWord.Contains('/') and (TFile.Exists(pWord) or TDirectory.Exists(pWord)) then NativePath(pWord) else pWord;
 end;
 
 function ParentDirOrEmpty(const pDir: string): string;

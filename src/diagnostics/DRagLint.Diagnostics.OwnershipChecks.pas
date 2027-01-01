@@ -55,6 +55,7 @@ type
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.Classes
   , System.StrUtils
@@ -1260,7 +1261,7 @@ var
     begin
       if Q.NodeType = 'ifElse' then
       begin
-        var InElse: TTSNode:= Q.ChildByField('else');
+        var InElse: TTSNode:= OwnElse(Q);
         Result:= (not InElse.IsNull) and (ABegin.EndByte <= InElse.StartByte) and
           (AEnd.StartByte >= InElse.StartByte) and (AEnd.EndByte <= InElse.EndByte) and (AState or HoldsOnly(Q.ChildByField('then'), ABegin));
       end;

@@ -1182,7 +1182,8 @@ var
       begin
         MElse:= Copy(AMust);
         ProcessStmt(AStmt.ChildByField('else'), MElse);
-        for J:= 0 to High(AMust) do AMust[J]:= MThen[J] and MElse[J];
+        if not IsElseOfCase(AStmt) then
+          for J:= 0 to High(AMust) do AMust[J]:= MThen[J] and MElse[J];
       end;
       { plain if: the skip path leaves AMust unchanged }
       Exit;
