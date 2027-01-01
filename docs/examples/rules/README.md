@@ -137,7 +137,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`form-object-without-field`](form-object-without-field.md) - An object of the form file has no field in the form class -- code cannot reach it by name and the designer re-adds the field
 * [`form-resource-missing`](form-resource-missing.md) - The unit declares the class of its form file but includes no form resource ({$R \*.dfm}) -- creating the form raises EResNotFound
 * [`format-argument-count`](format-argument-count.md) - Format() argument count does not match the specifiers
-* [`format-specifier-invalid`](format-specifier-invalid.md) - Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time
+* [`format-specifier-invalid`](format-specifier-invalid.md) - A % in a Format text that begins no conversion: '100% of %s' gives '100' without an error, '%q' raises EConvertError
 * [`format-specifier-type-mismatch`](format-specifier-type-mismatch.md) - Format() specifier type does not match the literal argument
 * [`format-string-not-formatted`](format-string-not-formatted.md) - Format string has no '%' specifier -- nothing is formatted; use the string directly or add the missing specifier.
 * [`full-evaluation-defeats-guard`](full-evaluation-defeats-guard.md) - Under $B+ the right side of and / or runs even when the left side was meant to protect it

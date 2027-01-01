@@ -135,7 +135,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 900. A 
 * [`form-object-without-field`](Rule-Examples-bug-patterns-e-m#form-object-without-field) - An object of the form file has no field in the form class -- code cannot reach it by name and the designer re-adds the field
 * [`form-resource-missing`](Rule-Examples-bug-patterns-e-m#form-resource-missing) - The unit declares the class of its form file but includes no form resource ({$R \*.dfm}) -- creating the form raises EResNotFound
 * [`format-argument-count`](Rule-Examples-bug-patterns-e-m#format-argument-count) - Format() argument count does not match the specifiers
-* [`format-specifier-invalid`](Rule-Examples-bug-patterns-e-m#format-specifier-invalid) - Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time
+* [`format-specifier-invalid`](Rule-Examples-bug-patterns-e-m#format-specifier-invalid) - A % in a Format text that begins no conversion: '100% of %s' gives '100' without an error, '%q' raises EConvertError
 * [`format-specifier-type-mismatch`](Rule-Examples-bug-patterns-e-m#format-specifier-type-mismatch) - Format() specifier type does not match the literal argument
 * [`format-string-not-formatted`](Rule-Examples-bug-patterns-e-m#format-string-not-formatted) - Format string has no '%' specifier -- nothing is formatted; use the string directly or add the missing specifier.
 * [`full-evaluation-defeats-guard`](Rule-Examples-bug-patterns-e-m#full-evaluation-defeats-guard) - Under $B+ the right side of and / or runs even when the left side was meant to protect it

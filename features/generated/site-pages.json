@@ -872,8 +872,8 @@
     "version": "2.8.0"
   },
   "features/lint-rules-230.md": {
-    "hash": "5a44a175a3be1f07d9010d1534f7a733f8b0d774d4910ca96ea687c341acb57d",
-    "version": "2.8.0"
+    "hash": "4c296318a7282ac1dea09f81775b79ec4e663aa9dbb829593110e20aee23c51c",
+    "version": "2.17.0"
   },
   "features/lint-rules.md": {
     "hash": "8efd1447a81ebc8d0553797dc8bb5bffa4218512e1d6f04472e9d95d7bdbac31",
@@ -1928,8 +1928,8 @@
     "version": "2.15.0"
   },
   "features/v240-stale-index-reindex.md": {
-    "hash": "d0011b198f7e52e7e96a483e4af5a85e31c7b67d1699ca2f0f3711139fccadf3",
-    "version": "2.14.0"
+    "hash": "0c3f0a834c7a73ec9d234961f0641e5dfb3eaa0b02161160235287bef44c0b3d",
+    "version": "2.17.0"
   },
   "features/v240-superseded-rules.md": {
     "hash": "d064fad2dce0ec03e9fcaeb779cb9a1f041bce28d91f7b0edb4a049402640fbb",
