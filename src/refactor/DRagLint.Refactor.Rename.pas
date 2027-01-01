@@ -1392,7 +1392,9 @@ var
   { A name as the two headings of one routine are compared: small letters, no blanks, and of a generic part only the number
     of its parameters, because the implementation does not repeat their constraints. }
   function Squeezed(const AText: string): string;
-  var Depth, Params: Integer;
+  var
+    Depth, Params: Integer;
+    InConstraint: Boolean;  { the comma of `<T: class, constructor>` starts no type parameter }
   begin
     Result:= LowerCase(AText.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, ''));
     if not Result.Contains('<') then Exit;
@@ -1400,8 +1402,10 @@ var
     Result:= '';
     Depth:= 0;
     Params:= 0;
+    InConstraint:= False;
     for var C: Char in Text do
     begin
+      if (Depth = 1) and CharInSet(C, [':', ';', '>']) then InConstraint:= C = ':';
       if C = '<' then
       begin
         Inc(Depth);
@@ -1413,7 +1417,7 @@ var
         if Depth = 0 then Result:= Result + Format('<%d>', [Params]);  // dl:ok concat-in-loop@3d70 -- the heading of one type, some characters long
       end
       else if Depth = 0 then Result:= Result + C  // dl:ok concat-in-loop@3d5c -- the heading of one type, some characters long
-      else if (Depth = 1) and CharInSet(C, [',', ';']) then Inc(Params);
+      else if (Depth = 1) and not InConstraint and CharInSet(C, [',', ';']) then Inc(Params);
     end;
   end;
 

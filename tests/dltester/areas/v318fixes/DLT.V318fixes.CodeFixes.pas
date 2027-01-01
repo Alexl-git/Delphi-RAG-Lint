@@ -38,6 +38,8 @@ type
     [Test] procedure LineOfALongerComment;
     /// <summary>The rows below an if or a begin that stood behind other text keep their indent to it.</summary>
     [Test] procedure RowsBelowKeepTheirIndent;
+    /// <summary>param-name-prefix finds the body of a generic method: the constraint stands in the class only (E2037).</summary>
+    [Test] procedure ParameterOfAConstrainedGeneric;
     /// <summary>A renamed parameter keeps its documentation when the comment stands in a region of its own.</summary>
     [Test] procedure DocTagInARegionIsRenamed;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
@@ -156,6 +158,17 @@ const
     'procedure TThing.Put(%0:s: Integer);~begin~  Writeln(%0:s);~end;~procedure TThing.Get(%0:s: Integer);~begin~  Writeln(%0:s);~end;~end.~';
 begin
   Assert.AreEqual(Format(PAGE, ['pItem']).Replace('~', EOL), FixedPage('param-name-prefix', Format(PAGE, ['Item']).Replace('~', EOL)), FLog);
+end;
+
+procedure TDLV318CodeFixes.ParameterOfAConstrainedGeneric;
+const
+  { Two has two headings with a parameter of one name: each goes with its own body, in one run }
+  PAGE = 'unit uS;~interface~type~  TLazy<K: class, constructor; V> = class~    function One<T: class, constructor; U>(%0:s: T): T;~' +
+    '    function Two<T: class, constructor>(%0:s: T): T; overload;~    function Two<T>(%0:s: T; %1:s: Integer): T; overload;~  end;~implementation~' +
+    'function TLazy<K, V>.One<T, U>(%0:s: T): T;~begin~  Result := %0:s;~end;~function TLazy<K, V>.Two<T>(%0:s: T): T;~begin~  Result := %0:s;~end;~' +
+    'function TLazy<K, V>.Two<T>(%0:s: T; %1:s: Integer): T;~begin~  Writeln(%1:s);~  Result := %0:s;~end;~end.~';
+begin
+  Assert.AreEqual(Format(PAGE, ['pItem', 'pCount']).Replace('~', EOL), FixedPage('param-name-prefix', Format(PAGE, ['item', 'count']).Replace('~', EOL)), FLog);
 end;
 
 procedure TDLV318CodeFixes.HeadingABodyNeeds(const pClass, pHeading, pMethod: string; pStays: Boolean);
