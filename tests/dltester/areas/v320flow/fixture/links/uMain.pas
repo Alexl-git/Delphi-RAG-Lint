@@ -28,6 +28,8 @@ type
   public
     procedure RememberPeer;
     procedure TellPeer;
+    procedure TabRect(var Message: TMessage); message TCM_ADJUSTRECT;
+    procedure SendTab;
     procedure PostLocal;
     procedure PostParam(AMsg: UINT);
     procedure PostEither(AFlag: Boolean);
@@ -116,6 +118,16 @@ end;
 procedure TfrmMain.TellPeer;
 begin
   PostMessage(FPeer, WM_TICK, 0, 0);
+end;
+
+procedure TfrmMain.TabRect(var Message: TMessage);
+begin
+  Beep;
+end;
+
+procedure TfrmMain.SendTab;
+begin
+  SendMessage(Handle, TCM_ADJUSTRECT, 0, 0);
 end;
 
 procedure TfrmMain.PostLocal;

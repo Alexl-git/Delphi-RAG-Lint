@@ -58,7 +58,7 @@ const
   F_FROM = '--from';
   F_TO = '--to';
 
-  CASES: array[0..36] of TLinkCase = (
+  CASES: array[0..37] of TLinkCase = (
     { SetTimer with a callback: one line, sure }
     (Id: 'callback'; Flag: F_FROM; Name: P + 'StartTick'; Depth: '1'; Must: '(?m)^  timer   SetTimer after 250 ms -> uPump\.TickProc  uPump\.pas:\d+  \[line \d+\](  \.\.)?\r?$'; MustNot: '\?|passed as a callback'),
     (Id: 'callback_plain'; Flag: F_FROM; Name: P + 'StartTickNamed'; Depth: '1'; Must: 'timer   SetTimer after 250 ms -> uPump\.TickProc '; MustNot: '\?|passed as a callback'),
@@ -72,6 +72,7 @@ const
     (Id: 'found_window'; Flag: F_FROM; Name: M + 'PostFound'; Depth: '1'; Must: '(?m)^  message posted WM_TICK -> uMain\.TfrmMain\.WMTick .*  medium'; MustNot: '\?|low'),
     (Id: 'keep_active_form'; Flag: F_FROM; Name: M + 'PostActive'; Depth: '1'; Must: '(?s)-> \?  .*only known at run time: Screen\.ActiveForm\.Handle.*  low'; MustNot: 'medium'),
     { the number }
+    (Id: 'keep_library_number'; Flag: F_FROM; Name: M + 'SendTab'; Depth: '1'; Must: 'message sent TCM_ADJUSTRECT -> uMain\.TfrmMain\.TabRect '; MustNot: 'medium|low|\?'),
     (Id: 'number_local'; Flag: F_FROM; Name: M + 'PostLocal'; Depth: '1'; Must: 'message posted LMsg -> uMain\.TfrmMain\.WMTick .*  medium  \(the number comes from LMsg\)'; MustNot: '\?|WMStop'),
     (Id: 'number_either'; Flag: F_FROM; Name: M + 'PostEither'; Depth: '1'; Must: '(?s)TfrmMain\.WMTick .*  medium  \(one of 2 numbers LMsg can hold\).*TfrmMain\.WMStop .*  medium'; MustNot: '\?'),
     (Id: 'keep_number_changed'; Flag: F_FROM; Name: M + 'PostChanged'; Depth: '1'; Must: '-> \?  .*\(the message number is only known at run time\)'; MustNot: 'medium|WMTick'),

@@ -747,6 +747,7 @@ begin
     LLink.Confidence:= fcUnknown;
     var LRunTime: Boolean:= not LIsValue and IsVariable(ARoutine, V210Unwrap(LArgs[LSend.MessageArg]));
     var LKeys: TArray<string>:= [LKey];
+    var LIsHeld: Boolean:= LRunTime;
     if LRunTime then
     begin
       LKeys:= NumbersOf(ARoutine, V210Unwrap(LArgs[LSend.MessageArg]));
@@ -779,7 +780,7 @@ begin
       begin
         { a number out of a variable is never high }
         var LUsed: TWindow:= LOne;
-        LUsed.Sure:= LOne.Sure and LIsValue;
+        LUsed.Sure:= LOne.Sure and not LIsHeld;
         LIsConnected:= Connect(LLink, LUsed, LEach, ALinks) or LIsConnected;
       end;
     if LIsConnected then Exit(True);

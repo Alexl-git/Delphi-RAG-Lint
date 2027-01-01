@@ -32,6 +32,7 @@
 	.keep_forward
 	.keep_from_nothing
 	.keep_index
+	.keep_library_number
 	.keep_lost_window
 	.keep_number_changed
 	.keep_number_param
