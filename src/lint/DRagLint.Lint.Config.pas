@@ -58,8 +58,12 @@ const
   KEY_PROFILE = 'profile';
   /// <summary>missing-begin-end parameter: true accepts a body on the same line as its then / else / do.</summary>
   PARAM_ALLOW_SAME_LINE = 'allow-same-line';
-  /// <summary>missing-begin-end parameter: which bodies are reported, 'all' (default) or 'compound'.</summary>
+  /// <summary>missing-begin-end parameter: which bodies are reported, 'complex' (default), 'all' or 'compound'.</summary>
   PARAM_BODIES = 'bodies';
+  /// <summary>The bodies value that reports only a body complex enough to need begin-end (2.18), see TBodyShape.</summary>
+  BODIES_COMPLEX = 'complex';
+  /// <summary>The bodies value that reports every single statement but a try or a case.</summary>
+  BODIES_ALL = 'all';
   /// <summary>The bodies value that reports only a body that is itself a compound statement: if, for, while, repeat, with, try, case.</summary>
   BODIES_COMPOUND = 'compound';
   /// <summary>unused-global parameter: which part of a unit is judged, 'implementation' (default) or 'all', the interface part too.</summary>
@@ -97,7 +101,7 @@ const
   /// written by the settings page.</summary>
   VALUE_PARAMS: array[0..3] of TValueParam = (
     (RuleId: RULE_UNUSED_GLOBAL; Name: PARAM_SECTIONS; Values: SECTIONS_IMPLEMENTATION + ',' + SECTIONS_ALL; Preset: SECTIONS_IMPLEMENTATION),
-    (RuleId: RULE_MISSING_BEGIN_END; Name: PARAM_BODIES; Values: 'all,' + BODIES_COMPOUND; Preset: 'all'),
+    (RuleId: RULE_MISSING_BEGIN_END; Name: PARAM_BODIES; Values: BODIES_COMPLEX + ',' + BODIES_ALL + ',' + BODIES_COMPOUND; Preset: BODIES_COMPLEX),
     (RuleId: RULE_MISSING_BEGIN_END; Name: PARAM_ALLOW_SAME_LINE; Values: 'true,false'; Preset: 'false'),
     (RuleId: RULE_NIL_COMPARISON; Name: PARAM_PREFER; Values: PREFER_ASSIGNED + ',' + PREFER_EQUALS; Preset: PREFER_ASSIGNED));
 

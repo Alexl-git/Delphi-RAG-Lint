@@ -6,8 +6,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.18.0 -- unreleased
 
 ### Rules
-- **`missing-begin-end` has a setting `bodies`:** `compound` reports only a body that is itself a compound statement (`if A then while X do ...`, also `for`, `repeat`,
-  `with`, `try`, `case` and a nested `if`) and leaves `if A then Exit;` alone. `all`, the default, reports what it reported before. The repair follows the setting, and it
+- **`missing-begin-end` asks for begin..end only where the body is complex** (the rule stays off by default): a body is reported when it covers 4 lines of code or more and
+  holds two or more control words (`if`, `else`, `for`, `while`, `repeat`, `with`, `try`, `case`). `"thresholds": {"missing-begin-end": 2}` moves the limit. The repair
+  now also handles comments round the body, a condition on several lines and an `else` on the last line of the body.
+- **`missing-begin-end` has a setting `bodies`:** `complex` is the default; `compound` reports only a body that is itself a compound statement (`if A then while X do ...`, also `for`, `repeat`,
+  `with`, `try`, `case` and a nested `if`) and leaves `if A then Exit;` alone. `all` reports what the rule reported before 2.18. The repair follows the setting, and it
   now also brackets a compound body that starts on the line of its `then` or `do`. The page of the lint rules in RAD Studio, `explain` and `rules --json` show the
   setting; they now also show `allow-same-line` of this rule and `prefer` of `nil-comparison`.
 - **`cyclomatic-complexity` counts a group of one-statement arms as one decision** against its limit: the arms of one `case`, or of one `if` / `else if` chain, that hold one

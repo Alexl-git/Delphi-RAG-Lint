@@ -63,6 +63,8 @@ const
     '',
     'end.');
 
+  { the fixture has simple bodies }
+  EVERY_BODY = '{"params":{"missing-begin-end":{"bodies":"all"}}}';
   ALL_RULES = 'missing-begin-end,nil-comparison,hardcoded-string,grouped-declaration';
 
 /// <summary>Indexes the fixture in a fresh folder (with pConfig as drag-lint-lint.json when not empty) and lints it.</summary>
@@ -102,12 +104,12 @@ procedure TDLV230HouseProf23Test.DlHouseSameLine;
 var
   LExit: Integer;
 begin
-  var LBase: string:= LintFixture([], '', LExit);
+  var LBase: string:= LintFixture([], EVERY_BODY, LExit);
   for var LTag: string in ['s-then', 's-do', 's-else', 'p-next-line', 'p-else-next'] do
     Assert.IsTrue(Hit(LBase, 'missing-begin-end', LTag), 'control without a profile (' + LTag + '): ' + LBase);
   Assert.IsTrue(Hit(LBase, 'nil-comparison', 'n-nil'), 'control without a profile, nil-comparison: ' + LBase);
 
-  var LHouse: string:= LintFixture(['--profile', 'dl-house'], '', LExit);
+  var LHouse: string:= LintFixture(['--profile', 'dl-house'], EVERY_BODY, LExit);
   for var LTag: string in ['s-then', 's-do', 's-else'] do
     Assert.IsFalse(Hit(LHouse, 'missing-begin-end', LTag), 'dl-house: same-line body silent (' + LTag + '): ' + LHouse);
   for var LTag: string in ['p-next-line', 'p-else-next'] do
@@ -119,7 +121,7 @@ procedure TDLV230HouseProf23Test.ConfigParams;
 var
   LExit: Integer;
 begin
-  var LOut: string:= LintFixture([], '{ "params": { "missing-begin-end": { "allow-same-line": true } } }', LExit);
+  var LOut: string:= LintFixture([], '{ "params": { "missing-begin-end": { "allow-same-line": true, "bodies": "all" } } }', LExit);
   Assert.IsFalse(Hit(LOut, 'missing-begin-end', 's-then'), 'config param: same-line body silent: ' + LOut);
   Assert.IsTrue(Hit(LOut, 'missing-begin-end', 'p-next-line'), 'config param: next-line body fires: ' + LOut);
   Assert.IsTrue(Hit(LOut, 'nil-comparison', 'n-nil'), 'config param: nil-comparison untouched: ' + LOut);

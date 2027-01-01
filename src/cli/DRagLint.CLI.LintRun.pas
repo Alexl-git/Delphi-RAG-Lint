@@ -275,6 +275,7 @@ uses
   , DRagLint.Lint.IfdefUndefined // dl:unit DRagLint.Lint.IfdefUndefined accepted -- the rule id travels with the checker that emits it, so --rule gating and the findings cannot drift apart
   , DRagLint.Lint.PlatformDivergent // dl:unit DRagLint.Lint.PlatformDivergent accepted -- the rule id travels with the checker that emits it, so --rule gating and the findings cannot drift apart
   , DRagLint.Lint.ProjectRules
+  , DRagLint.Lint.BodyShape { TBodyRule -- what missing-begin-end reports }
   , DRagLint.Lint.UnusedGlobal { UNUSED_GLOBAL_ALL_SECTIONS -- the opt-in of the setting sections }
   , DRagLint.Lint.RunPlan { 2.9: the keep answer of a run narrowed by --rule }
   , DRagLint.Lint.PhaseTimer { 2.9: --timings }
@@ -6237,7 +6238,7 @@ begin
     { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
     Linter.DisabledRuleIds:= QueryCfg.ExplicitlyDisabledIds
       + QueryRulesLeftOff(AArgs, QueryCfg, Linter.DefaultDisabledRuleIds, MarkedRuleIds([EffPath]));
-    Linter.CompoundBodiesOnly:= SameText(QueryCfg.RuleParam(RULE_MISSING_BEGIN_END, PARAM_BODIES, ''), BODIES_COMPOUND);
+    Linter.BodyRule:= TBodyRule.OfConfig(QueryCfg);
     try
       { Surface the deploy gap instead of silently running with no external rules:
         the exe loads <exe-dir>\rules by default (or --rules-dir). }
@@ -9174,7 +9175,7 @@ begin
   Linter.OnlyRuleId:= Nr;
   { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
   Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds + QueryRulesLeftOff(AArgs, Cfg, Linter.DefaultDisabledRuleIds, RunMarked);
-  Linter.CompoundBodiesOnly:= SameText(Cfg.RuleParam(RULE_MISSING_BEGIN_END, PARAM_BODIES, ''), BODIES_COMPOUND);
+  Linter.BodyRule:= TBodyRule.OfConfig(Cfg);
   Linter.ManyFiles:= Nr = ''; { 2.0 LINTSPEED: merged .scm queries; a run narrowed to a few rules has nothing to merge }
   { exception-class-unit stage 1. Empty unless the lint config carries an
     "exceptions" block with a "unit" key; empty means the harvest never runs. }

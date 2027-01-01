@@ -30,6 +30,11 @@ begin
   if pFlag then
     if GCount > 3 then
       Bump;
+  if pFlag then // why
+    Bump; // trailing comment
+  if GCount > 1 then
+    Bump else
+    Bump;
 end;
 procedure RunAll;
 begin

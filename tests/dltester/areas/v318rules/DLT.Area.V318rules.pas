@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V318rules.Cyclomatic, DLT.V318rules.Globals;
+  DLT.V318rules.Cyclomatic, DLT.V318rules.Bodies, DLT.V318rules.Globals;
 
 end.

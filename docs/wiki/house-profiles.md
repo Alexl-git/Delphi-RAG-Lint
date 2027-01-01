@@ -42,7 +42,7 @@ name in the project's `drag-lint-lint.json` (`profiles`) wins.
 
 | Entry | Why |
 |---|---|
-| `missing-begin-end` `allow-same-line: true` | a single statement on the line of its `then` / `else` / `do` is the house style; a body on the NEXT line still fires |
+| `missing-begin-end` `allow-same-line: true` | a single statement on the line of its `then` / `else` / `do` is the house style; a body on the NEXT line still fires when `bodies` asks for it: by default (2.18) only a complex one, with `all` every one |
 | `nil-comparison` `prefer: equals` | `X = nil` / `X <> nil` is written 9442 times, `Assigned(X)` 478 |
 | `inline-declaration-explicit-type` off | `var X: T := ...` is the house style (13327 vs 10693 inferred) |
 | `grouped-declaration` off | grouped declarations are common here (4317) |
@@ -214,6 +214,6 @@ The same parameters work without a profile:
     "nil-comparison":   { "prefer": "equals" } } }
 ```
 
-`bodies` of `missing-begin-end` takes `all` (default) or `compound` (2.18, see [Style and loop rules](v151-style-loop-rules)).
+`bodies` of `missing-begin-end` takes `complex` (default), `all` or `compound` (2.18, see [Style and loop rules](v151-style-loop-rules)).
 `allow-same-line` takes `true` or `false`; `prefer` takes `assigned` (default: the rule fires) or
 `equals` (the rule is silent). Any other value stops the run with a config error.

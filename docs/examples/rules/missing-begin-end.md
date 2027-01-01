@@ -5,26 +5,32 @@ config: {"disabled": ["redundant-begin-end"]}
 
 # missing-begin-end
 
-A line added later under the if looks as if it belonged to it, but runs always. The opposite opinion, redundant-begin-end, belongs to the profile style; a project chooses one of the two.
+Where does a statement end that holds an if, an else and a loop, and to which if does the else belong? begin and end show it. A short body needs none. The opposite opinion, redundant-begin-end, belongs to the profile style; a project chooses one of the two.
 
 ## Wrong
 
 ```pascal
-procedure Report(AError: Boolean);
+procedure Report(AError, AFatal: Boolean);
 begin
   if AError then
-    Writeln('error');
+    if AFatal then
+      Writeln('fatal error')
+    else
+      Writeln('error');
 end;
 ```
 
 ## Right
 
 ```pascal
-procedure Report(AError: Boolean);
+procedure Report(AError, AFatal: Boolean);
 begin
   if AError then
   begin
-    Writeln('error');
+    if AFatal then
+      Writeln('fatal error')
+    else
+      Writeln('error');
   end;
 end;
 ```

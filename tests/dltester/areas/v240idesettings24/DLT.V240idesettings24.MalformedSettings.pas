@@ -39,7 +39,7 @@ uses
   DLT.T4f.Common;
 
 const
-  RULES = '{"enabled":["missing-begin-end","nil-comparison"]}';
+  RULES = '{"enabled":["missing-begin-end","nil-comparison"],"params":{"missing-begin-end":{"bodies":"all"}}}';
   MALFORMED = '{"lint":{"profile":"compact-house",}';
   WELLFORMED = '{"lint":{"profile":"compact-house"}}';
   { a window/showMessage text that carries the CLI's warning and names the settings file }

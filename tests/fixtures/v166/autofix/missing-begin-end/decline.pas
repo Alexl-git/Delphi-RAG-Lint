@@ -17,10 +17,15 @@ procedure Fire(pFlag: Boolean);
 begin
   if pFlag then Bump;
   if pFlag then
-    Bump; // trailing comment
-  if GCount > 1 then
-    Bump else
-    Bump;
+    Bump; { a comment that
+    goes on }
+  if pFlag then
+    Bump
+    {$IFDEF NEVER}
+    + 1;
+    {$ELSE}
+    ;
+    {$ENDIF}
 end;
 procedure RunAll;
 begin

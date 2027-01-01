@@ -36,7 +36,7 @@ uses
   DLT.T4f.Common;
 
 const
-  RULES = '"enabled":["missing-begin-end","nil-comparison"]';
+  RULES = '"enabled":["missing-begin-end","nil-comparison"],"params":{"missing-begin-end":{"bodies":"all"}}';
 
   FIXTURE: array[0..14] of string = (
     'unit House;',

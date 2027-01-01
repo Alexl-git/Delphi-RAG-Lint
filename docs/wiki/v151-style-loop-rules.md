@@ -26,7 +26,7 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
 
 ## Off by default
 * **missing-begin-end** -- the body of if / else / for / while / for-in / with is a single
-  statement without begin..end. An `else if` link, and a body that is itself begin, try,
+  statement without begin..end, and complex enough to need one (2.18). An `else if` link, and a body that is itself begin, try,
   case or asm, are accepted. A jump body on the same line as its then / else / do (if C then Exit;,
   Exit(x), Continue, Break, raise) is accepted too (2.3): a statement added below it is visibly outside the
   branch. A jump on the line after the then still fires.
@@ -35,16 +35,35 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
 
   | Value | Reported |
   |---|---|
-  | `all` (default) | every single statement, a loop or a nested `if` included; a `try` or a `case` is accepted, it has its own `end` |
+  | `complex` (default) | a body that covers 4 lines of code or more and holds two or more control words: `if`, `else`, `for`, `while`, `repeat`, `with`, `try`, `case` |
+  | `all` | every single statement, a loop or a nested `if` included; a `try` or a `case` is accepted, it has its own `end` |
   | `compound` | only a body that is itself a compound statement: `if`, `for`, `while`, `repeat`, `with`, `try`, `case`. `if A then Exit;`, `if A then Inc(I);`, an assignment and a call are accepted |
+
+  Empty lines and lines with only a comment do not count as lines of code, and an `if` expression has no control words. The limit comes from
+  216,379 bodies of one statement in 25 code bases: their authors put begin..end round 9 % of the bodies of one line, round 35 to 40 % of the longer ones
+  with no or one control word, and round 53 to 64 % of those with two and more. `"thresholds": { "missing-begin-end": 2 }` lets a body hold two control words.
+
+  ```pascal
+  if Ready then            // reported: 4 lines, if and else
+    if Count > 1 then
+      Send(Count)
+    else
+      Wait;
+  if Ready then            // accepted: one call, however long it is
+    Send(Name,
+      Address,
+      City,
+      Country);
+  ```
 
   ```json
   { "enabled": ["missing-begin-end"], "params": { "missing-begin-end": { "bodies": "compound" } } }
   ```
 
-  In RAD Studio: the rule on the page of the lint rules in `Tools > Options` has the field `bodies`. `drag-lint explain
+  In RAD Studio: the rule on the page of the lint rules in `Tools > Options` has the fields `bodies` and `threshold`. `drag-lint explain
   missing-begin-end` and `rules --json` (`params`) list it. `lint --fix` brackets what is reported, so it follows the setting; a compound
-  body on the line of its head (`if A then while X do ...`) goes to lines of its own. With `allow-same-line: true` such a body is accepted.
+  body on the line of its head (`if A then while X do ...`) goes to lines of its own, an `else` behind a body to the line of its `end`, and comments stay. A body in
+  which a conditional directive starts that ends outside is left to a person. With `allow-same-line: true` such a body is accepted.
 * **redundant-begin-end** -- begin..end around one statement in those positions. A then-branch
   of an if..else whose lone statement is itself an if / loop is left alone (dangling else).
   Since 2.11 it is off by default and belongs to `--profile style`; it stands down while missing-begin-end is enabled (the two ask for opposite

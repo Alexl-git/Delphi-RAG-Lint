@@ -570,6 +570,7 @@ uses
   DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Lint.Config, { VALUE_PARAMS }
+  DRagLint.Lint.BodyShape, { MAX_CONTROL_WORDS }
   DRagLint.Lint.MarkerHash; { ExpectedHash: MarkerExpectedHash delegates (v1511 Y4); it never calls back }
 
 var
@@ -1840,6 +1841,8 @@ begin
           Sc.NeedsCompiler:= if Obj.GetValue('needs_compiler') <> nil then StrToIntDef(Obj.GetValue('needs_compiler').Value, 0) else 0;
           Sc.CompatSince  := if Obj.GetValue('compat_since') <> nil then StrToIntDef(Obj.GetValue('compat_since').Value, 0) else 0;
           Sc.Params:= ValueParamsOf(Id);
+          if Id = RULE_MISSING_BEGIN_END then
+            Sc.Params:= Sc.Params + [MkParam('threshold', 'int', IntToStr(MAX_CONTROL_WORDS))];
           ById.Add(Id, Sc);
           Order.Add(Id);
         finally

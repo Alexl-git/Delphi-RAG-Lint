@@ -96,6 +96,7 @@ uses
   DRagLint.Lint.Compliance in '..\src\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Lint.Config in '..\src\lint\DRagLint.Lint.Config.pas',
   DRagLint.Lint.ExceptionNaming in '..\src\lint\DRagLint.Lint.ExceptionNaming.pas',
+  DRagLint.Lint.BodyShape in '..\src\lint\DRagLint.Lint.BodyShape.pas',
   DRagLint.Lint.HouseStyle in '..\src\lint\DRagLint.Lint.HouseStyle.pas',
   DRagLint.Lint.Linter in '..\src\lint\DRagLint.Lint.Linter.pas',
   DRagLint.Lint.MarkerHash in '..\src\lint\DRagLint.Lint.MarkerHash.pas',

@@ -1969,10 +1969,12 @@ Example MCP client config (Claude Desktop / Cursor style):
 
 ---
 
-**The interface part of unused-global (2.18)** is judged only with `"params": { "unused-global": { "sections": "all" } }`.
+**Which bodies need begin-end (2.18).** `missing-begin-end` (off by default) reports a body without begin-end that covers 4 lines of code or more and holds
+two or more control words (if, else, for, while, repeat, with, try, case). `"thresholds": { "missing-begin-end": 2 }` lets a body hold two. `"params": {
+"missing-begin-end": { "bodies": "all" } }` reports every single statement, `"compound"` a body that is itself an `if`, a loop, a `with`, a `try` or a
+`case`; `if A then Exit;` is accepted. `lint --fix` follows the setting.
 
-**Only compound bodies (2.18).** `"params": { "missing-begin-end": { "bodies": "compound" } }` reports only a body that is itself an `if`, a
-loop, a `with`, a `try` or a `case`; `if A then Exit;` is accepted. Default `all`. `lint --fix` follows the setting. `rules --json` lists
+**The interface part of unused-global (2.18)** is judged only with `"params": { "unused-global": { "sections": "all" } }`. `rules --json` lists
 a setting with fixed values with `"values"` in its `params` entry.
 
 **Opposite style rules (2.5).** `missing-begin-end` and `redundant-begin-end` (both off since 2.11) ask for opposite

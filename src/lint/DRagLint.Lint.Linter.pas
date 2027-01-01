@@ -12,6 +12,7 @@ uses
   , TreeSitterLib
   , DRagLint.Core  .Model
   , DRagLint.Lint  .QueryRules
+  , DRagLint.Lint  .BodyShape
   , DRagLint.Lint  .ReviewMarker { REVIEW_MARK -- a tool-written marker is not a hand-written inline comment }  // dl:ok unused-unit-in-uses@5d1e -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   ;
 
@@ -89,7 +90,7 @@ type
       FOnlyRuleId: string                                                  ;
       { See the DisabledRuleIds property. Empty = nothing switched off. }
       FDisabledRuleIds: TArray<string>                                         ;
-      FCompoundBodiesOnly: Boolean; { see the CompoundBodiesOnly property }
+      FBodyRule: TBodyRule; { see the BodyRule property }
       FManyFiles: Boolean                                                  ; { see the ManyFiles property }
       FBatch    : TQueryBatch                                              ; { the merged queries of a ManyFiles run, made at its first unit }
       { True when a run narrowed to FOnlyRuleId wants ARuleId computed and
@@ -319,10 +320,10 @@ type
       /// and caller-set, like OnlyRuleId.
       /// </remarks>
       property DisabledRuleIds: TArray<string> read FDisabledRuleIds write FDisabledRuleIds;
-      /// <summary>missing-begin-end reports only a body that is itself a compound statement (the setting bodies = compound):
-      /// if, for, while, repeat, with, try or case. False, the default: every single statement but a try or a case.</summary>
+      /// <summary>Which bodies missing-begin-end reports: the complex ones (default), every single statement but a try or a case, or
+      /// those that are a compound statement themselves (the settings bodies and thresholds.missing-begin-end).</summary>
       /// <remarks>Set by the caller from the lint settings of the run, before LintFile.</remarks>
-      property CompoundBodiesOnly: Boolean read FCompoundBodiesOnly write FCompoundBodiesOnly;
+      property BodyRule: TBodyRule read FBodyRule write FBodyRule;
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: Length(FQueryRules).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -1467,6 +1468,7 @@ var
 begin
   inherited Create;
   FLanguage:= tree_sitter_delphi13;
+  FBodyRule:= TBodyRule.Preset;
   ResolvedDir:= if ARulesDir = '' then TPath.Combine( TPath.GetDirectoryName(ParamStr(0)), 'rules') else ARulesDir;
   { v165 LAZYQ: compile nothing here; CheckFileImpl compiles the rules a file runs, on first use. }
   FQueryRules:= TQueryRuleLoader.LoadDeferred(FLanguage, ResolvedDir);
@@ -1528,6 +1530,10 @@ begin
     if (P > 0) and not ((P < Length(S)) and (S[P + 1] = '$')) then Exit(True);
   end;
 end;
+
+const
+  { missing-begin-end, bodies = complex }
+  COMPLEX_BODY = 'This body without begin..end has %d lines and %d control words (max %d) -- put begin..end around it, so that one sees where it stops.';
 
 { missing-begin-end: does this run report a body that starts at this place? The query finds every body without begin; try and case bring
   their own end and count only when the compound bodies are asked for. pLines: the lines of the unit. }
@@ -1784,9 +1790,9 @@ begin
           on E: Exception do NoteRuleSkipped([R.Id], AFilePath, E);
         end;
         TRuleGuard.MendStack;
-        var F: TLintFinding;
-        for F in QFindings do
+        for var Found: TLintFinding in QFindings do
         begin
+          var F: TLintFinding:= Found;
           { empty-case-branch's own message says "or add a comment if
             intentional" -- but the .scm only anchors on the caseLabel being the
             branch's last child, so it fired whether or not the comment was
@@ -1795,7 +1801,14 @@ begin
           if SameText(F.RuleId, 'missing-begin-end') then
           begin
             if BodyLines = nil then BodyLines:= TEncoding.UTF8.GetString(ColSource).Replace(#13#10, #10).Split([#10]);
-            if not ReportsBody(BodyLines, F, FCompoundBodiesOnly) then Continue;
+            if FBodyRule.Reported = rbComplex then
+            begin
+              if F.EndLine - F.StartLine + 1 < MIN_LINES then Continue;
+              var Shape: TBodyShape:= TBodyShape.At(Tree.RootNode, ColSource, F.StartLine, F.StartCol);
+              if not Shape.NeedsBeginEnd(FBodyRule.MaxWords) then Continue;
+              F.Message:= Format(COMPLEX_BODY, [Shape.Lines, Shape.ControlWords, FBodyRule.MaxWords]);
+            end
+            else if not ReportsBody(BodyLines, F, FBodyRule.Reported = rbCompound) then Continue;
           end;
           if SameText(F.RuleId, 'sql-injection-concat') then
           begin

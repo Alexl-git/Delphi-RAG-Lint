@@ -616,7 +616,7 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `disallowed-dfm-property` | policy | warning | ON | built-in | Form-file property forbidden by the project policy table (disallowed.dfm_properties, or disallowed.names entries starting dfm:) |
 | `file-header` | policy | hint | OFF | built-in | File does not start with the configured header (lint config key header, else drag-lint-header.txt) |
 | `boolean-assign-if` | refactoring | info | OFF | `.scm` | if/else only assigns True and False to the same variable; assign the condition directly (V := Cond, or V := not Cond). |
-| `missing-begin-end` | refactoring | hint | OFF | `.scm` | The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch. |
+| `missing-begin-end` | refactoring | hint | OFF | `.scm` | A body without begin..end that has four lines and more and two control words and more (2.18). `bodies` = `all` reports every single statement, `compound` those that are an `if`, a loop, a `with`, a `try` or a `case`; `thresholds.missing-begin-end` moves the limit. |
 | `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name (no class, no text) with three or more ordinal constants; a case statement states this directly. |
 | `redundant-begin-end` | refactoring | hint | OFF | `.scm` | begin..end around a single statement; the brackets can be removed. |
 | `string-if-chain` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same string against four or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |

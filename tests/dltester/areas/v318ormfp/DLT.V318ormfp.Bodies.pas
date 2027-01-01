@@ -9,7 +9,7 @@ uses
   DUnitX.TestFramework;
 
 type
-  /// <summary>missing-begin-end reports all single statements, or only the compound ones.</summary>
+  /// <summary>The values all and compound: missing-begin-end reports all single statements, or only the compound ones.</summary>
   [TestFixture]
   [Category('v318ormfp')]
   TDLTV318BodiesTest = class
@@ -22,12 +22,8 @@ type
     [Setup] procedure Setup;
     /// <summary>Removes the work folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>Without the setting, and with all, the rule reports what it reported before: every body but a try and a case.</summary>
-    /// <param name="pJson">The settings of the project.</param>
-    [Test]
-    [TestCase('no setting', '{}', '|')]
-    [TestCase('all', '{"params":{"missing-begin-end":{"bodies":"all"}}}', '|')]
-    procedure AllBodies(const pJson: string);
+    /// <summary>With all the rule reports what it reported before the setting: every body but a try and a case.</summary>
+    [Test] procedure AllBodies;
     /// <summary>compound: only if, for, while, repeat, with, try and case as the single statement; no call, assignment or Exit.</summary>
     [Test] procedure CompoundBodies;
     /// <summary>Another value ends the run with a message that names the setting.</summary>
@@ -146,9 +142,9 @@ begin
 end;
 
 // positive-control: simple and compound bodies are reported, as before the setting
-procedure TDLTV318BodiesTest.AllBodies(const pJson: string);
+procedure TDLTV318BodiesTest.AllBodies;
 begin
-  Settings(pJson);
+  Settings('{"params":{"missing-begin-end":{"bodies":"all"}}}');
   Assert.AreEqual(Marked('sc'), Lines(['lint', TPath.Combine(FWork, 'uBodies.pas')]), 'lint');
   Assert.AreEqual(Marked('sc'), Lines(['lint-all', '--quiet']), 'lint-all');
 end;
@@ -165,7 +161,7 @@ begin
   Settings('{"params":{"missing-begin-end":{"bodies":"some"}}}');
   var Run: TDLRunResult:= TDLEngine.Run(['lint', TPath.Combine(FWork, 'uBodies.pas'), '--rule', RULE], FWork, {pAllowCrash=}True);
   Assert.AreNotEqual(0, Run.ExitCode, Run.Both);
-  Assert.Contains(Run.Both, 'params.missing-begin-end.bodies must be all or compound, not "some"');
+  Assert.Contains(Run.Both, 'params.missing-begin-end.bodies must be complex or all or compound, not "some"');
 end;
 
 procedure TDLTV318BodiesTest.RepairFollowsTheSetting;
@@ -189,9 +185,9 @@ end;
 procedure TDLTV318BodiesTest.CatalogNamesTheSetting;
 begin
   var Json: string:= TDLEngine.Run(['rules', '--json', '--rule', RULE], FWork).StdOut;
-  Assert.Contains(Json, '{"name":"bodies","type":"string","default":"all","values":"all,compound"}');
+  Assert.Contains(Json, '{"name":"bodies","type":"string","default":"complex","values":"complex,all,compound"}');
   Assert.Contains(Json, '{"name":"allow-same-line","type":"bool","default":"false"}');
-  Assert.Contains(TDLEngine.Run(['explain', RULE], FWork).StdOut, 'bodies (string) default all; one of all, compound');
+  Assert.Contains(TDLEngine.Run(['explain', RULE], FWork).StdOut, 'bodies (string) default complex; one of complex, all, compound');
 end;
 
 procedure TDLTV318BodiesTest.SettingsPageWritesIt;
@@ -203,8 +199,8 @@ begin
   var Config: TLintConfig:= TLintConfig.Load(Path, '');
   var Text: string;
   Assert.IsTrue(TLintConfigWriter.TryParamText(Config, BODIES, Text));
-  Assert.AreEqual('all', Text, 'the default is shown');
-  Assert.Contains(TLintConfigWriter.ParamTextError(BODIES, 'some'), 'is not one of all, compound');
+  Assert.AreEqual('complex', Text, 'the default is shown');
+  Assert.Contains(TLintConfigWriter.ParamTextError(BODIES, 'some'), 'is not one of complex, all, compound');
   Assert.IsFalse(TLintConfigWriter.SetParamText(Config, BODIES, 'some'));
   Assert.IsTrue(TLintConfigWriter.SetParamText(Config, BODIES, 'compound'));
   TLintConfigWriter.SaveToFile(Path, Config);
