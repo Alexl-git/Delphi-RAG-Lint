@@ -9,6 +9,7 @@ TDLV311OrmCopies.ControlOldFormCopiesNothing
 TDLV311OrmCopies.KeptOldFormIsNamed
 TDLV311OrmCopies.NewUnitCopies
 TDLV311OrmCopies.OtherOldUnitsAreNamed
+TDLV311OrmCopies.TableByTheNameOfItsUnit
 TDLV311OrmCopies.UpdateRepairsOldUnit
 TDLV311OrmHand.BeginEndAndBack
 @TDLV311OrmHand.LinesBesideRegions
