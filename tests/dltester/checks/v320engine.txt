@@ -1,0 +1,26 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV320FindingsTest.BrokenWrite_KeepsTheOldOnes
+TDLTV320FindingsTest.FailedCompile_KeepsTheOtherFiles
+TDLTV320FindingsTest.FinishedRun_ReplacesAll
+TDLTV320FindingsTest.KilledRun_KeepsTheOldOnes
+TDLTV320FindingsTest.Rebuild_KeepsThemAtTheirFiles
+@TDLTV320RuleMemoryTest.OnlyThatRuleIsLost
+	.lint
+	.lint sqlite
+	.lint-all
+	.lint-all two processes
+TDLTV320RuleMemoryTest.TextReport_NamesTheRule
+TDLTV320WorkersTest.BadEnvironment_IsRefused
+@TDLTV320WorkersTest.BadValue_IsRefused
+	.fraction
+	.negative
+	.too long
+	.word
+	.zero
+TDLTV320WorkersTest.Fitting_SaysNothing
+TDLTV320WorkersTest.Flag_WinsOverEnvironment
+@TDLTV320WorkersTest.LittleMemory_FewerWorkers
+	.one
+	.two
+TDLTV320WorkersTest.TooMany_IsSaid
