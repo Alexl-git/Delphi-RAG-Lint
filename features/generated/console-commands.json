@@ -15018,8 +15018,8 @@
       "title": "export-texts",
       "about": "Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays",
       "wikiPage": "export-texts",
-      "usage": "export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]",
-      "summary": "every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)\nColumns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.\nkey names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.\nno_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.\nA form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.\nA text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.\nNot read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).\nExit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.",
+      "usage": "export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked] [--language <code>] [--only-open]",
+      "summary": "every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)\nColumns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.\nkey names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.\nno_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.\n--language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.\nA form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.\nA text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.\nNot read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).\nExit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -15059,6 +15059,17 @@
         {
           "name": "--skip-marked",
           "help": "leave out the texts that probably are none for the user.",
+          "kind": "switch"
+        },
+        {
+          "name": "--language",
+          "arg": "<code>",
+          "help": "add the columns translation_, state_ and was_ of this language, with what import-texts kept; needs --project.",
+          "kind": "value"
+        },
+        {
+          "name": "--only-open",
+          "help": "with --language: only the texts that are new, outdated or offered.",
           "kind": "switch"
         }
       ],
@@ -15814,6 +15825,85 @@
       ]
     },
     {
+      "verb": "import-texts",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "import-texts",
+      "title": "import-texts",
+      "about": "Reads a translated table back, checks each row and keeps the good translations in one text file for each language",
+      "wikiPage": "import-texts",
+      "usage": "import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]",
+      "summary": "the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\\<project>.<code>.po, a PO-like text file (preview without --apply)\nRefused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.\nAn outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.\nPO-like: the file has the form of the gettext tools; no real PO program has opened it so far.\nExit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project; the translations are kept beside it.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--language",
+          "arg": "<code>",
+          "help": "the language, like de or pt-BR.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--from",
+          "arg": "<table.csv>",
+          "help": "the table, saved as CSV UTF-8 or Unicode text.",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--undo",
+          "help": "take the last import back.",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--repo",
+          "arg": "<repository>",
+          "help": "the field repository the table was made with; read-only.",
+          "kind": "value"
+        },
+        {
+          "name": "--output",
+          "arg": "<file.csv>",
+          "help": "also write refused rows and warnings into a table.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--clear-empty",
+          "help": "an empty translation deletes the kept one.",
+          "kind": "switch"
+        },
+        {
+          "name": "--remove-gone",
+          "help": "delete translations whose text is no longer in the program.",
+          "kind": "switch"
+        },
+        {
+          "name": "--apply",
+          "help": "write; without it a preview.",
+          "kind": "switch",
+          "writes": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--from"],
+            ["--undo"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "team-export",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",
@@ -15855,6 +15945,39 @@
           "name": "--commit-time",
           "arg": "<iso time>",
           "help": "commit time (ISO) the export is stamped with.",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "verb": "check-texts",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "check-texts",
+      "title": "check-texts",
+      "about": "Says which kept translations are new, outdated, only offered or gone after the program changed",
+      "wikiPage": "check-texts",
+      "usage": "check-texts --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]",
+      "summary": "which translations kept by import-texts are out of date (read-only, no index): OUTDATED, RENAMED, OFFERED and GONE are listed with old text, new text and translation, new ones are counted\nExit 0 = every text for the user has a valid translation; 1 = something is new, outdated or only offered, or the file is damaged; 2 = usage, or a source was not read to its end; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project; the translations are kept beside it.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--language",
+          "arg": "<code>",
+          "help": "the language, like de or pt-BR.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--repo",
+          "arg": "<repository>",
+          "help": "also the texts of this field repository; read-only.",
           "kind": "value"
         }
       ]

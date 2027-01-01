@@ -8,6 +8,7 @@ that Excel opens. It needs no index, changes nothing in the project and sends no
 ```text
 drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>]
                        [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]
+                       [--language <code>] [--only-open]
 ```
 
 | option | meaning |
@@ -18,6 +19,8 @@ drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--re
 | `--output` | the file to write; without it the table goes to the console |
 | `--separator` | `semicolon` when your Excel puts everything into one column, `tab` for other programs |
 | `--skip-marked` | only the texts for the user |
+| `--language` | `de`: add the columns `translation_de`, `state_de` and `was_de` with the kept translations; needs `--project` |
+| `--only-open` | with `--language`: only what is new, outdated or offered |
 
 ## Example
 
@@ -41,7 +44,7 @@ answer says how many there are and how many are marked.
 | `property` | the property, the column of the repository or the constant |
 | `item` | the number in a list, or among the texts of a routine; empty when the text has a name |
 | `max_length` | the longest text the origin can hold: 40 for the label of a field. A guide for the translation |
-| `note` | what a translator should know: whose text it replaces, which forms show it too, and what must stay as it is: `keep %s, %d`. `%%` is one percent sign and stays doubled |
+| `note` | what a translator should know: whose text it replaces, which forms show it too, and what must stay as it is: `keep %s, %d`. `%%` is one percent sign and stays doubled. `50%discount` alone is a percentage before a word and has no such note |
 | `text_hash` | changes when the text changes |
 
 A text that Excel would change when it opens the file (`=Price`, `007`, `3/4`, `Sept 5`) has one apostrophe in front.
@@ -50,10 +53,12 @@ A text that Excel would change when it opens the file (`=Price`, `007`, `3/4`, `
 
 1. Write the table with `--output`: on the console, letters outside of ASCII come as codes. Use `--project`: with `--root`, two units of one name share keys.
 2. When everything stands in one column, write the table again with `--separator semicolon`.
-3. Add a column `translation_de` (`translation_` and the language) at the right end. Do not change `key` and `text_hash`. The order of rows
+3. `--language de` puts a column `translation_de` at the right end: fill it. Do not change `key` and `text_hash`. The order of rows
    and columns is free.
 4. A translation that begins with an apostrophe: type two of them (`''s avonds`). Excel takes one away.
 5. Save as *CSV UTF-8 (Comma delimited)*. *CSV (Comma delimited)* writes `?` for Cyrillic or Chinese letters.
+
+6. [import-texts](import-texts) checks the table and keeps the translations; [check-texts](check-texts) says later which are out of date.
 
 A program that reads the file takes one apostrophe away only when this command would have put it there: `'=Price` is `=Price`, but `'s avonds`
 stays, because Excel has already removed the first one when somebody entered the cell again.
@@ -102,5 +107,5 @@ several words, cannot be recognised: read the table before you give it to somebo
 - Code in a branch this build does not compile (`{$IFDEF}`) is not read.
 - Where a text of the code goes is followed by names. When that is not clear, it counts as a text and the note says `place on the screen not known`.
 
-See also: [form-check](form-check) (`--text-growth` shows which texts no longer fit when they get longer), [font-report](font-report),
+See also: [import-texts](import-texts), [check-texts](check-texts), [form-check](form-check) (`--text-growth` shows which texts no longer fit when they get longer), [font-report](font-report),
 [Source code page](source-code-page).

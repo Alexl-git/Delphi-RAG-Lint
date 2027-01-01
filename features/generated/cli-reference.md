@@ -357,6 +357,22 @@ drag-lint check-init <QName>|--qname <QName> [--at <file>:<line>[:<col>]] --db <
 
 Described in [check-init](../../docs/wiki/check-init.md).
 
+### check-texts
+
+Says which kept translations are new, outdated, only offered or gone after the program changed.
+
+```text
+drag-lint check-texts --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project; the translations are kept beside it. |  |
+| `--language` | `<code>` | the language, like de or pt-BR. |  |
+| `--repo` | `<repository>` | also the texts of this field repository; read-only. |  |
+
+Described in [check-texts](../../docs/wiki/check-texts.md).
+
 ### check-unit
 
 The whole-unit form of the undeclared-identifier quick-fix: resolves every unresolved name in a unit at once and adds the units that declare them.
@@ -1123,7 +1139,7 @@ Described in:
 Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays.
 
 ```text
-drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]
+drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked] [--language <code>] [--only-open]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1134,6 +1150,8 @@ drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--re
 | `--output` | `<file.csv>` | write to a file (UTF-8 with byte order mark) instead of stdout; a file of the project is refused. |  |
 | `--separator` | `comma\|semicolon\|tab` | what stands between the cells; comma without it. |  |
 | `--skip-marked` |  | leave out the texts that probably are none for the user. |  |
+| `--language` | `<code>` | add the columns translation_, state_ and was_ of this language, with what import-texts kept; needs --project. |  |
+| `--only-open` |  | with --language: only the texts that are new, outdated or offered. |  |
 
 Described in [export-texts](../../docs/wiki/export-texts.md).
 
@@ -1820,6 +1838,28 @@ drag-lint import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [test-results](../../docs/wiki/test-results.md).
+
+### import-texts
+
+Reads a translated table back, checks each row and keeps the good translations in one text file for each language.
+
+```text
+drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project; the translations are kept beside it. |  |
+| `--language` | `<code>` | the language, like de or pt-BR. |  |
+| `--from` | `<table.csv>` | the table, saved as CSV UTF-8 or Unicode text. |  |
+| `--repo` | `<repository>` | the field repository the table was made with; read-only. |  |
+| `--output` | `<file.csv>` | also write refused rows and warnings into a table. |  |
+| `--clear-empty` |  | an empty translation deletes the kept one. |  |
+| `--remove-gone` |  | delete translations whose text is no longer in the program. |  |
+| `--undo` |  | take the last import back. |  |
+| `--apply` |  | write; without it a preview. |  |
+
+Described in [import-texts](../../docs/wiki/import-texts.md).
 
 ### index
 

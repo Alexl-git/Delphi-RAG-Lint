@@ -508,6 +508,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [butterfly](butterfly) | `butterfly`; drag-lint > Uses & Dependencies > Call Graph (Butterfly)... |  |
 | [Call Graph (Butterfly)](Call-Graph-Butterfly) | drag-lint > Uses & Dependencies > Call Graph (Butterfly)...; `reverse-calltree` |  |
 | [callgraph](callgraph) | `callgraph`; drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)... |  |
+| [check-texts](check-texts) | `check-texts` |  |
 | [Circular Dependency Report (worked example)](Circular-Dependency-Report) | procedure: `docs\wiki\Circular-Dependency-Report.md`; drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)... |  |
 | [Circular Uses Report (cycles + fix plan)](Circular-Uses-Report-cycles-fix-plan) | drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...; `cycles` |  |
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
@@ -532,6 +533,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Halstead counts and maintainability index (metrics)](smell-rules-g60-and-halstead) | `metrics` |  |
 | [Impact / Blast Radius (symbol)](Impact-Blast-Radius-symbol) | drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)...; `impact` |  |
 | [import-coverage](import-coverage) | `import-coverage` | internal |
+| [import-texts](import-texts) | `import-texts` |  |
 | [Interface Implementors Report](interface-implementors) | `implementors`; `query implementors`; `mcp get_implementors`; `lsp textDocument/implementation`; `lsp textDocument/codeLens` |  |
 | [map-report](map-report) | `map-report` |  |
 | [MCP get_community](MCP-Get-Community) | `mcp get_community` |  |

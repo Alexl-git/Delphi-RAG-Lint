@@ -49,6 +49,7 @@ uses
   , DRagLint.CLI.ComponentReport { v311: component-report verb: own flags }
 , DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
 , DRagLint.CLI.ExportTexts { 2.17 TRANSA317: export-texts verb: own flags }
+, DRagLint.CLI.ImportTexts { 2.18 TRANSSTEP2: import-texts and check-texts: own flags }
   , DRagLint.CLI.RoutineHistory { v290 HISTORY29: routine-history verb: own flags }
   , DRagLint.CLI.CodeMap { 2.9: codemap verb: own flags }
   , DRagLint.CLI.FormRealign { 2.10 FORM-V14: form-realign verb: own flags }
@@ -923,7 +924,9 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'export-texts' { 2.17: DRagLint.CLI.ExportTexts }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'form-remove-container' { v314: DRagLint.CLI.FormRemoveContainer }, 'format-method' { v312: DRagLint.CLI.FormatMethod }, 'undo-change' { v312 FMT312: DRagLint.CLI.UndoChange }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'run-order' { v314: DRagLint.CLI.RunOrder }, 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'export-texts' { 2.17: DRagLint.CLI.ExportTexts },
+      'import-texts', 'check-texts' { 2.18: DRagLint.CLI.ImportTexts },
+      'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'form-remove-container' { v314: DRagLint.CLI.FormRemoveContainer }, 'format-method' { v312: DRagLint.CLI.FormatMethod }, 'undo-change' { v312 FMT312: DRagLint.CLI.UndoChange }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'run-order' { v314: DRagLint.CLI.RunOrder }, 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -3107,6 +3110,8 @@ begin
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'font-report'       then Result:= RunFontReportVerb { v270 FONTS27 }
     else if Args.Command = 'export-texts'      then Result:= RunExportTextsVerb { 2.17 TRANSA317 }
+    else if Args.Command = 'import-texts'      then Result:= RunImportTextsVerb { 2.18 TRANSSTEP2 }
+    else if Args.Command = 'check-texts'       then Result:= RunCheckTextsVerb { 2.18 TRANSSTEP2 }
   else if Args.Command = 'component-report'  then Result:= RunComponentReportVerb { v311 CENSUS311 }
     else if Args.Command = 'codemap'           then Result:= RunCodeMapVerb { v290 }
     else if Args.Command = 'form-realign'      then Result:= RunFormRealignVerb { v300 FORM-V14 }

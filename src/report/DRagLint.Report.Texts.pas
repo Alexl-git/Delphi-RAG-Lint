@@ -103,6 +103,12 @@ type
     procedure Collect(const pInput: TTextInput; const pTexts: TTextList);
   end;
 
+  /// <summary>Gives the cells of more columns for one text.</summary>
+  /// <param name="pIndex">The index in TTextList.Items.</param>
+  /// <param name="pCells">The cells.</param>
+  /// <returns>False = leave the row out.</returns>
+  TMoreCells = reference to function(pIndex: Integer; out pCells: TArray<string>): Boolean;
+
 const
   /// <summary>The word of each kind in the table.</summary>
   TEXT_KIND_NAMES: array[TTextKind] of string = ('form', 'form-list', 'repo-field', 'repo-grid', 'repo-value', 'repo-message',
@@ -153,14 +159,31 @@ function NoTextReason(const pText: string): string;
 /// <remarks>Pure.</remarks>
 function LooksLikeName(const pText: string): Boolean;
 
+/// <summary>A text as a cell that a spreadsheet does not change.</summary>
+/// <param name="pText">The text.</param>
+/// <returns>The text; with an apostrophe in front when it begins like a formula, is a number or a date, or begins with an apostrophe.</returns>
+/// <remarks>Pure. TextOfCell is the way back.</remarks>
+function SafeForSheet(const pText: string): string;
+
+/// <summary>A table a spreadsheet opens (RFC 4180).</summary>
+/// <param name="pNames">The names of the columns.</param>
+/// <param name="pRows">The cells; a cell that holds words goes through SafeForSheet first.</param>
+/// <param name="pSeparator">Between the cells; a cell that holds it is quoted.</param>
+/// <returns>One line for the names and one for each row, CRLF behind each.</returns>
+/// <remarks>Pure.</remarks>
+function SheetOf(const pNames: array of string; const pRows: TArray<TArray<string>>; pSeparator: Char): string;
+
 /// <summary>The table.</summary>
 /// <param name="pTexts">The texts.</param>
 /// <param name="pBaseDir">Files are written relative to this folder.</param>
 /// <param name="pSeparator">Between the cells; a cell that holds it is quoted.</param>
 /// <param name="pSkipMarked">True = leave out what has NoText.</param>
+/// <param name="pMoreNames">Columns to add at the right end.</param>
+/// <param name="pMoreCells">Their cells for the text with this index, ready for a sheet; False = leave the row out. nil = no more columns.</param>
 /// <returns>A line with TEXT_COLUMNS and one record for each text, CRLF behind each. A text that a spreadsheet would change (a formula,
 /// a number, a date) has an apostrophe in front, as has every text that begins with one: TextOfCell takes it away.</returns>
-function TextsToCsv(const pTexts: TTextList; const pBaseDir: string; pSeparator: Char; pSkipMarked: Boolean): string;
+function TextsToCsv(const pTexts: TTextList; const pBaseDir: string; pSeparator: Char; pSkipMarked: Boolean; const pMoreNames: TArray<string> = nil;
+  const pMoreCells: TMoreCells = nil): string;
 
 /// <summary>The text of a cell of the column `text`, or of a translation somebody typed beside it.</summary>
 /// <param name="pCell">The cell, without the quotes of the file.</param>
@@ -185,7 +208,8 @@ uses
   System.RegularExpressions,
   DRagLint.Core.Encoding,
   DRagLint.Core.NameRegEx,
-  DRagLint.Parser.SecretMask;
+  DRagLint.Parser.SecretMask,
+  DRagLint.Report.TextsRules;
 
 const
   HASH_MARK = 'h';
@@ -210,12 +234,19 @@ begin
   inherited;
 end;
 
+{ Hex = '0123456789ABCDEF': the digits a number is written with. Under another name they can be a key. }
+function IsHexDigits(const pRow: TUserText): Boolean;
+begin
+  Result:= (pRow.Kind in [tkConst, tkLiteral]) and TRegEx.IsMatch(pRow.Prop, '(?i)^c?_?hex_?(digits?|chars?)?$') and
+    TRegEx.IsMatch(pRow.Text, '^0123456789(ABCDEF|abcdef)[ >]*$');
+end;
+
 procedure TTextList.Add(const pText: TUserText);
 begin
   if pText.Text = '' then
     Exit;
   var Row:= pText;
-  if (Row.NoText = SECRET_REASON) or FSecrets.IsSecret(Row.Text, Row.NoText = '') then
+  if (Row.NoText = SECRET_REASON) or not IsHexDigits(Row) and FSecrets.IsSecret(Row.Text, Row.NoText = '') then
   begin
     Row.Text:= MASKED_VALUE;
     Row.Key:= Row.Key.Replace(TextHash(pText.Text), TextHash(MASKED_VALUE));
@@ -349,9 +380,13 @@ end;
 function Placeholders(const pText: string): string;
 begin
   var Marks: TArray<string>:= nil;
+  var IsFormat:= False;
   for var Match in TRegEx.Matches(pText, '%%|%(\d+:)?-?(\d+|\*)?(\.(\d+|\*))?[sdnfgmpxueSDNFGMPXUE]') do
+  begin
     Marks:= Marks + [Match.Value];
-  Result:= string.Join(', ', Marks);
+    IsFormat:= IsFormat or not IsPercentBeforeWord(pText, Match.Index - 1);
+  end;
+  Result:= if IsFormat then string.Join(', ', Marks) else '';
 end;
 
 { ---------- the table ---------- }
@@ -411,29 +446,49 @@ begin
   Result:= if pNumber = 0 then '' else pNumber.ToString;
 end;
 
-function TextsToCsv(const pTexts: TTextList; const pBaseDir: string; pSeparator: Char; pSkipMarked: Boolean): string;
+function SheetOf(const pNames: array of string; const pRows: TArray<TArray<string>>; pSeparator: Char): string;
 begin
   var Table:= TStringBuilder.Create;
   try
-    Table.Append(string.Join(pSeparator, TEXT_COLUMNS)).Append(#13#10);
-    for var Row in pTexts.Items do
+    Table.Append(string.Join(pSeparator, pNames)).Append(#13#10);
+    for var Row in pRows do
     begin
-      if pSkipMarked and (Row.NoText <> '') then
-        Continue;
-      var Cells: TArray<string>:= [Row.Key, TEXT_KIND_NAMES[Row.Kind], SafeForSheet(Row.Text), Row.NoText, SafeForSheet(Row.Place),
-        ExtractRelativePath(IncludeTrailingPathDelimiter(pBaseDir), Row.FilePath), NumberCell(Row.Line), Row.Prop, NumberCell(Row.ItemNo),
-        NumberCell(Row.MaxLength), SafeForSheet(Row.Note), TextHash(Row.Text)];
-      for var I:= 0 to High(Cells) do
+      for var I:= 0 to High(Row) do
       begin
         if I > 0 then
           Table.Append(pSeparator);
-        Table.Append(Cell(Cells[I], pSeparator));
+        Table.Append(Cell(Row[I], pSeparator));
       end;
       Table.Append(#13#10);
     end;
     Result:= Table.ToString;
   finally
     Table.Free;
+  end;
+end;
+
+function TextsToCsv(const pTexts: TTextList; const pBaseDir: string; pSeparator: Char; pSkipMarked: Boolean; const pMoreNames: TArray<string>;
+  const pMoreCells: TMoreCells): string;
+begin
+  var Rows:= TList<TArray<string>>.Create;
+  try
+    for var I:= 0 to pTexts.Items.Count - 1 do
+    begin
+      var Row:= pTexts.Items[I];
+      var More: TArray<string>:= nil;
+      if pSkipMarked and (Row.NoText <> '') or Assigned(pMoreCells) and not pMoreCells(I, More) then
+        Continue;
+      var Cells: TArray<string>:= [Row.Key, TEXT_KIND_NAMES[Row.Kind], SafeForSheet(Row.Text), Row.NoText, SafeForSheet(Row.Place),
+        ExtractRelativePath(IncludeTrailingPathDelimiter(pBaseDir), Row.FilePath), NumberCell(Row.Line), Row.Prop, NumberCell(Row.ItemNo),
+        NumberCell(Row.MaxLength), SafeForSheet(Row.Note), TextHash(Row.Text)];
+      Rows.Add(Cells + More);
+    end;
+    var Names: TArray<string>:= nil;
+    for var Name in TEXT_COLUMNS do
+      Names:= Names + [Name];
+    Result:= SheetOf(Names + pMoreNames, Rows.ToArray, pSeparator);
+  finally
+    Rows.Free;
   end;
 end;
 

@@ -5,7 +5,7 @@
 *.dfm    text eol=crlf
 *.inc    text eol=crlf
 
-# Conversion rule books — data, but their exact bytes are asserted by a round-trip test
+# Conversion rule books ? data, but their exact bytes are asserted by a round-trip test
 *.rules  text eol=crlf
 
 # Build scripts on Windows
@@ -65,3 +65,6 @@ tests/fixtures/fieldrepo/*.txt -text
 
 # Licence texts of the libraries the setup ships: the publisher's own bytes, never normalized.
 installer/licenses/lib-*.txt -text
+
+# Tables as Excel saved them: a line end inside of a cell differs from the one behind a row.
+tests/fixtures/v318trans/** -text

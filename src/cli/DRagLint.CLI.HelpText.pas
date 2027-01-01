@@ -1120,11 +1120,12 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
-  Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+  Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked] [--language <code>] [--only-open]');
   Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
   Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
   Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
   Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+  Writeln('                               --language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.');
   Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
   Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
   Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
@@ -1221,6 +1222,12 @@ begin
   Writeln('                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.');
   Writeln('                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.');
   Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag.');
+  Writeln('  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]');
+  Writeln('                               the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\<project>.<code>.po, a PO-like text file (preview without --apply)');
+  Writeln('                               Refused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.');
+  Writeln('                               An outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.');
+  Writeln('                               PO-like: the file has the form of the gettext tools; no real PO program has opened it so far.');
+  Writeln('                               Exit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag.');
   Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
   Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.');
@@ -1231,6 +1238,9 @@ begin
   Writeln('                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.');
   Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
+  Writeln('  drag-lint check-texts        --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]');
+  Writeln('                               which translations kept by import-texts are out of date (read-only, no index): OUTDATED, RENAMED, OFFERED and GONE are listed with old text, new text and translation, new ones are counted');
+  Writeln('                               Exit 0 = every text for the user has a valid translation; 1 = something is new, outdated or only offered, or the file is damaged; 2 = usage, or a source was not read to its end; 3 = unknown flag.');
   Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
   Writeln('                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given');
   Writeln('                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.');
@@ -3293,11 +3303,12 @@ begin
   end;
   if pVerb = 'export-texts' then
   begin
-    Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]');
+    Writeln('  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked] [--language <code>] [--only-open]');
     Writeln('                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)');
     Writeln('                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.');
     Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
     Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
+    Writeln('                               --language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.');
     Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
     Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
     Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
@@ -3428,6 +3439,16 @@ begin
     Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag.');
     Exit;
   end;
+  if pVerb = 'import-texts' then
+  begin
+    Writeln('  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]');
+    Writeln('                               the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\<project>.<code>.po, a PO-like text file (preview without --apply)');
+    Writeln('                               Refused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.');
+    Writeln('                               An outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.');
+    Writeln('                               PO-like: the file has the form of the gettext tools; no real PO program has opened it so far.');
+    Writeln('                               Exit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag.');
+    Exit;
+  end;
   if pVerb = 'team-export' then
   begin
     Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
@@ -3440,6 +3461,13 @@ begin
     Writeln('                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.');
     Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.');
     Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'check-texts' then
+  begin
+    Writeln('  drag-lint check-texts        --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]');
+    Writeln('                               which translations kept by import-texts are out of date (read-only, no index): OUTDATED, RENAMED, OFFERED and GONE are listed with old text, new text and translation, new ones are counted');
+    Writeln('                               Exit 0 = every text for the user has a valid translation; 1 = something is new, outdated or only offered, or the file is damaged; 2 = usage, or a source was not read to its end; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'format-method' then
@@ -3710,6 +3738,8 @@ begin
   if pName = 'check-init' then
     Result := ['--at', '--db', '--json', '--explain', '--max-routines', '--max-seconds',
       '--format', '--qname'];
+  if pName = 'check-texts' then
+    Result := ['--project', '--language', '--repo'];
   if pName = 'check-unit' then
     Result := ['--project', '--platform', '--shadow', '--resolve-uses', '--db', '--format'];
   if pName = 'code-list' then
@@ -3819,7 +3849,8 @@ begin
   if pName = 'export' then
     Result := ['--db', '--format', '--output', '--output-dir', '--open'];
   if pName = 'export-texts' then
-    Result := ['--project', '--root', '--repo', '--output', '--separator', '--skip-marked'];
+    Result := ['--project', '--root', '--repo', '--output', '--separator', '--skip-marked',
+      '--language', '--only-open'];
   if pName = 'extract-interface' then
     Result := ['--preview-json', '--class', '--members', '--name', '--own-unit', '--reparent-interfaced[=norefcount]',
       '--retype-consumer', '--plan', '--apply', '--project', '--db', '--no-backup',
@@ -3911,6 +3942,9 @@ begin
     Result := ['--db'];
   if pName = 'import-tests' then
     Result := ['--in', '--db', '--json'];
+  if pName = 'import-texts' then
+    Result := ['--project', '--language', '--from', '--repo', '--output', '--clear-empty',
+      '--remove-gone', '--undo', '--apply'];
   if pName = 'index' then
     Result := ['--db', '--watch', '--interval', '--library-db', '--wait-library', '--require-library',
       '--stall-exit-min', '--target-compiler', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
@@ -4205,38 +4239,38 @@ begin
     '--group', '--guides', '--handler', '--hook', '--hops', '--hpp-dir',
     '--html', '--if-leaves', '--impl', '--in', '--in-flight', '--include-only',
     '--ini', '--integration', '--interval', '--job-dir', '--jobs', '--keep',
-    '--kind', '--kinds', '--layers', '--legacy', '--level', '--library-db',
-    '--limit', '--line', '--link', '--links', '--manifest', '--map',
-    '--max-body-tokens', '--max-callers', '--max-client-height', '--max-client-width', '--max-dependants', '--max-depth',
-    '--max-file-kb', '--max-files', '--max-pages', '--max-places', '--max-routines', '--max-rows',
-    '--max-seconds', '--max-sites', '--members', '--merge-budget-ms', '--methods', '--min-confidence',
-    '--min-new-coverage', '--min-support', '--mode', '--n', '--name', '--name-like',
-    '--names', '--names-file', '--near', '--new', '--node-limit', '--none-record',
-    '--notices-file', '--numeric', '--of', '--old', '--old-db', '--old-platform-db',
-    '--only', '--only-status', '--only-type', '--order', '--other-connection', '--out-root',
-    '--output', '--output-dir', '--overlays', '--overwrite-edited', '--own-root', '--own-unit',
-    '--owner', '--pages', '--pairs-file', '--param', '--parent-pid', '--part',
-    '--pattern', '--phase', '--place', '--plan-dir', '--plan-hash', '--platform',
-    '--position', '--preset', '--previous', '--profile', '--progress-form', '--progress-interval',
-    '--progress-sec', '--project', '--property', '--qname', '--query', '--question',
-    '--raise-encoding', '--range', '--rationale', '--rationale-max', '--reason', '--receiver-type',
-    '--region', '--registry', '--remove', '--rename', '--render', '--repo',
-    '--resolution', '--retype-consumer', '--revision', '--root', '--routine', '--rsvars',
-    '--rule', '--rule-cache-warm', '--rules', '--rules-dir', '--run', '--run-dir',
-    '--sample', '--save-form', '--scale', '--scm', '--scope', '--seconds',
-    '--seed', '--seed-dir', '--select', '--separator', '--server-db', '--server-dir',
-    '--server-project', '--server-unit', '--set', '--shadow', '--shadow-out', '--shared-db',
-    '--show', '--signature', '--since', '--sites-file', '--size', '--size-guard-mb',
-    '--size-map', '--skip', '--slowest', '--snapshot-dir', '--sort', '--source',
-    '--sql-db', '--stall-exit-min', '--stand-in-for', '--standard', '--step-size', '--store',
-    '--stream-form', '--surface-cap', '--symbol-budget', '--table', '--table-prefix', '--taint-profile',
-    '--target', '--target-compiler', '--targets', '--tests-dir', '--text', '--text-growth',
-    '--text-size', '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind', '--to',
-    '--to-class', '--to-column', '--to-dataset', '--to-line', '--to-server', '--to-unit',
-    '--to-view', '--top', '--trace', '--typefacts-budget-ms', '--under', '--unit',
-    '--unit-file', '--unproved', '--verify', '--vex', '--via', '--view',
-    '--wait', '--wait-library', '--warmup-ms', '--wiki', '--with-docs', '--workers',
-    '--write-baseline', '--yadf-path', '--zone'];
+    '--kind', '--kinds', '--language', '--layers', '--legacy', '--level',
+    '--library-db', '--limit', '--line', '--link', '--links', '--manifest',
+    '--map', '--max-body-tokens', '--max-callers', '--max-client-height', '--max-client-width', '--max-dependants',
+    '--max-depth', '--max-file-kb', '--max-files', '--max-pages', '--max-places', '--max-routines',
+    '--max-rows', '--max-seconds', '--max-sites', '--members', '--merge-budget-ms', '--methods',
+    '--min-confidence', '--min-new-coverage', '--min-support', '--mode', '--n', '--name',
+    '--name-like', '--names', '--names-file', '--near', '--new', '--node-limit',
+    '--none-record', '--notices-file', '--numeric', '--of', '--old', '--old-db',
+    '--old-platform-db', '--only', '--only-status', '--only-type', '--order', '--other-connection',
+    '--out-root', '--output', '--output-dir', '--overlays', '--overwrite-edited', '--own-root',
+    '--own-unit', '--owner', '--pages', '--pairs-file', '--param', '--parent-pid',
+    '--part', '--pattern', '--phase', '--place', '--plan-dir', '--plan-hash',
+    '--platform', '--position', '--preset', '--previous', '--profile', '--progress-form',
+    '--progress-interval', '--progress-sec', '--project', '--property', '--qname', '--query',
+    '--question', '--raise-encoding', '--range', '--rationale', '--rationale-max', '--reason',
+    '--receiver-type', '--region', '--registry', '--remove', '--rename', '--render',
+    '--repo', '--resolution', '--retype-consumer', '--revision', '--root', '--routine',
+    '--rsvars', '--rule', '--rule-cache-warm', '--rules', '--rules-dir', '--run',
+    '--run-dir', '--sample', '--save-form', '--scale', '--scm', '--scope',
+    '--seconds', '--seed', '--seed-dir', '--select', '--separator', '--server-db',
+    '--server-dir', '--server-project', '--server-unit', '--set', '--shadow', '--shadow-out',
+    '--shared-db', '--show', '--signature', '--since', '--sites-file', '--size',
+    '--size-guard-mb', '--size-map', '--skip', '--slowest', '--snapshot-dir', '--sort',
+    '--source', '--sql-db', '--stall-exit-min', '--stand-in-for', '--standard', '--step-size',
+    '--store', '--stream-form', '--surface-cap', '--symbol-budget', '--table', '--table-prefix',
+    '--taint-profile', '--target', '--target-compiler', '--targets', '--tests-dir', '--text',
+    '--text-growth', '--text-size', '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind',
+    '--to', '--to-class', '--to-column', '--to-dataset', '--to-line', '--to-server',
+    '--to-unit', '--to-view', '--top', '--trace', '--typefacts-budget-ms', '--under',
+    '--unit', '--unit-file', '--unproved', '--verify', '--vex', '--via',
+    '--view', '--wait', '--wait-library', '--warmup-ms', '--wiki', '--with-docs',
+    '--workers', '--write-baseline', '--yadf-path', '--zone'];
 end;
 
 end.

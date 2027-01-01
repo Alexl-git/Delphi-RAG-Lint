@@ -1,0 +1,74 @@
+﻿key,kind,text,no_user_text,place,file,line,property,item,max_length,note,text_hash,translation_de
+res:uX/S01,resourcestring,'=Price,,uX,uX.pas,4,S01,,,,h2ee4120a6857,#NAME?
+res:uX/S02,resourcestring,'+Add,,uX,uX.pas,5,S02,,,,h8e7e37936ac1,=Preis
+res:uX/S03,resourcestring,'-Remove,,uX,uX.pas,6,S03,,,,h3898a1b1315b,s avonds
+res:uX/S04,resourcestring,'@name,,uX,uX.pas,7,S04,,,,hef32a73d0f93,'s avonds
+res:uX/S05,resourcestring,'007,no letters,uX,uX.pas,8,S05,,,,h629f4cf9337b,7
+res:uX/S06,resourcestring,'3/4,no letters,uX,uX.pas,9,S06,,,,h5132a2037941,007
+res:uX/S07,resourcestring,'1E5,,uX,uX.pas,10,S07,,,,h148c94f4c1c6,04-Mar
+res:uX/S08,resourcestring,<masked>,no letters,uX,uX.pas,11,S08,,,,h60744ad96a3f,3/4
+res:uX/S09,resourcestring,'1.50,no letters,uX,uX.pas,12,S09,,,,h1a60b208ff49,-Weg
+res:uX/S10,resourcestring,'10%,no letters,uX,uX.pas,13,S10,,,,h3ccce1f4da94,- Weg
+res:uX/S11,resourcestring,'TRUE,,uX,uX.pas,14,S11,,,,hdfe88090c5ed,+Neu
+res:uX/S12,resourcestring,'May 5,,uX,uX.pas,15,S12,,,,hd94b2e89555c,@name
+res:uX/S13,resourcestring,05-Sep,,uX,uX.pas,16,S13,,,,hef34315aca83,TRUE
+res:uX/S14,resourcestring,5 Juni,,uX,uX.pas,17,S14,,,,hf910993900f5,1.5
+res:uX/S15,resourcestring,1 Mai,,uX,uX.pas,18,S15,,,,h360384119e66,10%
+res:uX/S16,resourcestring,12:00 AM,,uX,uX.pas,19,S16,,,,hc5475cf9ba94,1.23457E+19
+res:uX/S17,resourcestring,3:00 PM,,uX,uX.pas,20,S17,,,,h4acefdc73929,1.00E+05
+res:uX/S18,resourcestring,'1:30,no letters,uX,uX.pas,21,S18,,,,h090dcce8b56e,2
+res:uX/S19,resourcestring,A1,looks like a name,uX,uX.pas,22,S19,,,,h16a36e86f6fe,"Zeile1
+Zeile2"
+res:uX/S20,resourcestring,#N/A,,uX,uX.pas,23,S20,,,,h7526c6e7e976,5 Juni
+res:uX/S21,resourcestring,#NAME?,,uX,uX.pas,24,S21,,,,hea4eb638504f,01-May
+res:uX/S22,resourcestring, =Price,,uX,uX.pas,25,S22,,,,h200361ca69ec,&Speichern
+res:uX/S23,resourcestring,' 007,no letters,uX,uX.pas,26,S23,,,,hb307793823f7, Text 
+res:uX/S24,resourcestring,leading blank after,,uX,uX.pas,27,S24,,,,h708e99b1e8ea,"""zitiert"""
+res:uX/S25,resourcestring,Text ,,uX,uX.pas,28,S25,,,,h285f1ea12d51,#NAME?
+res:uX/S26,resourcestring,"say ""hello""",,uX,uX.pas,29,S26,,,,h662fcb2cce25,
+res:uX/S27,resourcestring,"a,b;c",,uX,uX.pas,30,S27,,,,ha9da826300af,
+res:uX/S28,resourcestring,Preis {1} von {2},,uX,uX.pas,31,S28,,,,he68534d639f0,
+res:uX/S29,resourcestring,100% sure,,uX,uX.pas,32,S29,,,,h28412951791a,
+res:uX/S30,resourcestring,100%% sure %%s,,uX,uX.pas,33,S30,,,keep %s,hff7189f2e668,
+res:uX/S31,resourcestring,%s of %d,,uX,uX.pas,34,S31,,,"keep %s, %d",hb1b0405a3214,
+res:uX/S32,resourcestring,&Save,,uX,uX.pas,35,S32,,,,hc44a85c2c2ce,
+res:uX/S33,resourcestring,R && D,,uX,uX.pas,36,S33,,,,ha35630408b05,
+res:uX/S34,resourcestring,'(5),no letters,uX,uX.pas,37,S34,,,,h97ce6126f9ba,
+res:uX/S35,resourcestring,'$5,no letters,uX,uX.pas,38,S35,,,,h4879e9c95387,
+res:uX/S36,resourcestring,5 kg,,uX,uX.pas,39,S36,,,,h4020fc5605ac,
+res:uX/S37,resourcestring,'1 / 2,no letters,uX,uX.pas,40,S37,,,,hce09d6ff7b80,
+res:uX/S38,resourcestring,'2-3,no letters,uX,uX.pas,41,S38,,,,h66bb78e8a32c,
+res:uX/S39,resourcestring,Jan-Feb,,uX,uX.pas,42,S39,,,,hc11c2d1dbb27,
+res:uX/S40,resourcestring,'e5,looks like a name,uX,uX.pas,43,S40,,,,h43700797e2f9,
+res:uX/S41,resourcestring,1d5,,uX,uX.pas,44,S41,,,,hd5367585b247,
+res:uX/S42,resourcestring,&H10,,uX,uX.pas,45,S42,,,,hb3aae467331d,
+res:uX/S43,resourcestring,0x10,,uX,uX.pas,46,S43,,,,hbf9c4d8ecd72,
+res:uX/S44,resourcestring,'{1},no letters,uX,uX.pas,47,S44,,,,hcd80994abb0d,
+res:uX/S45,resourcestring,'{=1+1},no letters,uX,uX.pas,48,S45,,,,h97c1cf7ddc02,
+res:uX/S46,resourcestring,''Twas,,uX,uX.pas,49,S46,,,,h7c6f1e0e2af0,
+res:uX/S47,resourcestring,''s avonds,,uX,uX.pas,50,S47,,,,h6871f2e870c3,
+res:uX/S48,resourcestring,NULL,,uX,uX.pas,51,S48,,,,hfb329000228c,
+res:uX/S49,resourcestring,INF,,uX,uX.pas,52,S49,,,,h121b078c0b32,
+res:uX/S50,resourcestring,'-,no letters,uX,uX.pas,53,S50,,,,h3973e022e932,
+res:uX/S51,resourcestring,'--- line ---,,uX,uX.pas,54,S51,,,,h55788c062528,
+res:uX/S52,resourcestring,"'1,5",no letters,uX,uX.pas,55,S52,,,,he10f709ed16c,
+res:uX/S53,resourcestring,12:00 Uhr,,uX,uX.pas,56,S53,,,,h14923cce8c13,
+res:uX/S54,resourcestring,1. Januar,,uX,uX.pas,57,S54,,,,h1c0fe93e61d7,
+res:uX/S55,resourcestring,II,,uX,uX.pas,58,S55,,,,h2e561ff2355c,
+res:uX/S56,resourcestring,'%5,no letters,uX,uX.pas,59,S56,,,,h350c4c16e2bf,
+res:uX/S57,resourcestring,'1 1/2,no letters,uX,uX.pas,60,S57,,,,hd158609b25fd,
+res:uX/S58,resourcestring,'MAR1,looks like a name,uX,uX.pas,61,S58,,,,h0bf83b330946,
+res:uX/S59,resourcestring,01-Sep,looks like a name,uX,uX.pas,62,S59,,,,h9449bc1b6dda,
+res:uX/S60,resourcestring,'DEC-1,,uX,uX.pas,63,S60,,,,hc4f8ecd4c9ca,
+res:uX/S61,resourcestring,Q1,looks like a name,uX,uX.pas,64,S61,,,,h32d833f348ce,
+res:uX/S62,resourcestring,'true ,,uX,uX.pas,65,S62,,,,h297e64555bdc,
+res:uX/S90,resourcestring,"one
+two",,uX,uX.pas,66,S90,,,,h21066d108d53,
+res:uX/S91,resourcestring,"one
+two",,uX,uX.pas,67,S91,,,,h21066d108d53,
+res:uX/S92,resourcestring,"onetwo",,uX,uX.pas,68,S92,,,,h21066d108d53,
+res:uX/S93,resourcestring,"tab	in",,uX,uX.pas,69,S93,,,,heb695b4b35b2,
+res:uX/S94,resourcestring,Größe € Пр 中文 😀,,uX,uX.pas,70,S94,,,,hcbaf8b96222b,
+res:uX/S95,resourcestring, nbsp,,uX,uX.pas,71,S95,,,,h65706092cefc,
+res:uX/S96,resourcestring, both ,,uX,uX.pas,72,S96,,,,h520a799b0734,
+code:X/(unit)/#h96a486cbe523,literal,uX.pas,looks like a name,X,X.dpr,2,,,,,h96a486cbe523,

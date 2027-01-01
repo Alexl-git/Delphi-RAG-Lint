@@ -22,6 +22,7 @@ type
     function Table(const pTexts: TTextList): string;
     function CodeTexts(const pStatement: string): TTextList;
     function FormTexts(const pLines: string): TTextList;
+    function RoutineTexts(const pBody: string): TTextList;
     procedure NoSecret(const pTexts: TTextList; const pWhat: string);
   public
     /// <summary>A new folder.</summary>
@@ -68,6 +69,24 @@ type
     [Test] procedure FormsTogether;
     /// <summary>Texts that only speak of a password stay as they are.</summary>
     [Test] procedure WordsAboutPasswords;
+    /// <summary>The end of a sentence that begins in another constant is a text for the user like the sentence itself.</summary>
+    [Test] procedure ContinuedSentence;
+    /// <summary>What only looks like a key: the names of the months of a parser, the digits of a hexadecimal number, a name beside LAST_KEY=%d.</summary>
+    [Test] procedure NoPasswordAtAll;
+    /// <summary>The same shapes, when they can be a password, stay masked.</summary>
+    [Test]
+    [TestCase('TokenOfAList', 'const Tokens: array[1..2] of string = (''geheim99''#44 ''geheim99''); var Token: string; begin Token := Tokens[1] + ''|'';')]
+    [TestCase('WordsForAPassword', 'const START = ''geheim99|horse|battery''; begin Conn.Password := START;')]
+    [TestCase('KeyAsText', 'begin S := Format(''LAST_KEY=%d;Key=%s''#44 [1#44 ''geheim99'']);')]
+    [TestCase('PairWithANumber', 'begin S := Format(''Password=%d;%s''#44 [1#44 ''geheim99'']);')]
+    [TestCase('EndOfASentence', 'const S1 = ''Please send us this report''; S2 = S1 + '' or password=geheim99 %s''; begin OpenURL(S2);')]
+    procedure StaysMasked(const pBody: string);
+    /// <summary>The digits of a hexadecimal number under another name can be a key.</summary>
+    [Test]
+    [TestCase('KeyByName', 'CRYPT_KEY')]
+    [TestCase('UnknownName', 'IV')]
+    [TestCase('KeyInHex', 'HexKey')]
+    procedure DigitsAsKey(const pName: string);
     /// <summary>Every text that a spreadsheet makes a number or a date of has an apostrophe in front; the others have none.</summary>
     [Test] procedure ProtectedCells;
     /// <summary>TextOfCell gives the text back, also when the spreadsheet took the apostrophe away.</summary>
@@ -83,7 +102,7 @@ type
 implementation
 
 uses
-  System.Generics.Collections, System.IOUtils, System.SysUtils, DRagLint.Diagnostics.ParseCache, DRagLint.Report.TextsCode, DRagLint.Report.TextsForm, DLT.WorkDir;
+  System.Generics.Collections, System.IOUtils, System.SysUtils, DRagLint.Diagnostics.ParseCache, DRagLint.Parser.SecretMask, DRagLint.Report.TextsCode, DRagLint.Report.TextsForm, DLT.WorkDir;
 
 const
   HIDDEN_WORD = 'geheim99';
@@ -226,6 +245,71 @@ begin
   end;
 end;
 
+{ The texts of a routine with declarations of its own. }
+function TDLV317SecretsTest.RoutineTexts(const pBody: string): TTextList;
+begin
+  TDLWorkDir.WriteAsciiCrlf(P('uR.pas'), 'unit uR;'#10'interface'#10'procedure Go;'#10'implementation'#10'procedure Go;'#10 + pBody + #10'  ShowMessage(''Order was saved'');'#10'end;'#10'end.'#10);
+  Result:= Collected(CodeTextSource, [P('uR.pas')]);
+end;
+
+procedure TDLV317SecretsTest.ContinuedSentence;
+const
+  BODY = 'const S_BASE = ''%s''; S_FULL = S_BASE + ''%s''; begin OpenURL(S_FULL);';
+
+  function ReasonOfEnd(const pStart, pEnd: string): string;
+  begin
+    Result:= 'not found';
+    var Texts: TTextList:= RoutineTexts(Format(BODY, [pStart, pEnd]));
+    try
+      for var One: TUserText in Texts.Items do
+        if One.Text = '{1}' + pEnd then Result:= One.NoText;
+    finally
+      Texts.Free;
+    end;
+  end;
+
+begin
+  Assert.AreEqual('', ReasonOfEnd('Please report this on the web site', ' or attach %s'));
+  { controls }
+  Assert.AreEqual('file or address', ReasonOfEnd('http://example.com', ' or attach %s'));
+  Assert.AreEqual('file or address', ReasonOfEnd('Please report this on the web site', '?x=1'));
+  Assert.AreEqual('file or address', ReasonOfEnd('Please report this on the web site', ' in data\old files'));
+end;
+
+procedure TDLV317SecretsTest.NoPasswordAtAll;
+begin
+  var Texts: TTextList:= RoutineTexts('const Tokens: array[1..2] of string = (''JAN|JANUARY|ENERO'', ''FEB|FEBRUARY''); Hex: array [0 .. 17] of Char = ''0123456789ABCDEF >'';'#10 +
+    'OUT_NAME = ''QPC_OUT=''; var Token: string; begin Token := Tokens[1] + ''|''; S := Format(''|IN=%d|'' + OUT_NAME + ''%.*d|LAST_KEY=%d'', [1, 2, 3, 4]);');
+  try
+    for var Text: string in ['JAN|JANUARY|ENERO', 'FEB|FEBRUARY', '0123456789ABCDEF >', 'QPC_OUT='] do
+      Assert.Contains(Table(Texts), ',' + Text + ',', Text);
+    Assert.Contains(Table(Texts), ',0123456789ABCDEF >,code or switch,', 'nobody translates digits');
+  finally
+    Texts.Free;
+  end;
+end;
+
+procedure TDLV317SecretsTest.StaysMasked(const pBody: string);
+begin
+  var Texts: TTextList:= RoutineTexts(pBody.Replace('#44', ','));
+  try
+    NoSecret(Texts, 'Order was saved');
+  finally
+    Texts.Free;
+  end;
+end;
+
+procedure TDLV317SecretsTest.DigitsAsKey(const pName: string);
+begin
+  var Texts: TTextList:= RoutineTexts('const ' + pName + ' = ''0123456789ABCDEF''; begin Handle(' + pName + ');');
+  try
+    Assert.DoesNotContain(Table(Texts), '0123456789ABCDEF');
+    Assert.Contains(Table(Texts), MASKED_VALUE);
+  finally
+    Texts.Free;
+  end;
+end;
+
 { ---------- cells ---------- }
 
 function CellOf(const pText: string): string;
@@ -273,6 +357,13 @@ begin
   try
     Assert.AreEqual('keep %d, %d', Texts.Items[1].Note);
     Assert.AreEqual('', Texts.Items[2].Note);
+  finally
+    Texts.Free;
+  end;
+  Texts:= FormTexts('Caption = ''50%discount''|Hint = ''50%discount for %s''');
+  try
+    Assert.AreEqual('', Texts.Items[1].Note, 'a percentage before a word');
+    Assert.AreEqual('keep %d, %s', Texts.Items[2].Note);
   finally
     Texts.Free;
   end;
