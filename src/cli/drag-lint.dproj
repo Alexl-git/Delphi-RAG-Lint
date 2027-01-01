@@ -677,6 +677,7 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.HandOver.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ActingComponents.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.HeldInterfaces.pas"/>
+        <DCCReference Include="..\lint\v318\DRagLint.V318.FormatCut.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.ActsWhenLoaded.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.LibraryProof.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontSettings.pas"/>

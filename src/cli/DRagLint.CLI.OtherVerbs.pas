@@ -3787,6 +3787,7 @@ var
   Store: ISymbolStore;
   Proof: TRenameProof;
 begin
+  if VerifyWaitRefused('rename') then Exit(2);
   { v0.69 D2a: --kind symbol|param path (dry-run default, --apply writes, --json edit set).
     Collision notes: --kind parsed into AArgs.Kind; --file parsed into AArgs.InFile.
     Legacy --qname path below is unchanged. }

@@ -1251,7 +1251,6 @@ begin
     B('string-equality-comparison',    'bug-patterns', 'info',    'String compared with = -- consider SameText/SameStr semantics', False); { OFF by default. Since 2.6 it is silent where the letter case is already settled: both sides folded to one case, a value told apart by several codes of one letter case, a command-line switch (DRagLint.Diagnostics.TextOrigin). What is left still cannot tell "meant case-insensitive, wrote =" from "meant case-sensitive, wrote =", so it stays a tool for a deliberate case-sensitivity audit; opt in via "enabled" }
     B('format-argument-count',         'bug-patterns', 'error',   'Format() argument count does not match the specifiers');
     B('format-specifier-type-mismatch','bug-patterns', 'error',   'Format() specifier type does not match the literal argument');
-    B('format-specifier-invalid',      'bug-patterns', 'error',   'Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time', False);
     B('loop-executes-at-most-once',    'bug-patterns', 'warning', 'Loop body starts with Exit/Break/raise -- runs at most once');
     B('virtual-method-in-constructor', 'bug-patterns', 'warning', 'Virtual/dynamic method called from a constructor', False);
     B('try-except-swallowed',          'bug-patterns', 'warning', 'try..except swallows the exception (no raise/log)');

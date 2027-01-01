@@ -2642,9 +2642,9 @@ end;
 
 ## format-specifier-invalid
 
-Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time
+A % in a Format text that begins no conversion: '100% of %s' gives '100' without an error, '%q' raises EConvertError
 
-The compiler does not check the format text. The call raises EConvertError when it runs.
+The compiler does not check the format text. Format ends it at a % that begins no conversion, here the last one, without an error; a letter that is no conversion, as in '%q', raises EConvertError.
 
 Default: OFF, error. The code uses `System.SysUtils`.
 

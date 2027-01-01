@@ -1,0 +1,24 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV318FlagsTest.Lint_Timeout_IsRefused
+	.edits
+	.strict
+@TDLTV318FlagsTest.Rename_Timeout_IsRefused
+	.negative
+	.word
+	.zero
+@TDLTV318FormatCutTest.Rtl_Format
+	.blank
+	.blank after the width
+	.comma
+	.end
+	.escaped
+	.letter
+	.percent after an index
+TDLTV318FormatCutTest.Rule_HitLinesOnly
+@TDLTV318FormatCutTest.Rule_Message
+	.raises
+	.sign lost
+	.text lost
+TDLTV318FreshChildTest.EndedRun_LeavesNoChild
+TDLTV318WriteOrderTest.Pair_IsWritten_DfmThenPas

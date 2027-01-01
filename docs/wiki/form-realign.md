@@ -78,7 +78,9 @@ Since 2.17. A panel or group box that is lower or narrower than the controls in 
 - **A docked container** moves the containers docked behind it. The control that fills the rest (`alClient`) gives at most a quarter of its size, and nothing in it may be cut by that.
 - When the parent has no room, the parent grows too, up to the form. The form itself grows only with `--max-client-width` or `--max-client-height`.
 
-Not repaired, with the reason: a control tied to the edge that it passes (a larger container does not show it, it has to be moved), a page of a page control, a container whose frame is not known, and everything code
+- **A tab page** has the size its page control gives it, so the page control grows (since 2.18). What is docked or anchored on **every** page of it follows, and the room around the page control is made as for a panel. Not done, with the reason, when a page stores `DesignSize` (only the form designer writes that anew) or when the larger page control can put its tabs in another number of rows (`MultiLine`, tabs at the left or right).
+
+Not repaired, with the reason: a control tied to the edge that it passes (a larger container does not show it, it has to be moved), a container whose frame is not known, and everything code
 sets. On 11 sets of form files of applications, libraries and demos, this step alone repairs few of these findings: most need a larger form, or the control has to be moved.
 
 ## Buttons at the window border
@@ -127,7 +129,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `class-not-known` | A control beside it has a class that no index knows. |
 | `size-not-known` | The size of a control beside it is not known before the program runs. |
 | `parent-places-children` | The parent places its children itself, for example `TFlowPanel`. |
-| `parent-kind` | The parent would have to grow and is not a group box, a panel or a grid panel. |
+| `parent-kind` | The parent would have to grow and is not a group box, a panel or a grid panel; or it is a tab page whose size cannot be changed safely. |
 | `across-the-line` | A control lies across the line where the form would be pulled apart. |
 | `docked` | The control is docked and its parent gives it its size; or it is a docked cell, and what fills the middle of the row is no label. |
 | `tied-by-anchor` | A label has an `AnchorX` or `AnchorY`, and where it stands when the form is loaded is not sure. |

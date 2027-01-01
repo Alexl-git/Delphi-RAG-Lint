@@ -527,6 +527,7 @@ begin
   Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
   Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
+  Writeln('                               --timeout-ms below 1 or not a whole number = refused, exit 2');
   Writeln('  drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PATH]');
   Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment');
   Writeln('  drag-lint document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
@@ -2386,6 +2387,7 @@ begin
     Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
     Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
     Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
+    Writeln('                               --timeout-ms below 1 or not a whole number = refused, exit 2');
     Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] - rename a whole unit, all places or none');
     Writeln('       see wiki page: Rename-Unit');
     Exit;

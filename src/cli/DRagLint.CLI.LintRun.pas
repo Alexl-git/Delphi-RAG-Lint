@@ -4717,7 +4717,7 @@ const
   LINT_GATE_WITH_HIDING: array[0..2] of string = ('with-hides-outer-symbol', 'enum-read-inside-with', 'with-takes-newer-member');
   LINT_GATE_ROUTINE_METRICS: array[0..3] of string = (
     'too-many-parameters', 'too-many-locals', 'method-too-long', 'deep-nesting');
-  LINT_GATE_FORMAT_CALL: array[0..2] of string = ('format-argument-count', 'format-specifier-type-mismatch', 'format-specifier-invalid');
+  LINT_GATE_FORMAT_CALL: array[0..1] of string = ('format-argument-count', 'format-specifier-type-mismatch');
   LINT_GATE_NAMING: array[0..10] of string = (
     'type-name-prefix', 'field-name-prefix', 'param-name-prefix', 'method-pascalcase', 'const-casing',
     'local-var-casing', 'unit-name-matches-file', 'reserved-word-casing', 'hungarian-or-short-identifier',
@@ -5969,6 +5969,7 @@ begin
       Writeln(ErrOutput, 'ERROR: lint --verify-edits / --verify-strict needs --fix (it checks the --apply write)');
       Exit(2);
     end;
+    if VerifyWaitRefused('lint') then Exit(2);
     { these two write through a build of their own and never reach the check }
     if AArgs.Apply and (SameText(AArgs.FixRule, REDUNDANT_CAST_RULE_ID) or MatchText(AArgs.FixRule, UNWITH_FIX_RULE_IDS)) then
     begin

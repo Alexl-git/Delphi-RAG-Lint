@@ -42,7 +42,7 @@ REFUSED (verify-edits): lint --fix: the edit brings 1 new compile error(s), list
 
 ## Options
 
-`--delphi-lsp-config <file>`, `--max-dependants <n>`, `--timeout-ms <n>`, `--delphi-lsp <exe>`, `--delphi-lsp-bits 32|64` and `--trace <file>` work as for [verify-edit](verify-edit). The settings file is the one beside `--project`.
+`--delphi-lsp-config <file>`, `--max-dependants <n>`, `--timeout-ms <n>`, `--delphi-lsp <exe>`, `--delphi-lsp-bits 32|64` and `--trace <file>` work as for [verify-edit](verify-edit). The settings file is the one beside `--project`. A `--timeout-ms` below 1 or not a whole number is refused (exit code 2), by `rename` with or without `--verify-edits`, by `lint` with `--verify-edits` or `--verify-strict`.
 
 * A run that writes nothing (`--plan`, a dry run, `rename --json`) says that nothing was checked.
 * The fixes of `redundant-cast` and `with-statement` write through a build of their own and are not shown to DelphiLSP. `--verify-edits` says so; `--verify-strict` refuses them.

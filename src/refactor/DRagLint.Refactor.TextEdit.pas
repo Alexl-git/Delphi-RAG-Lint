@@ -2088,7 +2088,15 @@ begin
   var Paths: TArray<string>:= nil;
   var Olds: TArray<TBytes>:= nil;
   var News: TArray<TBytes>:= nil;
-  for var R: TTextEditFileResult in ApplyInMemory(AEdits, False, ASkippedEdits) do
+  { written in the order of the names (Form.dfm before Form.pas): ApplyInMemory answers in the order of a hash table,
+    which changes with the folder }
+  var Files: TArray<TTextEditFileResult>:= ApplyInMemory(AEdits, False, ASkippedEdits);
+  TArray.Sort<TTextEditFileResult>(Files, TComparer<TTextEditFileResult>.Construct(
+    function(const pLeft, pRight: TTextEditFileResult): Integer
+    begin
+      Result:= CompareText(pLeft.Path, pRight.Path);
+    end));
+  for var R: TTextEditFileResult in Files do
   begin
     { Nothing survived validation for this file: leave it exactly as found --
       no backup, no rewrite, not counted. }

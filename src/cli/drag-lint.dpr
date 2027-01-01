@@ -1466,6 +1466,7 @@ uses
   DRagLint.V290.HandOver in '..\lint\v290\DRagLint.V290.HandOver.pas',
   DRagLint.V290.ActingComponents in '..\lint\v290\DRagLint.V290.ActingComponents.pas',
   DRagLint.V312.HeldInterfaces in '..\lint\v312\DRagLint.V312.HeldInterfaces.pas',
+  DRagLint.V318.FormatCut in '..\lint\v318\DRagLint.V318.FormatCut.pas',
   DRagLint.V312.ActsWhenLoaded in '..\lint\v312\DRagLint.V312.ActsWhenLoaded.pas',
   DRagLint.V290.LibraryProof in '..\lint\v290\DRagLint.V290.LibraryProof.pas',
   DRagLint.V280.FontSettings in '..\lint\v280\DRagLint.V280.FontSettings.pas',

@@ -73,10 +73,12 @@ uses
   , DRagLint.V280.StartValue // dl:unit DRagLint.V280.StartValue accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V280.DroppedRtl // dl:unit DRagLint.V280.DroppedRtl accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.LoopJumps
+  , DRagLint.V318.FormatCut // dl:unit DRagLint.V318.FormatCut accepted -- rule ids are declared beside their checks; this unit registers those rules
   ;
 
 const
   LEVEL_HINT = 'hint';
+  LEVEL_ERROR = 'error';
 
 type
   TUnitCheck = function(AUnit: TBugShapeUnit): TArray<TLintFinding>;
@@ -140,6 +142,7 @@ begin
   Add(RULE_MEMBER_HIDES, CheckMemberHides, 'Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends', False);
   Add(RULE_START_VALUE_LOST, CheckStartValue, 'V:= 1; Map.TryGetValue(Key, V); -- a missing key writes Default(T), the start value is lost', False);
   Add(RULE_RTL_RESULT_DISCARDED, CheckDroppedRtl, 'Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);', False);
+  Add(RULE_FORMAT_SPECIFIER_INVALID, CheckFormatCut, 'A % in a Format text that begins no conversion: ''100% of %s'' gives ''100'' without an error, ''%q'' raises EConvertError', False, LEVEL_ERROR);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

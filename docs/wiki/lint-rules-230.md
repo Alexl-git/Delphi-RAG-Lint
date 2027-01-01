@@ -57,18 +57,33 @@ Sample: none (same ruling as above).
 ## format-specifier-invalid
 
 ```
+Format('100% of %s', [S]);  // gives '100': the rest is lost, without an error
+Format('%s: 100%', [S]);    // the last % is lost
 Format('%q items', [N]);    // EConvertError at run time
-Format('100%', []);         // trailing %
-Format('%-', [S]);          // flag without a conversion
+Format('100%% of %s', [S]); // right
 ```
 
-A `Format`, `WideFormat` or `FmtStr` call (since 2.7 also `EFoo.CreateFmt`) whose format is one string literal with a malformed conversion: an unknown
-letter such as `%q`, a `%` at the end, or `%-` with nothing after it. Severity error, because the call raises
-`EConvertError` the first time it runs. `'%.d'` is a precision of 0 and is valid, so it is not reported. The argument
-count and the argument types are checked by `format-argument-count` and `format-specifier-type-mismatch`.
+A `%` in a format text that begins no conversion. What stands behind it decides what happens, and the message says which it is
+(tried in Delphi 13, Win32 and Win64, with every character of the basic plane):
 
-Silent when the format is not a literal. Measured: no site in 7 corpora; the fixture area gives 6 of 6 green and 9 clean
-cases, so there is no sample of hits to rate.
+| Behind the `%` | Example | What Format does |
+|---|---|---|
+| a character that is no letter and no digit | `100% of %s`, `100%, %s`, a line break | ends the text there, **without an error** |
+| nothing: the text ends | `100%`, `%5`, `%-` | drops the `%` and what follows it, without an error |
+| a letter that is no conversion | `%q`, `%i`, `LIKE '%A%'` | raises `EConvertError` |
+| `%` | `100%%` | writes one `%` |
+
+An index, a minus sign, a width or a precision before that character changes nothing: `%5 s` and `%0:%` cut the text too. Valid are `%s`, `%1:d`,
+`%:s` (index 0), `%-10s`, `%5.2f`, `%.d` (precision 0) and `%*.*f`.
+
+Read are `Format`, `WideFormat`, `FmtStr`, `EFoo.CreateFmt`, and since 2.18 `string.Format`, `SysUtils.Format`, `CreateFmtHelp` and `AppendFormat` of a string
+builder. The text is a literal; since 2.18 also a constant or a `resourcestring` (needs an index), or several of these joined by `+`.
+
+Not found: `100%sure` with a text as its argument, because `%s` is a valid conversion there. The number and the types of the arguments are checked by
+`format-argument-count` and `format-specifier-type-mismatch`.
+
+Measured with 2.18: 3 hits in the indexes of 22 code bases, all read, all true: a humidity shown without its percent sign, a percent value in an edit control,
+and a window title that loses its closing bracket (`'(Zoom: %d%)'`). All three cut without an error. With fewer than 20 hits there is no sample, so the rule stays OFF.
 
 ## credential-compared-to-literal
 
@@ -111,6 +126,6 @@ than 20 hits there is no sample, so the rule stays OFF.
 |---|---|---|---|---|
 | `regex-class-suspicious-range` | not sampled | - | - | OFF (owner ruling) |
 | `epsilon-too-small` | not sampled | - | - | OFF (owner ruling) |
-| `format-specifier-invalid` | 0 in 7 corpora | 0 | - | OFF |
+| `format-specifier-invalid` | 3 in 22 code bases | 3 | 3 | OFF (under 20 sites) |
 | `credential-compared-to-literal` | 0 real sites | 0 | - | OFF |
 | `screen-cursor-not-restored` | 17 | 2 | 2 | OFF (under 20 sites) |

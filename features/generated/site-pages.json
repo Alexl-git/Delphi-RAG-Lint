@@ -636,8 +636,8 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "c321cb57006e2539eac379c70c5ba818da7f1172b1f5165fd92058e6257419c3",
-    "version": "2.16.0"
+    "hash": "5d21a19206f5a22043c2b4978febc1b4dbf93a53b5044457003bcf9d04c2d88d",
+    "version": "2.17.0"
   },
   "features/form-remove-container.md": {
     "hash": "96ca673e73e544c9efa963b01da3a01cbd50f36e924a21aa63890300238a6efa",
@@ -872,8 +872,8 @@
     "version": "2.8.0"
   },
   "features/lint-rules-230.md": {
-    "hash": "5a44a175a3be1f07d9010d1534f7a733f8b0d774d4910ca96ea687c341acb57d",
-    "version": "2.8.0"
+    "hash": "77b389aaa36e44d99a1591c7ad157e7b264058cc28678cd1b6e838b589e89e61",
+    "version": "2.17.0"
   },
   "features/lint-rules.md": {
     "hash": "8efd1447a81ebc8d0553797dc8bb5bffa4218512e1d6f04472e9d95d7bdbac31",
@@ -1928,8 +1928,8 @@
     "version": "2.15.0"
   },
   "features/v240-stale-index-reindex.md": {
-    "hash": "d0011b198f7e52e7e96a483e4af5a85e31c7b67d1699ca2f0f3711139fccadf3",
-    "version": "2.14.0"
+    "hash": "0c3f0a834c7a73ec9d234961f0641e5dfb3eaa0b02161160235287bef44c0b3d",
+    "version": "2.17.0"
   },
   "features/v240-superseded-rules.md": {
     "hash": "d064fad2dce0ec03e9fcaeb779cb9a1f041bce28d91f7b0edb4a049402640fbb",
@@ -2104,8 +2104,8 @@
     "version": "2.15.0"
   },
   "features/verify-before-write.md": {
-    "hash": "4f9d8bb38f70781771bd29c7cd63f1b232074e2d0bc835d30a5c9c95421f7b60",
-    "version": "2.13.0"
+    "hash": "a3ba8804ed1cb2ebaf094fd13341daa157a7f9576d45a97fa1c6f98f2f8b00b8",
+    "version": "2.17.0"
   },
   "features/verify-edit.md": {
     "hash": "1463ba44ed11a29c7b88b2a69e297be2f9e227812ae090e40ee19af1231be35f",

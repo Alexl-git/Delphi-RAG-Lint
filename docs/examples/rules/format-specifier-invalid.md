@@ -5,7 +5,7 @@ units: System.SysUtils
 
 # format-specifier-invalid
 
-The compiler does not check the format text. The call raises EConvertError when it runs.
+The compiler does not check the format text. Format ends it at a % that begins no conversion, here the last one, without an error; a letter that is no conversion, as in '%q', raises EConvertError.
 
 ## Wrong
 

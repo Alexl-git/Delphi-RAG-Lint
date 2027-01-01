@@ -4963,7 +4963,7 @@
       "about": "rename --apply and lint --fix --apply show the new texts to DelphiLSP first; a new compile error means nothing is written",
       "wikiPage": "verify-before-write",
       "usage": "rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]",
-      "summary": "DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;\nnot verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2",
+      "summary": "DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;\nnot verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2\n--timeout-ms below 1 or not a whole number = refused, exit 2",
       "params": [
         {
           "name": "--apply",

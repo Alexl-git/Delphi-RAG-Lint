@@ -39,9 +39,14 @@ type
     [TestCase('OneMoreUnderIt', 'Under|Table.Height: 100 -> 120', '|')]
     [TestCase('CodeSetsTheOtherAxis', 'Wider|Table.Height: 100 -> 120', '|')]
     [TestCase('Splitted', 'Both|Table.Height: 100 -> 120', '|')]
+    [TestCase('PageOfAPageControl', 'Page|Pages.Height: 200 -> 243', '|')]
+    [TestCase('FillOfTheOtherPage', 'Page|Notes.Height: 172 -> 215', '|')]
+    [TestCase('TiedOnTheOtherPage', 'Page|Last.Top: 140 -> 183', '|')]
+    [TestCase('NextToThePageControl', 'Page|After.Top: 204 -> 247', '|')]
+    [TestCase('PanelOnAPage', 'Inner|Pages.Height: 200 -> 224', '|')]
     procedure Grows(const pForm, pSaid: string);
     /// <summary>What is not repaired, with the reason: a fill that would lose more than a quarter or whose own controls would be cut, a control that is tied to the side or starts
-    /// before the left edge, a page, the form without a limit, and a stack with a control of unknown size whose stored places are not those of the stack.</summary>
+    /// before the left edge, a page whose size Delphi stored or whose tabs can change their rows, the form without a limit, and a stack with a control of unknown size whose stored places are not those of the stack.</summary>
     [Test]
     [TestCase('FillTooSmall', 'Small|not repaired: the form would have to become', '|')]
     [TestCase('FillWouldCut', 'Cuts|not repaired: the change would make a new finding', '|')]
@@ -49,7 +54,9 @@ type
     [TestCase('CodeSetsThisAxis', 'Higher|not repaired: the code of uHigher.pas decides', '|')]
     [TestCase('Tied', 'Tied|not repaired: it is tied to the bottom edge', '|')]
     [TestCase('Left', 'Left|not repaired: it is tied to the left edge', '|')]
-    [TestCase('Page', 'Page|is no group box, panel', '|')]
+    [TestCase('PageWithDesignSize', 'Design|DesignSize of Sheet stores the size of the pages', '|')]
+    [TestCase('PageWithRowsOfTabs', 'Rows|can put its tabs in other rows', '|')]
+    [TestCase('PageControlFillsTheForm', 'Whole|not repaired: the form would have to become', '|')]
     [TestCase('Form', 'Open|not repaired: the form would have to become 13 px wider, and no limit', '|')]
     procedure Refuses(const pForm, pSaid: string);
     /// <summary>A container that code sizes has no finding, and a container with room for all none either.</summary>
@@ -130,6 +137,13 @@ begin
   Result:= Control(pName, 'TButton', [pLeft, pTop, 75, 25], pMore);
 end;
 
+{ A page control with the page Sheet and, with a pOther, a second page. }
+function Pages(const pPlace: TArray<Integer>; const pBody: string; const pOther: string = ''; const pMore: string = ''): string;
+begin
+  Result:= Control('Pages', 'TPageControl', pPlace, 'ActivePage = Sheet' + EOL + pMore + 'object Sheet: TTabSheet' + EOL + '  Caption = ''One''' + EOL + pBody + 'end' + EOL +
+    (if pOther = '' then '' else 'object Other: TTabSheet' + EOL + '  Caption = ''Two''' + EOL + pOther + 'end'));
+end;
+
 procedure TDLTV316RealignRoomTest.AddForm(const pName, pHead, pBody, pCode: string);
 begin
   var Path:= TPath.Combine(FWork, APP + '\u' + pName);
@@ -176,8 +190,12 @@ begin
   AddForm('Cuts', DIALOG, Table + Docked('Rest', 'alClient', [0, 100, 640, 300], Button('AtTheEnd', 8, 270)));
   AddForm('Tied', DIALOG, Box([0, 0, 300, 100], Button('HitButton', 8, 90, 'Anchors = [akLeft, akBottom]')));
   AddForm('Left', DIALOG, Box([0, 0, 300, 100], Button('HitButton', -20, 8)));
-  AddForm('Page', DIALOG, Control('Pages', 'TPageControl', [0, 0, 300, 200], 'ActivePage = Sheet' + EOL + 'object Sheet: TTabSheet' + EOL + '  Caption = ''One''' + EOL +
-    Button('HitButton', 8, 190) + 'end'));
+  AddForm('Page', DIALOG, Pages([0, 0, 300, 200], Button('HitButton', 8, 190), Control('Notes', 'TMemo', [0, 0, 200, 172], 'Align = alLeft') +
+    Button('Last', 210, 140, 'Anchors = [akLeft, akBottom]')) + Button('After', 8, 204));
+  AddForm('Inner', DIALOG, Pages([0, 0, 300, 200], Box([0, 68, 280, 100], Button('HitButton', 8, 99))));
+  AddForm('Design', DIALOG, Pages([0, 0, 300, 200], 'DesignSize = (' + EOL + '292' + EOL + '172)' + EOL + Button('HitButton', 8, 190) + Button('Last', 210, 140, 'Anchors = [akLeft, akBottom]')));
+  AddForm('Rows', DIALOG, Pages([0, 0, 300, 200], Button('HitButton', 230, 8), '', 'MultiLine = True' + EOL));
+  AddForm('Whole', DIALOG, Pages([0, 0, 640, 400], Button('HitButton', 8, 390), '', 'Align = alClient' + EOL));
   AddForm('Open', '', Button('HitButton', 578, 8));
   AddForm('Code', DIALOG + '  OnCreate = FormCreate' + EOL, Table, '  Table.Height:= 200;' + EOL);
   AddForm('Under', DIALOG, Box([400, 0, 50, 90], '', 'Forgotten') + Table);
@@ -233,7 +251,7 @@ end;
 { The Hit controls of a form that the VCL does not show whole: `HitOne HitTwo`. }
 function CutOff(const pPath: string): string;
 
-  { a control of the same parent on it counts; one behind it (Forgotten) does not }
+  { a control of the same parent on it counts; one behind it (Forgotten) does not, and neither does a page that is not open }
   function IsCut(const pOne: TControl): Boolean;
   begin
     var Area:= pOne.Parent.ClientRect;
@@ -243,7 +261,7 @@ function CutOff(const pPath: string): string;
       var Other:= pOne.Parent.Controls[I];
       if Other = pOne then
         Break;
-      Result:= Result or Other.BoundsRect.IntersectsWith(pOne.BoundsRect);
+      Result:= Result or Other.Visible and Other.BoundsRect.IntersectsWith(pOne.BoundsRect);
     end;
     if not Result and (pOne.Parent.Parent <> nil) then
       Result:= IsCut(pOne.Parent);
@@ -287,7 +305,7 @@ begin
     Assert.AreEqual('', CutOff(Path), Path);
     Assert.AreNotEqual('', CutOff(Before), 'control: ' + Before);
   end;
-  Assert.AreEqual(' uBelow uBoth uFill uLabel uNested uNext uOpen uStack uTwo uUnder uWide uWider', Written, Plan);
+  Assert.AreEqual(' uBelow uBoth uFill uInner uLabel uNested uNext uOpen uPage uStack uTwo uUnder uWide uWider', Written, Plan);
   Realign(LIVE, ['--undo']);
   for var Path in TDirectory.GetFiles(TPath.Combine(FWork, LIVE), '*.dfm') do
     Assert.AreEqual(TFile.ReadAllText(TPath.Combine(FWork, APP + '\' + ExtractFileName(Path))), TFile.ReadAllText(Path), Path);

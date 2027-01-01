@@ -241,6 +241,7 @@ const
   CLIENT_PROPS: array[TRealignAxis] of string = ('ClientWidth', 'ClientHeight');
   PANEL_PROPS: array[TRealignAxis] of string = ('PanelWidth', 'PanelHeight');
   COUNT_PROPS: array[TRealignAxis] of string = ('ColCount', 'RowCount');
+  PAGE_ENDS: array[TRealignAxis] of string = ('ClientRectRight', 'ClientRectBottom'); { where a cx page control stores the end of its pages }
   LIMIT_PROPS: array[TRealignAxis] of string = ('Constraints.MaxWidth', 'Constraints.MaxHeight');
   { a cx label sets its place again from these when it is loaded }
   ANCHOR_POINTS: array[TRealignAxis] of string = ('AnchorX', 'AnchorY');
@@ -318,6 +319,7 @@ type
     function ColumnOf(const pCell: TVisualObject; out pCells: TArray<TVisualObject>): Boolean;
     function GrowColumn(const pCells: TArray<TVisualObject>; pPixels: Integer): Boolean;
     function GrowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+    function PagesMayGrow(const pPages: TVisualObject; pAxis: TRealignAxis): Boolean;
     function GrowForm(pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function Resize(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function FollowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
@@ -985,6 +987,11 @@ begin
   end;
   if pParent.Parent = nil then
     Exit(GrowForm(pAxis, pPixels));
+  if (pParent.Facts.Role = vrPage) and (FContainer <> nil) then
+  begin
+    Include(FMoves, rmFrame);
+    Exit(Extend(pParent.Parent, pAxis, pPixels, True)); { a page has the size its page control gives it }
+  end;
   if (pParent.Facts.Role not in CAN_GROW) and not SameText(pParent.Kind, 'inline') then
     Exit(Refuse(rrParentKind, '%s (%s) is %d px too small and is no group box, panel or TDBCtrlGrid', [NameOf(pParent), pParent.ClsName, pPixels]));
   Include(FMoves, rmFrame);
@@ -997,6 +1004,22 @@ begin
     Exit(False);
   Add(pParent, pAxis, 0, 0, pPixels);
   Result:= FollowParent(pParent, pAxis, pPixels);
+end;
+
+{ Does every page become larger by what the page control becomes larger, and does the form file need no other number for it? }
+function TPlanner.PagesMayGrow(const pPages: TVisualObject; pAxis: TRealignAxis): Boolean;
+const
+  TAB_ROWS: array[TRealignAxis, 0..1] of string = (('MultiLine', 'Properties.MultiLine'), ('TabPosition', 'Properties.TabPosition'));
+  MORE_ROWS: array[0..2] of string = ('True', 'tpLeft', 'tpRight');
+begin
+  for var Name in TAB_ROWS[pAxis] do
+    if MatchText(pPages.Text(Name), MORE_ROWS) then
+      Exit(Refuse(rrParentKind, '%s would have to become %s, and it can put its tabs in other rows then', [NameOf(pPages), LARGER[pAxis]]));
+  for var Page in pPages.Children do
+    if Page.Has('DesignSize') then
+      Exit(Refuse(rrParentKind, '%s would have to become %s, and DesignSize of %s stores the size of the pages, which only Delphi writes: do it in the form designer',
+        [NameOf(pPages), LARGER[pAxis], NameOf(Page)]));
+  Result:= True;
 end;
 
 function TPlanner.GrowForm(pAxis: TRealignAxis; pPixels: Integer): Boolean;  // dl:ok too-many-exit-points@5a15 -- REVIEWED 2026-12-30 ORMALIGN314: every exit is a refusal with its own sentence
@@ -1026,7 +1049,12 @@ begin
   var Limit:= pObj.Number(LIMIT_PROPS[pAxis]);
   if Limit.Known and (Limit.Value > 0) and (Far(BoxOf(pObj), pAxis) - Near(BoxOf(pObj), pAxis) + pPixels > Limit.Value) then
     Exit(Refuse(rrDocked, '%s of %s does not allow the size it would need', [LIMIT_PROPS[pAxis], NameOf(pObj)]));
-  Add(pObj, pAxis, 0, pPixels, 0);
+  if (pObj.Facts.Role = vrPages) and not PagesMayGrow(pObj, pAxis) then
+    Exit(False);
+  if (pObj.Facts.Role <> vrPage) or pObj.Has(SIZE_PROPS[pAxis]) then { a tab sheet stores no size }
+    Add(pObj, pAxis, 0, pPixels, 0);
+  if (pObj.Facts.Role = vrPages) and pObj.Has(PAGE_ENDS[pAxis]) then
+    Add(pObj, pAxis, 0, 0, pPixels);
   { the panel of a TDBCtrlGrid grows by a part of this: see GrowParent }
   Result:= (pObj.Facts.Role = vrRepeater) or FollowParent(pObj, pAxis, pPixels);
 end;
@@ -1125,7 +1153,7 @@ begin
     for var Axis:= Low(TRealignAxis) to High(TRealignAxis) do
       if not PutValue(Obj, PLACE_PROPS[Axis], Step.Shift[Axis]) or
         not PutValue(Obj, if (Obj.Parent = nil) and Obj.Has(CLIENT_PROPS[Axis]) then CLIENT_PROPS[Axis] else SIZE_PROPS[Axis], Step.Grow[Axis]) or
-        not PutValue(Obj, PANEL_PROPS[Axis], Step.Panel[Axis]) or not PutAnchor(Obj, Axis, Step) then
+        not PutValue(Obj, if Obj.Facts.Role = vrPages then PAGE_ENDS[Axis] else PANEL_PROPS[Axis], Step.Panel[Axis]) or not PutAnchor(Obj, Axis, Step) then
         Exit(False);
   end;
   FForm.Calculate;
