@@ -13,7 +13,7 @@ type
   /// <summary>What one file declares and uses. Names are lower case.</summary>
   TFileNames = class
   strict private
-    FUses: TList<string>;
+    FUsedUnits: TList<string>;
     FOwn: TDictionary<string, Boolean>;
     FMembers: TDictionary<string, Boolean>;
     FIsOpen: Boolean;
@@ -24,7 +24,7 @@ type
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
     /// <summary>The units it uses, in the order of the source.</summary>
-    property UsedUnits: TList<string> read FUses;
+    property UsedUnits: TList<string> read FUsedUnits;
     /// <summary>Its constants, variables and routines outside of classes; True = other files can use it.</summary>
     property Own: TDictionary<string, Boolean> read FOwn;
     /// <summary>The members of its classes and records, and the routines inside of routines.</summary>
@@ -127,7 +127,7 @@ constructor TFileNames.Create(pIsOpen: Boolean);
 begin
   inherited Create;
   FIsOpen:= pIsOpen;
-  FUses:= TList<string>.Create;
+  FUsedUnits:= TList<string>.Create;
   FOwn:= TDictionary<string, Boolean>.Create;
   FMembers:= TDictionary<string, Boolean>.Create;
 end;
@@ -136,7 +136,7 @@ destructor TFileNames.Destroy;
 begin
   FMembers.Free;
   FOwn.Free;
-  FUses.Free;
+  FUsedUnits.Free;
   inherited;
 end;
 
