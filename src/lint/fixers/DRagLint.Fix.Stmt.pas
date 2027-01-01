@@ -525,7 +525,8 @@ begin
 end;
 
 { node N's text as lines at AIndent: the first row cut at N's start, the last
-  at its end, the rows between shifted left as far as the first one moved }
+  at its end, the rows between shifted left as far as the first one moved. Behind other text (`else if A then begin`, `1: begin`)
+  the rows below count from the row of N, or a STEP deeper when none of them is at that indent. }
 function NodeLines(const AFx: TFx; const N: TTSNode; const AIndent: string): TArray<string>;
 var
   R, Delta: Integer;
@@ -537,8 +538,11 @@ begin
     Exit;
   end;
   Result:= [AIndent + Copy(AFx.Line(Row(N)), Col(N) + 1, MaxInt)];
-  Delta:= if Trim(AFx.Before(N)) = '' then Col(N) - Length(AIndent)
-    else Length(AFx.Indent(Row(N))) + Length(STEP) - Length(AIndent);
+  Delta:= if Trim(AFx.Before(N)) = '' then Col(N) else Length(AFx.Indent(Row(N))) + Length(STEP);
+  if Trim(AFx.Before(N)) <> '' then
+    for R:= Row(N) + 1 to ERow(N) do
+      if Trim(AFx.Line(R)) <> '' then Delta:= Max(Length(AFx.Indent(Row(N))), Min(Delta, Length(AFx.Indent(R))));
+  Dec(Delta, Length(AIndent));
   for R:= Row(N) + 1 to ERow(N) do
   begin
     S:= AFx.Line(R);

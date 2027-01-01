@@ -35,6 +35,8 @@ type
     [Test] procedure ElseOfACase_TooFewBranches;
     /// <summary>A chain of // lines goes as a whole or not at all: no line of it is cut out.</summary>
     [Test] procedure LineOfALongerComment;
+    /// <summary>The rows below an if or a begin that stood behind other text keep their indent to it.</summary>
+    [Test] procedure RowsBelowKeepTheirIndent;
     /// <summary>A renamed parameter keeps its documentation when the comment stands in a region of its own.</summary>
     [Test] procedure DocTagInARegionIsRenamed;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
@@ -130,6 +132,15 @@ begin
   Stays(RULE, '  // Needed by the old server:~  // Foo(1);~  Foo(3);');
   Becomes(RULE, '  // Foo(1);~  // Result := 2;~  Foo(3);', '  Foo(3);');
   Becomes(RULE, '  // Foo(1);~~  // a note~  Foo(3); // Foo(4);', '~  // a note~  Foo(3);');
+end;
+
+procedure TDLV318CodeFixes.RowsBelowKeepTheirIndent;
+begin
+  Becomes('else-after-exit', '  if pA then~    Exit~  else if pB then begin~    Foo(1);~    Foo(2);~  end else begin~    Foo(3);~  end;~  Foo(4);',
+    '  if pA then~    Exit;~  if pB then begin~    Foo(1);~    Foo(2);~  end else begin~    Foo(3);~  end;~  Foo(4);');
+  Becomes('else-after-exit', '  if pA then~    Exit~  else Foo(1 +~    2);~  Foo(4);', '  if pA then~    Exit;~  Foo(1 +~  2);~  Foo(4);');
+  Becomes('case-with-too-few-branches', '  case pN of~    1: begin~      Foo(1);~    end;~  end;~  Foo(4);',
+    '  if pN = 1 then~    begin~      Foo(1);~    end;~  Foo(4);');
 end;
 
 procedure TDLV318CodeFixes.DocTagInARegionIsRenamed;
