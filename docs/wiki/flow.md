@@ -115,8 +115,8 @@ the chain ends at the click, the timer or the message that begins it. A line wit
 in its form file, `assigned in code`, or a message, `sent by Windows` or `no sender found in the project`.
 
 Low links stand under `candidates, not sure:` and are not followed. `--depth` is 6 unless given. The command reads every routine of the
-project, so it takes longer than `--from`. Exit code 1: `nothing in the project starts it`. `not complete` counts the routines that could not be read
-because their file changed since the last index run.
+project, so it takes longer than `--from`. Exit code 1: `nothing in the project starts it`. `not complete` counts the routines that could not be read:
+their body was not found, or the file changed since the last index run.
 
 ## The way to one routine (--from and --to)
 Prints only the shortest way. Links of low confidence are used only when there is no other way. Exit code 1 = no way; the

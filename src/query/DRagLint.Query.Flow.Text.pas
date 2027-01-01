@@ -69,7 +69,7 @@ const
   J_DELAY = 'delay_ms';
   STARTED_BY = '  is started by';
   NO_SOURCE = '(nothing in the project starts it)';
-  UNREAD = 'not complete: %d routine(s) could not be read, their files changed since the last index run';
+  UNREAD = 'not complete: %d routine(s) could not be read: their body was not found, or the file changed since the last index run';
   CANDIDATES = 'candidates, not sure:';
   LEFT_OUT = '%d link(s) of lower confidence left out';
   KIND_WIDTH = 8;

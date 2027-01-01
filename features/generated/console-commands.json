@@ -7426,22 +7426,22 @@
       "groupId": "search-navigation",
       "entry": "flow",
       "title": "flow",
-      "about": "Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets",
+      "about": "Shows what can run after a routine, and what starts it, through calls, messages, timers, events, painting, forms, threads and datasets",
       "wikiPage": "flow",
       "usage": "flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]",
-      "summary": "(what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it\n2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)",
+      "summary": "(what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it\n2.20: --to <routine> without --from = what starts it, backward over calls, timers, messages and events to the click, timer or message that begins the chain (exit 1 = nothing); a name can be a component or an event: TfrmMain.Timer1, TfrmMain.btnGo.OnClick\n2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)",
       "params": [
         {
           "name": "--from",
           "arg": "<routine>",
-          "help": "the routine to start at.",
+          "help": "the routine to start at, or a component or event: TfrmMain.Timer1.",
           "kind": "value",
           "required": true
         },
         {
           "name": "--to",
           "arg": "<routine>",
-          "help": "print only the shortest way to this routine.",
+          "help": "print only the shortest way to this routine; without --from: what starts it.",
           "kind": "value"
         },
         {

@@ -116,7 +116,7 @@ type
     /// <param name="AName">`tmrAuto`, `TfrmMain.tmrAuto.OnTimer`, any case.</param>
     /// <returns>One row per event with a handler; nil when there is none.</returns>
     function OriginsNamed(const AName: string): TArray<TFlowOrigin>;
-    /// <summary>Routines SourcesOf could not read, because their file changed since the last index run.</summary>
+    /// <summary>Routines SourcesOf could not read: no body found, or the file changed since the last index run.</summary>
     property Unread: Integer read FUnread;
   end;
 
