@@ -261,7 +261,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `dataset-open-without-close` | warning | dataset opened without a matching `Close` in a `finally` |
 | `criticalsection-not-released` | error | `Enter`/`Acquire` of a lock type, or `TMonitor.Enter(L)`, without a `finally` `Leave`/`Release`/`TMonitor.Exit(L)` |
 | `too-many-exit-points` | info | routine with more than 5 `Exit` statements |
-| `cyclomatic-complexity` | info | routine decision-point count over 15 |
+| `cyclomatic-complexity` | info | routine decision-point count over 30; the one-statement arms of one `case` or `if` / `else if` chain count once together (2.18) |
 | `virtual-method-in-constructor` | warning | constructor calls a `virtual`/`dynamic`/`override` method of its own class |
 | `used-before-assignment` | error | unmanaged local or `out` parameter read and nothing before the read can have set it; the first pass of a loop counts. Delphi starts a managed local itself, so strings, interfaces, variants and dynamic arrays (`array of T`, `TArray<T>`, a named one, `TBytes`: nil, the empty array) are never reported |
 | `maybe-used-before-assignment` | warning/hint | OFF; the reads that are not proved: some path sets the local and another does not, or something before may set it (hint = only when a `case` without `else` matches none of its arms) |

@@ -1030,13 +1030,13 @@ type
       /// <param name="AMaxComplexity">Maximum allowed complexity before flagging (inclusive).</param>
       /// <returns>One finding per routine over the threshold, at its header.</returns>
       /// <remarks>
-      /// A case whose every arm only stores one constant or named value, or leaves with Exit(value), is a lookup
-      /// table: against the threshold it is one decision, not one per arm. The reported number and
-      /// CyclomaticOf still count every arm.
+      /// 2.18: the one-statement arms of one case, or of one if / else if chain, are a group: against the threshold it is one
+      /// decision, not one per arm. One statement is at most one call, assignment or jump without a decision of its own. The first number of the
+      /// message and CyclomaticOf still count every arm; the message names the other number when it differs.
       /// Severity info. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Support.RoutineMetricFindings (DRagLint.CLI.Support.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCyclomaticComplexity/1 (DRagLint.Diagnostics.AstChecks.pas)</para>
-      /// <para>Calls: CyclomaticOf, CyclomaticTableRows, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCyclomaticComplexity.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, NodeStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
+      /// <para>Calls: CyclomaticOf, CyclomaticGroupedArms, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCyclomaticComplexity.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, NodeStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Overload 2 of 2</para>
       /// <para>Pure</para>
@@ -13208,68 +13208,75 @@ begin
   for I:= 0 to N.ChildCount - 1 do Result:= Result + CyclomaticCountDecisions(N.Child(I));
 end;
 
-{ 1.71: True when AValue is built from constants and names only -- no call, no branch, no
-  anonymous method -- so storing it is data, not logic. }
-function IsPlainTableValue(const AValue: TTSNode): Boolean;
-const
-  LOGIC_KINDS: array[0..6] of string = ('exprCall', 'exprIf', 'kAnd', 'kOr', 'lambda', 'inherited', 'ERROR');
+{ The statement itself: without the wrapper node, and the only statement of a begin..end. A null node when there is none, the block itself
+  when it holds several. }
+function OnlyStatement(const pBody: TTSNode): TTSNode;
 begin
-  if AValue.IsNull or MatchStr(AValue.NodeType, LOGIC_KINDS) then Exit(False);
-  for var I: Integer:= 0 to AValue.ChildCount - 1 do
-    if not IsPlainTableValue(AValue.Child(I)) then Exit(False);
-  Result:= True;
-end;
-
-{ 1.71: True when the caseCase arm AArm is one row of a lookup table: its body is exactly one
-  statement, `Target:= <plain value>` or `Exit(<plain value>)`. ASrc is the file's bytes. }
-function IsTableArm(const AArm: TTSNode; const ASrc: TBytes): Boolean;
-var
-  Lbl, Stmt: TTSNode;
-begin
-  Lbl := AArm.ChildByField('label');
-  Stmt:= Default(TTSNode);
-  for var I: Integer:= 0 to AArm.NamedChildCount - 1 do
+  Result:= pBody;
+  while (not Result.IsNull) and MatchStr(Result.NodeType, ['statement', 'block']) do
   begin
-    var C: TTSNode:= AArm.NamedChild(I);
-    if (C.NodeType = 'comment') or ((not Lbl.IsNull) and (C.StartByte = Lbl.StartByte)) then Continue;
-    if not Stmt.IsNull then Exit(False); { a second statement }
-    Stmt:= C;
+    var Inner: TTSNode:= Default(TTSNode);
+    for var I: Integer:= 0 to Result.NamedChildCount - 1 do
+    begin
+      var Part: TTSNode:= Result.NamedChild(I);
+      if MatchStr(Part.NodeType, ['comment', 'kBegin', 'kEnd']) then Continue;
+      if not Inner.IsNull then Exit; { a second statement }
+      Inner:= Part;
+    end;
+    Result:= Inner;
   end;
-  if Stmt.IsNull then Exit(False);
-  if (Stmt.NodeType = 'statement') and (Stmt.NamedChildCount = 1) then Stmt:= Stmt.NamedChild(0);
-  if Stmt.NodeType = 'assignment' then
-    Exit(IsPlainTableValue(Stmt.ChildByField('lhs')) and IsPlainTableValue(Stmt.ChildByField('rhs')));
-  if Stmt.NodeType <> 'exprCall' then Exit(False);
-  var Callee: TTSNode:= Stmt.ChildByField('entity');
-  Result:= (not Callee.IsNull)
-    and SameText(TEncoding.UTF8.GetString(ASrc, Integer(Callee.StartByte), Integer(Callee.EndByte - Callee.StartByte)), 'Exit')
-    and IsPlainTableValue(Stmt.ChildByField('args'));
 end;
 
-{ 1.71 (INBOX-orm3-server-153, CommandIDToStr): how many of N's decisions are only rows of a lookup
-  table. A `case` whose EVERY arm IsTableArm maps a selector to a value; it is one decision, not one
-  per row, so it contributes (arms - 1). One arm that does anything else and the whole case counts in
-  full. Nested routines are left out, as in CyclomaticCountDecisions. Used by the LINT RULE's
-  threshold test only: CyclomaticOf (the stored metric, the autodoc fact, the dl:ok hash) is unchanged. }
-function CyclomaticTableRows(const N: TTSNode; const ASrc: TBytes): Integer;
+{ A decision or an anonymous method somewhere in pNode. }
+function HoldsLogic(const pNode: TTSNode): Boolean;
+begin
+  if MatchStr(pNode.NodeType, ['if', 'ifElse', 'exprIf', 'kAnd', 'kOr', 'lambda', 'ERROR']) then Exit(True);
+  for var I: Integer:= 0 to pNode.ChildCount - 1 do
+    if HoldsLogic(pNode.Child(I)) then Exit(True);
+  Result:= False;
+end;
+
+{ 2.18: True for the body of a one-statement arm: nothing, or exactly one call, assignment or jump (Exit, raise, goto, inherited) without a
+  decision of its own, bare or alone in begin..end. }
+function IsOneStatement(const pBody: TTSNode): Boolean;
+begin
+  var Stmt: TTSNode:= OnlyStatement(pBody);
+  Result:= Stmt.IsNull or not (MatchStr(Stmt.NodeType, ['block', 'for', 'foreach', 'while', 'repeat', 'with', 'try', 'case', 'asm']) or HoldsLogic(Stmt));
+end;
+
+{ 2.18: how many of N's decisions are only further members of a group. A group = the one-statement arms (IsOneStatement) of one case, or of
+  one if / else if chain; it is one decision, so it contributes (members - 1). An arm with more than that counts in full, as does an `and`
+  or `or` in a condition; ifs that stand one after the other are no group, each of them doubles the paths. Nested routines are left out, as
+  in CyclomaticCountDecisions. Used by the LINT RULE's threshold test only: CyclomaticOf (the stored metric, the autodoc fact, the dl:ok
+  hash) is unchanged. Until 2.17 only a case whose every arm stored a constant was one decision (1.71, INBOX-orm3-server-153). }
+function CyclomaticGroupedArms(const N: TTSNode): Integer;
 begin
   Result:= 0;
   if N.IsNull or (N.NodeType = 'defProc') then Exit;
+  var Members: Integer:= 0;
   if N.NodeType = 'case' then
   begin
-    var Arms: Integer:= 0;
-    var AllRows: Boolean:= True;
     for var I: Integer:= 0 to N.NamedChildCount - 1 do
-      if N.NamedChild(I).NodeType = 'caseCase' then
+      if (N.NamedChild(I).NodeType = 'caseCase') and IsOneStatement(N.NamedChild(I).ChildByField('body')) then Inc(Members);
+  end
+  else if MatchStr(N.NodeType, ['if', 'ifElse']) then
+  begin
+    var Outer: TTSNode:= N.Parent;
+    var OuterElse: TTSNode:= Outer.ChildByField('else');
+    if OuterElse.IsNull or (OuterElse.StartByte <> N.StartByte) then { the head of a chain }
+    begin
+      var Link: TTSNode:= N;
+      while (not Link.IsNull) and MatchStr(Link.NodeType, ['if', 'ifElse']) do
       begin
-        Inc(Arms);
-        AllRows:= AllRows and IsTableArm(N.NamedChild(I), ASrc);
+        if IsOneStatement(Link.ChildByField('then')) then Inc(Members);
+        Link:= Link.ChildByField('else');
       end;
-    if AllRows and (Arms > 0) then Result:= Arms - 1;
+    end;
   end;
-  for var J: Integer:= 0 to N.NamedChildCount - 1 do
-    Result:= Result + CyclomaticTableRows(N.NamedChild(J), ASrc);
+  if Members > 1 then Result:= Members - 1;
+  for var J: Integer:= 0 to N.NamedChildCount - 1 do Result:= Result + CyclomaticGroupedArms(N.NamedChild(J));
 end;
+
 { stat-gated-destructive -- INBOX-stat-gated-destructive-acts (from DataCopy).
 
   THE DEFECT CLASS. FileExists / TFile.Exists return False for ANY failure to
@@ -13556,22 +13563,8 @@ end;
 
 class function TAstChecker.CheckCyclomaticComplexity(const AFile: string; AMaxComplexity: Integer): TArray<TLintFinding>;
 var
-  Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
-
-  function NodeStr(const N: TTSNode): string;
-  var
-    S, E, L: Integer;
-  begin
-    Result:= '';
-    if N.IsNull then Exit;
-    S:= Integer(N.StartByte);
-    E:= Integer(N.EndByte);
-    L:= E - S;
-    if (L <= 0) or (S < 0) or (E > Length(Src)) then Exit;
-    Result:= TEncoding.UTF8.GetString(Src, S, L);
-  end;
 
   procedure Visit(const N: TTSNode);
   var
@@ -13585,7 +13578,8 @@ var
     begin
       Body:= N.ChildByField('body');
       CC:= CyclomaticOf(Body); // v(ADP2 T3): shared formula (was: 1 + CountDecisions(Body))
-      if (CC > AMaxComplexity) and (CC - CyclomaticTableRows(Body, Src) > AMaxComplexity) then { 1.71: a constant table is one decision }  // dl:ok duplicate-code@5c92 -- REVIEWED 2026-12-20 the emit block shared with CheckTooManyExitPoints.Visit (same clone as before, shorter since the table test); one finding record per rule, not worth a helper
+      var Counted: Integer:= if CC > AMaxComplexity then CC - CyclomaticGroupedArms(Body) else CC; { 2.18: a group of one-statement arms is one decision }
+      if Counted > AMaxComplexity then  // dl:ok duplicate-code@5c92 -- REVIEWED 2026-12-20 the emit block shared with CheckTooManyExitPoints.Visit (same clone as before, shorter since the table test); one finding record per rule, not worth a helper
       begin
         Hdr:= N.ChildByField('header');
         if Hdr.IsNull then Hdr:= N;
@@ -13593,7 +13587,8 @@ var
         F:= Default(TLintFinding);
         F.RuleId  := 'cyclomatic-complexity';
         F.Severity:= 'info';
-        F.Message := Format('Routine has cyclomatic complexity %d (max %d) -- consider extracting sub-routines.', [CC, AMaxComplexity]);
+        var Grouped: string:= if Counted = CC then '' else Format('; %d when each group of one-statement arms counts once', [Counted]);
+        F.Message := Format('Routine has cyclomatic complexity %d (max %d%s) -- consider extracting sub-routines.', [CC, AMaxComplexity, Grouped]);
         F.Metric  := CC;      { binds a dl:ok review to the score it was granted for }
         F.FilePath:= AFile;
         F.StartLine:= Integer(P.Row   ) + 1;
@@ -13610,7 +13605,6 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
-  Src:= PF.Src;
   Findings:= TList<TLintFinding>.Create;
   try
 

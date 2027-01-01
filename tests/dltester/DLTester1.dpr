@@ -1560,6 +1560,8 @@ uses
   DLT.Area.V316fewer in 'areas\v316fewer\DLT.Area.V316fewer.pas',
   DLT.V316fewer.Rules in 'areas\v316fewer\DLT.V316fewer.Rules.pas',
   DLT.V316fewer.Refactor in 'areas\v316fewer\DLT.V316fewer.Refactor.pas',
+  DLT.Area.V318rules in 'areas\v318rules\DLT.Area.V318rules.pas',
+  DLT.V318rules.Cyclomatic in 'areas\v318rules\DLT.V318rules.Cyclomatic.pas',
   DLT.Area.V318right in 'areas\v318right\DLT.Area.V318right.pas',
   DLT.V318right.Rules in 'areas\v318right\DLT.V318right.Rules.pas',
   DLT.Area.V317small in 'areas\v317small\DLT.Area.V317small.pas',

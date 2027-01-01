@@ -86,6 +86,14 @@ inside the `except` part of another `try`. A handler that only sets a field stay
 
 `--fix` leaves the one finding for a table alone: a person decides what is left over.
 
+## What cyclomatic-complexity counts (2.18)
+Against the limit (30) a group counts as one decision. A group is the one-statement arms of one `case`, or of one `if` / `else if` chain.
+- One statement: nothing, or one call, one assignment or one jump (`Exit`, `raise`, `goto`, `inherited`), also alone between `begin` and `end`.
+- In full: an arm with two statements, a nested `if`, a loop, a `with`, a `try`, an `if` expression, an `and` or `or`, or an anonymous method; every `and` and `or` of
+  a condition; ifs that stand one after the other.
+- The message names both numbers when they differ: `82 (max 30; 42 when each group of one-statement arms counts once)`.
+- The index keeps the full number. `metrics`, the charts, the line of the Structure form, the `Complexity:` line of `document` and the hash of a `dl:ok` marker use that one.
+
 ## Per-rule examples
 Pages that show one rule or switch through lint-all (for example the taint rules, secret-files or the
 changed-since gate) carry their own example; this page owns the verb's usage, flags and pitfalls.

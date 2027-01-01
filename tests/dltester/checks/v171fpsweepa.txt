@@ -1,10 +1,10 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 @TDLTV171fpsweepaRowsTest.SweepCheck
-	.C1 control: a dispatcher case still fires
-	.C2 control: a table with one branching arm still fires
+	.C1 a dispatcher case is one decision (2.18)
+	.C2 a table beside one branching arm is one decision (2.18)
 	.C3 control: 31 ifs beside a small table still fire
-	.C4 control: arms that call a function still fire
+	.C4 arms that call a function are one decision (2.18)
 	.L1 log text naming keywords without a value is silent
 	.L2 Format log text with placeholders is silent
 	.L3 control: a literal with a password value fires

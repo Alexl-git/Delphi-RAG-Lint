@@ -10,6 +10,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `with`, `try`, `case` and a nested `if`) and leaves `if A then Exit;` alone. `all`, the default, reports what it reported before. The repair follows the setting, and it
   now also brackets a compound body that starts on the line of its `then` or `do`. The page of the lint rules in RAD Studio, `explain` and `rules --json` show the
   setting; they now also show `allow-same-line` of this rule and `prefer` of `nil-comparison`.
+- **`cyclomatic-complexity` counts a group of one-statement arms as one decision** against its limit: the arms of one `case`, or of one `if` / `else if` chain, that hold one
+  call, assignment or jump. Arms with more, nested `if`s, `and` and `or` count in full. The message gives both numbers when they differ. `metrics`, the charts, the
+  `Complexity:` line of `document` and the hash of `dl:ok` markers keep the full number; a marker on a routine that is no longer reported is reported as unused. On 25 code
+  bases 999 findings instead of 1256.
 - `unit-not-in-dpr` is silent for a unit that the `.dpr` names without `in '...'` and whose file lies beside the project: the IDE writes only units with a path into the
   `.dproj`. A unit with a path that the `.dproj` lacks is reported as before.
 - `constant-index-out-of-range` also finds `A[Length(A)]`, `A[High(A) + 1]` and `N := Length(A); A[N]`: the index behind the last element of a dynamic, open or

@@ -56,10 +56,10 @@ const
     (Marker: '// T1'; Want: 0; Id: 'T1 enum-to-string case table is silent'),
     (Marker: '// T2'; Want: 0; Id: 'T2 case table of Exit(constant) is silent'),
     (Marker: '// T3'; Want: 0; Id: 'T3 case table into a record field beside an if is silent'),
-    (Marker: '// C1'; Want: 1; Id: 'C1 control: a dispatcher case still fires'),
-    (Marker: '// C2'; Want: 1; Id: 'C2 control: a table with one branching arm still fires'),
+    (Marker: '// C1'; Want: 0; Id: 'C1 a dispatcher case is one decision (2.18)'),
+    (Marker: '// C2'; Want: 0; Id: 'C2 a table beside one branching arm is one decision (2.18)'),
     (Marker: '// C3'; Want: 1; Id: 'C3 control: 31 ifs beside a small table still fire'),
-    (Marker: '// C4'; Want: 1; Id: 'C4 control: arms that call a function still fire'));
+    (Marker: '// C4'; Want: 0; Id: 'C4 arms that call a function are one decision (2.18)'));
   CConnRows: array[0..2] of TRow = (
     (Marker: '// L1'; Want: 0; Id: 'L1 log text naming keywords without a value is silent'),
     (Marker: '// L2'; Want: 0; Id: 'L2 Format log text with placeholders is silent'),
