@@ -136,7 +136,7 @@ end;
 { begin and end may stand round the lines pFirst..pLast: no part of a conditional block starts inside and ends outside, or the other way round. }
 function DirectivesStayWhole(const pLines: TStrings; pFirst, pLast: Integer): Boolean;
 begin
-  var Directive: TRegEx:= TRegEx.Create(RX_DIRECTIVE, [roIgnoreCase]);
+  var Directive: TNameRegEx:= TNameRegEx.Create(RX_DIRECTIVE, [roIgnoreCase]);
   var Depth: Integer:= 0;
   for var I: Integer:= pFirst - 1 to pLast - 1 do
     for var Hit: TMatch in Directive.Matches(pLines[I]) do
