@@ -4955,6 +4955,112 @@
       ]
     },
     {
+      "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint",
+      "title": "lint",
+      "about": "Lints one file or a project file set, and previews or applies automatic fixes",
+      "wikiPage": "lint",
+      "usage": "lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]",
+      "summary": "as for rename: DelphiLSP checks the fixed texts before they are written\n--timeout-ms below 1 or not a whole number = refused, exit 2",
+      "params": [
+        {
+          "name": "",
+          "arg": "<unit.pas>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--fix",
+          "help": "apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported.",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--apply",
+          "help": "write the change; without it the command is a dry run that prints what it would do and touches nothing.",
+          "kind": "switch",
+          "required": true,
+          "writes": true
+        },
+        {
+          "name": "--verify-edits",
+          "help": "compile-check each edit and roll back one that breaks the build.",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--verify-strict",
+          "help": "treat any compiler warning of the edited unit as a failure of the edit.",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--delphi-lsp-config",
+          "arg": "<file>",
+          "help": "a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--max-dependants",
+          "arg": "<n>",
+          "help": "refuse the edit when more than this many units depend on the symbol; default: the verb's own.",
+          "kind": "int"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "<n>",
+          "help": "milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own.",
+          "kind": "int"
+        },
+        {
+          "name": "--delphi-lsp",
+          "arg": "<exe>",
+          "help": "full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder.",
+          "kind": "value"
+        },
+        {
+          "name": "--delphi-lsp-bits",
+          "arg": "32|64",
+          "help": "use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself.",
+          "kind": "enum",
+          "values": ["32", "64"]
+        },
+        {
+          "name": "--trace",
+          "arg": "<file>",
+          "help": "write a detailed trace of the run to this file, for a bug report.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--verify-edits"],
+            ["--verify-strict"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "rename",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
@@ -19291,112 +19397,6 @@
           "alternatives": [
             ["--no-reindex"],
             ["--reindex-limit"]
-          ]
-        }
-      ]
-    },
-    {
-      "verb": "lint",
-      "group": "Linting",
-      "groupId": "linting",
-      "entry": "lint",
-      "title": "lint",
-      "about": "Lints one file or a project file set, and previews or applies automatic fixes",
-      "wikiPage": "lint",
-      "usage": "lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]",
-      "summary": "see wiki page: verify-before-write",
-      "params": [
-        {
-          "name": "",
-          "arg": "<unit.pas>",
-          "kind": "path-file",
-          "required": true
-        },
-        {
-          "name": "--db",
-          "arg": "<db>",
-          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
-          "kind": "db",
-          "required": true
-        },
-        {
-          "name": "--project",
-          "arg": "<X.dproj>",
-          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
-          "kind": "path-file",
-          "required": true
-        },
-        {
-          "name": "--fix",
-          "help": "apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported.",
-          "kind": "switch",
-          "required": true
-        },
-        {
-          "name": "--apply",
-          "help": "write the change; without it the command is a dry run that prints what it would do and touches nothing.",
-          "kind": "switch",
-          "required": true,
-          "writes": true
-        },
-        {
-          "name": "--verify-edits",
-          "help": "compile-check each edit and roll back one that breaks the build.",
-          "kind": "switch",
-          "required": true,
-          "alternative": true
-        },
-        {
-          "name": "--verify-strict",
-          "help": "treat any compiler warning of the edited unit as a failure of the edit.",
-          "kind": "switch",
-          "required": true,
-          "alternative": true
-        },
-        {
-          "name": "--delphi-lsp-config",
-          "arg": "<file>",
-          "help": "a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project.",
-          "kind": "path-file"
-        },
-        {
-          "name": "--max-dependants",
-          "arg": "<n>",
-          "help": "refuse the edit when more than this many units depend on the symbol; default: the verb's own.",
-          "kind": "int"
-        },
-        {
-          "name": "--timeout-ms",
-          "arg": "<n>",
-          "help": "milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own.",
-          "kind": "int"
-        },
-        {
-          "name": "--delphi-lsp",
-          "arg": "<exe>",
-          "help": "full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder.",
-          "kind": "value"
-        },
-        {
-          "name": "--delphi-lsp-bits",
-          "arg": "32|64",
-          "help": "use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself.",
-          "kind": "enum",
-          "values": ["32", "64"]
-        },
-        {
-          "name": "--trace",
-          "arg": "<file>",
-          "help": "write a detailed trace of the run to this file, for a bug report.",
-          "kind": "path-file"
-        }
-      ],
-      "exclusive": [
-        {
-          "required": true,
-          "alternatives": [
-            ["--verify-edits"],
-            ["--verify-strict"]
           ]
         }
       ]
