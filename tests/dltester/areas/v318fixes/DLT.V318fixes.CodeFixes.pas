@@ -42,6 +42,8 @@ type
     [Test] procedure ParameterOfAConstrainedGeneric;
     /// <summary>A parameter named as a type: `Windows.HWND` in the routine is that type still (E2003).</summary>
     [Test] procedure ParameterNamedAsAType;
+    /// <summary>The address of a parameter in a branch that is not compiled here is a use of it too.</summary>
+    [Test] procedure AddressInTheOtherBranch;
     /// <summary>const-casing keeps a name of a C header: {$EXTERNALSYM} names it too (E2003).</summary>
     [Test] procedure NameOfACHeader;
     /// <summary>local-field-prefix makes no local named Self or Result: E2004 in a method or a function.</summary>
@@ -183,6 +185,14 @@ const
     'begin~  Active := %0:s;~  Writeln(Active);~end;~end.~';
 begin
   Assert.AreEqual(Format(PAGE, ['pHWnd']).Replace('~', EOL), FixedPage('param-name-prefix', Format(PAGE, ['hWnd']).Replace('~', EOL)), FLog);
+end;
+
+procedure TDLV318CodeFixes.AddressInTheOtherBranch;
+const
+  PAGE = 'unit uS;~interface~procedure Show(const %0:s);~implementation~procedure Show(const %0:s);~begin~  {$IFDEF CPU64BITS}~' +
+    '  Writeln(PInt64(@%0:s)^);~  {$ELSE}~  Writeln(PInteger(@%0:s)^);~  {$ENDIF}~end;~end.~';
+begin
+  Assert.AreEqual(Format(PAGE, ['pKey']).Replace('~', EOL), FixedPage('param-name-prefix', Format(PAGE, ['key']).Replace('~', EOL)), FLog);
 end;
 
 procedure TDLV318CodeFixes.NameOfACHeader;

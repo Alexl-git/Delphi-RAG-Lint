@@ -1330,7 +1330,7 @@ var
           if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
         end;
         if not InConditional and not AMap.HasAsm or Behind and not RoutineScope then Continue;
-        for var Hit: TMatch in TNameRegEx.Matches(Code[L - 1], '(?<![\w.&@])&?(\w+)', []) do
+        for var Hit: TMatch in TNameRegEx.Matches(Code[L - 1], '(?<![\w.&])&?(\w+)', []) do
         begin
           var Col: Integer:= Hit.Groups[1].Index;
           var IsTarget: Boolean:= SameName(Hit.Groups[1].Value, Target);
@@ -1338,6 +1338,7 @@ var
           if Seen.ContainsKey(Format('%d:%d', [L, Hit.Index])) then Continue; { the tree counts the `&` in }
           var At: Integer:= LineFrom[L - 1] + TEncoding.UTF8.GetByteCount(Copy(Text[L - 1], 1, Col - 1));
           var InAsm: Boolean:= AMap.InAsm(At) or AsmSeen;
+          if InAsm and Copy(Code[L - 1], 1, Hit.Index - 1).EndsWith('@') then Continue; { a label there, an address elsewhere }
           if not (InConditional or InAsm) or not (Behind or Range.Holds(At)) then Continue;
           if IsTarget and (not Behind and (AMap.ScopeAround(At) <> AScope) or InAsm and IsAsmWord(Hit.Groups[1].Value)) then Continue;
           AddTextHit(L, Col, IsTarget, AMap.InWith(At) or WithSeen, InAsm);
