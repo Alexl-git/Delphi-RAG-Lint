@@ -282,6 +282,7 @@ uses
   DRagLint.Core.ContextDefaults in '..\src\core\DRagLint.Core.ContextDefaults.pas',
   DRagLint.Diagnostics.LeakProof in '..\src\diagnostics\DRagLint.Diagnostics.LeakProof.pas',
   DRagLint.Diagnostics.UnassignedProof in '..\src\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas',
+  DRagLint.Diagnostics.ClassTests in '..\src\diagnostics\DRagLint.Diagnostics.ClassTests.pas',
   DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Index.IndexFacts in '..\src\index\DRagLint.Index.IndexFacts.pas',
   DRagLint.Lint.OutArgument in '..\src\lint\DRagLint.Lint.OutArgument.pas',

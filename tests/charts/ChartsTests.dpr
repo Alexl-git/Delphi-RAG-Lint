@@ -340,6 +340,7 @@ uses
   DRagLint.Core.CmdArgs in '..\..\src\core\DRagLint.Core.CmdArgs.pas',
   DRagLint.Diagnostics.LeakProof in '..\..\src\diagnostics\DRagLint.Diagnostics.LeakProof.pas',
   DRagLint.Diagnostics.UnassignedProof in '..\..\src\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas',
+  DRagLint.Diagnostics.ClassTests in '..\..\src\diagnostics\DRagLint.Diagnostics.ClassTests.pas',
   DRagLint.Explorer.Store in '..\..\src\explorer\DRagLint.Explorer.Store.pas',
   DRagLint.Explorer.Types in '..\..\src\explorer\DRagLint.Explorer.Types.pas',
   DRagLint.Index.AnonScopes in '..\..\src\index\DRagLint.Index.AnonScopes.pas',

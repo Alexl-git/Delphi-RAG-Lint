@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV318FalseCRulesTest.DuplicateRegistrations
+@TDLTV318FalseCRulesTest.FileWithoutIndex
+	.empty except
+	.names
+	.tests
+@TDLTV318FalseCRulesTest.MarkedLinesOnly
+	.attribute
+	.cast
+	.const class elsewhere
+	.const own class
+	.double-free
+	.empty except
+	.flag
+	.heir
+	.made
+	.ring
+	.thread

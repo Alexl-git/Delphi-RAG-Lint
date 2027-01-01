@@ -51,6 +51,10 @@ type
     /// <param name="AName">What Find returned.</param>
     /// <returns>False for any other class and for ''.</returns>
     class function IsComponent(const AName: string): Boolean; static;
+    /// <summary>True when another known class descends from this one.</summary>
+    /// <param name="AName">What Find returned.</param>
+    /// <returns>False for a class that none of the list descends from, and for ''.</returns>
+    class function IsBase(const AName: string): Boolean; static;
     /// <summary>True when using this member neither frees the object nor gives anybody a reference to it.</summary>
     /// <param name="AName">What Find returned.</param>
     /// <param name="AMember">Name of the member.</param>
@@ -298,6 +302,10 @@ const
     (Name: 'TOpenDialog'         ; Arity: 0; UnitName: 'Vcl.Dialogs'                ; Component: True),
     (Name: 'TSaveDialog'         ; Arity: 0; UnitName: 'Vcl.Dialogs'                ; Component: True));
 
+  KNOWN_BASES: array[0..20] of string = ('TList', 'TObjectList', 'TStack', 'TQueue', 'TStringList', 'TMemoryStream', 'TBytesStream', 'THandleStream',
+    'TRegistry', 'TRegIniFile', 'TEvent', 'TDictionary', 'TComponent', 'TControl', 'TWinControl', 'TCustomControl', 'TGraphicControl',
+    'TScrollingWinControl', 'TCustomForm', 'TCustomPanel', 'TCustomEdit');
+
   KEEPING_MEMBERS: array[0..15] of string = ('ShowModal', 'Execute', 'Caption', 'Name', 'Tag', 'Left', 'Top', 'Width', 'Height', 'Enabled',
     'Visible', 'FileName', 'Filter', 'Title', 'InitialDir', 'DefaultExt');
 
@@ -324,6 +332,11 @@ begin
   Result := False;
   for var Known: TKnownClass in KNOWN_CLASSES do
     if Known.Component and SameText(Known.Name, AName) then Exit(True);
+end;
+
+class function TKnownClasses.IsBase(const AName: string): Boolean;
+begin
+  Result := MatchText(AName, KNOWN_BASES);
 end;
 
 class function TKnownClasses.MemberKeeps(const AName, AMember: string): Boolean;

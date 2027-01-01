@@ -1209,6 +1209,8 @@ uses
   DRagLint.Core.CodeTokens, { SpellingIn }
   DRagLint.Diagnostics.TextOrigin, { FPFIX26-6: string comparisons that are exact by construction }
   DRagLint.Diagnostics.FreedUse, { 2.7 RULEFIX27: use-after-free }
+  DRagLint.Diagnostics.ClassTests,
+  DRagLint.Diagnostics.LeakProof, { TKnownClasses }
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
   System.Math,
   System.Generics.Defaults,
@@ -1216,6 +1218,7 @@ uses
   DRagLint.Lint.InReach,
   DRagLint.V312.HeldInterfaces, { 2.12: what a field of a type holds, for interface-reference-cycle }
   DRagLint.Lint.OutArgument,
+  DRagLint.Lint.QueryShapes, { HidesNoError }
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
@@ -3510,6 +3513,23 @@ begin
   end;
 end;
 
+{ Which class descends from which: by the classes one file declares (each with its ancestor, lower case), and above them by the indexes. }
+function DescendsIn(const AClasses: TDictionary<string, string>; const AStore, ALibStore: ISymbolStore; AFileId: Int64): TClassIsKindOf;
+begin
+  Result:=
+    function(const AClass, AAncestor: string): Boolean
+    begin
+      var Name: string:= AClass;
+      for var Step: Integer:= 1 to AClasses.Count + 1 do { a circle of names ends here }
+      begin
+        if Name = AAncestor then Exit(True);
+        if not AClasses.ContainsKey(Name) then Break;
+        Name:= AClasses[Name];
+      end;
+      Result:= ((AStore <> nil) and AStore.IsDescendantOf(Name, AAncestor, AFileId)) or ((ALibStore <> nil) and ALibStore.IsDescendantOf(Name, AAncestor, 0));
+    end;
+end;
+
 class function TAstChecker.CheckTypeAware(const AFile: string; const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore; // dl:ok routine-nesting-depth@eba5 -- REVIEWED 2026-12-23 PROFILECERT26: the 31 nested routines predate this lane (it only added the AKeep parameter); hoisting them is a separate refactor
   const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
@@ -3520,7 +3540,9 @@ var
   Findings: TList<TLintFinding>       ;
   Reported: array[TTaRule] of Integer ; { 2.6 TYPEAWARECAP26: findings of the walk's rules so far, see AddCapped }
   TypeMap : TDictionary<string,string>;
-  Guards  : TDictionary<string,Integer>; { v0.71: 'proc|x|TFoo' set of 'x is TFoo' guards; 2.5 LOOKSLIKECLASS25: keyed by the enclosing routine }
+  Tests   : TClassTests; { which 'x is TFoo' speaks for a cast }
+  FileClasses: TDictionary<string,string>; { the classes this file declares -> first ancestor, lower case }
+  FileUses: TArray<string>;
   FileTypes: TDictionary<string,Integer>; { 2.5 LOOKSLIKECLASS25: lower-cased names of the types this file declares }
   EnumMems: TDictionary<string,TStringList>; { v0.74: same-file enum type (lower) -> member names }
   Scopes  : TObjectList<TDictionary<string,string>>; { INLINEVAR-SCOPE: routine / block decl maps, innermost last }
@@ -3736,26 +3758,6 @@ var
   end;
 
 
-  { v0.71: collect 'x is TFoo' guards into a set of 'x|TFoo' keys (both lowercased).
-    lhs must be a simple identifier; rhs is taken by source text (single token) so
-    this is independent of whether the grammar labels the type node identifier/typeref.
-    The operator is matched by TEXT ('is') to avoid depending on its node-kind name.
-    Backs unsafe-typecast-without-is: a hard cast TFoo(x) is suppressed when some
-    'x is TFoo' guard exists anywhere in the file (flat, file-scoped like TypeMap). }
-  { 2.5 LOOKSLIKECLASS25: start byte of the routine (defProc) enclosing N, 0 outside any routine. }
-  function EnclosingProcStart(const N: TTSNode): Cardinal;
-  begin
-    var Up: TTSNode:= N.Parent;
-    while (not Up.IsNull) and (Up.NodeType <> 'defProc') do Up:= Up.Parent;
-    Result:= if Up.IsNull then 0 else Up.StartByte;
-  end;
-
-  { 2.5 LOOKSLIKECLASS25: the guard-set key; a guard is only a guard inside the routine that holds it. }
-  function GuardKey(const N: TTSNode; const AX, AT: string): string;
-  begin
-    Result:= IntToStr(EnclosingProcStart(N)) + '|' + LowerCase(AX) + '|' + LowerCase(AT);
-  end;
-
   { 2.5 LOOKSLIKECLASS25: collect the names of the types the file declares (declType nodes). }
   procedure CollectFileTypes(const N: TTSNode);
   begin
@@ -3768,117 +3770,57 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectFileTypes(N.NamedChild(I));
   end;
 
-  procedure CollectGuards(const N: TTSNode);
-  var
-    I      : Integer;
-    Op, L, R: TTSNode;
-    RT     : string ;
+  { 2.18: the classes this file declares, lower case, each with its first ancestor, and the units it uses. }
+  procedure CollectFileClasses(const N: TTSNode);
   begin
     if N.IsNull then Exit;
-    if N.NodeType = 'exprBinary' then
+    if N.NodeType = 'moduleName' then FileUses:= FileUses + [Trim(NodeStr(N))]
+    else if N.NodeType = 'declType' then
     begin
-      Op:= N.ChildByField('operator');
-      if (not Op.IsNull) and SameText(Trim(NodeStr(Op)), 'is') then
-      begin
-        L:= N.ChildByField('lhs');
-        R:= N.ChildByField('rhs');
-        if (not L.IsNull) and (L.NodeType = 'identifier') and (not R.IsNull) then
-        begin
-          RT:= Trim(NodeStr(R));
-          if (RT <> '') and (not RT.Contains(' ')) then
-            Guards.AddOrSetValue(GuardKey(N, NodeStr(L), RT), 1);
-        end;
-      end;
+      var Body: TTSNode:= N.ChildByField('type');
+      if not Body.IsNull and (Body.NodeType <> 'declClass') and (Body.NamedChildCount > 0) then Body:= Body.NamedChild(0);
+      if Body.IsNull or (Body.NodeType <> 'declClass') or not StartsText('class', Trim(NodeStr(Body))) then Exit;
+      var Name: string:= LowerCase(Trim(NodeStr(N.ChildByField('name')))).Split(['<'])[0];
+      var Ancestor: string:= 'tobject';
+      for var I: Integer:= Integer(Body.NamedChildCount) - 1 downto 0 do
+        if Body.NamedChild(I).NodeType = 'typeref' then Ancestor:= LowerCase(Trim(NodeStr(Body.NamedChild(I)))).Split(['<'])[0];
+      { a forward declaration has no ancestor }
+      if not FileClasses.ContainsKey(Name) or (Ancestor <> 'tobject') then FileClasses.AddOrSetValue(Name, Ancestor.Substring(Ancestor.LastIndexOf('.') + 1).Trim);
+      Exit;
     end;
-    for I:= 0 to N.ChildCount - 1 do CollectGuards(N.Child(I));
+    for var I: Integer:= 0 to Integer(N.NamedChildCount) - 1 do CollectFileClasses(N.NamedChild(I));
   end;
 
-  { 2.5 ISNOTGUARD25: the early-exit guard 'if X is not T then Exit;' (also 'then raise ..',
-    'then Continue' / 'then Break', alone or as the last statement of a begin..end) proves X
-    is a T for every later statement of the same statement list. True when an earlier sibling
-    statement of the cast, or of an ancestor of the cast, is such a guard on the SAME X and the
-    SAME T and no assignment to X sits between the guard and the cast. A guard on another
-    variable or type, one whose then-branch can fall through, or an 'else' arm never counts. }
-  function IsNotGuarded(const ACast: TTSNode; const AX, AT: string): Boolean;
-  const
-    EXIT_WORDS: array[0..3] of string = ('exit', 'raise', 'continue', 'break');
-  var
-    Cond: TRegEx;
-
-    function Unwrap(const S: TTSNode): TTSNode;
-    begin
-      Result:= S;
-      while (not Result.IsNull) and (Result.NodeType = 'statement') and (Result.NamedChildCount = 1) do
-        Result:= Result.NamedChild(0);
-    end;
-
-    function LastStatement(const S: TTSNode): TTSNode;
-    begin
-      Result:= Unwrap(S);
-      while (not Result.IsNull) and MatchStr(Result.NodeType, ['block', 'statements']) do
-      begin
-        var Last: TTSNode:= Default(TTSNode);
-        for var K: Integer:= Result.NamedChildCount - 1 downto 0 do
-        begin
-          var C: string:= Result.NamedChild(K).NodeType;
-          if (Length(C) > 1) and (C[1] = 'k') and CharInSet(C[2], ['A'..'Z']) then Continue;
-          Last:= Unwrap(Result.NamedChild(K));
-          Break;
-        end;
-        Result:= Last;
-      end;
-    end;
-
-    function BranchLeaves(const AIf: TTSNode): Boolean;
-    begin
-      var L: TTSNode:= LastStatement(AIf.ChildByField('then'));
-      Result:= False;
-      if L.IsNull or MatchStr(L.NodeType, ['if', 'ifElse']) then Exit;
-      var Txt: string:= LowerCase(Trim(NodeStr(L)));
-      for var W: string in EXIT_WORDS do
-        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not IsNameChar(Txt[Length(W) + 1])) then
-          Exit(True);
-    end;
-
-    function NamesGuard(const AIf: TTSNode): Boolean;
-    begin
-      var M: TMatch:= Cond.Match(NodeStr(AIf.ChildByField('condition')));
-      Result:= M.Success and SameText(M.Groups[1].Value, AX) and SameText(M.Groups[2].Value, AT);
-    end;
-
-    function AssignsX(const N: TTSNode; AFrom, ATo: Cardinal): Boolean;
-    begin
-      Result:= False;
-      if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) then Exit;
-      if (N.NodeType = 'assignment') and (N.StartByte >= AFrom) and (N.StartByte < ATo)
-         and SameText(Trim(NodeStr(N.ChildByField('lhs'))), AX) then Exit(True);
-      for var K: Integer:= 0 to N.NamedChildCount - 1 do
-        if AssignsX(N.NamedChild(K), AFrom, ATo) then Exit(True);
-    end;
-
-  var
-    Child: TTSNode;
-    Up   : TTSNode;
+  { One of the classes every Delphi has, whose unit this file uses. }
+  function KnownClass(const AName: string): string;
   begin
-    Result:= False;
-    Cond:= TRegEx.Create('^\(*\s*(\w+)\s+is\s+not\s+([\w.]+)\s*\)*$', [roIgnoreCase]);
-    Child:= ACast;
-    Up   := ACast.Parent;
-    while not Up.IsNull do
+    Result:= TKnownClasses.Find(FileUses, AName, 0);
+  end;
+
+  function IsClassName(const AName: string): Boolean;
+  begin
+    Result:= FileClasses.ContainsKey(LowerCase(AName)) or (KnownClass(AName) <> '') or (CatOf(AName) = tcClass);
+  end;
+
+  { 2.18: can a cast of an AFrom to ATo find another object? Told from the classes this file declares, from the index and from the
+    classes every Delphi has; the shape of a name proves nothing. A class of this file is above no class of another unit, so a cast
+    to it fails unless AFrom descends from it here. AIsReceiver: `TFoo(X).Bar`, which no value type allows for an object. }
+  function CastCanFail(const AFrom, ATo: string; AIsReceiver: Boolean): Boolean;
+  begin
+    var Source: string:= LowerCase(Trim(AFrom));
+    if Source = 'tobject' then Exit(AIsReceiver or IsClassName(ATo));
+    if not IsClassName(ATo) or not IsClassName(Source) then Exit(False);
+    var Steps: Integer:= FileClasses.Count;
+    while FileClasses.ContainsKey(Source) and not SameText(Source, ATo) and (Steps >= 0) do
     begin
-      if MatchStr(Up.NodeType, ['block', 'statements']) then
-        for var K: Integer:= 0 to Up.NamedChildCount - 1 do
-        begin
-          var S: TTSNode:= Up.NamedChild(K);
-          if S.StartByte >= Child.StartByte then Break;
-          var G: TTSNode:= Unwrap(S);
-          if (G.NodeType = 'if') and NamesGuard(G) and BranchLeaves(G)
-             and not AssignsX(Up, G.EndByte, ACast.StartByte) then
-            Exit(True);
-        end;
-      Child:= Up;
-      Up   := Up.Parent;
+      Source:= FileClasses[Source];
+      Dec(Steps);
     end;
+    if SameText(Source, ATo) then Exit(False);
+    if FileClasses.ContainsKey(LowerCase(ATo)) or (Source = 'tobject') then Exit(True);
+    { both end in other units }
+    if (KnownClass(Source) <> '') and (KnownClass(ATo) <> '') then Exit(not TKnownClasses.IsBase(ATo));
+    Result:= ((AStore <> nil) and AStore.IsDescendantOf(ATo, Source, AFileId)) or ((ALibStore <> nil) and ALibStore.IsDescendantOf(ATo, Source, 0));
   end;
 
   { v0.74: collect same-file enum types -> member-name lists. A declType whose
@@ -4868,9 +4810,8 @@ var
             if (A0.NodeType = 'identifier') and LookupType(A0, T) then
             begin
               var Xn: string:= NodeStr(A0);
-              if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
-                 and not Guards.ContainsKey(GuardKey(N, Xn, Un))
-                 and not IsNotGuarded(N, Xn, Un)
+              if CastCanFail(T, Un, IsReceiver)
+                 and not Tests.Protects(N, Xn, Un, DescendsIn(FileClasses, AStore, ALibStore, AFileId))
                  and not IsOutArgument(N, Src, AStore, ALibStore, AFileId)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
@@ -5231,7 +5172,9 @@ begin
       if not AKeep(TA_RULE_IDS[R]) then Reported[R]:= TA_MAX_PER_RULE;
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
-  Guards  := TDictionary<string,Integer>.Create;
+  Tests   := nil;
+  FileClasses:= TDictionary<string,string>.Create;
+  FileUses:= nil;
   FileTypes:= TDictionary<string,Integer>.Create;
   EnumMems:= TDictionary<string,TStringList>.Create;
   Scopes  := TObjectList<TDictionary<string,string>>.Create(True);
@@ -5245,7 +5188,8 @@ begin
     begin
       CollectDeclTypes(PF.Tree.RootNode, Src, TypeMap, True); { inline `var X: T` too (Gitea #5) }
       CollectFileTypes(PF.Tree.RootNode);
-      CollectGuards(PF.Tree.RootNode);
+      CollectFileClasses(PF.Tree.RootNode);
+      Tests:= TClassTests.Create(PF.Tree.RootNode, Src);
       CollectEnums (PF.Tree.RootNode);
       CheckExpr    (PF.Tree.RootNode);
       if KeepDual then VisitProcsDualHandle(PF.Tree.RootNode); { v0.82 #4 first cut (OFF): interface-object-mixing }
@@ -5259,7 +5203,8 @@ begin
     Reader.Free;
     ScopeEnd.Free;
     Scopes.Free;
-    Guards.Free;
+    FileClasses.Free;
+    Tests.Free;
     FileTypes.Free;
     TypeMap.Free;
     Findings.Free;
@@ -5901,6 +5846,9 @@ type
     Line     : Integer       ;
     Col      : Integer       ;
     Holds    : TArray<string>; { lowercased interface names held via strong fields }
+    Fields   : TArray<string>; { field=interface of every strong field, both lowercased }
+    Written  : TArray<string>; { fields that a property writes }
+    Fixed    : TArray<string>; { those of Holds whose every field is set in the constructor only, to a parameter: the object behind it is older }
     Elements : TArray<string>; { those of Holds that are elements of a list or an array }
     Parent   : string        ; { the first name of the ancestor list }
     Counts   : Boolean       ; { the class declares its own _AddRef }
@@ -5952,12 +5900,15 @@ end;
 class function TAstChecker.CheckInterfaceCycles(const AFiles: TArray<string>): TArray<TLintFinding>;
 const
   CWEAK_LOOKBACK = 80; { bytes before a field searched for its [weak] / [unsafe] attribute list }
+  OWN_FIELD      = '=own';
 var
   Findings : TList<TLintFinding>                    ;
   Nodes    : TList<TCycNode>                        ;
   NodeIx   : TDictionary<string, Integer>           ; { TCycNode.Key -> index in Nodes (extraction only: Nodes is sorted later) }
   UnitPath : TDictionary<string, string>            ; { unitLower -> the first file that declares it }
   IntfUnits: TObjectDictionary<string, TStringList> ; { intfLower -> unit keys that declare it }
+  FieldOwners: TDictionary<string, Boolean>         ; { class.field of the interface fields of the unit being read }
+  Later    : TDictionary<Int64, Boolean>            ; { edges that can be set when both objects exist: every real ring has one }
   Covered  : TDictionary<Int64, Boolean>            ; { edges that are part of a reported cycle }
   Adj      : TArray<TArray<Integer>>                ; { class -> classes that implement an interface it holds, ascending }
   Path     : string                                 ;
@@ -6015,7 +5966,18 @@ var
 
     { IFACECYCLE25: [weak]/[unsafe] fields hold no strong reference and add no edge. A same-interface wrapper
       field is NOT skipped: static analysis cannot tell a decorator chain from a real cycle (folder/file nodes). }
-    procedure CollectFields(const N: TTSNode; AHolds: TList<string>; var AElements: TArray<string>);
+    { a private field without an attribute: only this unit sets it, and no container does }
+    function IsOwnField(const N: TTSNode): Boolean;
+    begin
+      var Before: Integer:= Integer(N.StartByte);
+      while (Before > 0) and (Src[Before - 1] <= Ord(' ')) do Dec(Before);
+      if NodeStr(N).StartsWith('[') or ((Before > 0) and (Src[Before - 1] = Ord(']'))) then Exit(False);
+      Result:= False;
+      for var I: Integer:= 0 to N.Parent.NamedChildCount - 1 do Result:= Result or (N.Parent.NamedChild(I).NodeType = 'kPrivate');
+    end;
+
+    { AFields: name=interface, name=interface=own for the fields of IsOwnField }
+    procedure CollectFields(const N: TTSNode; AHolds: TList<string>; var AElements, AFields: TArray<string>);  // dl:ok deep-nesting@7158 -- REVIEWED 2027-01-01: FALSE318C: one more step in a walk over fields and interfaces; a split would only carry the same variables along
     var
       I  : Integer;
       Tn : TTSNode;
@@ -6033,10 +5995,14 @@ var
           begin
             AHolds.AddRange(Held);
             AElements:= AElements + Elements;
+            var Own: string:= if IsOwnField(N) then OWN_FIELD else '';
+            for var K: Integer:= 0 to N.NamedChildCount - 1 do
+              if N.NamedChild(K).NodeType = 'identifier' then
+                for var Name: string in Held do AFields:= AFields + [LowerCase(NodeStr(N.NamedChild(K))) + '=' + Name + Own];
           end;
         end;
       end;
-      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds, AElements);
+      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds, AElements, AFields);
     end;
 
     { the node of kind AKind that a type declaration's right side is, or holds directly }
@@ -6091,12 +6057,15 @@ var
       end;
       Holds:= TList<string>.Create;
       try
-        CollectFields(ACls, Holds, Nd.Elements);
+        CollectFields(ACls, Holds, Nd.Elements, Nd.Fields);
         Nd.Holds:= Holds.ToArray;
       finally
         Holds.Free;
       end;
-      Nd.Counts:= ContainsText(NodeStr(ACls), '_AddRef');
+      var Declared: string:= NodeStr(ACls);
+      Nd.Counts:= ContainsText(Declared, '_AddRef');
+      for var Writer: TMatch in TRegEx.Matches(Declared, '\bwrite\s+(\w+)', [roIgnoreCase]) do Nd.Written:= Nd.Written + [LowerCase(Writer.Groups[1].Value)];
+      for var Field: string in Nd.Fields do FieldOwners.AddOrSetValue(Nd.NameLow.Split(['<'])[0] + '.' + Field.Split(['='])[0], True);
       Pt:= ANameN.StartPoint;
       Nd.UnitKey  := UnitKey;
       Nd.UnitDisp := UnitDisp;
@@ -6144,6 +6113,111 @@ var
       for I:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), Outer);
     end;
 
+    { 2.18: the interfaces whose fields a class sets in its constructor only, and to a parameter of it. Such an object is older than
+      its holder, so a ring of such fields alone cannot close. AFirst: the first class of this file in Nodes. }
+    procedure FindFixedFields(AFirst: Integer);
+    const
+      BY_PARAMETER = '|param';
+      TO_NIL       = '|nil';
+    var
+      Writes: TArray<string>; { class|field|how; no class when the object is named }
+      Handed: TStringList   ;
+      Named : TStringList   ; { the names in the code of the routines }
+
+      function ClassOfMethod(const AProc: TTSNode): string;  // dl:ok routine-nesting-depth@dd38 -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        Result:= '';
+        if AProc.IsNull then Exit;
+        var Name: string:= LowerCase(TRegEx.Replace(NodeStr(AProc.ChildByField('header').ChildByField('name')), '<[^<>]*>|\s', ''));
+        Name:= TRegEx.Replace(Name, '<[^<>]*>', '');
+        var Dot: Integer:= Name.LastIndexOf('.');
+        if Dot < 0 then Exit;
+        Name:= Name.Substring(0, Dot);
+        Result:= Name.Substring(Name.LastIndexOf('.') + 1);
+      end;
+
+      function IsParameterOfConstructor(const AProc, AValue: TTSNode): Boolean;  // dl:ok routine-nesting-depth@f0ff -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        if AProc.IsNull or (AValue.NodeType <> 'identifier') then Exit(False);
+        var Header: string:= NodeStr(AProc.ChildByField('header'));
+        Result:= StartsText('constructor', Header.Trim)
+          and TRegEx.IsMatch(Header, '[(;,]\s*((const|\[\w+\])\s+)*([\w\s,]*,\s*)?' + TRegEx.Escape(NodeStr(AValue)) + '\s*[,:;)]', [roIgnoreCase]);
+      end;
+
+      procedure Scan(const N, AProc: TTSNode);  // dl:ok routine-nesting-depth@6a75 -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        if N.IsNull then Exit;
+        if (N.NodeType = 'identifier') and not AProc.IsNull then Named.Add(LowerCase(NodeStr(N)));
+        if N.NodeType = 'assignment' then
+        begin
+          var Target: TTSNode:= N.ChildByField('lhs');
+          var Value: TTSNode:= N.ChildByField('rhs');
+          var Name: string:= LowerCase(NodeStr(Target));
+          var Owner: string:= '';
+          if Name.StartsWith('self.') then Name:= Name.Substring(Length('self.'));
+          if not Name.Contains('.') then Owner:= ClassOfMethod(AProc);
+          Name:= Name.Substring(Name.LastIndexOf('.') + 1);
+          var How: string:= '|other';
+          if SameText(NodeStr(Value), 'nil') then How:= TO_NIL
+          else if (Owner <> '') and IsParameterOfConstructor(AProc, Value) then How:= BY_PARAMETER;
+          Writes:= Writes + [Owner + '|' + Name + How];
+        end
+        else if N.NodeType = 'exprCall' then
+        begin
+          { Supports(X, IFoo, FFoo): a call may set what it is given, but a constructor only reads it }
+          var Arguments: TTSNode:= N.ChildByField('args');
+          if not Arguments.IsNull and not EndsText('.Create', NodeStr(N.ChildByField('entity'))) then
+            for var I: Integer:= 0 to Arguments.NamedChildCount - 1 do
+              if Arguments.NamedChild(I).NodeType = 'identifier' then Handed.Add(LowerCase(NodeStr(Arguments.NamedChild(I))));
+        end;
+        for var I: Integer:= 0 to N.NamedChildCount - 1 do Scan(N.NamedChild(I), if N.NodeType = 'defProc' then N else AProc);
+      end;
+
+      { AIsOwn: nothing outside this unit sets the field, so one that the code reads and never sets holds nothing }
+      function IsFixed(const ANode: TCycNode; const AField: string; AIsOwn: Boolean): Boolean;  // dl:ok routine-nesting-depth@d8ed -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
+      begin
+        Result:= False;
+        if Handed.IndexOf(AField) >= 0 then Exit;
+        Result:= AIsOwn and (Named.IndexOf(AField) >= 0);
+        var Name: string:= ANode.NameLow.Split(['<'])[0];
+        for var Write: string in Writes do
+        begin
+          var Part: TArray<string>:= Write.Split(['|']);
+          if (Part[1] <> AField) or Write.EndsWith(TO_NIL) then Continue;
+          { a method of another class of the unit that has the same field name sets its own }
+          if (Part[0] <> Name) and (Part[0] <> '') and FieldOwners.ContainsKey(Part[0] + '.' + AField) then Continue;
+          if (Part[0] <> Name) or not Write.EndsWith(BY_PARAMETER) then Exit(False);
+          Result:= True;
+        end;
+      end;
+
+    begin
+      if FieldOwners.Count = 0 then Exit;
+      Writes:= nil;
+      Handed:= TStringList.Create;
+      Named:= TStringList.Create;
+      try
+        Handed.Sorted:= True;
+        Handed.Duplicates:= dupIgnore;
+        Named.Sorted:= True;
+        Named.Duplicates:= dupIgnore;
+        Scan(PF.Tree.RootNode, Default(TTSNode));
+        for var I: Integer:= AFirst to Nodes.Count - 1 do
+        begin
+          var Nd: TCycNode:= Nodes[I];
+          var Open: TArray<string>:= nil;
+          for var Pair: string in Nd.Fields do
+            if not IsFixed(Nd, Pair.Split(['='])[0], Pair.EndsWith(OWN_FIELD)) or MatchStr(Pair.Split(['='])[0], Nd.Written) then Open:= Open + [Pair.Split(['='])[1]];
+          for var Name: string in Nd.Holds do
+            if not MatchStr(Name, Open) then Nd.Fixed:= Nd.Fixed + [Name];
+          Nodes[I]:= Nd;
+        end;
+      finally
+        Handed.Free;
+        Named.Free;
+      end;
+    end;
+
     { the unit's own name (the file name for a program or an include file) }
     procedure ReadUnitName;
     var
@@ -6176,7 +6250,10 @@ var
     if PF.Tree = nil then Exit;
     Src:= PF.Src;
     ReadUnitName;
+    FieldOwners.Clear;
+    var First: Integer:= Nodes.Count;
     Walk(PF.Tree.RootNode, '');
+    FindFixedFields(First);
   end; // ExtractFile
 
   { the interface AName means inside class ANode, as 'unit|name': its own unit, else the last used unit that declares it,
@@ -6236,7 +6313,25 @@ var
       if ResolveIntf(ANode, Own) = Id then Exit(True);
   end;
 
-  procedure BuildEdges;
+  function EdgeId(AFrom, ATo: Integer): Int64;
+  begin
+    Result:= Int64(AFrom) * Nodes.Count + ATo;
+  end;
+
+  { 2.18: IEnumerable, INotifyPropertyChanged: behind a field of an interface that many classes implement can be any of them, and
+    naming each pair of them as a ring is a guess. }
+  function HasManyClasses(const AImplementors: TList<Integer>): Boolean;
+  const
+    MANY = 3; { a class, one for the tests and one more still name the partner }
+  begin
+    if AImplementors.Count <= MANY then Exit(False);
+    var Names: TArray<string>:= nil;
+    for var I: Integer in AImplementors do
+      if not MatchStr(Nodes[I].NameLow, Names) then Names:= Names + [Nodes[I].NameLow];
+    Result:= Length(Names) > MANY;
+  end;
+
+  procedure BuildEdges;  // dl:ok deep-nesting@4837 -- REVIEWED 2027-01-01: FALSE318C: one more step in a walk over fields and interfaces; a split would only carry the same variables along
   var
     ImplBy : TObjectDictionary<string, TList<Integer>>; { resolved interface -> implementing classes }
     Targets: TList<Integer>                           ;
@@ -6268,22 +6363,22 @@ var
         Targets.Clear;
         for Nm in Nodes[I].Holds do
           { 2.8: a field of a root interface says nothing about the class behind it }
-          if (not MatchStr(Copy(Nm, LastDelimiter('.', Nm) + 1, MaxInt), ['iinterface', 'iunknown', 'idispatch'])) and not IsTreePart(Nodes[I], Nm) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
+          if (not MatchStr(Copy(Nm, LastDelimiter('.', Nm) + 1, MaxInt), ['iinterface', 'iunknown', 'idispatch'])) and not IsTreePart(Nodes[I], Nm) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst)
+            and not HasManyClasses(Lst) then
             for var B: Integer in Lst do
               { a self-reference is not a cycle; 2.11: nor is one to the same class in another copy of the unit (a version folder) }
               if (B <> I) and not (SameText(Nodes[B].Disp, Nodes[I].Disp) and SameText(Nodes[B].UnitDisp, Nodes[I].UnitDisp))
-                and not Targets.BinarySearch(B, At) then Targets.Insert(At, B);
+              then
+              begin
+                if not Targets.BinarySearch(B, At) then Targets.Insert(At, B);
+                if not MatchStr(Nm, Nodes[I].Fixed) then Later.AddOrSetValue(EdgeId(I, B), True);
+              end;
         Adj[I]:= Targets.ToArray;
       end;
     finally
       Targets.Free;
       ImplBy.Free;
     end;
-  end;
-
-  function EdgeId(AFrom, ATo: Integer): Int64;
-  begin
-    Result:= Int64(AFrom) * Nodes.Count + ATo;
   end;
 
   { ACycle: the classes in holding order, starting at the lowest one }
@@ -6327,11 +6422,11 @@ var
   begin
     for var A: Integer:= 0 to High(Adj) do
       for var B: Integer in Adj[A] do
-        if (B > A) and TArray.BinarySearch<Integer>(Adj[B], A, At) then Report([A, B]);
+        if (B > A) and TArray.BinarySearch<Integer>(Adj[B], A, At) and (Later.ContainsKey(EdgeId(A, B)) or Later.ContainsKey(EdgeId(B, A))) then Report([A, B]);
     for var A: Integer:= 0 to High(Adj) do
       for var B: Integer in Adj[A] do
       begin
-        if Covered.ContainsKey(EdgeId(A, B)) then Continue;
+        if Covered.ContainsKey(EdgeId(A, B)) or not Later.ContainsKey(EdgeId(A, B)) then Continue;
         Cyc:= CycShortestPath(Adj, B, A);
         if Length(Cyc) = 0 then Continue;
         Lead:= 0;
@@ -6348,6 +6443,8 @@ begin
   NodeIx   := TDictionary<string, Integer>.Create;
   UnitPath := TDictionary<string, string>.Create;
   IntfUnits:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
+  FieldOwners:= TDictionary<string, Boolean>.Create;
+  Later    := TDictionary<Int64, Boolean>.Create;
   Covered  := TDictionary<Int64, Boolean>.Create;
   try
     for Path in AFiles do
@@ -6364,6 +6461,8 @@ begin
     Result:= Findings.ToArray;
   finally
     Covered.Free;
+    Later.Free;
+    FieldOwners.Free;
     IntfUnits.Free;
     UnitPath.Free;
     NodeIx.Free;
@@ -11700,64 +11799,6 @@ var
     Result:= True;
   end;
 
-  { 1.68 FP168-MISC ORM3S-16: True for a best-effort TEARDOWN statement -- a call of Close / Free / FreeAndNil /
-    DisposeOf / Disconnect / Release / Terminate / CoUninitialize / CloseHandle / Unlock, an assignment of nil
-    or False (`Port.Open:= False`, `Buf:= nil`), an if whose arms are teardown, or a begin..end of them. }
-  function IsTeardownStmt(const N: TTSNode): Boolean;
-  const
-    TEARDOWN_CALLS: array[0..9] of string = ('close', 'free', 'freeandnil', 'disposeof', 'disconnect',
-      'release', 'terminate', 'couninitialize', 'closehandle', 'unlock');
-  var
-    I     : Integer;
-    K, Txt: string;
-    C     : TTSNode;
-  begin
-    Result:= False;
-    K:= if N.IsNull then '' else N.NodeType;
-    if (K = 'statement') and (N.NamedChildCount > 0) then Result:= IsTeardownStmt(N.NamedChild(0))
-    else if K = 'assignment' then
-    begin
-      Txt:= LowerCase(Trim(NodeStr(N.ChildByField('rhs'))));
-      Result:= (Txt = 'nil') or (Txt = 'false');
-    end
-    else if (K = 'block') or (K = 'statements') or (K = 'if') or (K = 'ifElse') then
-      for I:= 0 to N.NamedChildCount - 1 do
-      begin
-        C:= N.NamedChild(I);
-        if (C.NodeType = 'comment') or C.NodeType.StartsWith('k') then Continue;
-        { an if's condition is not a statement: skip the child that sits before kThen }
-        if ((K = 'if') or (K = 'ifElse')) and (I + 1 < N.NamedChildCount) and (N.NamedChild(I + 1).NodeType = 'kThen') then Continue;
-        if not IsTeardownStmt(C) then Exit(False);
-        Result:= True;
-      end
-    else if K <> '' then
-    begin
-      C:= if K = 'exprCall' then N.ChildByField('entity') else N;
-      if (not C.IsNull) and ((C.NodeType = 'identifier') or (C.NodeType = 'exprDot')) then
-      begin
-        Txt:= LowerCase(Trim(NodeStr(C)));
-        if Txt.Contains('.') then Txt:= Copy(Txt, Txt.LastIndexOf('.') + 2, MaxInt);
-        Result:= IndexStr(Trim(Txt), TEARDOWN_CALLS) >= 0;
-      end;
-    end;
-  end;
-  { True when every statement of ATry's protected part (between `try` and `except`) is teardown. }
-  function TryBodyIsTeardown(const ATry: TTSNode): Boolean;
-  var
-    I: Integer;
-    C: TTSNode;
-  begin
-    Result:= False;
-    for I:= 0 to ATry.ChildCount - 1 do
-    begin
-      C:= ATry.Child(I);
-      if C.NodeType = 'kExcept' then Break;
-      if (not C.IsNamed) or (C.NodeType = 'comment') or (C.NodeType = 'kTry') then Continue;
-      if not IsTeardownStmt(C) then Exit(False);
-      Result:= True;
-    end;
-  end;
-
   { 2.1 N10: True when AHandler is an `on [E:] X do` clause with no statement after `do`. An
     explanatory comment inside it sets ADocumented. }
   function IsEmptyOnHandler(const AHandler: TTSNode; var ADocumented: Boolean): Boolean;
@@ -11828,32 +11869,7 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectStatusCalls(N.NamedChild(I), ACalls);
   end;
 
-  { 2.18: an empty handler that hides nothing. (a) The try only calls RaiseException: the thread name goes to the debugger this way,
-    and without one nobody else takes it. (b) The try only cleans up and stands in the except part of another try: an error of the
-    clean-up must not take the place of the first one, and the outer try is judged by itself. }
-  function HidesNothing(const ATry: TTSNode): Boolean;
-  begin
-    var Protected: TArray<TTSNode>:= nil;
-    for var I: Integer:= 0 to ATry.NamedChildCount - 1 do
-    begin
-      var C: TTSNode:= ATry.NamedChild(I);
-      if C.NodeType = 'kExcept' then Break;
-      if not MatchStr(C.NodeType, ['kTry', 'comment']) then Protected:= Protected + [C];
-    end;
-    if (Length(Protected) = 1) and TRegEx.IsMatch(NodeStr(Protected[0]), '^\s*((Winapi\.)?Windows\.)?RaiseException\s*\([^;]*;?\s*$', [roIgnoreCase]) then Exit(True);
-    Result:= False;
-    if not TryBodyIsTeardown(ATry) then Exit;
-    var Up: TTSNode:= ATry.Parent;
-    while (not Up.IsNull) and not IsRoutineScope(Up) do
-    begin
-      if Up.NodeType = 'try' then
-        for var I: Integer:= 0 to Up.ChildCount - 1 do
-          if (Up.Child(I).NodeType = 'kExcept') and (Up.Child(I).EndByte <= ATry.StartByte) then Exit(True);
-      Up:= Up.Parent;
-    end;
-  end;
-
-  procedure Visit(const N: TTSNode);
+  procedure Visit(const N: TTSNode);  // dl:ok cyclomatic-complexity@4fed, cognitive-complexity@42cd -- REVIEWED 2027-01-01: FALSE318C: one walker with a branch for each form of handler, the helpers stand outside; a split is a refactor of its own
   var
     I        : Integer ;
     HasExcept: Boolean ;
@@ -11985,7 +12001,7 @@ var
               Handled:= True;
               Break;
             end;
-        if HasExcept and (not Handled) and CommentsOnly then Handled:= HidesNothing(N);
+        if HasExcept and (not Handled) and CommentsOnly then Handled:= HidesNoError(N, Src);
       finally
         HandledNames.Free;
       end;
@@ -12015,7 +12031,7 @@ var
         { 1.68 FP168-MISC ORM3S-16: an EMPTY handler around nothing but best-effort teardown
           (`try RS.Close; except end;` in a finally, a FormDestroy that frees and nils) is the
           cleanup idiom, not lost work: a hint, still visible. A handler that runs code is not this. }
-        if CommentsOnly and TryBodyIsTeardown(N) then
+        if CommentsOnly and OnlyCleansUp(N, Src) then
         begin
           F.Severity:= 'hint';
           F.Message := 'Exception swallowed around best-effort cleanup (Close / Free / nil) -- acceptable in teardown; log it if a failed cleanup matters.';

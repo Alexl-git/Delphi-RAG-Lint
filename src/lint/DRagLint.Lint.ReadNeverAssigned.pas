@@ -208,7 +208,12 @@ type
     /// <param name="ASym">The field or global variable.</param>
     /// <returns>True for a record method call, an array of Char handed to a PChar parameter (the address of the array,
     /// 2.8 PREC28-B) and a field of a class that only describes the memory of another one (`TOverlay(X).FName`).</returns>
-    function MayFill(const ARef: TReference; const ASym: TSymbol): Boolean;    /// <summary>The symbol's whole declaration line, lower-cased; '' when unreadable.</summary>
+    function MayFill(const ARef: TReference; const ASym: TSymbol): Boolean;    /// <summary>Whether the declaration has an attribute of a framework: `[Inject] FStore: IStore;`, `[Default('z')]`.</summary>
+    /// <param name="ASym">The field; its position is that of the first attribute.</param>
+    /// <returns>True for an attribute the compiler itself does not know ([Weak], [Unsafe], [Volatile], [Ref], [Align]): the
+    /// code that reads it at run time sets the field, and no source line shows that.</returns>
+    function IsFilledByAttribute(const ASym: TSymbol): Boolean;
+    /// <summary>The symbol's whole declaration line, lower-cased; '' when unreadable.</summary>
     function DeclLine(const ASym: TSymbol): string;
     /// <summary>The lower-cased `write` accessor a property declaration names, or ''.</summary>
     function WriteAccessor(const AProp: TSymbol): string;
@@ -999,6 +1004,35 @@ begin
   Result:= LowerCase(Copy(Src.Text, P, Q - P));
 end;
 
+function TCollector.IsFilledByAttribute(const ASym: TSymbol): Boolean;
+const
+  OF_THE_COMPILER: array [0..4] of string = ('weak', 'unsafe', 'volatile', 'ref', 'align');
+begin
+  Result:= False;
+  var Src: TSrcText:= TextOf(ASym.FileId);
+  if Src = nil then Exit;
+  var P: Integer:= Src.OffsetOf(ASym.StartLine, ASym.StartCol);
+  while (P > 0) and (P <= Length(Src.Text)) and (Src.Text[P] = '[') do
+  begin
+    { [Inject], [Inject, Default(1)], [Spring.Inject('x')]: the names outside the brackets of the arguments }
+    var Past: Integer:= SkipBalancedFwd(Src.Text, P);
+    var Q: Integer:= P + 1;
+    while Q < Past - 1 do
+    begin
+      var Start: Integer:= SkipWsFwd(Src.Text, Q);
+      Q:= Start;
+      while (Q < Past) and (IsNameChar(Src.Text[Q]) or (Src.Text[Q] = '.')) do Inc(Q);
+      var Name: string:= Copy(Src.Text, Start, Q - Start);
+      if (Name <> '') and not MatchText(Name.Substring(Name.LastIndexOf('.') + 1), OF_THE_COMPILER) then Exit(True);
+      Q:= SkipWsFwd(Src.Text, Q);
+      if (Q < Past) and (Src.Text[Q] = '(') then Q:= SkipBalancedFwd(Src.Text, Q);
+      while (Q < Past - 1) and (Src.Text[Q] <> ',') do Inc(Q);
+      Inc(Q);
+    end;
+    P:= SkipWsFwd(Src.Text, Max(Past, P + 1));
+  end;
+end;
+
 function TCollector.DeclLine(const ASym: TSymbol): string;
 var
   Src: TSrcText;
@@ -1439,6 +1473,7 @@ begin
             if TSourceFile.WasUnreadable(AStore.GetFilePath(S.FileId)) then Continue;
             var IsField: Boolean:= S.Kind = skField;
             if not IsField and GlobalExempt(S) then Continue;
+            if IsField and Coll.IsFilledByAttribute(S) then Continue;
 
             if SiblingMayWrite(S) or NamedInLeftOut(S) then Continue;
             Report(S, IsField);

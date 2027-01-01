@@ -22,7 +22,7 @@ Not a clump: two shared parameters; overloads of one name; the same names with a
 ## speculative-generality (G-59)
 An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside the index. One finding per base type, anchored at its declaration; the message names the single heir.
 
-Limits, stated: only ancestor references the index resolved are counted, so a heir in a unit outside the index is not seen (that is why the rule is a hint and OFF by default); an interface with NO implementor is not reported (it is another rule's business); a second implementor that is yet to come or a test double is a reason for a `dl:ok` review, not a defect of the rule.
+Limits, stated: only ancestor references the index resolved are counted, so a heir in a unit outside the index is not seen (that is why the rule is a hint and OFF by default); an interface with NO implementor is not reported (it is another rule's business); a second implementor that is yet to come is a reason for a `dl:ok` review, not a defect of the rule.
 
 Silent: an interface whose ancestor interface has other implementing classes in the project (one contract per entity is a family; since 2.6 the ancestor may be declared in a unit of a package the project requires), and an interface a Spring4D container registers or resolves.
 
@@ -34,6 +34,8 @@ Silent since 2.7, each only when code other than the heir's own declaration name
 Silent since 2.18:
 * a class whose one heir is an empty class of another unit that code only casts to, `TPartAccess = class(TPart);` with `TPartAccess(APart).Hidden`: the heir is there to reach a protected method. The test units that `repo gen-orm-tests` writes hold one for each table;
 * a class `TCustomBox` whose one heir `TBox` publishes its properties: the usual form of a component that others may derive from.
+
+Silent since 2.18: a class with a field `vTable`, in the class itself or above it, because a C++ library fixes its layout (`IStatus` of `Firebird.pas` with the heir `IStatusImpl` for your own code); and a base whose one heir or implementor is a test double by its name (`TFakeStore`, `TClockStub`, `TMock..`, `TSpy..`, `TDummy..`): the double is the reason for the base.
 
 Still reported: a base whose empty heir is created, asked for with `is`, passed as a class or named by the head of a routine, a `TCustomBox` whose heir publishes nothing, an exception base that is neither raised nor caught, an interface nothing holds (also when its implementor has descendants), an interface declared in another unit than its implementor, and one whose implementor is not reference-counted.
 

@@ -24,7 +24,8 @@ Any one of these silences the symbol:
 - its name in a conditional branch of its own file that this build leaves out (since 2.12);
 - a property naming it as its `write` accessor;
 - a global declared with an initialiser (`G: Integer = 7`), declared `absolute`, or the target of an `absolute` alias;
-- an unbound ref of the same name that writes by any of the shapes above.
+- an unbound ref of the same name that writes by any of the shapes above;
+- an attribute of a framework in front of a field, `[Inject]`, `[Default('z')]` (since 2.18): the code that reads the attribute at run time sets the field. `[Weak]`, `[Unsafe]`, `[Volatile]`, `[Ref]` and `[Align]` belong to the compiler and set nothing.
 
 ## Never reported
 Typed constants, record fields (a record is filled whole), published fields and the fields of a class's default-visibility section (the form loader streams them from the DFM).

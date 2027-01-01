@@ -21,7 +21,10 @@ unit DRagLint.Lint.SpeculativeGenerality;
   Silent since 2.18 (FALSE318B): a class whose one heir is an empty class of another unit that code only casts to
   (TPartAccess(APart).Hidden, the way to a protected method); and a class TCustomX whose one heir TX publishes its
   properties, the VCL form of a component that others may derive from. An empty heir that is created, asked for with
-  `is`, passed as a class or named by the head of a routine is a class of its own: its base is still reported. }
+  `is`, passed as a class or named by the head of a routine is a class of its own: its base is still reported.
+  Silent too: a class with a field vTable, whose place in memory a C++ library knows (Firebird.pas: IStatus and the heir
+  IStatusImpl for one's own code); and a base whose one heir is a test double by its name, as the double is the reason
+  for the base. }
 
 interface
 
@@ -40,7 +43,7 @@ const
 /// descendant, anchored at the base declaration; the message names the single heir. None for a base in use that is an
 /// exception class, an interface whose implementor has descendants, or an interface whose implementor is a
 /// TInterfacedObject of the same unit. None for a class whose heir is empty, of another unit and only cast to, or for
-/// TCustomX with the heir TX that publishes inherited properties.</returns>
+/// TCustomX with the heir TX that publishes inherited properties, a class laid out for C++ and a base whose heir is a test double.</returns>
 /// <remarks>
 /// Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only); an
 /// index LoadMetrics cannot read yields no findings. Not thread-safe.
@@ -95,6 +98,10 @@ const
   EXCEPTION_BASE = 'Exception';
   REF_COUNTED_BASE = 'TInterfacedObject';
   CUSTOM_PART = 'Custom';
+  { the field for the method table of C++, in the class itself or above it }
+  CPP_TABLE = 'vtable';
+  { TMockStore, TStoreFake, TTestDoubleOfStore; no TMockery }
+  TEST_DOUBLE = '^[TI]?(Mock|Fake|Stub|Spy|Dummy|TestDouble)(?![a-z])|(Mock|Fake|Stub|Spy|Dummy|TestDouble)\d*$';
   { behind the heritage list of a class without members }
   EMPTY_CLASS = '\)\s*(;|end\s*;)';
   { before the type of a variable, on its line }
@@ -125,6 +132,7 @@ type
     function HeritageEndLine(const ASite: TMetricSite): Integer;
     function IsEmptyClass(const ASite: TMetricSite): Boolean;
     function IsOnlyCastTo(const AHeir: TMetricSite): Boolean;
+    function IsLaidOutForCpp(const ABase: TMetricSite): Boolean;
     function PublishesAgain(const AHeir: TMetricSite): Boolean;
     function ReferencesTo(AId: Int64): TArray<TReference>;
     function ClassesBelow(const AName: string): TArray<string>;
@@ -246,6 +254,24 @@ begin
   end;
 end;
 
+{ True when the class or one above it in the index has the field vTable. }
+function TFileMemo.IsLaidOutForCpp(const ABase: TMetricSite): Boolean;
+
+  function HasTable(AClassId: Int64): Boolean;
+  begin
+    Result:= False;
+    for var Member: TSymbol in FStore.FindAllChildSymbols(AClassId) do
+      if (Member.Kind = skField) and SameText(Member.Name, CPP_TABLE) then Exit(True);
+  end;
+
+begin
+  var BaseId: Int64:= SymbolAt(ABase);
+  if BaseId <= 0 then Exit(False);
+  Result:= HasTable(BaseId);
+  for var Above in FStore.GetTransitiveAncestors(BaseId) do
+    Result:= Result or (Above.Resolved and (Above.SymbolId > 0) and HasTable(Above.SymbolId));
+end;
+
 { True when the class lists a property of its base again: neither read nor write stands there. }
 function TFileMemo.PublishesAgain(const AHeir: TMetricSite): Boolean;
 begin
@@ -324,11 +350,18 @@ begin
   Result:= (BaseId > 0) and IsHeld(AStore, AMemo, BaseId, AItem.Heir);
 end;
 
+{ True when the heir is a test double by its name. Case counts: TFakeStore, not Tfakestore. }
+function IsTestDouble(const AHeir: TMetricSite): Boolean;
+begin
+  Result:= TNameRegEx.IsMatch(ShortName(AHeir.Name), TEST_DOUBLE);
+end;
+
 { True for a class that has its one heir for the language or the framework, not for a second level: see the unit header. }
 function IsClassOpenedOnly(AMemo: TFileMemo; const AItem: TSingleHeir): Boolean;
 begin
   Result:= False;
   if not SameText(AItem.Kind, KIND_CLASS) then Exit;
+  if AMemo.IsLaidOutForCpp(AItem.Base) then Exit(True);
   var BaseName: string:= ShortName(AItem.Base.Name);
   if BaseName.Contains(CUSTOM_PART) and SameText(BaseName.Replace(CUSTOM_PART, ''), ShortName(AItem.Heir.Name)) then Exit(AMemo.PublishesAgain(AItem.Heir));
   Result:= not SameText(AItem.Base.FilePath, AItem.Heir.FilePath) and AMemo.IsEmptyClass(AItem.Heir) and AMemo.IsOnlyCastTo(AItem.Heir);
@@ -355,7 +388,7 @@ begin
   try
     for var Item: TSingleHeir in Heirs do
     begin
-      if IsSeamInterface(AStore, Memo, Packages, Item) or IsExceptionBase(AStore, Memo, Item) or IsClassOpenedOnly(Memo, Item) then Continue;
+      if IsTestDouble(Item.Heir) or IsSeamInterface(AStore, Memo, Packages, Item) or IsExceptionBase(AStore, Memo, Item) or IsClassOpenedOnly(Memo, Item) then Continue;
       Fd:= Default(TLintFinding);
       Fd.RuleId   := SPECULATIVE_GENERALITY_RULE;
       Fd.FilePath := Item.Base.FilePath;

@@ -1,0 +1,1 @@
+Units of the tests area v318falsec (linted alone, without an index). A line marked `// HIT <rule>` must be reported by that rule, `// HIT+1 <rule>` means the next line; no other line may be. `uFarAway` does not exist, on purpose.

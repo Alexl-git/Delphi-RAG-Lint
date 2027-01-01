@@ -8256,7 +8256,8 @@ var
   { AFree stands in the except part of a try whose try part frees the variable once, as its last statement: when that
     free has run, nothing is left in the try part that could raise into the except part. 2.9 GUARDS28: a free inside an
     earlier statement (`if Done then begin L.Free; Log; Exit end`) counts too, unless Exit follows it at once.
-    2.10: the last statement may be an if whose branch ends with the free. }
+    2.10: the last statement may be an if whose branch ends with the free. 2.18: constants written to a local variable or to
+    Result between the free and the Exit cannot raise either. }
   function FreedOnlyLastInTry(const AFree: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AVar: Integer): Boolean;
 
     { AStmt frees AVar at some place inside it. }
@@ -8269,6 +8270,17 @@ var
       Result := False;
     end;
 
+    { sets a variable to a number, a text or True / False, and does nothing else }
+    function SetsConstant(const AStmt: TTSNode): Boolean;
+    begin
+      var Assign: TTSNode := AStmt;
+      if (Assign.NodeType = 'statement') and (Assign.NamedChildCount > 0) then Assign := Assign.NamedChild(0);
+      if Assign.NodeType <> 'assignment' then Exit(False);
+      var Target: TTSNode := Assign.ChildByField('lhs');
+      Result := (Target.NodeType = 'identifier') and (AVars.IndexOf(LowerCase(Trim(NodeStr(Target, ASrc)))) >= 0)
+        and TRegEx.IsMatch(NodeStr(Assign.ChildByField('rhs'), ASrc), '^\s*(True|False|nil|-?\d+)\s*$', [roIgnoreCase]);
+    end;
+
     { A free of AVar inside AStmt with something behind it that could raise. ATail: nothing follows AStmt itself, so
       a free that ends a branch of it has nothing behind it either (2.10); a loop or an inner try has. }
     function FreesWithin(const AStmt: TTSNode; ATail: Boolean): Boolean;
@@ -8277,7 +8289,7 @@ var
       if (DetectFreedVarKind(AStmt, ASrc, AVars, Kind) = AVar) and (Kind = fkRawFree) then
       begin
         var Next: TTSNode := AStmt.NextNamedSibling;
-        while (not Next.IsNull) and (Next.NodeType = 'comment') do Next := Next.NextNamedSibling;
+        while (not Next.IsNull) and (MatchStr(Next.NodeType, ['comment', 'pp']) or SetsConstant(Next)) do Next := Next.NextNamedSibling;
         if Next.IsNull or (Next.NodeType = 'kEnd') or (Next.NodeType = 'kElse') then Exit(not ATail);
         Exit(not SameText(Trim(NodeStr(Next, ASrc)).TrimRight([';']), 'Exit'));
       end;
