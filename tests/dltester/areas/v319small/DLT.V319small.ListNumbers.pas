@@ -6,18 +6,13 @@ unit DLT.V319small.ListNumbers;
 interface
 
 uses
-  System.SysUtils,
-  DUnitX.TestFramework,
-  DRagLint.Refactor.DfmValueEdit;
+  DUnitX.TestFramework;
 
 type
   /// <summary>A page with DesignSize = (292 120) and a second one.</summary>
   [TestFixture]
   [Category('v319small')]
   TDLTV319ListNumbersTest = class
-  strict private
-    function Edited(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>): TBytes;
-    function Refusal(const pBytes: TBytes; const pEdit: TDfmValueEdit): string;
   public
     /// <summary>Both numbers of one list and one of the next; the height passes 127, so it needs more bytes in the binary form. Every other byte of
     /// the text stays, and the binary form reads as the changed text.</summary>
@@ -33,7 +28,9 @@ type
 implementation
 
 uses
-  System.Classes;
+  System.Classes,
+  System.SysUtils,
+  DRagLint.Refactor.DfmValueEdit;
 
 const
   EOL = #13#10;
@@ -78,16 +75,11 @@ begin
   Result.NewValue:= pNew;
 end;
 
-function TDLTV319ListNumbersTest.Edited(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>): TBytes;
-begin
-  Result:= EditDfmValues(pBytes, pEdits);
-end;
-
-function TDLTV319ListNumbersTest.Refusal(const pBytes: TBytes; const pEdit: TDfmValueEdit): string;
+function Refusal(const pBytes: TBytes; const pEdit: TDfmValueEdit): string;
 begin
   Result:= '';
   try
-    Edited(pBytes, [pEdit]);
+    EditDfmValues(pBytes, [pEdit]);
   except
     on E: EDfmValueEdit do
       Result:= E.Message;
@@ -98,8 +90,8 @@ procedure TDLTV319ListNumbersTest.BothNumbers;
 begin
   var Edits: TArray<TDfmValueEdit>:= [Number(LINE_FIRST, 2, '120', '163'), Number(LINE_FIRST, 1, '292', '305'), Number(LINE_SECOND, 1, '292', '90')];
   var Wanted: string:= TEncoding.ASCII.GetString(TextOf('305', '163', '90'));
-  Assert.AreEqual(Wanted, TEncoding.ASCII.GetString(Edited(TextOf('292', '120', '292'), Edits)), 'text');
-  var Binary:= Edited(Converted(TextOf('292', '120', '292'), True), Edits);
+  Assert.AreEqual(Wanted, TEncoding.ASCII.GetString(EditDfmValues(TextOf('292', '120', '292'), Edits)), 'text');
+  var Binary:= EditDfmValues(Converted(TextOf('292', '120', '292'), True), Edits);
   Assert.AreEqual(Wanted, TEncoding.ASCII.GetString(Converted(Binary, False)), 'binary');
   Assert.AreEqual(Converted(TextOf('305', '163', '90'), True), Binary, 'the bytes Delphi writes');
 end;
