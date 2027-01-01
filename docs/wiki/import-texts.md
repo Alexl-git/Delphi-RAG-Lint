@@ -49,7 +49,7 @@ A refused row is named with its row number as Excel counts, the reason and the t
 | a `?` the text does not have, in a file that is not UTF-8 | a lost letter |
 | two rows of one key with different words | nobody knows which one is meant |
 | a key that is not in the program | the text is gone. When its words stand at exactly one other place, the translation goes there |
-| something like a password | it is not repeated in the answer or the report |
+| something like a password | it is not repeated in the answer or the report. A word with digits that stands in the text, `(BLOBS=1?)`, may stand in the translation |
 
 Only a warning: the `&` is missing, the translation is longer than the origin can hold, it has another number of lines or other blanks at the
 ends, another width (`%.1f` for `%.2f`), or the text probably is none for the user.

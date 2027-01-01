@@ -152,6 +152,8 @@ type
     [Test] procedure OtherProject;
     /// <summary>A password in a translation is refused and not repeated in the report; a masked text is not translated.</summary>
     [Test] procedure NoPassword;
+    /// <summary>A word of the text with digits and signs may stand in the translation; a password beside it is refused all the same.</summary>
+    [Test] procedure WordOfTheText;
     /// <summary>A text that probably is none for the user is taken with a warning.</summary>
     [Test] procedure MarkedText;
     /// <summary>Gone translations stay until they are to be deleted; moved ones get the new key.</summary>
@@ -704,6 +706,18 @@ begin
   Text.Text:= MASKED_VALUE;
   Text.NoText:= 'password or connection';
   Assert.Contains(Refusal(Text, 'x'), 'password');
+end;
+
+procedure TDLV318PlanTest.WordOfTheText;
+begin
+  var Text: TUserText:= Now(BASE, 'The column was not loaded (BLOBS=1?)');
+  for var Good: string in ['(BLOBS=1?)x', 'Spalte nicht geladen (Blobs=1?)', 'Spalte "(BLOBS=1?)" fehlt'] do
+    Assert.AreEqual(1, Plan([Text], [], [Row(Text, Good)]).Count(ioTaken), Good);
+  for var Bad: string in ['(BLOBS=1?) Geheim99!x', '(BLOBS=1?)Geheim99!x', 'Password=(BLOBS=1?)Geheim99!x', 'Password=geheim99 (BLOBS=1?)', '(Felder=1?)x'] do
+    Assert.Contains(Refusal(Text, Bad), 'password', Bad);
+  Text.Text:= 'Room 1';
+  for var Bad: string in ['Geheim1!x', '(BLOBS=1?)x'] do
+    Assert.Contains(Refusal(Text, Bad), 'password', 'not in the text: ' + Bad);
 end;
 
 procedure TDLV318PlanTest.MarkedText;

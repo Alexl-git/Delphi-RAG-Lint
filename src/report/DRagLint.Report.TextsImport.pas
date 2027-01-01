@@ -287,7 +287,7 @@ var
 begin
   var At:= TextOf(pRow);
   pOut.Source:= if At = NONE then FSecrets.Clean(pRow.Text) else FTexts[At].Text;
-  if FSecrets.IsSecret(pRow.Translation, True) then
+  if FSecrets.IsSecretTranslation(if At = NONE then '' else FTexts[At].Text, pRow.Translation) then
   begin
     pOut.Translation:= MASKED_VALUE;
     Refuse(pOut, 'it looks like a password');

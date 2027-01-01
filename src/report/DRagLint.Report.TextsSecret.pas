@@ -36,6 +36,13 @@ type
     /// <param name="pIsForUser">True = a text for the user: words about passwords are no password.</param>
     /// <returns>True = it holds a password, or can hold one.</returns>
     function IsSecret(const pText: string; pIsForUser: Boolean): Boolean;
+    /// <summary>Does a translation hold a password that its text does not have?</summary>
+    /// <param name="pSource">The text it is made for; '' = not known.</param>
+    /// <param name="pTranslation">The translation.</param>
+    /// <returns>True = it looks like a password.</returns>
+    /// <remarks>Only a word of eight letters or more with a digit that stands in the text is let through, and only when nothing around it has
+    /// a digit: `(BLOBS=1?)x` for `(BLOBS=1?)`.</remarks>
+    function IsSecretTranslation(const pSource, pTranslation: string): Boolean;
     /// <summary>A key, a place, a property or a note without the passwords in it.</summary>
     /// <param name="pCell">The cell.</param>
     /// <returns>The cell; each password in it is MASKED_VALUE, the rest is kept.</returns>
@@ -130,26 +137,36 @@ begin
   inherited;
 end;
 
-{ A word of letters and digits that TSecretMask takes for a key or a password. }
-function TTextSecrets.HasToken(const pText: string): Boolean;
+function WordsOf(const pText: string): TArray<string>;
+begin
+  Result:= pText.Split([' ', #9, #10, #13], TStringSplitOptions.ExcludeEmpty);
+end;
+
+function HasDigit(const pText: string): Boolean;
+begin
+  Result:= False;
+  for var Ch in pText do
+    Result:= Result or Ch.IsDigit;
+end;
+
+{ Long enough for a password, with letters and digits. }
+function CanBeToken(const pWord: string): Boolean;
 const
   SHORTEST = 8;
 begin
+  var HasLetter:= False;
+  for var Ch in pWord do
+    HasLetter:= HasLetter or Ch.IsLetter;
+  Result:= HasLetter and (pWord.Length >= SHORTEST) and HasDigit(pWord);
+end;
+
+{ A word of letters and digits that TSecretMask takes for a key or a password. }
+function TTextSecrets.HasToken(const pText: string): Boolean;
+begin
   Result:= False;
-  for var Word in pText.Split([' ', #9, #10, #13], TStringSplitOptions.ExcludeEmpty) do
-  begin
-    if Word.Length < SHORTEST then
-      Continue;
-    var HasDigit:= False;
-    var HasLetter:= False;
-    for var Ch in Word do
-    begin
-      HasDigit:= HasDigit or Ch.IsDigit;
-      HasLetter:= HasLetter or Ch.IsLetter;
-    end;
-    if HasDigit and HasLetter and (FMask.MaskText(Word) <> Word) then
+  for var Word in WordsOf(pText) do
+    if CanBeToken(Word) and (FMask.MaskText(Word) <> Word) then
       Exit(True);
-  end;
 end;
 
 function TTextSecrets.IsSecret(const pText: string; pIsForUser: Boolean): Boolean;
@@ -159,6 +176,23 @@ begin
   { the & of a menu text is no sign of a password: &Blueprint4 }
   var Text:= FPlaceholder.Replace(pText, ' ').Replace('&', '');
   Result:= FPair.IsMatch(Text) or FAfterWord.IsMatch(Text) or FAddress.IsMatch(Text) or Text.Contains('-----BEGIN') or HasToken(Text);
+end;
+
+function TTextSecrets.IsSecretTranslation(const pSource, pTranslation: string): Boolean;
+begin
+  Result:= IsSecret(pTranslation, True);
+  if not Result then
+    Exit;
+  var Words:= WordsOf(pTranslation);
+  for var Known in WordsOf(pSource) do
+    if CanBeToken(Known) then
+      for var I:= 0 to High(Words) do
+      begin
+        var Rest:= Words[I].Replace(Known, '', [rfReplaceAll, rfIgnoreCase]);
+        if not HasDigit(Rest) then
+          Words[I]:= Rest;
+      end;
+  Result:= IsSecret(string.Join(' ', Words), True);
 end;
 
 function TTextSecrets.Clean(const pCell: string): string;
