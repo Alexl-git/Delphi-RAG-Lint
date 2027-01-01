@@ -44,6 +44,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.JSON,
+  System.Math,
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
@@ -111,7 +112,8 @@ const
   C_N1 = 'n1 a hard cast with no member after it still refuses (type-cast), nothing planned';
   C_PC1A = 'pc1a the applied copy holds an Aux Note getter';
   C_PC1B = 'pc1b the broken getter builds and its stdout DIFFERS';
-  DETAIL_MAX = 300;
+  DETAIL_MAX = 1500;
+  OUTCOME = '"rolled_back"'; { from here on the answer says what became of the change, its re-index and its check }
 
 function IfacesOf(const pTag: string): TArray<string>;
 begin
@@ -234,7 +236,7 @@ begin
   finally
     J.Free;
   end;
-  FRec.Add(I[2], (Ap.ExitCode = 0) and (Refusals = 0), 'exit=' + Ap.ExitCode.ToString + ' ' + Copy(Ap.StdOut, 1, DETAIL_MAX));
+  FRec.Add(I[2], (Ap.ExitCode = 0) and (Refusals = 0), 'exit=' + Ap.ExitCode.ToString + ' ' + Copy(Ap.StdOut, Max(0, Ap.StdOut.IndexOf(OUTCOME)) + 1, DETAIL_MAX));
   var B1: Boolean:= TT170ai.Build(FFx, Result.Root, Result.Dproj, Errs);
   var Out1: string:= TT170ai.ProgramOut(Result.Root, NAME, True);
   FRec.Add(I[3], B1 and (Out0 <> AI_NO_EXE) and (Out1 = Out0), Errs + ' before=[' + Out0 + '] after=[' + Out1 + ']');
