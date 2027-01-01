@@ -42,7 +42,12 @@ unit DRagLint.Diagnostics.DeadCodeChecks;  // dl:ok unit-too-large@6d72 -- REVIE
                            carrying data. Skips override methods (contract-
                            bound signature), event-handler-shaped routines
                            (any parameter named Sender) and 'out' parameters
-                           (a result, not a flag; 'var' still flags).
+                           (a result, not a flag), 'var' parameters the body
+                           assigns or hands on (a result carried on; one that
+                           is only read still flags) and write accessors of a
+                           property of this file (2.18). A comparison with
+                           another value (AValue <> FValue) and an argument or
+                           index inside the condition do not select (2.18).
                            Severity 'hint'.
     message-chain         : (v0.79, #14, Fowler "Hide Delegate") a member-access
                            chain 'a.b.c.d...' in VALUE-expression context deeper
@@ -2017,8 +2022,22 @@ var
     grammar.js: the case-of expression is an unfielded $._expr) -- its NAMED
     children include keyword tokens (kCase/kOf/kElse/kEnd) plus caseCase arms,
     so the selector is the first named child that is neither a keyword
-    ('k'-prefixed NodeType) nor a caseCase/statement/statements wrapper. }
+    ('k'-prefixed NodeType) nor a caseCase/statement/statements wrapper.
+    2.18 FALSE318B: a mention that only hands the value on does not select: an
+    argument of a call, an index, and a comparison with another value than
+    True / False (the test for a change in a setter). }
   function SubtreeUsesIdentInCondition(const N: TTSNode; const ALower: string): Boolean;
+
+    { AExpr compares the bare identifier with another value than True / False. }
+    function ComparesWithValue(const AExpr: TTSNode): Boolean;
+    begin
+      Result:= False;
+      if (AExpr.NodeType <> 'exprBinary') or not MatchStr(AExpr.ChildByField('operator').NodeType, ['kEq', 'kNeq']) then Exit;
+      var Left: string:= Trim(NodeStr(AExpr.ChildByField('lhs')));
+      var Right: string:= Trim(NodeStr(AExpr.ChildByField('rhs')));
+      if MatchText('True', [Left, Right]) or MatchText('False', [Left, Right]) then Exit;
+      Result:= MatchText(ALower, [Left, Right]);
+    end;
 
     function IdentSubtreeMatches(const AExpr: TTSNode): Boolean;
     var K: Integer;
@@ -2026,6 +2045,8 @@ var
       Result:= False;
       if AExpr.IsNull then Exit;
       if (AExpr.NodeType = 'identifier') and SameText(Trim(NodeStr(AExpr)), ALower) then Exit(True);
+      if MatchStr(AExpr.NodeType, ['exprCall', 'exprSubscript']) then Exit(IdentSubtreeMatches(AExpr.ChildByField('entity')));
+      if ComparesWithValue(AExpr) then Exit;
       for K:= 0 to AExpr.ChildCount - 1 do
         if IdentSubtreeMatches(AExpr.Child(K)) then Exit(True);
     end;
@@ -2084,6 +2105,46 @@ var
     end;
   end;
 
+  { True if the body assigns the identifier ALower or hands it on bare to a
+    call: a var parameter of this kind is a result that is carried on. }
+  function BodySetsIdent(const N: TTSNode; const ALower: string): Boolean;
+
+    function IsIdent(const ANode: TTSNode): Boolean;
+    begin
+      Result:= (not ANode.IsNull) and (ANode.NodeType = 'identifier') and SameText(Trim(NodeStr(ANode)), ALower);
+    end;
+
+  begin
+    Result:= False;
+    if N.IsNull then Exit;
+    if (N.NodeType = 'assignment') and IsIdent(N.ChildByField('lhs')) then Exit(True);
+    if N.NodeType = 'exprCall' then
+    begin
+      var Args: TTSNode:= N.ChildByField('args');
+      if not Args.IsNull then
+        for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+          if IsIdent(Args.NamedChild(I)) then Exit(True);
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if BodySetsIdent(N.NamedChild(I), ALower) then Exit(True);
+  end;
+
+  { True if N holds a property whose write accessor is the method AMethod of
+    the class AClass (both lower-case): its signature is that of the property. }
+  function IsWriteAccessor(const N: TTSNode; const AClass, AMethod: string): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull or (N.NodeType = 'defProc') then Exit;
+    if (N.NodeType = 'declProp') and SameText(Trim(NodeStr(N.ChildByField('setter'))), AMethod) then
+    begin
+      var Up: TTSNode:= N.Parent;
+      while (not Up.IsNull) and (Up.NodeType <> 'declType') do Up:= Up.Parent;
+      if not Up.IsNull and SameText(Trim(NodeStr(Up.ChildByField('name'))).Split(['<'])[0].Trim, AClass) then Exit(True);
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if IsWriteAccessor(N.NamedChild(I), AClass, AMethod) then Exit(True);
+  end;
+
   { Check one defProc for boolean-flag-parameter findings: a Boolean-typed
     parameter whose identifier drives an if/while/repeat condition or a case
     selector in the body -- it selects behavior rather than carrying data
@@ -2106,10 +2167,13 @@ var
     ParamName: string;
     HasSender: Boolean;
     IsOutParam: Boolean;
+    IsVarParam: Boolean;
     FullName : string;
     BareName : string;
+    OwnerName: string;
     DotPos   : Integer;
   begin
+    OwnerName:= '';
     HdrNode:= ADefProc.ChildByField('header');
     if HdrNode.IsNull then Exit;
 
@@ -2123,6 +2187,8 @@ var
       DotPos:= LastDelimiter('.', FullName);
       BareName:= if DotPos > 0 then Copy(FullName, DotPos + 1, MaxInt) else FullName;
       if ContractMethods.ContainsKey(BareName) then Exit;
+      if DotPos > 0 then OwnerName:= Copy(FullName, 1, DotPos - 1).Split(['<'])[0];
+      OwnerName:= Copy(OwnerName, LastDelimiter('.', OwnerName) + 1, MaxInt).Trim;
     end;
 
     ArgsNode:= HdrNode.ChildByField('args');
@@ -2165,10 +2231,14 @@ var
       if not SameText(Trim(NodeStr(TypeNode)), 'Boolean') then Continue;
 
       { An 'out' parameter is a RESULT, never an input flag: skip it. 'var'
-        stays in scope (it can carry an input the body branches on). }
+        stays in scope as long as the body only reads it. }
       IsOutParam:= False;
+      IsVarParam:= False;
       for J:= 0 to ArgNode.ChildCount - 1 do
+      begin
         if ArgNode.Child(J).NodeType = 'kOut' then IsOutParam:= True;
+        if ArgNode.Child(J).NodeType = 'kVar' then IsVarParam:= True;
+      end;
       if IsOutParam then Continue;
 
       TypeStart:= Integer(TypeNode.StartByte);
@@ -2181,7 +2251,9 @@ var
         ParamName:= Trim(NodeStr(NameId));
         if SameText(ParamName, 'Self') then Continue;
 
-        if SubtreeUsesIdentInCondition(BodyNode, LowerCase(ParamName)) then
+        if SubtreeUsesIdentInCondition(BodyNode, LowerCase(ParamName))
+          and not (IsVarParam and BodySetsIdent(BodyNode, LowerCase(ParamName)))
+          and not ((OwnerName <> '') and IsWriteAccessor(PF.Tree.RootNode, OwnerName, BareName)) then
           EmitAt(NameId, 'boolean-flag-parameter',
             Format('Boolean flag parameter "%s" selects behavior -- consider splitting into two routines', [ParamName]),
             'hint');

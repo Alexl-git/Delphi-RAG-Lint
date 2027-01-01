@@ -92,7 +92,7 @@ begin
 end;
 
 { The entries of AParent from AFrom up to the keyword AStopAt ('' = all). }
-procedure TStructWalk<S>.List(const AParent: TTSNode; AFrom: Integer; const AStopAt: string; var AState: S; var AFalls: Boolean);  // dl:ok boolean-flag-parameter@d88e -- REVIEWED 2026-12-24 RULEFIX27: part of the state that is walked, not a mode
+procedure TStructWalk<S>.List(const AParent: TTSNode; AFrom: Integer; const AStopAt: string; var AState: S; var AFalls: Boolean);
 begin
   Inc(FDepth);
   try
@@ -172,7 +172,7 @@ begin
 end;
 
 { One more way to the end: AAny tells whether AAfter holds one already. }
-procedure TStructWalk<S>.Meet(const AWay: S; var AAfter: S; var AAny: Boolean);  // dl:ok boolean-flag-parameter@20ff -- REVIEWED 2026-12-24 RULEFIX27: part of the state that is walked, not a mode
+procedure TStructWalk<S>.Meet(const AWay: S; var AAfter: S; var AAny: Boolean);
 begin
   if AAny then AAfter:= Join(AAfter, AWay) else AAfter:= AWay;  // dl:ok ifthen-to-if-expression@e5ef -- REVIEWED 2026-12-24 RULEFIX27: dcc64 refuses an if-expression on the type parameter S (E2010)
   AAny:= True;

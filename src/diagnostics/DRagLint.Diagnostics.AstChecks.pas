@@ -3065,7 +3065,7 @@ var
     end;
   end; // function
 
-  procedure SearchFinally(const N: TTSNode; AInLoop: Boolean);  // dl:ok boolean-flag-parameter@17a0 -- REVIEWED 2026-12-23 FPFIX25-1: recursion state (inside a loop of the finally body), not a behaviour switch a caller picks
+  procedure SearchFinally(const N: TTSNode; AInLoop: Boolean);
   var
     I: Integer     ;
     P: TTSPoint    ;
