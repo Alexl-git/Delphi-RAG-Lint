@@ -79,7 +79,7 @@ A renamed component, unit or field keeps its translation when exactly one text w
 commit that one.
 
 The file is **PO-like**: it looks like the files of the gettext tools, with several lines for each text, sorted by key, without dates and
-numbers, so that a version control system can merge the work of two people. It was not yet opened with a real PO program. Try yours on a copy.
+numbers, so that a version control system can merge the work of two people. No real PO program has opened it so far. Try yours on a copy.
 
 ```text
 #. TMainForm > btnSave: TButton
@@ -104,6 +104,6 @@ A mark `#, fuzzy` that somebody sets makes the translation `outdated` until it i
 - The program does not show the translations: this is the work of a later step.
 - Whether a translation fits into its control is not checked here; see [form-check](form-check) with `--text-growth`.
 - Two people who import into one file on one PC at the same time: the second one is refused and runs the import again.
-- `--root` of export-texts has no languages: the file needs a project to lie beside.
+- A table that export-texts made from a folder, without a project, has no languages: the file needs a project to lie beside.
 
 See also: [export-texts](export-texts), [check-texts](check-texts).
