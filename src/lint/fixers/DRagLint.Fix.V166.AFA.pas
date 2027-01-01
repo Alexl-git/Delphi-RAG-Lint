@@ -90,7 +90,7 @@ begin
   var Head: string:= Copy(ALine, 1, AFinding.StartCol - 1);
   var Body: string:= Copy(ALine, AFinding.StartCol, MaxInt);
   if HasComment(Head) or not TNameRegEx.IsMatch(Head, RX_HEAD, [roIgnoreCase]) or not TNameRegEx.IsMatch(Body, RX_COMPOUND, [roIgnoreCase]) then Exit;
-  if TRegEx.Matches(Head, RX_HEAD_END, [roIgnoreCase]).Count <> 1 then Exit;
+  if TNameRegEx.Matches(Head, RX_HEAD_END, [roIgnoreCase]).Count <> 1 then Exit;
   var Indent: string:= LeadingBlanks(ALine);
   var Open: TTextEdit:= NewEdit(AFinding, tekReplaceLines, AFinding.StartLine);
   Open.EndLine   := AFinding.StartLine;
