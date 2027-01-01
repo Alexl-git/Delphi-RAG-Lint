@@ -129,7 +129,8 @@ procedure TDLTV316FewerRulesTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New(AREA);
   TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
-  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
+  { some marked names stand in the interface part (2.18) }
+  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{"params":{"unused-global":{"sections":"all"}}}', TEncoding.ASCII);
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'm.sqlite')], FWork);
   FRules:= nil;
   for var Name: string in UNITS do

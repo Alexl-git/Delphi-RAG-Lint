@@ -764,7 +764,9 @@ begin
     end.
     '''));
   Quiet(['index', TDir, '--db', TDb]);
-  var G: string:= Eng(['lint-all', '--db', TDb, '--rule', 'unused-global', '--quiet']);
+  var TConfig: string:= FFx.P('triple.json'); { the constants stand in the interface part (2.18) }
+  WriteBack(TConfig, '{"params":{"unused-global":{"sections":"all"}}}');
+  var G: string:= Eng(['lint-all', '--db', TDb, '--config', TConfig, '--rule', 'unused-global', '--quiet']);
   for var X: string in ['CAfterParen', 'CAfterBrace', 'CInTriple'] do
   begin
     Chk('TRIPLE ' + X + ' is named after/in a multi-line string: silent', not Rx(G, 'const ' + X + ' \('), G);
@@ -829,7 +831,9 @@ begin
   var G: string:= Eng(['lint-all', '--db', NDb, '--rule', 'unused-public-symbol', '--quiet']);
   Chk('DOCNAME unused-public-symbol: FromLMT (only doc comments name it) is reported', Rx(G, 'FromLMT'), G);
   Chk('DOCNAME control: unused-public-symbol: Used (called) is silent', not Rx(G, '\bUsed\b is not'), G);
-  G:= Eng(['lint-all', '--db', NDb, '--rule', 'unused-global', '--quiet']);
+  var NConfig: string:= FFx.P('docname.json'); { CDocNamed stands in the interface part (2.18) }
+  WriteBack(NConfig, '{"params":{"unused-global":{"sections":"all"}}}');
+  G:= Eng(['lint-all', '--db', NDb, '--config', NConfig, '--rule', 'unused-global', '--quiet']);
   Chk('DOCNAME unused-global: CDocNamed (only doc comments name it) is reported', Rx(G, 'const CDocNamed \('), G);
 end;
 
