@@ -135,6 +135,7 @@ type
     class function IsManagedType(const AType: string): Boolean; static;
     class function PlainRecordText(const ADeclText: string): Boolean; static;
     function IsPlainRecordType(const ATy: TTSNode): Boolean;
+    function IsClassNamedLikeIntf(const ATy: TTSNode): Boolean;
     class function IsInterfaceName(const S: string): Boolean; static;
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
     procedure NoteAddr(const N: TTSNode);
@@ -322,6 +323,18 @@ var
   Info: TClassInfo;
 begin
   Result:= FClasses.TryGetValue(LastSegment(StripGeneric(LowerText(ATy))), Info) and Info.IsPlainRecord;
+end;
+
+{ 2.18: `IStatus = class(IVersioned)` of Firebird.pas: a class with the name of an interface has no reference count. }
+function TDeclRun.IsClassNamedLikeIntf(const ATy: TTSNode): Boolean;
+var
+  Info: TClassInfo;
+begin
+  var Name: string:= Trim(NodeStr(ATy));
+  if not IsInterfaceName(Name) then Exit(False);
+  Name:= StripGeneric(Name);
+  if FClasses.TryGetValue(LowerCase(LastSegment(Name)), Info) then Exit(not Info.IsPlainRecord);
+  Result:= (FStore <> nil) and not FIntfs.ContainsKey(LowerCase(LastSegment(Name))) and (CategoryInReach(FStore, Name, FFileId) = tcClass);
 end;
 
 class function TDeclRun.HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean;
@@ -809,7 +822,7 @@ begin
           ByValue:= False;
       if not ByValue then Continue;
       Ty:= Arg.ChildByField('type');
-      if Ty.IsNull or not (IsManagedType(NodeStr(Ty)) or IsPlainRecordType(Ty)) then Continue;
+      if Ty.IsNull or not (IsManagedType(NodeStr(Ty)) or IsPlainRecordType(Ty)) or IsClassNamedLikeIntf(Ty) then Continue;
       TyStart:= Integer(Ty.StartByte);
       for J:= 0 to Arg.NamedChildCount - 1 do
       begin
