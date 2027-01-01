@@ -55,6 +55,35 @@ type
   /// </remarks>
   EEventGenError = class(Exception);
 
+  /// <summary>Says which units declare a name: unit names with commas between them, '' = not known (2.19).</summary>
+  TFrUnitsOfName = TFunc<string, string>;
+
+  /// <summary>What a unit that gets event code knows besides its own declarations (2.19).</summary>
+  /// <remarks>Read only once it is made; not thread-safe. Compiler directives in a uses clause are not evaluated: every unit named
+  /// there counts.</remarks>
+  TEventNameScope = class
+  strict private
+    FCode: string;
+    FUses: TArray<string>;
+    FUnitsOf: TFrUnitsOfName;
+    FCoversSource: Boolean;
+    function UsesUnit(const pName: string): Boolean;
+  public
+    /// <summary>Reads the two units.</summary>
+    /// <param name="pText">Text of the unit that gets the code.</param>
+    /// <param name="pClass">Its form class.</param>
+    /// <param name="pFromText">Text of the unit the code comes from; '' = not known.</param>
+    /// <param name="pFromClass">Its form class.</param>
+    /// <param name="pUnitsOf">Asked last; nil = nobody knows.</param>
+    constructor Create(const pText, pClass, pFromText, pFromClass: string; const pUnitsOf: TFrUnitsOfName);
+    /// <summary>The names nobody can say compile here.</summary>
+    /// <param name="pNames">Names used in the code that the form and its unit do not declare.</param>
+    /// <returns>Those no rule explains, a name with the units that declare it in parentheses. Explained is a name of System, one
+    /// the unit uses elsewhere, one of a unit it uses, and every name when the source form has the same ancestor class and this
+    /// unit uses each unit the source uses.</returns>
+    function Unknown(const pNames: TArray<string>): TArray<string>;
+  end;
+
   /// <summary>One stored event body of one field. Made by LoadEventGenRows (or by a test).</summary>
   /// <remarks>
   /// A value type.
@@ -73,6 +102,9 @@ type
     /// <summary>Where the body is stored, for messages: `DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY` or
     /// `DL_LAYOUT_EVENTS DBTable`.</summary>
     Source: string;
+    /// <summary>2.19: the names of its own form the code uses, as TFrViewEvent.Names; the change is blocked when this form and unit lack
+    /// one. '' = not known.</summary>
+    Names: string;
   end;
 
   /// <summary>What to generate.</summary>
@@ -98,6 +130,12 @@ type
     /// <summary>1.69: FORM.VIEW of the other views of the same table the repository holds view events of; only named in a
     /// remark, when ViewEvents is empty.</summary>
     OtherViews: TArray<string>;
+    /// <summary>2.19: text of the unit the code comes from and its form class; '' = not known. With them column events are checked for
+    /// names as view events are, and a name of a unit both use counts as known.</summary>
+    FromUnit: string;
+    FromClass: string;
+    /// <summary>2.19: asked for the units that declare a name; nil = nobody knows.</summary>
+    UnitsOf: TFrUnitsOfName;
   end;
 
   /// <summary>How ApplyEventGen carries out one change. Made by PlanEventGen; read-only for callers.</summary>
@@ -167,6 +205,9 @@ const
   EVENTGEN_LAYOUT_TABLE = FR_COLUMN_LAYOUT_TABLE;
   EVENTGEN_LAYOUT_BANDED = FR_COLUMN_LAYOUT_BANDED;
   EVENTGEN_LAYOUT_LAYOUT = FR_COLUMN_LAYOUT_LAYOUT;
+
+  /// <summary>Starts the note of a change whose code uses names nobody can check; the names follow (2.19).</summary>
+  EVENT_NOTE_UNCHECKED = 'not checked, declared in neither form: ';
 
 /// <summary>The handler parameter list of a column event.</summary>
 /// <param name="pEvent">Event name (case-insensitive).</param>
@@ -382,7 +423,10 @@ uses
   System.StrUtils,
   System.Hash,
   System.JSON,
+  System.RegularExpressions,
   FireDAC.Stan.Param,
+  DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.GridEventRegion,
   DRagLint.FieldRepo.GridViewEventRead,
@@ -408,9 +452,10 @@ const
   SOURCE_DRAW_CELL = 'DL_FIELDS_INFO.GRID_DRAWCELL_BODY';
   SOURCE_LAYOUT = 'DL_LAYOUT_EVENTS ';
   SOURCE_VIEW_EVENT = 'DL_GRID_VIEW_EVENTS %s.%s';
-  { a unit around stored code, to read the names it uses }
-  PROBE_METHOD = 'DLProbe';
-  PROBE_UNIT = 'unit DLProbe;'#13#10'interface'#13#10'implementation'#13#10'procedure %s.%s(%s);'#13#10'begin'#13#10'%s'#13#10'end;'#13#10'end.'#13#10;
+  PAT_USES = '\buses\b([^;]*);';
+  PAT_ANCESTOR = '\b%s\s*=\s*class\s*\(\s*([\w.]+)';
+  PAT_WORD = '\b%s\b';
+  UNIT_SYSTEM: array[0..1] of string = ('System', 'SysInit');
   { names every unit has }
   SYSTEM_NAMES: array[0..19] of string = ('Self', 'True', 'False', 'nil', 'Exit', 'Break', 'Continue', 'Result', 'Integer',
     'string', 'Boolean', 'Double', 'Variant', 'Inc', 'Dec', 'Length', 'Copy', 'Pos', 'Assigned', 'Round');
@@ -515,6 +560,7 @@ type
     FFields: TArray<TFrhField>;
     FTaken: TArray<string>;
     FDeclared: TArray<string>; // the names the form and its unit declare (ReadDeclared)
+    FScope: TEventNameScope; // made by the first question (UncheckedNames)
     function ChainText(const pObject, pName: string): string;
     function ChainName(const pObject: string): string;
     function IsInherited(pObject: Integer): Boolean;
@@ -530,8 +576,10 @@ type
     procedure PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
     procedure RemarkAncestorColumns(const pSeen: TArray<string>);
     procedure ReadDeclared;
-    function MissingNames(const pEvent: TFrViewEvent): string;
-    function UncheckedNames(const pEvent: TFrViewEvent; const pParams: string): string;
+    function MissingProblem(const pNames, pWhose: string): string;
+    function UncheckedNames(const pCode, pNames, pParams: string): string;
+    function RowProblem(const pRow: TEventGenRow): string;
+    procedure MarkUnchecked(const pNames: string);
     procedure PlanViewEvent(const pEvent: TFrViewEvent);
     procedure Seal;
   public
@@ -543,6 +591,77 @@ type
     function FormName: string;
     function Layout: string;
   end;
+
+{ TEventNameScope }
+
+constructor TEventNameScope.Create(const pText, pClass, pFromText, pFromClass: string; const pUnitsOf: TFrUnitsOfName);
+
+  function UnitsIn(const pCode: string): TArray<string>;
+  var
+    VMatch: TMatch;
+    VItem: string;
+  begin
+    Result := nil;
+    for VMatch in TRegEx.Matches(pCode, NamePattern(PAT_USES), [roIgnoreCase]) do
+      for VItem in VMatch.Groups[1].Value.Split([',']) do
+        Result := Result + [(VItem.Trim + ' ').Split([' ', #9, #13, #10])[0]]; // without `in '...'`
+  end;
+
+  function AncestorIn(const pCode, pOf: string): string;
+  var
+    VMatch: TMatch;
+  begin
+    VMatch := TRegEx.Match(pCode, NamePattern(Format(PAT_ANCESTOR, [pOf])), [roIgnoreCase]);
+    Result := if VMatch.Success then VMatch.Groups[1].Value.Substring(VMatch.Groups[1].Value.LastIndexOf('.') + 1) else '';
+  end;
+
+var
+  VFrom, VName: string;
+begin
+  inherited Create;
+  FUnitsOf := pUnitsOf;
+  FCode := ScanPascal(pText).Code;
+  FUses := UnitsIn(FCode);
+  if pFromText = '' then
+    Exit;
+  VFrom := ScanPascal(pFromText).Code;
+  FCoversSource := (AncestorIn(FCode, pClass) <> '') and SameText(AncestorIn(FCode, pClass), AncestorIn(VFrom, pFromClass));
+  for VName in UnitsIn(VFrom) do
+    FCoversSource := FCoversSource and UsesUnit(VName);
+end;
+
+{ True for a unit in a uses clause, also with its namespace on one side only (Graphics, Vcl.Graphics). }
+function TEventNameScope.UsesUnit(const pName: string): Boolean;
+var
+  VUnit: string;
+begin
+  Result := MatchText(pName, UNIT_SYSTEM) or MatchText(pName, FUses);
+  for VUnit in FUses do
+    Result := Result or EndsText('.' + VUnit, pName) or EndsText('.' + pName, VUnit);
+end;
+
+function TEventNameScope.Unknown(const pNames: TArray<string>): TArray<string>;
+var
+  VName, VUnits, VUnit: string;
+  VIsKnown: Boolean;
+begin
+  Result := nil;
+  if FCoversSource then
+    Exit;
+  for VName in pNames do
+  begin
+    if MatchText(VName, SYSTEM_NAMES) or TRegEx.IsMatch(FCode, NamePattern(Format(PAT_WORD, [VName])), [roIgnoreCase]) then
+      Continue;
+    VUnits := if Assigned(FUnitsOf) then FUnitsOf(VName) else '';
+    VIsKnown := False;
+    for VUnit in VUnits.Split([','], TStringSplitOptions.ExcludeEmpty) do
+      VIsKnown := VIsKnown or UsesUnit(VUnit);
+    if not VIsKnown then
+      Result := Result + [VName + (if VUnits = '' then '' else ' (' + VUnits.Replace(',', ', ') + ')')];
+  end;
+end;
+
+{ TEventGenPlanner }
 
 constructor TEventGenPlanner.Create(const pForm: TGridCopyForm);
 var
@@ -572,6 +691,7 @@ destructor TEventGenPlanner.Destroy;
 var
   VI: Integer;
 begin
+  FScope.Free;
   FUnit.Free;
   for VI := 1 to High(FChain) do
     FChain[VI].Free;
@@ -878,8 +998,12 @@ begin
   end;
   if (VBlocked = '') and (VState = gesBlocked) then
     VBlocked := VNote;
+  if VBlocked = '' then
+    VBlocked := RowProblem(pRow);
   VStep.ChangeId := AddChange(pColumn, pRow.Event, pHandler, VBlocked,
     pRow.Source + (if VBlocked = '' then '; ' + VNote else ''));
+  if (VBlocked = '') and (FPlan.Request.FromUnit <> '') then
+    MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params));
   FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;
   FPlan.Changes[High(FPlan.Changes)].OldValue := pHandler;
   if VBlocked = '' then
@@ -926,7 +1050,11 @@ begin
     VStep.Body, VReason) then
     VBlocked := if VReason = '' then 'the ' + pRow.Event + ' code cannot be generated' else VReason;
   VStep.Params := EventGenParams(pRow.Event);
+  if VBlocked = '' then
+    VBlocked := RowProblem(pRow);
   VStep.ChangeId := AddChange(VName, pRow.Event, VStep.Handler, VBlocked, pRow.Source);
+  if (VBlocked = '') and (FPlan.Request.FromUnit <> '') then
+    MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params));
   if VBlocked <> '' then
     Exit;
   FTaken := FTaken + [VStep.Handler];
@@ -975,43 +1103,57 @@ begin
   end;
 end;
 
-{ The names of its own form the code uses and this form and its unit lack, comma-separated; '' = none. }
-function TEventGenPlanner.MissingNames(const pEvent: TFrViewEvent): string;
+{ Names of its own form the code uses that this form and its unit lack, as the reason of a blocked change; '' = none. }
+function TEventGenPlanner.MissingProblem(const pNames, pWhose: string): string;
 var
   VName: string;
   VMissing: TArray<string>;
 begin
+  if pNames = '' then
+    Exit('');
   ReadDeclared;
   VMissing := nil;
-  for VName in pEvent.Names.Split([VIEW_EVENT_NAME_SEPARATOR], TStringSplitOptions.ExcludeEmpty) do
+  for VName in pNames.Split([VIEW_EVENT_NAME_SEPARATOR], TStringSplitOptions.ExcludeEmpty) do
     if not MatchText(VName, FDeclared) then
       VMissing := VMissing + [VName];
-  Result := string.Join(', ', VMissing);
+  Result := if VMissing = nil then '' else FFormClass + ' and its unit have no ' + string.Join(', ', VMissing) + ': the code of ' + pWhose + ' uses it';
 end;
 
-{ Code of another form or view: the names neither form declares and this unit uses nowhere (inherited members, names of other
-  units). Nobody can tell from here whether they compile. }
-function TEventGenPlanner.UncheckedNames(const pEvent: TFrViewEvent; const pParams: string): string;
+{ Code of another form or view: the names neither form declares and nothing says that this unit knows them (TEventNameScope). }
+function TEventGenPlanner.UncheckedNames(const pCode, pNames, pParams: string): string;
 var
-  VUnit: TDfmrUnit;
-  VName: string;
+  VUse: TDfmrNameUse;
+  VUses: TArray<TDfmrNameUse>;
   VOwn, VFree: TArray<string>;
 begin
-  Result := '';
-  if SameText(pEvent.FormName, FPlan.FormName) and SameText(pEvent.ViewName, FDoc.Objects[FView].Name) then
-    Exit;
   ReadDeclared;
-  VOwn := pEvent.Names.Split([VIEW_EVENT_NAME_SEPARATOR], TStringSplitOptions.ExcludeEmpty) + FDeclared;
+  VOwn := pNames.Split([VIEW_EVENT_NAME_SEPARATOR], TStringSplitOptions.ExcludeEmpty) + FDeclared;
   VFree := nil;
-  VUnit := TDfmrUnit.CreateFromText(Format(PROBE_UNIT, [FFormClass, PROBE_METHOD, pParams, pEvent.Code]), FForm.UnitFile);
-  try
-    for VName in VUnit.WholeBody(FFormClass, PROBE_METHOD, EventParamNames(pParams)).Names do
-      if not MatchText(VName, VOwn) and not MatchText(VName, SYSTEM_NAMES) and (FUnit.Mentions(VName) = 0) then
-        VFree := VFree + [VName];
-  finally
-    VUnit.Free;
-  end;
-  Result := string.Join(', ', VFree);
+  EventNameUses(pCode, pParams, FFormClass, '', VUses); // the read of the source blocks code that does not parse
+  for VUse in VUses do
+    if not MatchText(VUse.Name, VOwn) and not MatchText(VUse.Name, VFree) then
+      VFree := VFree + [VUse.Name];
+  if VFree = nil then
+    Exit('');
+  if FScope = nil then
+    FScope := TEventNameScope.Create(BytesText(FForm.UnitBytes, 0, Length(FForm.UnitBytes)), FFormClass, FPlan.Request.FromUnit,
+      FPlan.Request.FromClass, FPlan.Request.UnitsOf);
+  Result := string.Join(', ', FScope.Unknown(VFree));
+end;
+
+{ Why the code of a column cannot be used here: a name of its own form this one lacks; '' = nothing is known against it. }
+function TEventGenPlanner.RowProblem(const pRow: TEventGenRow): string;
+begin
+  Result := MissingProblem(pRow.Names, pRow.FieldName + ' ' + pRow.Event);
+end;
+
+{ The last change uses names nobody can check: it is written only when a --select file names it. }
+procedure TEventGenPlanner.MarkUnchecked(const pNames: string);
+begin
+  if pNames = '' then
+    Exit;
+  FPlan.Changes[High(FPlan.Changes)].Checked := False;
+  FPlan.Notes[High(FPlan.Notes)] := FPlan.Notes[High(FPlan.Notes)] + '; ' + EVENT_NOTE_UNCHECKED + pNames;
 end;
 
 { One stored event of the view: a remark when the view has the user's own handler or the region is current, an update of the
@@ -1021,10 +1163,9 @@ var
   VStep: TEventGenStep;
   VType: TFrViewEventType;
   VState: TFrGridEventState;
-  VAssigned, VBlocked, VNote, VWhy, VReason: string;
-  VUnchecked: Boolean;
+  VAssigned, VBlocked, VNote, VWhy, VReason, VUnchecked: string;
 begin
-  VUnchecked := False;
+  VUnchecked := '';
   VStep := Default(TEventGenStep);
   VStep.Column := FDoc.Objects[FView].Name;
   VStep.Event := pEvent.Event;
@@ -1039,10 +1180,8 @@ begin
   begin
     if not EventRegionContent(nil, pEvent.Code, VStep.Job.Content, VBlocked) and (VBlocked = '') then
       VBlocked := 'the ' + pEvent.Event + ' code cannot be generated';
-    VWhy := MissingNames(pEvent);
-    if (VBlocked = '') and (VWhy <> '') then
-      VBlocked := FFormClass + ' and its unit have no ' + VWhy + ': the code of ' + pEvent.FormName + '.' + pEvent.ViewName
-        + ' uses it';
+    if VBlocked = '' then
+      VBlocked := MissingProblem(pEvent.Names, pEvent.FormName + '.' + pEvent.ViewName);
   end;
   VNote := Format(SOURCE_VIEW_EVENT, [pEvent.FormName, pEvent.ViewName]);
   if VStep.Update then
@@ -1073,17 +1212,10 @@ begin
     else if not NewHandlerRegion(nil, VStep.Column, pEvent.Event, pEvent.Code, CRLF, VStep.Body, VReason) then
       VBlocked := VReason;
   end;
-  if VBlocked = '' then
-  begin
-    VWhy := UncheckedNames(pEvent, VStep.Params);
-    VUnchecked := VWhy <> '';
-    if VUnchecked then
-      VNote := VNote + '; not checked, declared in neither form: ' + VWhy;
-  end;
+  if (VBlocked = '') and not (SameText(pEvent.FormName, FPlan.FormName) and SameText(pEvent.ViewName, VStep.Column)) then
+    VUnchecked := UncheckedNames(pEvent.Code, pEvent.Names, VStep.Params);
   VStep.ChangeId := AddChange(VStep.Column, pEvent.Event, VStep.Handler, VBlocked, VNote);
-  { nobody knows whether it compiles here: written only when a --select file names it }
-  if VUnchecked then
-    FPlan.Changes[High(FPlan.Changes)].Checked := False;
+  MarkUnchecked(VUnchecked);
   if VStep.Update then
   begin
     FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;

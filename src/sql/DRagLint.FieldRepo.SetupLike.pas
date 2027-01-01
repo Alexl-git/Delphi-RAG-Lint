@@ -88,6 +88,8 @@ type
     /// <summary>The BDE policy of the target form, and in Charset the character set of the connection of the dataset to set up;
     /// '' = as the forms state it.</summary>
     Bde: TDfmwBdeRules;
+    /// <summary>2.19: asked for the units that declare a name (unit names with commas between them); nil = nobody knows.</summary>
+    UnitsOf: TFunc<string, string>;
   end;
 
   /// <summary>One planned run. It keeps private copies in the temp folder until it is freed.</summary>
@@ -134,6 +136,7 @@ type
     function Add(const pChange: TFrChange; pPart: TFslPart; const pKey, pNote: string): Boolean;
     function InsertOf(pPart: TFslPart; const pTarget: string): Integer;
     procedure Require(pId: Integer);
+    procedure RequireNames(const pNames: TArray<string>);
     function SourceIndex(const pField: string): Integer;
     procedure StepFields;
     function FieldItems(const pPlan: TDfmwPlan): TArray<Integer>;
@@ -142,6 +145,7 @@ type
     function IsClassOfConnection(const pClass: string): Boolean;
     procedure TakeSourceClass(var pPlan: TDfmwPlan; pItem: Integer);
     procedure StepColumns;
+    procedure RenameStored(pRepo: TFDConnection);
     procedure StepEvents;
     procedure StepGridEvents;
     procedure StepOrder;
@@ -227,6 +231,7 @@ uses
   DRagLint.FieldRepo.ConnCharset,
   DRagLint.FieldRepo.Migrate,
   DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.DfmReadInherit,
   DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.EventGen,
@@ -239,6 +244,8 @@ uses
   DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.GridWrite.Untangle,
+  DRagLint.FieldRepo.Handlers,
+  DRagLint.FieldRepo.Kinds,
   DRagLint.Sql.WideBind,
   DRagLint.Refactor.UndoJournal;
 
@@ -259,6 +266,9 @@ const
   { what read-grid stores of a column; a name with a dot at its end stands for all below it }
   READ_COLUMN_PROPS: array[0..7] of string = ('Caption', 'DataBinding.FieldName', 'Width', 'PropertiesClassName', 'Properties.', 'Position.',
     'LayoutItem', 'DataBinding.');
+  PARAMS_DATASET = 'DataSet: TDataSet';
+  SQL_STORED_CODE = 'SELECT "FIELD_NAME", "%0:s" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) AND COALESCE("%0:s", '''') <> ''''';
+  SQL_NEW_CODE = 'UPDATE "DL_FIELDS_INFO" SET "%s" = :C WHERE UPPER("TABLE_NAME") = UPPER(:T) AND "FIELD_NAME" = :F';
   PROP_VISIBLE = 'VISIBLE';
   PROP_READ_ONLY = 'Options.Editing'; // written for a calculated field
   { the columns of DL_FIELDS_INFO that hold what a form says about a field, and the value that says nothing }
@@ -753,6 +763,16 @@ begin
   FRows[FRows.Count - 1] := VRow;
 end;
 
+{ The last change needs the changes that bring the components its code names. }
+procedure TSetupLike.RequireNames(const pNames: TArray<string>);
+var
+  VRow: TFslRow;
+begin
+  for VRow in FRows.ToArray do
+    if (VRow.Part in [fspField, fspColumn]) and MatchText(ComponentOf(VRow.Change.Target), pNames) then
+      Require(VRow.Change.Id);
+end;
+
 { Place of a field in the source dataset, -1 = it has no such field. }
 function TSetupLike.SourceIndex(const pField: string): Integer;
 begin
@@ -1060,6 +1080,227 @@ begin
     Save(ApplyGridWrite(VPlan, VIds));
 end;
 
+{ ---- the code of the events ---- }
+
+{ The text of a unit; '' = there is none. }
+function UnitText(const pFile: string): string;
+begin
+  Result := if TFile.Exists(pFile) then TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pFile), pFile)) else '';
+end;
+
+type
+  { Event code with the names of the target. }
+  TTakenCode = record
+    Code: string;
+    Names: TArray<string>; // names of components and of the source unit it uses, renamed ones under their new name
+    Why: string;           // a name without a counterpart: the code cannot be taken over; '' = it can
+  end;
+
+  { What the names of the source are called in the target: dataset, its fields, grid view, its columns and the form class. }
+  TSourceNames = class
+  strict private
+    FNew, FWhy: TDictionary<string, string>;
+    FDeclared: TArray<string>;
+    FFormName, FFormClass: string;
+    FView: TFrGridReadView;
+    procedure MapFields(const pFrom, pTo: TFslPlace);
+    procedure MapColumn(const pColumn: TFrGridColumnInfo);
+  public
+    constructor Create(const pSource: TFrGridReadForm; const pView: TFrGridReadView; const pFrom, pTo: TFslPlace);
+    destructor Destroy; override;
+    function Take(const pCode, pParams: string): TTakenCode;
+    function FieldOfTarget(const pComponent: string): string;
+  end;
+
+{ pTo.FileName is the work copy: the columns and fields this run adds are in it. }
+constructor TSourceNames.Create(const pSource: TFrGridReadForm; const pView: TFrGridReadView; const pFrom, pTo: TFslPlace);
+var
+  VUnit: TDfmrUnit;
+  VTarget: TFrGridReadForm;
+  VColumn: TFrGridColumnInfo;
+begin
+  inherited Create;
+  FNew := TDictionary<string, string>.Create;
+  FWhy := TDictionary<string, string>.Create;
+  FFormName := pSource.FormName;
+  FFormClass := pSource.FormClass;
+  VUnit := TDfmrUnit.CreateFromText(UnitText(ChangeFileExt(pFrom.FileName, EXT_PAS)), pFrom.FileName);
+  try
+    FDeclared := FormDeclaredNames(VUnit, FFormClass, pSource.Components);
+  finally
+    VUnit.Free;
+  end;
+  FindView(pTo, '--to-view', VTarget, FView);
+  FNew.AddOrSetValue(UpperCase(FFormClass), VTarget.FormClass);
+  FNew.AddOrSetValue(UpperCase(pFrom.Dataset), pTo.Dataset);
+  FNew.AddOrSetValue(UpperCase(pView.ViewName), FView.ViewName);
+  MapFields(pFrom, pTo);
+  for VColumn in pView.Columns do
+    MapColumn(VColumn);
+end;
+
+destructor TSourceNames.Destroy;
+begin
+  FWhy.Free;
+  FNew.Free;
+  inherited;
+end;
+
+procedure TSourceNames.MapFields(const pFrom, pTo: TFslPlace);
+var
+  VField, VOther: TDfmrField;
+  VTarget: TDfmrDataset;
+begin
+  VTarget := DatasetOf(pTo);
+  for VField in DatasetOf(pFrom).Fields do
+  begin
+    FWhy.AddOrSetValue(UpperCase(VField.CompName), Format('%s has no field %s', [pTo.Dataset, VField.FieldName]));
+    for VOther in VTarget.Fields do
+      if SameText(VOther.FieldName, VField.FieldName) then
+      begin
+        FWhy.Remove(UpperCase(VField.CompName));
+        FNew.AddOrSetValue(UpperCase(VField.CompName), VOther.CompName);
+      end;
+  end;
+end;
+
+{ A column of the source is the one that shows the same field; of several ones only the one of the same name is clear. }
+procedure TSourceNames.MapColumn(const pColumn: TFrGridColumnInfo);
+var
+  VColumn: TFrGridColumnInfo;
+  VFound: TArray<string>;
+  VName, VField: string;
+begin
+  VName := pColumn.Column.ColumnName;
+  VField := pColumn.Column.FieldName;
+  VFound := nil;
+  for VColumn in FView.Columns do
+    if SameText(VColumn.Column.FieldName, VField) and ((VField <> '') or SameText(VColumn.Column.ColumnName, VName)) then
+      VFound := VFound + [VColumn.Column.ColumnName];
+  if (Length(VFound) = 1) or MatchText(VName, VFound) then
+    FNew.AddOrSetValue(UpperCase(VName), if Length(VFound) = 1 then VFound[0] else VName)
+  else if VField = '' then
+    FWhy.AddOrSetValue(UpperCase(VName), 'it shows no field')
+  else if VFound = nil then
+    FWhy.AddOrSetValue(UpperCase(VName), Format('no column of %s shows %s', [FView.ViewName, VField]))
+  else
+    FWhy.AddOrSetValue(UpperCase(VName), Format('%s is shown by %s', [VField, string.Join(' and ', VFound)]));
+end;
+
+{ The field a column of the target shows; '' = it is no such column. }
+function TSourceNames.FieldOfTarget(const pComponent: string): string;
+var
+  VColumn: TFrGridColumnInfo;
+begin
+  Result := '';
+  for VColumn in FView.Columns do
+    if SameText(VColumn.Column.ColumnName, pComponent) then
+      Exit(VColumn.Column.FieldName);
+end;
+
+function TSourceNames.Take(const pCode, pParams: string): TTakenCode;
+var
+  VUses: TArray<TDfmrNameUse>;
+  VUse: TDfmrNameUse;
+  VKnown, VReason: string;
+  VWhy: TArray<string>;
+begin
+  VWhy := nil;
+  Result.Names := nil;
+  if not EventNameUses(pCode, pParams, FFormClass, FFormName, VUses) then
+    VWhy := ['the code does not parse: its names cannot be changed'];
+  for VUse in VUses do
+  begin
+    if FWhy.TryGetValue(UpperCase(VUse.Name), VReason) then
+    begin
+      VReason := Format('the code uses %s, which has no counterpart here: %s', [VUse.Name, VReason]);
+      if not MatchStr(VReason, VWhy) then
+        VWhy := VWhy + [VReason];
+      Continue;
+    end;
+    if not FNew.TryGetValue(UpperCase(VUse.Name), VKnown) then
+      VKnown := if MatchText(VUse.Name, FDeclared) then VUse.Name else '';
+    if (VKnown <> '') and not MatchText(VKnown, Result.Names) then
+      Result.Names := Result.Names + [VKnown];
+  end;
+  Result.Why := string.Join('; ', VWhy);
+  Result.Code := RenamedEventCode(pCode, VUses,
+    function(pName: string): string
+    begin
+      if not FNew.TryGetValue(UpperCase(pName), Result) then
+        Result := '';
+    end);
+end;
+
+{ The code of field events names columns and the view too: it gets the names of the target in the working copy of the sync. A name without
+  a counterpart stays, and the sync says that the form does not have it. }
+procedure TSetupLike.RenameStored(pRepo: TFDConnection);
+var
+  VNames: TSourceNames;
+  VPlace: TFslPlace;
+  VQuery: TFDQuery;
+  VEvent: TFrEventColumn;
+  VTaken: TTakenCode;
+  VRows: TArray<TArray<string>>; // the new code and the field
+  VRow: TArray<string>;
+begin
+  VPlace := FOptions.Target;
+  VPlace.FileName := FWork;
+  VQuery := nil;
+  VNames := TSourceNames.Create(FGrid.Form, FGrid.View, FOptions.Source, VPlace);
+  try
+    VQuery := TFDQuery.Create(nil);
+    VQuery.Connection := pRepo;
+    for VEvent in FR_EVENT_COLUMNS do
+    begin
+      if VEvent.IsGrid then
+        Continue; // StepGridEvents
+      VRows := nil;
+      OpenWide(VQuery, Format(SQL_STORED_CODE, [VEvent.Column]), [FTable]);
+      while not VQuery.Eof do
+      begin
+        VTaken := VNames.Take(VQuery.Fields[1].AsString, VEvent.Params);
+        if VTaken.Code <> VQuery.Fields[1].AsString then
+          VRows := VRows + [[VTaken.Code, VQuery.Fields[0].AsString]];
+        VQuery.Next;
+      end;
+      VQuery.Close;
+      for VRow in VRows do
+        ExecWide(pRepo, Format(SQL_NEW_CODE, [VEvent.Column]), [VRow[0], FTable, VRow[1]]);
+    end;
+  finally
+    VQuery.Free;
+    VNames.Free;
+  end;
+end;
+
+{ Names the code of events uses that nobody can say compile in the target; pKnown are reported already. }
+function DoubtfulNames(pScope: TEventNameScope; const pEvents: TArray<TFrEventSide>; const pFormClass: string; const pKnown: TArray<string>;
+  out pUsed: TArray<string>): string;
+var
+  VEvent: TFrEventSide;
+  VUses: TArray<TDfmrNameUse>;
+  VUse: TDfmrNameUse;
+  VAsked: TArray<string>;
+  VParams: string;
+begin
+  pUsed := nil;
+  VAsked := nil;
+  for VEvent in pEvents do
+  begin
+    VParams := FieldEventParams(VEvent.Event);
+    EventNameUses(VEvent.Code, if VParams = '' then PARAMS_DATASET else VParams, pFormClass, '', VUses);
+    for VUse in VUses do
+      if not MatchText(VUse.Name, pUsed) then
+      begin
+        pUsed := pUsed + [VUse.Name];
+        if not MatchText(VUse.Name, pKnown) then
+          VAsked := VAsked + [VUse.Name];
+      end;
+  end;
+  Result := string.Join(', ', pScope.Unknown(VAsked));
+end;
+
 { The handlers of the target dataset and its fields, OnCalcFields among them; the other datasets of the form get nothing. }
 procedure TSetupLike.StepEvents;
 var
@@ -1071,11 +1312,16 @@ var
   VDataset: TDfmrDataset;
   VField: TDfmrField;
   VChosen: TArray<TFrChange>;
-  VNote, VComponent: string;
+  VNote, VComponent, VDoubt: string;
   VEvent: TFrEventSide;
+  VScope: TEventNameScope;
+  VForm: TDfmrForm;
+  VUsed: TArray<string>;
+  VChange: TFrChange;
 begin
   VOwn := [FTarget.Name];
-  for VDataset in LoadDfmForm(FWork).Datasets do
+  VForm := LoadDfmForm(FWork);
+  for VDataset in VForm.Datasets do
     if SameText(VDataset.Name, FTarget.Name) then
       for VField in VDataset.Fields do
         VOwn := VOwn + [VField.CompName];
@@ -1095,8 +1341,13 @@ begin
   VTarget.FileName := FWork;
   VTarget.Side := EVENT_SIDE_CLIENT;
   VOptions.Targets := [VTarget];
+  if FHasGrid then
+    VOptions.Prepare := RenameStored;
+  VScope := nil;
   VSync := TEventSync.Create(FRepo, VOptions);
   try
+    VScope := TEventNameScope.Create(UnitText(ChangeFileExt(FWork, EXT_PAS)), VForm.FormClass,
+      UnitText(ChangeFileExt(FOptions.Source.FileName, EXT_PAS)), LoadDfmForm(FOptions.Source.FileName).FormClass, FOptions.UnitsOf);
     VChosen := nil;
     for VRow in VSync.Rows do
     begin
@@ -1104,9 +1355,17 @@ begin
       if (VRow.Kind = fesRepository) or (IndexOfName(VComponent, VOwn) < 0) then
         Continue;
       VNote := if VRow.Missing = nil then '' else 'the form does not have: ' + string.Join(', ', VRow.Missing);
-      if Add(VRow.Change, fspEvent, VComponent + KEY_BREAK + VRow.Change.Prop, VNote) then
+      VChange := VRow.Change;
+      VDoubt := DoubtfulNames(VScope, VRow.Events, VForm.FormClass, VRow.Missing, VUsed);
+      if (VDoubt <> '') and (VChange.Blocked = '') then
+      begin
+        VChange.Checked := False;
+        VNote := VNote + (if VNote = '' then '' else '; ') + EVENT_NOTE_UNCHECKED + VDoubt;
+      end;
+      if Add(VChange, fspEvent, VComponent + KEY_BREAK + VRow.Change.Prop, VNote) then
         VChosen := VChosen + [VRow.Change];
       Require(InsertOf(fspField, VRow.Change.Target));
+      RequireNames(VUsed);
     end;
     for VEvent in VSync.Events do
       if VEvent.Side = EVENT_SIDE_SERVER then
@@ -1116,6 +1375,7 @@ begin
     if VSync.Errors <> nil then
       raise EDfmWriteError.Create(VSync.Errors[0]);
   finally
+    VScope.Free;
     VSync.Free;
   end;
 end;
@@ -1134,8 +1394,68 @@ begin
           Exit(True);
 end;
 
+type
+  { The code of the grid events of a request in the names of the target. }
+  TTakenEvents = class
+  strict private
+    FNames: TSourceNames;
+    FCodes: TDictionary<string, TTakenCode>; // field, KEY_BREAK, event in capitals; no field = the view
+  public
+    constructor Create(pNames: TSourceNames);
+    destructor Destroy; override;
+    procedure TakeAll(var pRequest: TEventGenRequest);
+    function CodeOf(const pChange: TFrChange): TTakenCode;
+  end;
+
+{ pNames belongs to this object then. }
+constructor TTakenEvents.Create(pNames: TSourceNames);
+begin
+  inherited Create;
+  FNames := pNames;
+  FCodes := TDictionary<string, TTakenCode>.Create;
+end;
+
+destructor TTakenEvents.Destroy;
+begin
+  FCodes.Free;
+  FNames.Free;
+  inherited;
+end;
+
+procedure TTakenEvents.TakeAll(var pRequest: TEventGenRequest);
+var
+  VI: Integer;
+  VType: TFrViewEventType;
+  VCode: TTakenCode;
+begin
+  for VI := 0 to High(pRequest.Rows) do
+  begin
+    VCode := FNames.Take(pRequest.Rows[VI].Body, EventGenParams(pRequest.Rows[VI].Event));
+    pRequest.Rows[VI].Body := VCode.Code;
+    pRequest.Rows[VI].Names := string.Join(VIEW_EVENT_NAME_SEPARATOR, VCode.Names);
+    FCodes.AddOrSetValue(UpperCase(pRequest.Rows[VI].FieldName + KEY_BREAK + pRequest.Rows[VI].Event), VCode);
+  end;
+  for VI := 0 to High(pRequest.ViewEvents) do
+    if FindViewEventType(pRequest.ViewEvents[VI].Event, VType) then
+    begin
+      VCode := FNames.Take(pRequest.ViewEvents[VI].Code, VType.Params);
+      pRequest.ViewEvents[VI].Code := VCode.Code;
+      pRequest.ViewEvents[VI].Names := string.Join(VIEW_EVENT_NAME_SEPARATOR, VCode.Names);
+      FCodes.AddOrSetValue(UpperCase(KEY_BREAK + pRequest.ViewEvents[VI].Event), VCode);
+    end;
+end;
+
+function TTakenEvents.CodeOf(const pChange: TFrChange): TTakenCode;
+begin
+  if not FCodes.TryGetValue(UpperCase(FNames.FieldOfTarget(ComponentOf(pChange.Target)) + KEY_BREAK + pChange.Prop), Result) then
+    Result := Default(TTakenCode);
+end;
+
 procedure TSetupLike.StepGridEvents;
 var
+  VPlace: TFslPlace;
+  VTaken: TTakenEvents;
+  VCode: TTakenCode;
   VRepo: TFDConnection;
   VForm: TGridCopyForm;
   VRequest: TEventGenRequest;
@@ -1147,6 +1467,9 @@ var
 begin
   VForm := WorkForm;
   VRequest := Default(TEventGenRequest);
+  VRequest.FromUnit := UnitText(ChangeFileExt(FOptions.Source.FileName, EXT_PAS));
+  VRequest.FromClass := FGrid.Form.FormClass;
+  VRequest.UnitsOf := FOptions.UnitsOf;
   VRequest.View := FOptions.Target.View;
   VRequest.TableName := FTable;
   EventGenTableOf(VForm, FOptions.Target.View, VFormName, VLayout);
@@ -1162,13 +1485,25 @@ begin
   end;
   if (VRequest.Rows = nil) and (VRequest.ViewEvents = nil) then
     Exit;
-  VPlan := PlanEventGen(VForm, VRequest);
+  VPlace := FOptions.Target;
+  VPlace.FileName := FWork;
   VIds := nil;
-  for VI := 0 to High(VPlan.Changes) do
-  begin
-    if Add(VPlan.Changes[VI], fspGridEvent, ComponentOf(VPlan.Changes[VI].Target) + KEY_BREAK + VPlan.Changes[VI].Prop, VPlan.Notes[VI]) then
-      VIds := VIds + [VPlan.Changes[VI].Id];
-    Require(InsertOf(fspColumn, VPlan.Changes[VI].Target));
+  VTaken := TTakenEvents.Create(TSourceNames.Create(FGrid.Form, FGrid.View, FOptions.Source, VPlace));
+  try
+    VTaken.TakeAll(VRequest);
+    VPlan := PlanEventGen(VForm, VRequest);
+    for VI := 0 to High(VPlan.Changes) do
+    begin
+      VCode := VTaken.CodeOf(VPlan.Changes[VI]);
+      if VCode.Why <> '' then
+        VPlan.Changes[VI].Blocked := VCode.Why;
+      if Add(VPlan.Changes[VI], fspGridEvent, ComponentOf(VPlan.Changes[VI].Target) + KEY_BREAK + VPlan.Changes[VI].Prop, VPlan.Notes[VI]) then
+        VIds := VIds + [VPlan.Changes[VI].Id];
+      Require(InsertOf(fspColumn, VPlan.Changes[VI].Target));
+      RequireNames(VCode.Names);
+    end;
+  finally
+    VTaken.Free;
   end;
   for VLine in VPlan.Remarks do
     if not IsNothingToDo(VLine) then

@@ -957,6 +957,32 @@ begin
   Result:= Result or IsRepoImportFieldsSub(pSub) or IsRepoCheckAllSub(pSub) or IsRepoCompareDbSub(pSub) or IsRepoNameSuggestSub(pSub); { 2.4 FIELDIMP24; 2.14 REPOCHECK314; 2.14 SUGGEST315 }
 end;
 
+{ 2.19: the units that declare a name, from the index of the project (--project) and the library index (--library-db, else the one of the
+  configuration). The indexes are opened by the first question: most runs ask none. }
+function UnitsOfName(const pProject: string): TFunc<string, string>;
+var
+  IsOpen: Boolean;
+  Resolver: TOrmUnitResolver;
+begin
+  IsOpen:= False;
+  Resolver:= nil;
+  Result:= function(pName: string): string
+    begin
+      if not IsOpen then
+      begin
+        IsOpen:= True;
+        var Args: TArgs:= Default(TArgs);
+        Args.ProjectPath:= pProject;
+        var LibraryDb: string:= CommandLineValue('--library-db', '');
+        var Dbs: TArray<string>:= if LibraryDb <> '' then [LibraryDb] else ResolveLibraryDbs(Args);
+        if pProject <> '' then
+          Dbs:= [ResolveUsageDb(pProject)] + Dbs;
+        Resolver:= IndexUnitResolver(Dbs);
+      end;
+      Result:= if Assigned(Resolver) then Resolver(ORM_UNITS_QUERY + pName) else '';
+    end;
+end;
+
 { 2.14 LIKETHAT314: without --repo and --project the source form alone is read. }
 function RunSetupLike(const pRepo, pProject: string; pJson: Boolean): Integer;
 var
@@ -966,12 +992,12 @@ begin
   if (pRepo <> '') or (pProject <> '') then ResolveRepoPath(pRepo, pProject, VPath);
   if (VPath <> '') and not FileExists(VPath) then
   begin
-    if pRepo = '' then Exit(RunRepoSetupLikeVerb('', pJson)); // a project without a repository
+    if pRepo = '' then Exit(RunRepoSetupLikeVerb('', pJson, UnitsOfName(pProject))); // a project without a repository
 
     Writeln(ErrOutput, 'repo setup-like: the repository does not exist: ', VPath, '. Without --repo and --project the source form alone is read');
     Exit(EXIT_FAIL);
   end;
-  Result:= RunRepoSetupLikeVerb(VPath, pJson);
+  Result:= RunRepoSetupLikeVerb(VPath, pJson, UnitsOfName(pProject));
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;
