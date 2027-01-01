@@ -440,7 +440,7 @@ end;
 function TFormCheck.IsAsked(const pPath, pName: string): Boolean;
 begin
   Result:= (FOptions.Form = '') or MatchText(FOptions.Form, [pPath, ChangeFileExt(pPath, UNIT_EXTENSION), ChangeFileExt(ExtractFileName(pPath), '')]) or
-    ((pName <> '') and SameText(FOptions.Form, pName));
+    ((pName <> '') and SameText(FOptions.Form, pName)) or MatchText(ExpandFileName(FOptions.Form), [pPath, ChangeFileExt(pPath, UNIT_EXTENSION)]);
 end;
 
 { The object a line belongs to: values stand before the objects inside, so it is the last one that begins at or before the line. }

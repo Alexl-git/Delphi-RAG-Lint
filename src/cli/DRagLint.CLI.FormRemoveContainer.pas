@@ -202,6 +202,8 @@ begin
       Text.Append('backup: ').AppendLine(Backup);
     if pRun.Backups <> nil then
       Text.AppendLine('applied: the form file and its unit are written. Take it back with --undo.')
+    else if cfApply in pArgs.Given then
+      Text.AppendLine('nothing written: the container stays, see the reasons above')
     else
       Text.AppendLine('preview: nothing written (--form <x.dfm> --name <Panel> --apply takes one container away)');
     Result:= Text.ToString;

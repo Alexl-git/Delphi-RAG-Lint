@@ -43,6 +43,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `verify-index` and `typefacts` 2). `--budget-s 0` is refused too.
 
 ### Forms
+- **`--form` of `form-realign`, `form-colours` and `form-check` takes a path with forward slashes or a relative one** (`C:/x/uC.dfm`, `./uC.dfm`). `form-realign` and `form-colours` found no
+  form, wrote nothing even with `--apply` and ended with exit code 0; `form-check` stopped with "no form". When `--apply` of `form-realign` or `form-remove-container` has nothing it may write, the last
+  line says so; it said "preview" and told you to add `--apply`.
 - **`form-realign` also repairs tab pages that store `DesignSize`.** The page control grows and the stored size of every page with it, in text and binary form files. In 2.18
   such a page was refused.
 
