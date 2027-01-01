@@ -205,6 +205,7 @@ uses
   DRagLint.FieldRepo.Kinds; // dl:unit DRagLint.FieldRepo.Kinds accepted -- its event columns are the events this unit lists
 
 const
+  HARD_SPACE = #$00A0; // a blank to the compiler
   REASON_CLIENT_EVENT = 'display, grid and editor events run in the client';
   REASON_UNKNOWN_EVENT = 'the rule does not know this event';
   REASON_SHARED = 'events that calculate or check run on both sides';
@@ -311,6 +312,21 @@ type
     Before: string; // the text since the word before, without blanks
   end;
 
+{ A character of a name or of a number. }
+function IsWordPart(pChar: Char): Boolean;
+begin
+  Result := IsNameChar(pChar) or CharInSet(pChar, ['$', '#']);
+end;
+
+{ Whether a name is in the list; capital and small letters are the same, outside ASCII too. }
+function HasName(const pName: string; const pNames: TArray<string>): Boolean;
+begin
+  Result := False;
+  for var VName: string in pNames do
+    if IsSameName(VName, pName) then
+      Exit(True);
+end;
+
 function CodeWords(const pBody: string): TArray<TCodeWord>;
 var
   VCode, VGap: string;
@@ -334,15 +350,15 @@ begin
         VPos := VClose + 2;
         Continue;
       end;
-      if not CharInSet(VCode[VPos], ['A'..'Z', 'a'..'z', '_', '0'..'9', '$', '#']) then
+      if not IsWordPart(VCode[VPos]) then
       begin
-        if VCode[VPos] > ' ' then
+        if (VCode[VPos] > ' ') and (VCode[VPos] <> HARD_SPACE) then
           VGap := VGap + VCode[VPos];
         Inc(VPos);
         Continue;
       end;
       VStart := VPos;
-      while (VPos <= Length(VCode)) and CharInSet(VCode[VPos], ['A'..'Z', 'a'..'z', '_', '0'..'9', '$', '#']) do
+      while (VPos <= Length(VCode)) and IsWordPart(VCode[VPos]) do
         Inc(VPos);
       VWord.Text := Copy(VCode, VStart, VPos - VStart);
       if CharInSet(VWord.Text[1], ['0'..'9', '$', '#']) then
@@ -398,7 +414,7 @@ begin
   for VI := 0 to High(VWords) - 1 do
   begin
     VText := VWords[VI].Text;
-    if MatchText(VText, Members) and not MatchText(VText, VDeclared) then
+    if MatchText(VText, Members) and not HasName(VText, VDeclared) then
       Exit(VText);
     VKnown := MatchText(VText, Routines) or MatchText(VText, Objects) or MatchText(VText, Types);
     for VPrefix in TypePrefixes do
@@ -411,7 +427,7 @@ begin
       if (VWords[VI].Before = '.') and (VI > 0) and MatchText(VWords[VI - 1].Text, Units) then
         Exit(VText);
     end
-    else if not MatchText(VText, VDeclared) then
+    else if not HasName(VText, VDeclared) then
       Exit(VText);
   end;
   Result := '';
@@ -432,13 +448,13 @@ begin
     VName := VWords[VI].Text;
     if EndsStr('.', VWords[VI].Before) then
     begin
-      if (VWords[VI].Before <> '.') or (VI = 0) or EndsStr('.', VWords[VI - 1].Before) or MatchText(VWords[VI - 1].Text, VDeclared) then
+      if (VWords[VI].Before <> '.') or (VI = 0) or EndsStr('.', VWords[VI - 1].Before) or HasName(VWords[VI - 1].Text, VDeclared) then
         Continue; // a member of a call, a macro, a longer path or something the code declares
       VName := VWords[VI - 1].Text + '.' + VName;
     end
-    else if MatchText(VName, VDeclared) then
+    else if HasName(VName, VDeclared) then
       Continue;
-    if not MatchText(VName, Result) then
+    if not HasName(VName, Result) then
       Result := Result + [VName];
   end;
 end;
@@ -455,10 +471,10 @@ begin
   for VI := 0 to High(VWords) - 1 do
     if EndsStr('.', VWords[VI].Before) then
     begin
-      if (VI > 0) and SameStr('.', VWords[VI].Before) and SameText(VWords[VI - 1].Text, NAME_SELF) and not MatchText(VWords[VI].Text, Result) then
+      if (VI > 0) and SameStr('.', VWords[VI].Before) and SameText(VWords[VI - 1].Text, NAME_SELF) and not HasName(VWords[VI].Text, Result) then
         Result := Result + [VWords[VI].Text];
     end
-    else if not MatchText(VWords[VI].Text, VDeclared) and not MatchText(VWords[VI].Text, Result) then
+    else if not HasName(VWords[VI].Text, VDeclared) and not HasName(VWords[VI].Text, Result) then
       Result := Result + [VWords[VI].Text];
 end;
 

@@ -17,3 +17,8 @@ TDLV318DeleteCheck.UnusedIsOffered
 	.ANSI unit
 	.UTF-8 unit
 	.UTF-8 unit without BOM
+TDLV318EventWords.DeclaredInOtherCase
+TDLV318EventWords.HardSpaceIsABlank
+TDLV318EventWords.OuterNamesAreWhole
+TDLV318EventWords.PieceOfANameIsNoUiUse
+TDLV318EventWords.RoutineOfTheUnit

@@ -810,7 +810,7 @@ begin
     for VField in VItem.CalcFields do
       if EventOf(VItem.TableName, VField, VItem.PropName, VSide) then
         VRow.Events := VRow.Events + [VSide];
-    if (VRow.Change.Blocked = '') and TRegEx.IsMatch(VCode, Format(PAT_ASSIGNED_IN_CODE, [VItem.Component, VItem.PropName]), [roIgnoreCase]) then
+    if (VRow.Change.Blocked = '') and TRegEx.IsMatch(VCode, NamePattern(Format(PAT_ASSIGNED_IN_CODE, [VItem.Component, VItem.PropName])), [roIgnoreCase]) then
       VRow.Change.Blocked := 'the unit assigns ' + VItem.Component + '.' + VItem.PropName + ' in code: that handler is the one that runs';
     AddRow(VRow, pForm);
   end;

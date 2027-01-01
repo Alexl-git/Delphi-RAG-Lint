@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V318fixes.DeleteCheck;
+  DLT.V318fixes.DeleteCheck,
+  DLT.V318fixes.EventWords;
 
 end.
