@@ -3,6 +3,25 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.18.0 -- unreleased
+
+### Rules: fewer wrong findings
+- **Four rules that are off by default give fewer wrong findings**, above all on units that `repo gen-orm` writes. `boolean-flag-parameter` passes over write accessors of a property, `var` parameters that the routine sets or hands on, comparisons with another value and arguments inside the condition. `unsafe-typecast-without-is` knows the guards `X.ClassType = T`, `X.InheritsFrom(T)`, a guard with `{$IFDEF}` inside the type name, and a class passed in the same call as the anonymous method that casts to it; when an ancestor is in no index it reports only a cast to a known descendant. `speculative-generality` passes over empty classes that only open protected methods and over the pair `TCustomX` / `TX`. `own-class-member-count` counts a property with its field and accessors once; copies in `_D-RAG\rules` keep the old query.
+- `case-same-branches`: a table of one-statement rows is not reported when the rows stand between begin and end or on two lines; branches that differ under `{$IFDEF}` are not the same.
+- `try-except-swallowed`: a handler that calls a routine named after an error, writes `Result` through Inc, SetLength, VarClear or Finalize, assigns to the function name, or repeats the status call of the try is not reported.
+- `unused-global`: names used by a linked object file, deprecated declarations and members of a partly used family are not reported; unused types of one interface, routines of one implementation and constants of one prefix are one finding from five on.
+- `format-specifier-invalid` (off by default) also finds a lone `%` that cuts the rest of a Format text without an error, as in `Format('100% of %s', [S])`, reads constants, resourcestrings and joined texts, and covers `string.Format`, `SysUtils.Format`, `CreateFmtHelp` and `AppendFormat`. The message says whether Format raises or cuts.
+
+### Field repository
+- `repo suggest-by-domain`: a display format, edit format and alignment for fields that have none, taken from the other fields of the same database domain. A value is offered when at least two fields have the property, 80 % of them have this value and half of the domain's fields have one. Only offered values are printed, with one line per reason for the rest; `--all` prints every value. Same picking, plan line, backup and undo as `repo suggest-by-name`. A value a field has is never changed.
+
+### Command line, forms and Explorer
+- `rename` and `lint --verify-edits` refuse `--timeout-ms 0` and values that are no number (exit 2) instead of using the default.
+- `lint-all --jobs` and `index --all --fresh`: a child process belongs to the job of the run from its first moment, so none stays behind when the run is ended.
+- `convert-apply` and the other writers of several files write them in the order of their names (`.dfm` before `.pas`); before, the order was by chance.
+- Project Explorer: the regular expressions used in loops are made once. Its pages are the same.
+- `form-realign` makes a tab page larger that cuts its controls off: its page control grows, and what is docked or anchored on every page follows. It refuses, with the reason, when a page stores `DesignSize` or when the tabs could change their number of rows.
+
 ## v2.17.0 -- 2026-12-31
 
 ### Translation
@@ -17,9 +36,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.
   A `--wait` that is no whole number is an error (exit code 3); it also meant 5 seconds.
 - **A time of 0 is refused**, also a negative one or a word: `ide-release --seconds` and `--timeout-ms` of `sql`, `verify-edit`, `verify-index` and `typefacts`. Before, the default time was used without a word.
-## v2.18.0 -- unreleased
-
-## v2.17.0 -- unreleased
 
 ### Forms
 - **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
