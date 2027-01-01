@@ -3179,7 +3179,7 @@ drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --targ
 drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--via-modules] [--json]
 drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record "<TABLE>:<COLUMN>=<value>;..." [--save]] [--json]
 drag-lint repo runtime-sources (--project <project file> | --db <project index>) [--json]
-drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--all] [--select <id file> [--apply]] [--dry-run] [--json]
 drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]
 drag-lint repo sync-events (--from <form.dfm> | --from-repository) [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
