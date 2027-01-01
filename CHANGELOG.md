@@ -11,35 +11,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `try-except-swallowed`: a handler that calls a routine named after an error, writes `Result` through Inc, SetLength, VarClear or Finalize, assigns to the function name, or repeats the status call of the try is not reported.
 - `unused-global`: names used by a linked object file, deprecated declarations and members of a partly used family are not reported; unused types of one interface, routines of one implementation and constants of one prefix are one finding from five on.
 - `format-specifier-invalid` (off by default) also finds a lone `%` that cuts the rest of a Format text without an error, as in `Format('100% of %s', [S])`, reads constants, resourcestrings and joined texts, and covers `string.Format`, `SysUtils.Format`, `CreateFmtHelp` and `AppendFormat`. The message says whether Format raises or cuts.
-
-### Field repository
-- `repo suggest-by-domain`: a display format, edit format and alignment for fields that have none, taken from the other fields of the same database domain. A value is offered when at least two fields have the property, 80 % of them have this value and half of the domain's fields have one. Only offered values are printed, with one line per reason for the rest; `--all` prints every value. Same picking, plan line, backup and undo as `repo suggest-by-name`. A value a field has is never changed.
-
-### Command line, forms and Explorer
-- `rename` and `lint --verify-edits` refuse `--timeout-ms 0` and values that are no number (exit 2) instead of using the default.
-- `lint-all --jobs` and `index --all --fresh`: a child process belongs to the job of the run from its first moment, so none stays behind when the run is ended.
-- `convert-apply` and the other writers of several files write them in the order of their names (`.dfm` before `.pas`); before, the order was by chance.
-- Project Explorer: the regular expressions used in loops are made once. Its pages are the same.
-- `form-realign` makes a tab page larger that cuts its controls off: its page control grows, and what is docked or anchored on every page follows. It refuses, with the reason, when a page stores `DesignSize` or when the tabs could change their number of rows.
-
-## v2.18.0 -- unreleased
-
-### Field repository
-- **`repo update-orm --clean-uses`** takes the units nothing needs out of the uses clauses of existing units. It finds the index of `--project` itself and stops when there is none;
-  until now the lists stayed long without `--db`, and only one line said so. The dry run lists every unit, `repo restore --run` takes a run back. The output ends with a count.
-- `repo update-orm` with an index keeps a unit of your own that runs code when the program starts (initialization, finalization, class constructor) and names it; it was taken out.
-- `repo runtime-sources` and `repo field-usage` with `--project` also find an index that stands beside the project (`_D-RAG\<project>.sqlite`) when no settings file names it.
-
-## v2.18.0 -- unreleased
-
-### Translation
-- **`import-texts` takes a translated table back.** `export-texts --language de` adds the columns `translation_de`, `state_de` and `was_de`; the import checks each row: the values `%s` and `%d` (it says how to write them in another order, `%1:d von %0:s`), the parts `{1}`, a `&` twice, a formula, date or number the spreadsheet made of a text, lost letters, passwords. The good rows are kept in one text file for each language, `_DL-REPO\<project>.de.po`, which looks like a PO file and can be merged; the others are named with row, reason and text, with `--output` also in a table. A preview without `--apply`, `--undo` takes the last import back. The file was not yet opened with a real PO program. Page: docs/wiki/import-texts.md.
-- **`check-texts` says which translations are out of date** after the program changed, exit code 1 when something is open. A text in a statement or a list has no name; when it is changed, its old translation is offered, never taken by itself. Page: docs/wiki/check-texts.md.
-- **`export-texts` marks and masks less by mistake**: the end of a sentence that begins in a constant (`SBase + ' or attach %s'`) is a text for the user, no address; the month names of a parser, the digits `0123456789ABCDEF` of a `Hex` table and a name beside `LAST_KEY=%d` are no passwords; `50%discount` is no placeholder.
-
-## v2.18.0 -- unreleased
-
-### Rules
 - **`missing-begin-end` asks for begin..end only where the body is complex** (the rule stays off by default): a body is reported when it covers 4 lines of code or more and
   holds two or more control words (`if`, `else`, `for`, `while`, `repeat`, `with`, `try`, `case`). `"thresholds": {"missing-begin-end": 2}` moves the limit. The repair
   now also handles comments round the body, a condition on several lines and an `else` on the last line of the body.
@@ -67,6 +38,36 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Fewer wrong findings: `doc-drift` for exceptions of `RaiseLastOSError` and `TFileStream.Create` in a project that has the RTL units in its index,
   `nativeint-truncation` for `Read` and `Write` of a stream with a count of 32 bits, `default-encoding-io` for a class of the library that is no text
   (`Viewer.Document.SaveToFile`), `index-check-admits-count` when the rest behind the index is tested.
+- **Fewer wrong findings.** `interface-reference-cycle` reports a ring only when one of its fields can be set after both objects exist (495 -> 8 findings over 22 code bases); `di-duplicate-registration` reads the name of a registration in every form, tells two containers
+- **`unsafe-typecast-without-is`**: a test protects only the code it guards, and only until the variable gets another value. Without an index the rule no longer guesses from the name of the type.
+- `double-free`, `thread-not-waited-for`, `speculative-generality` and `empty-except` lose the wrong findings that 2.17 left open; `boolean-flag-parameter` reports a `var` parameter again that is only handed to a call that reads it.
+
+### Field repository
+- `repo suggest-by-domain`: a display format, edit format and alignment for fields that have none, taken from the other fields of the same database domain. A value is offered when at least two fields have the property, 80 % of them have this value and half of the domain's fields have one. Only offered values are printed, with one line per reason for the rest; `--all` prints every value. Same picking, plan line, backup and undo as `repo suggest-by-name`. A value a field has is never changed.
+- **`repo update-orm --clean-uses`** takes the units nothing needs out of the uses clauses of existing units. It finds the index of `--project` itself and stops when there is none;
+  until now the lists stayed long without `--db`, and only one line said so. The dry run lists every unit, `repo restore --run` takes a run back. The output ends with a count.
+- `repo update-orm` with an index keeps a unit of your own that runs code when the program starts (initialization, finalization, class constructor) and names it; it was taken out.
+- `repo runtime-sources` and `repo field-usage` with `--project` also find an index that stands beside the project (`_D-RAG\<project>.sqlite`) when no settings file names it.
+
+### Command line, forms and Explorer
+- `rename` and `lint --verify-edits` refuse `--timeout-ms 0` and values that are no number (exit 2) instead of using the default.
+- `lint-all --jobs` and `index --all --fresh`: a child process belongs to the job of the run from its first moment, so none stays behind when the run is ended.
+- `convert-apply` and the other writers of several files write them in the order of their names (`.dfm` before `.pas`); before, the order was by chance.
+- Project Explorer: the regular expressions used in loops are made once. Its pages are the same.
+- `form-realign` makes a tab page larger that cuts its controls off: its page control grows, and what is docked or anchored on every page follows. It refuses, with the reason, when a page stores `DesignSize` or when the tabs could change their number of rows.
+- `lint --help` shows what `--verify-edits` on `lint --fix` accepts for `--timeout-ms`.
+
+### Translation
+- **`import-texts` takes a translated table back.** `export-texts --language de` adds the columns `translation_de`, `state_de` and `was_de`; the import checks each row: the values `%s` and `%d` (it says how to write them in another order, `%1:d von %0:s`), the parts `{1}`, a `&` twice, a formula, date or number the spreadsheet made of a text, lost letters, passwords. The good rows are kept in one text file for each language, `_DL-REPO\<project>.de.po`, which looks like a PO file and can be merged; the others are named with row, reason and text, with `--output` also in a table. A preview without `--apply`, `--undo` takes the last import back. The file was not yet opened with a real PO program. Page: docs/wiki/import-texts.md.
+- **`check-texts` says which translations are out of date** after the program changed, exit code 1 when something is open. A text in a statement or a list has no name; when it is changed, its old translation is offered, never taken by itself. Page: docs/wiki/check-texts.md.
+- **`export-texts` marks and masks less by mistake**: the end of a sentence that begins in a constant (`SBase + ' or attach %s'`) is a text for the user, no address; the month names of a parser, the digits `0123456789ABCDEF` of a `Hex` table and a name beside `LAST_KEY=%d` are no passwords; `50%discount` is no placeholder.
+
+### Automatic fixes
+- Automatic fixes, tried one by one on real code: `repeated-else-if-condition` no longer takes the `else` of a `case` for the `else` of the `if` in its last branch (the fix deleted live code); `case-with-too-few-branches` leaves such a case alone.
+- `unused-public-symbol` keeps a heading that a generic or inline routine uses. `const-casing` and `method-pascalcase` rename nothing that a linked object file (`{$L ..}`) can use. `unused-unit-in-uses` leaves units with a linked object file alone, and a short name such as `IOUtils` means System.IOUtils too.
+- `param-name-prefix` and `rename`: a method with a generic constraint keeps heading and body together, overloads are ready in one run, and `Windows.HWND` is no longer taken for a parameter `hWnd`. `const-casing`, `method-pascalcase` and `type-name-prefix` leave a name alone that `{$EXTERNALSYM}` or `{$NODEFINE}` names. `local-field-prefix` makes no local named `Self` or `Result`.
+- `commented-out-code` removes a run of `//` lines as a whole or not at all. `param-name-prefix` renames the `<param>` tag also in a `{$REGION}`. `else-after-exit` and `case-with-too-few-branches` keep the indent of the rows below.
+- `repo write-dfm` and `repo events`: names with letters outside ASCII are found in the code.
 
 ## v2.17.0 -- 2026-12-31
 
