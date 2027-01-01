@@ -35,6 +35,8 @@ type
     [Test] procedure ElseOfACase_TooFewBranches;
     /// <summary>A chain of // lines goes as a whole or not at all: no line of it is cut out.</summary>
     [Test] procedure LineOfALongerComment;
+    /// <summary>A renamed parameter keeps its documentation when the comment stands in a region of its own.</summary>
+    [Test] procedure DocTagInARegionIsRenamed;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
     [Test] procedure NameAnObjectFileCanUse;
     /// <summary>unused-public-symbol keeps the heading of a routine that a generic (E2506) or an inline (E2441) body uses.</summary>
@@ -128,6 +130,15 @@ begin
   Stays(RULE, '  // Needed by the old server:~  // Foo(1);~  Foo(3);');
   Becomes(RULE, '  // Foo(1);~  // Result := 2;~  Foo(3);', '  Foo(3);');
   Becomes(RULE, '  // Foo(1);~~  // a note~  Foo(3); // Foo(4);', '~  // a note~  Foo(3);');
+end;
+
+procedure TDLV318CodeFixes.DocTagInARegionIsRenamed;
+const
+  PAGE = 'unit uS;~interface~type~  TThing = class~  public~    {$REGION ''Documentation''}~    ///'#9'<param name="%0:s">It.</param>~    {$ENDREGION}~' +
+    '    procedure Put(%0:s: Integer);~    /// <param name="%0:s">It.</param>~    procedure Get(%0:s: Integer);~  end;~implementation~' +
+    'procedure TThing.Put(%0:s: Integer);~begin~  Writeln(%0:s);~end;~procedure TThing.Get(%0:s: Integer);~begin~  Writeln(%0:s);~end;~end.~';
+begin
+  Assert.AreEqual(Format(PAGE, ['pItem']).Replace('~', EOL), FixedPage('param-name-prefix', Format(PAGE, ['Item']).Replace('~', EOL)), FLog);
 end;
 
 procedure TDLV318CodeFixes.HeadingABodyNeeds(const pClass, pHeading, pMethod: string; pStays: Boolean);

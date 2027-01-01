@@ -12,7 +12,8 @@ uses
 /// <param name="AHeadingLine">1-based line the heading starts on.</param>
 /// <param name="AName">The name of the parameter, without `&amp;`.</param>
 /// <returns>One point for each place: Y is the 1-based line, X the 1-based column of the name.</returns>
-/// <remarks>The block must stand directly above the heading; lines with only an attribute may stand between them. The name is found
+/// <remarks>The block must stand directly above the heading; lines with only an attribute or a
+/// `{$REGION}` / `{$ENDREGION}` may stand between them. The name is found
 /// without regard to case, as the compiler reads it.</remarks>
 function DocParamPlaces(const ALines: TArray<string>; AHeadingLine: Integer; const AName: string): TArray<TPoint>;
 
@@ -24,11 +25,14 @@ uses
   System.RegularExpressions,
   DRagLint.Core.DelphiName;
 
+const
+  BETWEEN_RE = '^\s*(\[.*\]|\{\$(END)?REGION\b[^}]*\})\s*$';
+
 function DocParamPlaces(const ALines: TArray<string>; AHeadingLine: Integer; const AName: string): TArray<TPoint>;
 begin
   Result:= nil;
   var L: Integer:= AHeadingLine - 1;
-  while InRange(L, 1, Length(ALines)) and TNameRegEx.IsMatch(ALines[L - 1], '^\s*\[.*\]\s*$') do Dec(L);
+  while InRange(L, 1, Length(ALines)) and TNameRegEx.IsMatch(ALines[L - 1], BETWEEN_RE, [roIgnoreCase]) do Dec(L);
   while InRange(L, 1, Length(ALines)) and ALines[L - 1].TrimLeft.StartsWith('///') do
   begin
     for var Hit: TMatch in TNameRegEx.Matches(ALines[L - 1], '<param(?:ref)?\s+name\s*=\s*["'']\s*(' + TNameRegEx.Escape(AName) + ')\s*["'']', [roIgnoreCase]) do
