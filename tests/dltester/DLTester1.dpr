@@ -1562,9 +1562,10 @@ uses
   DLT.Area.V317small in 'areas\v317small\DLT.Area.V317small.pas',
   DLT.V317small.Flags in 'areas\v317small\DLT.V317small.Flags.pas',
   DLT.V317small.Callees in 'areas\v317small\DLT.V317small.Callees.pas',
-||||||| ed497950c2
   DLT.Area.V318false in 'areas\v318false\DLT.Area.V318false.pas',
   DLT.V318false.Rules in 'areas\v318false\DLT.V318false.Rules.pas',
+  DLT.Area.V318falsec in 'areas\v318falsec\DLT.Area.V318falsec.pas',
+  DLT.V318falsec.Rules in 'areas\v318falsec\DLT.V318falsec.Rules.pas',
   DLT.Area.V316cli in 'areas\v316cli\DLT.Area.V316cli.pas',
   DLT.V316cli.Arguments in 'areas\v316cli\DLT.V316cli.Arguments.pas',
   DLT.V316cli.Sample in 'areas\v316cli\DLT.V316cli.Sample.pas',
