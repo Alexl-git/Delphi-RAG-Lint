@@ -13579,7 +13579,7 @@ var
       Body:= N.ChildByField('body');
       CC:= CyclomaticOf(Body); // v(ADP2 T3): shared formula (was: 1 + CountDecisions(Body))
       var Counted: Integer:= if CC > AMaxComplexity then CC - CyclomaticGroupedArms(Body) else CC; { 2.18: a group of one-statement arms is one decision }
-      if Counted > AMaxComplexity then  // dl:ok duplicate-code@5c92 -- REVIEWED 2026-12-20 the emit block shared with CheckTooManyExitPoints.Visit (same clone as before, shorter since the table test); one finding record per rule, not worth a helper
+      if Counted > AMaxComplexity then
       begin
         Hdr:= N.ChildByField('header');
         if Hdr.IsNull then Hdr:= N;
