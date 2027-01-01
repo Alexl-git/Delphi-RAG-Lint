@@ -6331,7 +6331,7 @@ var
     Result:= Length(Names) > MANY;
   end;
 
-  procedure BuildEdges;  // dl:ok deep-nesting@f4db -- REVIEWED 2027-01-01: FALSE318C: one more step in a walk over fields and interfaces; a split would only carry the same variables along
+  procedure BuildEdges;  // dl:ok deep-nesting@4837 -- REVIEWED 2027-01-01: FALSE318C: one more step in a walk over fields and interfaces; a split would only carry the same variables along
   var
     ImplBy : TObjectDictionary<string, TList<Integer>>; { resolved interface -> implementing classes }
     Targets: TList<Integer>                           ;
