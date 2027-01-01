@@ -11916,7 +11916,7 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectStatusCalls(N.NamedChild(I), ACalls);
   end;
 
-  procedure Visit(const N: TTSNode);
+  procedure Visit(const N: TTSNode);  // dl:ok cyclomatic-complexity@4fed, cognitive-complexity@42cd -- REVIEWED 2027-01-01: FALSE318C: one walker with a branch for each form of handler, the helpers stand outside; a split is a refactor of its own
   var
     I        : Integer ;
     HasExcept: Boolean ;
