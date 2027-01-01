@@ -512,7 +512,7 @@
     "version": "2.17.0"
   },
   "features/export-texts.md": {
-    "hash": "a24c7412cece3348867bb123fb266a6aa88435bd9899408acbebd83e055131f8",
+    "hash": "dc272470787ddfe3abd8527355ba32f6dec64dcbe8bc6c9e37f7de8bc90a7a0c",
     "version": "2.17.0"
   },
   "features/export-to-obsidian.md": {
@@ -760,7 +760,7 @@
     "version": "2.4.0"
   },
   "features/import-texts.md": {
-    "hash": "b0fa390e92fd535ff2385bdb5ce4de43dd034f99e33181ef82559d7eaf504ae8",
+    "hash": "cb066cc8ff0bf80a4404150c7f6a95cedc9a4921e010e0267399bd84c90442d0",
     "version": "2.17.0"
   },
   "features/inc-indexing.md": {

@@ -16,9 +16,9 @@ type
   [Category('v318trans')]
   TDLV318TableTest = class
   private
-    function Fixture(const pName: string): TArray<Byte>;
-    procedure Refused(const pBytes: TArray<Byte>; const pWhy: string);
-    function OfText(const pText: string): TArray<Byte>;
+    class function Fixture(const pName: string): TArray<Byte>;
+    class procedure Refused(const pBytes: TArray<Byte>; const pWhy: string);
+    class function OfText(const pText: string): TArray<Byte>;
   public
     /// <summary>What Excel made of 24 typed cells arrives as it stands in the file; a cell of two lines is one row.</summary>
     [Test] procedure TypedInExcel;
@@ -37,7 +37,7 @@ type
   [Category('v318trans')]
   TDLV318RulesTest = class
   private
-    function Judge(const pSource, pTranslation: string; pIsCaption: Boolean = False): TTranslationVerdict;
+    class function Judge(const pSource, pTranslation: string; pIsCaption: Boolean = False): TTranslationVerdict;
   public
     /// <summary>Taken without a word.</summary>
     [Test]
@@ -111,8 +111,8 @@ type
   TDLV318MatchTest = class
   private
     function Now(const pKey, pText: string): TUserText;
-    function Kept(const pKey, pSource: string): TTranslation;
-    function States(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; pHasRepo: Boolean = True; const pUnread: string = ''): string;
+    class function Kept(const pKey, pSource: string): TTranslation;
+    class function States(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; pHasRepo: Boolean = True; const pUnread: string = ''): string;
   public
     /// <summary>Same key: valid with the same words, else out of date. The kind of line end and the case of a name do not count.</summary>
     [Test] procedure ByKey;
@@ -131,11 +131,11 @@ type
   [Category('v318trans')]
   TDLV318PlanTest = class
   private
-    function Plan(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; const pRows: TArray<TTableRow>;
+    class function Plan(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; const pRows: TArray<TTableRow>;
       pClearEmpty: Boolean = False; pRemoveGone: Boolean = False): TImportPlan;
-    function Row(const pText: TUserText; const pTranslation: string; const pState: string = ''): TTableRow;
+    class function Row(const pText: TUserText; const pTranslation: string; const pState: string = ''): TTableRow;
     function Now(const pKey, pText: string): TUserText;
-    function Kept(const pKey, pSource, pText: string): TTranslation;
+    class function Kept(const pKey, pSource, pText: string): TTranslation;
     function Refusal(const pText: TUserText; const pTranslation: string): string;
   public
     /// <summary>Good rows are taken although another row is refused; the refused one has row, reason and text.</summary>
@@ -173,17 +173,17 @@ const
 
 { ---------- table ---------- }
 
-function TDLV318TableTest.Fixture(const pName: string): TArray<Byte>;
+class function TDLV318TableTest.Fixture(const pName: string): TArray<Byte>;
 begin
   Result:= TFile.ReadAllBytes(TPath.Combine(TDLPaths.Repo('tests\fixtures\v318trans'), pName));
 end;
 
-function TDLV318TableTest.OfText(const pText: string): TArray<Byte>;
+class function TDLV318TableTest.OfText(const pText: string): TArray<Byte>;
 begin
   Result:= TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(pText);
 end;
 
-procedure TDLV318TableTest.Refused(const pBytes: TArray<Byte>; const pWhy: string);
+class procedure TDLV318TableTest.Refused(const pBytes: TArray<Byte>; const pWhy: string);
 begin
   try
     ReadTextTable(pBytes, 'de');
@@ -270,7 +270,7 @@ end;
 
 { ---------- rules ---------- }
 
-function TDLV318RulesTest.Judge(const pSource, pTranslation: string; pIsCaption: Boolean): TTranslationVerdict;
+class function TDLV318RulesTest.Judge(const pSource, pTranslation: string; pIsCaption: Boolean): TTranslationVerdict;
 begin
   var Text: TTranslationToJudge:= Default(TTranslationToJudge);
   Text.Source:= pSource;
@@ -500,7 +500,7 @@ begin
   Result.Text:= pText;
 end;
 
-function TDLV318MatchTest.Kept(const pKey, pSource: string): TTranslation;
+class function TDLV318MatchTest.Kept(const pKey, pSource: string): TTranslation;
 begin
   Result:= Default(TTranslation);
   Result.Key:= pKey;
@@ -509,7 +509,7 @@ begin
 end;
 
 { `V0 N- | gone 1 | not seen 2`: state and translation of each text, then the lost ones. }
-function TDLV318MatchTest.States(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; pHasRepo: Boolean; const pUnread: string): string;
+class function TDLV318MatchTest.States(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; pHasRepo: Boolean; const pUnread: string): string;
 const
   LETTERS: array[TTranslationState] of Char = ('N', 'V', 'O', 'M', 'F');
 begin
@@ -580,7 +580,7 @@ begin
   Result.Prop:= 'Caption';
 end;
 
-function TDLV318PlanTest.Kept(const pKey, pSource, pText: string): TTranslation;
+class function TDLV318PlanTest.Kept(const pKey, pSource, pText: string): TTranslation;
 begin
   Result:= Default(TTranslation);
   Result.Key:= pKey;
@@ -588,7 +588,7 @@ begin
   Result.Text:= pText;
 end;
 
-function TDLV318PlanTest.Row(const pText: TUserText; const pTranslation, pState: string): TTableRow;
+class function TDLV318PlanTest.Row(const pText: TUserText; const pTranslation, pState: string): TTableRow;
 begin
   Result:= Default(TTableRow);
   Result.RowNo:= 2;
@@ -599,7 +599,7 @@ begin
   Result.State:= pState;
 end;
 
-function TDLV318PlanTest.Plan(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; const pRows: TArray<TTableRow>;
+class function TDLV318PlanTest.Plan(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; const pRows: TArray<TTableRow>;
   pClearEmpty, pRemoveGone: Boolean): TImportPlan;
 begin
   var Scope: TTextScope:= Default(TTextScope);

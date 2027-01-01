@@ -7,7 +7,7 @@
 
 ```text
 drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo)
-                       [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]
+                       [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]
 ```
 
 | option | meaning |
@@ -16,7 +16,7 @@ drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from
 | `--language` | `de`, `pt-BR`: the column `translation_de`, and the name of the file |
 | `--from` | the table |
 | `--repo` | the field repository, when the table was made with it |
-| `--report` | also write the refused rows and the warnings into a table: row, result, reason, key, text, translation |
+| `--output` | also write the refused rows and the warnings into a table: row, result, reason, key, text, translation |
 | `--clear-empty` | an empty translation deletes the kept one; without it, it changes nothing |
 | `--remove-gone` | delete translations whose text is no longer in the program |
 | `--undo` | take the last import back (one step) |

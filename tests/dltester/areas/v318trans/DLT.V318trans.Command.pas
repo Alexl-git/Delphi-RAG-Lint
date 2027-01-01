@@ -166,7 +166,7 @@ begin
   Export;
   Fill(CAPTION_KEY, '&Sichern');
   Fill('res:uA/SCount', '%d von %s');
-  var Answer: string:= Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--report', P('refused.csv'), '--apply'], 1).StdOut;
+  var Answer: string:= Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--output', P('refused.csv'), '--apply'], 1).StdOut;
   Assert.Contains(Answer, 'REFUSED: the placeholders stand in another order: write %1:d von %0:s');
   Assert.Contains(Answer, '"%s of %d"');
   Assert.Contains(Answer, '1 refused');
@@ -232,7 +232,7 @@ procedure TDLV318CommandTest.NoPassword;
 begin
   Export;
   Fill(CAPTION_KEY, 'User=bob;Password=geheim99');
-  var Answer: TDLRunResult:= Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--report', P('refused.csv'), '--apply'], 1);
+  var Answer: TDLRunResult:= Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--output', P('refused.csv'), '--apply'], 1);
   Assert.Contains(Answer.StdOut, 'password');
   Assert.Contains(Answer.StdOut, '"&Save"', 'the text is named');
   Assert.DoesNotContain(Answer.StdOut + Answer.StdErr, 'geheim99');
@@ -260,7 +260,7 @@ begin
   Assert.Contains(Run('import-texts', ['--language', 'de', '--from', P('uA.pas'), '--apply'], 2).StdErr, 'no column "key"');
   Export;
   Assert.Contains(Run('import-texts', ['--language', 'fr', '--from', P(TABLE_FILE)], 2).StdErr, 'translation_de');
-  Assert.Contains(Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--report', P('uA.pas')], 2).StdErr, '--report');
+  Assert.Contains(Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--output', P('uA.pas')], 2).StdErr, '--output');
   Assert.Contains(Run('export-texts', ['--only-open'], 2).StdErr, '--language');
   Run('import-texts', ['--nonsense'], 3);
   Run('check-texts', ['--apply'], 3);

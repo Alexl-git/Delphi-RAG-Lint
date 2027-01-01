@@ -1,0 +1,68 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV318CommandTest.DamagedLanguageFile
+TDLV318CommandTest.NoPassword
+TDLV318CommandTest.OnlyOpen
+TDLV318CommandTest.PreviewThenApply
+TDLV318CommandTest.ProgramChanges
+TDLV318CommandTest.Refusals
+TDLV318CommandTest.RefusedRow
+TDLV318CommandTest.UnchangedTable
+TDLV318CommandTest.Undo
+TDLV318MatchTest.ByKey
+TDLV318MatchTest.ChangedStatement
+TDLV318MatchTest.Moved
+TDLV318MatchTest.NotSeenIsNotGone
+TDLV318MatchTest.TwoCandidates
+TDLV318PlanTest.EmptyRow
+TDLV318PlanTest.GoneAndMoved
+TDLV318PlanTest.GoodAndBad
+TDLV318PlanTest.KeyTwice
+TDLV318PlanTest.MarkedText
+TDLV318PlanTest.NoPassword
+TDLV318PlanTest.NotConfirmed
+TDLV318PlanTest.OlderTable
+TDLV318PlanTest.OtherProject
+TDLV318PlanTest.UnknownKey
+TDLV318PlanTest.WordOfTheText
+TDLV318RulesTest.Accelerators
+TDLV318RulesTest.LostLetters
+TDLV318RulesTest.PercentBeforeAWord
+@TDLV318RulesTest.Refused
+	.CountsOn
+	.Date
+	.Formula
+	.FormulaGerman
+	.JoinedMissing
+	.JoinedTwice
+	.NewPlaceholder
+	.Number
+	.OtherOrder
+	.PercentAlone
+	.PercentHalved
+	.TextCut
+	.ValueMissing
+	.ValueTooMany
+@TDLV318RulesTest.Taken
+	.Code
+	.Joined
+	.NameError
+	.Numbered
+	.OneTwice
+	.Percent
+	.PercentWithoutFormat
+	.SameOrder
+	.Star
+	.UpperCase
+TDLV318RulesTest.Warnings
+TDLV318StoreTest.ChangedBySomebodyElse
+TDLV318StoreTest.DamagedFile
+TDLV318StoreTest.ForeignLinesStay
+TDLV318StoreTest.RoundTrip
+TDLV318StoreTest.SameBytes
+TDLV318StoreTest.Undo
+TDLV318TableTest.ColumnsByName
+TDLV318TableTest.RefusedFiles
+TDLV318TableTest.RoundTrip
+TDLV318TableTest.TypedInExcel
+TDLV318TableTest.UnicodeText

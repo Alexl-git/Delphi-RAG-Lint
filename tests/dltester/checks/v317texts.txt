@@ -74,7 +74,12 @@ TDLTV317CodeTextsTest.RowsInOrder
 	.Sentence
 	.Target
 	.TextOfAnEdit
+TDLV317SecretsTest.ContinuedSentence
 TDLV317SecretsTest.Declarations
+@TDLV317SecretsTest.DigitsAsKey
+	.KeyByName
+	.KeyInHex
+	.UnknownName
 @TDLV317SecretsTest.Form
 	.Caption
 	.Line
@@ -84,10 +89,17 @@ TDLV317SecretsTest.Declarations
 	.ValueOfAnItem
 TDLV317SecretsTest.FormsTogether
 TDLV317SecretsTest.KeptPlaceholders
+TDLV317SecretsTest.NoPasswordAtAll
 TDLV317SecretsTest.PlaceInAForm
 TDLV317SecretsTest.PlaceOfATextWithoutName
 TDLV317SecretsTest.ProtectedCells
 TDLV317SecretsTest.ReadBack
+@TDLV317SecretsTest.StaysMasked
+	.EndOfASentence
+	.KeyAsText
+	.PairWithANumber
+	.TokenOfAList
+	.WordsForAPassword
 TDLV317SecretsTest.WordsAboutPasswords
 TDLV317TextRulesTest.HashOfAText
 TDLV317TextRulesTest.Keys

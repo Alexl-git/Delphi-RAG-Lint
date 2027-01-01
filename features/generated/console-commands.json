@@ -15750,8 +15750,8 @@
       "title": "import-texts",
       "about": "Reads a translated table back, checks each row and keeps the good translations in one text file for each language",
       "wikiPage": "import-texts",
-      "usage": "import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]",
-      "summary": "the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\\<project>.<code>.po, a PO-like text file (preview without --apply)\nRefused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.\nAn outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.\nPO-like: the file has the form of the gettext tools, but it was not yet opened with a real PO program.\nExit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag.",
+      "usage": "import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]",
+      "summary": "the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\\<project>.<code>.po, a PO-like text file (preview without --apply)\nRefused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.\nAn outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.\nPO-like: the file has the form of the gettext tools; no real PO program has opened it so far.\nExit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -15789,7 +15789,7 @@
           "kind": "value"
         },
         {
-          "name": "--report",
+          "name": "--output",
           "arg": "<file.csv>",
           "help": "also write refused rows and warnings into a table.",
           "kind": "path-file"

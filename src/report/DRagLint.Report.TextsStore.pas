@@ -78,7 +78,6 @@ const
   FUZZY = 'fuzzy';
   FLAG_SIGN = '#,';
   PLACE_SIGN = '#. ';
-  OLD_SIGN = '#~';
   HEADER = '# Translations, kept by drag-lint import-texts. PO-like: one entry for each text, sorted by key.' + LF +
     'msgid ""' + LF + 'msgstr ""' + LF + '"Language: %s\n"' + LF + '"Content-Type: text/plain; charset=UTF-8\n"' + LF;
 
@@ -86,7 +85,6 @@ type
   TTextFileStore = class(TInterfacedObject, ITranslationStore)
   strict private
     FFile: string;
-    FLanguage: string;
     FHeader: string;  { the first entry as it stands in the file, with LF }
     FOldLines: string; { entries a PO program took out of use }
     FHasCrLf: Boolean;
@@ -181,7 +179,6 @@ constructor TTextFileStore.Create(const pFile, pLanguage: string);
 begin
   inherited Create;
   FFile:= pFile;
-  FLanguage:= pLanguage;
   FHeader:= Format(HEADER, [pLanguage]);
 end;
 
@@ -210,7 +207,7 @@ var
   Now: TEntryReader;
   LineNo: Integer;
 
-  procedure Fail(const pWhat: string; pLine: Integer);
+  procedure Fail(const pWhat: string; pLine: Integer); noreturn;
   begin
     raise ETranslationStore.CreateFmt('%s, line %d: %s', [FFile, pLine, pWhat]);
   end;

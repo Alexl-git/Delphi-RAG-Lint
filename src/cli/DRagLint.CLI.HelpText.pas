@@ -1218,11 +1218,11 @@ begin
   Writeln('                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.');
   Writeln('                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.');
   Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag.');
-  Writeln('  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]');
+  Writeln('  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]');
   Writeln('                               the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\<project>.<code>.po, a PO-like text file (preview without --apply)');
   Writeln('                               Refused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.');
   Writeln('                               An outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.');
-  Writeln('                               PO-like: the file has the form of the gettext tools, but it was not yet opened with a real PO program.');
+  Writeln('                               PO-like: the file has the form of the gettext tools; no real PO program has opened it so far.');
   Writeln('                               Exit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag.');
   Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
   Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
@@ -3433,11 +3433,11 @@ begin
   end;
   if pVerb = 'import-texts' then
   begin
-    Writeln('  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]');
+    Writeln('  drag-lint import-texts       --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]');
     Writeln('                               the translated table of export-texts comes back: each row is checked, the good ones are kept in _DL-REPO\<project>.<code>.po, a PO-like text file (preview without --apply)');
     Writeln('                               Refused, with row, reason and text: other values (%s, %d, {1}), a & twice, a formula, date or number the spreadsheet made of a text, a lost letter, a password, an unknown key.');
     Writeln('                               An outdated or offered translation that comes back as it was is not taken: change it, or write ok into the column state_<code>.');
-    Writeln('                               PO-like: the file has the form of the gettext tools, but it was not yet opened with a real PO program.');
+    Writeln('                               PO-like: the file has the form of the gettext tools; no real PO program has opened it so far.');
     Writeln('                               Exit 0 = every translation can be taken, or was; 1 = rows are refused or the translations cannot be written; 2 = usage, the table cannot be used, or a source was not read to its end; 3 = unknown flag.');
     Exit;
   end;
@@ -3935,7 +3935,7 @@ begin
   if pName = 'import-tests' then
     Result := ['--in', '--db', '--json'];
   if pName = 'import-texts' then
-    Result := ['--project', '--language', '--from', '--repo', '--report', '--clear-empty',
+    Result := ['--project', '--language', '--from', '--repo', '--output', '--clear-empty',
       '--remove-gone', '--undo', '--apply'];
   if pName = 'index' then
     Result := ['--db', '--watch', '--interval', '--library-db', '--wait-library', '--require-library',
@@ -4247,22 +4247,22 @@ begin
     '--progress-interval', '--progress-sec', '--project', '--property', '--qname', '--query',
     '--question', '--raise-encoding', '--range', '--rationale', '--rationale-max', '--reason',
     '--receiver-type', '--region', '--registry', '--remove', '--rename', '--render',
-    '--repo', '--report', '--resolution', '--retype-consumer', '--revision', '--root',
-    '--routine', '--rsvars', '--rule', '--rule-cache-warm', '--rules', '--rules-dir',
-    '--run', '--run-dir', '--sample', '--save-form', '--scale', '--scm',
-    '--scope', '--seconds', '--seed', '--seed-dir', '--select', '--separator',
-    '--server-db', '--server-dir', '--server-project', '--server-unit', '--set', '--shadow',
-    '--shadow-out', '--shared-db', '--show', '--signature', '--since', '--sites-file',
-    '--size', '--size-guard-mb', '--size-map', '--skip', '--slowest', '--snapshot-dir',
-    '--sort', '--source', '--sql-db', '--stall-exit-min', '--stand-in-for', '--standard',
-    '--step-size', '--store', '--stream-form', '--surface-cap', '--symbol-budget', '--table',
-    '--table-prefix', '--taint-profile', '--target', '--target-compiler', '--targets', '--tests-dir',
-    '--text', '--text-growth', '--text-size', '--threshold', '--timeout-ms', '--timeouts',
-    '--timestamp-bind', '--to', '--to-class', '--to-column', '--to-dataset', '--to-line',
-    '--to-server', '--to-unit', '--to-view', '--top', '--trace', '--typefacts-budget-ms',
-    '--under', '--unit', '--unit-file', '--unproved', '--verify', '--vex',
-    '--via', '--view', '--wait', '--wait-library', '--warmup-ms', '--wiki',
-    '--with-docs', '--workers', '--write-baseline', '--yadf-path', '--zone'];
+    '--repo', '--resolution', '--retype-consumer', '--revision', '--root', '--routine',
+    '--rsvars', '--rule', '--rule-cache-warm', '--rules', '--rules-dir', '--run',
+    '--run-dir', '--sample', '--save-form', '--scale', '--scm', '--scope',
+    '--seconds', '--seed', '--seed-dir', '--select', '--separator', '--server-db',
+    '--server-dir', '--server-project', '--server-unit', '--set', '--shadow', '--shadow-out',
+    '--shared-db', '--show', '--signature', '--since', '--sites-file', '--size',
+    '--size-guard-mb', '--size-map', '--skip', '--slowest', '--snapshot-dir', '--sort',
+    '--source', '--sql-db', '--stall-exit-min', '--stand-in-for', '--standard', '--step-size',
+    '--store', '--stream-form', '--surface-cap', '--symbol-budget', '--table', '--table-prefix',
+    '--taint-profile', '--target', '--target-compiler', '--targets', '--tests-dir', '--text',
+    '--text-growth', '--text-size', '--threshold', '--timeout-ms', '--timeouts', '--timestamp-bind',
+    '--to', '--to-class', '--to-column', '--to-dataset', '--to-line', '--to-server',
+    '--to-unit', '--to-view', '--top', '--trace', '--typefacts-budget-ms', '--under',
+    '--unit', '--unit-file', '--unproved', '--verify', '--vex', '--via',
+    '--view', '--wait', '--wait-library', '--warmup-ms', '--wiki', '--with-docs',
+    '--workers', '--write-baseline', '--yadf-path', '--zone'];
 end;
 
 end.

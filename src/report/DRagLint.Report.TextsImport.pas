@@ -118,9 +118,9 @@ type
     procedure FollowMoved;
     procedure RemoveGone;
     function TextOf(const pRow: TTableRow): Integer;
-    function OldSource(const pRow: TTableRow; const pToday: TUserText; out pSource: string): Boolean;
+    class function OldSource(const pRow: TTableRow; const pToday: TUserText; out pSource: string): Boolean;
     function IsWaiting(const pRow: TTableRow; pText: Integer): Boolean;
-    procedure Refuse(var pOut: TImportRow; const pReason: string);
+    class procedure Refuse(var pOut: TImportRow; const pReason: string);
     procedure Judge(const pRow: TTableRow; const pToday: TUserText; var pOut: TImportRow);
     procedure Take(const pRow: TTableRow; const pToday: TUserText; var pOut: TImportRow);
     procedure PlanGiven(const pRow: TTableRow; var pOut: TImportRow);
@@ -226,7 +226,7 @@ begin
 end;
 
 { The words the translator saw. The cell can have been changed by the spreadsheet, so its hash must fit. }
-function TImportPlanner.OldSource(const pRow: TTableRow; const pToday: TUserText; out pSource: string): Boolean;
+class function TImportPlanner.OldSource(const pRow: TTableRow; const pToday: TUserText; out pSource: string): Boolean;
 begin
   pSource:= if TextHash(pToday.Text) = pRow.TextHash then pToday.Text else pRow.Text;
   Result:= TextHash(pSource) = pRow.TextHash;
@@ -240,7 +240,7 @@ begin
     (TextHash(FKnown[Known].Text) = TextHash(pRow.Translation));
 end;
 
-procedure TImportPlanner.Refuse(var pOut: TImportRow; const pReason: string);
+class procedure TImportPlanner.Refuse(var pOut: TImportRow; const pReason: string);
 begin
   pOut.Outcome:= ioRefused;
   pOut.Reason:= pReason;

@@ -1844,7 +1844,7 @@ Described in [test-results](../../docs/wiki/test-results.md).
 Reads a translated table back, checks each row and keeps the good translations in one text file for each language.
 
 ```text
-drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]
+drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] [--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1853,7 +1853,7 @@ drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from
 | `--language` | `<code>` | the language, like de or pt-BR. |  |
 | `--from` | `<table.csv>` | the table, saved as CSV UTF-8 or Unicode text. |  |
 | `--repo` | `<repository>` | the field repository the table was made with; read-only. |  |
-| `--report` | `<file.csv>` | also write refused rows and warnings into a table. |  |
+| `--output` | `<file.csv>` | also write refused rows and warnings into a table. |  |
 | `--clear-empty` |  | an empty translation deletes the kept one. |  |
 | `--remove-gone` |  | delete translations whose text is no longer in the program. |  |
 | `--undo` |  | take the last import back. |  |

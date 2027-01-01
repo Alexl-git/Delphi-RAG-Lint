@@ -15,7 +15,7 @@ type
 
 const
   /// <summary>The spelling of each flag of `import-texts`.</summary>
-  IMPORT_TEXTS_FLAG_NAMES: array[TImportTextsFlag] of string = ('--project', '--language', '--from', '--repo', '--apply', '--report',
+  IMPORT_TEXTS_FLAG_NAMES: array[TImportTextsFlag] of string = ('--project', '--language', '--from', '--repo', '--apply', '--output',
     '--clear-empty', '--remove-gone', '--undo', '--help', '--output-encoding');
   /// <summary>The spelling of each flag of `check-texts`.</summary>
   CHECK_TEXTS_FLAG_NAMES: array[TCheckTextsFlag] of string = ('--project', '--language', '--repo', '--help', '--output-encoding');
@@ -56,9 +56,9 @@ const
   EXIT_UNKNOWN_FLAG = 3;
   FIRST_ARG = 2; { ParamStr(1) is the verb }
   IMPORT_USAGE = 'usage: drag-lint import-texts --project <x.dproj|x.dpr|x.dpk> --language <code> (--from <table.csv> | --undo) [--repo <repository>] ' +
-    '[--report <file.csv>] [--clear-empty] [--remove-gone] [--apply]';
+    '[--output <file.csv>] [--clear-empty] [--remove-gone] [--apply]';
   CHECK_USAGE = 'usage: drag-lint check-texts --project <x.dproj|x.dpr|x.dpk> --language <code> [--repo <repository>]';
-  VALUE_FLAGS: array[0..5] of string = ('--project', '--language', '--from', '--repo', '--report', '--output-encoding');
+  VALUE_FLAGS: array[0..5] of string = ('--project', '--language', '--from', '--repo', '--output', '--output-encoding');
   REPORT_HEAD: array[0..5] of string = ('row', 'result', 'reason', 'key', 'text', 'translation');
 
 type
@@ -85,16 +85,13 @@ end;
 
 procedure SetFlag(const pFlag, pValue: string; var pArgs: TTextsArgs);
 begin
-  if pFlag = '--project' then
-    pArgs.Asked.Project:= ExpandFileName(pValue)
-  else if pFlag = '--language' then
-    pArgs.Asked.Language:= pValue
-  else if pFlag = '--repo' then
-    pArgs.Asked.Repo:= ExpandFileName(pValue)
-  else if pFlag = '--from' then
-    pArgs.Table:= ExpandFileName(pValue)
-  else if pFlag = '--report' then
-    pArgs.Report:= ExpandFileName(pValue);
+  case IndexStr(pFlag, ['--project', '--language', '--repo', '--from', '--output']) of
+    0: pArgs.Asked.Project:= ExpandFileName(pValue);
+    1: pArgs.Asked.Language:= pValue;
+    2: pArgs.Asked.Repo:= ExpandFileName(pValue);
+    3: pArgs.Table:= ExpandFileName(pValue);
+    4: pArgs.Report:= ExpandFileName(pValue);
+  end;
   pArgs.DoApply:= pArgs.DoApply or (pFlag = '--apply');
   pArgs.DoUndo:= pArgs.DoUndo or (pFlag = '--undo');
   pArgs.ShowHelp:= pArgs.ShowHelp or (pFlag = '--help');
@@ -224,7 +221,7 @@ end;
 function ImportTable(const pRun: TTextRun; const pArgs: TTextsArgs): Integer;
 begin
   if (pArgs.Report <> '') and (pRun.Owns(pArgs.Report) or SameText(pArgs.Report, pArgs.Table)) then
-    Exit(Usage(pArgs, '--report names a file this command reads: ' + pArgs.Report));
+    Exit(Usage(pArgs, '--output names a file this command reads: ' + pArgs.Report));
   var Table:= ReadTextTable(TFile.ReadAllBytes(pArgs.Table), pArgs.Asked.Language);
   pRun.Read;
   var Plan:= PlanImport(pRun.Texts.Items.ToArray, pRun.Known, pRun.Matches, Table, pArgs.Options);
