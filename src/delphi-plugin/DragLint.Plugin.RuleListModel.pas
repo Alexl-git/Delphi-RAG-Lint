@@ -18,6 +18,8 @@ type
     Name        : string;
     Kind        : TParamKind;
     DefaultValue: string;
+    /// <summary>The accepted values, separated by commas; empty when any text is accepted.</summary>
+    Values      : string;
   end;
 
   /// <summary>One rule of the catalog (`drag-lint rules --json`).</summary>
@@ -50,6 +52,8 @@ type
     /// <summary>Id of the rule for a threshold, which is stored by rule; empty for a setting that is stored by its own name.</summary>
     RuleId     : string;
     DefaultText: string;
+    /// <summary>The accepted values, separated by commas; empty when any text is accepted.</summary>
+    Values     : string;
     SavedText  : string;
     Text       : string;
   end;
@@ -337,6 +341,7 @@ begin
     Param.Name        := TextOf(TJSONObject(Item), 'name');
     Param.Kind        := KindOf(TextOf(TJSONObject(Item), 'type'));
     Param.DefaultValue:= TextOf(TJSONObject(Item), 'default');
+    Param.Values      := TextOf(TJSONObject(Item), 'values');
     Result:= Result + [Param];
   end;
 end;
@@ -490,6 +495,7 @@ begin
       var Slot: TParamSlot:= Default(TParamSlot);
       Slot.Name  := Param.Name;
       Slot.Kind  := Param.Kind;
+      Slot.Values:= Param.Values;
       Slot.RuleId:= if (Param.Kind = pkInt) and not SameText(Param.Name, PARAM_MIN_IDENTIFIER_LEN) then FRules[I].Id else '';
       var At: Integer:= if Slot.RuleId = '' then SlotNamed(Param.Name) else -1;
       if At < 0 then

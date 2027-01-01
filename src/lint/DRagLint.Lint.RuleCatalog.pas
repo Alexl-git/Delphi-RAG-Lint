@@ -210,6 +210,8 @@ type
     Name      : string;  // config key (e.g. 'threshold', 'class_prefix')
     ParamType : string;  // 'int' | 'string' | 'stringlist' | 'bool'
     DefaultVal: string;  // textual default
+    /// <summary>The accepted values, separated by commas; empty when any text of the type is accepted.</summary>
+    Values    : string;
   end;
 
   /// <summary>One catalogued rule.</summary>
@@ -567,6 +569,7 @@ uses
   System.Math,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Lint.Config, { VALUE_PARAMS }
   DRagLint.Lint.MarkerHash; { ExpectedHash: MarkerExpectedHash delegates (v1511 Y4); it never calls back }
 
 var
@@ -1107,6 +1110,8 @@ begin
   { 2.12: a value typed into a control says more than "a variable", and its message shows the parameter }
   if MatchText(ARuleId, ['sql-injection-concat', 'sql-injection-format', 'taint-sql-injection']) then Exit('typed-text-in-sql-literal');
   if SameText(ARuleId, 'parser-error') then Exit('syntax-error');
+  { 2.18: Name := FName inside `with Dest as TMe do`: the finding says that nothing is copied, not only that a name is hidden }
+  if SameText(ARuleId, 'with-hides-outer-symbol') then Exit('self-assignment');
   Result:= if SameText(ARuleId, 'dfm-form-off-screen') then 'dfm-dialog-position' else SupersedingRuleOf(ARuleId);
 end;
 
@@ -1214,6 +1219,20 @@ begin
   Result.Name:= AName;
   Result.ParamType:= AType;
   Result.DefaultVal:= ADefault;
+  Result.Values:= '';
+end;
+
+{ The parameters of a query rule that the lint settings know (VALUE_PARAMS). }
+function ValueParamsOf(const pRuleId: string): TArray<TRuleParam>;
+begin
+  Result:= nil;
+  for var Known: TValueParam in VALUE_PARAMS do
+  begin
+    if not SameText(Known.RuleId, pRuleId) then Continue;
+    var Param: TRuleParam:= MkParam(Known.Name, if Known.Preset = 'false' then 'bool' else 'string', Known.Preset);
+    if Param.ParamType <> 'bool' then Param.Values:= Known.Values;
+    Result:= Result + [Param];
+  end;
 end;
 
 class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@2565 -- INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds SELFLZ24: registry table grew with the 2.4 rules; still one declarative list, splitting would scatter the catalog DOCEX29: one row added
@@ -1652,7 +1671,7 @@ begin
     B('begin-end-pair-not-in-finally', 'bug-patterns', 'warning', 'BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held', False);
     B('nil-check-after-dereference', 'bug-patterns', 'warning', 'Reference is dereferenced and only afterwards tested against nil -- either the use is too early or the check is redundant', False);
     B('address-of-local-returned', 'bug-patterns', 'warning', 'Address of a local variable or by-value parameter is returned -- it dangles once the routine exits');
-    B('constant-index-out-of-range', 'bug-patterns', 'warning', 'Literal index outside the declared array bounds (or S[0] on a 1-based string) -- range error or memory overrun');
+    B('constant-index-out-of-range', 'bug-patterns', 'warning', 'Index outside the declared array bounds or behind the last element (A[Length(A)]), or S[0] on a 1-based string -- range error or memory overrun');
     B('copy-paste-assignment', 'bug-patterns', 'hint', 'Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source''s type (a record or class of the unit without ancestor) has no member of the left-hand name', False);
     B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index not proven within the array''s range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort', False,
       [MkParam('exception_class', 'string', 'EArgumentOutOfRangeException')]);
@@ -1820,7 +1839,7 @@ begin
           { two-way modernize (1.38): the target-compiler gate's two inputs }
           Sc.NeedsCompiler:= if Obj.GetValue('needs_compiler') <> nil then StrToIntDef(Obj.GetValue('needs_compiler').Value, 0) else 0;
           Sc.CompatSince  := if Obj.GetValue('compat_since') <> nil then StrToIntDef(Obj.GetValue('compat_since').Value, 0) else 0;
-          Sc.Params:= nil;
+          Sc.Params:= ValueParamsOf(Id);
           ById.Add(Id, Sc);
           Order.Add(Id);
         finally

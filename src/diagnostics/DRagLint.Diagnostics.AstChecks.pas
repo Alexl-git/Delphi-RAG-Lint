@@ -4097,6 +4097,38 @@ var
              and Reader.TypeLeafOf(N, AType);
   end;
 
+  { 2.18: Stream.Read(Buffer, Count) and Stream.Write(..) return at most Count: a Count of 32 bits makes a result that fits in 32 bits,
+    also where the compiler takes the overload that returns NativeInt. }
+  function ReturnsAtMost32Bits(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@53ad -- one guard per syntax shape, each a one-line answer
+  begin
+    Result:= False;
+    if (Reader = nil) or (N.NodeType <> 'exprCall') then Exit;
+    var Args: TTSNode:= N.ChildByField('args');
+    var Name: TTSNode:= N.ChildByField('entity');
+    if Args.IsNull or Name.IsNull or (Args.NamedChildCount < 2) then Exit;
+    var Cls: string:= '';
+    if Name.NodeType = 'exprDot' then
+    begin
+      if not OperandType(Name.ChildByField('lhs'), Cls) then Exit;
+      Name:= Name.ChildByField('rhs');
+    end
+    else
+    begin
+      var Proc: TTSNode:= N.Parent;
+      while not Proc.IsNull and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+      if Proc.IsNull then Exit;
+      Cls:= Trim(NodeStr(Proc.ChildByField('header').ChildByField('name')));
+      Cls:= Copy(Cls, 1, LastDelimiter('.', Cls) - 1);
+    end;
+    if not MatchText(Trim(NodeStr(Name)), ['Read', 'Write']) or (Cls = '') then Exit;
+    if not SameText(Cls, 'TStream') and (Reader.Descends(Cls, 'TStream') <> tdYes) then Exit;
+    var Count: TTSNode:= Args.NamedChild(Args.NamedChildCount - 1);
+    var CountType: string;
+    if Count.NodeType = 'literalNumber' then Exit(True);
+    Result:= OperandType(Count, CountType)
+      and MatchText(Trim(CountType), ['Integer', 'Cardinal', 'Longint', 'LongWord', 'Word', 'SmallInt', 'Byte', 'FixedInt', 'FixedUInt', 'UInt32', 'Int32']);
+  end;
+
   function OperandIsFloat(const N: TTSNode): Boolean;
   var
     T  : string;
@@ -4786,7 +4818,7 @@ var
             if OperandType(A0, T) then
             begin
               var Tl: string:= LowerCase(Trim(T));
-              if MatchStr(Tl, ['nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint']) and not InNarrowBranch(PF.RawSrc, N.StartByte)
+              if MatchStr(Tl, ['nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint']) and not InNarrowBranch(PF.RawSrc, N.StartByte) and not ReturnsAtMost32Bits(A0)
                 { 2.10: Integer(P) xor Integer(P shr 32): the statement takes the high half too }
                 and not TRegEx.IsMatch(NodeStr(StatementOf(N)), '(?i)\b' + TRegEx.Escape(NodeStr(A0)) + '\s+shr\s+32\b') then
               begin

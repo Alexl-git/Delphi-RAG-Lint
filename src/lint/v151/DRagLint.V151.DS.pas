@@ -113,7 +113,34 @@ type
 implementation
 
 uses
-  DRagLint.V151.DS.Support;
+  System.RegularExpressions
+  , DRagLint.Core.NameRegEx
+  , DRagLint.Core.Encoding
+  , DRagLint.Core.Interfaces
+  , DRagLint.V151.DS.Support;
+
+const
+  { a caller of a caller ... of the routine that starts the transaction }
+  MAX_CALLERS_UP = 4;
+  ROLLS_BACK = '\b(?:except|finally)\b.*?\brollback\w*\s*[;(]';
+
+{ True when the routine is called and every way up to MAX_CALLERS_UP callers meets one that rolls back in an except or finally part. }
+function RolledBackAbove(const AStore: ISymbolStore; ARoutine: Int64; ALevel: Integer): Boolean;
+begin
+  Result:= False;
+  if (ALevel > MAX_CALLERS_UP) or (ARoutine <= 0) then Exit;
+  var LRollsBack: TRegEx:= TRegEx.Create(ROLLS_BACK, [roIgnoreCase, roSingleLine]);
+  for var LId: Int64 in AStore.CallerRoutinesOf(ARoutine) do
+  begin
+    if LId = ARoutine then Continue;
+    var LCaller: TSymbol:= AStore.GetSymbolById(LId);
+    if LCaller.ImplStartLine <= 0 then Exit(False);
+    var LLines: TArray<string>:= TSourceFile.ReadAllText(AStore.GetFilePath(if LCaller.ImplFileId > 0 then LCaller.ImplFileId else LCaller.FileId)).Split([#10]);
+    var LBody: string:= string.Join(#10, Copy(LLines, LCaller.ImplStartLine - 1, LCaller.ImplEndLine - LCaller.ImplStartLine + 1));
+    Result:= LRollsBack.IsMatch(LBody) or RolledBackAbove(AStore, LId, ALevel + 1);
+    if not Result then Exit;
+  end;
+end;
 
 class procedure TV151DSRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
@@ -129,6 +156,11 @@ begin
     function(AId: string): Boolean
     begin
       Result:= ACtx.Wants(AId);
+    end,
+    function(ALine: Integer): Boolean
+    begin
+      Result:= (ACtx.Store <> nil) and (ACtx.FileId > 0)
+        and RolledBackAbove(ACtx.Store, ACtx.Store.FindEnclosingRoutineByImpl(ACtx.FileId, ALine).Id, 1);
     end);
 end;
 

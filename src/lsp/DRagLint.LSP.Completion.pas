@@ -1368,6 +1368,7 @@ begin
     var QueryScope:= TQueryTypeOracleScope.Create(QueryOracle);
     try
       InReachBeginRun; { 2.9: the uses clauses once for this check; dropped with it }
+      ALinter.CompoundBodiesOnly:= SameText(Cfg.RuleParam(RULE_MISSING_BEGIN_END, PARAM_BODIES, ''), BODIES_COMPOUND);
       Findings:= ALinter.LintFile(AFile);
     finally
       InReachEndRun;

@@ -1828,7 +1828,7 @@ end;
 
 ## sql-injection-format
 
-Format() with a %s value builds an SQL statement handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind the value as a parameter. Not reported for numeric specifiers only, an identifier position ("%s"), or values wrapped in QuotedStr / IntToStr
+Format() with a %s value builds an SQL statement handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind a value as a parameter, take a name from a fixed list or the schema. Not reported for numeric specifiers only, an identifier position ("%s"), or values wrapped in QuotedStr / IntToStr
 
 Format with %s puts the value into the statement text as it is. Crafted input changes what the statement does.
 

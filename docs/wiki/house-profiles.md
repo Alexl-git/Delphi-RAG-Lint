@@ -214,5 +214,6 @@ The same parameters work without a profile:
     "nil-comparison":   { "prefer": "equals" } } }
 ```
 
+`bodies` of `missing-begin-end` takes `all` (default) or `compound` (2.18, see [Style and loop rules](v151-style-loop-rules)).
 `allow-same-line` takes `true` or `false`; `prefer` takes `assigned` (default: the rule fires) or
 `equals` (the rule is silent). Any other value stops the run with a config error.

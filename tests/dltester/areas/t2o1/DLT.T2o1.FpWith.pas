@@ -74,7 +74,8 @@ begin
     for var I: Integer:= 0 to High(Names) do
       Fx.Put('src\' + Names[I], TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t2o1\fixtures\fpwith_' + IntToStr(I + 1) + '.txt'), TEncoding.ASCII));
     Fx.Index(Fx.P('src'));
-    var All: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db]);
+    { without self-assignment: since 2.18 it speaks alone on a copy to itself inside a with (area v318ormfp) }
+    var All: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--disable', 'self-assignment']);
 
     var W: TArray<TTwinFind>:= For2(All, 'with-hides-outer-symbol', 'uFpWith.pas');
     var ALine: Integer:= LineOfNeedle(Fx, 'src\uFpWith.pas', 'fID:= ID;');

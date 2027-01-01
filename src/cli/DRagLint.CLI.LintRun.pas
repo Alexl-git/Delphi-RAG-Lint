@@ -6228,6 +6228,7 @@ begin
     { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
     Linter.DisabledRuleIds:= QueryCfg.ExplicitlyDisabledIds
       + QueryRulesLeftOff(AArgs, QueryCfg, Linter.DefaultDisabledRuleIds, MarkedRuleIds([EffPath]));
+    Linter.CompoundBodiesOnly:= SameText(QueryCfg.RuleParam(RULE_MISSING_BEGIN_END, PARAM_BODIES, ''), BODIES_COMPOUND);
     try
       { Surface the deploy gap instead of silently running with no external rules:
         the exe loads <exe-dir>\rules by default (or --rules-dir). }
@@ -9164,6 +9165,7 @@ begin
   Linter.OnlyRuleId:= Nr;
   { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
   Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds + QueryRulesLeftOff(AArgs, Cfg, Linter.DefaultDisabledRuleIds, RunMarked);
+  Linter.CompoundBodiesOnly:= SameText(Cfg.RuleParam(RULE_MISSING_BEGIN_END, PARAM_BODIES, ''), BODIES_COMPOUND);
   Linter.ManyFiles:= Nr = ''; { 2.0 LINTSPEED: merged .scm queries; a run narrowed to a few rules has nothing to merge }
   { exception-class-unit stage 1. Empty unless the lint config carries an
     "exceptions" block with a "unit" key; empty means the harvest never runs. }

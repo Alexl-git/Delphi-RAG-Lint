@@ -344,8 +344,12 @@ begin
 
     // In .dpr/.dpk uses but not in .dproj DCCReference -> typically compiles
     // via search path, but IDE-managed dependency tracking misses it.
+    var WithPath: TArray<string>:= if NoDproj then nil else UnitsWithPath(ProgramPath);
     if not NoDproj then for Pair in UsesSet do
     begin
+      { 2.18: the IDE writes a DCCReference only for a unit with `in '...'`; one without it is no gap in the .dproj (ORM3: a copy of
+        EExtraExceptionInfo of EurekaLog lies beside the project) }
+      if not MatchText(Pair.Value, WithPath) then Continue;
       if not (DCCSet.ContainsKey(Pair.Key)
               or StemSatisfies(NormUnit(Pair.Value), DCCStemSet)) then
       begin

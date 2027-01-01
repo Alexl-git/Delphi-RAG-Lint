@@ -1969,6 +1969,10 @@ Example MCP client config (Claude Desktop / Cursor style):
 
 ---
 
+**Only compound bodies (2.18).** `"params": { "missing-begin-end": { "bodies": "compound" } }` reports only a body that is itself an `if`, a
+loop, a `with`, a `try` or a `case`; `if A then Exit;` is accepted. Default `all`. `lint --fix` follows the setting. `rules --json` lists
+a setting with fixed values with `"values"` in its `params` entry.
+
 **Opposite style rules (2.5).** `missing-begin-end` and `redundant-begin-end` (both off since 2.11) ask for opposite
 spellings of a one-statement body. In one run they never both fire: while `missing-begin-end` is enabled,
 `redundant-begin-end` stands down, so with every rule on the bracketed body is the clean spelling. `rules --json`

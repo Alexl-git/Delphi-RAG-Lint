@@ -118,6 +118,7 @@ type
     FSrc     : TBytes;
     FFile    : string;
     FWanted  : TFunc<string, Boolean>;
+    FAbove   : TFunc<Integer, Boolean>; { a line: every caller of its routine rolls back }
     FFindings: TList<TLintFinding>;
     FWith    : TList<string>;
     FPosted  : TDictionary<string, Integer>;  { receiver -> routines that Post / Cancel it as a field / global (root not their own parameter or local) }
@@ -478,6 +479,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckTransactions(AFacts: TDsFacts);
+    function JoinsOpenTransaction(const AStart: TTSNode): Boolean;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -513,6 +515,7 @@ type
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The parsed source bytes (UTF-8) the tree was built from.</param>
     /// <param name="AWanted">Tells whether the run reports a rule id; a rule that is not wanted is not computed.</param>
+    /// <param name="ARolledBackAbove">True for a line when every caller of its routine rolls back; nil = not known.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.DsCheckFile (DRagLint.V151.DS.Support.pas)</para>
@@ -526,7 +529,7 @@ type
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    constructor Create(const AFile: string; const ASrc: TBytes; const AWanted: TFunc<string, Boolean>);
+    constructor Create(const AFile: string; const ASrc: TBytes; const AWanted: TFunc<string, Boolean>; const ARolledBackAbove: TFunc<Integer, Boolean>);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Reads: FPostedAny, FPosted, FDecl, FWith, FFindings</para>
@@ -561,6 +564,7 @@ type
 /// <summary>Runs the DS rules on one file through the shared parse cache.</summary>
 /// <param name="AFile">Absolute path of the .pas.</param>
 /// <param name="AWanted">Which rule ids to compute.</param>
+/// <param name="ARolledBackAbove">True for a line when every caller of its routine rolls back; nil = not known.</param>
 /// <returns>The findings; nil when the file cannot be parsed.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -573,13 +577,14 @@ type
 /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DsCheckFile(const AFile: string; const AWanted: TFunc<string, Boolean>): TArray<TLintFinding>;
+function DsCheckFile(const AFile: string; const AWanted: TFunc<string, Boolean>; const ARolledBackAbove: TFunc<Integer, Boolean>): TArray<TLintFinding>;
 
 implementation
 
 uses
   DRagLint.Core.Encoding,
   System.Classes
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   ;
 
@@ -704,12 +709,13 @@ end;
 
 { TDsAnalysis }
 
-constructor TDsAnalysis.Create(const AFile: string; const ASrc: TBytes; const AWanted: TFunc<string, Boolean>);
+constructor TDsAnalysis.Create(const AFile: string; const ASrc: TBytes; const AWanted: TFunc<string, Boolean>; const ARolledBackAbove: TFunc<Integer, Boolean>);
 begin
   inherited Create;
   FFile    := AFile;
   FSrc     := ASrc;
   FWanted  := AWanted;
+  FAbove   := ARolledBackAbove;
   FFindings:= TList<TLintFinding>.Create;
   FWith    := TList<string>.Create;
   FPosted  := TDictionary<string, Integer>.Create;
@@ -1134,6 +1140,19 @@ begin
   end;
 end;
 
+{ 2.18: `if not Conn.InTransaction then Conn.StartTransaction`: the routine works in the transaction of its caller when there is one. }
+function TDsAnalysis.JoinsOpenTransaction(const AStart: TTSNode): Boolean;
+begin
+  Result:= False;
+  var Asks: TRegEx:= TRegEx.Create('^\(?\s*not\b[^;]*\bintransaction\b', [roIgnoreCase]);
+  var Up: TTSNode:= AStart.Parent;
+  while not Up.IsNull and (Up.NodeType <> 'defProc') do
+  begin
+    if (Up.NodeType = 'if') and Asks.IsMatch(Txt(Up.ChildByField('condition'))) then Exit(True);
+    Up:= Up.Parent;
+  end;
+end;
+
 { transaction-without-rollback for one routine's facts: a start that is committed later, a try ... except
   at or after the start (the error is caught), and no Rollback on that connection anywhere. }
 procedure TDsAnalysis.CheckTransactions(AFacts: TDsFacts);
@@ -1157,6 +1176,7 @@ begin
     if (not Wrote) or (not Handled) then Continue;
     for R in AFacts.Calls do
       if InSet(R.Meth, ROLLBACK_METHODS) and RelatedRecv(R.Recv, C.Recv) then Done:= True;
+    if not Done and Assigned(FAbove) and JoinsOpenTransaction(C.Node) then Done:= FAbove(Integer(C.Node.StartPoint.Row) + 1);
     if not Done then
       Emit(C.Node, RULE_TRANS, Format('Transaction started with %s.%s is committed but never rolled back -- an exception leaves it open; call Rollback in an except or finally part', [C.Recv, C.Meth]));
   end;
@@ -1288,7 +1308,7 @@ begin
   Result:= FFindings.ToArray;
 end;
 
-function DsCheckFile(const AFile: string; const AWanted: TFunc<string, Boolean>): TArray<TLintFinding>;
+function DsCheckFile(const AFile: string; const AWanted: TFunc<string, Boolean>; const ARolledBackAbove: TFunc<Integer, Boolean>): TArray<TLintFinding>;
 var
   PF : TParsedFile;
   Run: TDsAnalysis;
@@ -1296,7 +1316,7 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
-  Run:= TDsAnalysis.Create(AFile, PF.Src, AWanted);
+  Run:= TDsAnalysis.Create(AFile, PF.Src, AWanted, ARolledBackAbove);
   try
     Result:= Run.Run(PF.Tree.RootNode);
   finally

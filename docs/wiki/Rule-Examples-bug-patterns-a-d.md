@@ -1660,7 +1660,7 @@ end;
 
 ## constant-index-out-of-range
 
-Literal index outside the declared array bounds (or S\[0] on a 1-based string) -- range error or memory overrun
+Index outside the declared array bounds or behind the last element (A\[Length(A)]), or S\[0] on a 1-based string -- range error or memory overrun
 
 The array ends at 6. The program reads the memory behind it: another variable, or an access violation.
 

@@ -10,11 +10,12 @@ between the two rules is data, not only a title:
 * The superseded rule still fires alone where the superseding rule is silent (for example on a site the superseding
   rule skips) or is not running (`lint --rule <superseded id>`).
 
-## Today's pair
+## Today's pairs
 
 | superseded | superseded by | why |
 |---|---|---|
 | `public-writable-field` (OFF by default) | `public-field` | `public-field` names the writable field itself; running both put two rows on every public class field |
+| `with-hides-outer-symbol` | `self-assignment` | since 2.18, `lint-all` only: when `Name := FName` in `with Dest as TMe do` copies nothing and every hidden name is a side of such an assignment, "copies nothing" says it all. A block that hides one more name keeps both findings. `rules --json` has no `superseded_by` here: the rule as a whole is not replaced |
 
 Before 2.4 an all-rules run (`--enable` with every OFF rule) reported `public-writable-field` beside every
 `public-field` finding, and a `dl:ok public-field` marker did not answer for it.

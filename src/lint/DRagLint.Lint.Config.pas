@@ -58,6 +58,10 @@ const
   KEY_PROFILE = 'profile';
   /// <summary>missing-begin-end parameter: true accepts a body on the same line as its then / else / do.</summary>
   PARAM_ALLOW_SAME_LINE = 'allow-same-line';
+  /// <summary>missing-begin-end parameter: which bodies are reported, 'all' (default) or 'compound'.</summary>
+  PARAM_BODIES = 'bodies';
+  /// <summary>The bodies value that reports only a body that is itself a compound statement: if, for, while, repeat, with, try, case.</summary>
+  BODIES_COMPOUND = 'compound';
   /// <summary>nil-comparison parameter: 'assigned' (default, the rule fires) or 'equals' (X = nil is the house style).</summary>
   PARAM_PREFER = 'prefer';
   /// <summary>The nil-comparison prefer value that accepts X = nil / X &lt;&gt; nil.</summary>
@@ -68,6 +72,25 @@ const
   RULE_NIL_COMPARISON = 'nil-comparison';
   /// <summary>Rule id of the opt-in missing-begin-end style rule (ShouldKeep lets it win over redundant-begin-end).</summary>
   RULE_MISSING_BEGIN_END = 'missing-begin-end';
+
+type
+  /// <summary>A parameter under "params" that takes one of a few fixed values.</summary>
+  TValueParam = record
+    RuleId: string;
+    Name  : string;
+    /// <summary>The accepted values, separated by commas.</summary>
+    Values: string;
+    /// <summary>The value that counts when no config sets one.</summary>
+    Preset: string;
+  end;
+
+const
+  /// <summary>The parameters with fixed values: checked on load, listed by the catalog (rules --json, explain) and
+  /// written by the settings page.</summary>
+  VALUE_PARAMS: array[0..2] of TValueParam = (
+    (RuleId: RULE_MISSING_BEGIN_END; Name: PARAM_BODIES; Values: 'all,' + BODIES_COMPOUND; Preset: 'all'),
+    (RuleId: RULE_MISSING_BEGIN_END; Name: PARAM_ALLOW_SAME_LINE; Values: 'true,false'; Preset: 'false'),
+    (RuleId: RULE_NIL_COMPARISON; Name: PARAM_PREFER; Values: PREFER_ASSIGNED + ',' + PREFER_EQUALS; Preset: PREFER_ASSIGNED));
 
 type
   /// <summary>Raised by TLintConfig.Load when a config key is present but malformed
@@ -321,7 +344,7 @@ type
     /// </remarks>
     procedure ApplyV152Keys(const AObj: TJSONObject);
     { 2.3 HOUSEPROF23: stores every scalar of params -> rule -> name for RuleParam and checks the values of
-      missing-begin-end.allow-same-line (true / false) and nil-comparison.prefer (assigned / equals). }
+      VALUE_PARAMS. }
     procedure ApplyRuleParams(const AParams: TJSONObject);
     /// <summary>Parses the "disallowed" block into DisallowedMethods / Types / Names /
     /// DfmProperties.</summary>
@@ -818,6 +841,11 @@ type
     /// <remarks>2.3 HOUSEPROF23. Stored among the string options under 'param:&lt;rule&gt;:&lt;name&gt;'; a
     /// profile sets it the same way, so the later write wins.</remarks>
     function RuleParam(const ARuleId, AName, ADefault: string): string;
+    /// <summary>Sets a rule parameter in memory; RuleParam reads it back.</summary>
+    /// <param name="ARuleId">The rule id.</param>
+    /// <param name="AName">The parameter name.</param>
+    /// <param name="AValue">The value as text; not checked here.</param>
+    procedure SetRuleParam(const ARuleId, AName, AValue: string);
     /// <summary>Applies one built-in house-style profile from a profiles file to this config.</summary>
     /// <param name="AFile">The profiles file (rules\house-profiles.json); a missing file applies nothing.</param>
     /// <param name="AProfile">The profile name, case-insensitive.</param>
@@ -1853,6 +1881,11 @@ begin
   Result:= StringOption('param:' + ARuleId + ':' + AName, ADefault);
 end;
 
+procedure TLintConfig.SetRuleParam(const ARuleId, AName, AValue: string);
+begin
+  SetStringOption('param:' + ARuleId + ':' + AName, AValue);
+end;
+
 procedure TLintConfig.ApplyRuleParams(const AParams: TJSONObject);
 begin
   for var RulePair: TJSONPair in AParams do
@@ -1864,14 +1897,11 @@ begin
       if (P.JsonValue is TJSONObject) or (P.JsonValue is TJSONArray) then Continue;
       var Name: string:= P.JsonString.Value;
       var Value: string:= LowerCase(Trim(P.JsonValue.Value));
-      if SameText(RuleId, RULE_MISSING_BEGIN_END) and SameText(Name, PARAM_ALLOW_SAME_LINE)
-         and not MatchText(Value, ['true', 'false']) then
-        raise ELintConfigError.CreateFmt('config: params.%s.%s must be true or false, not "%s"', [RuleId, Name, Value]);
-      if SameText(RuleId, RULE_NIL_COMPARISON) and SameText(Name, PARAM_PREFER)
-         and not MatchText(Value, [PREFER_ASSIGNED, PREFER_EQUALS]) then
-        raise ELintConfigError.CreateFmt('config: params.%s.%s must be %s or %s, not "%s"',
-          [RuleId, Name, PREFER_ASSIGNED, PREFER_EQUALS, Value]);
-      SetStringOption('param:' + RuleId + ':' + Name, Value);
+      for var Known: TValueParam in VALUE_PARAMS do
+        if SameText(RuleId, Known.RuleId) and SameText(Name, Known.Name) and not MatchText(Value, Known.Values.Split([','])) then
+          raise ELintConfigError.CreateFmt('config: params.%s.%s must be %s, not "%s"',
+            [RuleId, Name, Known.Values.Replace(',', ' or '), Value]);
+      SetRuleParam(RuleId, Name, Value);
     end;
   end;
 end;
