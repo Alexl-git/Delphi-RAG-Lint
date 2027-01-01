@@ -425,7 +425,7 @@ begin
   var LNext: Integer:= 0;
   for var LSpec: TMatch in TRegEx.Matches(AFormat, '%(?:%|(?:(\d+):)?-?\d*(?:\.\d+)?([a-z]))', [roIgnoreCase]) do
   begin
-    if LSpec.Value = '%%' then Continue;
+    if LSpec.Groups.Count = 1 then Continue; { %% takes no value and has no groups }
     if LSpec.Groups[1].Value <> '' then LNext:= StrToInt(LSpec.Groups[1].Value);
     var LValue: string:= if LNext < Length(AValues) then AValues[LNext] else '';
     Inc(LNext);
