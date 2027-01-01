@@ -82,7 +82,8 @@ builder. The text is a literal; since 2.18 also a constant or a `resourcestring`
 Not found: `100%sure` with a text as its argument, because `%s` is a valid conversion there. The number and the types of the arguments are checked by
 `format-argument-count` and `format-specifier-type-mismatch`.
 
-SAMPLE_LINE
+Measured with 2.18: 3 hits in the indexes of 22 code bases, all read, all true: a humidity shown without its percent sign, a percent value in an edit control,
+and a window title that loses its closing bracket (`'(Zoom: %d%)'`). All three cut without an error. With fewer than 20 hits there is no sample, so the rule stays OFF.
 
 ## credential-compared-to-literal
 
@@ -125,6 +126,6 @@ than 20 hits there is no sample, so the rule stays OFF.
 |---|---|---|---|---|
 | `regex-class-suspicious-range` | not sampled | - | - | OFF (owner ruling) |
 | `epsilon-too-small` | not sampled | - | - | OFF (owner ruling) |
-| `format-specifier-invalid` | 0 in 7 corpora | 0 | - | OFF |
+| `format-specifier-invalid` | 3 in 22 code bases | 3 | 3 | OFF (under 20 sites) |
 | `credential-compared-to-literal` | 0 real sites | 0 | - | OFF |
 | `screen-cursor-not-restored` | 17 | 2 | 2 | OFF (under 20 sites) |
