@@ -1156,8 +1156,8 @@
     "version": "2.14.0"
   },
   "features/rebuild-library-index.md": {
-    "hash": "f25ef33507fcd4e9b86aeecb906befd6473315c02e290d68b7264b28268fae88",
-    "version": "2.14.0"
+    "hash": "29ce91d3406870af95f7dc25e365f6be6afa187c9b95f91593f251cb7512e7cd",
+    "version": "2.18.0"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
     "hash": "a9775bd955582729bd5c49fe59553639352c7a579a2f5c6032b571992f9f059c",

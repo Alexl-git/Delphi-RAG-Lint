@@ -6,7 +6,7 @@ The library index holds the RTL, VCL and third-party sources. Project indexes ar
 
 The folders are the Library (Search) and Browsing paths of the Delphi registry key. `$(BDS)`, `$(BDSLIB)` (`lib` under the Studio folder), `$(BDSCOMMONDIR)`, `$(Platform)`, `$(Config)` and the IDE Environment Variables are expanded. An entry with an unknown macro is skipped. A folder that is listed in two spellings is read once.
 
-Before 2.20 `$(BDSLIB)` was not expanded, so entries such as `$(BDSLIB)\$(Platform)\release` were left out (measured on one machine: COUNTTEXT). To get these files, rebuild the library index once for each platform after the update to 2.20; this is the same rebuild that 2.20 asks for anyway.
+Before 2.20 `$(BDSLIB)` was not expanded, so entries such as `$(BDSLIB)\$(Platform)\release` were left out (measured on one machine: 134 more files for Win32 and 97 for Win64, nearly all of them form files; some are copies of form files that the source folders hold too). To get these files, rebuild the library index once for each platform after the update to 2.20; this is the same rebuild that 2.20 asks for anyway.
 
 ## In RAD Studio
 
