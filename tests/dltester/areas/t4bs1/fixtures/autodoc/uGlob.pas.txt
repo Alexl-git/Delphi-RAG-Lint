@@ -3,12 +3,12 @@ unit uGlob;
 interface
 
 const
-  CDocOnly = 1;
-  CBraceOnly = 2;
-  CDirective = 3;
-  CInString = 4;
+  CDocOnly = 10;
+  CBraceOnly = 25;
+  CDirective = 30;
+  CInString = 47;
   CBound = 5;
-  CAfterUrl = 6;
+  CAfterUrl = 61;
 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->

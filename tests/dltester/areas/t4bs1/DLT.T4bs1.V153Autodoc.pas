@@ -190,6 +190,9 @@ begin
   var Src: string:= FFx.P('glob');
   var Db: string:= FFx.P('glob.sqlite');
   FFx.Put('glob\uGlob.pas', FixText('uGlob.pas.txt'));
+  { since 2.18 the rule judges the implementation part only (the constants stand in the interface part) and keeps a list of numbers
+    whole (so their values do not follow one another) }
+  FFx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
   Quiet(['index', Src, '--db', Db]);
   var G: string:= Spawn(['lint-all', '--db', Db, '--rule', 'unused-global', '--quiet']);
   for var N: string in ['CDocOnly', 'CBraceOnly'] do
