@@ -46,6 +46,8 @@ uses
 const
   LIMIT_MS = 600_000;
   EXIT_RED = 1;
+  CLEANER_MS = 40_000;
+  SLICE_MS = 200;
   RED_CATEGORY = 'hygplant';
   GREEN_CATEGORY = 'v1691reparse';
   PLANT_WORK = 'DLTESTER_PLANT_WORK';
@@ -123,6 +125,9 @@ procedure TDLTDlbatteryWorkFoldersTest.GreenRunLeavesNothing;
 begin
   var R: TDLProcResult:= Run(RED_CATEGORY + ',' + GREEN_CATEGORY, [PLANT_WORK]);
   Assert.AreEqual(0, R.ExitCode, R.Both);
+  { what the tester itself held open goes right after its end, by its exit cleaner }
+  var Until_: UInt64:= GetTickCount64 + CLEANER_MS;
+  while (Length(Folders('tmp', '*') + Folders('base', '*')) > 0) and (GetTickCount64 < Until_) do Sleep(SLICE_MS);
   Assert.AreEqual('', string.Join(' ', Folders('tmp', '*') + Folders('base', '*')), R.Both);
 end;
 

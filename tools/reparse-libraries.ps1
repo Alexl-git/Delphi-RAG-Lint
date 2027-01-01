@@ -92,6 +92,14 @@
         SUMMARY line is `REPARSE FAILED: <step>=<exit>[, ...]`.
     -ShowSections prints section -> platform -> how it was decided, and exits (read-only).
 
+  -PruneBackups (2.19): no re-parse; deletes the old library backups (library-Win32 / Win64 *.sqlite.before-*) except the
+  newest pair, about 9 GB for each older pair. The folder is that of the live libraries, or -LibraryDir.
+    pwsh -File tools\reparse-libraries.ps1 -PruneBackups -DryRun                     lists KEEP and DELETE, deletes nothing
+    pwsh -File tools\reparse-libraries.ps1 -PruneBackups -ReleaseCheck <report>      deletes, when the report is green
+  Green = the last line of the report is `REPARSE ACCEPTANCE: PASS` (tools\reparse_acceptance.ps1 -Out) or `RENEW DONE`, and
+  the report is newer than the newest backup. Otherwise exit 6 and nothing is deleted. Exit 1 = a file is held open and stays.
+  A re-parse itself never deletes a backup; its SUMMARY.txt says how much the older ones take.
+
   -Platforms takes a comma list (win32,win64,d5). Both forms work: from a pwsh prompt
     & tools\reparse-libraries.ps1 -Platforms win32,win64 -OutDir <dir>
   and through -File (one comma string, split inside the script):
@@ -120,6 +128,9 @@ param(
   [switch]$Fresh,
   [switch]$ResumeFresh,
 [string]$OldCopyDir = '',
+  [switch]$PruneBackups,
+  [string]$ReleaseCheck = '',     # with -PruneBackups: the report that must be green
+  [string]$LibraryDir = '',       # with -PruneBackups: the folder of the libraries; '' = ask the engine
 
   [switch]$DryRun,
   [switch]$Status
@@ -133,14 +144,31 @@ if ($Engine -eq '') {
   # A re-parse with a grammar DLL that is not HEAD's is hours of silently wrong facts, and
   # `info` still says current (2026-11-10, DFM v1.1 under a v1.2.0 HEAD). Only the deployed
   # engine dir is checked; an explicit -Engine is the caller's own pinned copy.
-  & pwsh -NoProfile -File (Join-Path $PSScriptRoot '..\build\check-thirdparty-head.ps1') -Root (Join-Path $PSScriptRoot '..')
-  if ($LASTEXITCODE -ne 0) { throw "third_party DLLs differ from git HEAD -- fix before a re-parse (see above)" }
+  if (-not $PruneBackups) { & pwsh -NoProfile -File (Join-Path $PSScriptRoot '..\build\check-thirdparty-head.ps1') -Root (Join-Path $PSScriptRoot '..') }
+  if (-not $PruneBackups -and $LASTEXITCODE -ne 0) { throw "third_party DLLs differ from git HEAD -- fix before a re-parse (see above)" }
 }
 $Summary = Join-Path $OutDir 'SUMMARY.txt'
+. (Join-Path $PSScriptRoot 'reparse-prune-backups.ps1')
+
+# The folder of the platform libraries; '' when the engine names none.
+function Get-LibraryDir {
+  foreach ($plat in @($Platforms | Where-Object { $_ -ne 'd5' })) {
+    $paths = (& $Engine resolve-dbs --platform $plat --json 2>$null) -join '' | ConvertFrom-Json
+    $db = @($paths | Where-Object { $_ -match '\\library-[^\\]+\.sqlite$' }) | Select-Object -Last 1
+    if ($db) { return (Split-Path -Parent $db) }
+  }
+  return ''
+}
 
 if ($Status) {
   if (Test-Path $Summary) { Get-Content $Summary } else { "no run found in $OutDir" }
   exit 0
+}
+
+if ($PruneBackups) {
+  if ($LibraryDir -eq '') { $LibraryDir = Get-LibraryDir }
+  if ($LibraryDir -eq '' -or -not [IO.Directory]::Exists($LibraryDir)) { Write-Host "PRUNE REFUSED: no library folder '$LibraryDir'"; exit 2 }
+  exit (Invoke-PruneBackups $LibraryDir $ReleaseCheck $DryRun)
 }
 
 function Format-Span([double]$Seconds) {
@@ -636,6 +664,10 @@ if ($failed.Count -gt 0) {
   Write-Host "REPARSE FAILED: $($failed -join ', ')"
   exit 1
 }
+try {
+  $old = (Get-LibraryBackupPlan (Get-LibraryDir)).Delete
+  if ($old.Count -gt 0) { $Notes.Add(('BACKUPS {0} older library backup file(s), {1:N1} GB: after a green release check run -PruneBackups -ReleaseCheck <report>' -f $old.Count, (($old | Measure-Object Length -Sum).Sum / 1GB))) }
+} catch { $Notes.Add("BACKUPS not looked at: $($_.Exception.Message)") }   # the re-parse is done, whatever this says
 Write-Summary 'done' 'REPARSE DONE'
 Write-Host 'REPARSE DONE'
 exit 0

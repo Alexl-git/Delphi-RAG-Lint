@@ -15,7 +15,8 @@ for %%A in (%*) do if /I "%%~A"=="--no-build" goto run
 "%EXE%" is-current >nul 2>&1
 if not errorlevel 1 goto run
 :build
-set LOG=%TEMP%\build_dlbattery_%RANDOM%%RANDOM%.log
+rem beside the sources (git ignores *.log), not in TEMP: that can be the user temp folder
+set LOG=%~dp0dltester\battery\build_dlbattery_%RANDOM%%RANDOM%.log
 if defined DL_BUILD_GATE goto gated
 call "%BUILD%" > "%LOG%" 2>&1
 goto built

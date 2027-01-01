@@ -157,6 +157,8 @@ type
     procedure ListReds;
     procedure StopHere(pRunning: TList<TDLBShard>);
     function Verdict: Integer;
+    function OwnWork: Boolean;
+    procedure DeleteWork(const pDir: string; pTries: Integer);
     function CleanUp(pExit: Integer): Integer;
   public
     /// <summary>A run with pOpt.</summary>
@@ -246,6 +248,8 @@ const
   LISTING_LIMIT_MS = 300_000;
   MS_PER_SEC = 1000;
   TAIL_LINES = 15;
+  { the folder of a green area: the other areas wait meanwhile }
+  GREEN_DELETE_TRIES = 3;
   PARITY_SHARD = 'parity';
   { Tests that measure seconds: this shard runs when no other one does. }
   TIMING_SHARD = 'timing';
@@ -578,6 +582,14 @@ begin
   Say('NOTE: DRAGLINT_OLD_EXE unset: using ' + TDLPaths.FrozenEngine);
 end;
 
+{ For a folder that no other run, also no dead one with this process id, can have. }
+function UniqueTag: string;
+const
+  TAG_LENGTH = 8;
+begin
+  Result:= TGUID.NewGuid.ToString.Substring(1, TAG_LENGTH);
+end;
+
 procedure TDLBTesterRun.PrepareEvidence;
 begin
   if not FP4 then Exit;
@@ -586,8 +598,7 @@ begin
   if TFile.Exists(FP4File) then FP4Given:= FP4File;
   if (FP4File = '') or (FP4Given <> '') then
   begin
-    FP4Dir:= TPath.Combine(TPath.GetTempPath, Format('dltester-exe-%d', [GetCurrentProcessId]));
-    if TDirectory.Exists(FP4Dir) then TDirectory.Delete(FP4Dir, True); { left by a dead run that had this process id }
+    FP4Dir:= TPath.Combine(TPath.GetTempPath, Format('dltester-exe-%d-%s', [GetCurrentProcessId, UniqueTag]));
     TDirectory.CreateDirectory(FP4Dir);
     FP4File:= TPath.Combine(FP4Dir, 'results.tsv');
   end;
@@ -821,13 +832,30 @@ begin
   Say(Format('DLTESTER %s shard=%s tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, pShard.Name, pShard.Tests, pShard.Pass, pShard.Fail,
     TDLBReport.N1(pShard.Seconds), pShard.Skip]));
   for var L: string in Err.Replace(#13, '').Split([#10]) do
-    if L.StartsWith(FOpt.Tester + ERROR_MARK) then Say('[FAIL] ' + L);
+    if L.StartsWith(FOpt.Tester + ERROR_MARK) then Say('[FAIL] ' + L)
+    else if L.StartsWith(DLT_KEPT_NOTE) then Say('  ' + L);
   if (pShard.Fail > 0) or (pShard.ExitCode <> '0') then
   begin
     pShard.State:= STATE_FAIL;
     Say(Format('FAIL: shard ''%s'' (exit=%s fail=%d)', [pShard.Name, pShard.ExitCode, pShard.Fail]));
   end
-  else pShard.State:= if pShard.Pass > 0 then STATE_PASS else STATE_SKIP;
+  else
+  begin
+    pShard.State:= if pShard.Pass > 0 then STATE_PASS else STATE_SKIP;
+    if OwnWork then DeleteWork(pShard.Dir, GREEN_DELETE_TRIES); { not at the end of the run: hours later }
+  end;
+end;
+
+{ The work folder is ours to delete: nobody named it and nobody asked to keep it. }
+function TDLBTesterRun.OwnWork: Boolean;
+begin
+  Result:= (FOpt.WorkDir = '') and (GetEnvironmentVariable('DL_KEEP_WORKDIR') <> '1');
+end;
+
+{ A folder that cannot be deleted is named; it changes no result. }
+procedure TDLBTesterRun.DeleteWork(const pDir: string; pTries: Integer);
+begin
+  if not TDLTemp.DeleteTree(pDir, pTries) then Say(Format('  (left behind: %s -- %s)', [pDir, TDLTemp.Remnant(pDir)]));
 end;
 
 { The timing tests measure seconds, and so does what the plan calls alone; parity judges what every other shard wrote. }
@@ -1031,13 +1059,15 @@ end;
 function TDLBTesterRun.CleanUp(pExit: Integer): Integer;
 begin
   Result:= pExit;
-  var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine'), TPath.Combine(FWork, SHARED_FOLDER)];
-  if (FOpt.WorkDir = '') and (GetEnvironmentVariable('DL_KEEP_WORKDIR') <> '1') then Gone:= [FWork];
+  var Green: Boolean:= (pExit = EXIT_GREEN) or (pExit = DLB_EXIT_SKIP) or TDLBChild.Closed;
+  { of a red run the folders of its red areas stay, without what can be made again }
+  var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine'), TPath.Combine(FWork, SHARED_FOLDER), TPath.Combine(FWork, 'rule-cache')];
+  if OwnWork and Green then Gone:= [FWork];
+  if OwnWork and not Green then Say('  work folders of the red areas: ' + FWork);
   if FP4Dir <> '' then
     if (pExit = EXIT_GREEN) or TDLBChild.Closed then Gone:= Gone + [FP4Dir]
     else Say('  results and failures.log of this run: ' + FP4Dir);
-  for var D: string in Gone do
-    if not TDLTemp.DeleteTree(D) then Say(Format('  (left behind: %s -- %s)', [D, TDLTemp.Remnant(D)]));
+  for var D: string in Gone do DeleteWork(D, DLT_DELETE_TRIES);
 end;
 
 function TDLBTesterRun.Execute: Integer;
@@ -1057,7 +1087,7 @@ begin
   if GetEnvironmentVariable('DRAGLINT_LAYOUT') = '' then SetEnv('DRAGLINT_LAYOUT', 'v1');
   FWork:= FOpt.WorkDir;
   if FWork = '' then
-    FWork:= TPath.Combine(TPath.GetTempPath, Format('dltester-run-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));  // dl:ok magic-literal@502c -- REVIEWED 2026-12-24 PSINFRA26: 8 GUID characters make the temp folder name unique and short
+    FWork:= TPath.Combine(TPath.GetTempPath, Format('dltester-run-%d-%s', [GetCurrentProcessId, UniqueTag]));
   TDirectory.CreateDirectory(FWork);
   Result:= EXIT_FATAL;
   var ELog: TDLBELog:= TDLBELog.Create(TDLBELog.DefaultRoot);

@@ -68,6 +68,7 @@ uses
   Winapi.Windows,
   DLT.Process,
   DLT.Paths,
+  DLT.Temp,
   DLT.WorkDir,
   DLT.T4f.Common,
   DLT.T3s1.Common,
@@ -533,7 +534,7 @@ begin
       S.Free;
     end;
   end;
-  if TDirectory.Exists(pWorkDir) then TDLWorkDir.Drop(pWorkDir);  // the runner's last step: the run folder goes (G3 of the guard twin reads its absence)
+  TDLTemp.DeleteTree(pWorkDir);  // the runner's last step: the run folder goes (G3 of the guard twin reads its absence)
   var Failed: string;
   var NFail: Integer:= pRec.Failures(Failed);
   Result.Code:= (if NFail > 0 then 1 else 0);
