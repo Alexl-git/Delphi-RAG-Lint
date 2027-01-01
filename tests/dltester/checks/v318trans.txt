@@ -1,6 +1,9 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV318CommandTest.DamagedLanguageFile
+TDLV318CommandTest.FailedWriteKeepsTheFile
+TDLV318CommandTest.HandWorkStays
+TDLV318CommandTest.LanguageFileInACodePage
 TDLV318CommandTest.NoPassword
 TDLV318CommandTest.OnlyOpen
 TDLV318CommandTest.PreviewThenApply

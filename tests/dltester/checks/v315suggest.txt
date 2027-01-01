@@ -35,6 +35,7 @@ TDLV318DomainCommandTest.A1_Select
 TDLV318DomainCommandTest.P1_Plan
 TDLV318DomainCommandTest.P2_OfferedOnly
 TDLV318DomainCommandTest.U1_Undo
+TDLV318DomainCommandTest.W1_FailsMidway
 TDLV318DomainRuleTest.R1_Agree
 TDLV318DomainRuleTest.R2_DoNotAgree
 TDLV318DomainRuleTest.R3_SingleValue

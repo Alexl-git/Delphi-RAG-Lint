@@ -66,6 +66,8 @@ type
     [Test] procedure P2_OfferedOnly;
     /// <summary>--undo gives the run back; suggest-by-name --undo does not take it.</summary>
     [Test] procedure U1_Undo;
+    /// <summary>A run that fails at a later value, and an undo that does, write nothing at all; without the fault the same run writes.</summary>
+    [Test] procedure W1_FailsMidway;
   end;
 
 implementation
@@ -375,6 +377,32 @@ begin
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(VR.StdOut, 'taken back: NEWTAB|V|DISPLAY_FORMAT "hh:nn"');
   Assert.AreEqual(VStart, Dump);
+end;
+
+procedure TDLV318DomainCommandTest.W1_FailsMidway;
+const
+  PLANT = 'CREATE TRIGGER "TR_PLANTED" BEFORE UPDATE ON "DL_FIELDS_INFO" WHEN NEW."ALIGNMENT" IS NOT OLD."ALIGNMENT" BEGIN SELECT ' +
+    'RAISE(ABORT, ''planted fault''); END';
+  TAKE_OUT = 'DROP TRIGGER "TR_PLANTED"';
+var
+  VBefore: string;
+  VR: TDLRunResult;
+begin
+  Exec(PLANT);
+  VBefore := Dump;
+  VR := Select('all');
+  Assert.AreEqual<Integer>(1, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, 'planted fault');
+  Assert.AreEqual(VBefore, Dump, 'the values before the fault');
+  Exec(TAKE_OUT);
+  VR := Select('all');
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.AreEqual(HOUR, Value('SELECT "DISPLAY_FORMAT"' + NEW_ROW), 'control: a value written before the fault');
+  Exec(PLANT);
+  VBefore := Dump;
+  VR := Run(['--undo']);
+  Assert.AreEqual<Integer>(1, VR.ExitCode, VR.Both);
+  Assert.AreEqual(VBefore, Dump, 'undo');
 end;
 
 initialization

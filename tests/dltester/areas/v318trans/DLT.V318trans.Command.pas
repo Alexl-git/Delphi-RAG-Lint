@@ -46,6 +46,13 @@ type
     [Test] procedure Refusals;
     /// <summary>A damaged language file is named with its line and stays as it is.</summary>
     [Test] procedure DamagedLanguageFile;
+    /// <summary>An import that fails when it replaces the language file leaves every byte of it, and no half file beside it; the same
+    /// import runs when the file can be written again.</summary>
+    [Test] procedure FailedWriteKeepsTheFile;
+    /// <summary>What a person wrote into the language file comes back as it was: a remark with letters outside ASCII, the line ends.</summary>
+    [Test] procedure HandWorkStays;
+    /// <summary>A language file that an editor saved in a code page of Windows is refused; its letters are not written back as lost ones.</summary>
+    [Test] procedure LanguageFileInACodePage;
   end;
 
 implementation
@@ -277,6 +284,49 @@ begin
   TFile.WriteAllText(Kept, DAMAGED, TEncoding.ASCII);
   Assert.Contains(Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--apply'], 1).StdErr, 'line 1');
   Assert.AreEqual(DAMAGED, TFile.ReadAllText(Kept));
+end;
+
+procedure TDLV318CommandTest.FailedWriteKeepsTheFile;
+begin
+  Translate;
+  Export;
+  Fill(CAPTION_KEY, '&Speichern');
+  var Before: TBytes:= TFile.ReadAllBytes(Kept);
+  TFile.SetAttributes(Kept, [TFileAttribute.faReadOnly]);
+  try
+    Assert.Contains(Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--apply'], 1).StdErr, 'ERROR: import-texts');
+    Assert.AreEqual(Before, TFile.ReadAllBytes(Kept));
+    Assert.AreEqual<Integer>(0, Length(TDirectory.GetFiles(P('_DL-REPO'), '*.tmp')), 'a half file stays');
+  finally
+    TFile.SetAttributes(Kept, [TFileAttribute.faNormal]);
+  end;
+  Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--apply'], 0);
+  Assert.Contains(TFile.ReadAllText(Kept, TEncoding.UTF8), 'msgstr "&Speichern"', 'control: the same import writes');
+end;
+
+procedure TDLV318CommandTest.HandWorkStays;
+const
+  PLACE = '#. TFormA > btnSave'; { a remark of a person stands before the one of the program, as in every PO file }
+  REMARK = '# gepr'#$FC'ft: '#$416#$D83D#$DE00;
+begin
+  Translate;
+  TFile.WriteAllBytes(Kept, TEncoding.UTF8.GetBytes(TFile.ReadAllText(Kept, TEncoding.UTF8).Replace(PLACE, REMARK + #10 + PLACE).Replace(#10, #13#10)));
+  var Before: string:= TFile.ReadAllText(Kept, TEncoding.UTF8);
+  Export;
+  Fill(CAPTION_KEY, '&Speichern');
+  Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--apply'], 0);
+  Assert.AreEqual(Before.Replace('&Sichern', '&Speichern'), TFile.ReadAllText(Kept, TEncoding.UTF8));
+end;
+
+procedure TDLV318CommandTest.LanguageFileInACodePage;
+begin
+  Translate;
+  Export;
+  Fill('res:uA/SCount', '%1:d von %0:s');
+  var Ansi: TBytes:= TEncoding.ANSI.GetBytes(TFile.ReadAllText(Kept, TEncoding.UTF8).Replace('Auftrag', 'Auftr'#$E4'ge'));
+  TFile.WriteAllBytes(Kept, Ansi);
+  Assert.Contains(Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--apply'], 1).StdErr, 'ERROR: import-texts');
+  Assert.AreEqual(Ansi, TFile.ReadAllBytes(Kept));
 end;
 
 initialization

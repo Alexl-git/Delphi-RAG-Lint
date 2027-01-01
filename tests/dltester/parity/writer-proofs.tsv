@@ -29,6 +29,7 @@ verb:undo-change	case	undo-change
 verb:form-realign	case	form-realign; form-realign --undo
 verb:form-remove-container	case	form-remove-container; form-remove-container --undo
 verb:format	case	format
+verb:import-texts	no-source	writes its own file of translations; a failed write, hand-made remarks and a foreign code page: v318trans TDLV318CommandTest
 verb:index	no-source	writes the index database
 verb:init	no-source	writes settings, the manifest and an index
 verb:lazy-init	case	lazy-init
@@ -81,6 +82,7 @@ verb:repo restore	case	repo restore --run
 verb:repo seed-fb	no-source	writes the repository
 verb:repo sensitive	no-source	writes the repository
 verb:repo setup-like	case	repo setup-like
+verb:repo suggest-by-domain	no-source	writes the repository, all or nothing: v315suggest TDLV318DomainCommandTest.W1_FailsMidway
 verb:repo suggest-by-name	no-source	writes the repository
 verb:repo sync-events	case	repo sync-events
 verb:repo update-orm	case	repo update-orm
