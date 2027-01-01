@@ -9,10 +9,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`import-texts` takes a translated table back.** `export-texts --language de` adds the columns `translation_de`, `state_de` and `was_de`; the import checks each row: the values `%s` and `%d` (it says how to write them in another order, `%1:d von %0:s`), the parts `{1}`, a `&` twice, a formula, date or number the spreadsheet made of a text, lost letters, passwords. The good rows are kept in one text file for each language, `_DL-REPO\<project>.de.po`, which looks like a PO file and can be merged; the others are named with row, reason and text, with `--report` also in a table. A preview without `--apply`, `--undo` takes the last import back. The file was not yet opened with a real PO program. Page: docs/wiki/import-texts.md.
 - **`check-texts` says which translations are out of date** after the program changed, exit code 1 when something is open. A text in a statement or a list has no name; when it is changed, its old translation is offered, never taken by itself. Page: docs/wiki/check-texts.md.
 
-## v2.17.0 -- unreleased
+## v2.17.0 -- 2026-12-31
 
 ### Translation
-- **`export-texts` writes every text a program can show into one table that Excel opens**: captions, hints and lists of the forms (text and binary, inherited forms, frames, components of other makers), labels, long labels, captions and value texts of the field repository, and the texts in the code. Each text has its place, a key that stays when other texts change, and a hash that shows later that it was changed itself. Names of fields, SQL, fonts and settings are marked, not hidden; passwords are masked in every column, also when only the name beside them says that they are one. The note names what must stay in a translation (`keep %s, %d`). Read-only, without an index, nothing is sent anywhere. Page: docs/wiki/export-texts.md.
+- **`export-texts` writes every text a program can show into one table that Excel opens**: captions, hints and lists of the forms (text and binary, inherited forms, frames, components of other makers), labels, long labels, captions and value texts of the field repository, and the texts in the code. Each text has its place, a key that stays when other texts change, and a hash that shows later that it was changed itself. Names of fields, SQL, fonts and settings are marked, not hidden; passwords are masked in every column, also when only the name beside them says that they are one. A password under a name that says nothing is not recognised: look through the table before you send it to somebody. The note names what must stay in a translation (`keep %s, %d`). Read-only, without an index, nothing is sent anywhere. Page: docs/wiki/export-texts.md.
 
 ### Command line
 - **An empty value is refused**, for example `--members ""`: exit code 3 (`repo` commands 1), and the message names the option. Before, the empty value was dropped and the option behind it became the value. `--enable ""` and `--disable ""` still mean none.
@@ -41,8 +41,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unit-missing-from-uses` knows the values of an enumeration inside a class, and a `with` statement in the initialization part.
 - `stat-gated-destructive` no longer joins a file check with a deletion in another anonymous method. `double-free`: `TryGetValue` of a library class refills the variable.
 - `thread-not-waited-for` (off by default) knows a list of threads that is waited for. It now also reports a thread that waits without a limit for another program.
+
 ### Field repository
 - **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
+- **`repo runtime-sources`** reads each unit in its own code (UTF-8 with or without BOM, ANSI): names, right side and kind of a place were wrong or empty when letters
+  outside ASCII stood before it or in its names.
+- **`repo setup-like`** and **`repo write-dfm`** find a lookup dataset in a data module whose unit name has letters outside ASCII.
 
 ## v2.16.0 -- 2026-12-31
 

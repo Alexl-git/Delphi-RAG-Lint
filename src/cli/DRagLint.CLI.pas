@@ -1516,7 +1516,7 @@ begin
       Result.HoldSeconds:= StrToIntDef(ParamStr(i), 0);
       { 0 stands for "not given": a typed 0, a negative or a word used to hold for the default time }
       if Result.HoldSeconds < 1 then
-        raise Exception.CreateFmt('--seconds must be a whole number of seconds, 1 or more, got: %s', [ParamStr(i)]);
+        raise Exception.CreateFmt('--seconds must be a whole number of seconds, 1 or more, got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception@6c49 -- INT37: ParseArgs answers every bad argument with Exception; the caller prints the message and ends with code 3
     end
     else if A = '--resume' then Result.Resume:= True
     else if A = '--status' then Result.StatusOnly:= True

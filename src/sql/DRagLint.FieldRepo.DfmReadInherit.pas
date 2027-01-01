@@ -516,7 +516,7 @@ begin
   for VClause in TRegEx.Matches(ScanPascal(pUnitText).Code, PAT_USES, [roIgnoreCase]) do
     for VPart in VClause.Groups[1].Value.Split([',']) do
     begin
-      VName := TRegEx.Match(VPart, PAT_UNIT_NAME);
+      VName := TRegEx.Match(VPart, NamePattern(PAT_UNIT_NAME));
       if VName.Success then
         Result := Result + [VName.Groups[1].Value];
     end;

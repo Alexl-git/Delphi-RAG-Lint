@@ -322,7 +322,8 @@ end;
 { `Select a customer from the list` is a text: English has an article there, SQL a star, a WHERE or none of them. }
 function IsSql(const pText: string): Boolean;
 begin
-  var Line:= ' ' + pText.Replace(#13, ' ').Replace(#10, ' ').Replace(#9, ' ').Trim.ToUpper + ' ';
+  var OneLine:= pText.Replace(#13, ' ').Replace(#10, ' ').Replace(#9, ' ');
+  var Line:= ' ' + OneLine.Trim.ToUpper + ' ';
   var Article:= Line.Contains(' THE ') or Line.Contains(' A ') or Line.Contains(' AN ');
   if Line.StartsWith(' SELECT ') then
     Exit(Line.Contains(' FROM ') and (not Article or Line.Contains('*') or Line.Contains(' WHERE ')));
