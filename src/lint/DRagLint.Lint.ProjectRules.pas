@@ -5348,7 +5348,7 @@ var
     An EMPTY result means "not found in either store", and the caller treats
     that as DO NOT REPORT. Silence about a unit nothing can see beats guessing. }
   function ExportNamesFor(const AUnitName: string): TDictionary<string, Boolean>;
-    procedure CollectFrom(const AFrom: ISymbolStore; ATo: TDictionary<string, Boolean>);
+    procedure CollectFrom(const AFrom: ISymbolStore; const AName: string; ATo: TDictionary<string, Boolean>);
     const
       ACCESSOR_PREFIX_LEN = 3; { 'Get' / 'Set' }
     var
@@ -5370,7 +5370,7 @@ var
 
     begin
       if AFrom = nil then Exit;
-      for U in AFrom.FindSymbolsByExactName(AUnitName) do
+      for U in AFrom.FindSymbolsByExactName(AName) do
       begin
         if U.Kind <> skUnit then Continue;
         for Ch in AFrom.FindAllChildSymbols(U.Id) do
@@ -5446,13 +5446,24 @@ var
           Not the one in the folder of the importing file alone: it may hold the name in a branch the index does not see. }
       end;
     end;
+  const
+    { the unit scope names of a new project, and FMX }
+    UNIT_SCOPES: array[0..17] of string = ('System', 'System.Win', 'Winapi', 'Vcl', 'Vcl.Imaging', 'Vcl.Touch', 'Vcl.Samples', 'Vcl.Shell',
+      'Data', 'Data.Win', 'Datasnap', 'Web', 'Web.Win', 'Soap', 'Xml', 'Xml.Win', 'Bde', 'FMX');
   var
     Cached: TDictionary<string, Boolean>;
   begin
     if ExportsOfUnit.TryGetValue(AUnitName, Cached) then Exit(Cached);
     Result:= TDictionary<string, Boolean>.Create;
-    CollectFrom(AStore, Result);
-    if Result.Count = 0 then CollectFrom(ALibraryStore, Result);
+    CollectFrom(AStore, AUnitName, Result);
+    if Result.Count = 0 then
+    begin
+      CollectFrom(ALibraryStore, AUnitName, Result);
+      { 2.18: `uses IOUtils` is System.IOUtils for a project with unit scope names, also when some library holds an IOUtils.pas
+        of its own. Which one the compiler takes is not known here, so the names of both keep the import. }
+      if (Result.Count > 0) and not AUnitName.Contains('.') then
+        for var Scope: string in UNIT_SCOPES do CollectFrom(ALibraryStore, Scope + '.' + AUnitName, Result);
+    end;
     ExportsOfUnit.Add(AUnitName, Result);
   end;
 

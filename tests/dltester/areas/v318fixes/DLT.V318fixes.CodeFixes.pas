@@ -18,6 +18,7 @@ type
   strict private
     FFx: TC4Fx;
     FLog: string;
+    FLibrary: string;
     function UnitOf(const pBody: string): string;
     function Fixed(const pRule, pBody: string): string;
     function FixedPage(const pRule, pPage: string): string;
@@ -41,6 +42,8 @@ type
     [Test] procedure DocTagInARegionIsRenamed;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
     [Test] procedure NameAnObjectFileCanUse;
+    /// <summary>`uses Files` with a Files.pas and a System.Files.pas in the library: the import stays when one of them has the name.</summary>
+    [Test] procedure ShortNameOfAScopedUnit;
     /// <summary>unused-public-symbol keeps the heading of a routine that a generic (E2506) or an inline (E2441) body uses.</summary>
     /// <param name="pClass">The heading of the class that uses it.</param>
     /// <param name="pHeading">The heading of its method; a comma stands for a semicolon.</param>
@@ -66,6 +69,7 @@ const
 procedure TDLV318CodeFixes.Setup;
 begin
   FFx := TC4Fx.Create('v318fixesc');
+  FLibrary := 'none';
 end;
 
 procedure TDLV318CodeFixes.TearDown;
@@ -89,9 +93,9 @@ end;
 function TDLV318CodeFixes.FixedPage(const pRule, pPage: string): string;
 begin
   FFx.Put(SOURCE, pPage);
-  var Indexed: TC4Res := FFx.Run(['index', FFx.P(SOURCE), '--db', FFx.P('a.sqlite'), '--library-db', 'none']);
+  var Indexed: TC4Res := FFx.Run(['index', FFx.P(SOURCE), '--db', FFx.P('a.sqlite'), '--library-db', FLibrary]);
   Assert.AreEqual(0, Indexed.Code, Indexed.Out);
-  FLog := FFx.Run(['lint-all', '--db', FFx.P('a.sqlite'), '--library-db', 'none', '--rule', pRule, '--enable', pRule, '--fix', '--no-backup',
+  FLog := FFx.Run(['lint-all', '--db', FFx.P('a.sqlite'), '--library-db', FLibrary, '--rule', pRule, '--enable', pRule, '--fix', '--no-backup',
     '--no-compile-gate', '--apply']).Out;
   Result := FFx.Text(SOURCE);
 end;
@@ -183,6 +187,27 @@ begin
   Assert.AreEqual(Alone, FixedPage('const-casing', Alone), FLog);
   FFx.Put('uL.pas', 'unit uL;~interface~uses uS;~implementation~end.~'.Replace('~', EOL));
   Assert.AreEqual(Format(PAGE, ['RNums', '{$L-}']).Replace('~', EOL), FixedPage('const-casing', Format(PAGE, ['rNums', '{$L-}']).Replace('~', EOL)), FLog);
+end;
+
+procedure TDLV318CodeFixes.ShortNameOfAScopedUnit;
+const
+  PAGE = 'unit uS;~interface~%0:sprocedure Run;~implementation~procedure Run;~begin~  Writeln(%1:s);~end;~end.~';
+  ENTRY = 'uses~  Files;~';
+begin
+  FFx.Put('Files.pas', 'unit Files;~interface~function OldOne: Integer;~implementation~function OldOne: Integer;~begin~  Result := 1;~end;~end.~'.Replace('~', EOL));
+  FFx.Put('System.Files.pas', 'unit System.Files;~interface~function NewOne: Integer;~implementation~function NewOne: Integer;~begin~  Result := 1;~end;~end.~'.Replace('~', EOL));
+  for var Name: string in ['Files.pas', 'System.Files.pas'] do
+  begin
+    var Indexed: TC4Res := FFx.Run(['index', FFx.P(Name), '--db', FFx.P('lib.sqlite'), '--library-db', 'none']);
+    Assert.AreEqual(0, Indexed.Code, Indexed.Out);
+  end;
+  FLibrary := FFx.P('lib.sqlite');
+  for var Used: string in ['OldOne', 'NewOne'] do
+  begin
+    var Needed: string := Format(PAGE, [ENTRY, Used]).Replace('~', EOL);
+    Assert.AreEqual(Needed, FixedPage('unused-unit-in-uses', Needed), FLog);
+  end;
+  Assert.DoesNotContain(FixedPage('unused-unit-in-uses', Format(PAGE, [ENTRY, '1']).Replace('~', EOL)), 'Files', FLog);
 end;
 
 initialization
