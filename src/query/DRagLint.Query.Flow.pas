@@ -76,6 +76,9 @@ type
     FRoutines: TObjectDictionary<Int64, TFlowRoutine>;
     FBelow: TObjectDictionary<Int64, TList<Int64>>;     // a method -> its overrides and implementations
     FNames: TDictionary<string, Integer>;               // lower-case bare name -> number of project routines
+    FSources: TObjectDictionary<Int64, TList<TFlowLink>>;   // nil until the first question backward
+    FUnread: Integer;
+    procedure LoadSources;
     procedure LoadBelow;
     function ConditionOf(ARoutine: TPathRoutine; const ANode: TTSNode): string;
     function BaseOf(ARoutine: TPathRoutine; AKind: TFlowKind; const ANode: TTSNode): TFlowLink;
@@ -86,6 +89,7 @@ type
       var AOutside: TFlowOutside);
     procedure AddUnbound(ARoutine: TPathRoutine; const ANode: TPathNode; const ABase: TFlowLink; ALinks: TList<TFlowLink>;
       var AOutside: TFlowOutside);
+    function TakeTimerProc(const ACall: TTSNode; ATargetId: Int64; ALinks: TList<TFlowLink>): Boolean;
     procedure AddCallbacks(ARoutine: TPathRoutine; const AEdges: TArray<TEdge>; ALinks: TList<TFlowLink>);
     procedure AddAccessors(ARoutine: TPathRoutine; ALinks: TList<TFlowLink>);
     procedure AddInherited(ARoutine: TPathRoutine; ALinks: TList<TFlowLink>);
@@ -99,6 +103,21 @@ type
     /// <param name="AId">Symbol id of a routine.</param>
     /// <returns>Owned by the graph. Without links when the project has no body for it.</returns>
     function Routine(AId: Int64): TFlowRoutine;
+    /// <summary>The links that lead to a routine.</summary>
+    /// <param name="AId">Symbol id of a routine.</param>
+    /// <returns>Links whose TargetId and Target are the routine that starts it; Line is the place there. The sure ones first.</returns>
+    /// <remarks>The first call reads every routine of the project.</remarks>
+    function SourcesOf(AId: Int64): TArray<TFlowLink>;
+    /// <summary>What starts a routine without a call in the project: component events and messages of Windows.</summary>
+    /// <param name="AId">Symbol id of a routine.</param>
+    /// <returns>nil when there is nothing.</returns>
+    function OriginsOf(AId: Int64): TArray<TFlowOrigin>;
+    /// <summary>The component events a name means.</summary>
+    /// <param name="AName">`tmrAuto`, `TfrmMain.tmrAuto.OnTimer`, any case.</param>
+    /// <returns>One row per event with a handler; nil when there is none.</returns>
+    function OriginsNamed(const AName: string): TArray<TFlowOrigin>;
+    /// <summary>Routines SourcesOf could not read, because their file changed since the last index run.</summary>
+    property Unread: Integer read FUnread;
   end;
 
 /// <summary>The calls of all files of an index.</summary>
@@ -148,6 +167,8 @@ const
   NOTE_CALLBACK = 'passed as a callback';
   NOTE_NO_BODY = 'no body in the project';
   NOTE_RECEIVER = 'the class of %s is only known at run time; %d project routine(s) have this name';
+  SET_TIMER = 'SetTimer';
+  TIMER_PROC = 'TimerProc';     { TFNTimerProc(@Tick), TIMERPROC(@Tick) }
   VIA_READ = 'reads %s';
   VIA_WRITE = 'writes %s';
 
@@ -193,6 +214,7 @@ end;
 
 destructor TFlowGraph.Destroy;
 begin
+  FSources.Free;
   FNames.Free;
   FBelow.Free;
   FRoutines.Free;
@@ -398,7 +420,7 @@ begin
       Exit;
     end;
     { TParts.Create and Winapi.Windows.Beep: the class or the unit is there to read, only its source is not }
-    if not LType.Known and not FScope.IsUnit(LCall.Receiver) and not IsTypeName(LCall.Receiver.Substring(LCall.Receiver.LastIndexOf('.') + 1)) then
+    if not LType.Known and not FScope.IsUnit(LCall.Receiver) and (FScope.TypeNamed(LCall.Receiver, 0).ClassId = 0) and not IsTypeName(LCall.Receiver.Substring(LCall.Receiver.LastIndexOf('.') + 1)) then
     begin
       LLink.Confidence:= fcUnknown;
       LLink.Target:= LCall.Shown;
@@ -412,6 +434,25 @@ begin
     TFlowOutside.Add(AOutside.LibraryCalls, LCall.Name);
 end;
 
+{ SetTimer(0, 0, 250, @Tick): the timer link of that call is already there, without a target. }
+function TFlowGraph.TakeTimerProc(const ACall: TTSNode; ATargetId: Int64; ALinks: TList<TFlowLink>): Boolean;
+begin
+  Result:= False;
+  var LName: TTSNode:= V210Leaf(ACall.ChildByField(V210_F_ENTITY));
+  if LName.IsNull then Exit;
+  for var I: Integer:= 0 to ALinks.Count - 1 do
+  begin
+    var LLink: TFlowLink:= ALinks[I];
+    if (LLink.Kind <> fkTimer) or (LLink.TargetId <> 0) or (LLink.Via <> SET_TIMER) or (LLink.Line <> Integer(LName.StartPoint.Row) + 1) or
+      (LLink.Col <> Integer(LName.StartPoint.Column) + 1) then Continue;
+    ALinks.Delete(I);
+    LLink.Confidence:= fcHigh;
+    LLink.Note:= '';
+    AddTarget(LLink, ATargetId, False, ALinks);
+    Exit(True);
+  end;
+end;
+
 procedure TFlowGraph.AddCallbacks(ARoutine: TPathRoutine; const AEdges: TArray<TEdge>; ALinks: TList<TFlowLink>);
 begin
   for var LEdge: TEdge in AEdges do
@@ -423,6 +464,14 @@ begin
     var LUp: TTSNode:= LNode.Parent;
     while not (LUp.IsNull or MatchStr(LUp.NodeType, [V210_CALL, V210_ASSIGN, V210_STATEMENT, V210_ROUTINE])) do LUp:= LUp.Parent;
     if LUp.IsNull or (LUp.NodeType <> V210_CALL) then Continue;
+    { a cast to the type of the callback }
+    while EndsText(TIMER_PROC, FScope.Text(ARoutine, LUp.ChildByField(V210_F_ENTITY))) and not LUp.Parent.IsNull do
+    begin
+      LUp:= LUp.Parent;
+      if LUp.NodeType = V210_CALL then Break;
+    end;
+    if LUp.NodeType <> V210_CALL then Continue;
+    if TakeTimerProc(LUp, LEdge.TargetId, ALinks) then Continue;
     var LLink: TFlowLink:= BaseOf(ARoutine, fkEvent, LNode);
     LLink.Confidence:= fcMedium;
     LLink.Via:= FScope.Text(ARoutine, LUp.ChildByField(V210_F_ENTITY));
@@ -572,6 +621,62 @@ begin
   finally
     LLinks.Free;
   end;
+end;
+
+function CompareSources(const ALeft, ARight: TFlowLink): Integer;
+begin
+  Result:= CompareValue(Ord(ALeft.Confidence), Ord(ARight.Confidence));
+  if Result = 0 then Result:= CompareText(ALeft.Target, ARight.Target);
+  if Result = 0 then Result:= CompareValue(ALeft.Line, ARight.Line);
+end;
+
+procedure TFlowGraph.LoadSources;
+var
+  LList: TList<TFlowLink>;
+begin
+  FSources:= TObjectDictionary<Int64, TList<TFlowLink>>.Create([doOwnsValues]);
+  for var LPath: TPathRoutine in FPaths.Routines do
+  begin
+    var LRoutine: TFlowRoutine:= Routine(LPath.Id);
+    if LRoutine.SourceMissing then Inc(FUnread);
+    for var LLink: TFlowLink in LRoutine.Links do
+    begin
+      if LLink.TargetId = 0 then Continue;
+      if not FSources.TryGetValue(LLink.TargetId, LList) then
+      begin
+        LList:= TList<TFlowLink>.Create;
+        FSources.Add(LLink.TargetId, LList);
+      end;
+      var LSource: TFlowLink:= LLink;
+      LSource.TargetId:= LRoutine.Id;
+      LSource.Target:= LRoutine.Name;
+      LList.Add(LSource);
+    end;
+  end;
+  for LList in FSources.Values do LList.Sort(TComparer<TFlowLink>.Construct(CompareSources));
+end;
+
+function TFlowGraph.SourcesOf(AId: Int64): TArray<TFlowLink>;
+var
+  LList: TList<TFlowLink>;
+begin
+  if FSources = nil then LoadSources;
+  Result:= if FSources.TryGetValue(AId, LList) then LList.ToArray else nil;
+end;
+
+function TFlowGraph.OriginsOf(AId: Int64): TArray<TFlowOrigin>;
+var
+  LMessage: TFlowOrigin;
+begin
+  Result:= FEvents.OriginsOf(AId);
+  var LHasSender: Boolean:= False;
+  for var LLink: TFlowLink in SourcesOf(AId) do LHasSender:= LHasSender or (LLink.Kind = fkMessage) and (LLink.Confidence < fcLow);
+  if FMessages.OriginOf(AId, LHasSender, LMessage) then Result:= Result + [LMessage];
+end;
+
+function TFlowGraph.OriginsNamed(const AName: string): TArray<TFlowOrigin>;
+begin
+  Result:= FEvents.OriginsNamed(AName);
 end;
 
 end.

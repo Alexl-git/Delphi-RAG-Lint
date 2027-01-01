@@ -28,6 +28,7 @@ type
     procedure PostLocal;
     procedure PostParam(AMsg: UINT);
     procedure PostEither(AFlag: Boolean);
+    procedure PostChanged;
     procedure RunTask;
     procedure PostActive;
     procedure PostFound;
@@ -41,6 +42,11 @@ var
 procedure OpenMain;
 
 implementation
+
+procedure Pick(var AMsg: UINT);
+begin
+  AMsg:= AMsg + 1;
+end;
 
 {$R *.dfm}
 
@@ -118,6 +124,15 @@ var
 begin
   if AFlag then LMsg:= WM_TICK
   else LMsg:= WM_STOP;
+  PostMessage(Handle, LMsg, 0, 0);
+end;
+
+procedure TfrmMain.PostChanged;
+var
+  LMsg: UINT;
+begin
+  LMsg:= WM_TICK;
+  Pick(LMsg);
   PostMessage(Handle, LMsg, 0, 0);
 end;
 

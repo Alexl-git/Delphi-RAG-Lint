@@ -64,6 +64,8 @@ type
     FLeftOut: Integer;
     FQueue: TQueue<TFlowStep>;
     FSeen: TDictionary<Int64, TFlowStep>;
+    FIsBack: Boolean;
+    function LinksOf(ARoutine: TFlowRoutine): TArray<TFlowLink>;
     function Expand(AStep: TFlowStep; const ATargets: TArray<Int64>): TFlowStep;
     procedure Start(AFromId: Int64; AMaxDepth: Integer; AFollowLow: Boolean);
   public
@@ -75,6 +77,15 @@ type
     /// <param name="AFromId">Symbol id of the routine.</param>
     /// <param name="AMaxDepth">Steps to follow, at least 1.</param>
     procedure Run(AFromId: Int64; AMaxDepth: Integer);
+    /// <summary>Builds the tree of what starts a routine: each step is the routine that starts the one above it.</summary>
+    /// <param name="AToId">Symbol id of the routine.</param>
+    /// <param name="AMaxDepth">Steps to follow, at least 1.</param>
+    /// <remarks>Reads every routine of the project.</remarks>
+    procedure RunBack(AToId: Int64; AMaxDepth: Integer);
+    /// <summary>What starts a routine without a call in the project.</summary>
+    /// <param name="ARoutine">A routine of the tree.</param>
+    /// <returns>Component events and messages of Windows; nil after Run and Find.</returns>
+    function OriginsOf(ARoutine: TFlowRoutine): TArray<TFlowOrigin>;
     /// <summary>Looks for the shortest way to a routine; links of low confidence are used only when there is no other.</summary>
     /// <param name="AFromId">Symbol id of the routine to start at.</param>
     /// <param name="ATargets">Symbol ids that end the search.</param>
@@ -85,6 +96,9 @@ type
     /// <returns>Their steps, in the order of the walk.</returns>
     function Unknown: TArray<TFlowStep>;
     property Root: TFlowStep read FRoot;
+    /// <summary>The tree was built by RunBack.</summary>
+    property IsBack: Boolean read FIsBack;
+    property Graph: TFlowGraph read FGraph;
     /// <summary>The lowest confidence to list: fcLow (all), fcMedium or fcHigh. A target that is only known at run time is
     /// always listed.</summary>
     property Lowest: TFlowConfidence read FLowest write FLowest;
@@ -129,6 +143,16 @@ begin
   inherited Destroy;
 end;
 
+function TFlowWalk.LinksOf(ARoutine: TFlowRoutine): TArray<TFlowLink>;
+begin
+  Result:= if FIsBack then FGraph.SourcesOf(ARoutine.Id) else ARoutine.Links;
+end;
+
+function TFlowWalk.OriginsOf(ARoutine: TFlowRoutine): TArray<TFlowOrigin>;
+begin
+  Result:= if FIsBack then FGraph.OriginsOf(ARoutine.Id) else nil;
+end;
+
 procedure TFlowWalk.Start(AFromId: Int64; AMaxDepth: Integer; AFollowLow: Boolean);
 begin
   FQueue.Clear;
@@ -152,10 +176,10 @@ begin
   Result:= nil;
   if AStep.Depth >= FMaxDepth then
   begin
-    AStep.IsOpen:= AStep.Routine.Links <> nil;
+    AStep.IsOpen:= LinksOf(AStep.Routine) <> nil;
     Exit;
   end;
-  for var LLink: TFlowLink in AStep.Routine.Links do
+  for var LLink: TFlowLink in LinksOf(AStep.Routine) do
   begin
     if (LLink.Confidence <> fcUnknown) and (LLink.Confidence > FLowest) or LLink.IsRest and (FLowest <> fcLow) then
     begin
@@ -176,7 +200,7 @@ begin
     var LFollows: Boolean:= FFollowLow or (LLink.Confidence <> fcLow);
     if LFollows and TArray.Contains<Int64>(ATargets, LLink.TargetId) then Exit(LStep);
     if FSeen.TryGetValue(LLink.TargetId, LFirst) then LStep.First:= LFirst
-    else if not LFollows then LStep.IsOpen:= LStep.Routine.Links <> nil
+    else if not LFollows then LStep.IsOpen:= LinksOf(LStep.Routine) <> nil
     else
     begin
       FSeen.Add(LLink.TargetId, LStep);
@@ -187,13 +211,22 @@ end;
 
 procedure TFlowWalk.Run(AFromId: Int64; AMaxDepth: Integer);
 begin
+  FIsBack:= False;
   Start(AFromId, AMaxDepth, False);
+  while FQueue.Count > 0 do Expand(FQueue.Dequeue, nil);
+end;
+
+procedure TFlowWalk.RunBack(AToId: Int64; AMaxDepth: Integer);
+begin
+  FIsBack:= True;
+  Start(AToId, AMaxDepth, False);
   while FQueue.Count > 0 do Expand(FQueue.Dequeue, nil);
 end;
 
 function TFlowWalk.Find(AFromId: Int64; const ATargets: TArray<Int64>; AMaxDepth: Integer): TArray<TFlowStep>;
 begin
   Result:= nil;
+  FIsBack:= False;
   for var LFollowLow: Boolean:= False to True do
   begin
     Start(AFromId, AMaxDepth, LFollowLow);

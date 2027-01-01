@@ -1,10 +1,11 @@
 # flow
 
-What can run after a routine. Reach for it when something runs twice, runs late, or runs although nobody calls it.
+What can run after a routine, and what starts it. Reach for it when something runs twice, runs late, or runs although nobody calls it.
 
 ## Running it from the CLI
 ```
 drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]
+drag-lint flow --to <routine> [--depth N] [--min-confidence high|medium|low] --db PATH [--json]
 ```
 `--from` takes a bare or qualified name, or the end of one in any case. When several routines have the name, they are listed
 and the exit code is 2. The verb only reads: the index and the sources.
@@ -12,12 +13,18 @@ and the exit code is 2. The verb only reads: the index and the sources.
 The name of a program stands for its main block, the statements between the last `begin` and `end.` of the .dpr:
 `drag-lint flow --from MyApp --db MyApp.sqlite` starts there, at `Application.CreateForm` and `Application.Run`. A routine of that name goes first.
 
+A component or one of its events stands for the handler (2.20): `--from tmrAuto`, `--from TfrmMain.tmrAuto`, `--from TfrmMain.btnGo.OnClick`,
+`--from TfrmMain.OnShow`. The first line names the event and its place. Several events of one name are listed, exit code 2. An event without a
+component, such as `OnTimer`, names nothing. `--to` takes the same names.
+
 ## What it follows
 | Kind | From | To |
 |---|---|---|
 | `call` | a call, a property with a setter or getter method, `inherited` | the routine; overrides and implementations as `low` |
 | `message` | `PostMessage`, `SendMessage` (and Notify, Timeout, Callback), `Perform` | the method declared `message <number>` in the class of the window |
-| `timer` | `Timer1.Enabled:= True`, `Timer1.Interval:= 500`, `SetTimer(Handle, 1, 500, nil)` | the `OnTimer` handler, from the form file or from code |
+| `timer` | `Timer1.Enabled:= True`, `Timer1.Interval:= 500`, `SetTimer(Handle, 1, 500, nil)` | the `OnTimer` handler, from the form file or from code; the method for `WM_TIMER` |
+| `timer` | `SetTimer(0, 0, 500, @Tick)` | the procedure `Tick` (2.20) |
+| `timer` | `TfrmA.Create`, `Application.CreateForm` of a form with a timer that is on in the form file | its `OnTimer` handler, `medium`: code can switch the timer off before it runs (2.20) |
 | `event` | `FOnDone(Self)`, `Button1.OnClick(Self)`, `Button1.Click`, `Action1.Execute`, a method passed as an argument | the handlers assigned to it |
 | `form` | `TfrmA.Create`, `Application.CreateForm`, `Show`, `ShowModal`, `Visible:= True`, `Hide`, `Close`, `ModalResult:= mrOk`, `Free`, `Release` | `OnCreate`, `OnShow`, `OnActivate`, `OnCloseQuery`, `OnClose`, `OnHide`, `OnDestroy`, the destructor, and the form's own `DoShow`, `Loaded` and the like |
 | `thread` | `TWorker.Create(False)`, `Resume`, `Start`, `Synchronize`, `Queue` | `Execute`, the method that is handed over, `OnTerminate` |
@@ -31,7 +38,21 @@ The name of a program stands for its main block, the statements between the last
 
 A message number is compared by value: `wm_User+6`, `WM_USER + 6` and `$406` are one message. The window decides the class:
 `Handle` is the object itself, `frmMain.Handle` is the class of `frmMain`. So two forms that both use `WM_USER+6` are kept
-apart. A timer is found by the class that holds it, not by its name alone. Binary form files, and form files over the size
+apart. Since 2.20 the window can also come from elsewhere:
+
+| Window | Who receives the message |
+|---|---|
+| a field or unit variable set by `AllocateHWnd(WndMethod)` | `WndMethod` when its code names the message; the `message` method of its class when it calls `Dispatch`. A `WndMethod` that does neither is a `low` candidate |
+| a field or unit variable set by `FPeer:= frmMain.Handle` | the class of `frmMain`, `medium` |
+| `FindWindow('TfrmMain', nil)` | the class `TfrmMain`, `medium` |
+
+All places of the project that write the field count. With two different windows each is listed as `medium`, `one of 2 windows`. When one place
+cannot be read, for example `FWnd:= AWnd` from a parameter, the window stays `?`.
+
+A message number in a local variable is followed when every value it gets is a constant; those links are `medium`. A number that comes in as a parameter,
+from a field or from a calculation stays `?` with `the message number is only known at run time`.
+
+A timer is found by the class that holds it, not by its name alone. Binary form files, and form files over the size
 limit of the indexer, are read from disk.
 
 A dataset saves by itself when it leaves a row that is being edited. Where the routine calls `Edit` or `Append` before, the
@@ -78,14 +99,35 @@ uMain.TfrmMain.btnStatsClick  uMain.pas:29
 * `?` = the target is only known at run time, or there is none; the text in brackets says why.
 * `..` = there is more below; raise `--depth` or start there. One answer shows at most 400 links.
 
-## The way to one routine (--to)
+## What starts a routine: --to alone (2.20)
+```
+drag-lint flow --to LastStep --db PATH
+
+uMain.TfrmMain.LastStep  uMain.pas:84  is started by
+  call    <- uMain.TfrmMain.tmrOffTimer  uMain.pas:69  [line 71]
+    timer   TfrmMain.tmrOff.OnTimer after 1000 ms  uMain.dfm:29  (off in the form file)
+    timer   tmrOff after 1000 ms <- uMain.TfrmMain.WMTick  uMain.pas:74  [line 76]
+      message posted WM_TICK <- uMain.TfrmMain.tmrAutoTimer  uMain.pas:64  [line 66]
+        timer   TfrmMain.tmrAuto.OnTimer after 500 ms  uMain.dfm:25  (on in the form file)
+```
+The same links read backward: each line names the routine that starts the one above it, and `[line N]` is the place in that routine. So
+the chain ends at the click, the timer or the message that begins it. A line without `<-` is such a beginning: an event of a component with the line
+in its form file, `assigned in code`, or a message, `sent by Windows` or `no sender found in the project`.
+
+Low links stand under `candidates, not sure:` and are not followed. `--depth` is 6 unless given. The command reads every routine of the
+project, so it takes longer than `--from`. Exit code 1: `nothing in the project starts it`. `not complete` counts the routines that could not be read
+because their file changed since the last index run.
+
+## The way to one routine (--from and --to)
 Prints only the shortest way. Links of low confidence are used only when there is no other way. Exit code 1 = no way; the
 places where the trail was lost are then listed.
 
 ## JSON
 `--json` gives the schema `flow/1`: `from`, nested `links` with `kind`, `confidence` (`high`, `medium`, `low`, `unknown`),
 `runs` (`inside`, `thread`, `posted`, `delayed`), `line`, `target`, `via`, `delay_ms`, `condition`, `note`, `candidate`, `sites`, `repeated`,
-`not_followed`, `left_out`, and `library_calls` and `messages_without_handler`. With `--to`: `found`, `path`, and `unknown` when there is no way.
+`not_followed`, `left_out`, and `library_calls` and `messages_without_handler`. With `--from` and `--to`: `found`, `path`, and `unknown` when there is no way.
+With `--to` alone: `to` in the place of `from`, each link has `source` in the place of `target`, `starts` lists the events and messages that begin there
+(`kind`, `name`, `file`, `line`, `delay_ms`, `note`), and `routines_not_read` counts what could not be read. A component as the start adds `start`.
 The MCP tool `flow` returns the same.
 
 ## Where threads can wait for each other (--deadlocks)

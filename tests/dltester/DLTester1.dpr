@@ -1578,6 +1578,8 @@ uses
   DLT.V317small.Callees in 'areas\v317small\DLT.V317small.Callees.pas',
   DLT.Area.V318false in 'areas\v318false\DLT.Area.V318false.pas',
   DLT.V318false.Rules in 'areas\v318false\DLT.V318false.Rules.pas',
+  DLT.Area.V320flow in 'areas\v320flow\DLT.Area.V320flow.pas',
+  DLT.V320flow.Links in 'areas\v320flow\DLT.V320flow.Links.pas',
   DLT.Area.V318small in 'areas\v318small\DLT.Area.V318small.pas',
   DLT.V318small.Flags in 'areas\v318small\DLT.V318small.Flags.pas',
   DLT.V318small.FormatCut in 'areas\v318small\DLT.V318small.FormatCut.pas',

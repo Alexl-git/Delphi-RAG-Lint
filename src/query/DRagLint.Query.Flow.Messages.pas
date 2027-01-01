@@ -34,12 +34,19 @@ type
       RoutineId: Int64;
       ClassId: Int64;
       Key: string;           // the value, or the text when the value is not known
+      Text: string;          // as the method declares it
     end;
     TWindow = record
       Known: Boolean;
       Sure: Boolean;         // False: read through a local variable, or beside a `with` of unknown type
       Owner: TFlowType;
+      ProcId: Int64;         // the method handed to AllocateHWnd; 0 = the window of a control
       Shown: string;
+    end;
+    { AllocateHWnd(Proc) in a method of a class }
+    TAllocated = record
+      ClassId: Int64;
+      ProcId: Int64;
     end;
   strict private
     FScope: TFlowScope;
@@ -48,6 +55,14 @@ type
     FConsts: TConstReader;
     FHandlers: TList<THandler>;
     FNames: TDictionary<string, string>;      // lower-case Windows name -> 'i:<value>'
+    FAllocated: TArray<TAllocated>;
+    procedure LoadAllocated;
+    function MethodNamed(ARoutine: TPathRoutine; const ANode: TTSNode): Int64;
+    procedure TakeOwnWindow(var AWindow: TWindow);
+    function CallWindow(ARoutine: TPathRoutine; const ACall: TTSNode; AHops: Integer): TWindow;
+    function WindowsOf(ARoutine: TPathRoutine; const ANode: TTSNode; AHops: Integer): TArray<TWindow>;
+    function NumbersOf(ARoutine: TPathRoutine; const ANode: TTSNode): TArray<string>;
+    function ConnectProc(const ABase: TFlowLink; const AWindow: TWindow; const AKey: string; ALinks: TList<TFlowLink>): Boolean;
     procedure LoadHandlers;
     function MissingName(AName: string): string;
     function KeyOf(const AText: string; AFileId: Int64; out AIsValue: Boolean): string;
@@ -83,6 +98,12 @@ type
     /// <param name="AKey">The number as `i:15`.</param>
     /// <returns>The nearest one in the class or its ancestors; 0 when there is none.</returns>
     function HandlerIn(AClassId: Int64; const AKey: string): Int64;
+    /// <summary>The message a method is declared for, as a start without a sender in the project.</summary>
+    /// <param name="ARoutineId">Symbol id of a routine.</param>
+    /// <param name="AHasSender">The project has a place that sends it.</param>
+    /// <param name="AOrigin">Receives the message.</param>
+    /// <returns>False for a routine that is no message method, and when the project sends a number that Windows does not.</returns>
+    function OriginOf(ARoutineId: Int64; AHasSender: Boolean; out AOrigin: TFlowOrigin): Boolean;
     /// <summary>Whether any class of the project has a message method for a number.</summary>
     /// <param name="AKey">The number as `i:15`.</param>
     /// <returns>False when none has.</returns>
@@ -134,6 +155,19 @@ const
   WIDE_TYPES: array[0..5] of string = ('TObject', 'TComponent', 'TControl', 'TWinControl', 'TCustomControl', 'TScrollingWinControl');
   FORM_TYPES: array[0..1] of string = ('TForm', 'TCustomForm');
   WND_PROC = 'WndProc';
+  { WM_USER + 6 }
+  MESSAGE_NAMES = '(?i)\b[a-z]+_\w+(\s*\+\s*\$?\w+)?';
+  DISPATCHES = '(?i)\bDispatch\s*\(';
+  ALLOCATE = 'AllocateHWnd';
+  { a class that has a window only when it makes one itself }
+  OWN_WINDOW: array[0..3] of string = ('', 'TObject', 'TComponent', 'TPersistent');
+  FIND_WINDOWS: array[0..2] of string = ('FindWindow', 'FindWindowA', 'FindWindowW');
+  NO_HANDLES: array[0..2] of string = ('0', 'INVALID_HANDLE_VALUE', 'HWND(0)');
+  QUOTE = '''';
+  DOT = '.';
+  MAX_NUMBERS = 4;
+  WM_USER_VALUE = $0400;
+  SQL_ALLOCATED = 'SELECT enclosing_symbol_id, start_line, start_col FROM refs WHERE name_text = ''AllocateHWnd'' COLLATE NOCASE AND enclosing_symbol_id IS NOT NULL';
 
   SENDS: array[0..12] of TSend = (
     (Name: 'PostMessage'; WindowArg: 0; MessageArg: 1; ArgCount: 4; Time: ftPosted),
@@ -200,6 +234,13 @@ const
   NOTE_BELOW = 'candidate: only when the window is of this class';
   NOTE_MORE = '%d more handlers of this number';
   NOTE_WNDPROC = 'WndProc names this message';
+  NOTE_PROC = 'the window procedure names this message';
+  NOTE_PROC_SILENT = 'candidate: the window procedure does not name this message';
+  NOTE_ONE_WINDOW = 'one of %d windows %s can hold';
+  NOTE_ONE_NUMBER = 'one of %d numbers %s can hold';
+  NOTE_HELD = 'the number comes from %s';
+  NOTE_WINDOWS = 'sent by Windows';
+  NOTE_NO_SENDER = 'no sender found in the project';
 
 { Whether "no handler" can be said: the value is known, or the name is one of Windows' own controls. }
 function IsJudged(const AKey: string): Boolean;
@@ -221,6 +262,7 @@ begin
   for var LMessage: TWindowsMessage in WINDOWS_MESSAGES do
     FNames.Add(LowerCase(LMessage.Name), VALUE_MARK + IntToStr(LMessage.Value));
   LoadHandlers;
+  LoadAllocated;
 end;
 
 destructor TFlowMessages.Destroy;
@@ -260,9 +302,56 @@ begin
       if not LMatch.Success then Exit;
       LHandler.RoutineId:= StrToInt64(ARow[0]);
       LHandler.ClassId:= StrToInt64Def(ARow[1], 0);
-      LHandler.Key:= KeyOf(Trim(LMatch.Groups[1].Value), StrToInt64(ARow[6]), LIsValue);
+      LHandler.Text:= Trim(LMatch.Groups[1].Value);
+      LHandler.Key:= KeyOf(LHandler.Text, StrToInt64(ARow[6]), LIsValue);
       FHandlers.Add(LHandler);
     end);
+end;
+
+{ The method an expression names: WndMethod, Self.WndMethod, FOwner.WndMethod. }
+function TFlowMessages.MethodNamed(ARoutine: TPathRoutine; const ANode: TTSNode): Int64;
+var
+  LMember: TFlowMember;
+begin
+  Result:= 0;
+  var LNode: TTSNode:= V210Unwrap(ANode);
+  if LNode.IsNull then Exit;
+  var LClass: Int64:= FScope.ClassOf(ARoutine.Id);
+  if LNode.NodeType = V210_DOT then
+  begin
+    LClass:= FScope.TypeOf(ARoutine, LNode.ChildByField(V210_F_LHS)).ClassId;
+    LNode:= LNode.ChildByField(V210_F_RHS);
+  end;
+  if (LNode.NodeType = V210_IDENT) and FScope.FindMember(LClass, FScope.Text(ARoutine, LNode), LMember) then Result:= LMember.Id;
+end;
+
+procedure TFlowMessages.LoadAllocated;
+begin
+  PathQuery(FPaths.Ctx, SQL_ALLOCATED,
+    procedure(ARow: TArray<string>)
+    var
+      LRoutine: TPathRoutine;
+      LRow: TAllocated;
+    begin
+      if not FPaths.Find(StrToInt64(ARow[0]), LRoutine) then Exit;
+      var LNode: TTSNode:= FPaths.NodeAt(LRoutine, StrToInt(ARow[1]), StrToInt(ARow[2]));
+      if LNode.IsNull then Exit;
+      var LArgs: TArray<TTSNode>:= PathArgsOf(LNode);
+      if Length(LArgs) <> 1 then Exit;
+      LRow.ClassId:= FScope.ClassOf(LRoutine.Id);
+      LRow.ProcId:= MethodNamed(LRoutine, LArgs[0]);
+      FAllocated:= FAllocated + [LRow];
+    end);
+end;
+
+{ Handle of a class that is no control: the window it makes itself, when it makes one kind only. }
+procedure TFlowMessages.TakeOwnWindow(var AWindow: TWindow);
+begin
+  if (AWindow.Owner.ClassId = 0) or not MatchText(FScope.OutsideOf(AWindow.Owner.ClassId), OWN_WINDOW) then Exit;
+  var LProcs: TArray<Int64>:= nil;
+  for var LRow: TAllocated in FAllocated do
+    if FScope.DescendsFrom(AWindow.Owner.ClassId, LRow.ClassId) and not TArray.Contains<Int64>(LProcs, LRow.ProcId) then LProcs:= LProcs + [LRow.ProcId];
+  if Length(LProcs) = 1 then AWindow.ProcId:= LProcs[0];
 end;
 
 function TFlowMessages.NameOf(ARoutineId: Int64): string;
@@ -293,6 +382,78 @@ begin
   Result.Owner.ClassId:= FScope.ClassOf(ARoutine.Id);
   Result.Owner.Name:= FScope.ClassName(Result.Owner.ClassId);
   Result.Known:= Result.Owner.ClassId <> 0;
+  TakeOwnWindow(Result);
+end;
+
+{ HWND(X), AllocateHWnd(Proc), FindWindow('TfrmMain', nil) }
+function TFlowMessages.CallWindow(ARoutine: TPathRoutine; const ACall: TTSNode; AHops: Integer): TWindow;
+begin
+  Result:= Default(TWindow);
+  Result.Shown:= FScope.Text(ARoutine, ACall);
+  var LArgs: TArray<TTSNode>:= V210Args(ACall);
+  if LArgs = nil then Exit;
+  var LName: string:= FScope.Text(ARoutine, ACall.ChildByField(V210_F_ENTITY));
+  LName:= LName.Substring(LName.LastIndexOf(DOT) + 1);
+  if (Length(LArgs) = 1) and MatchText(LName, HANDLE_CASTS) then Exit(WindowOf(ARoutine, LArgs[0], AHops + 1));
+  if (Length(LArgs) = 1) and SameText(LName, ALLOCATE) then
+  begin
+    Result.ProcId:= MethodNamed(ARoutine, LArgs[0]);
+    Result.Known:= Result.ProcId <> 0;
+    Result.Sure:= True;
+    Result.Owner.ClassId:= FScope.ClassOf(Result.ProcId);
+    Result.Owner.Name:= FScope.ClassName(Result.Owner.ClassId);
+    Exit;
+  end;
+  if not MatchText(LName, FIND_WINDOWS) then Exit;
+  var LClass: string:= FScope.Text(ARoutine, LArgs[0]);
+  if not LClass.StartsWith(QUOTE) then Exit;
+  Result.Owner:= FScope.TypeNamed(LClass.DeQuotedString, 0);
+  Result.Known:= Result.Owner.ClassId <> 0;
+end;
+
+{ The windows an expression can mean: one, or each a field or a unit variable gets somewhere in the project. }
+function TFlowMessages.WindowsOf(ARoutine: TPathRoutine; const ANode: TTSNode; AHops: Integer): TArray<TWindow>;
+var
+  LLocal: TFlowLocal;
+begin
+  var LNode: TTSNode:= V210Unwrap(ANode);
+  Result:= [Default(TWindow)];
+  if LNode.IsNull or (AHops > MAX_HOPS) then Exit;
+  var LShown: string:= FScope.Text(ARoutine, LNode);
+  var LName: TTSNode:= if LNode.NodeType = V210_DOT then LNode.ChildByField(V210_F_RHS) else LNode;
+  if (LName.NodeType <> V210_IDENT) or MatchText(FScope.Text(ARoutine, LName), WINDOW_NAMES) or
+    V210Same(LName, LNode) and FScope.FindLocal(ARoutine, LShown, LLocal) then
+  begin
+    Result:= [WindowOf(ARoutine, LNode, AHops)];
+    Exit;
+  end;
+  Result:= nil;
+  for var LWrite: TFlowWrite in FScope.WritesOf(ARoutine, LName) do
+  begin
+    var LFound: TArray<TWindow>:= [Default(TWindow)];
+    if not LWrite.Value.IsNull then
+    begin
+      if MatchText(FScope.Text(LWrite.Routine, LWrite.Value), NO_HANDLES) then Continue;
+      LFound:= WindowsOf(LWrite.Routine, LWrite.Value, AHops + 1);
+    end;
+    for var LWindow: TWindow in LFound do
+    begin
+      var LIsNew: Boolean:= True;
+      for var LOld: TWindow in Result do
+        LIsNew:= LIsNew and not ((LOld.ProcId = LWindow.ProcId) and (LOld.Owner.ClassId = LWindow.Owner.ClassId) and SameText(LOld.Owner.Name, LWindow.Owner.Name));
+      if LIsNew then Result:= Result + [LWindow];
+    end;
+  end;
+  { one place that cannot be read: it can be any window }
+  var LIsKnown: Boolean:= Result <> nil;
+  for var LWindow: TWindow in Result do LIsKnown:= LIsKnown and LWindow.Known;
+  if not LIsKnown then Result:= [Default(TWindow)];
+  for var I: Integer:= 0 to High(Result) do
+  begin
+    Result[I].Shown:= LShown;
+    { a window of its own is made once; the handle of a form can belong to an older one }
+    Result[I].Sure:= Result[I].Sure and (Result[I].ProcId <> 0) and (Length(Result) = 1);
+  end;
 end;
 
 function TFlowMessages.WindowOf(ARoutine: TPathRoutine; const ANode: TTSNode; AHops: Integer): TWindow;
@@ -311,12 +472,13 @@ begin
     if not Result.Owner.Known and SameText(FScope.Text(ARoutine, LNode.ChildByField(V210_F_LHS)), WORD_APPLICATION) then
       Result.Owner.Name:= 'TApplication';
     Result.Known:= Result.Owner.Known;
+    TakeOwnWindow(Result);
   end
-  else if LNode.NodeType = V210_CALL then
+  else if LNode.NodeType = V210_CALL then Result:= CallWindow(ARoutine, LNode, AHops)
+  else if LNode.NodeType = V210_DOT then
   begin
-    var LArgs: TArray<TTSNode>:= V210Args(LNode);
-    if (Length(LArgs) <> 1) or not MatchText(FScope.Text(ARoutine, LNode.ChildByField(V210_F_ENTITY)), HANDLE_CASTS) then Exit;
-    Result:= WindowOf(ARoutine, LArgs[0], AHops + 1);
+    var LWindows: TArray<TWindow>:= WindowsOf(ARoutine, LNode, AHops + 1);
+    if Length(LWindows) = 1 then Result:= LWindows[0];
   end
   else if LNode.NodeType = V210_IDENT then
     if FScope.FindLocal(ARoutine, Result.Shown, LLocal) then
@@ -332,6 +494,11 @@ begin
       var LShown: string:= Result.Shown;
       Result:= OwnerOfBare(ARoutine, LNode);
       Result.Shown:= LShown;
+    end
+    else
+    begin
+      var LWindows: TArray<TWindow>:= WindowsOf(ARoutine, LNode, AHops + 1);
+      if Length(LWindows) = 1 then Result:= LWindows[0];
     end;
 end;
 
@@ -343,7 +510,7 @@ var
   LIsValue: Boolean;
 begin
   Result:= 0;
-  var LNames: TRegEx:= TRegEx.Create('(?i)\b[a-z]+_\w+(\s*\+\s*\$?\w+)?');
+  var LNames: TRegEx:= TRegEx.Create(MESSAGE_NAMES);
   var LFrom: Int64:= AClassId;
   while FScope.FindMember(LFrom, WND_PROC, LMember) do
   begin
@@ -395,6 +562,36 @@ begin
   end;
 end;
 
+{ The window of an AllocateHWnd: its procedure sees each message; Dispatch in it runs the message methods of its class. }
+function TFlowMessages.ConnectProc(const ABase: TFlowLink; const AWindow: TWindow; const AKey: string; ALinks: TList<TFlowLink>): Boolean;
+var
+  LRoutine: TPathRoutine;
+  LIsValue: Boolean;
+begin
+  Result:= False;
+  if not FPaths.Find(AWindow.ProcId, LRoutine) then Exit;
+  var LText: string:= FScope.Text(LRoutine, FPaths.Body(LRoutine));
+  var LLink: TFlowLink:= ABase;
+  LLink.Confidence:= if AWindow.Sure then fcHigh else fcMedium;
+  LLink.TargetId:= 0;
+  for var LMatch: TMatch in TRegEx.Matches(LText, MESSAGE_NAMES) do
+    if KeyOf(LMatch.Value, FScope.FileIdOf(LRoutine), LIsValue) = AKey then LLink.TargetId:= AWindow.ProcId;
+  if LLink.TargetId <> 0 then
+  begin
+    if LLink.Note = '' then LLink.Note:= NOTE_PROC;
+  end
+  else if TRegEx.IsMatch(LText, DISPATCHES) then LLink.TargetId:= HandlerIn(FScope.ClassOf(AWindow.ProcId), AKey)
+  else
+  begin
+    AddCandidates(ABase, [AWindow.ProcId], NOTE_PROC_SILENT, ALinks);
+    Exit(True);
+  end;
+  Result:= LLink.TargetId <> 0;
+  if not Result then Exit;
+  LLink.Target:= NameOf(LLink.TargetId);
+  ALinks.Add(LLink);
+end;
+
 { False: the project has no handler for this number and window. }
 function TFlowMessages.Connect(const ABase: TFlowLink; const AWindow: TWindow; const AKey: string; ALinks: TList<TFlowLink>): Boolean;
 begin
@@ -410,6 +607,7 @@ begin
     AddCandidates(ABase, CandidatesOf(AWindow, AKey, nil), NOTE_CANDIDATE, ALinks);
     Exit;
   end;
+  if AWindow.ProcId <> 0 then Exit(ConnectProc(ABase, AWindow, AKey, ALinks));
   LLink.Confidence:= if AWindow.Sure then fcHigh else fcMedium;
   LLink.TargetId:= HandlerIn(AWindow.Owner.ClassId, AKey);
   if LLink.TargetId = 0 then
@@ -446,6 +644,64 @@ begin
     FScope.IsGlobal(LName);
 end;
 
+{ The constants a local variable gets; nil when one of its values is no constant, or a routine can change it. }
+function TFlowMessages.NumbersOf(ARoutine: TPathRoutine; const ANode: TTSNode): TArray<string>;
+var
+  LLocal: TFlowLocal;
+  LIsValue: Boolean;
+begin
+  Result:= nil;
+  if ANode.NodeType <> V210_IDENT then Exit;
+  var LName: string:= FScope.Text(ARoutine, ANode);
+  if not FScope.FindLocal(ARoutine, LName, LLocal) or LLocal.IsParam or (LLocal.RoutineId <> ARoutine.Id) then Exit;
+  var LNodes: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    { the whole routine: one nested in it can assign the variable as well }
+    V210Collect(FPaths.Body(ARoutine).Parent, V210_IDENT, LNodes);
+    for var LNode: TTSNode in LNodes do
+    begin
+      if not SameText(FScope.Text(ARoutine, LNode), LName) then Continue;
+      var LUp: TTSNode:= LNode.Parent;
+      if (LUp.NodeType = V210_ASSIGN) and V210Same(LUp.ChildByField(V210_F_LHS), LNode) then
+      begin
+        var LKey: string:= KeyOf(FScope.Text(ARoutine, LUp.ChildByField(V210_F_RHS)), FScope.FileIdOf(ARoutine), LIsValue);
+        if not LIsValue then Exit(nil);
+        if not MatchStr(LKey, Result) then Result:= Result + [LKey];
+        Continue;
+      end;
+      while not (LUp.IsNull or MatchStr(LUp.NodeType, [V210_CALL, V210_ASSIGN, V210_STATEMENT, V210_ROUTINE])) do LUp:= LUp.Parent;
+      if LUp.IsNull or (LUp.NodeType <> V210_CALL) then Continue;
+      { an argument of anything but a send can be a var parameter }
+      var LCalled: string:= FScope.Text(ARoutine, LUp.ChildByField(V210_F_ENTITY));
+      var LIsSend: Boolean:= False;
+      for var LSend: TSend in SENDS do LIsSend:= LIsSend or SameText(LSend.Name, LCalled.Substring(LCalled.LastIndexOf(DOT) + 1));
+      if not LIsSend then Exit(nil);
+    end;
+  finally
+    LNodes.Free;
+  end;
+  if Length(Result) > MAX_NUMBERS then Result:= nil;
+end;
+
+function TFlowMessages.OriginOf(ARoutineId: Int64; AHasSender: Boolean; out AOrigin: TFlowOrigin): Boolean;
+var
+  LValue: Integer;
+begin
+  Result:= False;
+  AOrigin:= Default(TFlowOrigin);
+  for var LHandler: THandler in FHandlers do
+  begin
+    if LHandler.RoutineId <> ARoutineId then Continue;
+    var LIsWindows: Boolean:= TryStrToInt(LHandler.Key.Replace(VALUE_MARK, ''), LValue) and (LValue < WM_USER_VALUE);
+    AOrigin.Kind:= fkMessage;
+    AOrigin.Name:= LHandler.Text;
+    AOrigin.HandlerId:= ARoutineId;
+    AOrigin.DelayMs:= FLOW_NO_DELAY;
+    AOrigin.Note:= if LIsWindows then NOTE_WINDOWS else NOTE_NO_SENDER;
+    Exit(LIsWindows or not AHasSender);
+  end;
+end;
+
 function TFlowMessages.TryLinks(ARoutine: TPathRoutine; const ACall: TPathCall; const ANode: TPathNode; const ABase: TFlowLink;
   ALinks: TList<TFlowLink>; var AOutside: TFlowOutside): Boolean;
 var
@@ -469,7 +725,9 @@ begin
     var LProc: string:= FScope.Text(ARoutine, LArgs[TIMER_ARG_PROC]);
     if SameText(LProc, WORD_NIL) then
     begin
-      if not Connect(LLink, WindowOf(ARoutine, LArgs[0], 0), WM_TIMER_KEY, ALinks) then TFlowOutside.Add(AOutside.Messages, SET_TIMER);
+      var LIsSet: Boolean:= False;
+      for var LOne: TWindow in WindowsOf(ARoutine, LArgs[0], 0) do LIsSet:= Connect(LLink, LOne, WM_TIMER_KEY, ALinks) or LIsSet;
+      if not LIsSet then TFlowOutside.Add(AOutside.Messages, SET_TIMER);
     end
     else
     begin
@@ -488,6 +746,13 @@ begin
     var LKey: string:= KeyOf(LLink.Via, FScope.FileIdOf(ARoutine), LIsValue);
     LLink.Confidence:= fcUnknown;
     var LRunTime: Boolean:= not LIsValue and IsVariable(ARoutine, V210Unwrap(LArgs[LSend.MessageArg]));
+    var LKeys: TArray<string>:= [LKey];
+    if LRunTime then
+    begin
+      LKeys:= NumbersOf(ARoutine, V210Unwrap(LArgs[LSend.MessageArg]));
+      LRunTime:= LKeys = nil;
+      if not LRunTime then LLink.Note:= if Length(LKeys) = 1 then Format(NOTE_HELD, [LLink.Via]) else Format(NOTE_ONE_NUMBER, [Length(LKeys), LLink.Via]);
+    end;
     if LRunTime or (LSend.Name = POST_THREAD) then
     begin
       LLink.Note:= if LRunTime then NOTE_NUMBER else NOTE_THREAD;
@@ -495,7 +760,8 @@ begin
       Exit(True);
     end;
     var LWindow: TWindow:= Default(TWindow);
-    if not LIsPerform then LWindow:= WindowOf(ARoutine, LArgs[LSend.WindowArg], 0)
+    var LWindows: TArray<TWindow>:= nil;
+    if not LIsPerform then LWindows:= WindowsOf(ARoutine, LArgs[LSend.WindowArg], 0)
     else if ACall.Receiver = '' then LWindow:= OwnerOfBare(ARoutine, ANode.Node)
     else
     begin
@@ -504,7 +770,20 @@ begin
       LWindow.Owner:= FScope.TypeOf(ARoutine, ANode.Node.Parent.ChildByField(V210_F_LHS));
       LWindow.Known:= LWindow.Owner.Known;
     end;
-    if Connect(LLink, LWindow, LKey, ALinks) then Exit(True);
+    if LIsPerform then LWindows:= [LWindow];
+    LWindow:= LWindows[0];
+    if Length(LWindows) > 1 then LLink.Note:= Format(NOTE_ONE_WINDOW, [Length(LWindows), LWindow.Shown]);
+    var LIsConnected: Boolean:= False;
+    for var LEach: string in LKeys do
+      for var LOne: TWindow in LWindows do
+      begin
+        { a number out of a variable is never high }
+        var LUsed: TWindow:= LOne;
+        LUsed.Sure:= LOne.Sure and LIsValue;
+        LIsConnected:= Connect(LLink, LUsed, LEach, ALinks) or LIsConnected;
+      end;
+    if LIsConnected then Exit(True);
+    LKey:= LKeys[0];
     if IsJudged(LKey) then TFlowOutside.Add(AOutside.Messages, Format(TO_WINDOW, [LLink.Via, if LWindow.Known then LWindow.Owner.Name else LWindow.Shown]))
     else
     begin

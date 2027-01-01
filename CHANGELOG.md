@@ -3,6 +3,18 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Chains over timers, messages and events
+- **`flow --to <routine>` without `--from` prints what starts a routine**, backward over calls, timers, window messages and events, up to the click, the timer or the
+  message that begins the chain, with file and line of the event in the form file. `find-callers` and `callgraph` show calls only. JSON: `to`, `source`, `starts`.
+- `flow --from` and `--to` take a component or an event as well: `tmrAuto`, `TfrmMain.btnGo.OnClick`, `TfrmMain.OnShow`.
+- New links, also in `call-path --run-time`, the code map and the MCP tools: creating a form leads to its timers that are on in the form file; `SetTimer` with a callback leads to that
+  procedure, in one line instead of two; a message to a window held in a field or unit variable (`AllocateHWnd`, `FPeer:= frmMain.Handle`) or found with
+  `FindWindow('TfrmMain', nil)` leads to its receiver; so does a number held in a local variable. What is only known at run time stays `?`.
+- `flow` no longer says "the class of TfrmMain is only known at run time" for `TfrmMain.Create` of a form without a constructor of its own.
+- MCP tool `flow`: `from` is optional, `to` alone asks for what starts a routine.
+
 ## v2.19.0 -- unreleased
 
 ### Field repository

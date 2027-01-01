@@ -48,6 +48,8 @@ type
   public
     constructor Create(AWnd: HWND);
     procedure Tell;
+    procedure WMSize(var Msg: TMessage); message WM_SIZE;
+    procedure WMAlone2(var Msg: TMessage); message WM_USER + 40;
   end;
 
 procedure StartTick;
@@ -155,6 +157,14 @@ constructor TLost.Create(AWnd: HWND);
 begin
   inherited Create;
   FWnd:= AWnd;
+end;
+
+procedure TLost.WMSize(var Msg: TMessage);
+begin
+end;
+
+procedure TLost.WMAlone2(var Msg: TMessage);
+begin
 end;
 
 procedure TLost.Tell;
