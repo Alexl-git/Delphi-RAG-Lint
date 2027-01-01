@@ -33,6 +33,8 @@ type
     [Test] procedure ElseOfACase_RepeatedCondition;
     /// <summary>The same else, and a case with one arm: the if that replaces the case cannot take it.</summary>
     [Test] procedure ElseOfACase_TooFewBranches;
+    /// <summary>A chain of // lines goes as a whole or not at all: no line of it is cut out.</summary>
+    [Test] procedure LineOfALongerComment;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
     [Test] procedure NameAnObjectFileCanUse;
     /// <summary>unused-public-symbol keeps the heading of a routine that a generic (E2506) or an inline (E2441) body uses.</summary>
@@ -115,6 +117,17 @@ const
 begin
   Stays(RULE, '  case pN of~    1:~      if pA then~        if pB then~          Foo(1);~  else~    Foo(2);~  end;');
   Becomes(RULE, '  case pN of~    1:~      if pA then~        if pB then~          Foo(1);~  end;', '  if pN = 1 then~    if pA then~      if pB then~        Foo(1);');
+end;
+
+procedure TDLV318CodeFixes.LineOfALongerComment;
+const
+  RULE = 'commented-out-code';
+begin
+  Stays(RULE, '  //  if pA then~  //  begin~  //    Foo(1);~  //    Foo(2);~  //  end;~  Foo(3);');
+  Assert.Contains(FLog, 'longer comment');
+  Stays(RULE, '  // Needed by the old server:~  // Foo(1);~  Foo(3);');
+  Becomes(RULE, '  // Foo(1);~  // Result := 2;~  Foo(3);', '  Foo(3);');
+  Becomes(RULE, '  // Foo(1);~~  // a note~  Foo(3); // Foo(4);', '~  // a note~  Foo(3);');
 end;
 
 procedure TDLV318CodeFixes.HeadingABodyNeeds(const pClass, pHeading, pMethod: string; pStays: Boolean);

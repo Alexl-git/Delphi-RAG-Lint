@@ -113,7 +113,8 @@ end;
 { commented-out-code: a comment alone on its line(s) is deleted with them; a trailing `//` comment after code is
   cut off (with the blanks before it). Declines for a comment that shares a line with code on BOTH sides, and for a
   comment carrying a dl:ok marker (removing a marker is review-marker-unused's job). A comment of several lines goes only when
-  every line of it is code (IsParkedCodeBlock), and a batch never asks for it (TFixNets). }
+  every line of it is code (IsParkedCodeBlock), and a batch never asks for it (TFixNets). A run of // lines goes as a whole or not
+  at all (IsLineOfLongerComment). }
 function FixCommentedOutCode(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   First: string;
@@ -137,6 +138,11 @@ begin
   if Span.ToLower.Contains(MARKER_TOKEN) or ((AFinding.EndLine > AFinding.StartLine) and not IsParkedCodeBlock(AFinding, ALines)) then Exit;
   if (Pre = '') and (Post = '') then
   begin
+    if IsLineOfLongerComment(AFinding, ALines) then
+    begin
+      NoteFixRefused(AFinding, 'the line is a part of a longer comment, and the rest of it would stay');
+      Exit;
+    end;
     E:= NewEdit(AFinding, tekDeleteLines);
     E.Line   := AFinding.StartLine;
     E.EndLine:= AFinding.EndLine;

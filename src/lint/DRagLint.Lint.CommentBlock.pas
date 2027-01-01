@@ -24,6 +24,14 @@ function IsParkedCodeBlock(const pFinding: TLintFinding; pLines: TStrings): Bool
 /// <returns>'' for a comment of one line, and for a block the fixer declines anyway; else the reason, worded to follow a colon.</returns>
 function WhyBlockIsKept(const pFinding: TLintFinding; pLines: TStrings): string;
 
+/// <summary>Is a // comment one line of a longer comment whose other lines would stay?</summary>
+/// <param name="pFinding">A commented-out-code finding.</param>
+/// <param name="pLines">The lines of the file.</param>
+/// <returns>True when // comments without code stand on the rows directly above or below, and not every line of that run is a finished
+/// statement of its own. Deleting the line then tears a hole: `// begin`, `// X := 1;`, `// end`, or a note and the call it speaks
+/// of. False for a comment behind code and for one in { } or (* *).</returns>
+function IsLineOfLongerComment(const pFinding: TLintFinding; pLines: TStrings): Boolean;
+
 implementation
 
 uses
@@ -116,6 +124,32 @@ begin
     Exit;
   Result:= (Trim(Text) <> '') and not TRegEx.IsMatch(Text, FORBIDDEN_RE, [roIgnoreCase]) and not IsBeforeDeclaration(pLines, pFinding.EndLine)
     and LinesAreCode(Text);
+end;
+
+function IsLineOfLongerComment(const pFinding: TLintFinding; pLines: TStrings): Boolean;
+const
+  LINE_COMMENT_RE = '^\s*//(?!/)';
+  { an assignment or a call, as the rule itself reports them line by line }
+  WHOLE_RE = '^\s*//\s*[A-Za-z_][\w.\[\]]*(\s*:=.+|\(.*\)\s*);\s*$';
+
+  function IsLineComment(pLine: Integer): Boolean;
+  begin
+    Result:= (pLine >= 1) and (pLine <= pLines.Count) and TRegEx.IsMatch(pLines[pLine - 1], LINE_COMMENT_RE);
+  end;
+
+begin
+  Result:= False;
+  if (pFinding.StartLine <> pFinding.EndLine) or not IsLineComment(pFinding.StartLine) then
+    Exit;
+  var First: Integer:= pFinding.StartLine;
+  while IsLineComment(First - 1) do
+    Dec(First);
+  var Last: Integer:= pFinding.StartLine;
+  while IsLineComment(Last + 1) do
+    Inc(Last);
+  for var Line: Integer:= First to Last do
+    if (First < Last) and not TRegEx.IsMatch(pLines[Line - 1], WHOLE_RE) then
+      Exit(True);
 end;
 
 function WhyBlockIsKept(const pFinding: TLintFinding; pLines: TStrings): string;
