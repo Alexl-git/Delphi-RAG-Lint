@@ -1467,7 +1467,9 @@
 #   2026-12-31 2.14.0 -> 2.16.0 (INDEX316, ONE bump for 2.16): fields behind var in a class, exports with parameters, assembler asm, includes that begin with a bare declaration. The 2.16.0 resolver group rides the same re-parse.
 #   2026-12-31 INT36 (2.16.0, hash only, no version step): the INDEX316 sources merged with MEM316, FP316 and SPEED316. No index of 2.16.0 is in use yet; Virtual-TreeView and jcf-pascal-format indexed before and after SPEED316 hold the same rows.
 # superseded: 2.16.0|207b6201c74d1d3ab06de571ff13c7679fa57f0552edf7f47f948142289a54d0
-2.20.0|0000000000000000000000000000000000000000000000000000000000000000
+2.20.0|d36f3c26da90fd92c9dc4c982b5e634ad55e07d1813d02496e188aecd81668da
+# superseded: 2.16.0|0b17466b551bd2508b241026111941aaf00aeff5b7f381366d7da45ae331825b
+#   2027-01-01 2.16.0 -> 2.20.0 (INDEX320, the one renewal of 2.20): fields of a record written in place as element of an array, a file or a set belong to the declaration that wrote it (CTab.Name, TTab.Name), not to the unit or class; names of bounds and index types there are read once. Indexes of every earlier version are read again in full.
 # superseded: 2.14.0|44bedcf20f72025d79e467e87eff327fceee92f53defa7063ff4b48911cf7e5e
 #   2026-12-31 INT36 (2.16.0, hash only, no version step): MEM316 limits --workers of the 32-bit engine to 8 in Core.Indexer; nothing that is extracted changes.
 #   The same sources (tests\lint-project and broken includes) indexed by the 2.15.0 engine and by this one: 86 of 86 tables equal, 20 of them empty; files and schema_meta (times) left out.

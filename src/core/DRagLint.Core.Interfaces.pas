@@ -4774,6 +4774,10 @@ type
     /// <summary>2.14: says whether the files read from now on are library files, so that their parse errors are counted as such.</summary>
     /// <param name="AValue">True for a library section and for the copies of library units in a project index.</param>
     procedure SetLibraryFiles(AValue: Boolean);
+    /// <summary>2.20: files the folder walks from now on pass over, as if they were not there.</summary>
+    /// <param name="AFiles">Full paths as the walk names them (AdmittedFiles).</param>
+    /// <remarks>They are not in VisitedFiles, so rows an earlier run stored for them go with the files that left the section.</remarks>
+    procedure LeaveOutFiles(const AFiles: TArray<string>);
     /// <summary>Every file this indexer ADMITTED since it was created -- the
     /// walk's in-scope set, in the spelling the walk produced.</summary>
     /// <returns>The admitted paths, in visit order, with duplicates collapsed.</returns>

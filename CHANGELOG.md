@@ -10,6 +10,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
   the constant, variable, field or type that declares them: `Unit.CTab.Name`. They were fields of the unit or of the class, so a bare `Name` in a method could lead to them, and nothing led from `CTab[0].Name` to the
   field. Now `CTab[0].Name`, `with CTab[0] do` and the names inside the values of the table do. Find references and rename see these places.
 - `exports Log(A: Integer) name 'LogI', Log(const A: string) name 'LogS'`: each entry leads to the overload with its parameters. Both led to the first one.
+- A library holds a form once when it lies there twice with the same name and the same content (Delphi ships many under
+  `source` and under `lib`); the one beside its unit stays. A translated form stays too. The run names the number left out.
 - An index made by an earlier version is named as old by every query and read again in full by the next index run.
 
 ## v2.19.0 -- unreleased

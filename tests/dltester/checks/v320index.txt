@@ -47,3 +47,13 @@
 	.unit-variable-of-the-same-name
 	.variable
 	.variable-in-a-variable
+@TDLTV320indexLibraryFormsTest.V320indexLibraryFormsCheck
+	.a-folder-of-a-project-keeps-all
+	.changed-copy-comes-in
+	.equal-again-goes-out
+	.equal-content-of-another-name-stays
+	.equal-form-left-out
+	.equal-forms-without-a-unit-once
+	.form-beside-its-unit-stays
+	.run-names-the-copies
+	.translated-form-stays

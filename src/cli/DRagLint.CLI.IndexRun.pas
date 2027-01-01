@@ -2405,13 +2405,21 @@ begin
         { 2.3 G4LIBDECL: IF Declared(X) / IF X = n name units of the SAME walk; answer them from those
           units' source, as dcc does, instead of the no-evidence heuristic (no DB is asked: the
           section's own DB is the one being written). BuildPlanItem restores the outer source. }
-        if APreprocess then
+        if APreprocess or (AItem.Mode = smLibrary) then
         begin
           var WalkFiles: TArray<string>:= nil;
           for F in WalkRoots do
             if TDirectory.Exists(F) then WalkFiles:= WalkFiles + Indexer.AdmittedFiles(F, True)
             else if TFile.Exists(F) then WalkFiles:= WalkFiles + [F];
-          InstallPPUnitSource(SectionProfile, nil, nil).AddUnitFiles(WalkFiles, nil);
+          if APreprocess then InstallPPUnitSource(SectionProfile, nil, nil).AddUnitFiles(WalkFiles, nil);
+          { 2.20: Delphi keeps many forms under lib and under source; one of two equal files is enough }
+          if AItem.Mode = smLibrary then
+          begin
+            var Doubled: TArray<string>:= DoubledForms(WalkFiles);
+            Indexer.LeaveOutFiles(Doubled);
+            if Length(Doubled) > 0 then
+              Writeln(Format('  Forms: %d equal copies of a form left out (same name, same content).', [Length(Doubled)]));
+          end;
         end;
         for F in WalkRoots do
         begin

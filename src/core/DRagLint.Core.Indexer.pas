@@ -420,6 +420,8 @@ type
       FLeftOut        : TLeftOutCounts                     ;
       FLibraryFiles   : Boolean                            ;
       FErrorFiles     : THashSet<string>                   ;
+      { 2.20: lowercased paths a folder walk passes over (LeaveOutFiles). }
+      FPassedOver     : THashSet<string>                   ;
       { 152c RINC2: True while IndexFolder's real pass runs. An .inc whose parse has a tree error
         is then reported from FDeferredIncs at the walk's end, so the uses-fragment verdict sees
         every host's include sites whatever order the walk read the files in. }
@@ -971,6 +973,9 @@ type
       /// <summary>Implements IIndexer.SetLibraryFiles.</summary>
       /// <param name="AValue">True: the files that follow are library files.</param>
       procedure SetLibraryFiles(AValue: Boolean);
+      /// <summary>Implements IIndexer.LeaveOutFiles.</summary>
+      /// <param name="AFiles">Full paths as the walk names them.</param>
+      procedure LeaveOutFiles(const AFiles: TArray<string>);
       /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed:
       /// FVisited.ToArray.</returns>
       /// <remarks>
@@ -1938,6 +1943,7 @@ begin
   FReadStamps  := TDictionary<string, TPair<Int64, Int64>>.Create;
   FHeld        := TList<THeldFieldFacts>.Create;
   FErrorFiles  := THashSet<string>.Create;
+  FPassedOver  := THashSet<string>.Create;
   FHeldUi      := TList<THeldUiFacts>.Create;
   FWorkers    := 1;
   FPending    := TQueue<TPending>.Create;
@@ -1985,6 +1991,7 @@ begin
   FHeld.Free;
   FHeldUi.Free;
   FErrorFiles.Free;
+  FPassedOver.Free;
   FIgnoreStack.Free;
   FIncContexts.Free;
   if FTodo <> nil then
@@ -2298,6 +2305,11 @@ procedure TIndexer.SetLibraryFiles(AValue: Boolean);
 begin
   Drain;
   FLibraryFiles:= AValue;
+end;
+
+procedure TIndexer.LeaveOutFiles(const AFiles: TArray<string>);
+begin
+  for var Path: string in AFiles do FPassedOver.Add(LowerCase(Path));
 end;
 
 function TIndexer.VisitedFiles: TArray<string>;
@@ -5005,6 +5017,7 @@ begin
       if (Length(FWalkFilter.IncludeOnly) > 0) and (not TGlob.MatchesAny(FileBase, FWalkFilter.IncludeOnly)) then Continue;
       { v0.45: ignore-file gate (highest precedence). }
       if (FIgnoreStack <> nil) and FIgnoreStack.IsIgnored(F, False) then Continue;
+      if FPassedOver.Contains(LowerCase(F)) then Continue; { 2.20 }
       { 2.10 R6: C / C++ under the name .inc is no Delphi source; it was parsed into garbage and linted. }
       if IsCSourceInclude(F) then
       begin
