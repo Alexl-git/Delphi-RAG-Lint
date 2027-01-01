@@ -1,4 +1,4 @@
-unit DRagLint.Report.TextsCode.Names;
+unit DRagLint.Report.TextsCode.Owners;
 
 { drag-lint 2.19, translation helper, lane TRANS319: two units can have a constant, a variable or a routine of one name. While the files are
   read, a name is only noted with its file (PlaceName, PlaceParam); when all are read, TTextNames says from the uses clauses whose name it is.
@@ -12,19 +12,25 @@ uses
 type
   /// <summary>What one file declares and uses. Names are lower case.</summary>
   TFileNames = class
+  strict private
+    FUses: TList<string>;
+    FOwn: TDictionary<string, Boolean>;
+    FMembers: TDictionary<string, Boolean>;
+    FIsOpen: Boolean;
   public
-    /// <summary>The units it uses, in the order of the source.</summary>
-    Uses_: TList<string>;
-    /// <summary>Its constants, variables and routines outside of classes; True = other files can use it.</summary>
-    Own: TDictionary<string, Boolean>;
-    /// <summary>The members of its classes and records, and the routines inside of routines.</summary>
-    Members: TDictionary<string, Boolean>;
-    /// <summary>An include file, or a file with one: what it declares and uses is not known to its end.</summary>
-    IsOpen: Boolean;
     /// <summary>Creates it empty.</summary>
-    constructor Create;
+    /// <param name="pIsOpen">See IsOpen.</param>
+    constructor Create(pIsOpen: Boolean);
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
+    /// <summary>The units it uses, in the order of the source.</summary>
+    property UsedUnits: TList<string> read FUses;
+    /// <summary>Its constants, variables and routines outside of classes; True = other files can use it.</summary>
+    property Own: TDictionary<string, Boolean> read FOwn;
+    /// <summary>The members of its classes and records, and the routines inside of routines.</summary>
+    property Members: TDictionary<string, Boolean> read FMembers;
+    /// <summary>An include file, or a file with one: what it declares and uses is not known to its end.</summary>
+    property IsOpen: Boolean read FIsOpen;
   end;
 
   /// <summary>The names of all files, and whose name is meant at a place.</summary>
@@ -36,6 +42,7 @@ type
     FExporters: TDictionary<string, TArray<Integer>>;
     FMembers: TDictionary<string, Boolean>;
     FKnown: TDictionary<string, TArray<string>>;
+    function FileOf(pFile: Integer): TFileNames;
     function Exported(const pUnit, pName: string): TArray<Integer>;
     function Everywhere(const pName: string): TArray<Integer>;
     function OwnersOf(pFile: Integer; const pName: string): TArray<Integer>;
@@ -116,19 +123,20 @@ end;
 
 { ---------- TFileNames ---------- }
 
-constructor TFileNames.Create;
+constructor TFileNames.Create(pIsOpen: Boolean);
 begin
   inherited Create;
-  Uses_:= TList<string>.Create;
-  Own:= TDictionary<string, Boolean>.Create;
-  Members:= TDictionary<string, Boolean>.Create;
+  FIsOpen:= pIsOpen;
+  FUses:= TList<string>.Create;
+  FOwn:= TDictionary<string, Boolean>.Create;
+  FMembers:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TFileNames.Destroy;
 begin
-  Members.Free;
-  Own.Free;
-  Uses_.Free;
+  FMembers.Free;
+  FOwn.Free;
+  FUses.Free;
   inherited;
 end;
 
@@ -164,15 +172,20 @@ end;
 
 function TTextNames.AddFile(pFile: Integer; const pUnit: string; pIsOpen: Boolean): TFileNames;
 begin
-  Result:= TFileNames.Create;
-  Result.IsOpen:= pIsOpen;
+  Result:= TFileNames.Create(pIsOpen);
   FFiles.Add(pFile, Result);
   AddNumber(FUnits, LowerCase(pUnit), pFile);
 end;
 
+function TTextNames.FileOf(pFile: Integer): TFileNames;
+begin
+  if not FFiles.TryGetValue(pFile, Result) then
+    raise EArgumentOutOfRangeException.CreateFmt('file %d was not added', [pFile]);
+end;
+
 procedure TTextNames.Declare(pFile: Integer; const pName: string; pIsExported: Boolean);
 begin
-  var Names:= FFiles[pFile];
+  var Names:= FileOf(pFile);
   var Name:= LowerCase(pName);
   var WasExported: Boolean;
   var IsKnown:= Names.Own.TryGetValue(Name, WasExported);
@@ -184,7 +197,7 @@ end;
 
 procedure TTextNames.DeclareMember(pFile: Integer; const pName: string);
 begin
-  FFiles[pFile].Members.AddOrSetValue(LowerCase(pName), True);
+  FileOf(pFile).Members.AddOrSetValue(LowerCase(pName), True);
   FMembers.AddOrSetValue(LowerCase(pName), True);
 end;
 
@@ -196,7 +209,7 @@ begin
   var IsExported: Boolean;
   if FUnits.TryGetValue(pUnit, Files) then
     for var One in Files do
-      if FFiles[One].Own.TryGetValue(pName, IsExported) and IsExported then
+      if FileOf(One).Own.TryGetValue(pName, IsExported) and IsExported then
         Result:= Result + [One];
 end;
 
@@ -211,7 +224,7 @@ end;
 { Whose name is it, when it stands without a dot? }
 function TTextNames.OwnersOf(pFile: Integer; const pName: string): TArray<Integer>;
 begin
-  var Names:= FFiles[pFile];
+  var Names:= FileOf(pFile);
   if Names.Own.ContainsKey(pName) then
   begin
     Result:= [pFile];
@@ -221,9 +234,9 @@ begin
   end;
   { a class can take a member of this name from its ancestor }
   if not Names.IsOpen and not FMembers.ContainsKey(pName) then
-    for var I:= Names.Uses_.Count - 1 downto 0 do
+    for var I:= Names.UsedUnits.Count - 1 downto 0 do
     begin
-      Result:= Exported(Names.Uses_[I], pName);
+      Result:= Exported(Names.UsedUnits[I], pName);
       if Result <> nil then
         Exit;
     end;
@@ -244,7 +257,7 @@ begin
   else
   begin
     Owners:= Exported(Before, Name);
-    if (Owners = nil) or FFiles[FileNo].IsOpen then
+    if (Owners = nil) or FileOf(FileNo).IsOpen then
     begin
       Owners:= Everywhere(Name);
       if Arg = '' then

@@ -179,7 +179,7 @@ uses
   System.StrUtils,
   System.RegularExpressions,
   DRagLint.Core.NameRegEx,
-  DRagLint.Report.TextsCode.Names;
+  DRagLint.Report.TextsCode.Owners;
 
 const
   WHY_LOG = 'log line';

@@ -81,9 +81,7 @@ var
   Args: TArray<string>;
 begin
   TDLWorkDir.WriteAsciiCrlf(P('App.dpr'), 'program App;'#10'uses'#10'  uA in ''uA.pas'';'#10'begin'#10'end.'#10);
-  var Body: string:= '';
-  for var Word: string in pWords do
-    Body:= Body + '  ShowMessage(' + QuotedStr(Word) + ');'#10;
+  var Body: string:= '  ShowMessage(''' + string.Join(''');'#10'  ShowMessage(''', pWords) + ''');'#10;
   TDLWorkDir.WriteAsciiCrlf(P('uA.pas'), 'unit uA;'#10'interface'#10'implementation'#10'const DB_PASSWORD = ''herbst2025'';'#10'procedure Go;'#10'begin'#10 + Body + 'end;'#10'end.'#10);
   Args:= ['export-texts', '--project', P('App.dpr'), '--output', P('texts.csv')];
   Result:= TDLEngine.Run(Args + pMore, FWork);

@@ -49,7 +49,7 @@ const
   LOGS_IN = 'procedure Go;'#10'begin'#10'  Conn.Password := S_ONE;'#10'end;'#10;
   ONE_IS = 'const S_ONE = ''The first list'';'#10;
   TWO_IS = 'const S_ONE = ''The second list'';'#10;
-  SECRET_IS = 'const S_ONE = ''geheim99'';'#10;
+  HIDDEN_IS = 'const S_ONE = ''geheim99'';'#10;
   BEHIND = 'implementation'#10;
   FILE_REASON = 'file or address';
   MASKED_ROW = '<masked>=password or connection;';
@@ -92,7 +92,7 @@ end;
 procedure TDLV319NamesTest.Hidden;
 begin
   Assert.AreEqual('The first list=;The second list=' + FILE_REASON + ';', Reasons([BEHIND + ONE_IS + SHOWS, BEHIND + TWO_IS + OPENS]));
-  Assert.AreEqual('The first list=;' + MASKED_ROW, Reasons([BEHIND + ONE_IS + SHOWS, BEHIND + SECRET_IS + LOGS_IN]), 'a password by its own use');
+  Assert.AreEqual('The first list=;' + MASKED_ROW, Reasons([BEHIND + ONE_IS + SHOWS, BEHIND + HIDDEN_IS + LOGS_IN]), 'a password by its own use');
   Assert.AreEqual('The first list=;The second list=' + FILE_REASON + ';', Reasons([ONE_IS + BEHIND + SHOWS, BEHIND + TWO_IS + OPENS]), 'the other one is exported');
 end;
 
@@ -139,16 +139,16 @@ end;
 
 procedure TDLV319NamesTest.PasswordsStayMasked;
 begin
-  Assert.AreEqual('The first list=;' + MASKED_ROW, Reasons([BEHIND + ONE_IS + SHOWS, SECRET_IS + BEHIND, BEHIND + 'uses uB;'#10 + LOGS_IN]), 'exported');
+  Assert.AreEqual('The first list=;' + MASKED_ROW, Reasons([BEHIND + ONE_IS + SHOWS, HIDDEN_IS + BEHIND, BEHIND + 'uses uB;'#10 + LOGS_IN]), 'exported');
   Assert.AreEqual('The first list=;' + MASKED_ROW,
-    Reasons([ONE_IS + BEHIND, SECRET_IS + BEHIND, BEHIND + 'uses uB, uA;'#10 + LOGS_IN.Replace('S_ONE', 'uB.S_ONE')]), 'the unit in front');
-  Assert.Contains(Reasons([BEHIND + SECRET_IS + '{$I uses.inc}'#10, BEHIND + LOGS_IN]), '<masked>', 'an include file can use it');
-  Assert.Contains(Reasons([SECRET_IS + BEHIND, TWO_IS + BEHIND, BEHIND + LOGS_IN]), '<masked>', 'the uses clause does not say which one');
-  Assert.Contains(Reasons([SECRET_IS + BEHIND, TWO_IS + BEHIND, BEHIND + 'uses uA, uB;'#10'{$I more.inc}'#10 + LOGS_IN]), '<masked>', 'the include file can use a unit');
-  Assert.Contains(Reasons([BEHIND + SECRET_IS + 'procedure Connect(const pPassword: string);'#10'begin'#10'end;'#10'procedure Go;'#10'begin'#10'  Connect(S_ONE);'#10'end;'#10]), '<masked>',
+    Reasons([ONE_IS + BEHIND, HIDDEN_IS + BEHIND, BEHIND + 'uses uB, uA;'#10 + LOGS_IN.Replace('S_ONE', 'uB.S_ONE')]), 'the unit in front');
+  Assert.Contains(Reasons([BEHIND + HIDDEN_IS + '{$I uses.inc}'#10, BEHIND + LOGS_IN]), '<masked>', 'an include file can use it');
+  Assert.Contains(Reasons([HIDDEN_IS + BEHIND, TWO_IS + BEHIND, BEHIND + LOGS_IN]), '<masked>', 'the uses clause does not say which one');
+  Assert.Contains(Reasons([HIDDEN_IS + BEHIND, TWO_IS + BEHIND, BEHIND + 'uses uA, uB;'#10'{$I more.inc}'#10 + LOGS_IN]), '<masked>', 'the include file can use a unit');
+  Assert.Contains(Reasons([BEHIND + HIDDEN_IS + 'procedure Connect(const pPassword: string);'#10'begin'#10'end;'#10'procedure Go;'#10'begin'#10'  Connect(S_ONE);'#10'end;'#10]), '<masked>',
     'a routine of its own unit');
   Assert.Contains(Reasons(['procedure Connect(const pPassword: string);'#10 + BEHIND + 'procedure Connect(const pPassword: string);'#10'begin'#10'end;'#10,
-    BEHIND + 'uses uA;'#10 + SECRET_IS + 'procedure Go;'#10'begin'#10'  uA.Connect(S_ONE);'#10'end;'#10]), '<masked>', 'a routine with its unit in front');
+    BEHIND + 'uses uA;'#10 + HIDDEN_IS + 'procedure Go;'#10'begin'#10'  uA.Connect(S_ONE);'#10'end;'#10]), '<masked>', 'a routine with its unit in front');
 end;
 
 procedure TDLV319NamesTest.Members;

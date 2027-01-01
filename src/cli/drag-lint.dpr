@@ -726,7 +726,7 @@ uses
   DRagLint.Report.TextsRepo in '..\report\DRagLint.Report.TextsRepo.pas',
   DRagLint.Report.TextsCode in '..\report\DRagLint.Report.TextsCode.pas',
   DRagLint.Report.TextsCode.Ends in '..\report\DRagLint.Report.TextsCode.Ends.pas',
-  DRagLint.Report.TextsCode.Names in '..\report\DRagLint.Report.TextsCode.Names.pas',
+  DRagLint.Report.TextsCode.Owners in '..\report\DRagLint.Report.TextsCode.Owners.pas',
   DRagLint.Report.TextsSuspect in '..\report\DRagLint.Report.TextsSuspect.pas',
   DRagLint.Report.RepairOrder in '..\report\DRagLint.Report.RepairOrder.pas',
   DRagLint.Report.RepairOrderText in '..\report\DRagLint.Report.RepairOrderText.pas',

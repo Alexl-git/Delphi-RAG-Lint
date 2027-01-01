@@ -30,7 +30,7 @@ uses
   DRagLint.V154.SqlText,
   DRagLint.V210.Ast,
   DRagLint.Report.TextsCode.Ends,
-  DRagLint.Report.TextsCode.Names,
+  DRagLint.Report.TextsCode.Owners,
   DRagLint.Report.TextsSecret;
 
 const
@@ -302,7 +302,7 @@ procedure TCodeFile.NoteFile(const pRoot: TTSNode);
 begin
   var HasInclude:= TRegEx.IsMatch(Source(pRoot), '(?i)(\{|\(\*)\$I(NCLUDE)?\s');
   FFile:= FNames.AddFile(FNumber, FUnit, HasInclude or SameText(ExtractFileExt(FPath), '.inc'));
-  ReadUses(pRoot, FFile.Uses_);
+  ReadUses(pRoot, FFile.UsedUnits);
   NoteNames(pRoot, npInterface);
 end;
 { The names of something in TTextWays: a local of the routine, or a name of the unit that other units can use too. }
@@ -936,7 +936,7 @@ begin
       begin
         var Before:= Source(pNode.ChildByField(V210_F_LHS));
         { a constant with its unit in front; the members of all classes have only their names, and 'close' or 'gzip' would be a password }
-        if FFile.Uses_.Contains(LowerCase(Before)) or SameText(Before, FUnit) then
+        if FFile.UsedUnits.Contains(LowerCase(Before)) or SameText(Before, FUnit) then
           ReadNames(MemberNames(Before, Source(Member)), pGoal)
         else
           for var Name in MemberNames(Before, Source(Member)) do
@@ -1237,7 +1237,8 @@ begin
       One.Parts:= RenamedAll(One.Parts, WhatIsMeant);
       Found[I]:= One;
     end;
-    Ways.Solve;    MarkEndsOfSentences(Found);
+    Ways.Solve;
+    MarkEndsOfSentences(Found);
     for var I:= 0 to Found.Count - 1 do
     begin
       var One:= Found[I];
