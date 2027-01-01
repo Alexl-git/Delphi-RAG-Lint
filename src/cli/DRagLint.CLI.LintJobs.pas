@@ -766,6 +766,7 @@ begin
         Result.Error:= Outcome.Error;
         Exit;
       end;
+      if Outcome.NoMemory then NoteLackOfMemory;
       Result:= TakeOver(Outcome, AFindings, ALinter, ATimer, APlan.Phases);
       Result.PhaseNames:= APlan.Phases;
       ATimer.AddFact('scan processes', 'scan_processes', AJobs);

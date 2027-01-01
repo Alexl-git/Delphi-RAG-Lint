@@ -11,6 +11,9 @@ interface
 /// <remarks>Forgets what an earlier run noted. The hook stays for the life of the process, so a lack of memory behind EndMemoryWatch is noted too.</remarks>
 procedure BeginMemoryWatch;
 
+/// <summary>Notes that memory ran out in a process of this run.</summary>
+procedure NoteLackOfMemory;
+
 /// <summary>Whether memory ran out since BeginMemoryWatch, on any thread.</summary>
 /// <returns>True also when the exception was caught.</returns>
 function MemoryRanOut: Boolean;
@@ -84,6 +87,11 @@ begin
   @GPriorHook:= RaiseExceptObjProc;
   RaiseExceptObjProc:= @NoteRaise;
   GWatching:= True;
+end;
+
+procedure NoteLackOfMemory;
+begin
+  GRanOut:= True;
 end;
 
 function MemoryRanOut: Boolean;
