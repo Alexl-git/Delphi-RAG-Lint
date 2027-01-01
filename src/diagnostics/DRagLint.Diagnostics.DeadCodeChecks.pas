@@ -2105,8 +2105,11 @@ var
     end;
   end;
 
+  function CallOnlyReads(const ACall: TTSNode; AIndex: Integer): Boolean; forward;
+
   { True if the body assigns the identifier ALower or hands it on bare to a
-    call: a var parameter of this kind is a result that is carried on. }
+    call that may write it: a var parameter of this kind is a result that is
+    carried on. }
   function BodySetsIdent(const N: TTSNode; const ALower: string): Boolean;
 
     function IsIdent(const ANode: TTSNode): Boolean;
@@ -2123,7 +2126,7 @@ var
       var Args: TTSNode:= N.ChildByField('args');
       if not Args.IsNull then
         for var I: Integer:= 0 to Args.NamedChildCount - 1 do
-          if IsIdent(Args.NamedChild(I)) then Exit(True);
+          if IsIdent(Args.NamedChild(I)) and not CallOnlyReads(N, I) then Exit(True);
     end;
     for var I: Integer:= 0 to N.NamedChildCount - 1 do
       if BodySetsIdent(N.NamedChild(I), ALower) then Exit(True);

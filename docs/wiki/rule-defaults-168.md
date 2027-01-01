@@ -22,7 +22,7 @@ project lint config.
 
 | rule | DL | client | server | app | sample | why |
 |---|---|---|---|---|---|---|
-| `boolean-flag-parameter` | 566 / 251 | 49 / 27 | 30 / 9 | 14 / 4 | 1 of 4 worth splitting | OFF since 1.68: most flagged parameters are mode or endianness switches, not two routines in one. Since 2.18 the rule passes over the write accessor of a property, a `var` parameter that the routine sets or hands on, a comparison with another value (`AValue <> FValue`), and an argument or an index inside the condition; the counts of this row are older |
+| `boolean-flag-parameter` | 566 / 251 | 49 / 27 | 30 / 9 | 14 / 4 | 1 of 4 worth splitting | OFF since 1.68: most flagged parameters are mode or endianness switches, not two routines in one. Since 2.18 the rule passes over the write accessor of a property, a `var` parameter that the routine sets or hands on to a call that may set it, a comparison with another value (`AValue <> FValue`), and an argument or an index inside the condition; the counts of this row are older |
 | `data-clump` | 382 / 163 | 29 / 12 | 34 / 12 | 3 / 2 | 1 of 4 a real clump | OFF since 1.68: half the sample were context parameters (connection + transaction, session context) or vendored code |
 | `default-parameter` | 331 / 118 | 285 / 159 | 147 / 18 | 1 | 25 of 25 true | OFF since 1.68: a default value only costs across a package or DLL boundary, and an .exe recompiles every caller |
 | `method-order` | 123 / 108 | 273 / 243 | 192 / 161 | 0 | 25 of 25 true | OFF since 1.68: pure layout; reaching zero moves method bodies in hundreds of files |
