@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.19.0 -- unreleased
+
+### Rules: fewer wrong findings
+- `doc-drift` no longer says that a documented exception is never raised when a routine of the project that the body calls raises it with
+  `Exception.RaiseOuterException(ENew.Create(..))`. It knew that only in the body itself.
+
 ## v2.18.0 -- 2027-01-01
 
 ### Rules: fewer wrong findings
