@@ -134,6 +134,13 @@ begin
     Result:= '--only-open needs --language';
 end;
 
+{ Nobody has to translate a text that is marked and was not translated. }
+function IsOpen(const pRun: TTextRun; pIndex: Integer): Boolean;
+begin
+  var State:= pRun.Matches.Texts[pIndex].State;
+  Result:= (State = tsOutdated) or (State in [tsNew, tsOffered]) and (pRun.Texts.Items[pIndex].NoText = '');
+end;
+
 { The columns for a language: the translation, its state, and the words it was made for when they are others today. An old or offered
   translation is there to be read; import-texts does not take it until somebody changes it or writes ok into the state. }
 function LanguageCells(const pRun: TTextRun; pOnlyOpen: Boolean): TMoreCells;
@@ -148,20 +155,29 @@ begin
         pCells:= ['', '', '']; { nobody has to translate it }
         Exit(not pOnlyOpen);
       end;
-      Result:= not pOnlyOpen or (Match.State in [tsNew, tsOutdated, tsOffered]);
+      Result:= not pOnlyOpen or IsOpen(pRun, pIndex);
       var Known:= if Match.Known < 0 then Default(TTranslation) else pRun.Known[Match.Known];
       var Was:= if (Match.Known < 0) or (TextHash(Known.Source) = TextHash(Text.Text)) then '' else Known.Source;
       pCells:= [SafeForSheet(pRun.Secrets.Clean(Known.Text)), TRANSLATION_STATES[Match.State], SafeForSheet(pRun.Secrets.Clean(Was))];
     end;
 end;
-procedure WriteSummary(const pTexts: TTextList; const pArgs: TExportTextsArgs);
+
+procedure WriteSummary(const pRun: TTextRun; const pArgs: TExportTextsArgs);
 begin
   var Marked:= 0;
-  for var Row in pTexts.Items do
+  for var Row in pRun.Texts.Items do
     if Row.NoText <> '' then
       Inc(Marked);
-  Writeln(ErrOutput, Format('%s: %d text(s) for the user, %d more that probably are none (%s)%s', [VERB_NAME, pTexts.Items.Count - Marked, Marked,
-    if pArgs.SkipMarked then 'left out' else 'marked in the column no_user_text', if pArgs.OutFile = '' then '' else ' -> ' + pArgs.OutFile]));
+  Writeln(ErrOutput, Format('%s: %d text(s) for the user, %d more that probably are none (%s)%s', [VERB_NAME, pRun.Texts.Items.Count - Marked, Marked,
+    if pArgs.SkipMarked or pArgs.OnlyOpen then 'left out' else 'marked in the column no_user_text', if pArgs.OutFile = '' then '' else ' -> ' + pArgs.OutFile]));
+  if pArgs.Asked.Language <> '' then
+  begin
+    var Open:= 0;
+    for var I:= 0 to pRun.Texts.Items.Count - 1 do
+      if IsOpen(pRun, I) then
+        Inc(Open);
+    Writeln(ErrOutput, Format('%s: %s: %d of them new, outdated or offered', [VERB_NAME, pArgs.Asked.Language, Open]));
+  end;
   if pArgs.Asked.Repo = '' then
     Writeln(ErrOutput, VERB_NAME, ': without --repo the texts of the field repository are not in the table');
 end;
@@ -188,7 +204,7 @@ begin
         Write(Table)
       else
         WriteSheet(pArgs.OutFile, Table);
-      WriteSummary(Run.Texts, pArgs);
+      WriteSummary(Run, pArgs);
     finally
       Run.Free;
     end;

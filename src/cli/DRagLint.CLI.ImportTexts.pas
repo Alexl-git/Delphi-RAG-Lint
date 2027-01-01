@@ -204,7 +204,10 @@ begin
     Writeln(Format('  %d translation(s) follow a renamed text', [pPlan.Moved]));
   if pPlan.Count(ioCleared) + pPlan.Removed > 0 then
     Writeln(Format('  deleted: %d empty in the table, %d whose text is gone', [pPlan.Count(ioCleared), pPlan.Removed]));
-  Writeln(if pArgs.DoApply then '  written: ' + pWhere else '  nothing is written yet: add --apply to write ' + pWhere);
+  if pPlan.Count(ioTaken) + pPlan.Count(ioCleared) + pPlan.Moved + pPlan.Removed = 0 then
+    Writeln('  there is nothing to write')
+  else
+    Writeln(if pArgs.DoApply then '  written: ' + pWhere else '  nothing is written yet: add --apply to write ' + pWhere);
 end;
 
 function UndoImport(const pRun: TTextRun; const pArgs: TTextsArgs): Integer;

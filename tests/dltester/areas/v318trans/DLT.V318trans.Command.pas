@@ -185,6 +185,7 @@ begin
   var Answer: string:= Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--apply'], 0).StdOut;
   Assert.Contains(Answer, '0 translation(s) taken');
   Assert.Contains(Answer, '2 there already');
+  Assert.Contains(Answer, 'nothing to write');
   Assert.AreEqual(Before, TFile.GetLastWriteTime(Kept), 0, 'not written again');
 end;
 
@@ -233,6 +234,7 @@ begin
   Fill(CAPTION_KEY, 'User=bob;Password=geheim99');
   var Answer: TDLRunResult:= Run('import-texts', ['--language', 'de', '--from', P(TABLE_FILE), '--report', P('refused.csv'), '--apply'], 1);
   Assert.Contains(Answer.StdOut, 'password');
+  Assert.Contains(Answer.StdOut, '"&Save"', 'the text is named');
   Assert.DoesNotContain(Answer.StdOut + Answer.StdErr, 'geheim99');
   Assert.DoesNotContain(TFile.ReadAllText(P('refused.csv')), 'geheim99');
   Assert.IsFalse(TFile.Exists(Kept), 'there was nothing to write');
@@ -243,7 +245,7 @@ begin
   Export;
   Assert.Contains(Sheet, 'Tahoma', 'control');
   Translate;
-  Export(['--only-open']);
+  Assert.Contains(Run('export-texts', ['--language', 'de', '--only-open', '--output', P(TABLE_FILE)], 0).StdErr, 'de: 2 of them new');
   Assert.DoesNotContain(Sheet, CAPTION_KEY);
   Assert.DoesNotContain(Sheet, 'Tahoma');
   Assert.Contains(Sheet, 'res:uA/SCount');

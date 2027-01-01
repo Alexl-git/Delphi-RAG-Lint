@@ -285,13 +285,14 @@ procedure TImportPlanner.PlanGiven(const pRow: TTableRow; var pOut: TImportRow);
 var
   Kept: TTranslation;
 begin
+  var At:= TextOf(pRow);
+  pOut.Source:= if At = NONE then FSecrets.Clean(pRow.Text) else FTexts[At].Text;
   if FSecrets.IsSecret(pRow.Translation, True) then
   begin
     pOut.Translation:= MASKED_VALUE;
     Refuse(pOut, 'it looks like a password');
     Exit;
   end;
-  var At:= TextOf(pRow);
   if At = NONE then
   begin
     var IsKept:= FEntries.TryGetValue(LowerCase(pRow.Key), Kept) and (TextHash(Kept.Text) = TextHash(pRow.Translation));
@@ -302,7 +303,6 @@ begin
     Exit;
   end;
   var Today:= FTexts[At];
-  pOut.Source:= Today.Text;
   if Today.Text = MASKED_VALUE then
     Refuse(pOut, 'the text is a password or connection and is not translated')
   else if not OldSource(pRow, Today, pOut.Source) then
