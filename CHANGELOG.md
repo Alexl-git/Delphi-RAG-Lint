@@ -14,6 +14,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.19.0 -- unreleased
 
+### Translation
+- **`export-texts` lists texts that can be a password at the end of its answer.** A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked in the table. Such a
+  word is now named with file and line, its first two characters and its length, never in full, so that you can look at it before the table goes to a translator.
+- **Equal names in two units are no longer mixed.** A constant, a variable or a routine that two units have is followed by the uses clauses, and one behind `implementation` by its own unit:
+  a text is no longer marked or masked because of what another unit does with the same name. A password given as `uConst.C_START`, with the unit in front, is masked now; 2.18.0 wrote it into the table.
+- **`import-texts` refuses fewer good translations**: `5%-Schritte` for `5% steps`, `%-Nutzung` for `% used`, `Passwort (8-stellig)` for `Password (8 digits)`, `Token: 2FA-Code` and
+  `3-Monats-Durchschnitt` are taken. What looks like a password is refused as before, and the message says what to do when it is none.
+
 ### Field repository
 - **`repo setup-like` takes the names of grid columns over in event code.** Code with `tvOpenAMOUNT.Index` came to the other form as it was and did not compile there. Now a column is replaced by the one of the target that shows the same field, in the events of columns, of the view and of fields; the view, the fields and the dataset in a view event too. `Self.`, a cast or the form variable may stand in front; strings and comments stay.
 - A name without a counterpart, or with two, blocks the change and the message names it. Code with a name of a unit the target does not use is unchecked, also in field events; before it was written. Another component of the source form in the code of a column blocks the change too.

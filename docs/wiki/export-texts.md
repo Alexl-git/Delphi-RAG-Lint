@@ -96,8 +96,19 @@ its value looks like a name.
 ## Passwords
 
 A password is written as `<masked>`, in every column: one in a connection or an address, one behind a word like *password*, and what the
-program gives to something with such a name. In the notes a text in quotes is `'...'`. A password under a name that says nothing, or one of
-several words, cannot be recognised: read the table before you give it to somebody.
+program gives to something with such a name. In the notes a text in quotes is `'...'`.
+
+A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked. When a word of the table can be one, the answer ends with a list:
+
+```text
+export-texts: 2 text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:
+  uLogin.pas:41  so... (10 characters): a word and a number
+  uMain.dfm:518  ma... (9 characters): a password many programs begin with
+```
+
+The list shows the first two characters and the length, never the whole word. It knows passwords many programs begin with, a word and a number, digits or signs for
+letters, and letters, digits and signs mixed. Words that differ in their number only (`room101`, `room102`) count as names. It can name a harmless word, and it does not
+find a password that is a plain word or has several words: read the table before you give it to somebody.
 
 ## Limits
 
@@ -105,7 +116,8 @@ several words, cannot be recognised: read the table before you give it to somebo
 - The items of a `TTreeView` or `TListView` are stored in binary. They are not in the table; each such list is named, and the exit code is 2.
 - A text put together with variables is one row with `{1}`, `{2}` for them; the note names them. What a loop builds, or a file or the database holds, is not there.
 - Code in a branch this build does not compile (`{$IFDEF}`) is not read.
-- Where a text of the code goes is followed by names. When that is not clear, it counts as a text and the note says `place on the screen not known`.
+- Where a text of the code goes is followed by names. When two units have a constant, a variable or a routine of one name, the uses clauses say which one is meant; names of class members, and
+  names in units with an include file, can still be mixed. When the place is not clear, it counts as a text and the note says `place on the screen not known`.
 
 See also: [import-texts](import-texts), [check-texts](check-texts), [form-check](form-check) (`--text-growth` shows which texts no longer fit when they get longer), [font-report](font-report),
 [Source code page](source-code-page).

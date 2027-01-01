@@ -1051,6 +1051,8 @@
         <DCCReference Include="..\report\DRagLint.Report.TextsRepo.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsCode.Ends.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsCode.Owners.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsSuspect.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrderText.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrderHtml.pas"/>

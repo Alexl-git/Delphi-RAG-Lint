@@ -25,7 +25,10 @@ type
     FAfterWord: TRegEx;
     FAddress: TRegEx;
     FPlaceholder: TRegEx;
+    FNumberWord: TRegEx;
+    FAboutSecrets: TRegEx;
     function HasToken(const pText: string): Boolean;
+    function IsNumberWord(const pWord, pSource, pTranslation: string): Boolean;
   public
     /// <summary>Creates the check and compiles its expressions.</summary>
     constructor Create;
@@ -40,8 +43,9 @@ type
     /// <param name="pSource">The text it is made for; '' = not known.</param>
     /// <param name="pTranslation">The translation.</param>
     /// <returns>True = it looks like a password.</returns>
-    /// <remarks>Only a word of eight letters or more with a digit that stands in the text is let through, and only when nothing around it has
-    /// a digit: `(BLOBS=1?)x` for `(BLOBS=1?)`.</remarks>
+    /// <remarks>Let through are: a word with a digit that stands in the text, when nothing around it has a digit (`(BLOBS=1?)x` for
+    /// `(BLOBS=1?)`, `2FA-Code` for `2FA`); other letters between the same digits and three or more signs (`(Felder=1?)`); a number of the text
+    /// with words behind hyphens (`8-stellig` for `8 digits`), also another number when the translation does not speak of passwords.</remarks>
     function IsSecretTranslation(const pSource, pTranslation: string): Boolean;
     /// <summary>A key, a place, a property or a note without the passwords in it.</summary>
     /// <param name="pCell">The cell.</param>
@@ -83,6 +87,8 @@ const
   ADDRESS = '(://)[^\s/@]*:[^\s/@]*@';
   { %s, %-10.2f and the marks of joined texts }
   PLACEHOLDER = '%(?:\d+:)?-?[\d*]*(?:\.[\d*]+)?[a-zA-Z]|\{\d+\}';
+  { 8-stellig, (3-Monats-Durchschnitt) }
+  NUMBER_WORD = '^[(\["'']*(\d{1,4})(?:-\p{Lu}?\p{Ll}+)+[)\]"''.,:;!?]*$';
   KEEP_WORD = '$1' + MASKED_VALUE;
 
 function NamesSecret(const pName: string): Boolean;
@@ -129,6 +135,8 @@ begin
   FAfterWord:= TRegEx.Create(AFTER_WORD);
   FAddress:= TRegEx.Create(ADDRESS);
   FPlaceholder:= TRegEx.Create(PLACEHOLDER);
+  FNumberWord:= TRegEx.Create(NUMBER_WORD);
+  FAboutSecrets:= TRegEx.Create('(?i)' + WORDS);
 end;
 
 destructor TTextSecrets.Destroy;
@@ -178,19 +186,55 @@ begin
   Result:= FPair.IsMatch(Text) or FAfterWord.IsMatch(Text) or FAddress.IsMatch(Text) or Text.Contains('-----BEGIN') or HasToken(Text);
 end;
 
+{ A word without the signs around it. }
+function CoreOf(const pWord: string): string;
+begin
+  Result:= TRegEx.Replace(pWord, '^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$', '');
+end;
+
+{ What is left of a word when the word pKnown of the text is taken out; it must stand there on its own unless it is a long one. }
+function Without(const pWord, pKnown: string): string;
+begin
+  Result:= if CanBeToken(pKnown) then pWord.Replace(pKnown, '', [rfReplaceAll, rfIgnoreCase]) else pWord;
+  var Core:= CoreOf(pKnown);
+  if HasDigit(Core) and TRegEx.IsMatch(Core, '\p{L}') then
+    Result:= TRegEx.Replace(Result, '(?i)(?<![\p{L}\p{N}])' + TRegEx.Escape(Core) + '(?![\p{L}\p{N}])', '');
+end;
+
+{ `(BLOBS=1?)` and `(Felder=1?)`: each row of letters is one a. '' = it has too few signs to be known again. }
+function FrameOf(const pWord: string): string;
+const
+  FEWEST_SIGNS = 3;
+begin
+  Result:= TRegEx.Replace(pWord, '\p{L}+', 'a');
+  if TRegEx.Matches(Result, '[^\p{L}\p{N}]').Count < FEWEST_SIGNS then
+    Result:= '';
+end;
+
+function TTextSecrets.IsNumberWord(const pWord, pSource, pTranslation: string): Boolean;
+begin
+  var Match:= FNumberWord.Match(pWord);
+  Result:= Match.Success and (not FAboutSecrets.IsMatch(pTranslation) or TRegEx.IsMatch(pSource, '(?<![\p{L}\p{N}])' + Match.Groups[1].Value + '(?![\p{L}\p{N}])'));
+end;
+
 function TTextSecrets.IsSecretTranslation(const pSource, pTranslation: string): Boolean;
 begin
   Result:= IsSecret(pTranslation, True);
   if not Result then
     Exit;
   var Words:= WordsOf(pTranslation);
-  for var Known in WordsOf(pSource) do
-    if CanBeToken(Known) then
-      for var I:= 0 to High(Words) do
+  for var I:= 0 to High(Words) do
+    if IsNumberWord(Words[I], pSource, pTranslation) then
+      Words[I]:= ''
+    else if HasDigit(Words[I]) then
+      for var Known in WordsOf(pSource) do
       begin
-        var Rest:= Words[I].Replace(Known, '', [rfReplaceAll, rfIgnoreCase]);
+        var Rest:= if (FrameOf(Known) <> '') and (FrameOf(Known) = FrameOf(Words[I])) then '' else Without(Words[I], Known);
         if not HasDigit(Rest) then
+        begin
           Words[I]:= Rest;
+          Break;
+        end;
       end;
   Result:= IsSecret(string.Join(' ', Words), True);
 end;

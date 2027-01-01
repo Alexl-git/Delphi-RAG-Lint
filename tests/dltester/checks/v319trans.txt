@@ -1,0 +1,58 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV319NamesTest.BothUsed
+TDLV319NamesTest.Exported
+TDLV319NamesTest.Hidden
+TDLV319NamesTest.Members
+TDLV319NamesTest.PasswordsStayMasked
+TDLV319NamesTest.Routines
+TDLV319NamesTest.Variables
+@TDLV319RefusalsTest.Password
+	.BesideTheNumber
+	.InsideAWord
+	.NumberBehind
+	.NumberBehindHyphen
+	.OneSign
+	.OtherNumber
+	.OtherSigns
+	.Random
+	.WordWithNewDigits
+@TDLV319RefusalsTest.Placeholder
+	.FormatReadsIt
+	.NoPercentInTheText
+	.RealOne
+	.RealOneBehindHyphen
+	.ShortWord
+@TDLV319RefusalsTest.Taken
+	.LongCompound
+	.NameOfTheText
+	.NumberAndWord
+	.PercentEnding
+	.PercentHyphen
+	.PercentHyphenInTheText
+	.PercentHyphenUpper
+	.PercentWithoutNumber
+	.SameSigns
+	.ShortWordOfTheText
+	.WordOfTheText
+TDLV319RefusalsTest.WayOut
+@TDLV319SuspectsTest.Listed
+	.Default
+	.Mixed
+	.Replaced
+	.Signs
+	.WordAndNumber
+TDLV319SuspectsTest.NeverInFull
+@TDLV319SuspectsTest.NotListed
+	.Component
+	.Exclamation
+	.Field
+	.Format
+	.Hex
+	.OneDigit
+	.Sentence
+	.System
+	.Type
+	.Word
+TDLV319SuspectsTest.OnlyWhatTheTableShows
+TDLV319SuspectsTest.Series
