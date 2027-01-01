@@ -54,8 +54,9 @@ Each message says what to do about its case. In short:
 - the thread sets a Boolean as its last act, and a loop in the unit goes on until it has that value (2.16):
   `while FBusy do Sleep(10)`, `repeat .. until FCopier.Done`, or `Finished` of the thread object. A loop that
   something else can end too, such as `while FBusy and (Rounds < 100) do`, is a wait with a time limit. A flag
-  that is set before the work is done says nothing about the end. When the thread does nothing but call one
-  routine of the unit, the last act of that routine counts
+  that is set before the work is done says nothing about the end. When the last act of the thread is the call of a
+  routine of the unit, also of another object and under an `if` (`if GReader <> nil then GReader.Run`), the last act
+  of that routine counts (since 2.18; before, only when the call was all that the thread did)
 - the form stays open while the thread runs (2.16): the routine that starts the thread sets `FBusy := True`, and
   `OnCloseQuery` says `CanClose := not FBusy` or `if FBusy then CanClose := False`
 - the thread is handed on: as an argument, into a list, as a result, into another variable, or it gives
