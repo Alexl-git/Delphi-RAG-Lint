@@ -223,6 +223,13 @@ type
 /// <remarks>Read right after BuildAutofixEdits. The line names the first place and how many more there are.</remarks>
 function UnexplainedLines(const ABook: IFixTierBook; const AFindings: TArray<TLintFinding>): TArray<string>;
 
+/// <summary>Does a unit link an object file ({$L x.obj}, {$LINK x.obj})?</summary>
+/// <param name="AText">The text of the unit.</param>
+/// <returns>True when it has such a directive, in any branch and any case; not for the switch {$L+}.</returns>
+/// <remarks>The linker looks the names of the object file up in the unit and in the units of its uses clauses, where no reference in
+/// the source shows it.</remarks>
+function LinksObjectFile(const AText: string): Boolean;
+
 implementation
 
 uses
@@ -288,6 +295,11 @@ const
     '^\s*nil\s*<>\s*([\w.]+)\s*$');
   REFUSAL_NO_LIBRARY = '[no-library]';
   DROP_STALE = 'stale';
+
+function LinksObjectFile(const AText: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(AText, LINKS_OBJECT_RE, [roIgnoreCase]);
+end;
 
 function IsSuggestionFixRule(const ARuleId: string): Boolean;
 begin
@@ -573,7 +585,7 @@ begin
   begin
     FLinking:= TStringList.Create;
     for var Path: string in SourcePaths do
-      if TRegEx.IsMatch(LinesOf(Path).Text, LINKS_OBJECT_RE, [roIgnoreCase]) then FLinking.Add(Path);
+      if LinksObjectFile(LinesOf(Path).Text) then FLinking.Add(Path);
   end;
   Result:= False;
   var UnitName: string:= '\b' + TRegEx.Escape(ChangeFileExt(ExtractFileName(APath), '')) + '\b';

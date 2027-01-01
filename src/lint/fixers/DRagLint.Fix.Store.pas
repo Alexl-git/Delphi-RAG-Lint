@@ -34,7 +34,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.RegularExpressions, DRagLint.Core.DelphiName, System.StrUtils,
   System.Generics.Collections, System.Math,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof,
+  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof, DRagLint.Lint.FixTier,
   DRagLint.Lint.SharedUnit, DRagLint.Lint.InReach, DRagLint.Fix.ProjectWide,
   DRagLint.Doc.Harvest; { IsBannerSlashLine }
 
@@ -378,10 +378,12 @@ begin
   try
     TTextFileFormat.ReadFile(APath, Body);   { the applier's decoder: columns count the characters it will write (CLIFIX C3) }
     Lines.Text:= Body;
+    var IsLinking: Boolean:= LinksObjectFile(Body);
     for var F0: TLintFinding in AFindings do
     begin
       if not SameText(F0.RuleId, 'unused-unit-in-uses') or not SameText(F0.FilePath, APath) then Continue;
       { 2.4 UNUSEDUNIT24: possible (or no category) is never removed }
+      if Stays(F0, IsLinking, 'the file links an object file, and the linker can need the unit for it') then Continue;
       if Stays(F0, F0.Certainty <> 'certain', 'the unit can be needed for what it does when the program starts; uses-fix tries it with the compiler') then Continue;
       var F: TLintFinding:= WithCharColumns(F0, Lines);   { index columns are UTF-8 bytes (CLIFIX C3) }
       M:= TNameRegEx.Match(F.Message, '^Unit ''([A-Za-z_][\w.]*)''');

@@ -42,6 +42,8 @@ type
     [Test] procedure DocTagInARegionIsRenamed;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
     [Test] procedure NameAnObjectFileCanUse;
+    /// <summary>unused-unit-in-uses keeps the units of such a unit.</summary>
+    [Test] procedure UnitAnObjectFileCanNeed;
     /// <summary>`uses Files` with a Files.pas and a System.Files.pas in the library: the import stays when one of them has the name.</summary>
     [Test] procedure ShortNameOfAScopedUnit;
     /// <summary>unused-public-symbol keeps the heading of a routine that a generic (E2506) or an inline (E2441) body uses.</summary>
@@ -208,6 +210,20 @@ begin
     Assert.AreEqual(Needed, FixedPage('unused-unit-in-uses', Needed), FLog);
   end;
   Assert.DoesNotContain(FixedPage('unused-unit-in-uses', Format(PAGE, [ENTRY, '1']).Replace('~', EOL)), 'Files', FLog);
+end;
+
+procedure TDLV318CodeFixes.UnitAnObjectFileCanNeed;
+const
+  PAGE = 'unit uS;~interface~%0:sprocedure Run;~implementation~%1:s~procedure Run;~begin~  Writeln(1);~end;~end.~';
+  ENTRY = 'uses~  Files;~';
+begin
+  FFx.Put('Files.pas', 'unit Files;~interface~function OldOne: Integer;~implementation~function OldOne: Integer;~begin~  Result := 1;~end;~end.~'.Replace('~', EOL));
+  var Indexed: TC4Res := FFx.Run(['index', FFx.P('Files.pas'), '--db', FFx.P('a.sqlite'), '--library-db', 'none']);
+  Assert.AreEqual(0, Indexed.Code, Indexed.Out);
+  var Linked: string := Format(PAGE, [ENTRY, '{$L sort.obj}']).Replace('~', EOL);
+  Assert.AreEqual(Linked, FixedPage('unused-unit-in-uses', Linked), FLog);
+  Assert.Contains(FLog, 'links an object file');
+  Assert.DoesNotContain(FixedPage('unused-unit-in-uses', Format(PAGE, [ENTRY, '{$L-}']).Replace('~', EOL)), 'Files', FLog);
 end;
 
 initialization
