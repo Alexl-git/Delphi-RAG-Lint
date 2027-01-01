@@ -101,9 +101,13 @@ type
     FInTest: Boolean;
     FIsSecret: Boolean; { what is read now is given to something that holds a password }
     FDefaults: TDictionary<string, Boolean>; { default values of parameters are written twice }
+    FPrivate: TDictionary<string, Boolean>; { lower case: constants and variables behind `implementation`, which no other file can use }
     function Source(const pNode: TTSNode): string;
     function UnitNames(const pName: string): TArray<string>;
     function NamesOf(const pName: string): TArray<string>;
+    function PlainNamesOf(const pName: string): TArray<string>;
+    procedure FindPrivate(const pRoot: TTSNode);
+    procedure ReadNames(const pNames: TArray<string>; const pGoal: TTextEnd);
     function TargetEnd(const pNode: TTSNode): TTextEnd;
     procedure Enter(const pName: string);
     procedure Leave;
@@ -178,12 +182,14 @@ begin
   FWays:= pWays;
   FScope:= TScope.Create(nil);
   FDefaults:= TDictionary<string, Boolean>.Create;
+  FPrivate:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TCodeFile.Destroy;
 begin
   while Assigned(FScope) do
     Leave;
+  FPrivate.Free;
   FDefaults.Free;
   inherited;
 end;
@@ -239,6 +245,38 @@ begin
   Result:= UnitNames(Name);
 end;
 
+{ The names of something that is written without a dot: one behind `implementation` is not the one of the same name in another unit. }
+function TCodeFile.PlainNamesOf(const pName: string): TArray<string>;
+begin
+  Result:= NamesOf(pName);
+  if (Length(Result) > 1) and FPrivate.ContainsKey(LowerCase(pName)) then
+    SetLength(Result, 1); { UnitNames gives the name of this unit first }
+end;
+
+{ An include file can use them too, so a unit with one has none. }
+procedure TCodeFile.FindPrivate(const pRoot: TTSNode);
+
+  procedure Collect(const pNode: TTSNode; pIsHidden: Boolean);
+  begin
+    for var Child in V210Children(pNode) do
+    begin
+      var Kind:= Child.NodeType;
+      if MatchStr(Kind, [N_CONST, 'declVar']) then
+      begin
+        for var Part in V210Children(Child) do
+          if pIsHidden and (Part.NodeType = V210_IDENT) then
+            FPrivate.AddOrSetValue(LowerCase(Source(Part)), True);
+      end
+      else if MatchStr(Kind, ['unit', 'implementation', 'declConsts', 'declVars']) then
+        Collect(Child, pIsHidden or (Kind = 'implementation'));
+    end;
+  end;
+
+begin
+  if not TRegEx.IsMatch(Source(pRoot), '(?i)(\{|\(\*)\$I(NCLUDE)?\s') then
+    Collect(pRoot, False);
+end;
+
 { `Conn.Password`, `edtPassword.Text`, `Params.Values['Password']`, `Q.ParamByName('PASSWORD').AsString`; not `edtPassword.Caption` }
 function HoldsSecret(const pExpression: string): Boolean;
 begin
@@ -276,7 +314,7 @@ begin
     Target:= 'X.' + LastPart(Target);
   if Indexed and MatchText(LastPart(Target), ['Values', 'FieldValues', 'Params']) then
     Exit(TTextEnd.Named(NamesOf(LastPart(Target))));
-  var Names:= NamesOf(LastPart(Target));
+  var Names:= if Target.Contains('.') then NamesOf(LastPart(Target)) else PlainNamesOf(Target);
   if Target.Contains('.') and Names[0].StartsWith('l:') then { R.Title is no local Title }
     Names:= [Format('u:%d:%s', [FNumber, LowerCase(LastPart(Target))])];
   if Node.NodeType = V210_IDENT then
@@ -332,7 +370,7 @@ begin
   pJoin.Text:= pJoin.Text + Format('{%d}', [Length(pJoin.Variables)]);
   pJoin.Rest:= pJoin.Rest + [pNode];
   if pNode.NodeType = V210_IDENT then
-    pJoin.Names:= pJoin.Names + NamesOf(Source(pNode));
+    pJoin.Names:= pJoin.Names + PlainNamesOf(Source(pNode));
 end;
 
 { Format('..', [..]) and '..'.Format([..]) with a literal pattern }
@@ -432,7 +470,12 @@ end;
 { What has this name goes to pGoal. }
 procedure TCodeFile.ReadName(const pName: string; const pGoal: TTextEnd);
 begin
-  for var Name in NamesOf(pName) do
+  ReadNames(NamesOf(pName), pGoal);
+end;
+
+procedure TCodeFile.ReadNames(const pNames: TArray<string>; const pGoal: TTextEnd);
+begin
+  for var Name in pNames do
   begin
     FWays.Add(Name, pGoal);
     if FIsSecret then
@@ -629,7 +672,7 @@ begin
           Continue;
         Value:= Values[0];
       end;
-      var Goal:= if pKind = tkResourceString then TTextEnd.Shown('resourcestring') else TTextEnd.Named(NamesOf(Name));
+      var Goal:= if pKind = tkResourceString then TTextEnd.Shown('resourcestring') else TTextEnd.Named(if FScope.Name = '' then PlainNamesOf(Name) else NamesOf(Name));
       FIsSecret:= (pKind = tkConst) and NamesSecret(Name);
       ReadValue(Value, Goal, pKind, if FScope.Name = '' then Name else FScope.Name + '.' + Name, NO_ITEM);
       FIsSecret:= False;
@@ -664,7 +707,7 @@ begin
     else if (Child.NodeType = N_DEFAULT) and (V210Children(Child) <> nil) then
     begin
       FIsSecret:= NamesSecret(Name);
-      ReadValue(V210Children(Child)[0], TTextEnd.Named(NamesOf(Name)), tkLiteral, Name, NO_ITEM);
+      ReadValue(V210Children(Child)[0], TTextEnd.Named(if FScope.Name = '' then PlainNamesOf(Name) else NamesOf(Name)), tkLiteral, Name, NO_ITEM);
       FIsSecret:= False;
     end;
 end;
@@ -823,7 +866,7 @@ begin
   if Kind = N_STRING then
     ReadText(pNode, pGoal, tkLiteral, '', '', NO_ITEM)
   else if Kind = V210_IDENT then
-    ReadName(Source(pNode), pGoal)
+    ReadNames(PlainNamesOf(Source(pNode)), pGoal)
   else if Kind = V210_BINARY then
     ReadBinary(pNode, pGoal)
   else if Kind = V210_CALL then
@@ -895,6 +938,7 @@ begin
   if not Assigned(Parsed.Tree) then
     Exit;
   FSrc:= Parsed.Src;
+  FindPrivate(Parsed.Tree.RootNode);
   Read(Parsed.Tree.RootNode, TTextEnd.Unknown);
 end;
 

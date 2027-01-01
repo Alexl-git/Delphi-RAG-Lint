@@ -105,7 +105,7 @@ several words, cannot be recognised: read the table before you give it to somebo
 - The items of a `TTreeView` or `TListView` are stored in binary. They are not in the table; each such list is named, and the exit code is 2.
 - A text put together with variables is one row with `{1}`, `{2}` for them; the note names them. What a loop builds, or a file or the database holds, is not there.
 - Code in a branch this build does not compile (`{$IFDEF}`) is not read.
-- Where a text of the code goes is followed by names. When that is not clear, it counts as a text and the note says `place on the screen not known`.
+- Where a text of the code goes is followed by names. A constant or variable behind `implementation` is kept apart from one of the same name in another unit; equal names that other units can use are still mixed. When that is not clear, it counts as a text and the note says `place on the screen not known`.
 
 See also: [import-texts](import-texts), [check-texts](check-texts), [form-check](form-check) (`--text-growth` shows which texts no longer fit when they get longer), [font-report](font-report),
 [Source code page](source-code-page).
