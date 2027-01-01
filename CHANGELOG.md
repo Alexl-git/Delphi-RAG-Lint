@@ -3,6 +3,15 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Index (renewed once by this version)
+- **Fields of a record that stands inside an array** (`CTab: array[0..1] of record Name: string; end = (...)`, also `TTab = array of record ... end`, `file of record ... end`, in variables, fields and locals) belong to
+  the constant, variable, field or type that declares them: `Unit.CTab.Name`. They were fields of the unit or of the class, so a bare `Name` in a method could lead to them, and nothing led from `CTab[0].Name` to the
+  field. Now `CTab[0].Name`, `with CTab[0] do` and the names inside the values of the table do. Find references and rename see these places.
+- `exports Log(A: Integer) name 'LogI', Log(const A: string) name 'LogS'`: each entry leads to the overload with its parameters. Both led to the first one.
+- An index made by an earlier version is named as old by every query and read again in full by the next index run.
+
 ## v2.19.0 -- unreleased
 
 ### Field repository

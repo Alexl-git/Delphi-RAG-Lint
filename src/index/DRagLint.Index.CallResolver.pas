@@ -12894,6 +12894,11 @@ begin
     if Result <= 0 then Exit;
     var Alias: TSymbol:= SymbolById(Result);
     if Alias.Kind <> skTypeAlias then Exit;
+    { 2.20: `TTab = array[0..1] of record A: Integer; end`: the fields of an element hang under TTab }
+    var Kids: TList<TSymbol>:= ChildrenOf(Alias.Id);
+    if Kids <> nil then
+      for var Kid: TSymbol in Kids do
+        if Kid.Kind = skField then Exit;
     var Target: string:= Trim(Alias.Signature);
     if StartsText(DISTINCT_TYPE, Target) then Target:= TrimLeft(Copy(Target, Length(DISTINCT_TYPE) + 1, MaxInt));
     if IsValidIdent(Target, True) then
@@ -16075,7 +16080,7 @@ var
   { The current value's type as a symbol id, implicitly dereferenced. }
   function CurrentTypeId: Int64;
   begin
-    Result:= TypeId;
+    Result:= if TypeText = '' then TypeId else 0;
     { 2.20: an element of `array[..] of record .. end`: the declaration that wrote the text owns the fields }
     if IsInlineRecordText(TypeText) and ContainsStr(TextDecl.Signature, TypeText) then
       Result:= DeclaredTypeId(TypeText, TextDecl, TextDecl.FileId);
@@ -22137,56 +22142,57 @@ begin
   if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind; // D08 / D10 mark
 end;
 
-{ 2.20: the parameter list behind the name at ALine, ACol, over line ends, without comments and without the text of its strings;
-  '' when none stands there. }
+{ 2.20: the parameter list behind the name at ALine, ACol, over line ends, with blanks for its comments and for the text of its
+  strings; '' when none stands there. }
 function ParamListBehind(ALines: TStrings; ALine, ACol: Integer): string;
 begin
   Result:= '';
   if (ALines = nil) or not InRange(ALine, 1, ALines.Count) then Exit;
-  var Depth  : Integer:= 0;
-  var Closer : string := ''; { what ends the comment or string that is open }
-  var At     : Integer:= ACol;
-  while At <= Length(ALines[ALine - 1]) do { the name }
-    if IsIdentPart(ALines[ALine - 1][At]) or (ALines[ALine - 1][At] = '&') then Inc(At) else Break;
-  for var L: Integer:= ALine - 1 to Min(ALine - 1 + ARGSCAN_MAX_LINES, ALines.Count - 1) do
+  var Part: TArray<string>:= [Copy(ALines[ALine - 1], ACol, MaxInt)];
+  for var L: Integer:= ALine to Min(ALine + ARGSCAN_MAX_LINES, ALines.Count) - 1 do Part:= Part + [ALines[L]];
+  var Text  : string := string.Join(#10, Part);
+  var Depth : Integer:= 0;
+  var Open  : Integer:= 0;
+  var Closer: string := ''; { what ends the comment or string that is open }
+  var At    : Integer:= 1;
+  while (At <= Length(Text)) and (IsIdentPart(Text[At]) or (Text[At] = '&')) do Inc(At); { the name }
+  while At <= Length(Text) do
   begin
-    var Line: string:= ALines[L];
-    while At <= Length(Line) do
+    var Two: string:= Copy(Text, At, 2);
+    if Closer <> '' then
     begin
-      if Closer <> '' then
+      var Ends: Boolean:= Copy(Text, At, Length(Closer)) = Closer;
+      Text[At]:= ' ';
+      if Ends then
       begin
-        if Copy(Line, At, Length(Closer)) = Closer then
-        begin
-          Inc(At, Length(Closer) - 1);
-          Closer:= '';
-        end;
-      end
-      else if Copy(Line, At, 2) = '//' then Break
-      else if Line[At] = '{' then Closer:= '}'
-      else if Copy(Line, At, 2) = '(*' then
+        Inc(At, Length(Closer) - 1);
+        Text[At]:= ' ';
+        Closer  := '';
+      end;
+    end
+    else if (Two = '//') or (Two = '(*') or CharInSet(Text[At], ['{', '''']) then
+    begin
+      Closer:= if Two = '//' then #10 else if Two = '(*' then '*)' else if Text[At] = '{' then '}' else '''';
+      Text[At]:= ' ';
+      if Two = '(*' then
       begin
-        Closer:= '*)';
         Inc(At);
-      end
-      else if Line[At] = '''' then Closer:= ''''
-      else if Depth > 0 then
-      begin
-        Result:= Result + Line[At];
-        if Line[At] = '(' then Inc(Depth) else if Line[At] = ')' then Dec(Depth);
-        if Depth = 0 then Exit;
-      end
-      else if Line[At] = '(' then
-      begin
-        Depth := 1;
-        Result:= '(';
-      end
-      else if Line[At] > ' ' then Exit;
-      Inc(At);
-    end;
-    At:= 1;
-    if Depth > 0 then Result:= Result + ' ';
+        Text[At]:= ' ';
+      end;
+    end
+    else if Text[At] = '(' then
+    begin
+      if Depth = 0 then Open:= At;
+      Inc(Depth);
+    end
+    else if Text[At] = ')' then
+    begin
+      Dec(Depth);
+      if Depth <= 0 then Exit(if Open = 0 then '' else Copy(Text, Open, At - Open + 1).Replace(#10, ' '));
+    end
+    else if (Depth = 0) and (Text[At] > ' ') then Exit; { no list }
+    Inc(At);
   end;
-  Result:= ''; { no end }
 end;
 
 function TCallResolver.ExportedOverload(const AEntry: TReference; ATarget: Int64): Int64;
