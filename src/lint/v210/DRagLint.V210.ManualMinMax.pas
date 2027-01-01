@@ -25,6 +25,7 @@ implementation
 
 uses
   DRagLint.Analysis.Cfg,
+  DRagLint.Core.DelphiName,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -209,7 +210,7 @@ begin
   var LRoutine: TTSNode:= AUnit.OuterRoutine(ANode);
   if LRoutine.IsNull then Exit;
   var LName: string:= NameOf(LRoutine.ChildByField('header'));
-  var LInline: TRegEx:= TRegEx.Create(';\s*inline\b', [roIgnoreCase]);
+  var LInline: TNameRegEx:= TNameRegEx.Create(';\s*inline\b', [roIgnoreCase]);
   for var LDecl: TTSNode in AUnit.Nodes('declProc') do
   begin
     if (NameOf(LDecl) <> LName) or (LDecl.Parent.NodeType = 'defProc') then Continue;
