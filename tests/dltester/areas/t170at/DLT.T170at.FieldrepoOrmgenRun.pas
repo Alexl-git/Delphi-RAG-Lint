@@ -441,7 +441,8 @@ begin
   var W: string:= RunEng(Cat(['repo', 'update-orm', '--repo', RepoFile, '--code-dir', Up, '--table', 'PLAINFIX'], FIdx, [])).Both;
   FSeq.Add(TT4e2.Rx(W, 'uses -System\.StrUtils') and TT4e2.Rx(W, 'uses -Data\.FmtBcd') and not TT4e2.Rx(W, 'uses -MyHandUnit'), W);
   var W0: string:= RunEng(['repo', 'update-orm', '--repo', RepoFile, '--code-dir', Up, '--table', 'PLAINFIX']).Both;
-  FSeq.Add(not TT4e2.Rx(W0, 'uses [-+]'), W0);
+  { a changed clause is the line "uses -Unit" or "uses +Unit"; since 2.18 the hint says "--clean-uses --project" }
+  FSeq.Add(not TT4e2.Rx(W0, 'uses [-+]\w'), W0);
 end;
 
 { positive control: the same run must be able to report every controlled rule on LintBad.pas }
