@@ -186,12 +186,14 @@ type
     FLiterals: TDictionary<string, Boolean>;
     FLinking: TStringList;  { the files with a directive that links an object file; nil = not looked for yet }
     FNotWritten: TNotWritten;
+    FCppNames: TDictionary<string, Boolean>; { path|name of each EXTERNALSYM directive; the path alone: the file was read }
     function LinesOf(const APath: string): TStringList;
     function NameAt(const AFinding: TLintFinding): string;
     function IsAttributed(const AFinding: TLintFinding): Boolean;
     function SourcePaths: TArray<string>;
     function InStringLiteral(const AName: string): Boolean;
     function MayBeLinked(const APath: string): Boolean;
+    function IsNamedForCpp(const AFinding: TLintFinding): Boolean;
     function NamedByCounterpart(const AName: string): Boolean;
   public
     /// <summary>Prepares the nets for one run.</summary>
@@ -275,6 +277,9 @@ const
   { the names an object file can refer to }
   LINKED_NAME_RULES: array[0..1] of string = ('const-casing', 'method-pascalcase');
   LINKS_OBJECT_RE = '(\{|\(\*)\$L(INK)?\s';
+  CPP_NAMED_RULES: array[0..2] of string = ('const-casing', 'method-pascalcase', 'type-name-prefix');
+  CPP_NAME_RE = '(?:\{|\(\*)\$(?:EXTERNALSYM|NODEFINE)\s+(\w+)';
+  WHY_CPP_NAME = 'a {$EXTERNALSYM} or {$NODEFINE} names it: the name belongs to a C header';
   WHY_LINKED = 'the unit, or one that uses it, links an object file, which can use the old name';
   GLOBAL_NAMING_RULES: array[0..3] of string = ('field-name-prefix', 'const-casing', 'method-pascalcase', 'type-name-prefix');
   GUARDED_TIER_RULES: array[0..8] of string = ('field-name-prefix', 'const-casing', 'method-pascalcase', 'type-name-prefix',
@@ -503,12 +508,14 @@ begin
   FFiles:= AFiles;
   FCounterparts:= ACounterparts;
   FLines:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
+  FCppNames:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TFixNets.Destroy;
 begin
   FLines.Free;
   FLinking.Free;
+  FCppNames.Free;
   FLiterals.Free;
   inherited;
 end;
@@ -575,6 +582,19 @@ begin
       var P: string:= FStore.GetFilePath(Id);
       if MatchText(ExtractFileExt(P), PASCAL_EXTS) and (IndexText(P, Result) < 0) then Result:= Result + [P];
     end;
+end;
+
+{ True when a directive of the file tells C++ about the name; the rename would leave the directive behind (E2003). }
+function TFixNets.IsNamedForCpp(const AFinding: TLintFinding): Boolean;
+begin
+  var Path: string:= LowerCase(AFinding.FilePath);
+  if not FCppNames.ContainsKey(Path) then
+  begin
+    FCppNames.Add(Path, True);
+    for var M: TMatch in TRegEx.Matches(LinesOf(AFinding.FilePath).Text, CPP_NAME_RE, [roIgnoreCase]) do
+      FCppNames.AddOrSetValue(Path + '|' + LowerCase(M.Groups[1].Value), True);
+  end;
+  Result:= FCppNames.ContainsKey(Path + '|' + LowerCase(NameAt(AFinding)));
 end;
 
 { True when an object file can refer to a name of the unit in APath: this unit or one that names it links an object file. The
@@ -656,6 +676,11 @@ begin
   Result:= '';
   if SameText(AFinding.RuleId, RULE_IFTHEN_BOTH) then
     Result:= if AFinding.FixKind = lfkNone then REASON_ARM_EVALUATION else if ResultMayDiffer(AFinding) then REASON_RESULT_MAY_DIFFER else ''
+  else if MatchText(AFinding.RuleId, CPP_NAMED_RULES) and IsNamedForCpp(AFinding) then
+  begin
+    Result:= REASON_NOT_PROVED;
+    FNotWritten.Add(AFinding, WHY_CPP_NAME);
+  end
   else if MatchText(AFinding.RuleId, LINKED_NAME_RULES) and MayBeLinked(AFinding.FilePath) then
   begin
     Result:= REASON_NOT_PROVED;
