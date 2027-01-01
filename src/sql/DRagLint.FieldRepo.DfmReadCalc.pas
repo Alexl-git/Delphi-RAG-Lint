@@ -1784,10 +1784,11 @@ var
   VCode: TBytes;
   VUse: TDfmrNameUse;
   VNew: string;
+  VParts: TArray<string>;
   VPos: Integer;
 begin
   VCode := TEncoding.UTF8.GetBytes(pCode);
-  Result := '';
+  VParts := nil;
   VPos := 0;
   for VUse in pUses do
   begin
@@ -1796,10 +1797,10 @@ begin
       Continue;
     if VNew = '' then
       VNew := VUse.Name;
-    Result := Result + TEncoding.UTF8.GetString(VCode, VPos, VUse.First - VPos) + (if VUse.BehindForm then NAME_SELF + '.' else '') + VNew;
+    VParts := VParts + [TEncoding.UTF8.GetString(VCode, VPos, VUse.First - VPos), (if VUse.BehindForm then NAME_SELF + '.' else ''), VNew];
     VPos := VUse.First + VUse.Count;
   end;
-  Result := Result + TEncoding.UTF8.GetString(VCode, VPos, Length(VCode) - VPos);
+  Result := string.Join('', VParts) + TEncoding.UTF8.GetString(VCode, VPos, Length(VCode) - VPos);
 end;
 
 { The names a declaration node adds; the members of a class count when pMembers says it is the form class. }
