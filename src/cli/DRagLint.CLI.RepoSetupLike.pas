@@ -5,6 +5,9 @@ unit DRagLint.CLI.RepoSetupLike;
 
 interface
 
+uses
+  System.SysUtils;
+
 const
   /// <summary>This unit's part of the `repo` sub-verb list in the "use one of" message.</summary>
   REPO_SETUPLIKE_SUBS = ', setup-like';
@@ -18,15 +21,15 @@ function IsRepoSetupLikeSub(const pSub: string): Boolean;
 /// [--to-view NAME] [--charset CS] [--apply | --select FILE]`, `--undo --to FORM.dfm`, or `--list --to FORM.dfm`.</summary>
 /// <param name="pRepoPath">The repository file; '' = none, the source form alone is enough.</param>
 /// <param name="pJson">One JSON document instead of text.</param>
+/// <param name="pUnitsOf">Asked for the units that declare a name the code of an event uses (2.19); nil = nobody knows.</param>
 /// <returns>0 = done, a dry run included; 1 = refused, or a file that cannot be read or written (nothing is written then);
 /// 2 = a usage error or a bad --select file.</returns>
 /// <remarks>The repository is only read. Standard output is the report, the error output the reason of a refusal.</remarks>
-function RunRepoSetupLikeVerb(const pRepoPath: string; pJson: Boolean): Integer;
+function RunRepoSetupLikeVerb(const pRepoPath: string; pJson: Boolean; const pUnitsOf: TFunc<string, string>): Integer;
 
 implementation
 
 uses
-  System.SysUtils,
   System.IOUtils,
   System.JSON,
   DRagLint.CLI.RepoDfmWrite,
@@ -289,7 +292,7 @@ begin
   Result.Target.View := CommandLineValue('--to-view');
 end;
 
-procedure RunPlan(const pRepoPath: string; pJson: Boolean);
+procedure RunPlan(const pRepoPath: string; pJson: Boolean; const pUnitsOf: TFunc<string, string>);
 var
   VOptions: TFslOptions;
   VPlan: TSetupLike;
@@ -300,6 +303,7 @@ var
   VChosen: TArray<TFrChange>;
 begin
   VOptions := ReadOptions(pRepoPath);
+  VOptions.UnitsOf := pUnitsOf;
   VCharset := CommandLineValue(FLAG_CHARSET);
   VError := CharsetOptionError(CommandLineFlag(FLAG_CHARSET), if VCharset.StartsWith('--') then '' else VCharset);
   if VError <> '' then
@@ -328,7 +332,7 @@ begin
   end;
 end;
 
-function RunRepoSetupLikeVerb(const pRepoPath: string; pJson: Boolean): Integer;
+function RunRepoSetupLikeVerb(const pRepoPath: string; pJson: Boolean; const pUnitsOf: TFunc<string, string>): Integer;
 begin
   Result := EXIT_OK;
   try
@@ -337,7 +341,7 @@ begin
     else if CommandLineFlag(FLAG_LIST) then
       RunList(pJson)
     else
-      RunPlan(pRepoPath, pJson);
+      RunPlan(pRepoPath, pJson, pUnitsOf);
   except
     on E: Exception do
     begin

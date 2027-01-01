@@ -13,6 +13,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`import-texts` refuses fewer good translations**: `5%-Schritte` for `5% steps`, `%-Nutzung` for `% used`, `Passwort (8-stellig)` for `Password (8 digits)`, `Token: 2FA-Code` and
   `3-Monats-Durchschnitt` are taken. What looks like a password is refused as before, and the message says what to do when it is none.
 
+### Field repository
+- **`repo setup-like` takes the names of grid columns over in event code.** Code with `tvOpenAMOUNT.Index` came to the other form as it was and did not compile there. Now a column is replaced by the one of the target that shows the same field, in the events of columns, of the view and of fields; the view, the fields and the dataset in a view event too. `Self.`, a cast or the form variable may stand in front; strings and comments stay.
+- A name without a counterpart, or with two, blocks the change and the message names it. Code with a name of a unit the target does not use is unchecked, also in field events; before it was written. Another component of the source form in the code of a column blocks the change too.
+- A view event that only uses names of units both forms use (`clInfoBk` with `Vcl.Graphics`) is no longer "declared in neither form".
+- New flag `--library-db <file>`: the library index that tells which unit declares a name; without it the one of the configuration.
+
 ## v2.18.0 -- 2027-01-01
 
 ### Rules: fewer wrong findings

@@ -12290,8 +12290,8 @@
       "title": "Field repository: set up a dataset and its grid like another one",
       "about": "repo setup-like: gives one dataset and its grid the fields, captions, events, calculated fields and columns of another one, as one plan with undo",
       "wikiPage": "repo-setup-like",
-      "usage": "repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--apply | --select <id file>] [--dry-run] [--json]",
-      "summary": "(2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)",
+      "usage": "repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]",
+      "summary": "(2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; event code gets the names of the target for fields and, since 2.19, for the grid view and its columns; a name without one counterpart is BLOCKED, one of a unit the target does not use is unchecked (--library-db names the library index that knows units); what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)",
       "params": [
         {
           "name": "--from",
@@ -12350,6 +12350,12 @@
           "arg": "<name|none>",
           "help": "the character set of the connection of the dataset to set up, none = it has none; without it the CharacterSet of the TFDConnection in the form or its data module counts (2.16).",
           "kind": "value"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file>",
+          "help": "the library index that tells which unit declares a name in event code; without it the one of the configuration.",
+          "kind": "db"
         },
         {
           "name": "--apply",
