@@ -39,7 +39,7 @@ type
     [TestCase('build of a sweep', 'uses-fix|--build-timeout|1.5|60|a whole number of seconds, 0 to|3', '|')]
     [TestCase('warmup word', 'verify-index --dry-run|--warmup-ms|soon|0|a whole number of milliseconds, 0 or more|2', '|')]
     [TestCase('warmup negative', 'verify-index --dry-run|--warmup-ms|-5|10|a whole number of milliseconds, 0 or more|2', '|')]
-    [TestCase('budget word', 'typefacts --dry-run|--budget-s|soon|5|a whole number of|2', '|')]
+    [TestCase('budget word', 'typefacts --dry-run|--budget-s|soon|5|a whole number of seconds, 1 or more|2', '|')]
     [TestCase('budget zero', 'typefacts --dry-run|--budget-s|0|1|a whole number of seconds, 1 or more|2', '|')]
     procedure BadTimeIsRefused(const pVerb, pFlag, pBad, pGood, pTakes: string; pExit: Integer);
     /// <summary>The two commands with a refusal of their own keep it, with exit code 2.</summary>

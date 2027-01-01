@@ -846,6 +846,14 @@ const
     'butterfly', 'wiring', 'ambiguous-calls', 'exceptions-sync');
   BARE_WORD_NOTE = ' (this command reads no word without a flag before it)';
 
+{ The value of a time flag, pUnit = what it counts. Anything but a whole number from 0 to pMost used to mean the default, without a word. }
+function TimeFlagValue(const pFlag, pValue, pUnit: string; pMost: Integer = MaxInt): Integer;
+begin
+  Result:= StrToIntDef(pValue, -1);
+  if (Result < 0) or (Result > pMost) then
+    raise EArgumentException.CreateFmt('%s must be a whole number of %s, 0%s, got: %s', [pFlag, pUnit, if pMost = MaxInt then ' or more' else ' to ' + IntToStr(pMost), pValue]);
+end;
+
 function ParseArgs: TArgs;
 var
   i: Integer;
@@ -1543,7 +1551,7 @@ begin
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.StallExitMin:= StrToIntDef(ParamStr(i), 0);
+      Result.StallExitMin:= TimeFlagValue(A, ParamStr(i), 'minutes');
     end
     else if A = '--force' then Result.ForceKill:= True
     else if (A = '--query') and (i < ParamCount) then
@@ -1809,6 +1817,7 @@ begin
     begin
       Inc(i);
       Result.CycleBuildTimeout:= ParamStr(i);
+      if Result.Command <> 'cycles' then TimeFlagValue(A, ParamStr(i), 'seconds', CMaxBuildTimeoutS); // cycles --fix has its own refusal, also in its JSON
     end
     // v0.69 D2a: rename --kind param positional args
     // Note: --kind  already parsed into Result.Kind   (line ~638)
@@ -2084,7 +2093,7 @@ begin
     else if (A = '--wait-library') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.WaitLibraryMin:= StrToIntDef(ParamStr(i), 0);
+      Result.WaitLibraryMin:= TimeFlagValue(A, ParamStr(i), 'minutes');
     end
     else if (A = '--rule-cache-warm') and (i < ParamCount) then
     begin
