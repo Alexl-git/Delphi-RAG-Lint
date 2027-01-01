@@ -223,6 +223,27 @@ needs. A removal needs every identifier of the unit to be known; one that is not
 A name several units declare keeps every LISTED unit that declares it, and never adds another one: the unit last in the
 clause wins the name. A unit linked for its initialization, a unit no index knows and one named as a qualifier always stay.
 
+**`--clean-uses` (2.18)** does this without your naming an index. Without an index `update-orm` leaves the old, long uses lists as they are,
+and only one line of the output says so (`uses clauses not cleaned`). With the option it finds the index of `--project` and the library index
+of its platform, and stops with exit code 1 when there is none:
+
+```
+drag-lint index --project App.dproj
+drag-lint repo update-orm --project App.dproj --code-dir Objects --clean-uses            (the preview: writes nothing)
+drag-lint repo update-orm --project App.dproj --code-dir Objects --clean-uses --apply
+drag-lint repo restore --run <run id> --project App.dproj --apply                        (takes the run back)
+```
+
+The preview names every unit it takes out (`uses -X`), adds (`uses +X`) or keeps in doubt (`uses ?-X (kept: why)`) and ends with a line such as
+`uses clauses: 3000 unit(s) taken out, 128 added, 17 kept with a reason`. Generated and hand-written code count alike. Since 2.18 a unit of your
+own that runs code when the program starts (an initialization or finalization part, a class constructor) is kept, also with `--db`, and named as
+`uses ?-X (kept: it runs code when the program starts)`: take it out by hand if nobody needs that code.
+
+**Doc blocks after an update.** The blocks that `document` wrote (`Reads:`, `Calls:`, `Used by:`) describe the code before the update, so
+`doc-engine-refresh` reports more of them afterwards. `update-orm` does not write such blocks and does not change them. Index the project again,
+then run `document --unit <unit> --apply`. `document --project` takes a folder beside the project for
+third-party code and skips it (`doc: skipped third-party root ...`): add `--document-third-party` when it is your own.
+
 ### Hand code in a region without a hash (1.66)
 
 A marker without a hash cannot tell a hand edit by its hash, so `update-orm` reads the body line by line. A line is

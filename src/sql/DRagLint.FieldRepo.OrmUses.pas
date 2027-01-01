@@ -26,6 +26,10 @@ const
   /// <summary>2.11: the prefix of the question 'in which file is this unit?' a TOrmUnitResolver answers ('@file:uMicObjectBase' ->
   /// its full path; '' = not indexed, the file is gone, or the resolver does not know the question).</summary>
   ORM_UNIT_FILE_QUERY = '@file:';
+  /// <summary>2.18: the prefix of the question 'does this unit run code when the program starts or ends?' a TOrmUnitResolver answers
+  /// ('@init:uRegisters' -> 'uRegisters' for an initialization or finalization part or a class constructor; '' = none, or unknown).</summary>
+  /// <remarks>OrmRefreshUses keeps such a unit and says so, unless the generator's own templates or the runtime libraries bring it along.</remarks>
+  ORM_UNIT_START_QUERY = '@init:';
 
 type
   /// <summary>Answers the unit that declares a symbol, from the drag-lint index.</summary>
@@ -186,7 +190,9 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <returns>The unit text; byte-identical when nothing changes.</returns>
 /// <remarks>
 /// Never removed although no identifier names it: a unit linked for its initialization (FireDAC.Phys*, the FireDAC
-/// UI / Stan.Def / Async / Pool units, Vcl.Imaging.*), and System.SysUtils while the unit has statements.
+/// UI / Stan.Def / Async / Pool units, Vcl.Imaging.*), and System.SysUtils while the unit has statements. 2.18: nor another unit
+/// that runs code when the program starts (ORM_UNIT_START_QUERY), reported as 'uses ?-X (kept: ...)'; the units of the generator's
+/// table and of the runtime libraries go all the same.
 /// Removal needs POSITIVE evidence (REV-159 S1): a unit is removed only when every identifier
 /// the unit names resolved to a unit (index or table) -- one unknown name (no index has it, or several units declare
 /// it and the clauses list none of them) and nothing is removed, only added. An ambiguous name whose declaring units
@@ -301,6 +307,9 @@ const
     driver, a dialog or a graphic format, so no identifier ever names them (the side-effect units of unused-unit-in-uses) }
   SIDE_EFFECT_PREFIXES: array [0 .. 8] of string = ('FireDAC.Phys', 'FireDAC.VCLUI.', 'FireDAC.ConsoleUI.', 'FireDAC.FMXUI.',
     'FireDAC.Comp.UI', 'FireDAC.Stan.Def', 'FireDAC.Stan.Async', 'FireDAC.Stan.Pool', 'Vcl.Imaging.');
+
+  { 2.18: the libraries every generated unit is built on; the program has their units whatever this unit lists }
+  RUNTIME_PREFIXES: array [0 .. 5] of string = ('System.', 'Winapi.', 'Vcl.', 'Data.', 'FireDAC.', 'Spring.');
 
   PASCAL_WORDS: array [0 .. 96] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
     'constructor', 'destructor', 'dispinterface', 'div', 'do', 'downto', 'else', 'end', 'except', 'exports',
@@ -1112,8 +1121,7 @@ var
     Result:= SameText(pUnit, NEVER_REMOVED) and TRegEx.IsMatch(AllCode, '(?i)\b(begin|initialization)\b');
   end;
 
-  { v240 ORMGEN24: a unit the generator's table names or an index knows (ORM_UNIT_QUERY); only such a unit is removed }
-  function UnitKnown(const pUnit: string): Boolean;
+  function InTable(const pUnit: string): Boolean;
   begin
     Result:= False;
     if Assigned(pMap) then
@@ -1124,7 +1132,23 @@ var
           Exit(True);
       end;
     end;
-    Result:= pResolver(ORM_UNIT_QUERY + pUnit) <> '';
+  end;
+
+  { v240 ORMGEN24: a unit the generator's table names or an index knows (ORM_UNIT_QUERY); only such a unit is removed }
+  function UnitKnown(const pUnit: string): Boolean;
+  begin
+    Result:= InTable(pUnit) or (pResolver(ORM_UNIT_QUERY + pUnit) <> '');
+  end;
+
+  { 2.18: a unit somebody may have listed for the code it runs at the start of the program }
+  function RunsAtStart(const pUnit: string): Boolean;
+  begin
+    for var P: string in RUNTIME_PREFIXES do
+    begin
+      if (pUnit + '.').StartsWith(P, True) then { 'Spring' itself too }
+        Exit(False);
+    end;
+    Result:= not InTable(pUnit) and (pResolver(ORM_UNIT_START_QUERY + pUnit) <> '');
   end;
 
   { kept whatever the evidence: no removal at all (no index), needed, linked for its initialization, a name the unit may
@@ -1148,6 +1172,11 @@ var
         { no evidence either way: keep it, and say why it was not removed }
         Result:= Result + [U];
         Notes:= Notes + ['uses ?-' + U + Why];
+      end
+      else if RunsAtStart(U) then
+      begin
+        Result:= Result + [U];
+        Notes:= Notes + ['uses ?-' + U + ' (kept: it runs code when the program starts)'];
       end
       else
         pLog:= pLog + ['-' + U];
