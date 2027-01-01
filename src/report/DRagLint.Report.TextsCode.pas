@@ -59,6 +59,8 @@ type
     Joined: Boolean;
     InTest: Boolean;
     IsSecret: Boolean; { it is given to something that holds a password }
+    Parts: TArray<string>; { the names it is joined with }
+    EndsSentence: Boolean; { it goes on with a sentence that stands in a constant }
     StartByte: Cardinal;
   end;
 
@@ -78,6 +80,7 @@ type
     Text: string;
     Bare: string;
     Variables: TArray<string>;
+    Names: TArray<string>; { of the variables that are one name, as TTextWays knows them }
     HasLiteral: Boolean;
     Line: Integer;
     StartByte: Cardinal;
@@ -298,6 +301,7 @@ begin
   Found.Goal:= pGoal;
   Found.Bare:= pJoin.Bare;
   Found.Joined:= pJoin.Variables <> nil;
+  Found.Parts:= pJoin.Names;
   Found.InTest:= FInTest;
   Found.IsSecret:= FIsSecret;
   Found.StartByte:= pJoin.StartByte;
@@ -327,6 +331,8 @@ begin
   pJoin.Variables:= pJoin.Variables + [if Name.Length > MOST_LETTERS then Name.Substring(0, MOST_LETTERS) + '...' else Name];
   pJoin.Text:= pJoin.Text + Format('{%d}', [Length(pJoin.Variables)]);
   pJoin.Rest:= pJoin.Rest + [pNode];
+  if pNode.NodeType = V210_IDENT then
+    pJoin.Names:= pJoin.Names + NamesOf(Source(pNode));
 end;
 
 { Format('..', [..]) and '..'.Format([..]) with a literal pattern }
@@ -971,7 +977,7 @@ begin
   if Result.Kind = teHidden then
   begin
     { a caption in the `Name` of a record }
-    if IsSentence and (Result.Why = WHY_NAME) or IsProse(pFound.Bare) and (Result.Why = WHY_FILE) then
+    if IsSentence and (Result.Why = WHY_NAME) or (IsProse(pFound.Bare) or pFound.EndsSentence) and (Result.Why = WHY_FILE) then
       Result:= TTextEnd.Unknown;
   end
   else if (Result.Kind = teShown) and not IsSentence and (pFound.Goal.Kind = teNamed) and pWays.IsHiddenOnce(pFound.Goal, WHY_FIELD) then
@@ -1016,6 +1022,32 @@ const
 begin
   Result:= (pFound.Row.Kind <> tkResourceString) and CanBeSecret(pFound.Bare) and
     (pFound.IsSecret or not IsWordOfParser(pFound) and pWays.ComesTo(pFound.Goal, SECRET_REASON, if pGoal.Kind = teShown then 1 else MOST_STEPS));
+end;
+
+{ `SBase + ' or attach %s'`: the end of a sentence is judged with its beginning. What the rule for unread texts takes for a password stays hidden. }
+procedure MarkEndsOfSentences(const pTexts: TList<TFoundText>);
+begin
+  var Secrets:= TTextSecrets.Create;
+  var Sentences:= TDictionary<string, Boolean>.Create;
+  try
+    for var One in pTexts do
+      if (One.Row.Kind = tkConst) and IsProse(One.Bare) then
+        for var Name in One.Goal.Names do
+          Sentences.AddOrSetValue(Name, True);
+    for var I:= 0 to pTexts.Count - 1 do
+    begin
+      var One:= pTexts[I];
+      if not One.Bare.Trim.Contains(' ') or One.Bare.Contains('\') then
+        Continue;
+      for var Name in One.Parts do
+        One.EndsSentence:= One.EndsSentence or Sentences.ContainsKey(Name);
+      if One.EndsSentence and not Secrets.IsSecret(One.Bare, False) then
+        pTexts[I]:= One;
+    end;
+  finally
+    Sentences.Free;
+    Secrets.Free;
+  end;
 end;
 
 { Numbers the texts without a name: the hash in the key changes with the text, the number does not. The texts of an array have theirs. }
@@ -1086,6 +1118,7 @@ begin
       Found.AddRange(InFile);
     end;
     Ways.Solve;
+    MarkEndsOfSentences(Found);
     for var I:= 0 to Found.Count - 1 do
     begin
       var One:= Found[I];

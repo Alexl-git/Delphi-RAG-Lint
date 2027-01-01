@@ -69,6 +69,8 @@ type
     [Test] procedure FormsTogether;
     /// <summary>Texts that only speak of a password stay as they are.</summary>
     [Test] procedure WordsAboutPasswords;
+    /// <summary>The end of a sentence that begins in another constant is a text for the user like the sentence itself.</summary>
+    [Test] procedure ContinuedSentence;
     /// <summary>What only looks like a key: the names of the months of a parser, the digits of a hexadecimal number, a name beside LAST_KEY=%d.</summary>
     [Test] procedure NoPasswordAtAll;
     /// <summary>The same shapes, when they can be a password, stay masked.</summary>
@@ -77,6 +79,7 @@ type
     [TestCase('WordsForAPassword', 'const START = ''geheim99|horse|battery''; begin Conn.Password := START;')]
     [TestCase('KeyAsText', 'begin S := Format(''LAST_KEY=%d;Key=%s''#44 [1#44 ''geheim99'']);')]
     [TestCase('PairWithANumber', 'begin S := Format(''Password=%d;%s''#44 [1#44 ''geheim99'']);')]
+    [TestCase('EndOfASentence', 'const S1 = ''Please send us this report''; S2 = S1 + '' or password=geheim99 %s''; begin OpenURL(S2);')]
     procedure StaysMasked(const pBody: string);
     /// <summary>The digits of a hexadecimal number under another name can be a key.</summary>
     [Test]
@@ -247,6 +250,30 @@ function TDLV317SecretsTest.RoutineTexts(const pBody: string): TTextList;
 begin
   TDLWorkDir.WriteAsciiCrlf(P('uR.pas'), 'unit uR;'#10'interface'#10'procedure Go;'#10'implementation'#10'procedure Go;'#10 + pBody + #10'  ShowMessage(''Order was saved'');'#10'end;'#10'end.'#10);
   Result:= Collected(CodeTextSource, [P('uR.pas')]);
+end;
+
+procedure TDLV317SecretsTest.ContinuedSentence;
+const
+  BODY = 'const S_BASE = ''%s''; S_FULL = S_BASE + ''%s''; begin OpenURL(S_FULL);';
+
+  function ReasonOfEnd(const pStart, pEnd: string): string;
+  begin
+    Result:= 'not found';
+    var Texts: TTextList:= RoutineTexts(Format(BODY, [pStart, pEnd]));
+    try
+      for var One: TUserText in Texts.Items do
+        if One.Text = '{1}' + pEnd then Result:= One.NoText;
+    finally
+      Texts.Free;
+    end;
+  end;
+
+begin
+  Assert.AreEqual('', ReasonOfEnd('Please report this on the web site', ' or attach %s'));
+  { controls }
+  Assert.AreEqual('file or address', ReasonOfEnd('http://example.com', ' or attach %s'));
+  Assert.AreEqual('file or address', ReasonOfEnd('Please report this on the web site', '?x=1'));
+  Assert.AreEqual('file or address', ReasonOfEnd('Please report this on the web site', ' in data\old files'));
 end;
 
 procedure TDLV317SecretsTest.NoPasswordAtAll;
