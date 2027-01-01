@@ -75,6 +75,7 @@ const
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   DRagLint.Lint.InReach,
   System.StrUtils
   , Data.DB
@@ -111,7 +112,7 @@ class function TPathBranch.Make(const ANode: TTSNode): TPathBranch;
 begin
   Result.Condition:= ANode.ChildByField(V210_F_CONDITION);
   Result.ThenPart:= ANode.ChildByField(F_THEN);
-  Result.ElsePart:= ANode.ChildByField(F_ELSE);
+  Result.ElsePart:= OwnElse(ANode);
   if not (Result.Condition.IsNull or Result.ThenPart.IsNull) then Exit;
   { exprIf does not name its parts; the keywords between them are named children }
   Result:= Default(TPathBranch);

@@ -79,6 +79,16 @@ begin
   Result:= IntToStr(pLine) + '|' + LowerCase(pProp);
 end;
 
+{ The text of a list after the edits of its numbers; pOld when none of them is one of this property. }
+function ListAfter(const pOld: string; pLine: Integer; const pProp: string; const pEdits: TArray<TDfmValueEdit>): string;
+begin
+  var Numbers:= pOld.Split([' ']);
+  for var Edit in pEdits do
+    if (Edit.Item > 0) and (Edit.Item <= Length(Numbers)) and (Edit.Line = pLine) and SameText(Edit.Prop, pProp) then
+      Numbers[Edit.Item - 1]:= Edit.NewValue;
+  Result:= string.Join(' ', Numbers);
+end;
+
 function FormDifference(const pPath, pBackup: string; const pEdits: TArray<TDfmValueEdit>): string;
 begin
   Result:= '';
@@ -90,7 +100,7 @@ begin
     for var Edit in pEdits do
       if Edit.Before <> '' then
         Added:= Added + [Edit]
-      else
+      else if Edit.Item = 0 then
         Planned.Add(PlaceOf(Edit.Line, Edit.Prop), Edit.NewValue);
     Old:= TVisualForm.Read(pBackup, nil);
     New:= TVisualForm.Read(pPath, nil);
@@ -112,7 +122,7 @@ begin
       begin
         var Expected: string;
         if not Planned.TryGetValue(PlaceOf(A.Props[J].Line, A.Props[J].Name), Expected) then
-          Expected:= A.Props[J].Text;
+          Expected:= ListAfter(A.Props[J].Text, A.Props[J].Line, A.Props[J].Name, pEdits);
         if B.Props[J].Text <> Expected then
           Exit(Format('%s.%s is %s and not %s', [A.Key, A.Props[J].Name, B.Props[J].Text, Expected]));
       end;

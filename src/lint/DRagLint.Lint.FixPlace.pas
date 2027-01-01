@@ -28,6 +28,7 @@ function WhyPossible(const AFinding: TLintFinding): string;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx
@@ -958,7 +959,7 @@ begin
   begin
     if not IsBoolean(P, N.ChildByField('condition')) or not Safe(N.ChildByField('condition')) then Exit(P.Fail('a condition may raise'));
     if not RunsThrough(P, N.ChildByField('then'), AFields) then Exit(False);
-    Exit((N.NodeType = 'if') or RunsThrough(P, N.ChildByField('else'), AFields));
+    Exit((N.NodeType = 'if') or RunsThrough(P, OwnElse(N), AFields));
   end;
   Result:= P.Fail(Format('`%s` may raise or leave', [Shown(P, N)]));
 end;

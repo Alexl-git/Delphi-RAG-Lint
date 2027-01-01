@@ -1,0 +1,45 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV319CaseElse.SameInBothSpellings
+	.case-without-else
+	.case-without-else, empty
+	.empty-case-branch
+	.empty-conditional
+	.exhaustive-enum-case
+	.missing-begin-end
+	.negated-condition-with-else
+	.nil-then-used
+	.syntax-error
+@TDLV319CaseElse.StillReported
+	.case-without-else
+	.empty-case-branch
+	.empty-conditional
+	.exhaustive-enum-case
+	.negated-condition-with-else
+	.nil-then-used
+	.syntax-error
+TDLV319CaseElse.SwapOfBranches_LeavesTheCaseAlone
+@TDLV319InlineHints.MinInAnInlineRoutine
+	.inline
+	.inline overload
+	.not inline
+	.private to the unit
+@TDLV319InlineHints.UnitOfAnInlineOperator
+	.a method
+	.a property
+	.a routine
+	.not inline
+	.the record is not met
+@TDLV319Slashes.LintFix_IsWritten
+	.back
+	.dot
+	.dot unbuilt
+	.whole
+	.whole unbuilt
+@TDLV319Slashes.LintFix_ThatBreaksTheUnitIsNotWritten
+	.back
+	.dot
+	.whole
+@TDLV319Slashes.SharedUnit_WritesAWindowsPath
+	.back
+	.whole

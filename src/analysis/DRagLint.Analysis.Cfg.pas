@@ -323,6 +323,29 @@ type
       const ANoReturnCall: TCfgNoReturnCall = nil; ACaseElseExhaustive: Boolean = False; AFirstWithTargetOnly: Boolean = False): TCfg;
   end;
 
+/// <summary>Does the grammar give an if the else part of the case around it?</summary>
+/// <param name="AIfElse">An ifElse node; any other node answers False.</param>
+/// <returns>True when a `;` ends the then part: `case N of 1: if A then if B then X; else Y; end`. Delphi closes both ifs at that
+/// `;`, so the else is the one of the case, and nothing may be read from, or written to, it as a branch of the if.</returns>
+/// <remarks>The else of an except part behind a handler (`on E: EOne do if A then if B then X; else Y; end`) is such an else too.</remarks>
+function IsElseOfCase(const AIfElse: TTSNode): Boolean;
+
+/// <summary>The else branch of an if, as Delphi reads the code.</summary>
+/// <param name="AIf">An if or ifElse node.</param>
+/// <returns>The statement behind the else; a null node when the if has none or when the else is the one of the case (IsElseOfCase).</returns>
+function OwnElse(const AIf: TTSNode): TTSNode;
+
+/// <summary>Finds the if that holds the else part of the case, or of the except part, in an arm of it.</summary>
+/// <param name="ABody">The statement of the arm or handler.</param>
+/// <returns>The ifElse node for which IsElseOfCase holds; a null node when the arm holds only its own code. ChildByField('else') of it is
+/// the first statement of the else part, null for an empty one.</returns>
+function IfWithElseOfCase(const ABody: TTSNode): TTSNode;
+
+/// <summary>Has a case an else part, its own or one that the grammar gave to an if in its last arm?</summary>
+/// <param name="ACase">A case node.</param>
+/// <returns>True when the code says what happens to a value without an arm, also when the else part is empty.</returns>
+function CaseHasElse(const ACase: TTSNode): Boolean;
+
 /// <summary>Collect every `defProc` node anywhere under ARoot.</summary>
 /// <param name="ARoot"><!-- drag-lint:auto type -->const TTSNode</param>
 /// <returns><!-- drag-lint:auto -->TArray&lt;TTSNode&gt; -- Observed: Acc.ToArray.</returns>
@@ -412,6 +435,55 @@ begin
   L := E - S;
   if (L <= 0) or (S < 0) or (E > Length(ASrc)) then Exit;
   Result := TEncoding.UTF8.GetString(ASrc, S, L);
+end;
+
+{ The index of the last child that is code in front of the child ABefore; -1 when there is none. }
+function LastCodeChild(const ANode: TTSNode; ABefore: Integer): Integer;
+begin
+  Result:= ABefore - 1;
+  while (Result >= 0) and (ANode.Child(Result).NodeType = 'comment') do Dec(Result);
+end;
+
+function IsElseOfCase(const AIfElse: TTSNode): Boolean;
+begin
+  Result:= False;
+  if AIfElse.IsNull or (AIfElse.NodeType <> 'ifElse') then Exit;
+  var At: Integer:= 0;
+  while (At < Integer(AIfElse.ChildCount)) and (AIfElse.Child(At).NodeType <> 'kElse') do Inc(At);
+  { down to the last token of the then part }
+  var Tail: TTSNode:= AIfElse;
+  At:= LastCodeChild(Tail, At);
+  while At >= 0 do
+  begin
+    Tail:= Tail.Child(At);
+    At:= LastCodeChild(Tail, Integer(Tail.ChildCount));
+  end;
+  Result:= Tail.NodeType = ';';
+end;
+
+function OwnElse(const AIf: TTSNode): TTSNode;
+begin
+  Result:= if AIf.IsNull or IsElseOfCase(AIf) then Default(TTSNode) else AIf.ChildByField('else');
+end;
+
+function IfWithElseOfCase(const ABody: TTSNode): TTSNode;
+begin
+  Result:= ABody;
+  while not (Result.IsNull or IsElseOfCase(Result)) do
+  begin
+    { the if stands at the end of the arm: an `end`, `until` or `;` there closes everything before it }
+    var Last: Integer:= Integer(Result.NamedChildCount) - 1;
+    while (Last >= 0) and (Result.NamedChild(Last).NodeType = 'comment') do Dec(Last);
+    Result:= if Last < 0 then Default(TTSNode) else Result.NamedChild(Last);
+  end;
+end;
+
+function CaseHasElse(const ACase: TTSNode): Boolean;
+begin
+  Result:= False;
+  for var I: Integer:= 0 to ACase.ChildCount - 1 do
+    Result:= Result or (ACase.Child(I).NodeType = 'kElse')
+      or ((ACase.Child(I).NodeType = 'caseCase') and not IfWithElseOfCase(ACase.Child(I).ChildByField('body')).IsNull);
 end;
 
 function LowerText(const N: TTSNode; const ASrc: TBytes): string;
@@ -803,6 +875,7 @@ type
     /// <param name="AElse">The exceptionElse node.</param>
     /// <returns>The block control falls out of, or -1 when the else part diverts.</returns>
     function EmitExceptElse(ACur: Integer; const AElse: TTSNode): Integer;
+    function WaysOf(const AHandler: TTSNode): TArray<TTSNode>;
     /// <summary>The block a divert should jump to, running every enclosing
     /// finally on the way.</summary>
     function DivertVia(ATarget, AFromDepth: Integer): Integer;
@@ -1065,12 +1138,22 @@ begin
   end;
 end;
 
+{ A handler, and with it the else part of the except part when the grammar gave that to an if in the handler. }
+function TBuilderState.WaysOf(const AHandler: TTSNode): TArray<TTSNode>;
+begin
+  Result := [AHandler];
+  if Cfg.FirstWithTargetOnly or (AHandler.NodeType <> 'exceptionHandler') then Exit;
+  var Lent: TTSNode := IfWithElseOfCase(AHandler.ChildByField('body'));
+  if not (Lent.IsNull or Lent.ChildByField('else').IsNull) then Result := Result + [Lent.ChildByField('else')];
+end;
+
 function TBuilderState.EmitStmt(ACur: Integer; const ANode: TTSNode): Integer;  // dl:ok too-many-locals@9138, method-too-long@a685, deep-nesting@ab51, too-many-exit-points@563f, cyclomatic-complexity@d358, cognitive-complexity@be18 -- SELFLZ29: grown to too-many-locals 36, the reason stands; too-many-locals: measured 26 locals (max 25), method-too-long: measured 571 lines (max 250), deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 19 Exits (max 5), cyclomatic-complexity: measured 121 (max 30), cognitive-complexity: measured 236 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; re-measured 2026-11-27 (v156 FA-2: the except-else arm, +8 lines, same review)
 var
   K, EntTxt: string;
   Cond, ThenN, ElseN, StartN, EntityN, IterN, LhsN: TTSNode;
   ThenAfter, ElseAfter, JoinIdx, HdrIdx, BodyIdx, FollowIdx, TestIdx, BodyAfter: Integer;
   ElseIdx: Integer; { index of a case's kElse among its named children, -1 = none }
+  Lent: TTSNode;    { the ifElse of an arm that holds the else part of the case }
   TryAfter, FinAfter, ExcAfter: Integer;
   TryNode, FinNode: TTSNode;
   Ctx: TLoopCtx;
@@ -1129,6 +1212,7 @@ begin
         else if ThenN.IsNull then ThenN := ANode.NamedChild(I)
         else if ElseN.IsNull then ElseN := ANode.NamedChild(I);
       end;
+    if not Cfg.FirstWithTargetOnly and IsElseOfCase(ANode) then ElseN := Default(TTSNode); { the arm of the case emits it }
     if not Cond.IsNull then Cfg.Blocks[ACur].AddItem(Cond, WithDepth > 0);
     JoinIdx := Cfg.NewBlock.Index;
     BodyIdx := Cfg.NewBlock.Index;
@@ -1183,6 +1267,8 @@ begin
     end;
 
     JoinIdx := Cfg.NewBlock.Index;
+    ElseIdx := -1;
+    Lent := Default(TTSNode);
     for I := 0 to ANode.NamedChildCount - 1 do
       if ANode.NamedChild(I).NodeType = 'caseCase' then
       begin
@@ -1190,6 +1276,11 @@ begin
         Cfg.Blocks[ACur].AddSucc(BodyIdx);
         ThenAfter := EmitStmt(BodyIdx, ANode.NamedChild(I).ChildByField('body'));
         if ThenAfter >= 0 then Cfg.Blocks[ThenAfter].AddSucc(JoinIdx);
+        if Cfg.FirstWithTargetOnly then Continue;
+        Lent := IfWithElseOfCase(ANode.NamedChild(I).ChildByField('body'));
+        if Lent.IsNull then Continue;
+        ElseIdx := I; { the later statements of the else part follow as arms without a label }
+        Break;
       end;
 
     { ELSE ARM. This used to be a single `AddSucc(JoinIdx)` -- a fall-through
@@ -1200,16 +1291,19 @@ begin
       whose every arm (else included) sets Result.
       The correct shape is the `if` handler above: emit the body as its own
       block and join it. }
-    ElseIdx := -1;
-    for I := 0 to ANode.NamedChildCount - 1 do
-      if ANode.NamedChild(I).NodeType = 'kElse' then begin ElseIdx := I;
-      Break; end;
+    if Lent.IsNull then
+      for I := 0 to ANode.NamedChildCount - 1 do
+        if ANode.NamedChild(I).NodeType = 'kElse' then
+        begin
+          ElseIdx := I;
+          Break;
+        end;
 
     if ElseIdx >= 0 then
     begin
       BodyIdx := Cfg.NewBlock.Index;
       Cfg.Blocks[ACur].AddSucc(BodyIdx);
-      ElseAfter := BodyIdx;
+      ElseAfter := if Lent.IsNull then BodyIdx else EmitStmt(BodyIdx, Lent.ChildByField('else'));
       for I := ElseIdx + 1 to ANode.NamedChildCount - 1 do
       begin
         if ANode.NamedChild(I).NodeType = 'kEnd' then Break;
@@ -1490,6 +1584,7 @@ begin
         if SeenExcept and ((ANode.NamedChild(I).NodeType = 'exceptionHandler')
                            or (ANode.NamedChild(I).NodeType = 'exceptionElse')
                            or (ANode.NamedChild(I).NodeType = 'statements')) then
+        for var Way: TTSNode in WaysOf(ANode.NamedChild(I)) do
         begin
           HdrIdx := Cfg.NewBlock.Index;
           Cfg.Blocks[BodyIdx].AddSucc(HdrIdx); { try entry block -> handler }
@@ -1537,9 +1632,9 @@ begin
           for var BIdx := BodyFirst to BodyLast do
             if not DivertBlocks.ContainsKey(BIdx) then
               Cfg.Blocks[BIdx].AddSucc(HdrIdx);
-          ExcAfter := if ANode.NamedChild(I).NodeType = 'exceptionElse' then EmitExceptElse(HdrIdx, ANode.NamedChild(I))
-                      else if ANode.NamedChild(I).NodeType = 'exceptionHandler' then EmitStmt(HdrIdx, ANode.NamedChild(I).ChildByField('body'))
-                      else EmitStmt(HdrIdx, ANode.NamedChild(I));
+          ExcAfter := if Way.NodeType = 'exceptionElse' then EmitExceptElse(HdrIdx, Way)
+                      else if Way.NodeType = 'exceptionHandler' then EmitStmt(HdrIdx, Way.ChildByField('body'))
+                      else EmitStmt(HdrIdx, Way);
           { A handler that DIVERTS (exit / raise / break / continue -> EmitStmt
             returns -1) has no fallthrough, and wiring its ENTRY to the follow
             block anyway re-created the very path that cannot happen: the
@@ -1553,7 +1648,7 @@ begin
             Note this is NOT the same as the finally case above, where the
             equivalent edge is deliberate -- a finally block always runs. }
           if ExcAfter >= 0 then Cfg.Blocks[ExcAfter].AddSucc(FollowIdx);
-        end; { if -- this child is a handler }
+        end; { for -- this child is a handler }
       end; { for }
       Exit(FollowIdx);
     end

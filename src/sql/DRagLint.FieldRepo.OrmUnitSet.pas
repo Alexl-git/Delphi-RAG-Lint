@@ -173,8 +173,9 @@ procedure OrmNameUnfetchedNumbers(const pFiles: TArray<string>; const pAdvice: s
 /// <param name="pDirs">The folders, read with their subfolders; '' and a missing one are left out.</param>
 /// <param name="pDone">The units the run did read.</param>
 /// <param name="pRepoTables">The identifiers of all tables of the repository.</param>
-/// <param name="pRunTables">The identifiers of the tables of this run; a unit of another table of the repository is not named.</param>
-/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line per class, with the reason; not cleared.</param>
+/// <param name="pRunTables">The identifiers of the tables of this run.</param>
+/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line per class, with the reason, and one line without the prefix for all classes of other
+/// tables of the repository, which the next run can repair: the first one and the number of others. Not cleared.</param>
 procedure OrmListOtherSelfCopies(const pDirs, pDone, pRepoTables, pRunTables: TArray<string>; pOut: TStrings);
 
 type
@@ -936,6 +937,7 @@ const
   PAT_CLASSES = '(?im)^[ \t]*procedure\s+Tmc(\w+)\.Assign(?:To)?\s*\(';
 var
   Seen: TStringList;
+  LeftOut: TArray<string>;  { the classes whose table is not in this run }
 
   { why update-orm did not change the class Tmc<pIdent> of the file; '' = its table was left out with --table }
   function Reason(const pFile, pIdent: string): string;
@@ -976,11 +978,15 @@ var
       var Why: string:= if Names = '' then '' else Reason(pFile, Ident);
       if Why <> '' then
         pOut.Add(Format('%s%s(%d): %s: the object is copied onto itself, the other object gets nothing; update-orm does not change this file: %s',
-          [ORM_HAND_CODE_PREFIX, pFile, FirstLine, Names, Why]));
+          [ORM_HAND_CODE_PREFIX, pFile, FirstLine, Names, Why]))
+      else if Names <> '' then
+        LeftOut:= LeftOut + [Format('%s(%d): %s: the object is copied to itself, the other object gets nothing. --table leaves the table of %s out of this run: ' +
+          'run update-orm for it too', [pFile, FirstLine, Names, Ident])];
     end;
   end;
 
 begin
+  LeftOut:= nil;
   Seen:= TStringList.Create(TDuplicates.dupIgnore, {Sorted=}True, {CaseSensitive=}False);
   try
     for var Done: string in pDone do
@@ -993,6 +999,8 @@ begin
             Seen.Add(FileName);
             One(FileName);
           end;
+    if LeftOut <> nil then
+      pOut.Add(LeftOut[0] + (if Length(LeftOut) > 1 then Format('; the same in %d other class(es)', [Length(LeftOut) - 1]) else ''));
   finally
     Seen.Free;
   end;

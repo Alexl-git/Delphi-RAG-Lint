@@ -109,6 +109,7 @@ type
     FState: TTextEditFileResult;
     FFolder: string;
     function EditsOf(const pOwner: string): TArray<TTextEdit>;
+    function TrialPath(const pFile: string): string;
     procedure PutTrial(const pText: string);
     procedure PutForms;
   public
@@ -216,10 +217,16 @@ begin
     if Edit.Owner = pOwner then Result:= Result + [Edit];
 end;
 
+{ The name alone, also of `C:/x/a.pas`: with the folders in it TPath.Combine would answer the user's own file. }
+function TLooseFile.TrialPath(const pFile: string): string;
+begin
+  Result:= TPath.Combine(FFolder, ExtractFileName(NativePath(pFile)));
+end;
+
 procedure TLooseFile.PutTrial(const pText: string);
 begin
   CreateFolderIfMissing(FFolder);
-  TFile.WriteAllBytes(TPath.Combine(FFolder, ExtractFileName(FState.Path)), FState.Fmt.Encode(pText));
+  TFile.WriteAllBytes(TrialPath(FState.Path), FState.Fmt.Encode(pText));
 end;
 
 { $R *.dfm is looked for beside the unit that is compiled. }
@@ -230,7 +237,7 @@ begin
   for var Ending: string in FORM_FILES do
   begin
     var Form: string:= ChangeFileExt(FState.Path, Ending);
-    if TFile.Exists(Form) then TFile.Copy(Form, TPath.Combine(FFolder, ExtractFileName(Form)), True);
+    if TFile.Exists(Form) then TFile.Copy(Form, TrialPath(Form), True);
   end;
 end;
 

@@ -31,6 +31,7 @@ function CheckNilUse(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -505,7 +506,7 @@ var
 begin
   Condition(ANode.ChildByField(F_CONDITION), AState, LTrue, LFalse);
   Exec(ANode.ChildByField('then'), LTrue);
-  Exec(ANode.ChildByField('else'), LFalse);
+  Exec(OwnElse(ANode), LFalse);
   AState:= Join(LTrue, LFalse);
 end;
 
@@ -592,6 +593,13 @@ begin
       var LArm: TNilState:= AState;
       Exec(LChild.ChildByField(F_BODY), LArm);
       LAfter:= Join(LAfter, LArm);
+      var Lent: TTSNode:= IfWithElseOfCase(LChild.ChildByField(F_BODY));
+      if Lent.IsNull then Continue;
+      LHasElse:= True;
+      Exec(Lent.ChildByField('else'), AState);
+      ExecList(ANode, I + 1, AState); { the later statements of the else part follow as arms without a label }
+      LAfter:= Join(LAfter, AState);
+      Break;
     end
     else Eval(LChild, AState);
   end;

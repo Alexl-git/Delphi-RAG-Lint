@@ -40,6 +40,16 @@ type
     [Test] procedure Gui_AllowButton;
     /// <summary>Saving beside rules that are not allowed allows the saved rule and none of them.</summary>
     [Test] procedure Gui_SaveAllowsNoForeignRules;
+    /// <summary>The window is closed while the saving still runs: right after the click, or when the file is written and the rule is not allowed
+    /// yet. The rule is written and allowed all the same. Control: a Try that is cut off saves nothing.</summary>
+    /// <param name="pButton">The button.</param>
+    /// <param name="pWaitFor">The text in the window to wait for before it is closed; '' = none.</param>
+    /// <param name="pIsSaved">Is there an allowed rule afterwards?</param>
+    [Test]
+    [TestCase('at once', 'btnRuleSave,,True')]
+    [TestCase('file written', 'btnRuleSave,saved: ,True')]
+    [TestCase('control', 'btnRuleTry,,False')]
+    procedure Gui_CloseDuringSave(const pButton, pWaitFor: string; pIsSaved: Boolean);
     /// <summary>From the command form of the console rule-allow asks before it runs.</summary>
     [Test] procedure Allow_AsksInTheConsole;
   end;
@@ -266,6 +276,28 @@ begin
     end);
   Assert.AreEqual(1, Engine(['rule-allow', '--db', Scratch(DB_FILE), '--dry-run']), 'not allowed');
   Assert.AreEqual(0, Engine(['rule-allow', RuleFile('own-mine'), '--dry-run']), 'the saved rule is allowed');
+end;
+
+procedure TDLV290RulePageTest.Gui_CloseDuringSave(const pButton, pWaitFor: string; pIsSaved: Boolean);
+begin
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TDLGuiApp := TDLGuiApp.Create(FExe, StartArgs('close'));
+      try
+        TypeRule(App);
+        App.SetText('edtRuleId', 'own-closed');
+        App.Click(pButton);
+        if pWaitFor <> '' then
+          Assert.IsTrue(App.WaitText('lblRuleState', pWaitFor.Trim), App.Text('lblRuleState'));
+        Assert.AreEqual(0, App.Close(WAIT_MS), 'the window closes');
+      finally
+        App.Free;
+      end;
+    end);
+  Assert.AreEqual(pIsSaved, TFile.Exists(RuleFile('own-closed')), 'the file');
+  if pIsSaved then
+    Assert.AreEqual(0, Engine(['rule-allow', RuleFile('own-closed'), '--dry-run']), 'the rule is allowed');
 end;
 
 procedure TDLV290RulePageTest.Allow_AsksInTheConsole;

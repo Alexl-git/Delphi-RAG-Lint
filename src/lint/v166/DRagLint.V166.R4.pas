@@ -289,6 +289,7 @@ type
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   DRagLint.Core.Encoding,
   DRagLint.Core.TextBlocks
   , System.RegularExpressions, DRagLint.Core.NameRegEx
@@ -793,7 +794,7 @@ function IsElseIfLink(const AIf: TTSNode): Boolean;
 begin
   var LParent := AIf.Parent;
   if LParent.IsNull or (LParent.NodeType <> N_IF_ELSE) then Exit(False);
-  var LElse := LParent.ChildByField('else');
+  var LElse := OwnElse(LParent);
   Result := (not LElse.IsNull) and (LElse.StartByte = AIf.StartByte) and (LElse.EndByte = AIf.EndByte);
 end;
 
@@ -833,7 +834,7 @@ var
   procedure Walk(const N: TTSNode);
   begin
     if N.IsNull then Exit;
-    if N.NodeType = N_IF_ELSE then
+    if (N.NodeType = N_IF_ELSE) and not IsElseOfCase(N) then
     begin
       var LText := CmpText(ASrc, N);
       if TRegEx.IsMatch(LText, RX_IF_NOT) and IsSingleNegation(IfCondition(LText))

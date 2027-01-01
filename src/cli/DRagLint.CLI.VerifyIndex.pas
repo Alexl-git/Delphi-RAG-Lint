@@ -805,8 +805,14 @@ begin
   Opts.Json:= pArgs.AsJson or SameText(pArgs.Format, 'json');
   Opts.Sample:= FlagInt('--sample', 0);
   Opts.Seed:= FlagInt('--seed', 0);
-  Opts.WarmupMs:= FlagInt('--warmup-ms', -1);
+  Opts.WarmupMs:= -1;
   var Wait: string;
+  if FlagValue('--warmup-ms', Wait) then
+  begin
+    Opts.WarmupMs:= StrToIntDef(Wait, -1);
+    if Opts.WarmupMs < 0 then
+      Exit(Fail('--warmup-ms must be a whole number of milliseconds, 0 or more, got: ' + Wait));
+  end;
   if FlagValue('--timeout-ms', Wait) and (StrToIntDef(Wait, 0) < 1) then
     Exit(Fail('--timeout-ms must be a whole number of milliseconds, 1 or more, got: ' + Wait));
   FlagValue('--delphi-lsp-config', Opts.ConfigPath);

@@ -44,6 +44,7 @@ DL Console, tab **Own rules**; in the IDE `drag-lint > Rules > New Rule from a Q
 2. **Try** asks `rule-check`: the rows appear below, a double click opens the place. A wrong or refused query shows the reason.
 3. **Save as rule** tries once more and writes `_D-RAG\rules\<id>.dlrule.json` when the rule works. It does not overwrite a rule
    it did not save itself in this window. The saved rule is allowed at once, because you wrote it; no other rule is.
+   You can close the window right after the click: it finishes the saving first (since 2.19).
 
 Rules of the project that are new or changed are named above the query, with a button to allow them. To change a rule that is
 there already, edit its file.

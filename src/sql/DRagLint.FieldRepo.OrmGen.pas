@@ -7946,11 +7946,14 @@ begin
   for T in pTables do
   begin
     Found:= False;
+    var Meant: string:= '';
     for A in All do
       if SameText(A, T) then
-        Found:= True;
+        Found:= True
+      else if SameText(OrmIdentifier(A), T) then
+        Meant:= Format('; <%s> is, and its units have that name', [A]);
     if not Found then
-      raise EOrmGenError.CreateFmt('Table <%s> is not in the repository', [T]);
+      raise EOrmGenError.CreateFmt('Table <%s> is not in the repository%s', [T, Meant]);
   end;
   Result:= pTables;
 end;

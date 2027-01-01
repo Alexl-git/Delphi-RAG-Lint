@@ -10,6 +10,11 @@ uses
   System.Generics.Collections;
 
 type
+  /// <summary>Gives the names one name means.</summary>
+  /// <param name="pName">The name.</param>
+  /// <returns>One or more names.</returns>
+  TFindNames = reference to function(const pName: string): TArray<string>;
+
   /// <summary>What is known about the end of a text.</summary>
   TTextEndKind = (
     /// <summary>Nothing is known.</summary>
@@ -34,6 +39,10 @@ type
     Steps: Integer;
     /// <summary>The class of an exception; '' = none.</summary>
     ExceptionClass: string;
+    /// <summary>The same end with other names.</summary>
+    /// <param name="pFind">Gives the names one name means.</param>
+    /// <returns>The end.</returns>
+    function Renamed(const pFind: TFindNames): TTextEnd;
     /// <summary>An end nothing is known about.</summary>
     /// <returns>The end.</returns>
     class function Unknown: TTextEnd; static;
@@ -74,6 +83,9 @@ type
     /// <param name="pClass">The class.</param>
     /// <param name="pParent">Its ancestor.</param>
     procedure AddClass(const pClass, pParent: string);
+    /// <summary>Replaces every name by the names it means. Call it once, after the last Add and before Solve.</summary>
+    /// <param name="pFind">Gives the names.</param>
+    procedure Rename(const pFind: TFindNames);
     /// <summary>Follows the ways. Call it once, after the last Add and before the first Final.</summary>
     procedure Solve;
     /// <summary>Is a text used as pWhy at one place at least?</summary>
@@ -154,13 +166,20 @@ const
   /// <summary>What shows the filter of a file dialog. The Filter of a dataset has the same name and no |.</summary>
   SHOWN_FILTER = 'Filter';
 
+/// <summary>Replaces each name by the names it means.</summary>
+/// <param name="pNames">The names.</param>
+/// <param name="pFind">Gives the names one name means.</param>
+/// <returns>Each name once.</returns>
+function RenamedAll(const pNames: TArray<string>; const pFind: TFindNames): TArray<string>;
+
 implementation
 
 uses
   System.SysUtils,
   System.StrUtils,
   System.RegularExpressions,
-  DRagLint.Core.NameRegEx;
+  DRagLint.Core.NameRegEx,
+  DRagLint.Report.TextsCode.Owners;
 
 const
   WHY_LOG = 'log line';
@@ -198,7 +217,7 @@ end;
 
 function BackName(const pParam: string): string;
 begin
-  Result:= 'back:' + pParam;
+  Result:= BACK_MARK + pParam;
 end;
 
 function IsCommonName(const pName: string): Boolean;
@@ -211,7 +230,22 @@ begin
     'Default', 'First', 'Last', 'Next', 'Count', 'Index', 'Description', 'Status', 'State', 'Owner', 'Parent', 'Sender', 'Process', 'Build', 'Parse', 'Register']);
 end;
 
+function RenamedAll(const pNames: TArray<string>; const pFind: TFindNames): TArray<string>;
+begin
+  Result:= nil;
+  for var Name in pNames do
+    for var Other in pFind(Name) do
+      if not MatchStr(Other, Result) then
+        Result:= Result + [Other];
+end;
+
 { ---------- TTextEnd ---------- }
+
+function TTextEnd.Renamed(const pFind: TFindNames): TTextEnd;
+begin
+  Result:= Self;
+  Result.Names:= RenamedAll(Names, pFind);
+end;
 
 class function TTextEnd.Unknown: TTextEnd;
 begin
@@ -556,6 +590,20 @@ begin
     for var Name in pEnd.Names do
       if FShown.TryGetValue(Name, pShown) then
         Exit(True);
+end;
+
+procedure TTextWays.Rename(const pFind: TFindNames);
+begin
+  var Old:= FWays;
+  FWays:= TObjectDictionary<string, TList<TTextEnd>>.Create([doOwnsValues]);
+  try
+    for var Way in Old do
+      for var Name in pFind(Way.Key) do
+        for var One in Way.Value do
+          Add(Name, One.Renamed(pFind));
+  finally
+    Old.Free;
+  end;
 end;
 
 procedure TTextWays.Solve;

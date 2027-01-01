@@ -3,6 +3,7 @@ program TextEditTests;
 uses
   System.SysUtils, System.IOUtils,
   DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.Core.PageHint in '..\..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',

@@ -14,11 +14,51 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.19.0 -- unreleased
 
+### Translation
+- **`export-texts` lists texts that can be a password at the end of its answer.** A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked in the table. Such a
+  word is now named with file and line, its first two characters and its length, never in full, so that you can look at it before the table goes to a translator.
+- **Equal names in two units are no longer mixed.** A constant, a variable or a routine that two units have is followed by the uses clauses, and one behind `implementation` by its own unit:
+  a text is no longer marked or masked because of what another unit does with the same name. A password given as `uConst.C_START`, with the unit in front, is masked now; 2.18.0 wrote it into the table.
+- **`import-texts` refuses fewer good translations**: `5%-Schritte` for `5% steps`, `%-Nutzung` for `% used`, `Passwort (8-stellig)` for `Password (8 digits)`, `Token: 2FA-Code` and
+  `3-Monats-Durchschnitt` are taken. What looks like a password is refused as before, and the message says what to do when it is none.
+
+### Rules: fewer wrong findings
+- `doc-drift` no longer says that a documented exception is never raised when a routine of the project that the body calls raises it with
+  `Exception.RaiseOuterException(ENew.Create(..))`. It knew that only in the body itself.
+
+### Repairs: a file is never changed without a backup
+- **`lint <file> --fix --apply` with forward slashes in the path could overwrite the source (2.18.0 and before).** For a file of no project, written `C:/x/uS.pas`, the trial copy
+  for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
+  Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
+  unit, and `find-unit --apply` finds the project of a path with forward slashes.
+
+### Rules: fewer wrong findings and repairs
+- **The `else` of a `case` is no longer taken for the one of an `if` in its last arm** (`1: if A then if B then X; else Y;`, also after `except on E do`). This gave wrong findings of
+  `case-without-else`, `exhaustive-enum-case`, `empty-conditional`, `empty-case-branch`, `missing-begin-end`, `negated-condition-with-else`, `nil-then-used`, `syntax-error`
+  and others; their repairs and `extract-method` follow the case too.
+- `unused-unit-in-uses` no longer removes a unit whose inline `class operator` the code can need; the finding is "possible" with the reason `inline-operator`. `manual-min-max` leaves
+  inline routines of the interface part alone (reason `inline-routine`). After both repairs the compiler said H2443.
+
 ### Field repository
 - **`repo setup-like` takes the names of grid columns over in event code.** Code with `tvOpenAMOUNT.Index` came to the other form as it was and did not compile there. Now a column is replaced by the one of the target that shows the same field, in the events of columns, of the view and of fields; the view, the fields and the dataset in a view event too. `Self.`, a cast or the form variable may stand in front; strings and comments stay.
 - A name without a counterpart, or with two, blocks the change and the message names it. Code with a name of a unit the target does not use is unchecked, also in field events; before it was written. Another component of the source form in the code of a column blocks the change too.
 - A view event that only uses names of units both forms use (`clInfoBk` with `Vcl.Graphics`) is no longer "declared in neither form".
 - New flag `--library-db <file>`: the library index that tells which unit declares a name; without it the one of the configuration.
+- **`repo update-orm --table X` says when it leaves out units whose Assign copies nothing.** An old `Assign` that copies the object to itself was not mentioned when
+  `--table` left its table out. Now one line names the first such unit and counts the others. `--table` with the name of a unit (`FIB_THINGS`) says which
+  table is meant (`FIB$THINGS`).
+
+### Command line
+- **Time options refuse a value that is no time.** `--build-timeout`, `--stall-exit-min`, `--wait-library`, `--warmup-ms` and `--budget-s` took a word or a negative number
+  without a message and worked with the default, for a build that is "no limit". Now the message names the option, what it takes and the value (exit code 3, for
+  `verify-index` and `typefacts` 2). `--budget-s 0` is refused too.
+
+### Forms
+- **`form-realign` also repairs tab pages that store `DesignSize`.** The page control grows and the stored size of every page with it, in text and binary form files. In 2.18
+  such a page was refused.
+
+### DL Console
+- A window that is closed right after **Save as rule** writes and allows the rule first. Before, the rule was lost or stayed not allowed.
 
 ## v2.18.0 -- 2027-01-01
 

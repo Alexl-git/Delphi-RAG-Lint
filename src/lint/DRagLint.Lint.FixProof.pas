@@ -276,6 +276,7 @@ function ElseFollows(ALines: TStrings; AEndLine, AEndCol: Integer): Boolean;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx
@@ -1320,7 +1321,7 @@ begin
   N:= NodeOfFinding(AProof, AFinding, 'ifElse');
   if N.IsNull then Exit(not SpanNode(AProof, AFinding, 'assignment').IsNull); { IfThen of two literals: they already have one type }
   A:= FirstStatement(N.ChildByField('then'));
-  B:= FirstStatement(N.ChildByField('else'));
+  B:= FirstStatement(OwnElse(N));
   if A.IsNull or B.IsNull or (A.NodeType <> 'assignment') or (B.NodeType <> 'assignment') then Exit(False);
   if (A.ChildByField('rhs').NodeType = B.ChildByField('rhs').NodeType)
     and MatchStr(A.ChildByField('rhs').NodeType, ['kTrue', 'kFalse']) then Exit(True);

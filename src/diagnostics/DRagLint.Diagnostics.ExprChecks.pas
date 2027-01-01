@@ -76,6 +76,7 @@ type
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
@@ -767,7 +768,7 @@ var
       if not MatchText(T, ['if', 'ifElse', 'while', 'for', 'foreach', 'with']) then Continue;
       { if..else: the controlled single statement a reader tends to extend is the ELSE branch }
       Body:= if T = 'if' then Stmt.ChildByField('then')
-        else if T = 'ifElse' then Stmt.ChildByField('else')
+        else if T = 'ifElse' then OwnElse(Stmt)
         else Stmt.ChildByField('body');
       if Body.IsNull or (SIMPLE_BODY_BLOCKERS.Contains(Body.NodeType + ';')) then Continue;
       Nxt:= Default(TTSNode);
