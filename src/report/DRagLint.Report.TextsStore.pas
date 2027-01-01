@@ -69,6 +69,7 @@ uses
   System.Hash,
   System.IOUtils,
   System.StrUtils,
+  DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile;
 
 const
@@ -306,7 +307,7 @@ begin
   FOldLines:= '';
   if FHash = '' then
     Exit(nil);
-  var Text:= TFile.ReadAllText(FFile, TEncoding.UTF8);
+  var Text:= TSourceFile.ReadAllText(FFile, TEncoding.UTF8);
   FHasCrLf:= Text.Contains(CRLF);
   var All:= TList<TTranslation>.Create;
   var Keys:= TDictionary<string, Boolean>.Create;
@@ -365,7 +366,7 @@ begin
     Load;
   if HashNow <> FHash then
     raise ETranslationStore.CreateFmt('%s was changed by somebody else in the meantime; nothing is written. Run the import again', [FFile]);
-  var Before:= if Exists then TFile.ReadAllBytes(FFile) else nil;
+  var Before:= if Exists then TSourceFile.ReadAllBytes(FFile) else nil;
   var After:= TEncoding.UTF8.GetBytes(Written(pAll));
   TDirectory.CreateDirectory(ExtractFileDir(FFile));
   FHash:= THashSHA2.GetHashString(TEncoding.UTF8.GetString(After));
@@ -377,7 +378,7 @@ function TTextFileStore.UndoProblem: string;
 begin
   if not TFile.Exists(UndoFile) then
     Exit('there is no import to undo');
-  var Kept:= TFile.ReadAllText(UndoFile, TEncoding.UTF8);
+  var Kept:= TSourceFile.ReadAllText(UndoFile, TEncoding.UTF8);
   Result:= if Kept.StartsWith(HashNow + LF) and Exists then '' else FFile + ' was changed after the last import; undo would lose that';
 end;
 
@@ -386,7 +387,7 @@ begin
   var Why:= UndoProblem;
   if Why <> '' then
     raise ETranslationStore.Create(Why);
-  var Kept:= TFile.ReadAllBytes(UndoFile);
+  var Kept:= TSourceFile.ReadAllBytes(UndoFile);
   var Start:= HashNow.Length + Length(LF);
   if Length(Kept) = Start then
     TFile.Delete(FFile)

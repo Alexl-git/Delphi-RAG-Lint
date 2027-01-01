@@ -33,13 +33,13 @@ function RunCheckTextsVerb: Integer;
 implementation
 
 uses
-  System.IOUtils,
   System.StrUtils,
   System.SysUtils,
   DRagLint.CLI.HelpText,
   DRagLint.CLI.TextsRun,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the shared answer to an unknown flag
   DRagLint.Core.CmdArgs,
+  DRagLint.Core.Encoding,
   DRagLint.Report.Texts,
   DRagLint.Report.TextsImport,
   DRagLint.Report.TextsMatch,
@@ -222,7 +222,7 @@ function ImportTable(const pRun: TTextRun; const pArgs: TTextsArgs): Integer;
 begin
   if (pArgs.Report <> '') and (pRun.Owns(pArgs.Report) or SameText(pArgs.Report, pArgs.Table)) then
     Exit(Usage(pArgs, '--output names a file this command reads: ' + pArgs.Report));
-  var Table:= ReadTextTable(TFile.ReadAllBytes(pArgs.Table), pArgs.Asked.Language);
+  var Table:= ReadTextTable(TSourceFile.ReadAllBytes(pArgs.Table), pArgs.Asked.Language);
   pRun.Read;
   var Plan:= PlanImport(pRun.Texts.Items.ToArray, pRun.Known, pRun.Matches, Table, pArgs.Options);
   var HasChange:= Plan.Count(ioTaken) + Plan.Count(ioCleared) + Plan.Moved + Plan.Removed > 0;
