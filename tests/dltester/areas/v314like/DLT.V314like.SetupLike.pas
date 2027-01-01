@@ -26,6 +26,9 @@ type
     function Fields(const pPlan, pPart: string): string;
     procedure Refused(const pRun: TDLRunResult; const pWhy: string);
     procedure MakeRepository;
+    procedure ColumnCode(const pCode: string);
+    procedure ViewCode(const pCode: string);
+    procedure NotWritten(const pUnit, pState, pWhy: string);
   public
     /// <summary>A copy of the forms.</summary>
     [Setup] procedure Setup;
@@ -71,6 +74,25 @@ type
     [Test] procedure D1_RepositoryIsOnlyRead;
     /// <summary>A repository of an older version works and keeps its version.</summary>
     [Test] procedure D2_OlderRepository;
+    /// <summary>2.19: a column event that names columns of the source grid gets those of the target with the same field, also behind Self, the
+    /// variable of the form and a cast; strings, comments, longer names and a local variable of that name stay.</summary>
+    [Test] procedure N1_ColumnNamesInColumnCode;
+    /// <summary>2.19: the event of the view too, with the view, the fields and the dataset.</summary>
+    [Test] procedure N2_ColumnNamesInViewCode;
+    /// <summary>2.19: a column without a counterpart (it shows no field) blocks the event of a column and of the view; the message names it.</summary>
+    [Test] procedure N3_NoCounterpart;
+    /// <summary>2.19: two columns of the target show the field: which one is meant is not clear, blocked with the name.</summary>
+    [Test] procedure N4_TwoCounterparts;
+    /// <summary>2.19: another component or method of the source form in the code of a column blocks the change.</summary>
+    [Test] procedure N5_OtherNamesOfTheSourceForm;
+    /// <summary>2.19: a name of a unit both forms use is no doubt; without that unit in the target the change is unchecked and names it.</summary>
+    [Test] procedure N6_NamesOfUsedUnits;
+    /// <summary>2.19: on one form the event of the second grid names the columns of the second grid, a field event too.</summary>
+    [Test] procedure N7_SameForm;
+    /// <summary>2.19: an event needs the change that brings a column its code names.</summary>
+    [Test] procedure N8_SelectNeedsTheColumn;
+    /// <summary>2.19: the code of a field that uses a unit the target does not use is unchecked and names it.</summary>
+    [Test] procedure N9_FieldCodeOfAnotherUnit;
   end;
 
 implementation
@@ -92,6 +114,11 @@ const
   SOURCE_FORM = 'uSrc.dfm';
   FIELD_ORDER = 'ORDER_ID,CUSTOMER_ID,QTY,PRICE,STATUS,NOTE,CUST_NAME,AMOUNT,GROSS,REBATE';
   COLUMN_ORDER = 'QTY,ORDER_ID,AMOUNT,GROSS,REBATE,PRICE,CUST_NAME';
+  SOURCE_UNIT = 'uSrc.pas';
+  DRAW_STATEMENT = '    ACanvas.Font.Style := [];';
+  DRAW_PARAMS = 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; AViewInfo: TcxGridTableDataCellViewInfo; var ADone: Boolean';
+  COLUMN_EVENT = ' tvqNPRICE OnCustomDrawCell:';
+  VIEW_EVENT = ' tvqN OnCustomDrawCell:';
 
 procedure TDLV314LikeTest.Setup;
 begin
@@ -537,6 +564,195 @@ begin
   finally
     VConn.Free;
   end;
+end;
+
+{ More statements for the draw event of the column PRICE. }
+procedure TDLV314LikeTest.ColumnCode(const pCode: string);
+begin
+  Change(SOURCE_UNIT, DRAW_STATEMENT, DRAW_STATEMENT + NL + pCode);
+end;
+
+{ The draw event of the view tvqA. }
+procedure TDLV314LikeTest.ViewCode(const pCode: string);
+begin
+  Change(SOURCE_FORM, 'object tvqA: TcxGridDBTableView' + NL, 'object tvqA: TcxGridDBTableView' + NL + '      OnCustomDrawCell = tvqACustomDrawCell' + NL);
+  Change(SOURCE_UNIT, '    procedure qACalcFields(DataSet: TDataSet);' + NL, '    procedure qACalcFields(DataSet: TDataSet);' + NL +
+    '    procedure tvqACustomDrawCell(' + DRAW_PARAMS + ');' + NL);
+  Change(SOURCE_UNIT, '{$R *.dfm}' + NL, '{$R *.dfm}' + NL + NL + 'procedure TfrmSrc.tvqACustomDrawCell(' + DRAW_PARAMS + ');' + NL + 'begin' + NL + pCode + NL +
+    'end;' + NL);
+end;
+
+{ The lines of one change: its head and what stands under it. }
+function ChangeText(const pPlan, pHead: string): string;
+var
+  VLine: string;
+  VIsIn: Boolean;
+begin
+  Result := '';
+  VIsIn := False;
+  for VLine in pPlan.Split([NL]) do
+  begin
+    if VLine.StartsWith('[') or VLine.StartsWith('#') then
+      VIsIn := VLine.Contains(pHead);
+    if VIsIn then
+      Result := Result + VLine + NL;
+  end;
+  Assert.IsTrue(Result <> '', 'no change with ' + pHead + NL + pPlan);
+end;
+
+{ The change stands in the plan with the reason, and --apply leaves the handler out. }
+procedure TDLV314LikeTest.NotWritten(const pUnit, pState, pWhy: string);
+var
+  VR: TDLRunResult;
+  VText: string;
+begin
+  VR := Like(NEW_FORM, 'qN', ['--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VText := ChangeText(VR.StdOut, pUnit);
+  Assert.Contains(VText, pState);
+  Assert.Contains(VText, pWhy);
+  Assert.DoesNotContain(TextOf(NEW_UNIT), if pUnit = VIEW_EVENT then '.tvqNCustomDrawCell(' else '.tvqNPRICECustomDrawCell(');
+end;
+
+procedure TDLV314LikeTest.N1_ColumnNamesInColumnCode;
+var
+  VR: TDLRunResult;
+  VUnit: string;
+begin
+  ColumnCode(
+    '  // tvqAPRICE in a comment' + NL +
+    '  ADone := AViewInfo.GridRecord.DisplayTexts[tvqAPRICE.Index] = ''tvqAPRICE'';' + NL +
+    '  ADone := Self.tvqAQTY.Visible and frmSrc.tvqAQTY.Visible and TfrmSrc(Sender.Owner).tvqAGROSS.Visible;' + NL +
+    '  var tvqAPRICE2 := tvqAORDER_ID.Index;' + NL +
+    '  ADone := tvqAPRICE2 > tvqA.ColumnCount;' + NL +
+    '  var tvqAAMOUNT := 1;' + NL +
+    '  ADone := tvqAAMOUNT > 0;');
+  VR := Like(NEW_FORM, 'qN', ['--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, '21 changes, 0 blocked, 0 unchecked');
+  VUnit := TextOf(NEW_UNIT);
+  Assert.Contains(VUnit, '// tvqAPRICE in a comment');
+  Assert.Contains(VUnit, 'DisplayTexts[tvqNPRICE.Index] = ''tvqAPRICE'';');
+  Assert.Contains(VUnit, 'ADone := Self.tvqNQTY.Visible and Self.tvqNQTY.Visible and TfrmNew(Sender.Owner).tvqNGROSS.Visible;');
+  Assert.Contains(VUnit, 'var tvqAPRICE2 := tvqNORDER_ID.Index;');
+  Assert.Contains(VUnit, 'ADone := tvqAPRICE2 > tvqN.ColumnCount;');
+  Assert.Contains(VUnit, 'var tvqAAMOUNT := 1;');
+  Assert.Contains(VUnit, 'ADone := tvqAAMOUNT > 0;');
+  Assert.Contains(Like(NEW_FORM, 'qN', []).Both, ', 0 changes, 0 blocked', 'a second run finds nothing to do');
+end;
+
+procedure TDLV314LikeTest.N2_ColumnNamesInViewCode;
+var
+  VR: TDLRunResult;
+  VUnit: string;
+begin
+  ViewCode('  if AViewInfo.GridRecord.Values[tvqAAMOUNT.Index] > 1000 then' + NL +
+    '    ADone := qA.Active and (qAPRICE.AsCurrency > 1) and (Self.tvqA.ColumnCount > 1) and (frmSrc.tvqAQTY.Index > 0);');
+  VR := Like(NEW_FORM, 'qN', ['--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, '22 changes, 0 blocked, 0 unchecked');
+  VUnit := TextOf(NEW_UNIT);
+  Assert.Contains(VUnit, 'Values[tvqNAMOUNT.Index] > 1000 then');
+  Assert.Contains(VUnit, 'ADone := qN.Active and (qNPRICE.AsCurrency > 1) and (Self.tvqN.ColumnCount > 1) and (Self.tvqNQTY.Index > 0);');
+  Assert.Contains(BlockOf(TextOf(NEW_FORM), 'tvqN'), 'OnCustomDrawCell = tvqNCustomDrawCell');
+  Assert.Contains(Like(NEW_FORM, 'qN', []).Both, ', 0 changes, 0 blocked', 'a second run finds nothing to do');
+end;
+
+procedure TDLV314LikeTest.N3_NoCounterpart;
+const
+  FREE_COLUMN = '      object tvqAFREE: TcxGridDBColumn' + NL + '        Caption = ''Free''' + NL + '      end' + NL;
+begin
+  Change(SOURCE_FORM, '      object tvqAORDER_ID: TcxGridDBColumn' + NL, FREE_COLUMN + '      object tvqAORDER_ID: TcxGridDBColumn' + NL);
+  Change(SOURCE_UNIT, '    tvqAORDER_ID: TcxGridDBColumn;' + NL, '    tvqAORDER_ID: TcxGridDBColumn;' + NL + '    tvqAFREE: TcxGridDBColumn;' + NL);
+  ColumnCode('  ADone := tvqAFREE.Visible;');
+  ViewCode('  ADone := Self.tvqAFREE.Visible;');
+  NotWritten(COLUMN_EVENT, 'BLOCKED', 'tvqAFREE');
+  NotWritten(VIEW_EVENT, 'BLOCKED', 'tvqAFREE');
+end;
+
+procedure TDLV314LikeTest.N4_TwoCounterparts;
+begin
+  Like(NEW_FORM, 'qN', ['--view', 'none', '--apply']);
+  Change(NEW_FORM, '      DataController.DataSource = dsqN' + NL, '      DataController.DataSource = dsqN' + NL +
+    '      object colOne: TcxGridDBColumn' + NL + '        DataBinding.FieldName = ''QTY''' + NL + '      end' + NL +
+    '      object colTwo: TcxGridDBColumn' + NL + '        DataBinding.FieldName = ''QTY''' + NL + '      end' + NL);
+  Change(NEW_UNIT, '    lvlqN: TcxGridLevel;' + NL, '    lvlqN: TcxGridLevel;' + NL + '    colOne: TcxGridDBColumn;' + NL + '    colTwo: TcxGridDBColumn;' + NL);
+  ColumnCode('  ADone := tvqAQTY.Visible;');
+  NotWritten(COLUMN_EVENT, 'BLOCKED', 'tvqAQTY, which has no counterpart here: QTY is shown by colOne and colTwo');
+end;
+
+procedure TDLV314LikeTest.N5_OtherNamesOfTheSourceForm;
+begin
+  ColumnCode('  ADone := grdqA.Visible;');
+  NotWritten(COLUMN_EVENT, 'BLOCKED', 'grdqA');
+end;
+
+procedure TDLV314LikeTest.N6_NamesOfUsedUnits;
+const
+  COLOR_CODE = '  ACanvas.Brush.Color := clInfoBk;';
+var
+  VR: TDLRunResult;
+begin
+  Change(SOURCE_UNIT, 'Vcl.Forms,', 'Vcl.Forms, Vcl.Graphics,');
+  ColumnCode(COLOR_CODE);
+  ViewCode(COLOR_CODE);
+  NotWritten(COLUMN_EVENT, 'not checked', 'clInfoBk');
+  Undo(NEW_FORM);
+  NotWritten(VIEW_EVENT, 'not checked', 'clInfoBk');
+  Undo(NEW_FORM);
+  Change(NEW_UNIT, 'Vcl.Forms,', 'Vcl.Forms, Vcl.Graphics,');
+  VR := Like(NEW_FORM, 'qN', ['--apply']);
+  Assert.Contains(VR.Both, '22 changes, 0 blocked, 0 unchecked');
+  Assert.Contains(TextOf(NEW_UNIT), 'clInfoBk');
+end;
+
+procedure TDLV314LikeTest.N7_SameForm;
+var
+  VR: TDLRunResult;
+  VUnit: string;
+begin
+  ColumnCode('  ADone := tvqAQTY.Visible;');
+  Change(SOURCE_UNIT, '  if qAQTY.AsInteger < 0 then', '  tvqAPRICE.Visible := True;' + NL + '  if qAQTY.AsInteger < 0 then');
+  VR := Like(SOURCE_FORM, 'qB', ['--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VUnit := TextOf(SOURCE_UNIT);
+  Assert.Contains(VUnit, 'ADone := tvqBQTY.Visible;');
+  Assert.Contains(VUnit, 'tvqBPRICE.Visible := True;');
+  Assert.Contains(VUnit, 'ADone := tvqAQTY.Visible;', 'the code of the source stays');
+  Assert.Contains(VUnit, 'tvqAPRICE.Visible := True;', 'the code of the source stays');
+end;
+
+procedure TDLV314LikeTest.N8_SelectNeedsTheColumn;
+var
+  VPlan, VPick, VForm: string;
+  VPart: string;
+  VR: TDLRunResult;
+begin
+  ColumnCode('  ADone := tvqAQTY.Visible;');
+  VForm := TextOf(NEW_FORM);
+  VPlan := Like(NEW_FORM, 'qN', []).StdOut;
+  VPick := PlanLine(VPlan) + NL;
+  for VPart in ['qNPRICE:', 'tvqNPRICE:', 'tvqNPRICE OnCustomDrawCell:'] do
+    VPick := VPick + IdOf(VPlan, ' ' + VPart) + NL;
+  TFile.WriteAllText(Path('pick.txt'), VPick);
+  VR := Like(NEW_FORM, 'qN', ['--select', 'pick.txt']);
+  Refused(VR, 'needs change ' + IdOf(VPlan, ' tvqNQTY:'));
+  Assert.AreEqual(VForm, TextOf(NEW_FORM), 'nothing written');
+end;
+
+procedure TDLV314LikeTest.N9_FieldCodeOfAnotherUnit;
+var
+  VR: TDLRunResult;
+  VText: string;
+begin
+  Change(NEW_UNIT, 'System.Math, ', '');
+  VR := Like(NEW_FORM, 'qN', ['--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VText := ChangeText(VR.StdOut, ' qN OnCalcFields:');
+  Assert.Contains(VText, 'not checked');
+  Assert.Contains(VText, 'RoundTo');
+  Assert.DoesNotContain(TextOf(NEW_UNIT), 'RoundTo');
+  Assert.Contains(TextOf(NEW_UNIT), 'qNQTYValidate', 'control: code without such a name is written');
 end;
 
 initialization
