@@ -11210,7 +11210,12 @@ var
     Hdr:= ADefProc.ChildByField('header');
     if Hdr.IsNull then Exit;
     RetType:= Hdr.ChildByField('type');
-    if not RetType.IsNull then AHandled.Add('result');
+    if not RetType.IsNull then
+    begin
+      AHandled.Add('result');
+      { 2.18: ReadInteger := Default in the function ReadInteger is the older way to write Result }
+      AHandled.Add(LowerCase(TRegEx.Replace(NodeStr(Hdr.ChildByField('name')), '^.*\.|\s', '')));
+    end;
     Args:= Hdr.ChildByField('args');
     if Args.IsNull then Exit;
     for I:= 0 to Args.NamedChildCount - 1 do
@@ -11268,6 +11273,16 @@ var
     Args:= N.ChildByField('args');
     if Args.IsNull or (Args.NamedChildCount <> 1) or (Args.NamedChild(0).NodeType <> 'identifier') then Exit;
     Result:= AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0;
+  end;
+
+  { 2.18: True when the call N is a routine of the RTL that writes its first argument, and that is one of AHandled. }
+  function WritesHandled(const N: TTSNode; const AHandled: TStrings): Boolean;
+  const
+    WRITERS: array[0..7] of string = ('Inc', 'Dec', 'VarClear', 'Finalize', 'SetLength', 'FillChar', 'Include', 'Exclude');
+  begin
+    var Args: TTSNode:= N.ChildByField('args');
+    Result:= MatchText(Trim(NodeStr(N.ChildByField('entity'))), WRITERS) and (not Args.IsNull) and (Args.NamedChildCount > 0)
+      and (Args.NamedChild(0).NodeType = 'identifier') and (AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0);
   end;
 
   { 2.9: the word N names a routine that runs here: Error(SText), Self.RaiseLoadError. A variable of that name
@@ -11330,6 +11345,8 @@ var
   end;
 
   function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@e4da -- INT29: now too-many-exit-points 18, more branches of the same kind, the reason stands SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  const
+    NAMES_AN_ERROR = '^((?!get|clear|reset|is(?!sue)|has|find|count|ignore|suppress|hide|skip|no(?!t)|free|init)\w*error\w+|(ssl|x509|\w+_)\w*err)$';
   var
     I  : Integer;
     T  : string ;
@@ -11403,6 +11420,13 @@ var
         Check(..) / Fail(..) of a test, which expects the exception. GetLastError and ClearError tell nobody. }
       if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^((?!get|clear|reset)\w*error|check(true|false|equals)?|fail|\w+dlg)$')
         and RunsHere(N, Use) then Exit(True);
+      { 2.18: the word error in the middle of the name, with something to say: SendErrorNotification(Id, Text), ErrorExpected(SNumber),
+        DatabaseErrorFmt(..), and the error queue of a C library, SSLerr(Func, Reason). Without an argument (ErrorsFound) nothing is told. }
+      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, NAMES_AN_ERROR) and RunsHere(N, Use) and (Use.NodeType = 'exprCall') then
+      begin
+        var Args: TTSNode:= Use.ChildByField('args');
+        if (not Args.IsNull) and (Args.NamedChildCount > 0) then Exit(True);
+      end;
       if (N.NodeType = 'identifier') and (T = 'getexceptmessage') then Exit(True);
       { 2.8 PREC28-B: a message routine of the project: ShowErrorMessage(..), ShowErr.., Dlg.ShowMessageBox(..). }
       if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) and RunsHere(N, Use) then Exit(True);
@@ -11456,6 +11480,8 @@ var
         hands it above. Only when the argument is one of AHandled; a field or a plain local
         still fires. }
       if (N.NodeType = 'exprCall') and IsFreeAndNilOf(N, AHandled) then Exit(True);
+      { 2.18: Inc(Result), VarClear(Result), SetLength(AOut, 0) write the same status as Result := .. }
+      if (N.NodeType = 'exprCall') and WritesHandled(N, AHandled) then Exit(True);
     end;
     for I:= 0 to N.ChildCount - 1 do
       if HandlesException(N.Child(I), AHandled) then Exit(True);
@@ -11835,11 +11861,52 @@ var
       [roIgnoreCase]);
   end;
 
+  { 2.18: the calls under N that are statements of their own and have two or more arguments, as `name|first argument`:
+    Stack.SetBool(Row, True) in the try and Stack.SetBool(Row, False) in the handler write the same status. }
+  procedure CollectStatusCalls(const N: TTSNode; var ACalls: TArray<string>);
+  begin
+    if N.IsNull or IsRoutineScope(N) then Exit;
+    if (N.NodeType = 'exprCall') and (N.Parent.NodeType = 'statement') then
+    begin
+      var Args: TTSNode:= N.ChildByField('args');
+      if (not Args.IsNull) and (Args.NamedChildCount > 1) and not SameText(Trim(NodeStr(Args.NamedChild(0))), 'nil') then
+        ACalls:= ACalls + [LowerCase(Trim(NodeStr(N.ChildByField('entity'))) + '|' + Trim(NodeStr(Args.NamedChild(0))))];
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectStatusCalls(N.NamedChild(I), ACalls);
+  end;
+
+  { 2.18: an empty handler that hides nothing. (a) The try only calls RaiseException: the thread name goes to the debugger this way,
+    and without one nobody else takes it. (b) The try only cleans up and stands in the except part of another try: an error of the
+    clean-up must not take the place of the first one, and the outer try is judged by itself. }
+  function HidesNothing(const ATry: TTSNode): Boolean;
+  begin
+    var Protected: TArray<TTSNode>:= nil;
+    for var I: Integer:= 0 to ATry.NamedChildCount - 1 do
+    begin
+      var C: TTSNode:= ATry.NamedChild(I);
+      if C.NodeType = 'kExcept' then Break;
+      if not MatchStr(C.NodeType, ['kTry', 'comment']) then Protected:= Protected + [C];
+    end;
+    if (Length(Protected) = 1) and TRegEx.IsMatch(NodeStr(Protected[0]), '^\s*((Winapi\.)?Windows\.)?RaiseException\s*\([^;]*;?\s*$', [roIgnoreCase]) then Exit(True);
+    Result:= False;
+    if not TryBodyIsTeardown(ATry) then Exit;
+    var Up: TTSNode:= ATry.Parent;
+    while (not Up.IsNull) and not IsRoutineScope(Up) do
+    begin
+      if Up.NodeType = 'try' then
+        for var I: Integer:= 0 to Up.ChildCount - 1 do
+          if (Up.Child(I).NodeType = 'kExcept') and (Up.Child(I).EndByte <= ATry.StartByte) then Exit(True);
+      Up:= Up.Parent;
+    end;
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
     HasExcept: Boolean ;
     Handled  : Boolean ;
+    TryCalls    : TArray<string>;
+    HandlerCalls: TArray<string>;
     Documented  : Boolean;
     TryLhs      : TArray<string>;
     HandlerLhs  : TArray<string>;
@@ -11879,7 +11946,10 @@ var
             ExceptPt := C.StartPoint;
           end
           else if not HasExcept then
-            CollectAssignLhsTexts(C, TryLhs)
+          begin
+            CollectAssignLhsTexts(C, TryLhs);
+            CollectStatusCalls(C, TryCalls);
+          end
           else if HasExcept then
           begin
             { STOP at the closing keyword, do not merely skip it. A `try` node's
@@ -11892,7 +11962,7 @@ var
               impossible to reproduce. `tools\dumpnode` prints named and
               anonymous children alike, which is what made it visible. }
             if (C.NodeType = 'kEnd') or (C.NodeType = 'kFinally') then Break;
-            if not C.IsNamed then Continue; { punctuation is not code }
+            if (not C.IsNamed) or (Trim(NodeStr(C)) = ';') then Continue; { punctuation is not code, and an empty statement is none }
             if C.NodeType = 'comment' then
             begin
               if IsExplanatoryComment(C) then Documented:= True;
@@ -11918,13 +11988,17 @@ var
         if HasExcept and (not Handled) and (Length(HandlerNodes) > 0) then
         begin
           HandlerLhs:= nil;
+          HandlerCalls:= nil;
           CleanupOnly:= True;
           for H in HandlerNodes do
           begin
             CollectAssignLhsTexts(H, HandlerLhs);
+            CollectStatusCalls(H, HandlerCalls);
             if not IsCleanupCallHandler(H) then CleanupOnly:= False;
           end;
           if CleanupOnly then Handled:= True;
+          for Name in HandlerCalls do
+            if IndexStr(Name, TryCalls) >= 0 then Handled:= True;
           for Name in HandlerLhs do
             if IndexStr(Name, TryLhs) >= 0 then
             begin
@@ -11958,6 +12032,7 @@ var
               Handled:= True;
               Break;
             end;
+        if HasExcept and (not Handled) and CommentsOnly then Handled:= HidesNothing(N);
       finally
         HandledNames.Free;
       end;
