@@ -5,7 +5,7 @@ unit DRagLint.V164.DI.Project;
 
     di-resolve-unregistered     B1  Resolve<I> reachable from the program, I registered nowhere
     di-duplicate-registration   B2  one interface (+ registration name) registered by two reachable
-                                    routines; ONE finding per pair of registering routines
+                                    routines that one program uses together (2.18); ONE finding per pair of registering routines
     di-registration-unreachable B3  a routine holding registrations that nothing reaches
     di-impl-not-implementing    B4  RegisterType<TFoo>.Implements<IBar>, TFoo does not implement IBar
 
@@ -202,7 +202,11 @@ const
   RTL_ROOTS: array[0..10] of string = ('tobject', 'tinterfacedobject', 'taggregatedobject',
     'tcontainedobject', 'tsingletonimplementation', 'tnorefcountobject', 'tinterfacedpersistent',
     'tpersistent', 'tcomponent', 'iinterface', 'iunknown');
-  RX_REG_NAME   = '(?i)\b(?:Implements|As)\s*<[^;()]*>\s*\(\s*''([^'']*)''';
+  { the name as a text or as a constant: Implements<I>('a'), RegisterType<I, TFoo>('a'), Implements<I>(NAME_A) }
+  RX_REG_NAME   = '(?i)\b(?:Implements|As|RegisterType)\s*<([^;()]*)>\s*\(\s*(''[^'']*''|[\w.]+)\s*\)';
+  { RegisterType<I, TFoo>(function: TFoo begin .. end, 'a') }
+  RX_MAKER_NAME = '(?i)\bend\s*,\s*(''[^'']*''|[\w.]+)\s*\)';
+  RX_RECEIVER   = '(?i)^\s*([\w.]+)\s*\.\s*Register\w*\s*<';
   RX_AS_DEFAULT = '(?i)\.\s*AsDefault\b';
   TRY_RESOLVE   = 'tryresolve<';
   RESOLVE_LT    = 'Resolve<';  { a type_use this many columns past a member-access Resolve is its type argument }
@@ -241,6 +245,7 @@ type
     Col     : Integer;
     Owner   : Int64;    // innermost routine whose body holds the registration; 0 = unit / program body
     RegName : string;   // lowercased registration name, '' when unnamed
+    Receiver: string;   // lowercased variable the chain starts with, '' when that is no plain name
     IsDefault: Boolean; // .AsDefault -- a deliberate override, never a duplicate
     Lifetime: string;   // LIFE_* token
   end;
@@ -279,6 +284,7 @@ type
   private
     FConn      : TFDConnection;
     FHasProgram: Boolean;
+    FPrograms: TDictionary<Int64, TArray<Int64>>; // file -> programs that use it
     FBinds     : TList<TDiBind>;
     FUnres     : TList<TDiUnres>;
     FRoutines  : TDictionary<Int64, TDiRoutine>;
@@ -318,6 +324,9 @@ type
     destructor Destroy; override;
     function IsLive(ARoutine: Int64): Boolean;
     function CheckUnregistered: TArray<TLintFinding>;
+    function ProgramsOver(AFileId: Int64): TArray<Int64>;
+    function ShareProgram(AFileA, AFileB: Int64): Boolean;
+    function StandsAlone(AFileId: Int64): Boolean;
     function CheckDuplicates: TArray<TLintFinding>;
     function CheckUnreachable: TArray<TLintFinding>;
     function CheckImplements: TArray<TLintFinding>;
@@ -462,6 +471,7 @@ begin
   FLive := TDictionary<Int64, Boolean>.Create;
   FLines := TDictionary<string, TArray<string>>.Create;
   FIdsNamed := TDictionary<string, TArray<Int64>>.Create;
+  FPrograms := TDictionary<Int64, TArray<Int64>>.Create;
   FConn := TFDConnection.Create(nil);
   ConnectReadOnly(FConn, ADbPath);
   var Q := Query('SELECT 1 FROM symbols WHERE kind = ''program'' LIMIT 1');
@@ -480,6 +490,7 @@ begin
   FConn.Free;
   FNameCallers.Free;
   FBoundCallers.Free;
+  FPrograms.Free;
   FIdsNamed.Free;
   FLines.Free;
   FLive.Free;
@@ -604,6 +615,9 @@ var
   M   : TMatch;
   Q   : TFDQuery;
 begin
+  var NameOf: TRegEx := TRegEx.Create(RX_REG_NAME);
+  var NameBehindMaker: TRegEx := TRegEx.Create(RX_MAKER_NAME);
+  var ReceiverOf: TRegEx := TRegEx.Create(RX_RECEIVER);
   Q := Query('SELECT d.file_id, f.path, d.interface_name, d.impl_name, d.start_line, d.start_col, d.end_line, d.lifetime ' +
     'FROM di_bindings d JOIN files f ON f.id = d.file_id ORDER BY f.path, d.start_line, d.start_col');
   try
@@ -619,8 +633,19 @@ begin
       B.Col := Q.Fields[5].AsInteger;
       B.Owner := OwnerOf(B.FileId, B.Line);
       Span := SourceSpan(B.Path, B.Line, Q.Fields[6].AsInteger);
-      M := TRegEx.Match(Span, RX_REG_NAME);
-      if M.Success then B.RegName := LowerCase(M.Groups[1].Value);
+      { one chain can name several services: the name behind this interface, else the first one }
+      var Service: TRegEx := TRegEx.Create('\b' + TRegEx.Escape(BaseOf(B.IntfNorm)) + '\b', [roIgnoreCase]);
+      for M in NameOf.Matches(Span) do
+      begin
+        if B.RegName = '' then B.RegName := LowerCase(M.Groups[2].Value);
+        if not Service.IsMatch(M.Groups[1].Value) then Continue;
+        B.RegName := LowerCase(M.Groups[2].Value);
+        Break;
+      end;
+      M := NameBehindMaker.Match(Span);
+      if (B.RegName = '') and M.Success then B.RegName := LowerCase(M.Groups[1].Value);
+      M := ReceiverOf.Match(Span);
+      if M.Success then B.Receiver := LowerCase(M.Groups[1].Value);
       B.IsDefault := TRegEx.IsMatch(Span, RX_AS_DEFAULT);
       B.Lifetime := if TRegEx.IsMatch(Span, RX_OTHER_LIFETIME) then LIFE_OTHER else LowerCase(Q.Fields[7].AsString);
       FBinds.Add(B);
@@ -1093,6 +1118,52 @@ begin
   end;
 end;
 
+{ The program files whose uses lead to the file, ascending. An index of a folder can hold many programs. }
+function TDiProject.ProgramsOver(AFileId: Int64): TArray<Int64>;
+begin
+  if FPrograms.TryGetValue(AFileId, Result) then Exit;
+  Result := nil;
+  var Q := Query(Format('WITH RECURSIVE above(id) AS (SELECT %d UNION SELECT u.file_id FROM unit_uses u JOIN above a ON u.target_file_id = a.id) ' +
+    'SELECT DISTINCT s.file_id FROM above JOIN symbols s ON s.file_id = above.id AND s.kind = ''program'' ORDER BY s.file_id', [AFileId]));
+  try
+    while not Q.Eof do
+    begin
+      Result := Result + [Q.Fields[0].AsLargeInt];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  FPrograms.Add(AFileId, Result);
+end;
+
+{ True for a unit that nothing in the index uses. }
+function TDiProject.StandsAlone(AFileId: Int64): Boolean;
+begin
+  var Q := Query(Format('SELECT 1 FROM files f JOIN symbols s ON s.file_id = f.id AND s.kind = ''unit'' JOIN unit_uses u ON u.target_file_id = f.id ' +
+    'OR (u.target_file_id IS NULL AND u.unit_name_norm = LOWER(s.name)) WHERE f.id = %d LIMIT 1', [AFileId]));
+  try
+    Result := Q.Eof;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ False when no program has both files: the two registrations never meet. }
+function TDiProject.ShareProgram(AFileA, AFileB: Int64): Boolean;
+begin
+  if AFileA = AFileB then Exit(True);
+  var OfA: TArray<Int64> := ProgramsOver(AFileA);
+  var OfB: TArray<Int64> := ProgramsOver(AFileB);
+  if (OfA = nil) and (OfB = nil) then Exit(True);
+  if OfA = nil then Exit(not StandsAlone(AFileA));
+  if OfB = nil then Exit(not StandsAlone(AFileB));
+  Result := False;
+  var At: NativeInt;
+  for var Id: Int64 in OfA do
+    if TArray.BinarySearch<Int64>(OfB, Id, At) then Exit(True);
+end;
+
 function TDiProject.CheckDuplicates: TArray<TLintFinding>;
 
   { 2.12: a test makes a container of its own (Setup, or the test routine), so what another routine registers is not in it }
@@ -1107,6 +1178,8 @@ function TDiProject.CheckDuplicates: TArray<TLintFinding>;
     end;
 
   begin
+    { 2.18: in one routine two variables are two containers }
+    if (A.Owner = B.Owner) and (A.FileId = B.FileId) then Exit((A.Receiver <> '') and (B.Receiver <> '') and (A.Receiver <> B.Receiver));
     Result := (A.Owner <> B.Owner) and (InTest(A.Path) or InTest(B.Path));
   end;
 
@@ -1142,6 +1215,9 @@ begin
           A2 := List[I];
           B2 := List[J];
           if OfSeparateContainers(A2, B2, Tests) then Continue;
+          { a program has one unit of a name }
+          if (A2.FileId <> B2.FileId) and SameText(TPath.GetFileName(A2.Path), TPath.GetFileName(B2.Path)) then Continue;
+          if not ShareProgram(A2.FileId, B2.FileId) then Continue;
           OA := if A2.Owner <> 0 then A2.Owner else -A2.FileId;
           OB := if B2.Owner <> 0 then B2.Owner else -B2.FileId;
           PairKey := if OA <= OB then OA.ToString + ':' + OB.ToString else OB.ToString + ':' + OA.ToString;
