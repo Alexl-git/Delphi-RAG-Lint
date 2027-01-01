@@ -101,6 +101,17 @@ type
     Names: TArray<string>;
   end;
 
+  /// <summary>One place in event code that uses a name from outside the code (2.19).</summary>
+  /// <remarks>A value type. First and Count are bytes of the code in UTF-8.</remarks>
+  TDfmrNameUse = record
+    /// <summary>The name as it is written there.</summary>
+    Name: string;
+    /// <summary>True: it stands behind the variable of the form (`frmOrders.qryOrders`); First and Count cover both.</summary>
+    BehindForm: Boolean;
+    First: Integer;
+    Count: Integer;
+  end;
+
   /// <summary>The handlers of one form unit.</summary>
   /// <remarks>
   /// Read only; not thread-safe. Holds the parse tree until freed.
@@ -305,7 +316,31 @@ type
     /// <param name="pFormClass">The class whose members count.</param>
     /// <returns>The names in source order; members of other classes and records are left out.</returns>
     function DeclaredNames(const pFormClass: string): TArray<string>;
+    /// <summary>The places where a handler uses a name from outside (2.19): WholeBody.Names with their places.</summary>
+    /// <param name="pFormClass">Form class.</param>
+    /// <param name="pHandler">Handler method name.</param>
+    /// <param name="pFormName">The variable of the form; a member behind it counts like one behind Self. '' = none.</param>
+    /// <param name="pUses">Receives the places in source order.</param>
+    /// <returns>False when there is no such handler or it does not parse.</returns>
+    function NameUses(const pFormClass, pHandler, pFormName: string; out pUses: TArray<TDfmrNameUse>): Boolean;
   end;
+
+/// <summary>The places where stored event code uses a name from outside: no parameter, no local variable, no member behind a
+/// dot (except behind Self, the variable of the form and a cast to the form class), no macro, nothing in a string or comment.</summary>
+/// <param name="pCode">The statements of the event, {{FIELD}} macros allowed.</param>
+/// <param name="pParams">The parameter list of the event without parentheses.</param>
+/// <param name="pFormClass">The form class the code was written for.</param>
+/// <param name="pFormName">The variable of that form; '' = none.</param>
+/// <param name="pUses">Receives the places in source order.</param>
+/// <returns>False when the code does not parse; the places are not complete then.</returns>
+function EventNameUses(const pCode, pParams, pFormClass, pFormName: string; out pUses: TArray<TDfmrNameUse>): Boolean;
+
+/// <summary>Event code with other names at the places EventNameUses found; everything else stays as it is.</summary>
+/// <param name="pCode">The code the places belong to.</param>
+/// <param name="pUses">Its places, in source order.</param>
+/// <param name="pNewName">Gives the new name of a name; '' = it stays.</param>
+/// <returns>The code. A name behind the variable of the form stands behind Self then, renamed or not.</returns>
+function RenamedEventCode(const pCode: string; const pUses: TArray<TDfmrNameUse>; const pNewName: TFunc<string, string>): string;
 
 implementation
 
@@ -372,6 +407,8 @@ type
     FUsed: TArray<string>;  // every dataset field the kept code names, lower case
     FNames: TArray<string>; // fields without a component the kept code names by text, upper case
     FInline: TArray<string>; // names inline declarations make (WholeBody)
+    FFormName: string; // the variable of the form, read like Self (NameUses)
+    FUses: TArray<TDfmrNameUse>; // every place TakeOutsideNames takes a name from
     FDead: TList<TByteRange>; // conditions of an if whose branches are all cut: their fields compute nothing kept
     procedure ReadHeader;
     procedure ReadLocals(const pNode: TTSNode; const pKeyword: string);
@@ -423,6 +460,7 @@ type
     procedure CheckLaterWrites(pIndex: Integer; const pField: string);
     procedure CheckBraces;
     procedure TakeInlineNames(const pNode: TTSNode);
+    procedure AddUse(const pName, pPlace: TTSNode; pBehindForm: Boolean);
     procedure TakeOutsideNames(const pNode: TTSNode; var pNames: TArray<string>);
     function Finish(const pText: string): TDfmrBody;
   public
@@ -433,6 +471,7 @@ type
     function CalcBody(const pField: string): TDfmrBody;
     function EventBody: TDfmrBody;
     function WholeBody: TDfmrWholeBody;
+    function NameUses(const pFormName: string; out pUses: TArray<TDfmrNameUse>): Boolean;
   end;
 
 const
@@ -472,6 +511,11 @@ const
   MEMBER_AS_VARIANT = 'AsVariant';
   BARE_USE = 'the field component %s itself is used';
   NO_FIELD = '%s has no persistent field';
+  { a unit around stored event code, to read the names it uses }
+  PROBE_METHOD = 'DLProbe';
+  PROBE_FILE = 'DLProbe.pas';
+  PROBE_HEAD = 'unit DLProbe;'#13#10'interface'#13#10'implementation'#13#10'procedure %s.%s(%s);'#13#10'begin'#13#10;
+  PROBE_TAIL = #13#10'end;'#13#10'end.'#13#10;
   PAT_GENERATED = '^DLFR\s+(\S+)\s+(?:hash=[0-9a-f]+|volatile)$'; // volatile = the OnCalcFields region of repo gen-calc
   PAT_WRITES = '\b%s\s*\.\s*(\w+\s*:=|Clear\b)';
   LATIN_1 = 28591; // one character per byte: offsets stay byte offsets
@@ -1401,6 +1445,17 @@ begin
     TakeInlineNames(pNode.NamedChild(VI));
 end;
 
+procedure THandler.AddUse(const pName, pPlace: TTSNode; pBehindForm: Boolean);
+var
+  VUse: TDfmrNameUse;
+begin
+  VUse.Name := NodeText(FSource, pName);
+  VUse.BehindForm := pBehindForm;
+  VUse.First := pPlace.StartByte;
+  VUse.Count := Integer(pPlace.EndByte) - VUse.First;
+  FUses := FUses + [VUse];
+end;
+
 { Every name of a node that comes from outside the handler, in its first spelling; a parameter under another name than the
   event type gives it is renamed (an edit). The member behind a dot belongs to what stands before it: it counts behind Self
   and behind a cast to the form class only. }
@@ -1415,7 +1470,10 @@ begin
     VParam := IndexText(VName, FParams);
     if (VParam >= 0) and (VParam < Length(FStdParams)) and not SameText(VName, FStdParams[VParam]) then
       AddEdit(pNode, FStdParams[VParam]);
-    if (VParam < 0) and not IsLocal(VName) and not MatchText(VName, FInline) and not MatchText(VName, pNames) then
+    if (VParam >= 0) or IsLocal(VName) or MatchText(VName, FInline) then
+      Exit;
+    AddUse(pNode, pNode, False);
+    if not MatchText(VName, pNames) then
       pNames := pNames + [VName];
     Exit;
   end;
@@ -1423,6 +1481,11 @@ begin
   if (pNode.NodeType = N_DOT) and (VLast > 0) and (pNode.NamedChild(VLast).NodeType = N_IDENT) then
   begin
     VOwner := NodeText(FSource, pNode.NamedChild(0)).Replace(' ', '');
+    if (FFormName <> '') and SameText(VOwner, FFormName) then
+    begin
+      AddUse(pNode.NamedChild(VLast), pNode, True);
+      Exit;
+    end;
     if not SameText(VOwner, NAME_SELF) and not StartsText(FContext.FormClass + '(', VOwner) then
       Dec(VLast);
   end;
@@ -1453,6 +1516,21 @@ begin
   CheckBraces;
   Result.Text := if Length(FStatements) = 0 then '' else Render(False);
   Result.Blocked := string.Join('; ', FProblems.ToStringArray);
+end;
+
+function THandler.NameUses(const pFormName: string; out pUses: TArray<TDfmrNameUse>): Boolean;
+var
+  VStatement: TStatement;
+  VNames: TArray<string>;
+begin
+  FFormName := pFormName;
+  VNames := nil;
+  for VStatement in FStatements do
+    TakeInlineNames(VStatement.Node);
+  for VStatement in FStatements do
+    TakeOutsideNames(VStatement.Node, VNames);
+  pUses := FUses;
+  Result := not FNode.HasError;
 end;
 
 { TDfmrUnit }
@@ -1630,6 +1708,99 @@ begin
   finally
     VHandler.Free;
   end;
+end;
+
+function TDfmrUnit.NameUses(const pFormClass, pHandler, pFormName: string; out pUses: TArray<TDfmrNameUse>): Boolean;
+var
+  VContext: TDfmrCodeContext;
+  VHandler: THandler;
+  VNode: TTSNode;
+begin
+  pUses := nil;
+  VContext := Default(TDfmrCodeContext);
+  VContext.FormClass := pFormClass;
+  if FindHandler(VContext, pHandler, '', VNode) <> '' then
+    Exit(False);
+  VHandler := THandler.Create(FSource, VNode, VContext, nil);
+  try
+    Result := VHandler.NameUses(pFormName, pUses);
+  finally
+    VHandler.Free;
+  end;
+end;
+
+{ Each macro as a name of the same length: the code parses and every place keeps its offset. }
+function MaskedMacros(const pCode: TBytes): TBytes;
+var
+  VFirst, VLast, VI: Integer;
+begin
+  Result := Copy(pCode);
+  VFirst := 0;
+  while VFirst < High(Result) do
+  begin
+    Inc(VFirst);
+    if (Result[VFirst - 1] <> Ord(MACRO_OPEN[1])) or (Result[VFirst] <> Ord(MACRO_OPEN[2])) then
+      Continue;
+    VLast := VFirst + 1;
+    while (VLast < High(Result)) and not ((Result[VLast] = Ord(MACRO_CLOSE[1])) and (Result[VLast + 1] = Ord(MACRO_CLOSE[2]))) do
+      Inc(VLast);
+    if VLast >= High(Result) then
+      Exit;
+    for VI := VFirst - 1 to VLast + 1 do
+      if not (Result[VI] in [Ord('0')..Ord('9'), Ord('A')..Ord('Z'), Ord('a')..Ord('z')]) then
+        Result[VI] := Ord('_');
+    VFirst := VLast + 1;
+  end;
+end;
+
+function EventNameUses(const pCode, pParams, pFormClass, pFormName: string; out pUses: TArray<TDfmrNameUse>): Boolean;
+var
+  VCode: TBytes;
+  VHead: string;
+  VUnit: TDfmrUnit;
+  VAll: TArray<TDfmrNameUse>;
+  VUse: TDfmrNameUse;
+begin
+  pUses := nil;
+  VCode := TEncoding.UTF8.GetBytes(pCode);
+  VHead := Format(PROBE_HEAD, [pFormClass, PROBE_METHOD, pParams]);
+  VUnit := TDfmrUnit.CreateFromText(VHead + TEncoding.UTF8.GetString(MaskedMacros(VCode)) + PROBE_TAIL, PROBE_FILE);
+  try
+    Result := VUnit.NameUses(pFormClass, PROBE_METHOD, pFormName, VAll);
+  finally
+    VUnit.Free;
+  end;
+  for VUse in VAll do
+  begin
+    var VPlace := VUse;
+    Dec(VPlace.First, TEncoding.UTF8.GetByteCount(VHead));
+    if (VPlace.First >= 0) and (VPlace.First + VPlace.Count <= Length(VCode)) and (VCode[VPlace.First] <> Ord(MACRO_OPEN[1])) then
+      pUses := pUses + [VPlace];
+  end;
+end;
+
+function RenamedEventCode(const pCode: string; const pUses: TArray<TDfmrNameUse>; const pNewName: TFunc<string, string>): string;
+var
+  VCode: TBytes;
+  VUse: TDfmrNameUse;
+  VNew: string;
+  VParts: TArray<string>;
+  VPos: Integer;
+begin
+  VCode := TEncoding.UTF8.GetBytes(pCode);
+  VParts := nil;
+  VPos := 0;
+  for VUse in pUses do
+  begin
+    VNew := pNewName(VUse.Name);
+    if (VUse.First < VPos) or ((VNew = '') and not VUse.BehindForm) then
+      Continue;
+    if VNew = '' then
+      VNew := VUse.Name;
+    VParts := VParts + [TEncoding.UTF8.GetString(VCode, VPos, VUse.First - VPos), (if VUse.BehindForm then NAME_SELF + '.' else ''), VNew];
+    VPos := VUse.First + VUse.Count;
+  end;
+  Result := string.Join('', VParts) + TEncoding.UTF8.GetString(VCode, VPos, Length(VCode) - VPos);
 end;
 
 { The names a declaration node adds; the members of a class count when pMembers says it is the form class. }

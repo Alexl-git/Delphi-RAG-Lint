@@ -74,6 +74,9 @@ type
     Bde: TDfmwBdeRules;
     /// <summary>An open index of the source's project to follow its routines; nil = the unit of the form only. Not owned.</summary>
     Index: TFDConnection;
+    /// <summary>2.19: changes the stored code of the source in the working copy before the targets are planned; nil = nothing. The
+    /// repository itself never sees it.</summary>
+    Prepare: TProc<TFDConnection>;
   end;
 
   /// <summary>A sync that cannot be planned or a selection that does not fit the plan.</summary>
@@ -699,6 +702,8 @@ begin
       VChecked := VChecked + [FRead.ChangeSet.Changes[VI]];
   if VChecked <> nil then
     ApplyDfmRead(FCopy, FRead, VChecked);
+  if Assigned(FOptions.Prepare) then
+    FOptions.Prepare(FCopy);
   LoadSides;
   NoteHomes;
   for VI := 0 to High(FRead.Items) do
