@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.18.0 -- unreleased
+## v2.18.0 -- 2027-01-01
 
 ### Rules: fewer wrong findings
 - **Four rules that are off by default give fewer wrong findings**, above all on units that `repo gen-orm` writes. `boolean-flag-parameter` passes over write accessors of a property, `var` parameters that the routine sets or hands on, comparisons with another value and arguments inside the condition. `unsafe-typecast-without-is` knows the guards `X.ClassType = T`, `X.InheritsFrom(T)`, a guard with `{$IFDEF}` inside the type name, and a class passed in the same call as the anonymous method that casts to it; when an ancestor is in no index it reports only a cast to a known descendant. `speculative-generality` passes over empty classes that only open protected methods and over the pair `TCustomX` / `TX`. `own-class-member-count` counts a property with its field and accessors once; copies in `_D-RAG\rules` keep the old query.
