@@ -1,5 +1,18 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV318CodeFixes.DocTagInARegionIsRenamed
+TDLV318CodeFixes.ElseOfACase_RepeatedCondition
+TDLV318CodeFixes.ElseOfACase_TooFewBranches
+@TDLV318CodeFixes.HeadingABodyNeeds
+	.generic class
+	.generic method
+	.inline method
+	.ordinary method
+TDLV318CodeFixes.LineOfALongerComment
+TDLV318CodeFixes.NameAnObjectFileCanUse
+TDLV318CodeFixes.RowsBelowKeepTheirIndent
+TDLV318CodeFixes.ShortNameOfAScopedUnit
+TDLV318CodeFixes.UnitAnObjectFileCanNeed
 TDLV318DeleteCheck.AsciiFieldWithNumbers
 @TDLV318DeleteCheck.ComponentNameIsRefused
 	.ANSI form
