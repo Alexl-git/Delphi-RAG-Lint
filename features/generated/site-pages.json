@@ -636,8 +636,8 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "c321cb57006e2539eac379c70c5ba818da7f1172b1f5165fd92058e6257419c3",
-    "version": "2.16.0"
+    "hash": "5d21a19206f5a22043c2b4978febc1b4dbf93a53b5044457003bcf9d04c2d88d",
+    "version": "2.17.0"
   },
   "features/form-remove-container.md": {
     "hash": "96ca673e73e544c9efa963b01da3a01cbd50f36e924a21aa63890300238a6efa",
@@ -872,7 +872,7 @@
     "version": "2.8.0"
   },
   "features/lint-rules-230.md": {
-    "hash": "4c296318a7282ac1dea09f81775b79ec4e663aa9dbb829593110e20aee23c51c",
+    "hash": "77b389aaa36e44d99a1591c7ad157e7b264058cc28678cd1b6e838b589e89e61",
     "version": "2.17.0"
   },
   "features/lint-rules.md": {
