@@ -712,6 +712,7 @@ end;
   field prefix off the local at (ALine, ACol) to ANewName is declined; '' when
   it may go ahead. Declined when ANewName
     - is a reserved word (FIn -> In: E2029, the unit no longer compiles);
+    - is Self or Result (FSelf in a method: E2004, the compiler declares it);
     - names a parameter or another local of the same routine;
     - names a parameter or local of an ENCLOSING routine, or a member of the
       method's class or of an ancestor class the store or a library knows:
@@ -852,6 +853,8 @@ begin
   Result:= '';
   if TRenameRefactoring.IsReservedWord(ANewName) then
     Result:= Format('"%s" is a reserved word', [ANewName])
+  else if MatchText(ANewName, ['Self', 'Result']) then
+    Result:= Format('the compiler declares "%s" itself in a method or a function', [ANewName])
   else if not IsDelphiName(ANewName) then Result:= DelphiNameFault(ANewName)
   else if LocalNameCollides(AFile, ALine, ACol, ANewName) then
     Result:= Format('a parameter or local of the same routine is already named "%s"', [ANewName])

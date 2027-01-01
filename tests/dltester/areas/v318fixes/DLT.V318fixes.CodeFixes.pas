@@ -44,6 +44,8 @@ type
     [Test] procedure ParameterNamedAsAType;
     /// <summary>const-casing keeps a name of a C header: {$EXTERNALSYM} names it too (E2003).</summary>
     [Test] procedure NameOfACHeader;
+    /// <summary>local-field-prefix makes no local named Self or Result: E2004 in a method or a function.</summary>
+    [Test] procedure LocalNamedAsTheCompilerDoes;
     /// <summary>A renamed parameter keeps its documentation when the comment stands in a region of its own.</summary>
     [Test] procedure DocTagInARegionIsRenamed;
     /// <summary>const-casing keeps the names of a unit that links an object file: E2065 when the object file uses one.</summary>
@@ -190,6 +192,20 @@ begin
   Assert.AreEqual(Format(PAGE, ['FMTID_Link', 'FMTID_AUDIO']).Replace('~', EOL),
     FixedPage('const-casing', Format(PAGE, ['FMTID_Link', 'FMTID_Audio']).Replace('~', EOL)), FLog);
   Assert.Contains(FLog, 'belongs to a C header');
+end;
+
+procedure TDLV318CodeFixes.LocalNamedAsTheCompilerDoes;
+const
+  PAGE = 'unit uS;~interface~function Half(pX: Integer): Integer;~implementation~function Half(pX: Integer): Integer;~var~  %0:s: Integer;~' +
+    'begin~  %0:s := pX div 2;~  Exit(%0:s);~end;~end.~';
+begin
+  for var Name: string in ['FResult', 'FSelf'] do
+  begin
+    var Before: string := Format(PAGE, [Name]).Replace('~', EOL);
+    Assert.AreEqual(Before, FixedPage('local-field-prefix', Before), FLog);
+    Assert.Contains(FLog, 'the compiler declares');
+  end;
+  Assert.AreEqual(Format(PAGE, ['Part']).Replace('~', EOL), FixedPage('local-field-prefix', Format(PAGE, ['FPart']).Replace('~', EOL)), FLog);
 end;
 
 procedure TDLV318CodeFixes.HeadingABodyNeeds(const pClass, pHeading, pMethod: string; pStays: Boolean);
