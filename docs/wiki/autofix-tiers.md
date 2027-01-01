@@ -49,8 +49,10 @@ When two certain fixes rewrite the same code, one run writes one of them and the
   Comments of one line are `certain`, as before. A `//` line that is a part of a longer comment stays when the other lines would stay (2.18).
 - `resolver-uncertain` -- `unwith` could not prove the `with` target.
 - `nan-semantics`, `unordered-bounds`, `operand-type` -- `manual-min-max` over floating operands, unproven `EnsureRange` bounds, or operands not proven Integer / Int64.
+- `inline-routine` (2.19) -- `manual-min-max` in a routine that the interface part declares `inline`: units that expand it would need `System.Math` too (hint H2443).
 - `dcc-shape` -- an `ifthen-to-if-expression` statement shape the compiler cannot take.
 - `stale-edit` -- the file changed since it was indexed: reindex and run again.
+- `inline-operator` (2.19) -- `unused-unit-in-uses`, named in the message: the code meets a record of the unit that has an inline `class operator`, for example a parameter of that type that is given a number. The compiler calls the operator without a word in the source; without the unit it still compiles, but the call is not expanded (hint H2443).
 - `declined` -- the fix does not handle the way this place is written: a loop inside the loop, two units to move on one line. Stderr says for each place what it is (2.8).
 
 `--diff` names, for each possible rename, the command that carries its own proof, for example

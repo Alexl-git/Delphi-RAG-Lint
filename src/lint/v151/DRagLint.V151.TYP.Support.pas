@@ -59,6 +59,7 @@ function TypCheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.Classes
   , System.RegularExpressions, DRagLint.Core.NameRegEx
@@ -1233,7 +1234,7 @@ begin
             if FieldOf(AClass, NodeStr(A.ChildByField('lhs')), Fld) and IsCreateExpr(A.ChildByField('rhs'), Cls, Args) then
               InThen.AddOrSetValue(Fld, True);
           Inner.Clear;
-          Gather(St.ChildByField('else'), ['assignment'], Inner);
+          Gather(OwnElse(St), ['assignment'], Inner);
           for A in Inner do
             if FieldOf(AClass, NodeStr(A.ChildByField('lhs')), Fld) and InThen.ContainsKey(Fld) and
                IsCreateExpr(A.ChildByField('rhs'), Cls, Args) then
@@ -1503,7 +1504,7 @@ begin
   { an if-else that sets it in both branches sets it }
   if (AStmt.NodeType = 'ifElse') and
      (StmtSetsField(AStmt.ChildByField('then'), AClass, AField, ASetters) = 1) and
-     (StmtSetsField(AStmt.ChildByField('else'), AClass, AField, ASetters) = 1) then
+     (StmtSetsField(OwnElse(AStmt), AClass, AField, ASetters) = 1) then
     Exit(1);
   { any other compound statement: an Exit or raise inside leaves on a path that
     has not set it }

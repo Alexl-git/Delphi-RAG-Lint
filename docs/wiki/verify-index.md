@@ -27,7 +27,7 @@ Rate = mismatch / (match + mismatch), 0 when that denominator is 0. `empty`, `er
 
 ## The .delphilsp.json requirement
 
-DelphiLSP is configured from the project's `.delphilsp.json`, which RAD Studio writes when the project is opened. `--project <x.dproj>` finds `<project base>.delphilsp.json` beside it; `--delphi-lsp-config <file>` names another. The verb starts one headless DelphiLSP (`--delphi-lsp <exe>` or the installed Studio, `--delphi-lsp-bits`), sends `initialize` with the file's `settings`, waits `--warmup-ms` (default 5000) and asks `textDocument/definition` per reference. The child lives in the drag-lint job object and is gone when the verb exits. `--trace <file>` appends every frame.
+DelphiLSP is configured from the project's `.delphilsp.json`, which RAD Studio writes when the project is opened. `--project <x.dproj>` finds `<project base>.delphilsp.json` beside it; `--delphi-lsp-config <file>` names another. The verb starts one headless DelphiLSP (`--delphi-lsp <exe>` or the installed Studio, `--delphi-lsp-bits`), sends `initialize` with the file's `settings`, waits `--warmup-ms` (default 5000; a whole number from 0, anything else is refused with exit code 2) and asks `textDocument/definition` per reference. The child lives in the drag-lint job object and is gone when the verb exits. `--trace <file>` appends every frame.
 
 ## Risks (read the numbers with these)
 

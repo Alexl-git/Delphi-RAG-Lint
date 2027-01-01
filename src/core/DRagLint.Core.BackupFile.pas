@@ -81,6 +81,7 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding;
 
 const
@@ -128,7 +129,8 @@ begin
   Result:= APath + (if ANumber < SECOND_BACKUP then '' else '.' + IntToStr(ANumber)) + BACKUP_EXTENSION;
 end;
 
-{ The highest number of a backup of the file; 0 when there is none. A gap (the user deleted one) is not filled. }
+{ The highest number of a backup of the file; 0 when there is none. A gap (the user deleted one) is not filled.
+  APath in the spelling of NativePath: the name of `./a.pas` would be the whole text, which is no search pattern. }
 function NewestNumber(const APath: string): Integer;
 begin
   Result:= if TFile.Exists(APath + BACKUP_EXTENSION) then 1 else 0;
@@ -146,8 +148,9 @@ end;
 
 function NewestBackup(const APath: string): string;
 begin
-  var Number: Integer:= NewestNumber(APath);
-  Result:= if Number = 0 then '' else BackupName(APath, Number);
+  var Native: string:= NativePath(APath);
+  var Number: Integer:= NewestNumber(Native);
+  Result:= if Number = 0 then '' else BackupName(Native, Number);
 end;
 
 function SameBytes(const ALeft, ARight: TBytes): Boolean;
@@ -163,10 +166,11 @@ end;
 
 function KeepBackup(const APath: string; const AOldBytes: TBytes; out AIsNew: Boolean): string;
 begin
-  var Number: Integer:= NewestNumber(APath);
-  AIsNew:= (Number = 0) or not SameBytes(TSourceFile.ReadAllBytes(BackupName(APath, Number)), AOldBytes);
+  var Native: string:= NativePath(APath);
+  var Number: Integer:= NewestNumber(Native);
+  AIsNew:= (Number = 0) or not SameBytes(TSourceFile.ReadAllBytes(BackupName(Native, Number)), AOldBytes);
   if AIsNew then Inc(Number);
-  Result:= BackupName(APath, Number);
+  Result:= BackupName(Native, Number);
   if AIsNew then
     try
       TFile.WriteAllBytes(Result, AOldBytes);
@@ -175,7 +179,7 @@ begin
       raise;
     end;
   if IsConsole and (Number >= SECOND_BACKUP) then
-    Writeln(ErrOutput, Format('drag-lint: note: the backup of %s is %s; the older backups are kept', [ExtractFileName(APath), ExtractFileName(Result)]));
+    Writeln(ErrOutput, Format('drag-lint: note: the backup of %s is %s; the older backups are kept', [ExtractFileName(Native), ExtractFileName(Result)]));
 end;
 
 function KeepBackupOf(const APath: string): string;

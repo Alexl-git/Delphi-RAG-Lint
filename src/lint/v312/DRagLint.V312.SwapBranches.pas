@@ -62,6 +62,7 @@ function BehindNots(const ACondition: TTSNode; out ANots: Integer): TTSNode;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.SysUtils
   , System.StrUtils
   , System.Math
@@ -140,7 +141,7 @@ function EndsInOpenIf(const AStmt: TTSNode): Boolean;
 begin
   if AStmt.IsNull then Exit(False);
   if AStmt.NodeType = 'if' then Exit(True);
-  if AStmt.NodeType = KIND_IF_ELSE then Exit(EndsInOpenIf(AStmt.ChildByField('else')));
+  if AStmt.NodeType = KIND_IF_ELSE then Exit(EndsInOpenIf(OwnElse(AStmt)));
   Result:= MatchStr(AStmt.NodeType, BODY_KINDS) and EndsInOpenIf(AStmt.ChildByField('body'));
 end;
 
@@ -236,7 +237,7 @@ begin
   if not Odd(Nots) then Exit('');  { only the condition changes }
 
   var ThenPart: TTSNode:= AIf.ChildByField('then');
-  var ElsePart: TTSNode:= AIf.ChildByField('else');
+  var ElsePart: TTSNode:= OwnElse(AIf);
   if ThenPart.IsNull or (ThenPart.NodeType = ';') then Exit('the then branch is empty');
   if ElsePart.IsNull or (ElsePart.NodeType = ';') then Exit('the else branch is empty');
   if (ThenPart.NodeType = 'label') or (ElsePart.NodeType = 'label') then Exit('a branch starts with a label');
@@ -296,7 +297,7 @@ begin
   end;
 
   var ThenPart: TTSNode:= AIf.ChildByField('then');
-  var ElsePart: TTSNode:= AIf.ChildByField('else');
+  var ElsePart: TTSNode:= OwnElse(AIf);
   var ThenWord: TTSNode:= Keyword(AIf, 'kThen');
   var ElseWord: TTSNode:= Keyword(AIf, 'kElse');
   var ThenGap: string:= Part(EndPos(ThenWord), FirstPos(ThenPart));

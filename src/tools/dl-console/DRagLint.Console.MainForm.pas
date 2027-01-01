@@ -144,6 +144,7 @@ type
     procedure ShowRequest(const pCommand: string);
     procedure ShowWaiting;
     procedure Ask(const pArgs: string; const pOnAnswer: TProc<Integer, string>);
+    procedure FinishRuleWrites;
     procedure OpenProject;
     procedure ProjectOpenRequested(pSender: TObject);
     procedure DbChanged(pSender: TObject);
@@ -293,9 +294,27 @@ begin
   MarkForTest(Self, PROP_MAIN);
 end;
 
+{ A window closed right after Save: the rule is written and allowed before its questions go. The limit is for a query that does not end. }
+procedure TDLConsoleForm.FinishRuleWrites;
+const
+  LIMIT_MS = 20000;
+  STEP_MS = 20;
+begin
+  if (FRuleTab = nil) or not FRuleTab.IsWriting then
+    Exit;
+  Hide;
+  var Started: UInt64 := GetTickCount64;
+  while FRuleTab.IsWriting and (GetTickCount64 - Started < LIMIT_MS) do
+  begin
+    FQuestions.PollAll;
+    Sleep(STEP_MS);  // dl:ok sleep-in-vcl@b696 -- the window is hidden and closing, its timer no longer runs
+  end;
+end;
+
 procedure TDLConsoleForm.FormDestroy(Sender: TObject);
 begin
   tmrPoll.Enabled := False;
+  FinishRuleWrites;
   DLSetHostContext(nil); { the host's getter reads ProjectBar, which goes with this form }
   FreeAndNil(FWatch);
   FreeAndNil(FQuestions);

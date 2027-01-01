@@ -290,7 +290,7 @@ begin
   if FSecrets.IsSecretTranslation(if At = NONE then '' else FTexts[At].Text, pRow.Translation) then
   begin
     pOut.Translation:= MASKED_VALUE;
-    Refuse(pOut, 'it looks like a password');
+    Refuse(pOut, 'it looks like a password: if it is none, write it in other words');
     Exit;
   end;
   if At = NONE then

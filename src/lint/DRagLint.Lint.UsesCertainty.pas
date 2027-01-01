@@ -5,7 +5,7 @@ unit DRagLint.Lint.UsesCertainty;
 /// (movable) that names its reason codes, never auto-fixed.</summary>
 /// <remarks>Spec docs\superpowers\specs\2026-12-22-unusedunit24-certain-possible-design.md. Reason codes (stable
 /// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, include-not-found,
-/// init-order, shared-unit (unused); interposer, shadowing, inactive-branch, include-not-found, dfm-streamed (movable). shadowing is about names a unit gives: a
+/// init-order, shared-unit, inline-operator (unused); interposer, shadowing, inactive-branch, include-not-found, dfm-streamed (movable). shadowing is about names a unit gives: a
 /// name bound to a member of a type counts only when the moved unit has a helper with that member. An unused import whose unit stays linked
 /// through another uses edge ("anchored") loses no side effect when the entry goes, so the effect checks apply only to
 /// a unit that is not anchored. The anchor is judged in THIS project only, so a host outside every project folder of
@@ -47,6 +47,7 @@ type
         Inactive     : string;   { inactive-branch evidence ('' = none) }
         Dfm          : string;   { dfm-streamed classes ('' = none) }
         Unread       : string;   { an include file of the host that was not found ('' = none) }
+        InlineUse    : string;   { a member the host names that has the type of an inline operator ('' = none) }
         HostHasInit  : Boolean;
         DeadByFacts  : Boolean;
         SharedHost   : Boolean;  { the host lies outside every project folder of the index (a shared root) }
@@ -123,6 +124,10 @@ type
     function SharedReason(const ACand: TCand; const AHostPath: string; out AKeptBy: string): string;
     function EffectOf(const AUnitName: string): TEffect;
     function ResourceOf(const AUnitName: string): string;
+    /// <summary>The first member the host names whose signature holds a record of the unit with an inline class operator.</summary>
+    /// <remarks>The compiler calls such an operator without a word in the source (TVal:= 5), so the index has no reference to the unit.
+    /// Without the unit in the uses clause the call is not expanded: hint H2443.</remarks>
+    function InlineOperatorUse(AHostFid: Int64; const AUnitName: string): string;
     function DfmClassesOf(const AExports: TDictionary<string, Boolean>): string;
     function HostLines(AHostFid: Int64): TList<string>;
     function ImplementationLine(AHostFid: Int64): Integer;
@@ -533,6 +538,32 @@ begin
   FResources.Add(Key, Result);
 end;
 
+function TUsesCertainty.InlineOperatorUse(AHostFid: Int64; const AUnitName: string): string;
+begin
+  Result:= '';
+  var At: TUnitAt:= FindUnit(AUnitName);
+  if not At.Found then Exit;
+  var Names: TArray<string>:= nil;
+  for var S: TSymbol in At.Store.FindSymbolsByFile(At.Store.GetFilePath(At.Sym.FileId)) do
+  begin
+    if not S.IsClassMethod or (S.Kind <> skMethod) or not ContainsText(S.Directives, 'inline') then Continue;
+    var Owner: TSymbol:= At.Store.GetSymbolById(S.ParentId);
+    if Owner.Kind = skRecord then Names:= Names + [TRegEx.Escape(Owner.Name)];
+  end;
+  if Names = nil then Exit;
+  var Re: TRegEx:= TRegEx.Create('\b(' + string.Join('|', Names) + ')\b', [roIgnoreCase]);
+  for var R: TReference in FStore.GetReferencesFromFile(AHostFid) do
+  begin
+    var Target: TSymbol:= Default(TSymbol);
+    if R.SymbolId > 0 then Target:= FStore.GetSymbolById(R.SymbolId)
+    else if (FLibrary <> nil) and (R.ExternalTarget <> '') then
+      for var Hit: TSymbol in FLibrary.FindSymbolsByQualifiedName(R.ExternalTarget) do
+        if Re.IsMatch(Hit.Signature) then Target:= Hit;
+    var M: TMatch:= Re.Match(Target.Signature);
+    if M.Success then Exit(Format('%s has the type %s with an inline operator', [R.NameText, M.Value]));
+  end;
+end;
+
 { Check 3: the unit's exported classes that a project .dfm streams (component class names). }
 function TUsesCertainty.DfmClassesOf(const AExports: TDictionary<string, Boolean>): string;
 begin
@@ -661,6 +692,7 @@ begin
   C.Dfm          := DfmClassesOf(AExports);
   C.SharedHost   := IsOutsideProject(AFinding.FilePath);
   C.Unread       := UnreadInclude(AHostFid, MaxInt);
+  C.InlineUse    := InlineOperatorUse(AHostFid, AUnitName);
   FCands.AddOrSetValue(KeyOf(AFinding), C);
   var Host: string:= LowerCase(ChangeFileExt(ExtractFileName(AFinding.FilePath), ''));
   FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
@@ -680,6 +712,7 @@ begin
     var Why: string:= '';
     if C.Inactive <> '' then AddReason(Reasons, 'inactive-branch', C.Inactive);
     if C.Unread <> '' then AddReason(Reasons, UNREAD_CODE, C.Unread + UNREAD_TEXT);
+    if C.InlineUse <> '' then AddReason(Reasons, 'inline-operator', C.InlineUse);
     var KeptBy: string:= '';
     if C.SharedHost then
     begin

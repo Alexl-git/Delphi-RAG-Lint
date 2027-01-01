@@ -920,6 +920,7 @@ begin
     Exit;
   Change.Key:= '';
   Change.Prop:= Prop.Name;
+  Change.Item:= 0;
   Change.Line:= Prop.Line;
   Change.NewValue:= Change.OldValue + pPixels;
   pPlan.Changes:= [Change] + pPlan.Changes;

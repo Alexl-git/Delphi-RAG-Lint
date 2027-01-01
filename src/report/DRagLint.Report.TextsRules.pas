@@ -34,10 +34,10 @@ type
 /// <remarks>Pure. Placeholders are compared by the argument they take and its type, so their order is free when they are numbered.</remarks>
 function JudgeTranslation(const pText: TTranslationToJudge): TTranslationVerdict;
 
-/// <summary>Is a percent sign the one of a percentage that a word follows without a blank: `50%discount`?</summary>
+/// <summary>Is a percent sign the one of a percentage that a word follows without a blank: `50%discount`, `50%-discount`?</summary>
 /// <param name="pText">The text.</param>
 /// <param name="pStart">0-based position of the sign.</param>
-/// <returns>True = a digit stands before it and a word of three letters or more behind it. Format would read a placeholder there, so this
+/// <returns>True = a digit stands before it and a word of three letters or more behind it, also behind a hyphen. Format would read a placeholder there, so this
 /// counts only in a text without any other placeholder and without `%%`.</returns>
 /// <remarks>Pure.</remarks>
 function IsPercentBeforeWord(const pText: string; pStart: Integer): Boolean;
@@ -72,16 +72,37 @@ const
   PERCENT = '%';
   TYPE_LETTERS = 'deufgnmpsx';
   STAR = '*';
+  MINUS = '-';
+
+function IsBehindDigit(const pText: string; pStart: Integer): Boolean;
+begin
+  Result:= (pStart > 0) and CharInSet(pText.Chars[pStart - 1], ['0'..'9']);
+end;
+
+function HasLettersAt(const pText: string; pStart, pCount: Integer): Boolean;
+begin
+  Result:= pStart + pCount <= pText.Length;
+  for var I:= pStart to pStart + pCount - 1 do
+    Result:= Result and pText.Chars[I].IsLetter;
+end;
 
 function IsPercentBeforeWord(const pText: string; pStart: Integer): Boolean;
 const
   SHORTEST_WORD = 3;
 begin
-  Result:= (pStart > 0) and CharInSet(pText.Chars[pStart - 1], ['0'..'9']) and (pStart + SHORTEST_WORD < pText.Length);
-  for var I:= 1 to SHORTEST_WORD do
-    Result:= Result and pText.Chars[pStart + I].IsLetter;
+  Result:= IsBehindDigit(pText, pStart) and HasLettersAt(pText, pStart + (if pText.Substring(pStart + 1, 1) = MINUS then 2 else 1), SHORTEST_WORD);
 end;
 
+{ `5%-Schritte` for `5% steps`, `%-Nutzung` for `% used`, `20%er-Scheine` for `20% notes`: only for a text whose own % is no placeholder, so
+  Format does not read it. }
+function IsPercentInWord(const pText: string; pStart: Integer): Boolean;
+const
+  SHORTEST_WORD = 3;
+  SHORTEST_END = 2;
+begin
+  Result:= (pText.Substring(pStart + 1, 1) = MINUS) and HasLettersAt(pText, pStart + 2, SHORTEST_WORD) or
+    IsBehindDigit(pText, pStart) and HasLettersAt(pText, pStart + 1, SHORTEST_END);
+end;
 { Reads digits from pPos on, or a star. }
 function NumberAt(const pText: string; var pPos: Integer): string;
 begin
@@ -109,10 +130,10 @@ begin
     Inc(At);
     Width:= NumberAt(pText, At);
   end;
-  var Minus:= '';
-  if (Width = '') and (pText.Substring(At, 1) = '-') then
+  var Sign:= '';
+  if (Width = '') and (pText.Substring(At, 1) = MINUS) then
   begin
-    Minus:= '-';
+    Sign:= MINUS;
     Inc(At);
     Width:= NumberAt(pText, At);
   end;
@@ -126,7 +147,7 @@ begin
   Result:= (Mark.Kind <> '') and TYPE_LETTERS.Contains(Mark.Kind);
   if not Result then
     Exit;
-  Mark.Look:= Minus + Width + '.' + Precision;
+  Mark.Look:= Sign + Width + '.' + Precision;
   Mark.Sign:= pText.Substring(pStart, At - pStart + 1);
   for var Part in [Width, Precision] do
     if Part = STAR then
@@ -230,6 +251,15 @@ end;
 { `50%discount` alone: nothing says that Format reads this text. The translator is told when the sign does not come back. }
 procedure DropPercentages(const pText: TTranslationToJudge; var pFrom, pInto: TFormatText; var pWarnings: TArray<string>);
 begin
+  if (pFrom.Marks = nil) and (pFrom.Alone > 0) and (pFrom.Doubled = 0) then
+  begin
+    var Left: TArray<TPlaceholder>:= nil;
+    for var Mark in pInto.Marks do
+      if not IsPercentInWord(pText.Translation, Mark.Start) then
+        Left:= Left + [Mark];
+    pInto.Marks:= Left;
+    Exit;
+  end;
   if (pFrom.Marks = nil) or (pFrom.Doubled > 0) or (WithoutPercentages(pText.Source, pFrom.Marks) <> nil) then
     Exit;
   if KindsOf(pFrom.Marks) <> KindsOf(pInto.Marks) then

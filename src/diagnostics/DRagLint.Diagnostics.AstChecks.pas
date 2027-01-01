@@ -1196,6 +1196,7 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
   System.StrUtils, { ContainsText -- visibility test in CheckWithHiding }
   DRagLint.Core.NameRegEx,
   System.Types, { TPoint }
@@ -1947,7 +1948,12 @@ var
       Exit;
     end; // if
     if not N.HasError then Exit;
-    for I:= 0 to N.ChildCount - 1 do Visit(N.Child(I));
+    var AfterLent: Boolean:= False; { the later statements of an else part that the grammar gave to an if: arms without a `:` }
+    for I:= 0 to N.ChildCount - 1 do
+    begin
+      if (N.NodeType <> 'case') or not AfterLent then Visit(N.Child(I));
+      AfterLent:= AfterLent or (N.Child(I).NodeType = 'caseCase') and not IfWithElseOfCase(N.Child(I).ChildByField('body')).IsNull;
+    end;
   end; // procedure
 
 begin
@@ -2680,7 +2686,7 @@ var
       end;
       Exit;
     end;
-    if Stmt.NodeType = 'ifElse' then Exit(IsTerminator(Stmt.ChildByField('then')) and IsTerminator(Stmt.ChildByField('else')));
+    if Stmt.NodeType = 'ifElse' then Exit(IsTerminator(Stmt.ChildByField('then')) and IsTerminator(OwnElse(Stmt)));
     if Stmt.NodeType = 'try' then
     begin
       for var I: Integer:= 0 to Stmt.NamedChildCount - 1 do
@@ -4524,11 +4530,7 @@ var
       missing members. Bail on a range label (can't expand without ordinals). }
     if N.NodeType = 'case' then
     begin
-      var HasElse: Boolean:= False;
-      for var Ei:= 0 to N.ChildCount - 1 do
-        if N.Child(Ei).NodeType = 'kElse' then begin HasElse:= True;
-        Break; end;
-      if not HasElse then
+      if not CaseHasElse(N) then
       begin
         { the selector is the first named child that is an expression -- skip the
           keyword tokens (kCase/kOf/...), the caseCase arms, and any else body. }
@@ -13231,14 +13233,14 @@ begin
   else if MatchStr(N.NodeType, ['if', 'ifElse']) then
   begin
     var Outer: TTSNode:= N.Parent;
-    var OuterElse: TTSNode:= Outer.ChildByField('else');
+    var OuterElse: TTSNode:= OwnElse(Outer);
     if OuterElse.IsNull or (OuterElse.StartByte <> N.StartByte) then { the head of a chain }
     begin
       var Link: TTSNode:= N;
       while (not Link.IsNull) and MatchStr(Link.NodeType, ['if', 'ifElse']) do
       begin
         if IsOneStatement(Link.ChildByField('then')) then Inc(Members);
-        Link:= Link.ChildByField('else');
+        Link:= OwnElse(Link);
       end;
     end;
   end;

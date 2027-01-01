@@ -56,7 +56,7 @@ inherited member is not seen; `--rebuild` empties the sidecar.
 | 3 | INCOMPLETE | the `--budget-s` budget (default 300 s) or `--max-sites` stopped the run, a request still failed or timed out after its one retry, or DelphiLSP stopped answering after one restart |
 
 Timeouts: `initialize` 60 s; the first request 30 s (DelphiLSP loads the project); each further request 5 s.
-`--timeout-ms` sets every request's limit (a whole number from 1; 0 is refused with exit code 2). Three timeouts in a row, or a DelphiLSP that ended, restart it once.
+`--timeout-ms` sets every request's limit (a whole number from 1; 0 is refused with exit code 2). `--budget-s` takes the same numbers. Three timeouts in a row, or a DelphiLSP that ended, restart it once.
 `--in-flight N` sends N hovers at once; DelphiLSP 13 answers all but the newest with `Request removed`, so the default 1
 is the only useful value today.
 

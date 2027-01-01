@@ -53,6 +53,7 @@ begin
     var Edit:= Default(TDfmValueEdit);
     Edit.Line:= Change.Line;
     Edit.Prop:= Change.Prop;
+    Edit.Item:= Change.Item;
     Edit.OldValue:= IntToStr(Change.OldValue);
     Edit.NewValue:= IntToStr(Change.NewValue);
     Edit.IsNumber:= True;

@@ -106,7 +106,7 @@ begin
     Exit;
   pText.Append('<details><summary>').Append(Length(pPlan.Changes)).Append(if Length(pPlan.Changes) = 1 then ' number changes' else ' numbers change').Append('</summary><div class="wide"><table><tr><th>Property</th><th>Old</th><th>New</th></tr>' + LF);
   for var Change in pPlan.Changes do
-    pText.AppendFormat('<tr><td>%s.%s</td><td>%d</td><td>%d</td></tr>' + LF, [HtmlEscape(if Change.Key = '' then 'form' else Change.Key), HtmlEscape(Change.Prop), Change.OldValue,
+    pText.AppendFormat('<tr><td>%s.%s</td><td>%d</td><td>%d</td></tr>' + LF, [HtmlEscape(if Change.Key = '' then 'form' else Change.Key), HtmlEscape(Change.Shown), Change.OldValue,
       Change.NewValue]);
   pText.Append('</table></div></details>' + LF);
 end;

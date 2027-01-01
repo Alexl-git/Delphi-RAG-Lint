@@ -1566,7 +1566,7 @@ begin
     while (LNode.NodeType = 'statement') and (LNode.NamedChildCount = 1) do LNode:= LNode.NamedChild(0);
     LShape:= MatchStr(LNode.NodeType, ['assignment', 'if', 'ifElse']) and OnlyParamAssigns(LNode, ARoutine, ASrc);
     if LShape and (LNode.NodeType = 'assignment') then LShape:= LNode.ChildByField('rhs').NodeType = 'exprCall'
-    else if LShape then LShape:= PureAssign(LNode.ChildByField('then')) and (LNode.ChildByField('else').IsNull or PureAssign(LNode.ChildByField('else')));
+    else if LShape then LShape:= PureAssign(LNode.ChildByField('then')) and (OwnElse(LNode).IsNull or PureAssign(OwnElse(LNode)));
     if (LNode.StartByte <= AUse.StartByte) and (AUse.EndByte <= LNode.EndByte) then Exit(LShape);
     if not LShape then Exit;
   end;

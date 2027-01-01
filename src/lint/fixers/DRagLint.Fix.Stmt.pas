@@ -88,7 +88,7 @@ uses
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixProof
   , DRagLint.Lint.TargetCompiler { INLINE_VAR_SINCE -- the 10.3 gate on the inline-var fixers }
-  , DRagLint.Analysis.StructWalk
+  , DRagLint.Analysis.Cfg
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Core.Encoding { 1.52 BK-COLS2: EnsureUtf8Bytes -- lines decoded as the parser decodes them }
@@ -864,7 +864,7 @@ begin
   N:= K.Parent;
   if (N.NodeType <> 'ifElse') or (not IsList(N.Parent)) then Exit;
   ThenN:= N.ChildByField('then');
-  ElseN:= N.ChildByField('else');
+  ElseN:= OwnElse(N);
   if ThenN.IsNull or ElseN.IsNull then Exit;
   if (Trim(Fx.Before(N)) <> '') or (not Fx.Clean(Row(N), ERow(N))) then Exit;
   if not SameText(Trim(Between(Fx, ThenN, ElseN)), 'else') then Exit;   { a comment there would be lost }
@@ -911,7 +911,7 @@ begin
     Exit;
   end;
   ThenN:= N.ChildByField('then');
-  ElseN:= N.ChildByField('else');
+  ElseN:= OwnElse(N);
   if ThenN.IsNull or ElseN.IsNull or (not Fx.Clean(Row(N), ERow(N))) then Exit;
   if (Row(N) = ERow(N)) and (ThenN.NodeType <> 'block') then
   begin
@@ -937,7 +937,7 @@ end;
 { True when N is, or holds, an if that the grammar gave the else of a case. }
 function HoldsElseOfCase(const AFx: TFx; const N: TTSNode): Boolean;
 begin
-  Result:= IsElseOfCase(N, AFx.Src);
+  Result:= IsElseOfCase(N);
   for var I: Integer:= 0 to N.NamedChildCount - 1 do
     if Result then Break
     else Result:= HoldsElseOfCase(AFx, N.NamedChild(I));
@@ -2126,7 +2126,7 @@ begin
   if C.IsNull or C.Parent.IsNull or not StartsAt(C, AFinding.StartLine, AFinding.StartCol) then Exit;
   IfN:= C.Parent;
   G:= IfN.Parent;
-  if (G.NodeType <> 'ifElse') or not SameNode(G.ChildByField('else'), IfN) or IsElseOfCase(G, Fx.Src) then Exit;
+  if (G.NodeType <> 'ifElse') or not SameNode(OwnElse(G), IfN) or IsElseOfCase(G) then Exit;
   if HoldsElseOfCase(Fx, IfN) then
   begin
     NoteFixRefused(AFinding, 'the else behind the branch is the one of the case');
@@ -2135,20 +2135,20 @@ begin
   DefProc:= Ancestor(IfN, 'defProc');
   if DefProc.IsNull or not Ancestor(IfN, 'with').IsNull then Exit;
   Top:= IfN;
-  while (Top.Parent.NodeType = 'ifElse') and SameNode(Top.Parent.ChildByField('else'), Top) and not IsElseOfCase(Top.Parent, Fx.Src) do Top:= Top.Parent;
+  while (Top.Parent.NodeType = 'ifElse') and SameNode(OwnElse(Top.Parent), Top) and not IsElseOfCase(Top.Parent) do Top:= Top.Parent;
   Seen:= False;
   Cur:= Top;
   while not SameNode(Cur, IfN) do
   begin
     if not PureCond(Fx, DefProc, Cur.ChildByField('condition')) then Exit;
     Seen:= Seen or (Squash(Fx.Txt(Cur.ChildByField('condition'))) = Squash(Fx.Txt(C)));
-    Cur:= Cur.ChildByField('else');
+    Cur:= OwnElse(Cur);
     if Cur.IsNull then Exit;
   end;
   if (not Seen) or not PureCond(Fx, DefProc, C) then Exit;
   if IfN.NodeType = 'ifElse' then
   begin
-    Els:= IfN.ChildByField('else');
+    Els:= OwnElse(IfN);
     if Els.IsNull then Exit;
     SR:= Row(IfN);
     SC:= Col(IfN);

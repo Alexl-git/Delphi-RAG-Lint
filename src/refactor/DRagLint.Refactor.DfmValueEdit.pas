@@ -26,6 +26,8 @@ type
     NewValue: string;
     /// <summary>True for an integer property.</summary>
     IsNumber: Boolean;
+    /// <summary>0, or the 1-based place of the number in a list such as DesignSize = (292 172); with IsNumber only.</summary>
+    Item: Integer;
     /// <summary>True when the new value is a name such as clWindow; the old one is a name or a number, as the text form writes it.</summary>
     IsWord: Boolean;
     /// <summary>Not '': the property is not in the file yet. It is written before the property of this name, which is on Line; NewValue is True or False,
@@ -128,6 +130,7 @@ type
     procedure SkipBlanks(var pPos: Integer);
     function SkipSegment(var pPos: Integer): Boolean;
     function ValueStart(pLine: Integer; const pProp: string): Integer;
+    function ItemStart(pStart: Integer; const pEdit: TDfmValueEdit): Integer;
     function ValueFinish(pStart: Integer; const pEdit: TDfmValueEdit): Integer;
     function Literal(const pEdit: TDfmValueEdit; const pOld: TBytes): TBytes;
     function NewLine(const pEdit: TDfmValueEdit): TPatch;
@@ -242,6 +245,20 @@ begin
   end;
 end;
 
+{ The first byte of one number of a list: pStart is at its bracket. Blanks and line ends stand between the numbers. }
+function TDfmText.ItemStart(pStart: Integer; const pEdit: TDfmValueEdit): Integer;
+begin
+  if At(pStart) <> Ord('(') then
+    RefuseValue(pEdit, 'the value is no list');
+  Result:= pStart + 1;
+  SkipBlanks(Result);
+  for var I:= 2 to pEdit.Item do
+  begin
+    Result:= ValueFinish(Result, pEdit);
+    SkipBlanks(Result);
+  end;
+end;
+
 function TDfmText.Ordinal(pLine: Integer; const pProp: string): Integer;
 begin
   Result:= 0;
@@ -326,6 +343,8 @@ begin
     if Patch.Start < 0 then
       RefuseValue(Edit, 'the property is not on that line');
     SkipBlanks(Patch.Start);
+    if Edit.Item > 0 then
+      Patch.Start:= ItemStart(Patch.Start, Edit);
     Patch.Finish:= ValueFinish(Patch.Start, Edit);
     var OldBytes:= Copy(FBytes, Patch.Start, Patch.Finish - Patch.Start);
     var Slice:= if FIsDeclared then FPage.GetString(if FHasByteCodes then CodesToCharacters(OldBytes, FPage) else OldBytes)
@@ -351,6 +370,7 @@ type
   public
     constructor Create(const pBytes: TBytes; pStart: Integer; pPage: TEncoding);
     function Find(const pProp: string; pOrdinal: Integer; out pFound: TFormPart): Integer;
+    function ItemOf(const pList: TFormPart; const pEdit: TDfmValueEdit): TFormPart;
     function NewProp(const pEdit: TDfmValueEdit; const pNext: TFormPart): TPatch;
     function Apply(const pText: TDfmText; const pEdits: TArray<TDfmValueEdit>): TArray<TPatch>;
   end;
@@ -402,6 +422,23 @@ begin
         var Count:= ReadLength;
         Result:= TEncoding.Unicode.GetString(FBytes, FPos, Count * WIDE_CHAR_SIZE);
       end;
+  end;
+end;
+
+{ One value of a list. }
+function TDfmStream.ItemOf(const pList: TFormPart; const pEdit: TDfmValueEdit): TFormPart;
+begin
+  Result:= pList;
+  FPos:= pList.Start;
+  if TValueType(FBytes[Take(1)]) <> vaList then
+    RefuseValue(pEdit, 'the value is no list');
+  for var I:= 1 to pEdit.Item do
+  begin
+    Result.Start:= FPos;
+    if TValueType(Peek) = vaNull then
+      RefuseValue(pEdit, 'the list is shorter');
+    SkipValue;
+    Result.Finish:= FPos;
   end;
 end;
 
@@ -483,6 +520,8 @@ begin
       Result:= Result + [NewProp(Edit, Prop)];
       Continue;
     end;
+    if Edit.Item > 0 then
+      Prop:= ItemOf(Prop, Edit);
     if Decoded(Prop) <> Edit.OldValue then
       RefuseValue(Edit, 'the value is not ' + QuotedStr(Edit.OldValue));
     var Patch: TPatch;

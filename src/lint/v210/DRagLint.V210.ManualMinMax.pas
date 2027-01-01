@@ -24,9 +24,12 @@ function CheckManualMinMax(AUnit: TBugShapeUnit): TArray<TModernHit>;
 implementation
 
 uses
+  DRagLint.Analysis.Cfg,
+  DRagLint.Core.DelphiName,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
+  , System.RegularExpressions
   , TreeSitter
   ;
 
@@ -50,6 +53,7 @@ const
   { 2.4 DLAUTOFIX24: the --fix possible_reason of a hit without a fix (the codes of DRagLint.Lint.FixTier) }
   REASON_NAN_SEMANTICS = 'nan-semantics';        { a floating operand: Min / Max differ from the if on a NaN }
   REASON_UNORDERED_BOUNDS = 'unordered-bounds';  { EnsureRange bounds not proven Lo <= Hi }
+  REASON_INLINE_ROUTINE = 'inline-routine';      { other units expand the routine and would need System.Math: H2443 }
   REASON_OPERAND_TYPE = 'operand-type';          { an operand not proven an Integer / Int64 local or a whole constant }
   FLOAT_TYPES: array[0..6] of string = ('double', 'single', 'extended', 'real', 'currency', 'comp', 'tdatetime');
 
@@ -106,6 +110,7 @@ end;
 function ReadChoice(AUnit: TBugShapeUnit; const ANode: TTSNode; out AChoice: TChoice): Boolean;
 begin
   AChoice:= Default(TChoice);
+  if IsElseOfCase(ANode) then Exit(False);
   var LParts: TArray<TTSNode>:= TModern.Parts(ANode);
   if Length(LParts) <= IDX_THEN then Exit(False);
   var LCond: TTSNode:= TBugShapeUnit.Strip(LParts[IDX_COND]);
@@ -191,12 +196,39 @@ begin
   Result:= REASON_OPERAND_TYPE;
 end;
 
+{ Does the interface part declare the routine of ANode, or one of its name, as inline? }
+function IsExpandedElsewhere(AUnit: TBugShapeUnit; const ANode: TTSNode): Boolean;
+
+  function NameOf(const ADecl: TTSNode): string;
+  begin
+    var LParts: TArray<string>:= AUnit.Text(ADecl.ChildByField('name')).ToLower.Split(['.']);
+    Result:= if LParts = nil then '' else LParts[High(LParts)];
+  end;
+
+begin
+  Result:= False;
+  var LRoutine: TTSNode:= AUnit.OuterRoutine(ANode);
+  if LRoutine.IsNull then Exit;
+  var LName: string:= NameOf(LRoutine.ChildByField('header'));
+  var LInline: TNameRegEx:= TNameRegEx.Create(';\s*inline\b', [roIgnoreCase]);
+  for var LDecl: TTSNode in AUnit.Nodes('declProc') do
+  begin
+    if (NameOf(LDecl) <> LName) or (LDecl.Parent.NodeType = 'defProc') then Continue;
+    if LInline.IsMatch(AUnit.Text(LDecl)) then Exit(True);
+  end;
+end;
+
 { Attaches the rewrite `Target:= System.Math.<ACall>`, or the bare call for an if expression. The call is qualified, so a
   Min of this unit cannot take it. }
 procedure AddFix(AUnit: TBugShapeUnit; var AHit: TModernHit; const ANode, ATarget: TTSNode; const ACall: string);
 begin
   if TModern.InWith(ANode) then Exit;
   if (not ATarget.IsNull) and (AUnit.LocalType(ATarget) = '') then Exit;
+  if IsExpandedElsewhere(AUnit, ANode) then
+  begin
+    AHit.Finding.NoFixReason:= REASON_INLINE_ROUTINE;
+    Exit;
+  end;
   var LNew: string:= MATH_UNIT + '.' + ACall;
   if not ATarget.IsNull then LNew:= AUnit.Text(ATarget) + ':= ' + LNew;
   if AUnit.Text(ANode).EndsWith(';') then LNew:= LNew + ';';

@@ -23,7 +23,7 @@ Not-ready reasons: rebuilding, stale extractor, schema old, never completed, inc
 |---|---|
 | ready | resolve against the library; marker `bound` |
 | not ready (default) | continue against the project only; print `library: PENDING ...`; marker `pending` |
-| not ready, `--wait-library <min>` | poll every 30 s for up to `<min>` minutes, then fall back to the default |
+| not ready, `--wait-library <min>` | poll every 30 s for up to `<min>` minutes, then fall back to the default; anything but a whole number from 0 is refused with exit code 3 |
 | not ready, `--require-library` | error, exit 2, nothing is marked |
 
 `index --all --dry-run` lists `library: <path> (<platform>, <state>)` per opted-in section.
