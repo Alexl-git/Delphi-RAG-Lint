@@ -191,6 +191,7 @@ implementation
 uses
   DRagLint.CLI.RenewHint
   , DRagLint.CLI.CodePages
+  , DRagLint.CLI.MemoryWatch
   , DRagLint.Core.BackupFile
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
@@ -1412,7 +1413,7 @@ function FittingIndexWorkers(AAsked, AProcessors: Integer; AFreeMB: Int64; out A
 const
   FREE_PROCESSORS = 2;
   RESERVE_MB      = 2048; { as lint-all --jobs: for the writer, its queue and the rest of the computer }
-  WORKER_MB       = 256;
+  WORKER_MB       = 128;  { measured on 662 files: 20 to 50 MB each; a unit of some MB takes more }
   MOST_32         = 8;    { 2.16: each thread takes 64 MB of addresses for its stack }
 begin
   ANote := '';
