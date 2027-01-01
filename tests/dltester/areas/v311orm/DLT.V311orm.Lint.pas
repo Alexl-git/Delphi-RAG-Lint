@@ -96,7 +96,9 @@ begin
   var Db: string:= FRig.Fx.P(pProject + '.sqlite');
   var R: TDLProcResult:= TT3.Go(FRig.Fx, ['index', '--project', FRig.Fx.P(pProject + '.dpr'), '--db', Db, '--library-db', pLibrary]);
   Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, SHOWN_LEN));
-  R:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--library-db', pLibrary, '--enable', pRules, '--json'], False, LINT_TIMEOUT_MS);
+  FRig.Fx.Put('every-body.json', '{"params":{"missing-begin-end":{"bodies":"all"}}}');
+  R:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--library-db', pLibrary, '--config', FRig.Fx.P('every-body.json'), '--enable', pRules, '--json'], False,
+    LINT_TIMEOUT_MS);
   var Json: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
   try
     Assert.IsTrue(Json is TJSONArray, Copy(R.Both, 1, SHOWN_LEN));

@@ -1080,6 +1080,7 @@ var
       PO.AddPair('name' , Q.Name );
       PO.AddPair('type' , Q.ParamType );
       PO.AddPair('default', Q.DefaultVal);
+      if Q.Values <> '' then PO.AddPair('values', Q.Values);
       PA.AddElement(PO);
     end;
     AObj.AddPair('params', PA);

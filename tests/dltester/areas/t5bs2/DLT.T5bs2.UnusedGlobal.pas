@@ -59,6 +59,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t5bs2unusedglobal');
   try
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
     var Fixture: string:= TDLPaths.Repo('tests\lint-project\unused-global\' + CFile);
     TT5.CopySrc(Fx, 'tests\lint-project\unused-global', 'src');
     var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);

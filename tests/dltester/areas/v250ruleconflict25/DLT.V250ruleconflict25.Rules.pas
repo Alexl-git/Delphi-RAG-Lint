@@ -110,6 +110,7 @@ begin
   try
     var LFile: string:= TPath.Combine(LDir, 'RcFx.pas');
     TFile.WriteAllText(LFile, string.Join(#13#10, FIXTURE) + #13#10, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(LDir, 'drag-lint-lint.json'), '{"params":{"missing-begin-end":{"bodies":"all"}}}', TEncoding.ASCII); { the bodies are simple }
     Result:= if pEnable = '' then TDLEngine.Run(['lint', LFile], LDir).Both
       else TDLEngine.Run(['lint', LFile, '--enable', pEnable], LDir).Both;
   finally

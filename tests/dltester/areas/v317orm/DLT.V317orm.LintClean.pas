@@ -41,7 +41,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.JSON, DLT.Process, DLT.Paths, DLT.T3s1.Common;
+  System.SysUtils, System.IOUtils, System.JSON, DLT.Process, DLT.T3s1.Common;
 
 const
   FIXTURE_317 = 'tests\dltester\areas\v317orm\fixture\';
@@ -88,7 +88,8 @@ begin
     var Made: TDLProcResult:= TT3.Go(FRig.Fx, ['index', pDir, '--db', Db]);
     Assert.AreEqual(0, Made.ExitCode, Made.Both);
   end;
-  var Lint: TDLProcResult:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--config', TDLPaths.Repo('demos\OrderDesk\drag-lint-lint.json'), '--enable', pRule, '--rule',
+  FRig.Fx.Put('every-body.json', '{"params":{"missing-begin-end":{"bodies":"all"}}}');
+  var Lint: TDLProcResult:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--config', FRig.Fx.P('every-body.json'), '--enable', pRule, '--rule',
     pRule, '--json']);
   var Rows: TJSONValue:= TJSONObject.ParseJSONValue(Lint.StdOut);
   try

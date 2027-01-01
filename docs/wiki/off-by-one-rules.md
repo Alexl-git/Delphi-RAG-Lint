@@ -25,7 +25,8 @@ The last index is `Count - 1`. The rule takes `I > L.Count`, `I <= L.Count` and 
 `FCount` when the same condition also tests against 0. It reports only when the entry is read afterwards with the same index, in the part of the
 code that the check lets through, and names that line.
 
-Silent for a check that begins at 1, for texts, when the index or the list changes in between, when a second test handles `Count`, and in a routine that adds
+Silent for a check that begins at 1, for texts, when the index or the list changes in between, when a second test handles `Count`, when the rest behind the index is tested (`SetLength(Data, Length(P) - I); if Length(Data) > 0
+then`), and in a routine that adds
 entries: there the count is a valid place.
 
 ## buffer-length-in-bytes

@@ -8,7 +8,7 @@
   "summary": "Lint checks: dataset edited but never posted, SELECT * in SQL text, transaction committed but never rolled back, dataset loop that never advances",
   "intro": "Read this to see what the dataset and transaction rules report and what they leave alone. They run in lint and lint-all.",
   "help": {
-    "what": "`drag-lint lint` and `lint-all` rules for datasets and transactions: `dataset-edit-without-post`, `sql-select-star`, `transaction-without-rollback` and `loop-condition-invariant` (a dataset loop that never advances).",
+    "what": "`drag-lint lint` and `lint-all` rules for datasets and transactions: `dataset-edit-without-post`, `sql-select-star`, `transaction-without-rollback` and `loop-condition-invariant` (a dataset loop that never advances). A start under `if not Conn.InTransaction` is left alone when every caller rolls back.",
     "when": "Use them on database code before release, when edits silently vanish (Edit without Post), a failed transaction leaves a lock, or a `while not Eof` loop never ends.",
     "example": "```text\ndrag-lint lint Sample.pas --rule dataset-edit-without-post\nSample.pas:<line>:<col>  [warning] dataset-edit-without-post: ds.edit starts a record change that is never posted: the routine writes fields but calls neither Post nor Cancel on \"ds\"\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dataset-edit-without-post\n```\n\nThe first checks one unit; the second runs the same rule over the whole project index.",
     "flags": "--rule picks rules; --disable mutes a rule; --db names the index for lint-all; --json for scripts. A bare `drag-lint lint Orders.pas` runs every rule that is on by default."
@@ -95,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+    "build": "2.17.0",
+    "surfaceHash": "43af290a308a1ca54920533bd0f09880fc764a0271a60bc4a636eed40e843371"
   }
 }

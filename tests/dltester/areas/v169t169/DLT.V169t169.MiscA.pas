@@ -132,6 +132,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v169t169');
   try
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
     // ---- A used-before-assignment
     PutFix(Fx, 'UUba', 'uba\UUba.pas');
     Fx.Put('uba\UUbaTypes.pas', 'unit UUbaTypes;'#10#10'interface'#10#10'type'#10'  TSpec = (spUpper, spLower, spDouble);'#10#10'implementation'#10#10'end.'#10);

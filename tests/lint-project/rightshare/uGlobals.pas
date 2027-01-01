@@ -51,11 +51,11 @@ const
   lxThird = 3; // HIT unused-global
 
   { a header kept whole: one finding }
-  SVC_OPEN = 1; // HIT unused-global
-  SVC_CLOSE = 2;
-  SVC_READ = 3;
-  SVC_WRITE = 4;
-  SVC_SEEK = 5;
+  svcOpen = 1; // HIT unused-global
+  svcClose = 2;
+  svcRead = 3;
+  svcWrite = 4;
+  svcSeek = 5;
 
   CodecTable: Integer = 7;
 

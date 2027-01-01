@@ -241,7 +241,9 @@ procedure TDLLintperfProjectPhaseTest.LibraryBesideCopyIsNoPeer;
 begin
   Assert.AreEqual(0, FIndexCode, 'index exit code');
   var Trace: string:= TPath.Combine(FWork, 'peer-trace.txt');
-  LintAll('DRAGLINT_PEER_TRACE', Trace, ['--rule', PEER_RULE, '--shared-db', TPath.Combine(ExtractFilePath(FDb), 'lppeer.sqlite')]);
+  var Config: string:= TPath.Combine(FWork, 'all-sections.json'); { peers are asked for interface names only (2.18) }
+  TFile.WriteAllText(Config, '{"params":{"unused-global":{"sections":"all"}}}', TEncoding.ASCII);
+  LintAll('DRAGLINT_PEER_TRACE', Trace, ['--config', Config, '--rule', PEER_RULE, '--shared-db', TPath.Combine(ExtractFilePath(FDb), 'lppeer.sqlite')]);
   var T: string:= if TFile.Exists(Trace) then TFile.ReadAllText(Trace) else '';
   Assert.IsTrue(T.Contains('sibling-discovered lppeer ->'), 'control: the project copy given with --shared-db is a peer. trace: ' + T);
   Assert.IsFalse(T.Contains('sibling-discovered lplib ->'), 'the --library-db beside --db was discovered as a peer. trace: ' + T);

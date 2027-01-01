@@ -5,7 +5,7 @@ config: {"thresholds": {"cyclomatic-complexity": 6}}
 
 # cyclomatic-complexity
 
-Every if is one more path that needs a test. The example shows a small one; from thirty paths on nobody tests them all. A table has one path.
+Every if is one more path that needs a test. The example shows a small one; from thirty paths on nobody tests them all. A table has one path. A case or an if / else if chain whose arms hold one statement each counts once (2.18); the separate ifs below count one by one.
 
 ## Wrong
 

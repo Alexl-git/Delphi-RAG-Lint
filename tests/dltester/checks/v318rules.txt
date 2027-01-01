@@ -1,0 +1,40 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV318ComplexBodiesTest.ComplexBodies
+	.lint
+	.lint by name
+	.lint-all
+TDLTV318ComplexBodiesTest.MessageNamesTheNumbers
+TDLTV318ComplexBodiesTest.RepairCompiles
+TDLTV318ComplexBodiesTest.RepairLeavesDirectivesAlone
+TDLTV318ComplexBodiesTest.ThresholdMovesTheLimit
+TDLTV318CyclomaticTest.ConditionsStillCount
+@TDLTV318CyclomaticTest.GroupIsOneDecision
+	.alone in begin end
+	.beside one arm with an if
+	.calls
+	.calls whose value is stored
+	.empty arms
+	.if chain
+	.if chain with begin end
+	.jumps
+@TDLTV318CyclomaticTest.OtherArmsCountInFull
+	.a loop
+	.an and inside
+	.an anonymous method
+	.an if expression inside
+	.an if inside
+	.ifs one after the other
+	.two statements
+TDLTV318CyclomaticTest.StoredNumberIsTheFullOne
+TDLTV318GlobalsTest.CatalogNamesTheSetting
+@TDLTV318GlobalsTest.Sections
+	.lint
+	.lint all
+	.lint-all
+	.lint-all all
+	.lint-all implementation
+	.lint-project
+	.lint-project all
+TDLTV318GlobalsTest.SettingsPageWritesIt
+TDLTV318GlobalsTest.WrongValueIsRefused

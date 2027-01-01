@@ -229,6 +229,8 @@ begin
   FRec:= TS8Rec.Create('T1V152TailsEng2Check');
   var Fx: TC4Fx:= TC4Fx.Create('tailseng2');
   try
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
     // G: own class default indexer
     Fx.Put('g\uOwn.pas', COwn);
     var GDb: string:= Fx.P('g.sqlite');

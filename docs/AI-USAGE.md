@@ -1974,6 +1974,14 @@ Example MCP client config (Claude Desktop / Cursor style):
 
 ---
 
+**Which bodies need begin-end (2.18).** `missing-begin-end` (off by default) reports a body without begin-end that covers 4 lines of code or more and holds
+two or more control words (if, else, for, while, repeat, with, try, case). `"thresholds": { "missing-begin-end": 2 }` lets a body hold two. `"params": {
+"missing-begin-end": { "bodies": "all" } }` reports every single statement, `"compound"` a body that is itself an `if`, a loop, a `with`, a `try` or a
+`case`; `if A then Exit;` is accepted. `lint --fix` follows the setting.
+
+**The interface part of unused-global (2.18)** is judged only with `"params": { "unused-global": { "sections": "all" } }`. `rules --json` lists
+a setting with fixed values with `"values"` in its `params` entry.
+
 **Opposite style rules (2.5).** `missing-begin-end` and `redundant-begin-end` (both off since 2.11) ask for opposite
 spellings of a one-statement body. In one run they never both fire: while `missing-begin-end` is enabled,
 `redundant-begin-end` stands down, so with every rule on the bracketed body is the clean spelling. `rules --json`
@@ -1991,7 +1999,7 @@ each with `"fixable": true`; the NAMING fixes (const-casing, type-name-prefix, .
   (omit `--apply` to preview; `--json` reports `fixable`/`applied`/`preview`/`risky`, and
   `declined` + `decline_reason` when an atomic fix group was refused whole -- see below). `--fix-rule` takes ONE known rule: a list or an unknown id is exit 2 (2.12).
 - **Whole unit / project:** `lint --in F --fix --apply` / `lint-all --fix --apply`.
-- **Constant tables (2.0):** a `case` whose every arm only stores one constant or named value, or is `Exit(<value>)`, counts as one decision against the `cyclomatic-complexity` threshold; the reported number and the `Complexity:` fact still count every arm.
+- **Groups of one-statement arms (2.18):** the arms of one `case`, or of one `if` / `else if` chain, that hold at most one call, assignment or jump without a decision in it count as one decision together against the `cyclomatic-complexity` threshold. Other arms, `and` / `or` in conditions and ifs one after the other count in full. The message gives both numbers when they differ; JSON `metric`, `dl:ok` hashes, `metrics`, charts and the `Complexity:` fact still count every arm.
 - **Generated units and `ide_required_units` (1.62):** a unit carrying a generator `DB-RAD` region marker with `hash=` is exempt from `cyclomatic-complexity`, `cognitive-complexity`, `god-class`, `duplicate-code`, `unit-too-large` and `method-too-long` (every other rule still runs). The config key `ide_required_units` (unit-name prefixes, default `cx`, `dx`; a given list replaces the default) names the units `unused-unit-in-uses` never reports when the sibling `.dfm` instantiates a `Tcx` / `Tdx` component.
 - **Atomic fix groups:** a fix with several edits (a uses-clause move, `unused-unit-in-uses`) applies ALL-OR-NOTHING. Before any write every edit of the group is checked against the file as it is on disk; if one would not apply, the whole group is dropped and nothing of it is written. In `--json` such a finding has `"declined": true` and a `"decline_reason"` string (and `applied: false`); the text output ends `, N declined (...)` with a stderr note. Read `declined` before treating an unapplied finding as a bug.
 - **Naming fixes in a batch run:** no flag is needed (`--fix-naming` is accepted and does nothing since 1.37.0); in a unit several project indexes own the rename covers every owner (the `rename-owners:` / `rename-project:` / `rename-target:` plan), and it prints `rename-local: <N>` on stderr for the single-project renames. Since 1.51.1 an `--apply` of naming renames goes through the compile gate and builds EVERY owner project of the plan (the `--project`, or the project of a DB at `<dir>\_D-RAG\<base>.sqlite` -> `<dir>\<base>.dproj`); a `--db`-only run (the IDE form) is gated by the DB's project instead of being written unbuilt. The IDE's Fix all in unit sends it on BOTH runs -- the preview (no `--apply`) and the apply; only the apply waits for the user's confirm.

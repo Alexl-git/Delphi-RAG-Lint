@@ -177,7 +177,8 @@ begin
       WriteProject(Fx, P);
       Sections:= Sections + (if Sections = '' then '' else ', ') + '{ "name": "' + P + '", "include": ["' + Fx.P(P).Replace('\', '\\') + '"] }';
     end;
-    Fx.Put('drag-lint.json', TT5.L(['{', '  "settings": { "defaultPlatform": "Win64" },',
+    { the constants stand in the interface part (2.18) }
+    Fx.Put('drag-lint.json', TT5.L(['{', '  "params": { "unused-global": { "sections": "all" } },', '  "settings": { "defaultPlatform": "Win64" },',
       '  "indexes": { "outDir": "' + Fx.Work.Replace('\', '\\') + '", "sections": [' + Sections + '] }', '}']));
     for var P: string in CProjects do
       IndexProject(Fx, P);

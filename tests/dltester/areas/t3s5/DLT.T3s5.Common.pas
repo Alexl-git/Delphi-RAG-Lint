@@ -554,6 +554,8 @@ begin
   TFile.Copy(FixturePath(pRule, pVariant), Result.UnitPath, True);
   Result.Proj:= TPath.Combine(Result.Dir, 'AfDemo.dproj');
   Result.Db:= TPath.Combine(Result.Dir, 'p.sqlite');
+  { the bodies in the fixture of missing-begin-end are simple }
+  TFile.WriteAllText(TPath.Combine(Result.Dir, 'drag-lint-lint.json'), '{"params":{"missing-begin-end":{"bodies":"all"}}}', TEncoding.ASCII);
   Reindex(pFx, Result);
 end;
 

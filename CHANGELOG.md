@@ -37,6 +37,37 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`check-texts` says which translations are out of date** after the program changed, exit code 1 when something is open. A text in a statement or a list has no name; when it is changed, its old translation is offered, never taken by itself. Page: docs/wiki/check-texts.md.
 - **`export-texts` marks and masks less by mistake**: the end of a sentence that begins in a constant (`SBase + ' or attach %s'`) is a text for the user, no address; the month names of a parser, the digits `0123456789ABCDEF` of a `Hex` table and a name beside `LAST_KEY=%d` are no passwords; `50%discount` is no placeholder.
 
+## v2.18.0 -- unreleased
+
+### Rules
+- **`missing-begin-end` asks for begin..end only where the body is complex** (the rule stays off by default): a body is reported when it covers 4 lines of code or more and
+  holds two or more control words (`if`, `else`, `for`, `while`, `repeat`, `with`, `try`, `case`). `"thresholds": {"missing-begin-end": 2}` moves the limit. The repair
+  now also handles comments round the body, a condition on several lines and an `else` on the last line of the body.
+- **`missing-begin-end` has a setting `bodies`:** `complex` is the default; `compound` reports only a body that is itself a compound statement (`if A then while X do ...`, also `for`, `repeat`,
+  `with`, `try`, `case` and a nested `if`) and leaves `if A then Exit;` alone. `all` reports what the rule reported before 2.18. The repair follows the setting, and it
+  now also brackets a compound body that starts on the line of its `then` or `do`. The page of the lint rules in RAD Studio, `explain` and `rules --json` show the
+  setting; they now also show `allow-same-line` of this rule and `prefer` of `nil-comparison`.
+- **`cyclomatic-complexity` counts a group of one-statement arms as one decision** against its limit: the arms of one `case`, or of one `if` / `else if` chain, that hold one
+  call, assignment or jump. Arms with more, nested `if`s, `and` and `or` count in full. The message gives both numbers when they differ. `metrics`, the charts, the
+  `Complexity:` line of `document` and the hash of `dl:ok` markers keep the full number; a marker on a routine that is no longer reported is reported as unused. On 25 code
+  bases 999 findings instead of 1256.
+- **`unused-global` judges only the implementation part of a unit** by default: in the interface part most findings were names kept for other programs (2 of 8 read were right).
+  `"params": {"unused-global": {"sections": "all"}}` brings the interface part back; without it a `dl:ok unused-global`
+  there is reported as unused. Silent are also constants in capitals beside linked object files, the second name of a C
+  structure, and a value of a numbered list with one prefix of which another value is used.
+- `unit-not-in-dpr` is silent for a unit that the `.dpr` names without `in '...'` and whose file lies beside the project: the IDE writes only units with a path into the
+  `.dproj`. A unit with a path that the `.dproj` lacks is reported as before.
+- `constant-index-out-of-range` also finds `A[Length(A)]`, `A[High(A) + 1]` and `N := Length(A); A[N]`: the index behind the last element of a dynamic, open or
+  zero-based array. Silent for texts, for an array that starts at 1, for an address, and when the length can have changed in between.
+- `sql-injection-format` gives advice that fits: a value is bound as a parameter, a name comes from a fixed list or the schema, a piece of SQL is built from
+  constants. The findings are the same ones.
+- `transaction-without-rollback` is silent for `if not Conn.InTransaction then Conn.StartTransaction` when every caller rolls back.
+- `with-hides-outer-symbol` gives way to `self-assignment` in `lint-all` when both say that a copy in a `with` copies nothing.
+- `doc-param-no-description` says when `document` itself wrote the empty tag.
+- Fewer wrong findings: `doc-drift` for exceptions of `RaiseLastOSError` and `TFileStream.Create` in a project that has the RTL units in its index,
+  `nativeint-truncation` for `Read` and `Write` of a stream with a count of 32 bits, `default-encoding-io` for a class of the library that is no text
+  (`Viewer.Document.SaveToFile`), `index-check-admits-count` when the rest behind the index is tested.
+
 ## v2.17.0 -- 2026-12-31
 
 ### Translation

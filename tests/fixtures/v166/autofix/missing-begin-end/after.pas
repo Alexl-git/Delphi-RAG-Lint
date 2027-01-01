@@ -44,6 +44,17 @@ begin
       Bump;
     end;
   end;
+  if pFlag then // why
+  begin
+    Bump; // trailing comment
+  end;
+  if GCount > 1 then
+  begin
+    Bump
+  end else
+  begin
+    Bump;
+  end;
 end;
 procedure RunAll;
 begin

@@ -1,0 +1,32 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV318BodiesTest.AllBodies
+TDLTV318BodiesTest.CatalogNamesTheSetting
+TDLTV318BodiesTest.CompoundBodies
+TDLTV318BodiesTest.RepairFollowsTheSetting
+TDLTV318BodiesTest.SettingsPageWritesIt
+TDLTV318BodiesTest.UnitWithoutPathIsNoGap
+TDLTV318BodiesTest.WrongValueIsRefused
+@TDLTV318OrmFpRulesTest.AdviceForSql
+	.begin of a text
+	.block
+	.condition
+	.limit
+	.list
+	.name
+	.value
+	.value by number
+TDLTV318OrmFpRulesTest.ExceptionsOfTheRtl
+TDLTV318OrmFpRulesTest.HiddenNameAlone
+@TDLTV318OrmFpRulesTest.MarkedLinesOnly
+	.assign
+	.frames
+	.past the end
+	.pdf
+	.sql
+	.streams
+	.transactions
+@TDLTV318OrmFpRulesTest.OneFileAgrees
+	.frames
+	.past the end
+TDLTV318OrmFpRulesTest.WhoLeftTheTagEmpty

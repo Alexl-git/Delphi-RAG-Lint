@@ -141,6 +141,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs9-tailseng');
   try
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
     // ---------------- X: unindexed groupproj peer ----------------
     Fx.CopyFixture('tests\lint\xproj', 'x');
     var P1: string:= Fx.P('x\App1\App1.dproj');

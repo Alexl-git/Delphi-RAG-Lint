@@ -974,6 +974,12 @@ type
     /// </remarks>
     class function MineCalleeRaises(const AStore: ISymbolStore; const ASym: TSymbol;
       const AEdges: TArray<TCallEdge>; ASkipCaught: Boolean = False): TArray<TCalleeRaise>;
+    /// <summary>True when the RTL routine raises the class by its contract: RaiseLastOSError and the others of that table, EOSError.</summary>
+    /// <param name="AQualifiedName">Qualified name of the called routine.</param>
+    /// <param name="AExcClass">Exception class without its unit.</param>
+    /// <returns>False for every other routine or class.</returns>
+    /// <remarks>For a project that has the RTL units in its own index, where such a call is resolved. Pure.</remarks>
+    class function RaisesByContract(const AQualifiedName, AExcClass: string): Boolean;
   end;
 
 /// <summary>Per-section cost of every TDocFactsBuilder.Build call so far, as two
@@ -4727,6 +4733,14 @@ begin
       if SameText(C, AExcClass) then Exit(True);
   end;
   Result:= False;
+end;
+
+class function TDocFactsBuilder.RaisesByContract(const AQualifiedName, AExcClass: string): Boolean;
+begin
+  Result:= False;
+  if not SameText(AExcClass, KNOWN_RAISER_EXC) then Exit;
+  for var Known: string in KNOWN_OS_RAISERS do
+    if SameText(AQualifiedName, KNOWN_RAISER_UNIT + '.' + Known) then Exit(True);
 end;
 
 class function TDocFactsBuilder.MineCalleeRaises(const AStore: ISymbolStore;

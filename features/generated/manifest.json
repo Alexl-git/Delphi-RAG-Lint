@@ -7845,7 +7845,7 @@
       "summary": "Reports an index check that lets the count through, a buffer length in bytes, a Move of one entry too many, and lines that fail for an empty text or list",
       "intro": "Read this to see what the five rules report, what keeps each of them silent, and what they found in real code.",
       "help": {
-        "what": "Five lint rules without an automatic fix. ON: index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many. OFF: character-of-empty-string, unsigned-loop-wraps-at-zero. Each reads one file and runs in lint and in lint-all; the two that are OFF also ask the index what the callers pass for a parameter.",
+        "what": "Five lint rules without an automatic fix. ON: index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many. OFF: character-of-empty-string, unsigned-loop-wraps-at-zero. Each reads one file and runs in lint and in lint-all; the two that are OFF also ask the index what the callers pass for a parameter. It accepts an index check when the rest behind the index is tested before the access.",
         "when": "The first three need no setting. Switch the other two on for code that handles input from outside: about half of what they find can really be empty there.",
         "example": "drag-lint lint-all --db App.sqlite --rule index-check-admits-count,character-of-empty-string",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>[,<id>]` runs only the rules named. --db names the index. --json prints the findings as JSON."
@@ -7879,9 +7879,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.13.0",
+        "build": "2.17.0",
         "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
       }
     },
@@ -8631,7 +8631,7 @@
       "summary": "Lint checks: dataset edited but never posted, SELECT * in SQL text, transaction committed but never rolled back, dataset loop that never advances",
       "intro": "Read this to see what the dataset and transaction rules report and what they leave alone. They run in lint and lint-all.",
       "help": {
-        "what": "`drag-lint lint` and `lint-all` rules for datasets and transactions: `dataset-edit-without-post`, `sql-select-star`, `transaction-without-rollback` and `loop-condition-invariant` (a dataset loop that never advances).",
+        "what": "`drag-lint lint` and `lint-all` rules for datasets and transactions: `dataset-edit-without-post`, `sql-select-star`, `transaction-without-rollback` and `loop-condition-invariant` (a dataset loop that never advances). A start under `if not Conn.InTransaction` is left alone when every caller rolls back.",
         "when": "Use them on database code before release, when edits silently vanish (Edit without Post), a failed transaction leaves a lock, or a `while not Eof` loop never ends.",
         "example": "```text\ndrag-lint lint Sample.pas --rule dataset-edit-without-post\nSample.pas:<line>:<col>  [warning] dataset-edit-without-post: ds.edit starts a record change that is never posted: the routine writes fields but calls neither Post nor Cancel on \"ds\"\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dataset-edit-without-post\n```\n\nThe first checks one unit; the second runs the same rule over the whole project index.",
         "flags": "--rule picks rules; --disable mutes a rule; --db names the index for lint-all; --json for scripts. A bare `drag-lint lint Orders.pas` runs every rule that is on by default."
@@ -8718,10 +8718,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.17.0",
+        "surfaceHash": "43af290a308a1ca54920533bd0f09880fc764a0271a60bc4a636eed40e843371"
       }
     },
     {
@@ -13741,7 +13741,7 @@
       "summary": "Security rule, ON: a Format(..) string whose %s lands in a value position of SQL text; identifier positions are not reported",
       "intro": "Read this to see when sql-injection-format reports, which %s positions it leaves alone, and how it differs from sql-injection-concat.",
       "help": {
-        "what": "`sql-injection-format` is a security rule, on by default, in `drag-lint lint`: it reports a `Format(..)` call whose format string is SQL text and whose `%s` lands in a value position, so a value is pasted into the statement instead of bound as a parameter. `%s` in an identifier position (a table or column name) is not reported. `sql-injection-concat` is the sibling for plain string concatenation.",
+        "what": "`sql-injection-format` is a security rule, on by default, in `drag-lint lint`: it reports a `Format(..)` call whose format string is SQL text and whose `%s` lands in a value position, so a value is pasted into the statement instead of bound as a parameter. `%s` in an identifier position (a table or column name) is not reported. `sql-injection-concat` is the sibling for plain string concatenation. The finding says what fits: bind a value, take a name from a fixed list or the schema, build a piece of SQL from constants.",
         "when": "Run it on code that builds SQL with Format; it is the rule behind the finding \"SQL built with Format\" and points at the place to switch to parameters.",
         "example": "```text\ndrag-lint lint src\\OrderData.pas --rule sql-injection-format\nsrc\\OrderData.pas line 56  [warning] sql-injection-format: SQL text built with Format(): a %s value is spliced into the statement -- bind it as a parameter (ParamByName)\n```\n\nprints each `Format('... WHERE NAME = ''%s''', [pName])` style call with its line; replace the `%s` by a `:Name` parameter.",
         "flags": "`--rule sql-injection-format` runs only this rule; `--disable sql-injection-format` switches it off; `--json` and `--labels` shape the output; `lint-all --db <db>` runs it over a whole project."
@@ -13828,10 +13828,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.17.0",
+        "surfaceHash": "43af290a308a1ca54920533bd0f09880fc764a0271a60bc4a636eed40e843371"
       }
     },
     {
@@ -23221,7 +23221,7 @@
       "summary": "Eleven style and loop lint rules (begin/end, if-chains, SetLength and repaint in loops, loop bounds, method order); five are on by default",
       "intro": "Read this when you want lint to flag loop and layout habits that cost time or hide bugs. Run `drag-lint lint <unit.pas>` or `lint-all`; the style rules (missing-begin-end, redundant-begin-end, prefer-case, string-if-chain, method-order, processmessages-in-handler) are off by default and are switched on with `--rule <id>` or the enabled list of the lint config. boolean-assign-if has a safe autofix.",
       "help": {
-        "what": "`drag-lint lint` rules for loop and layout habits: `setlength-in-loop`, `processmessages-in-loop`, `missing-begin-update`, `boolean-assign-if`, `boolean-result-returned-directly`, `loop-off-by-one`, `off-by-one-count`, `redundant-begin-end`, `prefer-case`, `string-if-chain`, `processmessages-in-handler` and the opt-in `missing-begin-end` and `method-order`.",
+        "what": "`drag-lint lint` rules for loop and layout habits: `setlength-in-loop`, `processmessages-in-loop`, `missing-begin-update`, `boolean-assign-if`, `boolean-result-returned-directly`, `loop-off-by-one`, `off-by-one-count`, `redundant-begin-end`, `prefer-case`, `string-if-chain`, `processmessages-in-handler` and the opt-in `missing-begin-end` and `method-order`. `missing-begin-end` asks for begin..end round a body of four lines and more with two control words and more (2.18); the setting `bodies` takes `all` or `compound` instead.",
         "when": "Use them when you want the lint to flag habits that cost time (growing an array one element per iteration, repainting a list item by item) or hide bugs (a loop that runs one too many times), or to enforce a layout convention.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule setlength-in-loop\nsrc\\cli\\DRagLint.CLI.pas:<line>:<col>  [warning] setlength-in-loop: SetLength(A, Length(A) + 1) in a loop reallocates and copies the array on every iteration; size it once up front or grow it in larger steps.\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule missing-begin-end,method-order\nsrc\\analysis\\DRagLint.Analysis.Flow.Lattices.pas:<line>:<col>  [hint] method-order: Body of TRoutineVarTable.IndexOf is out of order: method bodies should follow the order of the class declaration.\n```\n\n`setlength-in-loop` is on by default; the second line names the two opt-in style rules (`missing-begin-end` and `method-order`), which only run when asked for. Both are very chatty on a large code base: DL's own source gives 41470 missing-begin-end hints and 159 method-order hints.",
         "flags": "--rule runs named rules (and enables an opt-in one); --disable mutes one; --json for tools; --fix with --apply for the rules that have a safe fixer, such as `boolean-assign-if`."
@@ -23311,10 +23311,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.17.0",
+        "surfaceHash": "43af290a308a1ca54920533bd0f09880fc764a0271a60bc4a636eed40e843371"
       }
     },
     {
@@ -23327,7 +23327,7 @@
       "summary": "A superseded rule's twin row on a site its superseder also reports is dropped, so one dl:ok reviews it; rules --json names the superseder (superseded_by)",
       "intro": "Read this when public-writable-field and public-field used to report the same field twice under an all-rules run, when a dl:ok public-field marker did not silence public-writable-field, or when a tool reads superseded_by from rules --json.",
       "help": {
-        "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
+        "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row. `with-hides-outer-symbol` gives way to `self-assignment` in the same way when a copy inside a `with` copies nothing.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
         "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (760 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
@@ -23359,9 +23359,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.17.0",
         "surfaceHash": "069c27b8db05dbacc99114beaeca2a3a6fd5d0c023b4accf37938567d71e33ba"
       }
     },
@@ -24905,7 +24905,7 @@
       "summary": "Warns (ON) on a unit only the .dpr lists that nothing reaches (a form counts when opened); unit-not-in-dpr covers the closure minus library roots",
       "intro": "Read this to see when unit-used-by-no-unit warns, which self-registering units it leaves alone, why a form with an initialization section still fires, and how lint-all --project now reports shared-folder units missing from the project files.",
       "help": {
-        "what": "The `unit-used-by-no-unit` rule of `drag-lint lint-all` warns, on by default, about a unit that only the .dpr lists and nothing reaches (a form counts when it is opened). `unit-not-in-dpr` covers the compile closure minus library roots, and `lint-all --project` reports shared-folder units missing from the project files.",
+        "what": "The `unit-used-by-no-unit` rule of `drag-lint lint-all` warns, on by default, about a unit that only the .dpr lists and nothing reaches (a form counts when it is opened). `unit-not-in-dpr` covers the compile closure minus library roots, and `lint-all --project` reports shared-folder units missing from the project files. A unit that the .dpr names without a path is no gap in the .dproj.",
         "when": "Use it to find dead units that still sit in the project file and slow the build, and to find units that compile through a search path but are named in no project.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --project App.dproj --rule unit-used-by-no-unit,unit-not-in-dpr\n```\n\nFor a unit that only the .dpr lists, a finding at the unit's first line reads `Unit \"UDeadUnit\" is listed only by App.dpr: no other unit uses it, the program code never names it, and it does not register itself (no initialization section, no container registration). It is compiled in but unreachable -- remove it from the project, or wire it in.` (a form gets a similar text about opening it by class name). DL's own project has no such unit: the run printed `0 finding(s)`, so the message text above is the format string in the code, not a captured finding.",
         "flags": "--db and --project are both needed so the rule sees the .dpr and the closure; --rule picks the rules; --disable mutes one; --json for tools."
@@ -24941,10 +24941,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.17.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -51680,7 +51680,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Literal index outside the declared array bounds (or S[0] on a 1-based string) -- range error or memory overrun (bug-patterns, warning)",
+        "summary": "Index outside the declared array bounds or behind the last element (A[Length(A)]), or S[0] on a 1-based string -- range error or memo... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -64880,7 +64880,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Format() with a %s value builds an SQL statement handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind the value as a paramet... (security, warning)",
+        "summary": "Format() with a %s value builds an SQL statement handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind a value as a parameter... (security, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -66860,7 +66860,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.5... (project-wide, hint, fixable)",
+        "summary": "A unit-level const, var or type, or an implementation-only free function / procedure (1.51), that no ref names. By default only... (project-wide, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

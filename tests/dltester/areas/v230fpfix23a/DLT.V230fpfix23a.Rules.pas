@@ -80,6 +80,7 @@ begin
     var LFile: string:= TPath.Combine(LDir, 'FpFix.pas');
     var LDb: string:= TPath.Combine(LDir, 'fx.sqlite');
     TFile.WriteAllText(LFile, string.Join(#13#10, FIXTURE), TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(LDir, 'drag-lint-lint.json'), '{"params":{"missing-begin-end":{"bodies":"all"}}}', TEncoding.ASCII); { the bodies are simple }
     var LIndex: TDLRunResult:= TDLEngine.Run(['index', LDir, '--db', LDb], LDir);
     Assert.AreEqual(0, LIndex.ExitCode, 'index: ' + LIndex.Both);
     Result:= TDLEngine.Run(['lint', LFile, '--db', LDb, '--enable', pRule], LDir).Both;

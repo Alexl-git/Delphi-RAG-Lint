@@ -210,6 +210,8 @@ type
     Name      : string;  // config key (e.g. 'threshold', 'class_prefix')
     ParamType : string;  // 'int' | 'string' | 'stringlist' | 'bool'
     DefaultVal: string;  // textual default
+    /// <summary>The accepted values, separated by commas; empty when any text of the type is accepted.</summary>
+    Values    : string;
   end;
 
   /// <summary>One catalogued rule.</summary>
@@ -567,6 +569,8 @@ uses
   System.Math,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Lint.Config, { VALUE_PARAMS }
+  DRagLint.Lint.BodyShape, { MAX_CONTROL_WORDS }
   DRagLint.Lint.MarkerHash; { ExpectedHash: MarkerExpectedHash delegates (v1511 Y4); it never calls back }
 
 var
@@ -1107,6 +1111,8 @@ begin
   { 2.12: a value typed into a control says more than "a variable", and its message shows the parameter }
   if MatchText(ARuleId, ['sql-injection-concat', 'sql-injection-format', 'taint-sql-injection']) then Exit('typed-text-in-sql-literal');
   if SameText(ARuleId, 'parser-error') then Exit('syntax-error');
+  { 2.18: Name := FName inside `with Dest as TMe do`: the finding says that nothing is copied, not only that a name is hidden }
+  if SameText(ARuleId, 'with-hides-outer-symbol') then Exit('self-assignment');
   Result:= if SameText(ARuleId, 'dfm-form-off-screen') then 'dfm-dialog-position' else SupersedingRuleOf(ARuleId);
 end;
 
@@ -1214,6 +1220,20 @@ begin
   Result.Name:= AName;
   Result.ParamType:= AType;
   Result.DefaultVal:= ADefault;
+  Result.Values:= '';
+end;
+
+{ The parameters of a query rule that the lint settings know (VALUE_PARAMS). }
+function ValueParamsOf(const pRuleId: string): TArray<TRuleParam>;
+begin
+  Result:= nil;
+  for var Known: TValueParam in VALUE_PARAMS do
+  begin
+    if not SameText(Known.RuleId, pRuleId) then Continue;
+    var Param: TRuleParam:= MkParam(Known.Name, if Known.Preset = 'false' then 'bool' else 'string', Known.Preset);
+    if Param.ParamType <> 'bool' then Param.Values:= Known.Values;
+    Result:= Result + [Param];
+  end;
 end;
 
 class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@2565 -- INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds SELFLZ24: registry table grew with the 2.4 rules; still one declarative list, splitting would scatter the catalog DOCEX29: one row added
@@ -1524,7 +1544,7 @@ begin
     { --- lane B-ENUM (INBOX-lint-rules-from-new-facts-2026-09-23 rules 2 + 3) --- }
     B('enum-ordinal-cast', 'bug-patterns', 'warning', 'A hard-coded enum ordinal -- a literal cast to an enum type TEnum(5), an enum''s ordinal compared with a literal (Ord(X) = 3), or case Ord(X) of with literal labels; inserting or reordering a value silently changes the meaning. Ord() against Ord(), a negative sentinel TEnum(-1) and an enum whose values are all pinned (= N) are exempt; one dl:ok on the enum TYPE line reviews every cast of it'); { ON by default (B-ENUM 2026-10-28): 11 findings, 11/11 true positives -- 10 on ORM3 CLIENT (TContrMode(0..4) in uPLANLIST), 1 on the engine tree (TSQueryError(0)); pinned TCommandID (Ord(ACmd) >= 200) and TDocCommentKind(-1) sentinels exempt by design }
     B('lookup-source-filtered', 'project-wide', 'warning', 'A lookup field (a field-repository row with a DESTTABLE) takes its values from a dataset that may not hold every row of the table -- it has parameters, a master link, Filtered = True, a WHERE or a filter set in code, or the code proof is in doubt. DL never picks such a holder itself; the owner names it (the field''s LookupDataSet or LOOKUP_DATASET) and accepts the warning with a dl:ok lookup-source-filtered review on the field declaration (repo lookup-source prints the marker). OFF by default; needs the project index and a field repository (fieldRepository setting)', False); { 1.62 lane LOOKUP-LINT, spec 4.1 }
-    B('unused-global', 'project-wide', 'hint', 'A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.51), that no ref names -- implementation-section ones are unit-private so the check is exact; interface-section const/var/type need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)'); { 1.40 lane unusedg; SHARED-UNIT-SCOPE 1.41 }
+    B('unused-global', 'project-wide', 'hint', 'A unit-level const, var or type, or an implementation-only free function / procedure (1.51), that no ref names. By default only the implementation section is judged (2.18): its names are unit-private, so the check is exact; the setting sections = all adds interface-section const/var/type that need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)', True, ValueParamsOf(RULE_UNUSED_GLOBAL)); { 1.40 lane unusedg; SHARED-UNIT-SCOPE 1.41 }
     B('unused-enum-value', 'project-wide', 'hint', 'An enum value nothing in the project names, in an enum type with no implicit use (Low/High, Succ/Pred, casts, Ord, RTTI, a streamed property) -- one finding per value, the decision per type. A filler value named for its own ordinal (Dummy0 at 0) is exempt; one dl:ok on the TYPE line reviews every value'); { ON by default (ENUMRULES 2026-10-28, owner): B-ENUM measured 0 on ORM3 CLIENT and the engine tree (every candidate type has a real implicit use); filler padding and type-level dl:ok keep the owner's DB-ordinal enums silent }
     { --- owner request #5b (1.40 lane flow) --- }
     B('read-never-assigned', 'project-wide', 'warning', 'A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported'); { ON by default (1.40 lane flow, 2026-11-01): 0 findings on the engine src\cli, DataCopy, Loader2025, YADF, MigrationAssistant and TableTools indexes -- the raw candidates are all DFM-streamed, initialised or written through TInterlocked / an indexer }
@@ -1651,7 +1671,7 @@ begin
     B('begin-end-pair-not-in-finally', 'bug-patterns', 'warning', 'BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held', False);
     B('nil-check-after-dereference', 'bug-patterns', 'warning', 'Reference is dereferenced and only afterwards tested against nil -- either the use is too early or the check is redundant', False);
     B('address-of-local-returned', 'bug-patterns', 'warning', 'Address of a local variable or by-value parameter is returned -- it dangles once the routine exits');
-    B('constant-index-out-of-range', 'bug-patterns', 'warning', 'Literal index outside the declared array bounds (or S[0] on a 1-based string) -- range error or memory overrun');
+    B('constant-index-out-of-range', 'bug-patterns', 'warning', 'Index outside the declared array bounds or behind the last element (A[Length(A)]), or S[0] on a 1-based string -- range error or memory overrun');
     B('copy-paste-assignment', 'bug-patterns', 'hint', 'Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source''s type (a record or class of the unit without ancestor) has no member of the left-hand name', False);
     B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index not proven within the array''s range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort', False,
       [MkParam('exception_class', 'string', 'EArgumentOutOfRangeException')]);
@@ -1819,7 +1839,9 @@ begin
           { two-way modernize (1.38): the target-compiler gate's two inputs }
           Sc.NeedsCompiler:= if Obj.GetValue('needs_compiler') <> nil then StrToIntDef(Obj.GetValue('needs_compiler').Value, 0) else 0;
           Sc.CompatSince  := if Obj.GetValue('compat_since') <> nil then StrToIntDef(Obj.GetValue('compat_since').Value, 0) else 0;
-          Sc.Params:= nil;
+          Sc.Params:= ValueParamsOf(Id);
+          if Id = RULE_MISSING_BEGIN_END then
+            Sc.Params:= Sc.Params + [MkParam('threshold', 'int', IntToStr(MAX_CONTROL_WORDS))];
           ById.Add(Id, Sc);
           Order.Add(Id);
         finally

@@ -263,6 +263,9 @@ begin
       Field:= Edit;
       Edit.Parent  := FFields;
       Edit.Text    := Slot.Text;
+      Edit.TextHint:= Slot.Values.Replace(',', ' / ');
+      Edit.Hint    := if Slot.Values = '' then '' else 'One of: ' + Slot.Values.Replace(',', ', ');
+      Edit.ShowHint:= Slot.Values <> '';
       Edit.OnChange:= FieldChanged;
       Edit.SetBounds(Pad + NameW, Y, Max(ScaleValue(SPIN_96), FFields.ClientWidth - NameW - 2 * Pad), RowH);
       Edit.Anchors := [akLeft, akTop, akRight];

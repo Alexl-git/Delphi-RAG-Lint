@@ -1,1 +1,1 @@
-{ "enabled": ["missing-begin-end"] }
+{ "enabled": ["missing-begin-end"], "params": { "missing-begin-end": { "bodies": "all" } } }

@@ -43,7 +43,7 @@ type
     /// <summary>The one finding of a table names the number of its members and some of them.</summary>
     /// <param name="pText">Part of the message.</param>
     [Test]
-    [TestCase('constants', '5 constants of this unit (implementation section) are never named in it: SVC_OPEN')]
+    [TestCase('constants', '5 constants of this unit (implementation section) are never named in it: svcOpen')]
     [TestCase('routines', '5 routines of this unit (implementation section) are never named in it: Halved')]
     [TestCase('types', '5 types of this unit (interface section) are never named in the project: TLostWord')]
     procedure TableIsOneFinding(const pText: string);
@@ -115,7 +115,8 @@ procedure TDLTV318RightRulesTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New(AREA);
   TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
-  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
+  { the marks of unused-global stand in both parts of the units }
+  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{"params":{"unused-global":{"sections":"all"}}}', TEncoding.ASCII);
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'm.sqlite')], FWork);
   FRules:= nil;
   for var Name: string in UNITS do
@@ -164,7 +165,7 @@ begin
   TDLEngine.Run(['lint-all', '--quiet', '--db', Db, '--library-db', 'none', '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir',
     TDLPaths.Repo('rules'), '--rule', 'unused-global', '--fix', '--apply', '--no-compile-gate'], FWork);
   Assert.DoesNotContain(TFile.ReadAllText(TPath.Combine(Folder, 'uGlobalsLost.pas')), 'LostLimit');
-  Assert.Contains(TFile.ReadAllText(TPath.Combine(Folder, 'uGlobals.pas')), 'SVC_OPEN');
+  Assert.Contains(TFile.ReadAllText(TPath.Combine(Folder, 'uGlobals.pas')), 'svcOpen');
 end;
 
 initialization

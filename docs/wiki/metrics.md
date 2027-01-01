@@ -27,7 +27,7 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 
 | column | routine | class | unit | folder / total |
 |---|---|---|---|---|
-| `cyclomatic` | its stored value | sum over its routines | sum | sum |
+| `cyclomatic` | its stored value, every arm counted (the rule `cyclomatic-complexity` counts a group of one-statement arms once since 2.18) | sum over its routines | sum | sum |
 | `cyclomatic_max` | same value | largest routine | largest | largest |
 | `routines` | 1 | its routines | its routines | sum |
 | `body_loc` | its stored value | sum over routines that are not nested | same | sum |

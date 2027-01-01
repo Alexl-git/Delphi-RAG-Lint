@@ -18,6 +18,16 @@ implementation
 
 const
   LostLimit = 3; // HIT unused-global
+  { the constants of the C library of the object file }
+  LOST_LIMIT = 300;
+
+type
+  { a C structure with its two names }
+  _LOSTNODE = record
+    Next: Pointer;
+  end;
+  LOSTNODE = _LOSTNODE;
+  TLostNumber = Word; // HIT unused-global
 
 procedure lost_free(pBlock: Pointer); cdecl;
 begin

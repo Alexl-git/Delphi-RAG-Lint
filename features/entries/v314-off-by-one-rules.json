@@ -8,7 +8,7 @@
   "summary": "Reports an index check that lets the count through, a buffer length in bytes, a Move of one entry too many, and lines that fail for an empty text or list",
   "intro": "Read this to see what the five rules report, what keeps each of them silent, and what they found in real code.",
   "help": {
-    "what": "Five lint rules without an automatic fix. ON: index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many. OFF: character-of-empty-string, unsigned-loop-wraps-at-zero. Each reads one file and runs in lint and in lint-all; the two that are OFF also ask the index what the callers pass for a parameter.",
+    "what": "Five lint rules without an automatic fix. ON: index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many. OFF: character-of-empty-string, unsigned-loop-wraps-at-zero. Each reads one file and runs in lint and in lint-all; the two that are OFF also ask the index what the callers pass for a parameter. It accepts an index check when the rest behind the index is tested before the access.",
     "when": "The first three need no setting. Switch the other two on for code that handles input from outside: about half of what they find can really be empty there.",
     "example": "drag-lint lint-all --db App.sqlite --rule index-check-admits-count,character-of-empty-string",
     "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>[,<id>]` runs only the rules named. --db names the index. --json prints the findings as JSON."
@@ -42,9 +42,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.13.0",
+    "build": "2.17.0",
     "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
   }
 }

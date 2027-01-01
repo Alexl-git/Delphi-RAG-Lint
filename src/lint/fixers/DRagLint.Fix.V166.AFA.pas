@@ -7,9 +7,9 @@ unit DRagLint.Fix.V166.AFA;
   CONTRACT section 5), so no fixer writes a file the gate did not prove. The refusal cases are decided HERE, before the gate,
   from the lines of the file alone (a fixer cannot see the index); a declined finding returns no edit.
 
-    missing-begin-end      F1: the body sits alone on the line(s) below an if/else/for/while/with head -> `begin` / `end`
-                           lines at the head's indent around it. DECLINED: body on the head line, body sharing its last
-                           line with an `else` or a comment, a head line that is itself not a plain if/else/for/while/with.
+    missing-begin-end      F1: `begin` / `end` lines at the head's indent around the body. Comments stay where they are; an `else` behind the
+                           body goes to the line of the `end`. DECLINED: a simple body of one line on the head line, a conditional
+                           directive that starts inside the body and ends outside, a comment that goes on below the head or the body.
     redundant-begin-end    F2: `begin` and `end`/`end;` each alone on a line round exactly ONE statement line -> both lines
                            go, the statement's `;` is fixed up to the terminator the removed `end` had. DECLINED: comments
                            on the lines, a statement of more than one line, a lone `if` before an `else` (dangling else).
@@ -42,8 +42,13 @@ const
   RULE_REDUNDANT_BEGIN_END = 'redundant-begin-end';
   RULE_INHERITED_NO_ANC    = 'inherited-without-ancestor';
   RULE_FIELD_INIT          = 'redundant-field-init';
-  { a plain if / else / else-if / for / while / with head line, nothing after the then / do / else }
-  RX_HEAD    = '^\s*(?:(?:end\s+)?else(?:\s+if\b.*\bthen)?|(?:if|for|while|with)\b.*\b(?:then|do))\s*$';
+  { the code before a body ends with one of these words }
+  RX_HEAD_LAST = '\b(?:then|do|else)\s*$';
+  { the line starts the statement of the head, so its indent is that of begin and end }
+  RX_HEAD_FIRST = '^\s*(?:end\s+)?(?:else|if|for|while|with)\b';
+  RX_DIRECTIVE = '(?:\{|\(\*)\$(ifdef|ifndef|ifopt|ifend|if|elseif|else|endif)\b';
+  BODY_INDENT = 2; { of a body whose line is made here }
+  RX_COMPOUND = '^(?:if|for|while|repeat|with|try|case)\b';
   RX_IF      = '\bif\b';
   RX_INLINE_DECL = '^\s*(?:var|const)\b';
   RX_ASSIGN  = '^\s*(?:Self\.)?(\w+)\s*:=\s*(?:0|0\.0|\$0{1,2}|nil|False|'''')\s*;\s*$';
@@ -78,31 +83,146 @@ end;
 
 { ---- F1 missing-begin-end ---- }
 
+{ The lines up to pLast without comments and directives, each character left out replaced by a blank, so that columns stay. Text in quotes stays.
+  pInComment: for each line, whether a comment goes on below it. }
+function CodeLines(const pLines: TStrings; pLast: Integer; out pInComment: TArray<Boolean>): TArray<string>;
+begin
+  SetLength(Result, pLast);
+  SetLength(pInComment, pLast);
+  var Closer: string:= ''; { '' outside of a comment }
+  for var I: Integer:= 0 to pLast - 1 do
+  begin
+    var Line: string:= pLines[I];
+    var InText: Boolean:= False;
+    var At: Integer:= 1;
+    while At <= Length(Line) do
+    begin
+      if Closer <> '' then
+      begin
+        var Stop: Boolean:= Copy(Line, At, Length(Closer)) = Closer;
+        for var K: Integer:= At to At + (if Stop then Length(Closer) else 1) - 1 do Line[K]:= ' ';
+        if Stop then
+        begin
+          Inc(At, Length(Closer) - 1);
+          Closer:= '';
+        end;
+      end
+      else if Line[At] = '''' then InText:= not InText
+      else if not InText then
+      begin
+        if Copy(Line, At, 2) = '//' then
+        begin
+          Line:= Copy(Line, 1, At - 1);
+          Break;
+        end;
+        Closer:= if Line[At] = '{' then '}' else if Copy(Line, At, 2) = '(*' then '*)' else '';
+        if Closer <> '' then
+        begin
+          Line[At]:= ' ';
+          if Closer = '*)' then
+          begin
+            Inc(At); { the star of the opener does not close }
+            Line[At]:= ' ';
+          end;
+        end;
+      end;
+      Inc(At);
+    end;
+    Result[I]:= Line;
+    pInComment[I]:= Closer <> '';
+  end;
+end;
+
+{ begin and end may stand round the lines pFirst..pLast: no part of a conditional block starts inside and ends outside, or the other way round. }
+function DirectivesStayWhole(const pLines: TStrings; pFirst, pLast: Integer): Boolean;
+begin
+  var Directive: TNameRegEx:= TNameRegEx.Create(RX_DIRECTIVE, [roIgnoreCase]);
+  var Depth: Integer:= 0;
+  for var I: Integer:= pFirst - 1 to pLast - 1 do
+    for var Hit: TMatch in Directive.Matches(pLines[I]) do
+    begin
+      var Word: string:= LowerCase(Hit.Groups[1].Value);
+      if Word.StartsWith('if') then Inc(Depth)
+      else if Depth = 0 then Exit(False)
+      else if Word.StartsWith('end') or (Word = 'ifend') then Dec(Depth);
+    end;
+  Result:= Depth = 0;
+end;
+
+{ The begin of a body pFinding on several lines, or of one that is itself a compound statement; False when the head is not understood. }
+function OpenBody(const pFinding: TLintFinding; const pLines: TStrings; const pCode: TArray<string>; out pOpen: TTextEdit; out pIndent: string): Boolean;
+begin
+  var First: Integer:= pFinding.StartLine;
+  var Line: string:= pLines[First - 1];
+  var Before: string:= Copy(pCode[First - 1], 1, pFinding.StartCol - 1);
+  var Shares: Boolean:= Trim(Before) <> ''; { the body starts on the line of its then / else / do }
+  if Shares and (First = pFinding.EndLine) and not TNameRegEx.IsMatch(Copy(Line, pFinding.StartCol, MaxInt), RX_COMPOUND, [roIgnoreCase]) then Exit(False);
+  var Head: Integer:= First;
+  if not Shares then
+  begin
+    Dec(Head);
+    while (Head > 0) and (Trim(pCode[Head - 1]) = '') do Dec(Head);
+    if Head = 0 then Exit(False);
+    Before:= pCode[Head - 1];
+  end;
+  if not TNameRegEx.IsMatch(Before, RX_HEAD_LAST, [roIgnoreCase]) or not DirectivesStayWhole(pLines, Head + 1, pFinding.EndLine) then Exit(False);
+  pIndent:= LeadingBlanks(pLines[Head - 1]);
+  { the last line of a condition on several lines is indented further than its if }
+  if not Shares and not TNameRegEx.IsMatch(Before, RX_HEAD_FIRST, [roIgnoreCase]) then
+    pIndent:= Copy(LeadingBlanks(Line), 1, Max(0, Length(LeadingBlanks(Line)) - BODY_INDENT));
+  Result:= True;
+  if not Shares then
+  begin
+    pOpen:= NewEdit(pFinding, tekInsertLines, Head);
+    pOpen.Text:= pIndent + 'begin';
+    Exit;
+  end;
+  pOpen:= NewEdit(pFinding, tekReplaceLines, First);
+  pOpen.EndLine   := First;
+  pOpen.ExpectText:= Line;
+  pOpen.Text      := TrimRight(Copy(Line, 1, pFinding.StartCol - 1)) + sLineBreak + pIndent + 'begin' + sLineBreak
+    + pIndent + StringOfChar(' ', BODY_INDENT) + Copy(Line, pFinding.StartCol, MaxInt);
+end;
+
+{ The end of a body pFinding. Code behind the body on its last line, an else for example, goes to the line of the end; a comment stays. }
+function CloseBody(const pFinding: TLintFinding; const pLines: TStrings; const pCode: TArray<string>; const pIndent: string): TTextEdit;
+begin
+  var Last: Integer:= pFinding.EndLine;
+  var Line: string:= pLines[Last - 1];
+  var Stop: Integer:= pFinding.EndCol; { the first column behind the body }
+  var Semicolon: Boolean:= (Stop >= 2) and (Copy(Line, Stop - 1, 1) = ';');
+  if not Semicolon and Copy(pCode[Last - 1], Stop, MaxInt).TrimLeft.StartsWith(';') then
+  begin
+    Stop:= Pos(';', pCode[Last - 1], Stop) + 1;
+    Semicolon:= True;
+  end;
+  var Word: string:= pIndent + 'end' + (if Semicolon then ';' else '');
+  if Trim(Copy(pCode[Last - 1], Stop, MaxInt)) = '' then
+  begin
+    Result:= NewEdit(pFinding, tekInsertLines, Last);
+    { inserts after one line apply larger Col first and land lower: a shallower (outer) closing line must land BELOW a deeper one }
+    Result.Col := CLOSE_ORDER_BASE - Length(pIndent);
+    Result.Text:= Word;
+    Exit;
+  end;
+  Result:= NewEdit(pFinding, tekReplaceLines, Last);
+  Result.EndLine   := Last;
+  Result.ExpectText:= Line;
+  Result.Text      := TrimRight(Copy(Line, 1, Stop - 1)) + sLineBreak + Word + ' ' + TrimLeft(Copy(Line, Stop, MaxInt));
+end;
+
 function FixMissingBeginEnd(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
-var
-  LFirst, LLast: Integer;
-  LHead, LLastText, LIndent: string;
-  LSemi: Boolean;
-  LOpen, LClose: TTextEdit;
 begin
   Result:= nil;
-  LFirst:= AFinding.StartLine;
-  LLast := AFinding.EndLine;
-  if (LFirst < 2) or (LLast < LFirst) or (LLast > ALines.Count) then Exit;
-  LHead:= ALines[LFirst - 2];
-  if HasComment(LHead) or not TNameRegEx.IsMatch(LHead, RX_HEAD, [roIgnoreCase]) then Exit;
-  if Trim(Copy(ALines[LFirst - 1], 1, AFinding.StartCol - 1)) <> '' then Exit;  { body shares the head line }
-  LLastText:= ALines[LLast - 1];
-  if Trim(Copy(LLastText, AFinding.EndCol, MaxInt)) <> '' then Exit;           { an else or a comment follows }
-  LSemi  := (AFinding.EndCol >= 2) and (AFinding.EndCol - 1 <= Length(LLastText)) and (LLastText[AFinding.EndCol - 1] = ';');
-  LIndent:= LeadingBlanks(LHead);
-  LOpen  := NewEdit(AFinding, tekInsertLines, LFirst - 1);
-  LOpen.Text:= LIndent + 'begin';
-  LClose := NewEdit(AFinding, tekInsertLines, LLast);
-  { inserts after one line apply larger Col first and land lower: a shallower (outer) closing line must land BELOW a deeper one }
-  LClose.Col := CLOSE_ORDER_BASE - Length(LIndent);
-  LClose.Text:= LIndent + 'end' + (if LSemi then ';' else '');
-  Result:= [LOpen, LClose];
+  if (AFinding.StartLine < 1) or (AFinding.EndLine < AFinding.StartLine) or (AFinding.EndLine > ALines.Count) then Exit;
+  var InComment: TArray<Boolean>;
+  var Code: TArray<string>:= CodeLines(ALines, AFinding.EndLine, InComment);
+  if InComment[AFinding.EndLine - 1] then Exit; { the line of the end would be part of the comment }
+  var Opening: TTextEdit;
+  var Indent: string;
+  if not OpenBody(AFinding, ALines, Code, Opening, Indent) then Exit;
+  if (Opening.Kind = tekInsertLines) and InComment[Opening.Line - 1] then Exit;
+  Result:= [Opening, CloseBody(AFinding, ALines, Code, Indent)];
 end;
 
 { ---- F2 redundant-begin-end ---- }

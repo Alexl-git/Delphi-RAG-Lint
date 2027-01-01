@@ -496,6 +496,7 @@ uses
   DRagLint.Lint.ReviewMarker,
   DRagLint.Symbol.Describe, { one shared type describer -- hover uses it too }
   DRagLint.Lint.Config,
+  DRagLint.Lint.BodyShape, { TBodyRule }
   DRagLint.Diagnostics.CloneChecks,
   DRagLint.Diagnostics.AstChecks,
   DRagLint.Resolver.TypeAt,
@@ -1368,6 +1369,7 @@ begin
     var QueryScope:= TQueryTypeOracleScope.Create(QueryOracle);
     try
       InReachBeginRun; { 2.9: the uses clauses once for this check; dropped with it }
+      ALinter.BodyRule:= TBodyRule.OfConfig(Cfg);
       Findings:= ALinter.LintFile(AFile);
     finally
       InReachEndRun;

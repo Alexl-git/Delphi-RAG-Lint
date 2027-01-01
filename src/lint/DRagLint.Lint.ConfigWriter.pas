@@ -428,6 +428,46 @@ begin
   else if Index.Count = 0 then Params.RemovePair(KEY_INDEX_RULE).Free;
 end;
 
+{ The object pParams.<rule>, made when it is not there. }
+function RuleObject(const pParams: TJSONObject; const pRuleId: string): TJSONObject;
+begin
+  if pParams.GetValue(pRuleId) is TJSONObject then Exit(TJSONObject(pParams.GetValue(pRuleId)));
+  pParams.RemovePair(pRuleId).Free;
+  Result:= TJSONObject.Create;
+  pParams.AddPair(pRuleId, Result);
+end;
+
+{ The "params" object of a config: pExisting with the exception class and the VALUE_PARAMS that pConfig sets; every other key stays.
+  The caller owns it. }
+function ParamsOfConfig(const pExisting: TJSONValue; const pConfig: TLintConfig): TJSONValue;
+begin
+  Result:= ParamsWithExceptionClass(pExisting, pConfig.IndexGuardExceptionClass);
+  if Result is not TJSONObject then Exit;
+  for var Known: TValueParam in VALUE_PARAMS do
+  begin
+    var Value: string:= pConfig.RuleParam(Known.RuleId, Known.Name, '');
+    if Value = '' then Continue;
+    var Rule: TJSONObject:= RuleObject(TJSONObject(Result), Known.RuleId);
+    var Held: TJSONValue:= Rule.GetValue(Known.Name);
+    if (Held <> nil) and SameText(Held.Value, Value) then Continue;
+    Rule.RemovePair(Known.Name).Free;
+    if MatchText(Value, ['true', 'false']) then Rule.AddPair(Known.Name, TJSONBool.Create(SameText(Value, 'true')))
+    else Rule.AddPair(Known.Name, Value);
+  end;
+end;
+
+{ The parameter with fixed values of this name; False for any other name. }
+function FindValueParam(const pName: string; out pParam: TValueParam): Boolean;
+begin
+  Result:= False;
+  for var Known: TValueParam in VALUE_PARAMS do
+    if SameText(Known.Name, pName) then
+    begin
+      pParam:= Known;
+      Exit(True);
+    end;
+end;
+
 /// <summary>param_prefix: the preferred prefix, which must also be accepted. Unchanged text changes nothing; an empty
 /// one disables param-name-prefix (empty accepted list); otherwise a prefix missing from the list goes first.</summary>
 procedure SetPreferredPrefix(var ACfg: TLintConfig; const APrefix: string);
@@ -537,9 +577,10 @@ begin
   { platform_divergent_allow (platform-divergent-define): the same contract }
   if Length(ACfg.PlatformDivergentAllow) > 0 then
     Result.AddPair(PARAM_PLATFORM_DIVERGENT_ALLOW, ArrayToJsonArr(ACfg.PlatformDivergentAllow));
-  { params.index-possibly-out-of-range.exception_class; SaveToFile merges it into an existing params object }
-  if ACfg.IndexGuardExceptionClass <> '' then
-    Result.AddPair(KEY_PARAMS, ParamsWithExceptionClass(nil, ACfg.IndexGuardExceptionClass));
+  { params: the exception class and the parameters with fixed values; SaveToFile merges them into an existing params object }
+  var Params: TJSONValue:= ParamsOfConfig(nil, ACfg);
+  if (Params as TJSONObject).Count > 0 then Result.AddPair(KEY_PARAMS, Params)
+  else Params.Free;
 end;
 
 class procedure TLintConfigWriter.WriteAnsiCrlf(const APath, AJson: string);
@@ -655,7 +696,9 @@ end;
 class function TLintConfigWriter.TryParamText(const ACfg: TLintConfig; const AName: string; out AText: string): Boolean;
 begin
   Result:= True;
-  if SameText(AName, PARAM_IFDEF_ALLOW) then AText:= string.Join(LIST_JOINER, ACfg.IfdefAllow)
+  var Known: TValueParam;
+  if FindValueParam(AName, Known) then AText:= ACfg.RuleParam(Known.RuleId, Known.Name, Known.Preset)
+  else if SameText(AName, PARAM_IFDEF_ALLOW) then AText:= string.Join(LIST_JOINER, ACfg.IfdefAllow)
   else if SameText(AName, PARAM_PLATFORM_DIVERGENT_ALLOW) then AText:= string.Join(LIST_JOINER, ACfg.PlatformDivergentAllow)
   else if SameText(AName, PARAM_EXEMPT_NAMES) then AText:= string.Join(LIST_JOINER, ACfg.Naming.ParamExempt)
   else if SameText(AName, PARAM_HUNGARIAN) then AText:= ACfg.Naming.ParamHungarian
@@ -672,7 +715,13 @@ end;
 class function TLintConfigWriter.SetParamText(var ACfg: TLintConfig; const AName, AText: string): Boolean;
 begin
   Result:= True;
-  if SameText(AName, PARAM_IFDEF_ALLOW) then ACfg.IfdefAllow:= SplitList(AText)
+  var Known: TValueParam;
+  if FindValueParam(AName, Known) then
+  begin
+    Result:= ParamTextError(AName, AText) = '';
+    if Result then ACfg.SetRuleParam(Known.RuleId, Known.Name, LowerCase(Trim(AText)));
+  end
+  else if SameText(AName, PARAM_IFDEF_ALLOW) then ACfg.IfdefAllow:= SplitList(AText)
   else if SameText(AName, PARAM_PLATFORM_DIVERGENT_ALLOW) then ACfg.PlatformDivergentAllow:= SplitList(AText)
   else if SameText(AName, PARAM_EXEMPT_NAMES) then ACfg.Naming.ParamExempt:= SplitList(AText)
   else if SameText(AName, PARAM_HUNGARIAN) then ACfg.Naming.ParamHungarian:= LowerCase(Trim(AText))
@@ -694,6 +743,9 @@ begin
   Result:= '';
   if SameText(AName, PARAM_EXCEPTION_CLASS) and (Trim(AText) <> '') and not HasNameForm(Trim(AText), True) then
     Result:= 'exception_class "' + Trim(AText) + '" is not a Pascal class name (index-possibly-out-of-range); nothing was saved.';
+  var Known: TValueParam;
+  if FindValueParam(AName, Known) and not MatchText(Trim(AText), Known.Values.Split([','])) then
+    Result:= Format('%s "%s" is not one of %s (%s); nothing was saved.', [Known.Name, Trim(AText), Known.Values.Replace(',', ', '), Known.RuleId]);
 end;
 
 { Members of the file's naming object that the writer does not write: saved presets, comments, newer keys. }
@@ -727,7 +779,7 @@ end;
 { What goes into the file for one config: a copy of pOwned (from BuildOwnedObject) plus everything pExisting holds that the
   writer does not write. pExisting is the root of the file or one of its profiles, nil when there is none. The caller owns all
   three. }
-function MergedConfig(const pExisting, pOwned: TJSONObject; const pExceptionClass: string): TJSONObject;
+function MergedConfig(const pExisting, pOwned: TJSONObject; const pConfig: TLintConfig): TJSONObject;
 const
   KEY_NAMING     = 'naming';
   KEY_SEVERITY   = 'severity';
@@ -739,7 +791,7 @@ begin
   Result:= TJSONObject.Create;
   for var Pair: TJSONPair in pExisting do
     if SameText(Pair.JsonString.Value, KEY_PARAMS) then
-      Result.AddPair(KEY_PARAMS, ParamsWithExceptionClass(Pair.JsonValue, pExceptionClass))
+      Result.AddPair(KEY_PARAMS, ParamsOfConfig(Pair.JsonValue, pConfig))
     else if not MatchText(Pair.JsonString.Value, OWNED_KEYS) then
       Result.AddPair(TJSONPair(Pair.Clone)); { profiles, rule_overrides, exclude_paths .. }
   for var Pair: TJSONPair in pOwned do
@@ -821,7 +873,7 @@ begin
   var Existing: TJSONObject:= ExistingConfig(APath);
   try
     Owned:= BuildOwnedObject(ACfg);
-    Merged:= MergedConfig(Existing, Owned, ACfg.IndexGuardExceptionClass);
+    Merged:= MergedConfig(Existing, Owned, ACfg);
     WriteAnsiCrlf(APath, Merged.Format(2));
   finally
     Merged.Free;
@@ -908,7 +960,7 @@ begin
     Owned:= BuildOwnedObject(ACfg);
     try
       var Old: TJSONObject:= if (RemovedPair <> nil) and (RemovedPair.JsonValue is TJSONObject) then TJSONObject(RemovedPair.JsonValue) else nil;
-      Profs.AddPair(AName, MergedConfig(Old, Owned, ACfg.IndexGuardExceptionClass));
+      Profs.AddPair(AName, MergedConfig(Old, Owned, ACfg));
     finally
       Owned.Free;
       RemovedPair.Free;
