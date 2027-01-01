@@ -6122,6 +6122,7 @@ var
     var
       Writes: TArray<string>; { class|field|how; no class when the object is named }
       Handed: TStringList   ;
+      Named : TStringList   ; { the names in the code of the routines }
 
       function ClassOfMethod(const AProc: TTSNode): string;  // dl:ok routine-nesting-depth@dd38 -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
       begin
@@ -6146,6 +6147,7 @@ var
       procedure Scan(const N, AProc: TTSNode);  // dl:ok routine-nesting-depth@6a75 -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
       begin
         if N.IsNull then Exit;
+        if (N.NodeType = 'identifier') and not AProc.IsNull then Named.Add(LowerCase(NodeStr(N)));
         if N.NodeType = 'assignment' then
         begin
           var Target: TTSNode:= N.ChildByField('lhs');
@@ -6171,12 +6173,12 @@ var
         for var I: Integer:= 0 to N.NamedChildCount - 1 do Scan(N.NamedChild(I), if N.NodeType = 'defProc' then N else AProc);
       end;
 
-      { AIsOwn: nothing outside this unit sets the field, so one that is never set holds nothing }
+      { AIsOwn: nothing outside this unit sets the field, so one that the code reads and never sets holds nothing }
       function IsFixed(const ANode: TCycNode; const AField: string; AIsOwn: Boolean): Boolean;  // dl:ok routine-nesting-depth@d8ed -- REVIEWED 2027-01-01: FALSE318C: a helper of FindFixedFields alone, which reads the tree of the unit CheckInterfaceCycles has open
       begin
         Result:= False;
         if Handed.IndexOf(AField) >= 0 then Exit;
-        Result:= AIsOwn;
+        Result:= AIsOwn and (Named.IndexOf(AField) >= 0);
         var Name: string:= ANode.NameLow.Split(['<'])[0];
         for var Write: string in Writes do
         begin
@@ -6193,9 +6195,12 @@ var
       if FieldOwners.Count = 0 then Exit;
       Writes:= nil;
       Handed:= TStringList.Create;
+      Named:= TStringList.Create;
       try
         Handed.Sorted:= True;
         Handed.Duplicates:= dupIgnore;
+        Named.Sorted:= True;
+        Named.Duplicates:= dupIgnore;
         Scan(PF.Tree.RootNode, Default(TTSNode));
         for var I: Integer:= AFirst to Nodes.Count - 1 do
         begin
@@ -6209,6 +6214,7 @@ var
         end;
       finally
         Handed.Free;
+        Named.Free;
       end;
     end;
 

@@ -6,7 +6,10 @@ TDLTV318FalseCRulesTest.DuplicateRegistrations
 	.names
 	.tests
 @TDLTV318FalseCRulesTest.MarkedLinesOnly
+	.attribute
 	.cast
+	.const class elsewhere
+	.const own class
 	.double-free
 	.empty except
 	.flag
