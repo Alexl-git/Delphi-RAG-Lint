@@ -33,6 +33,8 @@ type
     FOther: IAlpha;
   public
     procedure Pong;
+    { 2.18: a ring nobody can close is none }
+    property Other: IAlpha read FOther write FOther;
   end;
 
 implementation
