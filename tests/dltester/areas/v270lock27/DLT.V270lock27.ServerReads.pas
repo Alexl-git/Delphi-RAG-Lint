@@ -70,16 +70,23 @@ type
   strict private
     FLock: TFileStream;
     FForMs: Integer;
+    FLockedAt: UInt64;
+    FHeldMs: UInt64;
   protected
     procedure Execute; override;
   public
     constructor Create(const pPath: string; pForMs: Integer);
     destructor Destroy; override;
+    { How long the file really was held; valid after WaitFor. Longer than asked when the thread was starved. }
+    property HeldMs: UInt64 read FHeldMs;
   end;
 
 const
   LOCKS     = 40;    { more than the 30 waits of one request }
   HOLD_MS   = 150;   { one or two waits of 100 ms }
+  { A read makes 5 tries with 100 ms between them: a hold that really ended sooner than those 400 ms has to be waited out.
+    A hold that lasted longer says nothing about the server. }
+  WAITED_MS = 400;
   SPENT_TRIES = 20;  { how often a read that started too late is asked again }
   REPLY_MS  = 60000;
   IDLE_MS   = 10500; { the pause that gives the retries back is 10 s }
@@ -144,6 +151,7 @@ begin
   inherited Create(True);
   FForMs:= pForMs;
   FLock:= TFileStream.Create(pPath, fmOpenRead or fmShareExclusive);
+  FLockedAt:= TThread.GetTickCount64;
 end;
 
 destructor THolder.Destroy;
@@ -156,17 +164,44 @@ procedure THolder.Execute;  // dl:ok exception-escapes-thread@9106 -- REVIEWED 2
 begin
   Sleep(FForMs);
   FreeAndNil(FLock);
+  FHeldMs:= TThread.GetTickCount64 - FLockedAt;
 end;
 
-{ pWork runs while another thread holds pPath without sharing for pForMs. }
-procedure HoldFor(const pPath: string; pForMs: Integer; const pWork: TProc);
+{ pWork runs while another thread holds pPath without sharing for pForMs; the result is how long it was really held. }
+function HoldFor(const pPath: string; pForMs: Integer; const pWork: TProc): UInt64;
 begin
   var LHolder: THolder:= THolder.Create(pPath, pForMs);
   try
     LHolder.Start;
     pWork();
+    LHolder.WaitFor;
+    Result:= LHolder.HeldMs;
   finally
     LHolder.Free;
+  end;
+end;
+
+{ LOCKS short holds of pPath, each with one call of pWaited (pId counts the calls; False = the server did not wait, pWhy).
+  A failed call counts against the server only when the hold was short enough to be waited out; otherwise that lock is made
+  again, at most SPENT_TRIES times in all. }
+procedure FortyHolds(const pPath: string; const pWaited: TFunc<Integer, string>);
+begin
+  var LLate: Integer:= 0;
+  var LDone: Integer:= 0;
+  var LCall: Integer:= 0;
+  while LDone < LOCKS do
+  begin
+    Inc(LCall);
+    var LWhy: string:= '';
+    var LHeld: UInt64:= HoldFor(pPath, HOLD_MS, procedure begin LWhy:= pWaited(LCall); end);
+    if (LWhy <> '') and (LHeld >= WAITED_MS) then
+    begin
+      Inc(LLate);
+      Assert.IsTrue(LLate <= SPENT_TRIES, Format('the lock thread of the test was late %d times, last hold %d ms: no answer', [LLate, LHeld]));
+      Continue;
+    end;
+    Assert.AreEqual('', LWhy, Format('lock %d was not waited for (held %d ms)', [LDone + 1, LHeld]));
+    Inc(LDone);
   end;
 end;
 
@@ -180,18 +215,17 @@ procedure TDLV270ServerReadsTest.Lsp_FortyShortLocks;
 begin
   var LPipe: TT4fPipe:= StartLsp([]);
   try
-    for var K: Integer:= 1 to LOCKS do
-      HoldFor(FUnit, HOLD_MS,
-        procedure
-        begin
-          var LMessages, LDiags: string;
-          var LReply: TJSONObject:= Ask(LPipe, K + 1, FOLDING, DocParams, LMessages, LDiags);
-          try
-            Assert.IsNull(LReply.GetValue('error'), Format('lock %d was not waited for: %s', [K, LReply.ToJSON]));
-          finally
-            LReply.Free;
-          end;
-        end);
+    FortyHolds(FUnit,
+      function(pCall: Integer): string
+      begin
+        var LMessages, LDiags: string;
+        var LReply: TJSONObject:= Ask(LPipe, pCall + 1, FOLDING, DocParams, LMessages, LDiags);
+        try
+          Result:= if LReply.GetValue('error') = nil then '' else LReply.ToJSON;
+        finally
+          LReply.Free;
+        end;
+      end);
   finally
     LPipe.Free;
   end;
@@ -345,12 +379,12 @@ begin
   var LArgs: string:= '{"path":' + TT4fRpc.JStr(FUnit) + '}';
   var LPipe: TT4fPipe:= TT4fPipe.Create(TDLPaths.EngineExe, ['serve', '--db', FDb], FDir);
   try
-    for var K: Integer:= 1 to LOCKS do
-      HoldFor(FUnit, HOLD_MS,
-        procedure
-        begin
-          Assert.Contains(CallTool(LPipe, 'lint', LArgs), 'self-assignment', Format('lock %d was not waited for', [K]));
-        end);
+    FortyHolds(FUnit,
+      function(pCall: Integer): string
+      begin
+        var LAnswer: string:= CallTool(LPipe, 'lint', LArgs);
+        Result:= if LAnswer.Contains('self-assignment') then '' else 'no finding: ' + LAnswer;
+      end);
   finally
     LPipe.Free;
   end;

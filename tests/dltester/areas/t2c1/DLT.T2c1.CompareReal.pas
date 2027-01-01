@@ -39,6 +39,7 @@ type
     FOld: string;
     FSavedAsk: string;
     FSavedCharts: string;
+    FCbRoot: string;  // short output root of the crosses-boundary bundle, removed by the teardown
     FOk: TDictionary<string, Boolean>;
     FWhy: TDictionary<string, string>;
     procedure Rec(const pName: string; pOk: Boolean; const pWhy: string = '');
@@ -70,6 +71,7 @@ uses
   System.RegularExpressions,
   DLT.T2c4.Common,
   DLT.Paths,
+  DLT.Temp,
   DLT.WorkDir;
 
 const
@@ -183,8 +185,12 @@ end;
 procedure TDLT2cCompareRealTest.PhaseCrossesBoundary;
 begin
   var OldCb: string:= TPath.Combine(FWork, 'old-cb.txt');
-  var A: TDLProcResult:= Ask(['-Question', 'crosses-boundary', '-Target', CB_TARGET, '-DbPath', FClone]);
-  Rec('cb-old', (A.ExitCode = 0) and A.StdOut.Contains('drag-lint report crosses-boundary'), Format('exit=%d err=%s', [A.ExitCode, A.StdErr]));
+  { The bundle of this routine is named twice over (folder and .dot, about 150 characters), and under the tester's own
+    nested TEMP the path passes the 259 characters dot.exe can open. It goes under the TEMP the tester was started with. }
+  FCbRoot:= TPath.Combine(TDLTemp.OriginalTemp, TDLWorkDir.UniqueTag);
+  var A: TDLProcResult:= Ask(['-Question', 'crosses-boundary', '-Target', CB_TARGET, '-DbPath', FClone, '-OutRoot', FCbRoot]);
+  var Hint: string:= if A.StdErr.Contains('dot.exe can open') then 'TEMP of the tester is too long, start it with a shorter one: ' + TDLTemp.OriginalTemp + ' -- ' else '';
+  Rec('cb-old', (A.ExitCode = 0) and A.StdOut.Contains('drag-lint report crosses-boundary'), Hint + Format('exit=%d err=%s', [A.ExitCode, A.StdErr]));
   TFile.WriteAllText(OldCb, A.StdOut, TUTF8Encoding.Create(False));
   var R: TDLRunResult:= Rerun(OldCb, 'crosses-boundary -Target ' + CB_TARGET);
   // exit 0 or 1: a no-row answer names its bundle folder, and the rerun's bundle lives elsewhere
@@ -215,6 +221,7 @@ begin
   FOk.Free;
   FWhy.Free;
   TDLWorkDir.Drop(FWork);
+  TDLWorkDir.Drop(FCbRoot);
 end;
 
 procedure TDLT2cCompareRealTest.CompareRealCheck(const pId: string);

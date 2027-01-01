@@ -144,7 +144,8 @@
           "summary": "write a detailed trace of the run to this file, for a bug report."
         }
       ],
-      "help": ["  drag-lint lint <unit.pas> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]", "                               as for rename: DelphiLSP checks the fixed texts before they are written", "                               --timeout-ms below 1 or not a whole number = refused, exit 2"]
+      "helpOrder": 59,
+      "help": ["  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]", "                               as for rename: DelphiLSP checks the fixed texts before they are written", "                               --timeout-ms below 1 or not a whole number = refused, exit 2"]
     }
   ],
   "audience": "both",
