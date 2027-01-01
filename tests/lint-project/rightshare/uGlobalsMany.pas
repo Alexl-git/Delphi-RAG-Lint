@@ -8,6 +8,15 @@ function Doubled(pValue: Integer): Integer;
 
 implementation
 
+const
+  { codes one after the other, one of them used }
+  RUN_SET = 1;
+  RUN_CLEAR = 2;
+  RUN_BEGIN = 3;
+  { no such list: the values do not follow }
+  GAP_SMALL = 5;
+  GAP_LARGE = 40; // HIT unused-global
+
 function Halved(pValue: Integer): Integer; // HIT unused-global
 begin
   Result := pValue div 2;
@@ -35,7 +44,7 @@ end;
 
 function Doubled(pValue: Integer): Integer;
 begin
-  Result := pValue * 2;
+  Result := pValue * RUN_CLEAR * GAP_SMALL;
 end;
 
 end.

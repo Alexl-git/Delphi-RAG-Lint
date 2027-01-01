@@ -36,7 +36,7 @@ This would add `MyApp` to `SharedUtils.pas`'s `dl:shared` marker.
 
 ## What the marker changes in lint
 
-A unit that several projects compile is judged with all of them: `unused-public-symbol`, `unused-global`,
+A unit that several projects compile is judged with all of them: `unused-public-symbol`, `unused-global` (with the setting `sections: all`),
 `read-never-assigned`, `unused-unit-in-uses`, `member-could-be-private` and `dfm-component-unused` stay
 silent when another project uses the symbol. Asked are the projects of the manifest, of the same
 `.groupproj`, those this marker names, and the indexes given with `--shared-db` (2.8: a database that only

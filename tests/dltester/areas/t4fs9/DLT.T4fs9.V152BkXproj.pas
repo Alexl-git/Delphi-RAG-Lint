@@ -67,6 +67,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs9-xproj');
   try
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
     Fx.CopyFixture('tests\lint\xproj');
     var P1: string:= Fx.P('App1\App1.dproj');
     var P2: string:= Fx.P('App2\App2.dproj');

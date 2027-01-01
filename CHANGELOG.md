@@ -14,6 +14,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
   call, assignment or jump. Arms with more, nested `if`s, `and` and `or` count in full. The message gives both numbers when they differ. `metrics`, the charts, the
   `Complexity:` line of `document` and the hash of `dl:ok` markers keep the full number; a marker on a routine that is no longer reported is reported as unused. On 25 code
   bases 999 findings instead of 1256.
+- **`unused-global` judges only the implementation part of a unit** by default: in the interface part most findings were names kept for other programs (2 of 8 read were right).
+  `"params": {"unused-global": {"sections": "all"}}` brings the interface part back; without it a `dl:ok unused-global`
+  there is reported as unused. Silent are also constants in capitals beside linked object files, the second name of a C
+  structure, and a value of a numbered list with one prefix of which another value is used.
 - `unit-not-in-dpr` is silent for a unit that the `.dpr` names without `in '...'` and whose file lies beside the project: the IDE writes only units with a path into the
   `.dproj`. A unit with a path that the `.dproj` lacks is reported as before.
 - `constant-index-out-of-range` also finds `A[Length(A)]`, `A[High(A) + 1]` and `N := Length(A); A[N]`: the index behind the last element of a dynamic, open or

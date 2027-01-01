@@ -62,12 +62,20 @@ const
   PARAM_BODIES = 'bodies';
   /// <summary>The bodies value that reports only a body that is itself a compound statement: if, for, while, repeat, with, try, case.</summary>
   BODIES_COMPOUND = 'compound';
+  /// <summary>unused-global parameter: which part of a unit is judged, 'implementation' (default) or 'all', the interface part too.</summary>
+  PARAM_SECTIONS = 'sections';
+  /// <summary>The sections value that judges only the names of the implementation part, which no other unit can see.</summary>
+  SECTIONS_IMPLEMENTATION = 'implementation';
+  /// <summary>The sections value that judges the names of the interface part too.</summary>
+  SECTIONS_ALL = 'all';
   /// <summary>nil-comparison parameter: 'assigned' (default, the rule fires) or 'equals' (X = nil is the house style).</summary>
   PARAM_PREFER = 'prefer';
   /// <summary>The nil-comparison prefer value that accepts X = nil / X &lt;&gt; nil.</summary>
   PREFER_EQUALS = 'equals';
   /// <summary>The nil-comparison prefer default: Assigned(X) is preferred.</summary>
   PREFER_ASSIGNED = 'assigned';
+  /// <summary>Rule id of the project rule that reports a unit-level name nothing uses.</summary>
+  RULE_UNUSED_GLOBAL = 'unused-global';
   /// <summary>Rule id of the nil-comparison style rule.</summary>
   RULE_NIL_COMPARISON = 'nil-comparison';
   /// <summary>Rule id of the opt-in missing-begin-end style rule (ShouldKeep lets it win over redundant-begin-end).</summary>
@@ -87,7 +95,8 @@ type
 const
   /// <summary>The parameters with fixed values: checked on load, listed by the catalog (rules --json, explain) and
   /// written by the settings page.</summary>
-  VALUE_PARAMS: array[0..2] of TValueParam = (
+  VALUE_PARAMS: array[0..3] of TValueParam = (
+    (RuleId: RULE_UNUSED_GLOBAL; Name: PARAM_SECTIONS; Values: SECTIONS_IMPLEMENTATION + ',' + SECTIONS_ALL; Preset: SECTIONS_IMPLEMENTATION),
     (RuleId: RULE_MISSING_BEGIN_END; Name: PARAM_BODIES; Values: 'all,' + BODIES_COMPOUND; Preset: 'all'),
     (RuleId: RULE_MISSING_BEGIN_END; Name: PARAM_ALLOW_SAME_LINE; Values: 'true,false'; Preset: 'false'),
     (RuleId: RULE_NIL_COMPARISON; Name: PARAM_PREFER; Values: PREFER_ASSIGNED + ',' + PREFER_EQUALS; Preset: PREFER_ASSIGNED));

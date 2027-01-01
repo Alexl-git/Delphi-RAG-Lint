@@ -84,7 +84,8 @@ begin
     var DbA: string:= Fx.P('R\pa\_D-RAG\a.sqlite');
     var DbB: string:= Fx.P('R\pb\_D-RAG\b.sqlite');
     var Cfg: string:= Fx.P('manifest.drag-lint.json');
-    TFile.WriteAllText(Cfg, '{'#13#10'  "settings": { "defaultPlatform": "Win64", "sizeGuardMB": 1500, "enginePath": "auto", "maxJobs": 1 },'#13#10 +
+    { the names stand in the interface part (2.18) }
+    TFile.WriteAllText(Cfg, '{'#13#10'  "params": { "unused-global": { "sections": "all" } },'#13#10'  "settings": { "defaultPlatform": "Win64", "sizeGuardMB": 1500, "enginePath": "auto", "maxJobs": 1 },'#13#10 +
       '  "indexes": {'#13#10'    "outDir": "out",'#13#10'    "sections": ['#13#10 +
       '      { "name": "SecA", "db": "' + DbA.Replace('\', '\\') + '", "include": ["R\\shared", "R\\pa"] },'#13#10 +
       '      { "name": "SecB", "db": "' + DbB.Replace('\', '\\') + '", "include": ["R\\shared", "R\\pb"] }'#13#10'    ]'#13#10'  }'#13#10'}'#13#10, TEncoding.ASCII);

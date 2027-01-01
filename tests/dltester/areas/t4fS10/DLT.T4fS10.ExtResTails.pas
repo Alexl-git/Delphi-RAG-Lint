@@ -87,6 +87,8 @@ begin
   var SavedPeer: string:= GetEnvironmentVariable(PeerEnv);
   var Fx: TC4Fx:= TC4Fx.Create('t4fS10-extres');
   try
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
     try
       // A: default indexer declared on an ancestor
       var G: string:= Fx.P('a');

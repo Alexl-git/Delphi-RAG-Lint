@@ -1969,6 +1969,8 @@ Example MCP client config (Claude Desktop / Cursor style):
 
 ---
 
+**The interface part of unused-global (2.18)** is judged only with `"params": { "unused-global": { "sections": "all" } }`.
+
 **Only compound bodies (2.18).** `"params": { "missing-begin-end": { "bodies": "compound" } }` reports only a body that is itself an `if`, a
 loop, a `with`, a `try` or a `case`; `if A then Exit;` is accepted. Default `all`. `lint --fix` follows the setting. `rules --json` lists
 a setting with fixed values with `"values"` in its `params` entry.

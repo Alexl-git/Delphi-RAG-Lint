@@ -275,6 +275,7 @@ uses
   , DRagLint.Lint.IfdefUndefined // dl:unit DRagLint.Lint.IfdefUndefined accepted -- the rule id travels with the checker that emits it, so --rule gating and the findings cannot drift apart
   , DRagLint.Lint.PlatformDivergent // dl:unit DRagLint.Lint.PlatformDivergent accepted -- the rule id travels with the checker that emits it, so --rule gating and the findings cannot drift apart
   , DRagLint.Lint.ProjectRules
+  , DRagLint.Lint.UnusedGlobal { UNUSED_GLOBAL_ALL_SECTIONS -- the opt-in of the setting sections }
   , DRagLint.Lint.RunPlan { 2.9: the keep answer of a run narrowed by --rule }
   , DRagLint.Lint.PhaseTimer { 2.9: --timings }
   , DRagLint.CLI.LintJobs { 2.9: --jobs }
@@ -404,6 +405,13 @@ function OwnFilterLibraryScope(const AProjectFile: string): TLibraryScope; forwa
 function NamingReindexHint(const AArgs: TArgs; const ADbPath: string): string; forward;
 function StoreHasProgramFile(const AStore: ISymbolStore): Boolean; forward; { 2.5 DPRLESSRULES25 }
 function ProjectRulesNotAsked(const AArgs: TArgs; const ACfg: TLintConfig): TArray<string>; forward;
+
+{ 2.18: the opt-in that lets unused-global judge the interface part too, when the setting sections asks for it. }
+function UnusedGlobalSections(const pCfg: TLintConfig): TArray<string>;
+begin
+  Result:= if SameText(pCfg.RuleParam(RULE_UNUSED_GLOBAL, PARAM_SECTIONS, ''), SECTIONS_ALL) then [UNUSED_GLOBAL_ALL_SECTIONS] else nil;
+end;
+
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
   const AOwned: TObjectList<TObject>): DRagLint.Lint.SharedScope.TSiblingStoreResolver; forward;
@@ -5215,6 +5223,7 @@ begin
   Result:= nil;
   for var Id: string in PROJECT_RULES_OPTIN_GATED do
     if ACfg.ShouldKeep(Id, {ADefaultDisabled=}not MatchText(Id, LINT_FILE_OPTIN_ON)) then Result:= Result + [Id];
+  Result:= Result + UnusedGlobalSections(ACfg);
 end;
 
 { FPFIX23C (2.3): does this `lint <file>` run the doc rules (doc-drift family, missing-doc)? With
@@ -8589,7 +8598,7 @@ begin
     Result:= Result + ['lookup-source-filtered'];
   if ACfg.ShouldKeep('read-never-assigned', {ADefaultDisabled=}False) then   { owner request #5b, 1.40 lane flow }
     Result:= Result + ['read-never-assigned'];
-  Result:= Result + V270OptIn(ACfg);   { 2.7 NEWRULE27-A }
+  Result:= Result + V270OptIn(ACfg) + UnusedGlobalSections(ACfg);   { 2.7 NEWRULE27-A }
   { --rule <id> opts <id> in, as it does for lint and lint-project (D4). }
   if AArgs.Rule <> '' then Result:= Result + [AArgs.Rule];
   if AArgs.RuleList <> '' then Result:= Result + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
@@ -10473,7 +10482,7 @@ begin
       OptIn2:= OptIn2 + ['lookup-source-filtered'];
     if LoadLintConfig(AArgs).ShouldKeep('read-never-assigned', {ADefaultDisabled=}False) then   { owner request #5b, 1.40 lane flow }
       OptIn2:= OptIn2 + ['read-never-assigned'];
-    OptIn2:= OptIn2 + V270OptIn(LoadLintConfig(AArgs));   { 2.7 NEWRULE27-A }
+    OptIn2:= OptIn2 + V270OptIn(LoadLintConfig(AArgs)) + UnusedGlobalSections(LoadLintConfig(AArgs));   { 2.7 NEWRULE27-A }
     { The platform library index, opened the same lazy, NEVER-MIGRATE,
       warn-and-degrade way DoLintAll opens it. It used to be nil here, and that
       was a real divergence rather than a tidiness point: global-only-uses-edge

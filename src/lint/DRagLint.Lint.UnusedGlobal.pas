@@ -15,8 +15,8 @@ unit DRagLint.Lint.UnusedGlobal;
       unit-private, so the per-unit check is exact -- a finding when nothing in
       the declaring file names it. Since 1.51 (WID-PROJ) also an implementation-only
       free function / procedure (one the interface does not declare).
-    * INTERFACE-section const / var / type (alias): a finding when nothing in
-      ANY indexed file names it. Classes, records and enums declared in the
+    * INTERFACE-section const / var / type (alias), only with the setting sections = all (2.18): a finding when
+      nothing in ANY indexed file names it. Classes, records and enums declared in the
       interface are public API (RTTI, streaming, other projects) and are left
       to a human. A unit that declares `dl:shared` (compiled by sibling
       projects this index cannot see) is skipped for interface symbols.
@@ -51,6 +51,8 @@ uses
 const
   /// <summary>The rule id, as `rules --json`, `--rule` and dl:ok markers spell it.</summary>
   UNUSED_GLOBAL_RULE = 'unused-global';
+  /// <summary>Opt-in beside the rule id: the run judges the interface part too (the setting sections = all).</summary>
+  UNUSED_GLOBAL_ALL_SECTIONS = 'unused-global:all';
 
 /// <summary>Runs the rule over a project index.</summary>
 /// <param name="AStore">The project index; nil yields no findings.</param>
@@ -58,10 +60,12 @@ const
 /// projects list by all of them -- reported only when none names it, silent when one does or when a
 /// listing project's index is missing or stale. nil: a unit with a `dl:shared` header naming
 /// another project is skipped for interface symbols (the 1.40 behaviour).</param>
+/// <param name="AInterfaceToo">2.18: True judges the interface section too (the setting sections = all); False, the
+/// default of the rule, only the implementation section. An interface is often meant for programs the index does not hold.</param>
 /// <returns>One 'unused-global' hint per unit-level const / var / type nothing
 /// names: implementation-section declarations (const, var, type alias, class,
 /// record, interface; since 1.51 also free functions / procedures the interface does not declare)
-/// when nothing in the declaring file names them; interface
+/// when nothing in the declaring file names them; with AInterfaceToo also interface
 /// section declarations (const, var, type alias) when nothing in any file does,
 /// unless another project that lists the unit names them (see AShared). Anchored at the declaration.</returns>
 /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
@@ -85,7 +89,7 @@ const
 /// <seealso cref="DRagLint.Lint.PackagedUnits.TPackagedUnits.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope = nil): TArray<TLintFinding>;
+function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope = nil; AInterfaceToo: Boolean = False): TArray<TLintFinding>;
 
 implementation
 
@@ -197,7 +201,7 @@ begin
     if not (SameText(P, APath) and (R.StartLine = ALine)) then Exit(True);
   end;
 end;
-function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
+function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope; AInterfaceToo: Boolean): TArray<TLintFinding>;  // dl:ok too-many-locals@b49f, routine-nesting-depth@39f5 -- one collector over shared local tables; a parameter and one more check added in 2.18, splitting it is a change of its own
 var
   UnitIds   : TDictionary<Int64, Boolean>;
   Cands     : TList<TSymbol>;
@@ -505,7 +509,7 @@ var
   end;
 
   { One value of a family whose other values are used: the list is kept whole. A family has a prefix (implementation only) or, with
-    AByNumber, values one after the other. }
+    AByNumber, values one after the other. With both, UIS_SET = 1, UIS_CLEAR = 2, UIS_INITIALIZE = 3, one used neighbour is enough (2.18). }
   function IsOfUsedFamily(const ASym: TSymbol; AByNumber: Boolean): Boolean;
   begin
     if AByNumber and (KindOf[ASym.Id] <> 'const') then Exit(False);
@@ -517,6 +521,7 @@ var
     while (Own < Consts.Count) and (Consts[Own].Id <> ASym.Id) do Inc(Own);
     var Size: Integer:= 0;
     var Used: Integer:= 0;
+    var Both: Boolean:= AByNumber and (Prefix <> '') and SameText(ASym.Section, SECTION_IMPL);
     for var Step: Integer in [-1, 1] do
     begin
       var At: Integer:= Own + Step;
@@ -524,7 +529,9 @@ var
       begin
         if not (if AByNumber then NextInList(Consts[Min(At, At - Step)], Consts[Max(At, At - Step)]) else PrefixOf(Consts[At].Name) = Prefix) then Break;
         Inc(Size);
-        if IsUsed(Consts[At]) or NamedInText(Consts[At]) then Inc(Used);
+        var IsNamed: Boolean:= IsUsed(Consts[At]) or NamedInText(Consts[At]);
+        if IsNamed then Inc(Used);
+        if Both and IsNamed and (PrefixOf(Consts[At].Name) = Prefix) then Exit(True);
         Inc(At, Step);
       end;
     end;
@@ -605,6 +612,17 @@ var
     end;
   end;
 
+  { 2.18: taken over from a C header and kept as it is there: a constant in capitals of a unit that links object files (DSTATE_READY),
+    and the second name of a C structure (SHITEMID = _SHITEMID, POINT = tagPOINT). }
+  function IsCopyOfCHeader(const ASym: TSymbol): Boolean;
+  begin
+    if not SameText(ASym.Section, SECTION_IMPL) then Exit(False);
+    if KindOf[ASym.Id] = 'const' then
+      Exit(ASym.Name.Contains('_') and (ASym.Name = UpperCase(ASym.Name)) and (LinkedObjects(ASym) <> ''));
+    var Target: string:= ASym.Signature.Substring(ASym.Signature.LastIndexOf('=') + 1).Trim([' ', ';']);
+    Result:= (KindOf[ASym.Id] = 'type') and MatchText(Target, ['_' + ASym.Name, 'tag' + ASym.Name, '_tag' + ASym.Name]);
+  end;
+
   { One finding for a table of constants, types or routines, else one for each. AWhole: the message names all of them. }
   procedure ReportTable(const ATable: TList<TSymbol>; const AWhat: string; AWhole: Boolean = True);
   begin
@@ -670,7 +688,7 @@ begin
     for var U in AStore.FindSymbolsByKind(KIND_UNIT, False, MaxInt) do UnitIds.AddOrSetValue(U.Id, True);
     for var K in BOTH_KINDS do
     begin
-      AddCandidates(K, SECTION_INTF);
+      if AInterfaceToo then AddCandidates(K, SECTION_INTF);
       AddCandidates(K, SECTION_IMPL);
     end;
     for var K in IMPL_KINDS do AddCandidates(K, SECTION_IMPL);
@@ -703,7 +721,7 @@ begin
           TlbOf.Add(C.FileId, IsTlb);
         end;
         if IsTlb then Continue; { v161 FP-SCOPE: generated COM contract }
-        if IsForTheLinker(C) or IsDeprecated(C) or IsOfUsedFamily(C, True) then Continue;
+        if IsForTheLinker(C) or IsDeprecated(C) or IsCopyOfCHeader(C) or IsOfUsedFamily(C, True) then Continue;
         { an interface symbol of a shared unit may be used by a sibling project }
         if SameText(C.Section, SECTION_INTF) then
         begin

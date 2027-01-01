@@ -122,7 +122,8 @@ begin
     var Db1: string:= Fx.P('P1.sqlite');
     var Db2: string:= Fx.P('P2.sqlite');
     var Manifest: string:= Fx.P('drag-lint.json');
-    Fx.Put('drag-lint.json', TT5.L(['{', '  "settings": { "defaultPlatform": "Win64" },', '  "indexes": {', '    "outDir": "' + Fx.Work.Replace('\', '\\') + '",', '    "sections": [',
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint.json', TT5.L(['{', '  "params": { "unused-global": { "sections": "all" } },', '  "settings": { "defaultPlatform": "Win64" },', '  "indexes": {', '    "outDir": "' + Fx.Work.Replace('\', '\\') + '",', '    "sections": [',
       '      { "name": "P1", "include": ["' + Fx.P('P1').Replace('\', '\\') + '"] },', '      { "name": "P2", "include": ["' + Fx.P('P2').Replace('\', '\\') + '"] }', '    ]', '  }', '}']));
     Chk('I1', TT5.Code(Fx, ['index', '--project', Fx.P('P1\P1.dproj'), '--db', Db1, '--quiet']) = 0);
     Chk('I2', TT5.Code(Fx, ['index', '--project', Fx.P('P2\P2.dproj'), '--db', Db2, '--quiet']) = 0);

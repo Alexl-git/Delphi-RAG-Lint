@@ -84,7 +84,19 @@ inside the `except` part of another `try`. A handler that only sets a field stay
 - a constant of the implementation whose neighbours have the same prefix and are partly used: the list is kept whole. The same holds for a routine taken over from a C
   header: an `external` one or a macro in capitals, with an underscore in its name. An import that is left over among used ones is not found any more.
 
+- a constant in capitals with an underscore in the implementation of a unit that links object files, and the second name of a C structure
+  (`SHITEMID = _SHITEMID`): both are taken over from the C header. In a list with one prefix and values one after the other one used neighbour is enough.
+
 `--fix` leaves the one finding for a table alone: a person decides what is left over.
+
+By default only the implementation part of a unit is judged (2.18): no other unit can see its names, so an unused one is left over. The interface part of a
+library is meant for programs that the index does not hold. For a program of which the index has all the source, switch it on:
+
+```json
+{ "params": { "unused-global": { "sections": "all" } } }
+```
+
+`sections` takes `implementation` (default) or `all`. A `dl:ok unused-global` marker on a name of the interface part has nothing to do while that part is off; `lint-all` names it among the markers without a finding.
 
 ## What cyclomatic-complexity counts (2.18)
 Against the limit (30) a group counts as one decision. A group is the one-statement arms of one `case`, or of one `if` / `else if` chain.

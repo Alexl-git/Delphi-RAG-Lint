@@ -1,7 +1,6 @@
 ---
 rule: uses-global-census
 scope: project
-also: unused-global
 ---
 
 # uses-global-census

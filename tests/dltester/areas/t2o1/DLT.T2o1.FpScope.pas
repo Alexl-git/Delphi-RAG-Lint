@@ -94,6 +94,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2ofpscope');
   try
+    { the names stand in the interface part (2.18) }
+    Fx.Put('drag-lint-lint.json', '{"params":{"unused-global":{"sections":"all"}}}');
     // a  param-name-prefix: a digit after the prefix
     PutFix(Fx, 1, 'uPnp.pas');
     var N: TArray<Integer>:= LinesOf(TTwinKit.Lint(Fx, ['lint', Fx.P('uPnp.pas'), '--rule', 'param-name-prefix']), 'param-name-prefix');

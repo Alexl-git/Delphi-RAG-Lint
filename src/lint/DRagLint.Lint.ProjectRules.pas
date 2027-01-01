@@ -6048,7 +6048,7 @@ begin
     Lap('unused-enum-value');
     { unused-global (1.40 lane unusedg): unit-level const / var / type nothing names; one refs read per file. }
     if DueOpt(UNUSED_GLOBAL_RULE) then
-      for var Ug in CollectUnusedGlobal(AStore, Shared) do Findings.Add(Ug);
+      for var Ug in CollectUnusedGlobal(AStore, Shared, OptedIn(UNUSED_GLOBAL_ALL_SECTIONS)) do Findings.Add(Ug);
     Lap('unused-global');
     { lookup-source-filtered (1.62 lane LOOKUP-LINT, spec 4.1): OFF by default, OptedIn-gated -- it opens the field repository and resolves every lookup field. }
     if DueOpt(LOOKUP_SOURCE_FILTERED_RULE) then
