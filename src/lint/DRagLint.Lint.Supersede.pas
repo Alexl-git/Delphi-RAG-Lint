@@ -28,6 +28,7 @@ implementation
 uses
   System.Generics.Collections,
   System.RegularExpressions,
+  DRagLint.Core.DelphiName,
   DRagLint.Lint.RuleCatalog;
 
 const
@@ -38,7 +39,7 @@ const
 { The number that APattern finds in a message, 0 without one. }
 function MoreIn(const AMessage, APattern: string): Integer;
 begin
-  var Found: TMatch:= TRegEx.Match(AMessage, APattern);
+  var Found: TMatch:= TNameRegEx.Match(AMessage, APattern);
   Result:= if Found.Success then StrToInt(Found.Groups[1].Value) else 0;
 end;
 
