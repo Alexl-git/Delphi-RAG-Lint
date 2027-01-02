@@ -81,7 +81,7 @@ type
     function ShownBy(const pEnd: TTextEnd; out pShown: TTextEnd): Boolean;
     function IsForDevelopers(const pClass: string): Boolean;
     function NumberOf(const pEnd: TTextEnd): Integer;
-    procedure AddNumber(const pName: string; pEnd: Integer);
+    procedure AddNumbers(const pName: string; const pEnds: TArray<Integer>);
     function EndsToSecret: TArray<Boolean>;
     procedure FollowDoubts(const pWhy: string);
   public
@@ -602,7 +602,7 @@ begin
 end;
 
 { A second way from a name to the same end says nothing new. A name nobody can place means hundreds of names, and each gets all of its ends. }
-procedure TTextWays.AddNumber(const pName: string; pEnd: Integer);
+procedure TTextWays.AddNumbers(const pName: string; const pEnds: TArray<Integer>);
 const
   NUMBER_BITS = 32;
 var
@@ -614,19 +614,19 @@ begin
     Name:= FNameNumbers.Count;
     FNameNumbers.Add(pName, Name);
   end;
-  if not FPairs.TryAdd(Int64(Name) shl NUMBER_BITS or pEnd, True) then
-    Exit;
   if not FWays.TryGetValue(pName, Ends) then
   begin
     Ends:= TList<Integer>.Create;
     FWays.Add(pName, Ends);
   end;
-  Ends.Add(pEnd);
+  for var One in pEnds do
+    if FPairs.TryAdd(Int64(Name) shl NUMBER_BITS or One, True) then
+      Ends.Add(One);
 end;
 
 procedure TTextWays.Add(const pName: string; const pEnd: TTextEnd);
 begin
-  AddNumber(pName, NumberOf(pEnd));
+  AddNumbers(pName, [NumberOf(pEnd)]);
 end;
 
 procedure TTextWays.AddClass(const pClass, pParent: string);
@@ -747,9 +747,13 @@ begin
     for var I:= 0 to High(OldEnds) do
       NewNumbers[I]:= NumberOf(OldEnds[I].Renamed(pFind));
     for var Way in Old do
+    begin
+      var Ends:= Way.Value.ToArray;
+      for var I:= 0 to High(Ends) do
+        Ends[I]:= NewNumbers[Ends[I]];
       for var Name in pFind(Way.Key) do
-        for var One in Way.Value do
-          AddNumber(Name, NewNumbers[One]);
+        AddNumbers(Name, Ends);
+    end;
   finally
     Old.Free;
   end;
