@@ -11,6 +11,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **What is not certain is named at the end of the answer, never left out in silence**: an entry of a string list, an object whose class is not known, a default value, a resourcestring.
   More than four such words of one file share a line.
 - **Equal member names of two classes are no longer mixed.** `One.Note` that a message shows and `Two.Note` that is a file name are told apart by the class.
+- **A translation stays after a rename, also of a text that stands at many places.** `Cancel` on a renamed form, in a renamed class or routine keeps its translation; so far it was only offered.
+  A table exported before the rename still fits.
+- **The items of `TTreeView` and `TListView` are in the table**, for all versions of Delphi. So far the list was only named, and the exit code was 2.
+- **FireMonkey forms (`.fmx`) are read**, also the ones for one device (`uMain.iPhone.fmx`).
+- **Texts in `{$IFDEF}` branches of other builds are in the table**, marked `not in this build`. Their translations no longer count as gone.
+- **`form-check --language de` shows the forms with their translations** and which captions no longer fit.
 - A field whose only use is a message no longer counts as "place on the screen not known".
 
 ## v2.19.0 -- unreleased

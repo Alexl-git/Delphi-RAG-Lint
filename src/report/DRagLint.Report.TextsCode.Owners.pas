@@ -62,7 +62,7 @@ type
     constructor Create;
     /// <summary>Frees what was noted.</summary>
     destructor Destroy; override;
-    /// <summary>Adds a file.</summary>
+    /// <summary>Adds a file, or takes the one of this number again.</summary>
     /// <param name="pFile">Its number.</param>
     /// <param name="pUnit">The name of the unit.</param>
     /// <param name="pIsOpen">See TFileNames.IsOpen.</param>
@@ -229,6 +229,8 @@ end;
 
 function TTextNames.AddFile(pFile: Integer; const pUnit: string; pIsOpen: Boolean): TFileNames;
 begin
+  if FFiles.TryGetValue(pFile, Result) then
+    Exit; { the unit once more, with the branches of another build }
   Result:= TFileNames.Create(pIsOpen);
   FFiles.Add(pFile, Result);
   AddNumber(FUnits, LowerCase(pUnit), pFile);

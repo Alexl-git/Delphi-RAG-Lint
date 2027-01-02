@@ -11,7 +11,8 @@ uses
 
 /// <summary>The texts written in the code: resourcestring, const, literal.</summary>
 /// <returns>A source for the .pas, .dpr, .dpk and .inc files of the input.</returns>
-/// <remarks>Reads through TAstParseCache: with its preprocessor on, only the branches this build compiles; it releases the trees it does not
+/// <remarks>Reads through TAstParseCache. With its preprocessor on, a text in a branch this build does not compile is marked as no text, and it
+/// comes after the others of its unit; it releases the trees it does not
 /// need any more. Not thread-safe. A text put together with variables is one row with {1}, {2} for them; the note names them.</remarks>
 function CodeTextSource: ITextSource;
 
@@ -27,6 +28,8 @@ uses
   DRagLint.Core.NameRegEx,
   TreeSitter,
   DRagLint.Diagnostics.ParseCache,
+  DRagLint.LSP.SyntaxTree,
+  DRagLint.Report.TextsBranches,
   DRagLint.V154.SqlText,
   DRagLint.V210.Ast,
   DRagLint.Report.TextsCode.Classes,
@@ -53,6 +56,7 @@ const
   RESULT_NAME = 'result';
   EMPTY_TEXT = '''''';
   NO_ITEM = 0;
+  OTHER_BUILD = 'not in this build';
 
 type
   { One text at its place. }
@@ -66,6 +70,7 @@ type
     IsDoubt: Boolean; { it stands where a password can stand }
     Loose: TArray<string>; { the lists it is put into }
     Parts: TArray<string>; { the names it is joined with }
+    IsOther: Boolean; { this build does not compile it }
     EndsSentence: Boolean; { it goes on with a sentence that stands in a constant }
     StartByte: Cardinal;
   end;
@@ -163,13 +168,15 @@ type
     procedure DeclareParameter(const pName, pType: string; pPosition: Integer; pComesBack: Boolean);
     procedure ReadDefault(const pNode: TTSNode; const pName: string; pPosition: Integer);
   public
-    constructor Create(const pPath: string; pNumber: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+    { pVersion: 0 = as this build compiles it, else the version of OtherBranches }
+    constructor Create(const pPath: string; pNumber, pVersion: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
     destructor Destroy; override;
-    procedure Run;
+    procedure Run(const pSrc: TBytes; const pRoot: TTSNode);
   end;
 
   TCodeTextSource = class(TInterfacedObject, ITextSource)
   strict private
+    procedure ReadFile(const pPath: string; pNumber: Integer; const pFound: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
     procedure Finish(var pFound: TFoundText; pWays: TTextWays);
   public
     procedure Collect(const pInput: TTextInput; const pTexts: TTextList);
@@ -199,9 +206,12 @@ end;
 
 { ---------- TCodeFile ---------- }
 
-constructor TCodeFile.Create(const pPath: string; pNumber: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+constructor TCodeFile.Create(const pPath: string; pNumber, pVersion: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+const
+  MOST_ROUTINES = 1000000; { the locals of two versions are not the same ones }
 begin
   inherited Create;
+  FRoutines:= pVersion * MOST_ROUTINES;
   FPath:= pPath;
   FUnit:= ChangeFileExt(ExtractFileName(pPath), '');
   FNumber:= pNumber;
@@ -1267,14 +1277,11 @@ begin
     ReadChildren(pNode);
 end;
 
-procedure TCodeFile.Run;
+procedure TCodeFile.Run(const pSrc: TBytes; const pRoot: TTSNode);
 begin
-  var Parsed:= TAstParseCache.Get(FPath);
-  if not Assigned(Parsed.Tree) then
-    Exit;
-  FSrc:= Parsed.Src;
-  NoteFile(Parsed.Tree.RootNode);
-  Read(Parsed.Tree.RootNode, TTextEnd.Unknown);
+  FSrc:= pSrc;
+  NoteFile(pRoot);
+  Read(pRoot, TTextEnd.Unknown);
 end;
 
 { ---------- the reasons of a text without a known end ---------- }
@@ -1482,7 +1489,7 @@ procedure TCodeTextSource.Finish(var pFound: TFoundText; pWays: TTextWays);
 begin
   var Goal:= GoalOf(pFound, pWays);
   var Reason:= if IsSecretWord(pFound, Goal, pWays) then SECRET_REASON else ReasonOf(pFound, Goal);
-  pFound.Row.NoText:= Reason;
+  pFound.Row.NoText:= if (Reason = '') and pFound.IsOther then OTHER_BUILD else Reason;
   if Reason <> SECRET_REASON then
     pFound.Row.Doubt:= DoubtOf(pFound, Goal, pWays);
   if Reason <> '' then
@@ -1493,32 +1500,81 @@ begin
     AddNote('shown as: ' + Goal.Why);
 end;
 
+{ The unit as this build compiles it, then the texts of the branches it leaves out: their keys come last. }
+procedure TCodeTextSource.ReadFile(const pPath: string; pNumber: Integer; const pFound: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+var
+  InFile, Others: TList<TFoundText>;
+
+  procedure ReadVersion(pVersion: Integer; const pSrc: TBytes; const pRoot: TTSNode);
+  begin
+    InFile.Clear;
+    var CodeFile:= TCodeFile.Create(pPath, pNumber, pVersion, InFile, pWays, pNames);
+    try
+      CodeFile.Run(pSrc, pRoot);
+    finally
+      CodeFile.Free;
+    end;
+  end;
+
+  procedure AddSorted(const pTexts: TList<TFoundText>);
+  begin
+    pTexts.Sort;
+    NumberTexts(pTexts);
+    pFound.AddRange(pTexts);
+  end;
+
+begin
+  var ByPlace:= TComparer<TFoundText>.Construct(
+    function(const pLeft, pRight: TFoundText): Integer
+    begin
+      Result:= if pLeft.StartByte < pRight.StartByte then -1 else if pLeft.StartByte > pRight.StartByte then 1 else 0;
+    end);
+  InFile:= TList<TFoundText>.Create(ByPlace);
+  Others:= TList<TFoundText>.Create(ByPlace);
+  var Places:= TDictionary<Cardinal, Boolean>.Create;
+  try
+    var Parsed:= TAstParseCache.Get(pPath);
+    if not Assigned(Parsed.Tree) then
+      Exit;
+    ReadVersion(0, Parsed.Src, Parsed.Tree.RootNode);
+    AddSorted(InFile);
+    var Versions:= OtherBranches(Parsed.RawSrc, Parsed.Src);
+    for var I:= 0 to High(Versions) do
+    begin
+      var Tree:= ParseDelphiUtf8(Versions[I]);
+      try
+        ReadVersion(I + 1, Versions[I], Tree.RootNode);
+      finally
+        Tree.Free;
+      end;
+      for var One in InFile do
+        if (Parsed.RawSrc[One.StartByte] <> Parsed.Src[One.StartByte]) and Places.TryAdd(One.StartByte, True) then
+        begin
+          var Other:= One;
+          Other.IsOther:= True;
+          Others.Add(Other);
+        end;
+    end;
+    AddSorted(Others);
+  finally
+    Places.Free;
+    Others.Free;
+    InFile.Free;
+  end;
+end;
+
 procedure TCodeTextSource.Collect(const pInput: TTextInput; const pTexts: TTextList);
 begin
   var Ways:= TTextWays.Create;
   var Names:= TTextNames.Create;
   var Found:= TList<TFoundText>.Create;
-  var InFile:= TList<TFoundText>.Create(TComparer<TFoundText>.Construct(
-    function(const pLeft, pRight: TFoundText): Integer
-    begin
-      Result:= if pLeft.StartByte < pRight.StartByte then -1 else if pLeft.StartByte > pRight.StartByte then 1 else 0;
-    end));
   try
     for var I:= 0 to High(pInput.Files) do
     begin
       if not MatchText(ExtractFileExt(pInput.Files[I]), ['.pas', '.dpr', '.dpk', '.inc']) then
         Continue;
-      InFile.Clear;
-      var CodeFile:= TCodeFile.Create(pInput.Files[I], I, InFile, Ways, Names);
-      try
-        CodeFile.Run;
-      finally
-        CodeFile.Free;
-      end;
+      ReadFile(pInput.Files[I], I, Found, Ways, Names);
       TAstParseCache.ClearAbove;
-      InFile.Sort;
-      NumberTexts(InFile);
-      Found.AddRange(InFile);
     end;
     var WhatIsMeant: TFindNames:=
       function(const pName: string): TArray<string>
@@ -1543,7 +1599,6 @@ begin
       pTexts.Add(One.Row);
     end;
   finally
-    InFile.Free;
     Found.Free;
     Names.Free;
     Ways.Free;

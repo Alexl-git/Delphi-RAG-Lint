@@ -47,8 +47,9 @@ type
     /// <returns>True = a source, the project, the repository or the translations.</returns>
     function Owns(const pPath: string): Boolean;
     /// <summary>Reads the kept translations and all texts, and compares them.</summary>
+    /// <param name="pOnlyForms">Not the code and the repository, which takes long: their translations then count as gone.</param>
     /// <exception cref="ETranslationStore">The translations are damaged.</exception>
-    procedure Read;
+    procedure Read(pOnlyForms: Boolean = False);
     /// <summary>The texts of today.</summary>
     property Texts: TTextList read FTexts;
     /// <summary>Paths are shown relative to it.</summary>
@@ -111,6 +112,36 @@ begin
   end;
 end;
 
+{ The FireMonkey forms of the units: uMain.fmx, and uMain.iPhone.fmx for one device. }
+function FireMonkeyForms(const pFiles: TArray<string>): TArray<string>;
+const
+  EXTENSION = '.fmx';
+begin
+  Result:= nil;
+  var Units:= TDictionary<string, Boolean>.Create;
+  var Folders:= TDictionary<string, Boolean>.Create;
+  try
+    for var Path in pFiles do
+      if SameText(ExtractFileExt(Path), '.pas') then
+      begin
+        Units.AddOrSetValue(LowerCase(ChangeFileExt(Path, '')), True);
+        Folders.AddOrSetValue(LowerCase(ExtractFileDir(Path)), True);
+      end;
+    for var Folder in Folders.Keys do
+      if DirectoryExists(Folder) then
+        for var Form in TDirectory.GetFiles(Folder, '*' + EXTENSION) do
+        begin
+          var Name:= LowerCase(ChangeFileExt(Form, ''));
+          if Units.ContainsKey(Name) or Units.ContainsKey(ChangeFileExt(Name, '')) then
+            Result:= Result + [Form];
+        end;
+  finally
+    Folders.Free;
+    Units.Free;
+  end;
+  TArray.Sort<string>(Result);
+end;
+
 function ProgramProblem(const pAsked: TTextProgram): string;
 begin
   Result:= '';
@@ -148,7 +179,8 @@ begin
   FInput.Project:= pAsked.Project;
   FInput.BaseDir:= if pAsked.Project <> '' then ExtractFileDir(pAsked.Project) else pAsked.Root;
   FInput.RepoFile:= pAsked.Repo;
-  FInput.Files:= OneEach(FontSourceFiles(pAsked.Project, pAsked.Root));
+  var Files:= OneEach(FontSourceFiles(pAsked.Project, pAsked.Root));
+  FInput.Files:= Files + FireMonkeyForms(Files);
   if pAsked.Language <> '' then
     FKept:= TextFileStore(TPath.Combine(TPath.Combine(FInput.BaseDir, REPO_FOLDER_NAME),
       Format('%s.%s%s', [TPath.GetFileNameWithoutExtension(pAsked.Project), pAsked.Language, LANGUAGE_EXTENSION])), pAsked.Language);
@@ -176,14 +208,18 @@ begin
       Result.UnreadUnits:= Result.UnreadUnits + [TPath.GetFileNameWithoutExtension(Path)];
 end;
 
-procedure TTextRun.Read;
+procedure TTextRun.Read(pOnlyForms: Boolean);
 begin
   if Assigned(FKept) then
     FKnown:= FKept.Load;
-  { a text in a branch this build does not compile is not shown }
-  TAstParseCache.SetPreprocess(True, ResolveIndexProfile(FAsked.Project, '', ''));
-  for var Source in [FormTextSource, CodeTextSource, RepoTextSource] do
-    Source.Collect(FInput, FTexts);
+  FormTextSource.Collect(FInput, FTexts);
+  if not pOnlyForms then
+  begin
+    { a text in a branch this build does not compile is not shown }
+    TAstParseCache.SetPreprocess(True, ResolveIndexProfile(FAsked.Project, '', ''));
+    for var Source in [CodeTextSource, RepoTextSource] do
+      Source.Collect(FInput, FTexts);
+  end;
   if Assigned(FKept) then
     FMatches:= MatchTexts(FTexts.Items.ToArray, FKnown, Scope);
 end;

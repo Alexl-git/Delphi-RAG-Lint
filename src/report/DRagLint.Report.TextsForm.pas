@@ -10,10 +10,10 @@ interface
 uses
   DRagLint.Report.Texts;
 
-/// <summary>The texts of the .dfm files, text or binary.</summary>
+/// <summary>The texts of the .dfm and .fmx files, text or binary.</summary>
 /// <returns>A new source.</returns>
 /// <remarks>A form that was not read, or not to its end, is named with TSourceFile.Report, and so is a list of a tree view or list view
-/// that the form stores in binary: its texts are not in the table.</remarks>
+/// whose binary value is damaged or of an unknown version: its texts are not in the table.</remarks>
 function FormTextSource: ITextSource;
 
 /// <summary>Why the text of a property probably is none for the user.</summary>
@@ -32,6 +32,7 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Encoding,
   DRagLint.Parser.SecretMask,
+  DRagLint.Report.FormItems,
   DRagLint.Report.FormSource,
   DRagLint.Report.FormTree,
   DRagLint.Report.TextsSecret;
@@ -57,6 +58,7 @@ type
     FPaths: TArray<string>;      { of each row of the form: Columns[FieldName=QTY].Title.Caption }
     FNoName: TArray<Boolean>;    { an item on the way has nothing that names it }
     FItemNos: TArray<Integer>;
+    FLines: TArray<string>;      { of the text form; read when a tree view or list view is there }
     FFound: TList<TFoundText>;
     FByKey: TDictionary<string, string>;
     FPlaces: TDictionary<string, Integer>; { the texts without a name so far, by the key up to its hash }
@@ -67,6 +69,7 @@ type
     function PlaceOf(pObject: Integer): string;
     procedure AddText(pRow: Integer; const pText, pNoText: string; pInList: Boolean);
     procedure AddList(pRow: Integer);
+    procedure AddItems(pRow: Integer);
     procedure ReadTexts;
     function Values(pList: Integer): TArray<Integer>;
   public
@@ -103,20 +106,20 @@ const
   { what names an item of a collection, the best first }
   ITEM_NAMES: array[0..5] of string = ('Name', 'FieldName', 'DataBinding.FieldName', 'ItemName', 'ParamName', 'Value');
   { properties that hold a text for the user whatever it looks like: Caption, AlternateCaption, SimpleText .. }
-  TEXT_ENDINGS: array[0..12] of string = ('Caption', 'Hint', 'Text', 'Title', 'DisplayLabel', 'Lines', 'Memo', 'Items', 'Description', 'Prompt', 'NullString',
-    'DisplayName', 'Categories');
+  TEXT_ENDINGS: array[0..14] of string = ('Caption', 'Hint', 'Text', 'Title', 'DisplayLabel', 'Lines', 'Memo', 'Items', 'Description', 'Prompt', 'NullString',
+    'DisplayName', 'Categories', 'Header', 'ItemData.Detail');
   { properties that hold a name of the database }
   DATA_ENDINGS: array[0..15] of string = ('Field', 'Fields', 'FieldName', 'FieldNames', 'TableName', 'IndexName', 'IndexDefs', 'DatabaseName', 'ProcName',
     'ParamName', 'GeneratorName', 'ProcedureName', 'Origin', 'LookupResultField', 'AliasName', 'SessionName');
   FORMAT_PROPS: array[0..7] of string = ('DisplayFormat', 'EditFormat', 'EditMask', 'Format', 'FormatStr', 'Mask', 'DateFormat', 'TimeFormat');
   { properties that are settings of the program }
-  SETTING_PROPS: array[0..42] of string = ('Name', 'SkinName', 'StyleName', 'NativeStyle', 'Version', 'UserName', 'DriverName', 'DriverID', 'HelpKeyword',
-    'HelpFile', 'HelpContext', 'FileName', 'InitialDir', 'DefaultExt', 'Params', 'Category', 'ToolbarName', 'OldName', 'ItemName', 'ProgID', 'ServerName',
+  SETTING_PROPS: array[0..44] of string = ('Name', 'SkinName', 'StyleName', 'NativeStyle', 'Version', 'UserName', 'DriverName', 'DriverID', 'HelpKeyword',
+    'HelpFile', 'HelpContext', 'FileName', 'InitialDir', 'DefaultExt', 'Params', 'Category', 'StyleLookup', 'DesignerDeviceName', 'ToolbarName', 'OldName', 'ItemName', 'ProgID', 'ServerName',
     'Host', 'RegistryPath', 'IniFileName', 'IniSection', 'Section', 'StorageName', 'ImageName', 'Provider', 'ProviderName', 'LibraryName', 'VendorLib', 'BuildNumber',
     'ServiceName', 'LoadedState', 'PasswordChar', 'ColorSchemeName', 'ImageClass', 'Keywords', 'TraceName', 'LogName', 'PreviewDialogStyle', 'Pattern');
   { what a control stores for a choice, not what it shows }
   VALUE_PROPS: array[0..5] of string = ('Value', 'ValueChecked', 'ValueUnchecked', 'ValueGrayed', 'EditValue', 'DefaultExpression');
-  CODE_PROPS: array[0..3] of string = ('ScriptText', 'Script', 'ScriptLanguage', 'Expression');
+  CODE_PROPS: array[0..5] of string = ('ScriptText', 'Script', 'ScriptLanguage', 'Expression', 'ControlExpression', 'SourceExpression');
 
 { ---------- is it a text? ---------- }
 
@@ -141,7 +144,7 @@ end;
 function PropReason(const pProp: string): string;
 begin
   var Name:= LastName(pProp);
-  if EndsText('Font.Name', pProp) or EndsText('FontName', pProp) then
+  if EndsText('Font.Name', pProp) or EndsText('FontName', pProp) or EndsText('Font.Family', pProp) or EndsText('Font.Families', pProp) then
     Result:= 'font'
   else if ContainsText(pProp, 'SQL') then
     Result:= 'SQL'
@@ -356,6 +359,23 @@ begin
     AddText(pRow, string.Join(sLineBreak, Lines), Reason, False);
 end;
 
+{ The items of a tree view or list view, one row each. }
+procedure TFormTexts.AddItems(pRow: Integer);
+begin
+  if FLines = nil then
+    FLines:= TEncoding.UTF8.GetString(TFormSource.Read(FForm.Path).Bytes).Split([#10]);
+  var Texts: TArray<string>;
+  if not ReadItemTexts(FForm.Rows[pRow].Name, BinaryValue(FLines, FForm.Rows[pRow].StartLine), Texts) then
+    TSourceFile.Report(FForm.Path, Format('only partly read: line %d, the items of %s are damaged or of an unknown version and not in the table',
+      [FForm.Rows[pRow].StartLine, PlaceOf(FForm.Rows[pRow].ObjectOrdinal)]));
+  FPaths[pRow]:= FPaths[pRow].Substring(0, FPaths[pRow].LastIndexOf('.')); { Items.NodeData, later perhaps another name }
+  for var Text in Texts do
+  begin
+    Inc(FItemNos[pRow]);
+    AddText(pRow, Text, FormNoText('', FPaths[pRow], Text), True);
+  end;
+end;
+
 procedure TFormTexts.ReadTexts;
 begin
   for var I:= 0 to High(FForm.Rows) do
@@ -367,9 +387,8 @@ begin
       AddList(I)
     else if (Row.ValueKind = KIND_STRING) and ((Row.Parent < 0) or (FForm.Rows[Row.Parent].ValueKind = KIND_ITEM)) then
       AddText(I, Row.ValueText, if IsSecretRow(I) then SECRET_REASON else FormNoText(if Row.Parent < 0 then FForm.Objects[Row.ObjectOrdinal].Name else '', FPaths[I], Row.ValueText), False)
-    else if (Row.ValueKind = KIND_BINARY) and MatchText(Row.Name, ['Items.NodeData', 'Items.ItemData', 'Items.Data']) then
-      TSourceFile.Report(FForm.Path, Format('only partly read: line %d, the texts of %s are stored in binary and are not in the table',
-        [Row.StartLine, PlaceOf(Row.ObjectOrdinal)]));
+    else if (Row.ValueKind = KIND_BINARY) and HoldsItems(Row.Name) then
+      AddItems(I);
   end;
 end;
 

@@ -63,6 +63,7 @@ uses
   Winapi.ActiveX,
   Winapi.CommCtrl,
   Winapi.Windows,
+  DRagLint.Report.FormItems,
   DRagLint.Report.FormSource;
 
 const
@@ -246,30 +247,13 @@ end;
 { The bytes of a value in braces. }
 function TFormImages.BytesOf(const pProp: TVisualProp): TBytes;
 begin
-  Result:= nil;
   var Lines: TArray<string>;
   if not FFiles.TryGetValue(pProp.Path, Lines) then
   begin
     Lines:= TSourcePage.ByteText(TFormSource.Read(pProp.Path).Bytes).Split([#10]);
     FFiles.Add(pProp.Path, Lines);
   end;
-  var Digits:= TStringBuilder.Create;
-  try
-    for var I:= pProp.Line - 1 to High(Lines) do
-    begin
-      var Line:= Lines[I];
-      if I = pProp.Line - 1 then
-        Line:= Line.Substring(Line.IndexOf('{') + 1);
-      Digits.Append(Line.Replace('}', '').Trim);
-      if Line.Contains('}') then
-        Break;
-    end;
-    SetLength(Result, Digits.Length div 2);
-    if (Result <> nil) and (HexToBin(PChar(Digits.ToString), 0, Result, 0, Length(Result)) <> Length(Result)) then
-      Result:= nil;
-  finally
-    Digits.Free;
-  end;
+  Result:= BinaryValue(Lines, pProp.Line);
 end;
 
 function ListOf(const pForm: TVisualForm; const pObj: TVisualObject; out pIndex: Integer): TVisualObject;

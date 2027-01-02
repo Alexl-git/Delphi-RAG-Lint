@@ -39,7 +39,7 @@ check-texts: 412 valid, 1 renamed, 9 new, 1 outdated, 0 offered, 3 gone, 0 not s
 | gone | the text is not in the program. It stays in the file until `import-texts --remove-gone` |
 | not seen | this run could not look: no `--repo`, or a file was not read to its end |
 
-A text in a branch that this build does not compile (`{$IFDEF}`) counts as gone. Look at the list before you use `--remove-gone`.
+A text in a branch that this build does not compile (`{$IFDEF}`) is not gone. It needs no translation either: `export-texts` marks it `not in this build`.
 
 ## Exit codes
 
