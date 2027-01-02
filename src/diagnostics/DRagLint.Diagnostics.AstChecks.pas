@@ -1050,7 +1050,7 @@ type
       /// </remarks>
       class function CheckCyclomaticComplexity(const AFile: string; AMaxComplexity: Integer): TArray<TLintFinding>; overload;
       /// <summary>v(ADP2 T3): the McCabe cyclomatic complexity of one routine body --
-      /// 1 + the count of decision-point nodes (if/ifElse/while/for/repeat/kAnd/kOr/
+      /// 1 + the count of decision-point nodes (if/ifElse/while/for/foreach/repeat/kAnd/kOr/
       /// caseCase) anywhere under ABody, not recursing into a nested defProc (a
       /// local routine is counted separately, on its own). Extracted from
       /// CheckCyclomaticComplexity so the cyclomatic-complexity LINT RULE and the
@@ -13158,7 +13158,7 @@ end; // function
 // rule (via TAstChecker.CyclomaticOf below) and the Auto-Document Complexity
 // fact (DRagLint.Doc.SymbolFacts) use the exact same formula and can never
 // diverge on what one routine's complexity is. Recursively counts
-// decision-point nodes -- if/ifElse/exprIf/while/for/repeat/kAnd/kOr/caseCase --
+// decision-point nodes -- if/ifElse/exprIf/while/for/foreach (for..in, since 2.20)/repeat/kAnd/kOr/caseCase --
 // under N, stopping at (not descending into) a nested defProc: a local
 // routine is counted separately, the next time it is visited on its own.
 // Node kinds verified against the grammar by
@@ -13174,7 +13174,7 @@ begin
   if N.IsNull then Exit;
   if N.NodeType = 'defProc' then Exit; { nested routine counted separately }
   K:= N.NodeType;
-  if MatchStr(K, ['if', 'ifElse', 'exprIf', 'while', 'for', 'repeat', 'kAnd', 'kOr', 'caseCase']) then
+  if MatchStr(K, ['if', 'ifElse', 'exprIf', 'while', 'for', 'foreach', 'repeat', 'kAnd', 'kOr', 'caseCase']) then
     Inc(Result);
   for I:= 0 to N.ChildCount - 1 do Result:= Result + CyclomaticCountDecisions(N.Child(I));
 end;

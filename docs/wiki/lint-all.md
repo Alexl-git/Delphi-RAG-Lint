@@ -104,6 +104,8 @@ Against the limit (30) a group counts as one decision. A group is the one-statem
 - In full: an arm with two statements, a nested `if`, a loop, a `with`, a `try`, an `if` expression, an `and` or `or`, or an anonymous method; every `and` and `or` of
   a condition; ifs that stand one after the other.
 - The message names both numbers when they differ: `82 (max 30; 42 when each group of one-statement arms counts once)`.
+- Since 2.20 `for X in Y do` is a decision, like `for`, `while` and `repeat`. The number of a routine with such a loop is higher than before, in the index too after the next
+  `index` run; a `dl:ok` marker stays valid and counts as re-measured (`review-marker-remeasured`).
 - The index keeps the full number. `metrics`, the charts, the line of the Structure form, the `Complexity:` line of `document` and the hash of a `dl:ok` marker use that one.
 
 ## Per-rule examples
