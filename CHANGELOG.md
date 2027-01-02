@@ -28,34 +28,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `flow` no longer says "the class of TfrmMain is only known at run time" for `TfrmMain.Create` of a form without a constructor of its own.
 - MCP tool `flow`: `from` is optional, `to` alone asks for what starts a routine.
 
-### Field repository
-- **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
-  once for each dataset. When neither dataset names one, the names of the fields decide: then no change is checked, and two datasets that
-  fit equally well are refused and named. The line `match` (`match` in `--json`) always says what the two share. The dialog has a field **Table**
-  beside each dataset and shows the match above the changes.
-- `--to-dataset` can be left out when one dataset of the target form fits.
-- A calculated field whose `OnCalcFields` is blocked or unchecked is unchecked too, with a note that names the change; before, the field was written
-  and stayed empty.
-- **`repo setup-like` and `repo read-dfm` take over event code with `with Sender as TFloatField do`** (every field class of `Data.DB`). Code with another
-  `with` still stays where it is.
-- `repo setup-like` also replaces the name of the dataset in event code when no grid is part of the run.
-- `repo setup-like` is much faster on large forms.
-- **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
-  change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
-- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
-  before it was written and did not compile.
-- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
-  before it was written and did not compile. This holds for `repo setup-like` and `repo gen-events`.
-- **`repo refresh-schema` keeps more types set by hand.** `VAR_TYPE` `Int64` for an `INTEGER` column, `double` with `AsFloat` for a `NUMERIC`, `TDateTime`
-  with `AsDateTime` for a `TIMESTAMP`, `string` or `TBytes` for a binary `BLOB` were set back at every refresh. They stay now while the column keeps its type,
-  and a line names each of them. A type that does not fit `FIELD_AS_TYPE` is set back as before. The generated Save takes these types: `TBytes` of a BLOB,
-  `TBcd` of a DOUBLE PRECISION and `TStringList` of a VARCHAR failed, and a number too large for the column is refused.
-- **`repo seed-fb --ddl` and `repo refresh-schema --ddl` read every clause of `ALTER TABLE T ADD A .., ADD B .., ADD CONSTRAINT ..`.** Only the first column
-  was stored, and with NOT NULL, default and key of the others, without a message. A clause that is no ADD is listed.
-- The DDL reader also reads `RECREATE TABLE`, `NCHAR VARYING(n)` (was a CHAR(1)), `BLOB(80, 1)` (was sub type 0), `BLOB SUB_TYPE -5`, `LONG FLOAT` and
-  `FLOAT(25)` to `FLOAT(53)` (a DOUBLE PRECISION in Firebird 4).
-- `repo update-orm` counts tables without a unit apart from what it skipped: `2 skipped, 46 without a file`; with `--json` `summary.missing_files`.
-
 ### Engine
 - **A rule that runs out of memory no longer costs the whole report** of `lint` and `lint-all`, which happened mostly with the 32-bit engine. The findings of the other rules are written, the report names the rule and the file (`rule-skipped-error`), and the exit code is 3, as for every command that ran out of memory.
 - **`index --workers` refuses a value that is no whole number from 1** with exit code 2; before, `0` and `many` meant one worker without a word. The same holds for `DRAGLINT_INDEX_WORKERS`.
@@ -74,6 +46,32 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Rules
 - `collapsible-if` (off by default) sees two ifs in the last arm of a `case` with an `else` too. This shape has no automatic repair.
+
+### Field repository
+- **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
+  once for each dataset. When neither dataset names one, the names of the fields decide: then no change is checked, and two datasets that
+  fit equally well are refused and named. The line `match` (`match` in `--json`) always says what the two share. The dialog has a field **Table**
+  beside each dataset and shows the match above the changes.
+- `--to-dataset` can be left out when one dataset of the target form fits.
+- A calculated field whose `OnCalcFields` is blocked or unchecked is unchecked too, with a note that names the change; before, the field was written
+  and stayed empty.
+- **`repo setup-like` and `repo read-dfm` take over event code with `with Sender as TFloatField do`** (every field class of `Data.DB`). Code with another
+  `with` still stays where it is.
+- `repo setup-like` also replaces the name of the dataset in event code when no grid is part of the run.
+- `repo setup-like` is much faster on large forms.
+- **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
+  change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
+- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
+  before it was written and did not compile. This holds for `repo setup-like` and `repo gen-events`.
+- **`repo refresh-schema` keeps more types set by hand.** `VAR_TYPE` `Int64` for an `INTEGER` column, `double` with `AsFloat` for a `NUMERIC`, `TDateTime`
+  with `AsDateTime` for a `TIMESTAMP`, `string` or `TBytes` for a binary `BLOB` were set back at every refresh. They stay now while the column keeps its type,
+  and a line names each of them. A type that does not fit `FIELD_AS_TYPE` is set back as before. The generated Save takes these types: `TBytes` of a BLOB,
+  `TBcd` of a DOUBLE PRECISION and `TStringList` of a VARCHAR failed, and a number too large for the column is refused.
+- **`repo seed-fb --ddl` and `repo refresh-schema --ddl` read every clause of `ALTER TABLE T ADD A .., ADD B .., ADD CONSTRAINT ..`.** Only the first column
+  was stored, and with NOT NULL, default and key of the others, without a message. A clause that is no ADD is listed.
+- The DDL reader also reads `RECREATE TABLE`, `NCHAR VARYING(n)` (was a CHAR(1)), `BLOB(80, 1)` (was sub type 0), `BLOB SUB_TYPE -5`, `LONG FLOAT` and
+  `FLOAT(25)` to `FLOAT(53)` (a DOUBLE PRECISION in Firebird 4).
+- `repo update-orm` counts tables without a unit apart from what it skipped: `2 skipped, 46 without a file`; with `--json` `summary.missing_files`.
 
 ## v2.19.0 -- 2027-01-01
 
