@@ -24709,7 +24709,7 @@ begin
     end;
     for var Path: string in Paths do
     begin
-      var FileId: Int64:= FindFileIdByPath(Path);
+      var FileId: Int64:= FindFileIdByPath(Path);  // dl:ok query-in-loop@9871 -- ENGINE320: one prepared lookup for each file with a compiler finding that lost its file in a rebuild (a few); it tries both directions of the slashes
       if FileId <= 0 then Continue; { a unit outside this index }
       ExecWide(FConn, 'UPDATE compiler_findings SET file_id = ? WHERE file_id IS NULL AND raw_path = ?', [FileId, Path]);
       Inc(Result);

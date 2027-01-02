@@ -20,6 +20,7 @@ type
     function Open: TFDConnection;
     function Count(const pSql: string): Integer;
     procedure Execute(const pSql: array of string);
+    function Locked: Boolean;
     function Words: TArray<string>;
     procedure CheckOldOnes(const pWhen: string);
   public
@@ -143,10 +144,20 @@ begin
   Assert.AreEqual(3, Count(STAMPED), 'two units and the program');
 end;
 
+function TDLTV320FindingsTest.Locked: Boolean;
+begin
+  Result:= False;
+  try
+    Execute(['BEGIN IMMEDIATE', 'ROLLBACK']);
+  except
+    on Exception do Result:= True; { the engine writes }
+  end;
+end;
+
 procedure TDLTV320FindingsTest.KilledRun_KeepsTheOldOnes;
 begin
   { 3000 rows joined four times: the first insert does not come to its end }
-  Execute(['CREATE TABLE many (n INTEGER)',
+  Execute(['CREATE TABLE many (n INTEGER PRIMARY KEY)',
     'WITH RECURSIVE c(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM c WHERE n < 3000) INSERT INTO many SELECT n FROM c',
     Format(ON_INSERT, ['', 'SELECT count(*) FROM many a, many b, many c, many d WHERE a.n + b.n + c.n + d.n < 0'])]);
   var Run: TDLAsyncProcess:= TDLAsyncProcess.Start(TT3.Exe, Words, FWork);
@@ -155,12 +166,7 @@ begin
     while Run.Running and (Held < HELD_FOR) and (Run.ElapsedMs < START_MS) do
     begin
       Sleep(POLL_MS);
-      try
-        Execute(['BEGIN IMMEDIATE', 'ROLLBACK']);
-        Held:= 0;
-      except
-        on Exception do Inc(Held); { locked: the engine writes }
-      end;
+      Held:= if Locked then Held + 1 else 0;
     end;
     Assert.IsTrue(Run.Running and (Held = HELD_FOR), 'the run was not met inside its write: ' + Run.StdOutSoFar + Run.StdErrSoFar);
     Run.Kill;
