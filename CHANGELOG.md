@@ -82,8 +82,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `form-realign`: a cut text in a label or panel docked to an edge takes the room from the control that fills the rest, and a control with `alCustom` counts as free when its parent has no `OnAlignPosition`.
 - `form-realign`: `DesignSize` of a form or panel goes along when its size changes.
 
-## v2.20.0 -- unreleased
-
 ### Rules: fewer wrong findings
 - **`unused-enum-value` is right in 36 of 40 findings read at random, before in 20.** An enum with a name that two units have is now told apart by the unit, and a use by number
   of one of them that fits both counts for both. `array [TSize]` with a space counts as a use like `array[TSize]`. Types named as in a C header (`SYM_TYPE`, `cairo_status_t`)
