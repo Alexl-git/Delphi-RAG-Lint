@@ -88,6 +88,7 @@ uses
   , System.StrUtils
   , System.IOUtils
   , DRagLint.Core.Encoding
+  , DRagLint.Core.DelphiName { IsDelphiName }
   , System.Generics.Collections
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.DeclBody
@@ -148,7 +149,7 @@ begin
     for var Row: TDfmPropertyRow in AStore.GetDfmProperties(AStore.FindFileIdByPath(FormPath)) do
     begin
       var Name: string:= LowerCase(Trim(Row.ValueText));
-      if not IsValidIdent(Name) or MatchText(Copy(Row.Name, LastDelimiter('.', Row.Name) + 1, MaxInt), SHOWN) then Continue;
+      if not IsDelphiName(Name) or MatchText(Copy(Row.Name, LastDelimiter('.', Row.Name) + 1, MaxInt), SHOWN) then Continue;
       if not Result.ContainsKey(Name) then Result.Add(Name, TList<string>.Create);
       if not Result[Name].Contains(FormPath) then Result[Name].Add(FormPath);
     end;

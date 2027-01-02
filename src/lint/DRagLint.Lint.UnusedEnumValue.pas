@@ -99,7 +99,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Core.Encoding
