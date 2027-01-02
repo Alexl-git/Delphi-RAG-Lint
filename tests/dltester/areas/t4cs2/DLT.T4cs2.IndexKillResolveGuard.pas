@@ -269,8 +269,12 @@ begin
     FRec.Add(ID_K5C, SameAsClean(C), 'edges=' + IntToStr(EdgeCount(Fx, C.Db)));
 
     // K6: every unit edited, killed in the walk after a batch committed
+    // 2.20: a unit that calls another file's routine is read again after a stop (its facts wait for the whole walk), so a
+    // unit that waits for nothing shows that the batch before the kill was kept
     C:= NewFixture(Fx, 'k6');
+    TFile.WriteAllText(TPath.Combine(C.Src, 'KillUnit0.pas'), 'unit KillUnit0;'#13#10#13#10'interface'#13#10#13#10'const'#13#10'  ZERO = 0;'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10, TEncoding.ASCII);
     PlainIndex(C, []);
+    EditUnit(C, 0);
     for var I: Integer:= 1 to UNIT_COUNT do
       EditUnit(C, I);
     FRec.Add(ID_K6A, IndexAndKill(C, RX_PARSED, CALLED_UNITS_AFTER_BATCH, FILE_DELAY_ENV), '');

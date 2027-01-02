@@ -57,3 +57,22 @@
 	.form-beside-its-unit-stays
 	.run-names-the-copies
 	.translated-form-stays
+@TDLTV320indexStopResumeTest.V320indexStopResumeCheck
+	.asked-to-stop-in-the-walk
+	.control-a-changed-fact-is-seen
+	.control-the-sources-hold-facts-of-other-files
+	.deleted-unit-killed-before-the-links
+	.edited-files-killed-at-dispatch
+	.edited-files-killed-at-facts-marks
+	.edited-files-killed-at-stage-ancestry
+	.edited-files-killed-at-stage-calls
+	.edited-files-killed-at-stage-facts-inherited
+	.edited-files-killed-at-stage-helpers
+	.edited-files-killed-at-stage-prop-types
+	.edited-files-killed-at-stage-search
+	.edited-files-killed-at-stage-uses-targets
+	.include-in-a-new-context-killed-before-its-parse
+	.killed-in-the-walk-folder-then-in-the-facts-pass-then-in-the-calls-pass
+	.killed-in-the-walk-project
+	.sources-changed-and-deleted-after-the-stop
+	.stopped-under-an-older-engine

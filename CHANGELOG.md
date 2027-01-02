@@ -13,10 +13,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A library holds a form once when it lies there twice with the same name and the same content (Delphi ships many under
   `source` and under `lib`); the one beside its unit stays. A translated form stays too. The run names the number left out.
 - An index made by an earlier version is named as old by every query and read again in full by the next index run.
+- **An index run that was stopped and started again ends with the same content as one that ran through.** Before, the files stored ahead of the stop kept incomplete facts about their routines without a word: which inherited
+  fields a routine reads and writes, whether it touches the user interface, and sometimes "has no side effect" for a routine that has one. Now the index marks such files, and the next run reads them once more. The
+  same holds for a stop between the steps at the end of a run (the type of an inherited `property Caption;`, calls after a unit was deleted) and between a unit and an include it reads under another define.
+  An index that was stopped under 2.19 or earlier is right after the renewal by this version. With an earlier version only `index --rebuild` that runs to its end repairs it.
 
 ### Library index
 - **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The folder of the compiled units holds copies of many forms that the source folders hold too; such a copy is counted here but left out of the index (see above).
 - **Renew the library indexes after the update**, once for each platform (`index --all --only Library --platform win32`, likewise `win64`). It is the same single index renewal that 2.20 asks for; no extra one is needed.
+- **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The folder of the compiled units holds copies of many forms that the source folders hold too; such a copy is counted here but left out of the index (see above).
 
 ### Chains over timers, messages and events
 - **`flow --to <routine>` without `--from` prints what starts a routine**, backward over calls, timers, window messages and events, up to the click, the timer or the
@@ -41,6 +46,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
   and no longer for the other, and the check by the compiler tries only one. Such a body is left alone now. 2.19.0 has this fault; it concerns only users of that setting.
 - **`repo write-dfm` no longer offers a field for deletion that the unit names through a name such as `ÄFELD`** (`const ÄFELD = 'QTY'`, `ÄTab['QTY']`). A constant or an indexed name that
   begins with a letter outside ASCII was not seen.
+- `shared-unit --add-project` takes the path of a project file and writes the name of the project: `./App.dproj` gives `App`. Up to 2.19 the path went into the marker, and `lint-all` never
+  found that project. Markers with such a path are read as the name: nothing to do for them. The 2.19.0 section below praises the Windows path in the marker. That was wrong.
+- **The repair of `missing-begin-end` no longer puts its `end` into one branch of a conditional block** (setting `bodies: all`). For a body such as
+  `{$IFDEF CPUX64}AsmPause;{$ELSE}asm pause; end;{$ENDIF}` on one line, `begin` stood in front of the block and `end` in its first branch: the unit compiled for one platform
+  and no longer for the other, and the check by the compiler tries only one. Such a body is left alone now. 2.19.0 has this fault; it concerns only users of that setting. 2.19.0 has this fault; it concerns only users of that setting.
 - `shared-unit --add-project` takes the path of a project file and writes the name of the project: `./App.dproj` gives `App`. Up to 2.19 the path went into the marker, and `lint-all` never
   found that project. Markers with such a path are read as the name: nothing to do for them. The 2.19.0 section below praises the Windows path in the marker. That was wrong.
 
