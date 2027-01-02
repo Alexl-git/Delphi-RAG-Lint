@@ -122,7 +122,7 @@ begin
   try
     lReg.Load(TPath.Combine(ExtractFilePath(ParamStr(0)), 'fixtures\mini'));
     lE := lReg.Entries;
-    Check('Model.LoadMini.count', Length(lE) = 4, IntToStr(Length(lE)));  // dl:ok magic-literal@84a8 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+    Check('Model.LoadMini.count', Length(lE) = 4, IntToStr(Length(lE)));
     if Length(lE) = 4 then  // dl:ok magic-literal@e223 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
     begin
       Check('Model.LoadMini.ordinal',
@@ -258,7 +258,7 @@ begin
   Check('Output.CheckWritesNothing',
     (ReadBytesText(TPath.Combine(lDir, 'old.txt')) = 'a'#13#10'b'#13#10) and not TFile.Exists(TPath.Combine(lDir, 'new.txt'))  // dl:ok boolean-expression-complexity@267c -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare
     and TFile.Exists(TPath.Combine(lDir, 'stale.txt')) and (Length(lR.Written) = 0) and (Length(lR.Removed) = 0)
-    and (Length(lR.Changed) = 3), IntToStr(Length(lR.Changed)));  // dl:ok magic-literal@ac69 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+    and (Length(lR.Changed) = 3), IntToStr(Length(lR.Changed)));
   Check('Output.CheckDiffHead', (Length(lR.Changed) > 0) and (Pos('first difference at line 2', lR.Changed[0]) > 0)
     and (Pos('-b', lR.Changed[0]) > 0) and (Pos('+c', lR.Changed[0]) > 0), lR.Changed[0]);
 end;
@@ -483,7 +483,7 @@ var
   lFmt: TSiteFormat;
 begin
   lFmt := LoadSiteFormat(pRepo);
-  Check('SiteFormat.Load', (lFmt.Root = 'WWW\help\dl') and (lFmt.Product = 'DL') and (Length(lFmt.FrontMatterKeys) = 9)  // dl:ok boolean-expression-complexity@1cd4, magic-literal@1cd4 -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare; test expectation: the literal is the asserted value
+  Check('SiteFormat.Load', (lFmt.Root = 'WWW\help\dl') and (lFmt.Product = 'DL') and (Length(lFmt.FrontMatterKeys) = 9)  // dl:ok boolean-expression-complexity@1cd4 -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare
     and (lFmt.FenceDefaultLang = 'text') and (lFmt.ImageDir = 'features/img') and (lFmt.UndocumentedSource = 'tests\dltester\parity\docs-sync-exemptions.tsv')
     and (lFmt.MicroniteIndex <> lFmt.MicroniteWhatsNew) and (Pos('https://www.htrmicronite.com', lFmt.MicroniteIndex) > 0)
     and (Pos('https://www.htrmicronite.com', lFmt.MicroniteWhatsNew) > 0) and SiteIncludes(lFmt, 'shipped', 'both')
@@ -686,7 +686,7 @@ begin
     for lId in lIds do
       if (Occurrences(lIndex, '](features/' + lId + '.md)') <> 1) or not TFile.Exists(TPath.Combine(lOutA, 'features\' + lId + '.md')) then
         Inc(lBad);
-    Check('Site.IndexLinksEveryIncludedLeafOnce', (lBad = 0) and (Occurrences(lIndex, '](features/') = 5), lIndex);  // dl:ok magic-literal@3076 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+    Check('Site.IndexLinksEveryIncludedLeafOnce', (lBad = 0) and (Occurrences(lIndex, '](features/') = 5), lIndex);
     Check('Site.IndexGroupsTablesPipeEscaped', (Pos('## IDE group', lIndex) < Pos('## Search group', lIndex)) and (Pos('Empty group', lIndex) = 0)
       and (Pos('| Feature | What it does | Since |', lIndex) > 0) and (Pos('| [Find callers](features/find-callers.md) | Finds callers \| of a name | 0.86.0-alpha |', lIndex) > 0)
       and (Pos('| [Ask](features/ask.md) |', lIndex) < Pos('| [Find callers]', lIndex)), lIndex);
@@ -707,7 +707,7 @@ begin
       lArr := nil;
       if lVal is TJSONArray then
         lArr := TJSONArray(lVal);
-      Check('Site.IndexJsonIsArrayOfFive', (lArr <> nil) and (lArr.Count = 5), lJson);  // dl:ok magic-literal@acd3 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+      Check('Site.IndexJsonIsArrayOfFive', (lArr <> nil) and (lArr.Count = 5), lJson);
       if (lArr <> nil) and (lArr.Count = 5) then  // dl:ok magic-literal@e23b -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
       begin
         lOrders := TArray<string>.Create('10001', '10002', '20001', '20002', '20003');
@@ -772,7 +772,7 @@ begin
         lSame := False;
     end;
     lRes := BuildFixture(SiteDir, lOutA, False, lHelp);
-    Check('Site.TwoBuildsByteIdentical', lSame and (Length(lFiles) > 8) and (Length(lRes.Written) = 0) and (Length(lRes.Changed) = 0), IntToStr(Length(lFiles)));  // dl:ok magic-literal@9994 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+    Check('Site.TwoBuildsByteIdentical', lSame and (Length(lFiles) > 8) and (Length(lRes.Written) = 0) and (Length(lRes.Changed) = 0), IntToStr(Length(lFiles)));
     lRes := BuildFixture(SiteDir, lOutA, True, lHelp);
     Check('Site.CheckModeCleanAfterBuild', Length(lRes.Changed) = 0);
 
@@ -1008,7 +1008,7 @@ begin
     lW.PutBinary('img/p.png', ParamStr(0));
     lBad := CheckLinks(lW);
     lJoined := string.Join('|', lBad);
-    Check('Site.CheckLinksRules', (Length(lBad) = 7) and (Pos('a.md: link "missing.md"', lJoined) > 0) and (Pos('"http://x.org/a" -- external link is not https', lJoined) > 0)  // dl:ok boolean-expression-complexity@6791, magic-literal@6791 -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare; test expectation: the literal is the asserted value
+    Check('Site.CheckLinksRules', (Length(lBad) = 7) and (Pos('a.md: link "missing.md"', lJoined) > 0) and (Pos('"http://x.org/a" -- external link is not https', lJoined) > 0)  // dl:ok boolean-expression-complexity@6791 -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare
       and (Pos('"file:///c:/x.md" -- local path', lJoined) > 0) and (Pos('"C:\x\y.md" -- local path', lJoined) > 0)
       and (Pos('"sub\b.md" -- local path', lJoined) > 0) and (Pos('"../x.md" -- leaves the site', lJoined) > 0)
       and (Pos('nope', lJoined) = 0) and (Pos('sub/c.md: link "b.md" -- target file does not exist', lJoined) > 0), lJoined);
@@ -1313,7 +1313,7 @@ begin
   try
     lSurf := (lE.GetValue('surfaces') as TJSONArray).Items[0] as TJSONObject;
     Check('Import.FillsOnlyMissing',
-      (lSurf.GetValue<string>('usage') = 'keep me') and not lU and (lF = 5) and (lP = 0)  // dl:ok boolean-expression-complexity@181b, magic-literal@181b -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare; test expectation: the literal is the asserted value
+      (lSurf.GetValue<string>('usage') = 'keep me') and not lU and (lF = 5) and (lP = 0)  // dl:ok boolean-expression-complexity@181b -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare
       and ((lE.GetValue('pitfalls') as TJSONArray).Count = 1) and (ImportFlagNames(lE) = '--name --context --resolved --db --json '),
       lE.ToJSON);
   finally
@@ -1883,8 +1883,8 @@ begin
   if TFile.Exists(lCli) then
   begin
     lDead := DeadRelativeLinks(ReadBytesText(lCli), TPath.Combine(lGold, 'features\generated'), lChecked);
-    Check('Wiki.CliReferenceLinksResolveInRepo', (lChecked > 100) and (Length(lDead) = 0),  // dl:ok magic-literal@8726 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
-      IntToStr(lChecked) + ' checked; dead: ' + string.Join(' | ', Copy(lDead, 0, 5)));  // dl:ok magic-literal@4e78 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+    Check('Wiki.CliReferenceLinksResolveInRepo', (lChecked > 100) and (Length(lDead) = 0),
+      IntToStr(lChecked) + ' checked; dead: ' + string.Join(' | ', Copy(lDead, 0, 5)));
   end;
 end;
 procedure TestCompareOutputTreesPositiveControl;
@@ -2516,8 +2516,8 @@ begin
   Writeln('INFO live harvest of the frozen repo (Delphi): ', KindCounts(lMine));
   lPsLines := TFile.ReadAllLines(lFile, TEncoding.ASCII);
   CompareFindingSets(lPsLines, lMine, lMissing, lExtra);
-  Check('Live.HarvestEqualsGolden', (lMsg = '') and (Length(lPsLines) > 100) and (Length(lMissing) = 0) and (Length(lExtra) = 0),  // dl:ok magic-literal@c059 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
-    lMsg + ' missing: ' + string.Join(' | ', Copy(lMissing, 0, 8)) + ' // extra: ' + string.Join(' | ', Copy(lExtra, 0, 8)));  // dl:ok magic-literal@8005 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+  Check('Live.HarvestEqualsGolden', (lMsg = '') and (Length(lPsLines) > 100) and (Length(lMissing) = 0) and (Length(lExtra) = 0),
+    lMsg + ' missing: ' + string.Join(' | ', Copy(lMissing, 0, 8)) + ' // extra: ' + string.Join(' | ', Copy(lExtra, 0, 8)));
   lSkip := PluginIndexSkipReason(pRepo);
   if lSkip <> '' then
     SkipTest('Live.HarvestEveryKindNonEmpty', lSkip)
@@ -2644,8 +2644,8 @@ end;
 
 procedure TestExclusionCountPositiveControl;
 begin
-  Check('Check.ExclusionCountGuardCatchesMismatch', not ExclusionCountOk(15, 14) and not ExclusionCountOk(0, -1)  // dl:ok magic-literal@7ebc -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
-    and not ExclusionCountOk(3, -1) and ExclusionCountOk(15, 15) and ExclusionCountOk(0, 0));  // dl:ok magic-literal@ac8b -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+  Check('Check.ExclusionCountGuardCatchesMismatch', not ExclusionCountOk(15, 14) and not ExclusionCountOk(0, -1)
+    and not ExclusionCountOk(3, -1) and ExclusionCountOk(15, 15) and ExclusionCountOk(0, 0));
 end;
 
 { Live MCP tools that no non-planned entry under pRepo\features\entries registers
@@ -2733,7 +2733,7 @@ begin
     and ExclusionCountOk(lDropped, pMcpExpected) and ExclusionCountOk(lNested, pNestedExpected) and lNewDOk
     and ExclusionCountOk(lProse, pProseExpected) and ((pDocsExpected < 0) or ExclusionCountOk(lDocs, pDocsExpected))
     and (Length(lMissing) = 0) and (Length(lExtra) = 0) and (Length(lNMissing) = 0) and (Length(lNExtra) = 0),
-    lMsg + ' missing: ' + string.Join(' | ', Copy(lMissing, 0, 5)) + ' // extra: ' + string.Join(' | ', Copy(lExtra, 0, 5))  // dl:ok magic-literal@51d8 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+    lMsg + ' missing: ' + string.Join(' | ', Copy(lMissing, 0, 5)) + ' // extra: ' + string.Join(' | ', Copy(lExtra, 0, 5))
     + ' // notes missing: ' + string.Join(' | ', lNMissing) + ' // notes extra: ' + string.Join(' | ', lNExtra));
 end;
 
@@ -3027,7 +3027,7 @@ begin
   lJoined := Copy(lJoined, Length('  Writeln(''') + 1, Length(lJoined) - Length('  Writeln(''') - Length(''');'#10)).Replace('''''', '''');
   Check('HelpChunk.RoundTrip', lJoined = lLine, 'concatenated chunks must equal the input');
   for lI := 0 to High(lParts) - 1 do
-    Check('HelpChunk.BreakAfterSpace' + IntToStr(lI), lParts[lI].EndsWith(' '), 'chunk ' + IntToStr(lI) + ' ends mid-token: ...' + Copy(lParts[lI], Length(lParts[lI]) - 12, 13));  // dl:ok magic-literal@9b04 -- REVIEWED 2026-11-04 int3: test expectation: the chunking loop bound and literal limits are the asserted values
+    Check('HelpChunk.BreakAfterSpace' + IntToStr(lI), lParts[lI].EndsWith(' '), 'chunk ' + IntToStr(lI) + ' ends mid-token: ...' + Copy(lParts[lI], Length(lParts[lI]) - 12, 13));
   Check('HelpChunk.ShortLineSingleLiteral', not WriteLnStatement('--short --line').Contains(#10'    '), 'a short line stays one literal');
 end;
 procedure TestHelpText(const pRepo: string);
@@ -4156,7 +4156,7 @@ begin
       lVer := TJSONObject(lVal).GetValue('verified');
       lHash := Prop(lVer, 'surfaceHash');
       Check('Verify.RecordsHashAndBuild', (Prop(lVer, 'date') = '2026-10-19') and (Prop(lVer, 'by') = 'tester')
-        and (Prop(lVer, 'build') = '9.9.9-test') and (Length(lHash) = 64) and TRegEx.IsMatch(lHash, '^[0-9a-f]{64}$'), lHash);  // dl:ok magic-literal@a37b -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+        and (Prop(lVer, 'build') = '9.9.9-test') and (Length(lHash) = 64) and TRegEx.IsMatch(lHash, '^[0-9a-f]{64}$'), lHash);
     finally
       lVal.Free;
     end;
@@ -4813,7 +4813,7 @@ var
   lA: TArray<string>;
 begin
   lA := SplitCommandLine('featuregen.exe update --set "intro=He said \"hi\" there." --id x');
-  Check('Args.BackslashQuoteIsALiteralQuote', (Length(lA) = 6) and (lA[3] = 'intro=He said "hi" there.'), string.Join('|', lA));  // dl:ok magic-literal@bc07 -- REVIEWED 2026-10-26: test expectation: the word count and index are the asserted values
+  Check('Args.BackslashQuoteIsALiteralQuote', (Length(lA) = 6) and (lA[3] = 'intro=He said "hi" there.'), string.Join('|', lA));
   lA := SplitSetArgs(['intro=A x;;y z ;; summary=B']);
   Check('Args.SetSplitsOnlyBeforeAField', (Length(lA) = 2) and (lA[0] = 'intro=A x;;y z') and (lA[1] = 'summary=B'), string.Join('|', lA));
   lA := SplitSetArgs(['related=["a","b"] ;; homeOrder=3']);
@@ -4831,7 +4831,7 @@ begin
   Check('RegexCache.OptionsArePartOfTheKey', CachedRegEx('abc', [roIgnoreCase]).IsMatch('ABC')
     and not CachedRegEx('abc').IsMatch('ABC'), 'roIgnoreCase and [] shared one compiled pattern');
   Check('RegexCache.ReuseOnANewSubject', (CachedRegEx('\s+').Replace('a  b', ' ') = 'a b')
-    and (CachedRegEx('\s+').Replace('c'#9'd', '-') = 'c-d') and (Length(CachedRegEx('\s+>\s+').Split('A > B > C')) = 3),  // dl:ok magic-literal@ad43 -- REVIEWED 2026-12-13: test expectation: three path segments
+    and (CachedRegEx('\s+').Replace('c'#9'd', '-') = 'c-d') and (Length(CachedRegEx('\s+>\s+').Split('A > B > C')) = 3),
     'a cached pattern answered for an earlier subject');
   lRaised := 0;
   for i := 1 to 2 do
