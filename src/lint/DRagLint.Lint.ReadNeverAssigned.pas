@@ -195,6 +195,9 @@ type
     function IsMade(const AClass: TSymbol): Boolean;
     function IsDeclared(const AName: string): Boolean;
     function IsTypeName(AFileId: Int64; const AName: string): Boolean;
+    function IsRecordByName(const ATypeText: string): Boolean;
+    function ConvertsByVar(const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
+    function ReadsByMethod(const ARec: TSymbol; const AName: string): Boolean;
     function RunsRecordCode(const ARef: TReference; const ASym: TSymbol): Boolean;
   public
     /// <summary>The field a container registration names: InjectField('FName').</summary>
@@ -874,52 +877,55 @@ begin
   Result:= FCalleeKnown[Key] = CALLEE_OTHER;
 end;
 
-{ 2.20: code of the record ASym holds runs on it without a method call in the source: F.Invoke, a property read through a method;
-  `Result := F` through `class operator Implicit(var A: TRec): IFoo`; a method on a member of a record without a name. A
-  generic type that no index declares and that is not called T.. or I.. (Event<T> of Spring4D) is a record by convention. }
+{ A generic type that no index declares and that is not called T.. or I..: Event<T> of Spring4D, a record by convention. }
+function TCollector.IsRecordByName(const ATypeText: string): Boolean;
+begin
+  var Leaf: string:= if ATypeText.Contains('<') then Trim(ATypeText.Split(['<'])[0]) else '';
+  Leaf:= Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
+  Result:= (Leaf <> '') and not TRegEx.IsMatch(Leaf, '^[TI][A-Z]') and not IsDeclared(Leaf);
+end;
+
+{ `class operator Implicit(var A: TRec): IFoo`: the conversion may fill the record it reads. }
+function TCollector.ConvertsByVar(const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
+begin
+  Result:= False;
+  for var Member: TSymbol in AIn.FindAllChildSymbols(ARec.Id) do
+    if MatchText(Member.Name, ['Implicit', 'Explicit']) then
+    begin
+      var Modes: TArray<Boolean>:= ParamModes(Member.Signature);
+      if (Modes <> nil) and Modes[0] then Exit(True);
+    end;
+end;
+
+{ AName is a property of the project's record ARec and its getter is a method. }
+function TCollector.ReadsByMethod(const ARec: TSymbol; const AName: string): Boolean;
+begin
+  var Prop: TSymbol:= FStore.FindChildSymbolByName(ARec.Id, AName);
+  if (Prop.Id <= 0) or (Prop.Kind <> skProperty) then Exit(False);
+  var Getter: TMatch:= TRegEx.Match(DeclTail(Prop), '\sread\s+(\w+)');
+  if not Getter.Success then Exit(False);
+  var Reader: TSymbol:= FStore.FindChildSymbolByName(ARec.Id, Getter.Groups[1].Value);
+  Result:= (Reader.Id > 0) and IsRoutineKind(Reader.Kind);
+end;
+
+{ 2.20: code of the record ASym holds runs on it without a method call in the source: a property read through a method (F.Invoke),
+  a conversion (`Result := F`), or a method on a member of a record without a name. }
 function TCollector.RunsRecordCode(const ARef: TReference; const ASym: TSymbol): Boolean;
 const
   NAMELESS = '^(packed\s+)?record\b';
 begin
-  Result:= False;
   var Src: TSrcText:= TextOf(ARef.FileId);
-  if Src = nil then Exit;
-  var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
-  if P = 0 then Exit;
-  var Behind: Integer:= SkipWsFwd(Src.Text, P + Length(ARef.NameText));
+  var P: Integer:= if Src = nil then 0 else Src.OffsetOf(ARef.StartLine, ARef.StartCol);
+  if P = 0 then Exit(False);
+  { what stands behind the name: .Member, .Member.Member, or something else }
+  var Chain: TMatch:= TRegEx.Match(Copy(Src.Text, P + Length(ARef.NameText), MAX_CHAIN), '^\s*\.\s*(\w+)(\s*\.\s*\w+)?');
   var TypeText: string:= Trim(ASym.Signature);
-  if TRegEx.IsMatch(TypeText, NAMELESS, [roIgnoreCase]) then
-    Exit(TRegEx.IsMatch(Copy(Src.Text, Behind, MAX_CHAIN), '^\.\s*\w+\s*\.\s*\w+'));
-  var Generic: Integer:= Pos('<', TypeText);
-  if Generic > 1 then
-  begin
-    var Leaf: string:= Trim(Copy(TypeText, 1, Generic - 1));
-    Leaf:= Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
-    if (Leaf <> '') and not TRegEx.IsMatch(Leaf, '^[TI][A-Z]') and not IsDeclared(Leaf) then Exit(True);
-  end;
+  if TRegEx.IsMatch(TypeText, NAMELESS, [roIgnoreCase]) then Exit(Chain.Success and (Chain.Groups.Count > 2));
+  if IsRecordByName(TypeText) then Exit(True);
   var Rec: TSymbol;
   var Holder: ISymbolStore;
-  if not RecordOf(TypeText, ASym.FileId, Rec, Holder) then Exit;
-  if (Behind > Length(Src.Text)) or (Src.Text[Behind] <> '.') then
-  begin
-    for var Member: TSymbol in Holder.FindAllChildSymbols(Rec.Id) do
-      if MatchText(Member.Name, ['Implicit', 'Explicit']) then
-      begin
-        var Modes: TArray<Boolean>:= ParamModes(Member.Signature);
-        if (Modes <> nil) and Modes[0] then Exit(True);
-      end;
-    Exit;
-  end;
-  if Holder <> FStore then Exit;
-  var First: Integer:= SkipWsFwd(Src.Text, Behind + 1);
-  var Past: Integer:= First;
-  while (Past <= Length(Src.Text)) and IsNameChar(Src.Text[Past]) do Inc(Past);
-  var Prop: TSymbol:= FStore.FindChildSymbolByName(Rec.Id, Copy(Src.Text, First, Past - First));
-  if (Prop.Id <= 0) or (Prop.Kind <> skProperty) then Exit;
-  var Getter: TMatch:= TRegEx.Match(DeclTail(Prop), '\sread\s+(\w+)');
-  if not Getter.Success then Exit;
-  var Reader: TSymbol:= FStore.FindChildSymbolByName(Rec.Id, Getter.Groups[1].Value);
-  Result:= (Reader.Id > 0) and IsRoutineKind(Reader.Kind);
+  if not RecordOf(TypeText, ASym.FileId, Rec, Holder) then Exit(False);
+  Result:= if Chain.Success then (Holder = FStore) and ReadsByMethod(Rec, Chain.Groups[1].Value) else ConvertsByVar(Rec, Holder);
 end;
 
 function TCollector.InjectedName(const ARef: TReference): string;

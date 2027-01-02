@@ -716,6 +716,13 @@ var
     end;
   end;
 
+  procedure VisitAll(const ACallers: TObjectDictionary<Int64, TList<Int64>>; ACallee: Int64);
+  begin
+    if Live or not ACallers.TryGetValue(ACallee, Callers) then Exit;
+    for var Caller: Int64 in Callers do
+      if Visit(ACallee, Caller) then Break;
+  end;
+
 begin
   if (ARoutine = 0) or not FHasProgram then Exit(True);
   var Known: TDictionary<Int64, Boolean>:= if ASure then FSureLive else FLive;
@@ -749,13 +756,10 @@ begin
         as the row was; the level's outcome does not depend on the order the pairs come in. }
       LoadCallIndex;
       for Target in Frontier do
-        for var ById: TObjectDictionary<Int64, TList<Int64>> in [FBoundCallers, FNamedById] do
-        begin
-          if Live then Break;
-          if ById.TryGetValue(Target, Callers) then
-            for Encl in Callers do
-              if Visit(Target, Encl) then Break;
-        end;
+      begin
+        VisitAll(FBoundCallers, Target);
+        VisitAll(FNamedById, Target);
+      end;
       var Named: TObjectDictionary<string, TList<Int64>>:= if ASure then FFormCallers else FNameCallers;
       for var Pair: TPair<string, TList<Int64>> in ByName do
       begin

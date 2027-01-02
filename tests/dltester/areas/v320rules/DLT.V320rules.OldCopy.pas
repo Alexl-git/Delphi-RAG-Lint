@@ -74,9 +74,9 @@ procedure TDLTV320OldCopyTest.Setup;
 begin
   FFx:= TC4Fx.Create('v320oldcopy');
   FUser:= TDLOwnUserFolder.Create(FFx.P('user'));
-  var Fields: string:= '';
-  for var I: Integer:= 1 to 61 do Fields:= Fields + Format('    F%d: Integer;'#10, [I]);
-  FFx.Put('src\UA.pas', 'unit UA;'#10'interface'#10'type'#10'  TBig = class'#10 + Fields + '  end;'#10'implementation'#10'end.'#10);
+  var Fields: TArray<string>:= nil;
+  for var I: Integer:= 1 to 61 do Fields:= Fields + [Format('    F%d: Integer;', [I])];
+  FFx.Put('src\UA.pas', 'unit UA;'#10'interface'#10'type'#10'  TBig = class'#10 + string.Join(#10, Fields) + #10'  end;'#10'implementation'#10'end.'#10);
   FDb:= FFx.P('src\_D-RAG\p.sqlite');
   FRuleFile:= FFx.P(RULE_FILE);
   ForceDirectories(ExtractFilePath(FRuleFile));
@@ -129,9 +129,9 @@ procedure TDLTV320OldCopyTest.SampleQuery_IsPinned(const pId, pDigest: string);
 begin
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(TDLPaths.Repo('rules\' + pId + '.dlrule.json')));
   try
-    var Query: string:= '';
-    for var Line: TJSONValue in Doc.GetValue<TJSONArray>('sql') do Query:= Query + ' ' + Line.Value;
-    Query:= string.Join(' ', Query.Split([' '], TStringSplitOptions.ExcludeEmpty));
+    var Lines: TArray<string>:= nil;
+    for var Line: TJSONValue in Doc.GetValue<TJSONArray>('sql') do Lines:= Lines + [Line.Value];
+    var Query: string:= string.Join(' ', string.Join(' ', Lines).Split([' '], TStringSplitOptions.ExcludeEmpty));
     Assert.AreEqual(pDigest, THashSHA2.GetHashString(Query), 'the query changed: add the digest of the one before to FORMER_QUERIES, then pin the new one here');
   finally
     Doc.Free;

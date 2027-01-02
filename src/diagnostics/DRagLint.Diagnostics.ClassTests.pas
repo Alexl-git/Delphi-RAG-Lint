@@ -32,7 +32,6 @@ type
     function ClassText(const ANode: TTSNode): string;
     function AsksClass(const AMember: TTSNode; const AMethod: string): Boolean;
     function SetName(const AAssign: TTSNode): string;
-    function ArgumentsOf(const ACall: TTSNode): TTSNode;
     function GetsClass(const ACall: TTSNode; const AClass: string): Boolean;
     function ModelOf(const AValue: TTSNode): string;
     function IsAskedFor(const AValue, ACast: TTSNode; const AClass: string; const AIsKindOf: TClassIsKindOf): Boolean;
@@ -228,7 +227,7 @@ begin
 end;
 
 { The argument list of a call, null for every other node. }
-function TClassTests.ArgumentsOf(const ACall: TTSNode): TTSNode;
+function ArgumentsOf(const ACall: TTSNode): TTSNode;
 begin
   Result:= if ACall.IsNull or (ACall.NodeType <> N_CALL) then Default(TTSNode) else ACall.ChildByField(F_ARGS);
 end;
