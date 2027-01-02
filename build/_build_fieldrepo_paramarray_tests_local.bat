@@ -1,6 +1,7 @@
 @echo off
 REM Build the FieldRepo.ParamArray console test runner (Win64) from THIS checkout.
 REM %1 = output dir (default %TEMP%\drag-lint-paramarray-tests); exe and dcu go there.
+call "%~dp0_worktemp.bat"
 set OUTDIR=%~1
 if "%OUTDIR%"=="" set OUTDIR=%TEMP%\drag-lint-paramarray-tests
 call "%~dp0rsvars64.bat"

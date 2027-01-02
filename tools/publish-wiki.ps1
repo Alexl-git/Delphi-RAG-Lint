@@ -29,7 +29,7 @@
 param(
   [string]$Repo    = 'https://github.com/Alexl-git/Delphi-RAG-Lint.wiki.git',
   [string]$Source  = "$PSScriptRoot\..\docs\wiki",
-  [string]$Work    = "$env:TEMP\draglint-wiki",
+  [string]$Work    = (Join-Path (& (Join-Path $PSScriptRoot 'lib\WorkTemp.ps1')) 'draglint-wiki'),
   [string]$Message = ''
 )
 

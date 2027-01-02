@@ -602,8 +602,8 @@ procedure TDLBattery.Prepare;
 var
   O: TDLBPrepareOptions;
 begin
-  if FOpt.SkipPrepare or (GetEnvironmentVariable('DRAGLINT_BATTERY_PREPARED') <> '') then Exit;
-  SetEnv('DRAGLINT_BATTERY_PREPARED', '1');
+  if FOpt.SkipPrepare or (GetEnvironmentVariable(PREPARED_ENV) <> '') then Exit;
+  SetEnv(PREPARED_ENV, '1');
   O:= Default(TDLBPrepareOptions);
   O.Repo:= FRepo;
   var P: TDLBPrepare:= TDLBPrepare.Create(O);
@@ -1107,7 +1107,7 @@ begin
     Exit(EXIT_GREEN);
   end;
   FLogDir:= FOpt.LogDir;
-  if FLogDir = '' then FLogDir:= TPath.Combine(TPath.GetTempPath, 'draglint_battery_' + FormatDateTime('yyyymmdd-hhnnss', Now));
+  if FLogDir = '' then FLogDir:= TPath.Combine(TPath.GetTempPath, DLT_LOG_PREFIX + FormatDateTime('yyyymmdd-hhnnss', Now));
   FLogDir:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(FLogDir));
   TDirectory.CreateDirectory(FLogDir);
   Say('  logs: ' + FLogDir);
@@ -1148,6 +1148,11 @@ begin
   end;
   FSw.Stop;
   Result:= Summarize;
+  if FOpt.LogDir = '' then
+  begin
+    TDLTemp.MarkKept(FLogDir, 'logs of a battery');
+    Say(Format('  the logs stay %d hours: a later run deletes them (--log-dir names a folder no run deletes)', [DLT_KEPT_HOURS]));
+  end;
 end;
 
 end.

@@ -77,7 +77,7 @@ try {
     exit 0
   }
 
-  $listFile = Join-Path $env:TEMP 'draglint-untrack.txt'
+  $listFile = Join-Path (& (Join-Path $PSScriptRoot 'lib\WorkTemp.ps1')) 'draglint-untrack.txt'
   [System.IO.File]::WriteAllLines($listFile, $hit)
   git rm --cached --quiet --pathspec-from-file=$listFile
   if ($LASTEXITCODE -ne 0) { throw "git rm --cached failed ($LASTEXITCODE)" }

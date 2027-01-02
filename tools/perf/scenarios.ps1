@@ -25,7 +25,7 @@ param(
   [Parameter(Mandatory)] [string]$Tag,
   [Parameter(Mandatory)] [string]$Project,
   [string]$Exe       = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe",
-  [string]$Out       = (Join-Path $env:TEMP 'drag-lint-perf'),
+  [string]$Out       = (Join-Path (& (Join-Path $PSScriptRoot '..\lib\WorkTemp.ps1')) 'drag-lint-perf'),
   [string]$BaseDb    = '',
   [string[]]$Scenarios = @('full', 'none', 'one', 'ten'),
   [string[]]$OneFile  = @(),

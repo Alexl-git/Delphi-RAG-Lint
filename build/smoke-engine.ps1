@@ -23,6 +23,7 @@ param(
   [int]    $TimeoutSec = 120
 )
 $ErrorActionPreference = 'Stop'
+$null = & (Join-Path $PSScriptRoot '..\tools\lib\WorkTemp.ps1') # TEMP is never the user temp folder
 $demo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\docs\examples\circular-uses-demo'))
 if ($WorkDir -eq '') { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ('dl-smoke-' + $PID + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8)) }
 foreach ($p in @($demo) + @($EngineDir | ForEach-Object { Join-Path $_ 'drag-lint.exe' })) {

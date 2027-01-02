@@ -134,6 +134,7 @@ begin
     else if A.Name = '--run' then pOpt.Run:= pOpt.Run + (if pOpt.Run = '' then '' else ',') + A.Value
     else if A.Name = '--exe' then pOpt.Exe:= A.Value
     else if A.Name = '--no-build' then pOpt.NoBuild:= True
+    else if A.Name = '--skip-prepare' then pOpt.SkipPrepare:= True
     else if A.Name = '--timeout-min' then pOpt.TimeoutMin:= A.IntValue
     else if A.Name = '--shard-jobs' then pOpt.ShardJobs:= A.IntValue
     else if A.Name = '--workers' then pOpt.Workers:= Max(1, A.IntValue)
@@ -334,6 +335,7 @@ begin
     '       DLBattery.exe run       run DLTester only: all shards, or one process with --include / --run',
     '         [--include a,b] [--run <unit.class.test>] [--exe <drag-lint.exe>] [--engine-mode exe|inproc] [--no-build] [--plan-only] [--quiet]',
     '         [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none] [--shard-jobs N] [--workers N] [--timeout-min M] [--tester DLTester1]',
+    '         [--skip-prepare]  with --categories, --include or --run: do not build the helper programs these tests start and that are missing',
     '         [--update-checks]  write tests\dltester\checks\<category>.txt, the names whose loss makes a run red',
     '         [--reds-file FILE]  the failed tests only, with their full text; without it a red run names the file it wrote below TEMP',
     '         [--checks-dir DIR]  the lists are in DIR   [--plan-file FILE]  which category runs in parts or alone (battery\shard-plan.tsv)',
@@ -342,7 +344,7 @@ begin
     '       DLBattery.exe stop      end the runs of this checkout with their testers and engines; no process and no temp folder is left',
     '         [--pid N]  one run, of whatever checkout   [--grace-sec N]  time a tester gets to end its test (20)   [--list]  name all runs, stop none',
     '       DLBattery.exe prepare   make the untracked artifacts the battery needs',
-    '         [--exe <drag-lint.exe>] [--force] [--skip-self-index] [--keep-deployed-exe] [--only calls,stub,switch,console,viewhost,glyph]',
+    '         [--exe <drag-lint.exe>] [--force] [--skip-self-index] [--keep-deployed-exe] [--only <step or file>,..: a wrong one lists them]',
     '       DLBattery.exe tiers     write tests\battery-tiers.tsv',
     '         [--add-missing] [--timings <results.csv>] [--slow-sec N] [--lintall-sec N] [--manifest <tsv>] [--overrides <tsv>]',
     '       DLBattery.exe gen-dproj rewrite the search path of DLTester1.dproj (index only)',

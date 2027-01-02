@@ -40,6 +40,7 @@ uses
   System.Classes,
   System.IOUtils,
   Winapi.Windows,
+  DLT.UnderLoad,
   DRagLint.Core.StallJudge,
   DragLint.Plugin.ProcRun;
 
@@ -96,13 +97,41 @@ begin
   end;
 end;
 
-procedure StartHidden(const pCommand: string; out pProcess: TProcessInformation);
+{ pInput: what the program reads, an inheritable handle; 0 = nothing. }
+procedure StartHidden(const pExe, pCommand: string; out pProcess: TProcessInformation; pInput: THandle = 0);
 begin
   var Startup: TStartupInfo:= Default(TStartupInfo);
   Startup.cb:= SizeOf(Startup);
+  if pInput <> 0 then
+  begin
+    Startup.dwFlags:= STARTF_USESTDHANDLES;
+    Startup.hStdInput:= pInput;
+  end;
   var Command: string:= pCommand;
   UniqueString(Command);
-  Win32Check(CreateProcess(nil, PChar(Command), nil, nil, False, CREATE_NO_WINDOW, nil, nil, Startup, pProcess));
+  Win32Check(CreateProcess(PChar(pExe), PChar(Command), nil, nil, pInput <> 0, CREATE_NO_WINDOW, nil, nil, Startup, pProcess));
+end;
+
+{ A pipe nobody writes to: who reads it sleeps until it is closed, however full the machine is. }
+procedure SilentPipe(out pRead, pWrite: THandle);
+begin
+  Win32Check(CreatePipe(pRead, pWrite, nil, 0));
+  Win32Check(SetHandleInformation(pRead, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT));
+end;
+
+{ WantsProcessor says the same ROW times in a row; a program that is still starting, on a full machine for seconds, is given the time. }
+function Settles(pProcessId: DWORD; pWants: Boolean): Boolean;
+const
+  ROW = 5;
+  SETTLE_MS = 20_000;
+  STEP_MS = 20;
+begin
+  Result:= TDLUnderLoad.WaitUntil('WantsProcessor',
+    function: Boolean
+    begin
+      Result:= True;
+      for var I: Integer:= 1 to ROW do Result:= Result and (WantsProcessor(pProcessId) = pWants);
+    end, SETTLE_MS, STEP_MS);
 end;
 
 procedure EndProcess(const pProcess: TProcessInformation);
@@ -121,16 +150,23 @@ end;
 procedure TDLTV312msgStarvedTest.WantsProcessor_TellsWorkFromSleep;
 var
   Work, Rest: TProcessInformation;
+  Input, Silent: THandle;
 begin
-  StartHidden(LoopOf(100000000), Work);
+  StartHidden(SysExe('cmd.exe'), LoopOf(100_000_000), Work);
   try
-    StartHidden(Format('"%s" -n 30 127.0.0.1', [SysExe('ping.exe')]), Rest);
+    SilentPipe(Input, Silent);
     try
-      Sleep(1000); { both are past their start }
-      Assert.IsTrue(WantsProcessor(Work.dwProcessId), 'a loop');
-      Assert.IsFalse(WantsProcessor(Rest.dwProcessId), 'a program between two pings');
+      StartHidden(SysExe('findstr.exe'), 'findstr.exe x', Rest, Input);
+      try
+        Assert.IsTrue(Settles(Work.dwProcessId, True), 'a loop');
+        Assert.IsTrue(Settles(Rest.dwProcessId, False), 'a program that waits for its input');
+        Assert.AreEqual<DWORD>(WAIT_TIMEOUT, WaitForSingleObject(Rest.hProcess, 0), 'premise: that program still runs');
+      finally
+        EndProcess(Rest);
+      end;
     finally
-      EndProcess(Rest);
+      CloseHandle(Input);
+      CloseHandle(Silent);
     end;
   finally
     EndProcess(Work);

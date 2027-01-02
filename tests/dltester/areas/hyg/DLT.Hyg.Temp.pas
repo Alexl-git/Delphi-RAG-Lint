@@ -52,6 +52,13 @@ type
     [Test] procedure DeleteTreeNeverFollowsAJunction;
     /// <summary>The root that holds the folder of a red test is not swept by a later run, however old it is. CONTROL: without a red test it is gone at once.</summary>
     [Test] procedure KeptRootIsNotSwept;
+    /// <summary>SweepKept deletes the folders of a red run that ended 48 hours ago, a run root and a work folder of DLBattery. CONTROL: a younger one, one without
+    /// the marker, one with the marker of a run that did not end, and one whose name is not the runner's own stay.</summary>
+    [Test] procedure OldRedFoldersAreDeleted;
+    /// <summary>SweepKept goes through no junction: not through the base, not through a run root, and not through one inside a folder it deletes.</summary>
+    [Test] procedure SweepKeptGoesThroughNoJunction;
+    /// <summary>A folder that cannot be deleted is named and raises nothing; the next sweep, after the file is free, deletes it, because the marker kept its time.</summary>
+    [Test] procedure SweepKeptNamesWhatItCannotDelete;
     /// <summary>A folder a test gives back: gone when the test ends green, still there when it ends red; the same for a fixture. Given back
     /// outside both, or from outside the run root, the caller deletes it himself.</summary>
     /// <param name="pFixture">True = in the fixture's own set-up and tear-down.</param>
@@ -130,6 +137,8 @@ const
   FAKE_PID = 4242;
   HIGH_PID = $7FFFFFF0;
   PID_STEP = 4; { Windows pids are multiples of 4 }
+  HOURS_PER_DAY = 24;
+  JUNCTION_MS = 30_000;
   RACE_THREADS = 16; { EnsureDirToleratesConcurrentCreate: threads per round }
   RACE_ROUNDS = 40;  { ... and rounds, each on a fresh nested folder }
 
@@ -323,9 +332,95 @@ begin
   Assert.IsFalse(TDirectory.Exists(Top), 'folder gone');
 end;
 
+{ A folder of a red run that ended so many hours ago. }
+function KeptFolder(const pBase, pName: string; pHoursAgo: Integer): string;
+begin
+  Result:= TPath.Combine(pBase, pName);
+  TDirectory.CreateDirectory(TPath.Combine(Result, 'work\TFix.Red'));
+  TFile.WriteAllText(TPath.Combine(Result, 'work\TFix.Red\evidence.txt'), 'x');
+  var Marker: string:= TPath.Combine(Result, DLT_KEPT_MARKER);
+  TFile.WriteAllText(Marker, 'x');
+  TFile.SetLastWriteTime(Marker, Now - pHoursAgo / HOURS_PER_DAY);
+end;
+
+procedure Junction(const pLink, pTarget: string);
+begin
+  var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', 'mklink', '/J', pLink, pTarget], ExtractFileDir(pLink), JUNCTION_MS);
+  Assert.AreEqual(0, R.ExitCode, 'premise: a junction; ' + R.Both);
+end;
+
+procedure THygTempTests.OldRedFoldersAreDeleted;
+var
+  Left: TArray<string>;
+begin
+  var Base: string:= TDLTemp.NewTestDir('HygTemp', 'oldred');
+  var Old: TArray<string>:= [KeptFolder(Base, '20261201-000000-4242', DLT_KEPT_HOURS + 1), KeptFolder(Base, 'dltester-run-4242-0A1B2C3D', DLT_KEPT_HOURS + 1),
+    KeptFolder(Base, 'dltester-exe-4242-0A1B2C3D', DLT_KEPT_HOURS + 1), KeptFolder(Base, 'draglint_battery_20261201-000000', DLT_KEPT_HOURS + 1)];
+  { the name holds the start of the run; what counts is its end }
+  var Young: string:= KeptFolder(Base, '20261201-000001-4242', DLT_KEPT_HOURS - 1);
+  var NoMarker: string:= KeptFolder(Base, '20261201-000002-4242', DLT_KEPT_HOURS + 1);
+  TFile.Delete(TPath.Combine(NoMarker, DLT_KEPT_MARKER));
+  var NotEnded: string:= KeptFolder(Base, '20261201-000003-4242', DLT_KEPT_HOURS + 1);
+  TFile.Move(TPath.Combine(NotEnded, DLT_KEPT_MARKER), TPath.Combine(NotEnded, DLT_RUN_MARKER));
+  var Foreign: string:= KeptFolder(Base, 'backup-4242', DLT_KEPT_HOURS + 1);
+  for var D: string in Old + [Young, NoMarker, NotEnded, Foreign] do TDirectory.SetCreationTime(D, Now - 2 * DLT_KEPT_HOURS / HOURS_PER_DAY);
+  Assert.AreEqual(Integer(Length(Old)), TDLTemp.SweepKept(Base, DLT_KEPT_HOURS, Left), 'the old ones are deleted');
+  Assert.AreEqual('', string.Join(' ', Left), 'nothing is left over');
+  for var D: string in Old do Assert.IsFalse(TDirectory.Exists(D), 'gone: ' + D);
+  Assert.IsTrue(TFile.Exists(TPath.Combine(Young, 'work\TFix.Red\evidence.txt')), 'its run ended 47 hours ago');
+  Assert.IsTrue(TDirectory.Exists(NoMarker), 'no marker');
+  Assert.IsTrue(TDirectory.Exists(NotEnded), 'the marker of a run that did not end: SweepStale decides');
+  Assert.IsTrue(TDirectory.Exists(Foreign), 'a name the runner does not give');
+  Assert.AreEqual(0, TDLTemp.SweepKept(TPath.Combine(Base, 'missing'), DLT_KEPT_HOURS, Left), 'no such base');
+end;
+
+procedure THygTempTests.SweepKeptGoesThroughNoJunction;
+var
+  Left: TArray<string>;
+begin
+  var Top: string:= TDLTemp.NewTestDir('HygTemp', 'keptlink');
+  var Other: string:= TPath.Combine(Top, 'other');
+  var Base: string:= TPath.Combine(Top, 'base');
+  TDirectory.CreateDirectory(Base);
+  { elsewhere: a folder that looks exactly like an old red one }
+  var Elsewhere: string:= KeptFolder(Other, '20261201-000000-4242', DLT_KEPT_HOURS + 1);
+  var Evidence: string:= TPath.Combine(Elsewhere, 'work\TFix.Red\evidence.txt');
+  var LinkedRoot: string:= TPath.Combine(Base, '20261201-000001-4242');
+  Junction(LinkedRoot, Elsewhere);
+  var Mine: string:= KeptFolder(Base, '20261201-000002-4242', DLT_KEPT_HOURS + 1);
+  Junction(TPath.Combine(Mine, 'work\link'), Elsewhere);
+  Junction(TPath.Combine(Top, 'linkedbase'), Other);
+  Assert.AreEqual(1, TDLTemp.SweepKept(Base, DLT_KEPT_HOURS, Left), 'control: the real folder is deleted; ' + string.Join(' ', Left));
+  Assert.IsFalse(TDirectory.Exists(Mine), 'control: the real folder');
+  Assert.IsTrue(TDirectory.Exists(LinkedRoot), 'a run root that is a junction is not ours');
+  Assert.AreEqual(0, TDLTemp.SweepKept(TPath.Combine(Top, 'linkedbase'), DLT_KEPT_HOURS, Left), 'the base is a junction');
+  Assert.IsTrue(TFile.Exists(Evidence), 'the files behind the junctions');
+  Assert.AreEqual(1, TDLTemp.SweepKept(Other, DLT_KEPT_HOURS, Left), 'control: named directly the same folder goes');
+end;
+
+procedure THygTempTests.SweepKeptNamesWhatItCannotDelete;
+var
+  Left: TArray<string>;
+begin
+  var Base: string:= TDLTemp.NewTestDir('HygTemp', 'keptheld');
+  var Held: string:= KeptFolder(Base, '20261201-000000-4242', DLT_KEPT_HOURS + 1);
+  var Free: string:= KeptFolder(Base, '20261201-000001-4242', DLT_KEPT_HOURS + 1);
+  var Open: TFileStream:= TFileStream.Create(TPath.Combine(Held, 'work\TFix.Red\evidence.txt'), fmOpenRead or fmShareExclusive);
+  try
+    Assert.AreEqual(1, TDLTemp.SweepKept(Base, DLT_KEPT_HOURS, Left), 'the other one is deleted');
+  finally
+    Open.Free;
+  end;
+  Assert.IsFalse(TDirectory.Exists(Free), 'the other one is deleted');
+  Assert.AreEqual(1, Integer(Length(Left)), 'one is named');
+  Assert.StartsWith(Held, Left[0]);
+  Assert.Contains(Left[0], 'evidence.txt', 'with what is left in it');
+  Assert.AreEqual(1, TDLTemp.SweepKept(Base, DLT_KEPT_HOURS, Left), 'the next run deletes it');
+  Assert.IsFalse(TDirectory.Exists(Held), 'the next run deletes it');
+  Assert.AreEqual('', string.Join(' ', Left));
+end;
+
 procedure THygTempTests.DeleteTreeNeverFollowsAJunction;
-const
-  JUNCTION_MS = 30_000;
 begin
   var Top: string:= TDLTemp.NewTestDir('HygTemp', 'junction');
   var Other: string:= TPath.Combine(Top, 'other');
