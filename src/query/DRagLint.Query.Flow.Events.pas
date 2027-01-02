@@ -54,6 +54,10 @@ type
       IsForm: Boolean;
       FileId: Int64;
       Line: Integer;
+      Component: string;       // as written; '' = a name without a component
+      Event: string;
+      IsRoot: Boolean;         // an event of the form itself
+      Path: string;
     end;
     { A component as the source names it. }
     TPart = record
@@ -116,6 +120,10 @@ type
     FSources: TArray<TSourceRow>;
     FFields: TArray<TFieldRow>;
     FHasFields: Boolean;
+    FStarts: TList<TBinding>;                                // every handler of a component, in the order of the index
+    function FormOrigin(const ABinding: TBinding): TFlowOrigin;
+    function UsesOf(ARoutine: TPathRoutine): TObjectList<TTimerUse>;
+    function IsStoppedAtCreate(AClassId: Int64; const AComponent: string): Boolean;
     class procedure Put(AMap: TObjectDictionary<string, TList<TBinding>>; const AKey: string; const ABinding: TBinding); static;
     procedure LoadBindings;
     procedure LoadUnindexed;
@@ -157,6 +165,19 @@ type
     /// <param name="ABase">Fills place and condition of a link.</param>
     /// <param name="ALinks">Receives the links.</param>
     procedure AddTimers(ARoutine: TPathRoutine; const ABase: TFlowBase; ALinks: TList<TFlowLink>);
+    /// <summary>Adds the timers that run as soon as a form is made, because its form file has them on.</summary>
+    /// <param name="AClassId">The form class; the form files of its ancestors count too.</param>
+    /// <param name="ABase">A link whose Via is the action: CreateForm.</param>
+    /// <param name="ALinks">Receives the links, never of high confidence: code can switch a timer off before it runs.</param>
+    procedure AddFormTimers(AClassId: Int64; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
+    /// <summary>The component events that run a routine.</summary>
+    /// <param name="AHandlerId">Symbol id of the routine.</param>
+    /// <returns>Those of form files first as the index has them; nil when nothing assigns the routine.</returns>
+    function OriginsOf(AHandlerId: Int64): TArray<TFlowOrigin>;
+    /// <summary>The events a name means: `tmrAuto`, `TfrmMain.tmrAuto`, `TfrmMain.tmrAuto.OnTimer`, `TfrmMain.OnShow`.</summary>
+    /// <param name="AName">The name or the end of it, any case; a unit in front is allowed.</param>
+    /// <returns>One row per event with a handler.</returns>
+    function OriginsNamed(const AName: string): TArray<TFlowOrigin>;
     /// <summary>Adds the handlers of one event of a component.</summary>
     /// <param name="ARoutine">The routine that names the component.</param>
     /// <param name="AComponent">The expression that names it.</param>
@@ -266,6 +287,7 @@ const
     'SELECT e.kind, e.via_text, e.target_symbol_id, COALESCE(t.parent_id, 0), e.bind_file_id, e.bind_line, ' +
     'COALESCE((SELECT o.class_name FROM dfm_objects o WHERE o.file_id = e.bind_file_id ORDER BY o.ordinal LIMIT 1), ''''), ' +
     'COALESCE((SELECT o.name FROM dfm_objects o WHERE o.file_id = e.bind_file_id ORDER BY o.ordinal LIMIT 1), '''') ' +
+    ', COALESCE((SELECT f.path FROM files f WHERE f.id = e.bind_file_id), '''') ' +
     'FROM indirect_edges e JOIN symbols t ON t.id = e.target_symbol_id WHERE e.via_text <> '''' ORDER BY e.id';
   SQL_SOURCES =
     'SELECT (SELECT r.class_name FROM dfm_objects r WHERE r.file_id = o.file_id ORDER BY r.ordinal LIMIT 1), o.name, p.value_text ' +
@@ -292,6 +314,14 @@ const
   NOTE_NO_HANDLER = 'no %s handler in a form file or in code';
   NOTE_NO_FORM = 'the form file of %s is not in the index, and no %s handler in code';
   FORM_ENDS: array[0..2] of string = ('Form', 'Frame', 'DataModule');
+  NOTE_FORM_ON = 'on in the form file: runs unless code switches it off';
+  NOTE_FORM_STOPPED = 'on in the form file, but the form switches it off when it is made';
+  E_CREATE = 'OnCreate';
+  M_CREATE = 'Create';
+  NOTE_ON = 'on in the form file';
+  NOTE_FORM_OFF = 'off in the form file';
+  NOTE_IN_CODE = 'assigned in code';
+  VIA_FORM_TIMER = '%s / %s';
   NOTE_BY_NAME = 'candidate: a timer of this name';
   NOTE_BELOW = 'candidate: only in a form that descends from this one';
   NOTE_OFF = 'sets only the interval; the timer is off in the form file';
@@ -320,6 +350,7 @@ begin
   FForms:= TDictionary<string, TArray<TFormRow>>.Create;
   FRoots:= TList<Int64>.Create;
   FNames:= TDictionary<string, Boolean>.Create;
+  FStarts:= TList<TBinding>.Create;
   PathQuery(FPaths.Ctx, SQL_ROOTS,
     procedure(ARow: TArray<string>)
     begin
@@ -332,6 +363,7 @@ end;
 
 destructor TFlowEvents.Destroy;
 begin
+  FStarts.Free;
   FNames.Free;
   FRoots.Free;
   FForms.Free;
@@ -353,6 +385,12 @@ begin
   LList.Add(ABinding);
 end;
 
+{ OnClick, AfterPost }
+function IsEventName(const AName: string): Boolean;
+begin
+  Result:= StartsStr(EVENT_PREFIX, AName) or MatchText(AName, DATA_EVENTS);
+end;
+
 procedure TFlowEvents.LoadBindings;
 begin
   PathQuery(FPaths.Ctx, SQL_BINDINGS,
@@ -368,6 +406,12 @@ begin
       LBinding.Line:= StrToInt(ARow[5]);
       LBinding.RootClass:= if LBinding.IsForm then FScope.TypeNamed(ARow[6], 0).ClassId else 0;
       FNames.AddOrSetValue(LParts[High(LParts)], True);
+      var LWritten: TArray<string>:= ARow[1].Split([DOT]);
+      LBinding.Event:= LWritten[High(LWritten)];
+      LBinding.Component:= if Length(LWritten) > 1 then LWritten[High(LWritten) - 1] else '';
+      LBinding.IsRoot:= LBinding.IsForm and SameText(LBinding.Component, ARow[7]);
+      LBinding.Path:= ARow[8];
+      if LBinding.IsForm or (LBinding.Component <> '') and IsEventName(LBinding.Event) then FStarts.Add(LBinding);
       if Length(LParts) > 1 then Put(FBindings, LParts[High(LParts) - 1] + DOT + LParts[High(LParts)], LBinding);
       if LBinding.IsForm and (Length(LParts) > 1) and SameText(LParts[High(LParts) - 1], ARow[7]) then Put(FBindings, KEY_ROOT + LParts[High(LParts)], LBinding);
       if not LBinding.IsForm then Put(FEvents, LParts[High(LParts)], LBinding);
@@ -388,11 +432,15 @@ begin
     LBinding:= Default(TBinding);
     LBinding.IsForm:= True;
     LBinding.RootClass:= FScope.TypeNamed(LProp.RootClass, 0).ClassId;
-    if not StartsStr(EVENT_PREFIX, LProp.Name) and not MatchText(LProp.Name, DATA_EVENTS) or
+    if not IsEventName(LProp.Name) or
       not FScope.FindMember(LBinding.RootClass, LProp.Value, LMember) then Continue;
     FNames.AddOrSetValue(LowerCase(LProp.Name), True);
     LBinding.TargetId:= LMember.Id;
     LBinding.TargetClass:= LMember.ClassId;
+    LBinding.Component:= LProp.ObjectName;
+    LBinding.Event:= LProp.Name;
+    LBinding.IsRoot:= SameText(LProp.ObjectName, LProp.RootName);
+    FStarts.Add(LBinding);
     Put(FBindings, LowerCase(LProp.ObjectName + DOT + LProp.Name), LBinding);
     if SameText(LProp.ObjectName, LProp.RootName) then Put(FBindings, KEY_ROOT + LowerCase(LProp.Name), LBinding);
   end;
@@ -599,6 +647,103 @@ begin
         Result.Interval:= StrToInt64Def(LRow.Value, DEFAULT_INTERVAL);
       end;
     end;
+end;
+
+function TFlowEvents.FormOrigin(const ABinding: TBinding): TFlowOrigin;
+begin
+  Result:= Default(TFlowOrigin);
+  Result.Kind:= if SameText(ABinding.Event, P_ONTIMER) then fkTimer else fkEvent;
+  var LClass: string:= FScope.ClassName(if ABinding.IsForm then ABinding.RootClass else ABinding.TargetClass);
+  Result.Name:= (if LClass = '' then '' else LClass + DOT) + (if ABinding.IsRoot then '' else ABinding.Component + DOT) + ABinding.Event;
+  Result.HandlerId:= ABinding.TargetId;
+  Result.Path:= ABinding.Path;
+  Result.Line:= ABinding.Line;
+  Result.DelayMs:= FLOW_NO_DELAY;
+  if not ABinding.IsForm then Result.Note:= NOTE_IN_CODE;
+  if not ABinding.IsForm or (Result.Kind <> fkTimer) then Exit;
+  var LPart: TPart:= Default(TPart);
+  LPart.OwnerId:= ABinding.RootClass;
+  LPart.Name:= ABinding.Component;
+  var LTimer: TFormTimer:= FormTimer(LPart);
+  if not LTimer.Found then Exit;
+  Result.DelayMs:= LTimer.Interval;
+  Result.Note:= if LTimer.Enabled and (LTimer.Interval > 0) then NOTE_ON else NOTE_FORM_OFF;
+end;
+
+{ The constructor of the form or its OnCreate handler switches the timer off and not on again. }
+function TFlowEvents.IsStoppedAtCreate(AClassId: Int64; const AComponent: string): Boolean;
+var
+  LMember: TFlowMember;
+  LRoutine: TPathRoutine;
+  LList: TList<TBinding>;
+begin
+  Result:= False;
+  var LIds: TArray<Int64>:= nil;
+  if FScope.FindMember(AClassId, M_CREATE, LMember) then LIds:= [LMember.Id];
+  if FBindings.TryGetValue(KEY_ROOT + LowerCase(E_CREATE), LList) then
+    for var LBinding: TBinding in LList do
+      if FScope.DescendsFrom(AClassId, LBinding.RootClass) then LIds:= LIds + [LBinding.TargetId];
+  for var LId: Int64 in LIds do
+  begin
+    if not FPaths.Find(LId, LRoutine) then Continue;
+    var LUses: TObjectList<TTimerUse>:= UsesOf(LRoutine);
+    try
+      for var LUse: TTimerUse in LUses do
+        if SameText(LUse.Part.Name, AComponent) then
+        begin
+          if LUse.Starts then Exit(False);
+          Result:= Result or LUse.Stops;
+        end;
+    finally
+      LUses.Free;
+    end;
+  end;
+end;
+
+procedure TFlowEvents.AddFormTimers(AClassId: Int64; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
+begin
+  var LSeen: TArray<string>:= nil;
+  { an inherited form file only holds what differs: the nearest class wins }
+  for var LClass: Int64 in FScope.ChainOf(AClassId) do
+    for var LBinding: TBinding in FStarts do
+    begin
+      if not LBinding.IsForm or (LBinding.RootClass <> LClass) or not SameText(LBinding.Event, P_ONTIMER) or MatchText(LBinding.Component, LSeen) then Continue;
+      LSeen:= LSeen + [LBinding.Component];
+      var LPart: TPart:= Default(TPart);
+      LPart.OwnerId:= AClassId;
+      LPart.Name:= LBinding.Component;
+      var LTimer: TFormTimer:= FormTimer(LPart);
+      if not LTimer.Found or not LTimer.Enabled or (LTimer.Interval <= 0) then Continue;
+      var LLink: TFlowLink:= ABase;
+      LLink.Kind:= fkTimer;
+      LLink.Time:= ftDelayed;
+      LLink.Via:= Format(VIA_FORM_TIMER, [ABase.Via, LBinding.Component]);
+      LLink.DelayMs:= LTimer.Interval;
+      if IsStoppedAtCreate(AClassId, LBinding.Component) then AddList(LLink, [LBinding.TargetId], fcLow, NOTE_FORM_STOPPED, ALinks)
+      else AddList(LLink, [LBinding.TargetId], fcMedium, NOTE_FORM_ON, ALinks);
+    end;
+end;
+
+function TFlowEvents.OriginsOf(AHandlerId: Int64): TArray<TFlowOrigin>;
+begin
+  Result:= nil;
+  for var LBinding: TBinding in FStarts do
+    if LBinding.TargetId = AHandlerId then Result:= Result + [FormOrigin(LBinding)];
+end;
+
+function TFlowEvents.OriginsNamed(const AName: string): TArray<TFlowOrigin>;
+begin
+  Result:= nil;
+  for var LBinding: TBinding in FStarts do
+  begin
+    var LClassId: Int64:= if LBinding.IsForm then LBinding.RootClass else LBinding.TargetClass;
+    var LClass: string:= if LClassId = 0 then '' else FPaths.Ctx.Store.GetSymbolById(LClassId).QualifiedName + DOT;
+    var LComponent: string:= DOT + LClass + LBinding.Component;
+    var LIsNamed: Boolean:= EndsText(DOT + AName, LComponent) or EndsText(DOT + AName, LComponent + DOT + LBinding.Event) or
+      LBinding.IsRoot and EndsText(DOT + AName, DOT + LClass + LBinding.Event);
+    { an event alone names nothing }
+    if LIsNamed and not SameText(AName, LBinding.Event) then Result:= Result + [FormOrigin(LBinding)];
+  end;
 end;
 
 { Whether an assignment in code is about this component. }
@@ -1090,12 +1235,13 @@ begin
   AddList(LLink, LIds, fcLow, NOTE_BY_NAME, ALinks);
 end;
 
-procedure TFlowEvents.AddTimers(ARoutine: TPathRoutine; const ABase: TFlowBase; ALinks: TList<TFlowLink>);
+{ What a routine does with each timer. The caller frees the list. }
+function TFlowEvents.UsesOf(ARoutine: TPathRoutine): TObjectList<TTimerUse>;
 var
   LProperty: string;
   LPart: TPart;
 begin
-  var LUses: TObjectList<TTimerUse>:= TObjectList<TTimerUse>.Create(True);
+  Result:= TObjectList<TTimerUse>.Create(True);
   var LNodes: TList<TTSNode>:= TList<TTSNode>.Create;
   try
     V210Collect(FPaths.Body(ARoutine), V210_ASSIGN, LNodes);
@@ -1103,20 +1249,28 @@ begin
     begin
       if not TimerAt(ARoutine, LNode.ChildByField(V210_F_LHS), LProperty, LPart) or FPaths.IsDead(ARoutine, LNode) then Continue;
       var LUse: TTimerUse:= nil;
-      for var LOld: TTimerUse in LUses do
+      for var LOld: TTimerUse in Result do
         if (LOld.Part.Known = LPart.Known) and (LOld.Part.OwnerId = LPart.OwnerId) and
           SameText(if LPart.Known then LOld.Part.Name else LOld.Part.Shown, if LPart.Known then LPart.Name else LPart.Shown) then LUse:= LOld;
       if LUse = nil then
       begin
         LUse:= TTimerUse.Create;
         LUse.Part:= LPart;
-        LUses.Add(LUse);
+        Result.Add(LUse);
       end;
       Take(ARoutine, LUse, LProperty, LNode);
     end;
-    for var LUse: TTimerUse in LUses do AddTimer(ARoutine, LUse, ABase, ALinks);
   finally
     LNodes.Free;
+  end;
+end;
+
+procedure TFlowEvents.AddTimers(ARoutine: TPathRoutine; const ABase: TFlowBase; ALinks: TList<TFlowLink>);
+begin
+  var LUses: TObjectList<TTimerUse>:= UsesOf(ARoutine);
+  try
+    for var LUse: TTimerUse in LUses do AddTimer(ARoutine, LUse, ABase, ALinks);
+  finally
     LUses.Free;
   end;
 end;

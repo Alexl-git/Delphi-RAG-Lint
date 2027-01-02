@@ -10,7 +10,7 @@ uses
 
 /// <summary>Prints what can run after a routine, through calls and run-time links, or the way to one target; with --deadlocks where
 /// threads of the project can wait for each other for ever.</summary>
-/// <param name="AArgs">Deadlocks, or CallFrom = --from, RenameTo = --to, Depth when DepthGiven, OnlyProject, AsJson, DbPath.</param>
+/// <param name="AArgs">Deadlocks, or CallFrom = --from, RenameTo = --to (without --from: what starts it), Depth when DepthGiven, OnlyProject, AsJson, DbPath.</param>
 /// <returns>0; 1 when --to is given and no way leads there; 2 for a usage error, an unknown or ambiguous name, or an index
 /// that cannot be read.</returns>
 /// <remarks>Read-only: opens the index without write access and reads the sources.</remarks>
@@ -49,6 +49,7 @@ const
   EXIT_USAGE = 2;
   DOT = '.';
   USAGE = 'Usage: drag-lint flow --from <name> [--to <name>] [--depth N] [--min-confidence high|medium|low] [--only-project] [--json] --db PATH' + sLineBreak +
+    '       drag-lint flow --to <name> [--depth N] [--min-confidence high|medium|low] [--json] --db PATH   (what starts it, back to the timer, event or message)' + sLineBreak +
     '       drag-lint flow --deadlocks [--json] --db PATH';
   ONLY_DEADLOCKS = '--deadlocks looks at the whole project; it takes only --json and --db';
   ROUTINE_KINDS = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
@@ -69,6 +70,23 @@ begin
   if Result = nil then Result:= AStore.FindSymbolsByNameOfKinds(AName, [skProgram], True);
 end;
 
+{ A component or an event stands for its handler: TfrmMain.tmrAuto. One handler can have several events. }
+function HandlerNamed(const AArgs: TArgs; AGraph: TFlowGraph; const AName: string; out AOrigin: TFlowOrigin): Boolean;
+begin
+  AOrigin:= Default(TFlowOrigin);
+  var LFound: TArray<TFlowOrigin>:= AGraph.OriginsNamed(AName);
+  var LLines: TArray<string>:= [Format('%d events are named %s; give the class and the event:', [Length(LFound), AName])];
+  var LIsOne: Boolean:= LFound <> nil;
+  for var LOrigin: TFlowOrigin in LFound do
+  begin
+    LIsOne:= LIsOne and (LOrigin.HandlerId = LFound[0].HandlerId);
+    LLines:= LLines + ['  ' + FlowOriginText(LOrigin)];
+  end;
+  if LIsOne then AOrigin:= LFound[0]
+  else ReportNotFound(AArgs, if LFound = nil then Format('routine not found: %s', [AName]) else string.Join(sLineBreak, LLines));
+  Result:= LIsOne;
+end;
+
 { Fails with a message when nothing has the name, or several routines do. Overloads share one name: the search takes all,
   a start needs one. }
 function Named(const AArgs: TArgs; const AStore: ISymbolStore; const AName: string; AOnlyOne: Boolean; out AIds: TArray<Int64>): Boolean;
@@ -85,6 +103,23 @@ begin
     ReportNotFound(AArgs, LText);
   end;
   Result:= (LFound <> nil) and not (AOnlyOne and (Length(LFound) > 1));
+end;
+
+{ One routine: by its name, or by the component event it handles; then AOrigin has a HandlerId. }
+function StartNamed(const AArgs: TArgs; const AStore: ISymbolStore; AGraph: TFlowGraph; const AName: string; out AId: Int64;
+  out AOrigin: TFlowOrigin): Boolean;
+var
+  LIds: TArray<Int64>;
+begin
+  AOrigin:= Default(TFlowOrigin);
+  if RoutinesNamed(AStore, AName) = nil then
+  begin
+    Result:= HandlerNamed(AArgs, AGraph, AName, AOrigin);
+    AId:= AOrigin.HandlerId;
+    Exit;
+  end;
+  Result:= Named(AArgs, AStore, AName, True, LIds);
+  AId:= if Result then LIds[0] else 0;
 end;
 
 procedure Answer(const AArgs: TArgs; AObject: TJSONObject);
@@ -167,27 +202,48 @@ function RunFlow(const AArgs: TArgs): Integer;
 var
   LLowest: TFlowConfidence;
   LIsOpen: Boolean;
-  LFrom, LTo: TArray<Int64>;
+  LStart, LEnd: Int64;
+  LOrigin, LEndOrigin: TFlowOrigin;
+  LTo: TArray<Int64>;
 begin
   Result:= EXIT_USAGE;
-  if (AArgs.CallFrom = '') or AArgs.DepthGiven and (StrToIntDef(AArgs.DepthRaw, 0) < 1) then
+  if (AArgs.CallFrom = '') and (AArgs.RenameTo = '') or AArgs.DepthGiven and (StrToIntDef(AArgs.DepthRaw, 0) < 1) then
   begin
     Writeln(USAGE);
     Exit;
   end;
   if not ReadLowest(AArgs, LLowest) or not HasDb(AArgs) then Exit;
   var LStore: ISymbolStore:= OpenReadOnlyStore(AArgs.DbPath, LIsOpen);
-  if not LIsOpen or not Named(AArgs, LStore, AArgs.CallFrom, True, LFrom) then Exit;
-  if (AArgs.RenameTo <> '') and not Named(AArgs, LStore, AArgs.RenameTo, False, LTo) then Exit;
+  if not LIsOpen then Exit;
   var LGraph: TFlowGraph:= TFlowGraph.Create(LStore);
   var LWalk: TFlowWalk:= TFlowWalk.Create(LGraph);
   try
     LWalk.Lowest:= LLowest;
-    if LTo <> nil then Exit(RunSearch(AArgs, LWalk, LFrom[0], LTo));
-    LWalk.Run(LFrom[0], if AArgs.DepthGiven then AArgs.Depth else FLOW_DEFAULT_DEPTH);
-    if AArgs.AsJson then Answer(AArgs, FlowTreeJson(LWalk, AArgs.OnlyProject))
-    else Write(FlowTreeText(LWalk, AArgs.OnlyProject));
-    Result:= EXIT_OK;
+    var LDepth: Integer:= if AArgs.DepthGiven then AArgs.Depth else FLOW_DEFAULT_DEPTH;
+    var LIsBack: Boolean:= AArgs.CallFrom = '';
+    if not StartNamed(AArgs, LStore, LGraph, if LIsBack then AArgs.RenameTo else AArgs.CallFrom, LStart, LOrigin) then Exit;
+    if not LIsBack and (AArgs.RenameTo <> '') then
+    begin
+      { overloads share one name: the search takes all }
+      if RoutinesNamed(LStore, AArgs.RenameTo) <> nil then
+      begin
+        if not Named(AArgs, LStore, AArgs.RenameTo, False, LTo) then Exit;
+      end
+      else if StartNamed(AArgs, LStore, LGraph, AArgs.RenameTo, LEnd, LEndOrigin) then LTo:= [LEnd]
+      else Exit;
+      Exit(RunSearch(AArgs, LWalk, LStart, LTo));
+    end;
+    if LIsBack then LWalk.RunBack(LStart, LDepth) else LWalk.Run(LStart, LDepth);
+    Result:= if LIsBack and (LWalk.Root.Children.Count = 0) and (LWalk.OriginsOf(LWalk.Root.Routine) = nil) then EXIT_NO_WAY else EXIT_OK;
+    if AArgs.AsJson then
+    begin
+      var LObject: TJSONObject:= FlowTreeJson(LWalk, AArgs.OnlyProject);
+      if LOrigin.HandlerId <> 0 then LObject.AddPair('start', FlowOriginJson(LOrigin));
+      Answer(AArgs, LObject);
+      Exit;
+    end;
+    if LOrigin.HandlerId <> 0 then Writeln(FlowOriginText(LOrigin) + ' runs');
+    Write(FlowTreeText(LWalk, AArgs.OnlyProject));
   finally
     LWalk.Free;
     LGraph.Free;

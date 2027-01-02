@@ -32,7 +32,7 @@ of `only_when`. Reindex and ask again.
 
 ## Run-time links: --run-time (2.8)
 `--run-time` counts window messages, timers, events, and what a form, a thread or a dataset runs as steps too, and prints
-each such step below the path (JSON: `links`). See [flow](flow). Not with `--calls-only`. Without it the answer is the one it
+each such step below the path (JSON: `links`). See [flow](flow); `flow --to B` alone shows everything that starts B. Not with `--calls-only`. Without it the answer is the one it
 always was.
 
 ## Address edges and --calls-only (1.68)

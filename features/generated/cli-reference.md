@@ -1333,16 +1333,16 @@ Described in [find-unit](../../docs/wiki/find-unit.md).
 
 ### flow
 
-Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets.
+Shows what can run after a routine, and what starts it, through calls, messages, timers, events, painting, forms, threads and datasets.
 
 ```text
-drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --to <routine> --db PATH [--json] (what starts a routine, backward to the timer, event or message); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--from` | `<routine>` | the routine to start at. |  |
-| `--to` | `<routine>` | print only the shortest way to this routine. |  |
+| `--from` | `<routine>` | the routine to start at, or a component or event: TfrmMain.Timer1. |  |
+| `--to` | `<routine>` | print only the shortest way to this routine; without --from: what starts it. |  |
 | `--depth` | `N` | steps to follow; default 6, with --to 20. |  |
 | `--min-confidence` | `high\|medium\|low` | lowest confidence to list; medium leaves out the candidates. Default low. A target only known at run time is always listed. |  |
 | `--only-project` |  | leave out library calls and messages without a handler in the project. |  |

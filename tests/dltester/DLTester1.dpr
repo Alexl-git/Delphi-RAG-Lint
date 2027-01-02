@@ -1599,6 +1599,8 @@ uses
   DLT.Area.V319small in 'areas\v319small\DLT.Area.V319small.pas',
   DLT.V319small.Flags in 'areas\v319small\DLT.V319small.Flags.pas',
   DLT.V319small.ListNumbers in 'areas\v319small\DLT.V319small.ListNumbers.pas',
+  DLT.Area.V320flow in 'areas\v320flow\DLT.Area.V320flow.pas',
+  DLT.V320flow.Links in 'areas\v320flow\DLT.V320flow.Links.pas',
   DLT.Area.V318small in 'areas\v318small\DLT.Area.V318small.pas',
   DLT.V318small.Flags in 'areas\v318small\DLT.V318small.Flags.pas',
   DLT.V318small.FormatCut in 'areas\v318small\DLT.V318small.FormatCut.pas',

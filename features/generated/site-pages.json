@@ -76,8 +76,8 @@
     "version": "2.4.0"
   },
   "features/call-path.md": {
-    "hash": "f684438175dcf33e1b5b7128e13513c78c7c5f8edb6b9017a346cdde4b7bebe4",
-    "version": "2.11.0"
+    "hash": "7e3788b430b34bba370b8dff259df88aed3428bec2639fe8dadec23c897bfd26",
+    "version": "2.18.0"
   },
   "features/callgraph.md": {
     "hash": "d2ffcf74cb37f34f6cc94bc1264cc74003ed30135bc9814635056197b862c470",
@@ -612,8 +612,8 @@
     "version": "2.9.0"
   },
   "features/flow.md": {
-    "hash": "64dfb3ced4d7a3ea61560f826bc7fa1fa2967eceabeff3fc984fe9fb61451ed6",
-    "version": "2.13.0"
+    "hash": "15f8a9d95a97d14c341cd2b83021e0fb0d31d7b6e402e9daa3383fa8485338f7",
+    "version": "2.18.0"
   },
   "features/font-replace.md": {
     "hash": "1fe52279d2eb5123376a30bc6562fa31f8433d23579312ed139ef39488c018a4",

@@ -47,6 +47,14 @@ type
     RoutineId: Int64;
   end;
 
+  /// <summary>One place that writes a field or a unit variable.</summary>
+  TFlowWrite = record
+    /// <summary>The routine that holds the place; nil when it has no body in the project.</summary>
+    Routine: TPathRoutine;
+    /// <summary>The assigned expression; null when the place is no assignment.</summary>
+    Value: TTSNode;
+  end;
+
   /// <summary>Types and names of one project.</summary>
   /// <remarks>Not thread-safe. Reads the index, never writes it.</remarks>
   TFlowScope = class
@@ -153,6 +161,11 @@ type
     /// <param name="AValue">The assigned expression.</param>
     /// <returns>False when it is assigned never or several times.</returns>
     function OnlyValue(ARoutine: TPathRoutine; const AName: string; out AValue: TTSNode): Boolean;
+    /// <summary>Every place of the project that writes a field or a unit variable.</summary>
+    /// <param name="ARoutine">A routine that uses it.</param>
+    /// <param name="AName">The identifier node of its name there.</param>
+    /// <returns>nil when the index does not know the name, or nothing writes it.</returns>
+    function WritesOf(ARoutine: TPathRoutine; const AName: TTSNode): TArray<TFlowWrite>;
     /// <summary>The class of a unit variable.</summary>
     /// <param name="AName">Bare name, any case: dmData.</param>
     /// <returns>0 when it is no variable of a project class, or several units declare different ones.</returns>
@@ -179,6 +192,7 @@ implementation
 uses
   System.SysUtils
   , DRagLint.V151.CMP.Support
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.Ast
   , DRagLint.V270.Support
   ;
@@ -197,6 +211,8 @@ const
     'WHERE COALESCE(ancestor_kind, '''') <> ''interface'' ORDER BY symbol_id, ordinal';
   SQL_GLOBALS = 'SELECT v.name, COALESCE(v.signature, ''''), v.file_id, u.kind = ''program'' FROM symbols v JOIN symbols u ON u.id = v.parent_id ' +
     'WHERE v.kind = ''var'' AND u.kind IN (''unit'', ''program'')';
+  SQL_WRITES = 'SELECT COALESCE(w.enclosing_symbol_id, 0), w.start_line, w.start_col FROM refs w WHERE w.kind = ''write'' AND w.symbol_id = ' +
+    '(SELECT r.symbol_id FROM refs r WHERE r.file_id = %d AND r.start_line = %d AND r.start_col = %d AND r.symbol_id IS NOT NULL LIMIT 1) ORDER BY w.id';
   SQL_UNITS = 'SELECT name FROM symbols WHERE kind = ''unit'' UNION SELECT unit_name FROM unit_uses';
   SQL_FILES = 'SELECT path, id FROM files';
   SQL_MEMBERS = 'SELECT id, kind, name, COALESCE(signature, '''') FROM symbols WHERE parent_id = %d ORDER BY id';
@@ -607,6 +623,37 @@ begin
     if not LOperator.IsNull and (LOperator.NodeType = OP_AS) then
       Result:= TypeNamed(Text(ARoutine, LNode.ChildByField(V210_F_RHS)), FileIdOf(ARoutine));
   end;
+end;
+
+function TFlowScope.WritesOf(ARoutine: TPathRoutine; const AName: TTSNode): TArray<TFlowWrite>;
+var
+  LWrites: TArray<TFlowWrite>;
+begin
+  LWrites:= nil;
+  PathQuery(FPaths.Ctx, Format(SQL_WRITES, [FileIdOf(ARoutine), Integer(AName.StartPoint.Row) + 1,
+    TAstParseCache.CharCol(ARoutine.Path, AName.StartPoint)]),
+    procedure(ARow: TArray<string>)
+    var
+      LWrite: TFlowWrite;
+    begin
+      LWrite:= Default(TFlowWrite);
+      if FPaths.Find(StrToInt64(ARow[0]), LWrite.Routine) then
+      begin
+        var LNode: TTSNode:= FPaths.NodeAt(LWrite.Routine, StrToInt(ARow[1]), StrToInt(ARow[2]));
+        var LUp: TTSNode:= LNode;
+        if not LNode.IsNull then LUp:= LNode.Parent;
+        { FWnd:= .., Self.FWnd:= .. }
+        if not LUp.IsNull and (LUp.NodeType = V210_DOT) and V210Same(LUp.ChildByField(V210_F_RHS), LNode) then
+        begin
+          LNode:= LUp;
+          LUp:= LNode.Parent;
+        end;
+        if not LUp.IsNull and (LUp.NodeType = V210_ASSIGN) and V210Same(LUp.ChildByField(V210_F_LHS), LNode) then
+          LWrite.Value:= LUp.ChildByField(V210_F_RHS);
+      end;
+      LWrites:= LWrites + [LWrite];
+    end);
+  Result:= LWrites;
 end;
 
 function TFlowScope.OnlyValue(ARoutine: TPathRoutine; const AName: string; out AValue: TTSNode): Boolean;
