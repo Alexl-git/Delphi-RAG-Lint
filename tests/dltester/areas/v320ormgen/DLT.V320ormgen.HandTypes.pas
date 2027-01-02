@@ -70,9 +70,10 @@ begin
 end;
 
 procedure TDLV320HandTypes.SetType(const pColumn, pType, pAccessor: string);
+const
+  SET_TYPE = 'UPDATE DL_FIELDS_INFO SET VAR_TYPE = %s, FIELD_AS_TYPE = ''%s'' WHERE TABLE_NAME = ''HANDS'' AND FIELD_NAME = ''%s''';
 begin
-  Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), Format('UPDATE DL_FIELDS_INFO SET VAR_TYPE = %s, FIELD_AS_TYPE = ''%s'' WHERE TABLE_NAME = ''HANDS'' ' +  // dl:ok sql-injection-format -- names and types of the constant table of this test, no input
-    'AND FIELD_NAME = ''%s''', [if pType = '' then 'NULL' else QuotedStr(pType), pAccessor, pColumn])));
+  Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), Format(SET_TYPE, [if pType = '' then 'NULL' else QuotedStr(pType), pAccessor, pColumn])));
 end;
 
 function TDLV320HandTypes.TypeOf(const pColumn: string): string;
