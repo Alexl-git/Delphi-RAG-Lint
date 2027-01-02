@@ -250,6 +250,8 @@ begin
       Text.Append('backup: ').AppendLine(Backup);
     if pRun.Applied then
       Text.AppendFormat('applied: %d form(s) written. Take it back with --undo.', [Length(pRun.Backups)]).AppendLine
+    else if rfApply in pArgs.Given then
+      Text.AppendLine('nothing written: there is no finding that can be repaired')
     else
       Text.AppendLine('preview: nothing written (add --apply to write; --html draws each form before and after)');
     Result:= Text.ToString;

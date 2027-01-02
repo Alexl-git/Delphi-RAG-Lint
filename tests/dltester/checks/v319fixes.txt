@@ -19,6 +19,20 @@
 	.nil-then-used
 	.syntax-error
 TDLV319CaseElse.SwapOfBranches_LeavesTheCaseAlone
+@TDLV319FormPaths.Apply_WritesTheNamedForm
+	.colours back
+	.colours dot
+	.colours whole
+	.realign back
+	.realign dot
+	.realign whole
+TDLV319FormPaths.Container_RefusedSaysNothingWritten
+@TDLV319FormPaths.FormCheck_FindsTheNamedForm
+	.back
+	.dot
+	.unit whole
+	.whole
+TDLV319FormPaths.Realign_RefusedSaysNothingWritten
 @TDLV319InlineHints.MinInAnInlineRoutine
 	.inline
 	.inline overload
