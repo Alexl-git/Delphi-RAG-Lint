@@ -65,6 +65,7 @@ type
   strict private
     FCode: string;
     FUses: TArray<string>;
+    FFromUses: TArray<string>;
     FUnitsOf: TFrUnitsOfName;
     FCoversSource: Boolean;
     function UsesUnit(const pName: string): Boolean;
@@ -82,6 +83,11 @@ type
     /// the unit uses elsewhere, one of a unit it uses, and every name when the source form has the same ancestor class and this
     /// unit uses each unit the source uses.</returns>
     function Unknown(const pNames: TArray<string>): TArray<string>;
+    /// <summary>The members in the code that a helper of a unit gives, when the source unit uses that unit and this one does not (2.20).</summary>
+    /// <param name="pCode">The code of an event; `FText[1].IsDigit` needs System.Character, for example.</param>
+    /// <returns>Each member once, its units in parentheses; nil when the source unit is not known.</returns>
+    /// <remarks>Without an index only the members of TCharHelper are known.</remarks>
+    function UnknownMembers(const pCode: string): TArray<string>;
   end;
 
   /// <summary>One stored event body of one field. Made by LoadEventGenRows (or by a test).</summary>
@@ -455,6 +461,11 @@ const
   PAT_USES = '\buses\b([^;]*);';
   PAT_ANCESTOR = '\b%s\s*=\s*class\s*\(\s*([\w.]+)';
   PAT_WORD = '\b%s\b';
+  PAT_MEMBER = '\.\s*(\w+)';
+  CHAR_UNIT = 'System.Character';
+  { of TCharHelper; ToUpper and ToLower are members of the string helper too }
+  CHAR_MEMBERS: array[0..10] of string = ('IsDigit', 'IsLetter', 'IsLetterOrDigit', 'IsNumber', 'IsControl', 'IsLower', 'IsUpper',
+    'IsPunctuation', 'IsSeparator', 'IsSymbol', 'IsWhiteSpace');
   UNIT_SYSTEM: array[0..1] of string = ('System', 'SysInit');
   { names every unit has }
   SYSTEM_NAMES: array[0..19] of string = ('Self', 'True', 'False', 'nil', 'Exit', 'Break', 'Continue', 'Result', 'Integer',
@@ -626,18 +637,56 @@ begin
     Exit;
   VFrom := ScanPascal(pFromText).Code;
   FCoversSource := (AncestorIn(FCode, pClass) <> '') and SameText(AncestorIn(FCode, pClass), AncestorIn(VFrom, pFromClass));
-  for VName in UnitsIn(VFrom) do
+  FFromUses := UnitsIn(VFrom);
+  for VName in FFromUses do
     FCoversSource := FCoversSource and UsesUnit(VName);
 end;
 
 { True for a unit in a uses clause, also with its namespace on one side only (Graphics, Vcl.Graphics). }
-function TEventNameScope.UsesUnit(const pName: string): Boolean;
+function IsUnitIn(const pName: string; const pUses: TArray<string>): Boolean;
 var
   VUnit: string;
 begin
-  Result := MatchText(pName, UNIT_SYSTEM) or MatchText(pName, FUses);
-  for VUnit in FUses do
+  Result := MatchText(pName, UNIT_SYSTEM) or MatchText(pName, pUses);
+  for VUnit in pUses do
     Result := Result or EndsText('.' + VUnit, pName) or EndsText('.' + pName, VUnit);
+end;
+
+function TEventNameScope.UsesUnit(const pName: string): Boolean;
+begin
+  Result := IsUnitIn(pName, FUses);
+end;
+
+function TEventNameScope.UnknownMembers(const pCode: string): TArray<string>;
+var
+  VMatch: TMatch;
+  VName, VUnits, VUnit: string;
+  VAsked: TArray<string>;
+  VIsKnown, VIsOfSource: Boolean;
+begin
+  Result := nil;
+  if FCoversSource or (FFromUses = nil) then
+    Exit;
+  VAsked := nil;
+  for VMatch in TRegEx.Matches(ScanPascal(pCode).Code, NamePattern(PAT_MEMBER)) do
+  begin
+    VName := VMatch.Groups[1].Value;
+    if MatchText(VName, VAsked) then
+      Continue;
+    VAsked := VAsked + [VName];
+    VUnits := if Assigned(FUnitsOf) then FUnitsOf('.' + VName) else '';
+    if (VUnits = '') and MatchText(VName, CHAR_MEMBERS) then
+      VUnits := CHAR_UNIT;
+    VIsKnown := False;
+    VIsOfSource := False;
+    for VUnit in VUnits.Split([','], TStringSplitOptions.ExcludeEmpty) do
+    begin
+      VIsKnown := VIsKnown or UsesUnit(VUnit);
+      VIsOfSource := VIsOfSource or IsUnitIn(VUnit, FFromUses);
+    end;
+    if VIsOfSource and not VIsKnown then
+      Result := Result + [VName + ' (' + VUnits.Replace(',', ', ') + ')'];
+  end;
 end;
 
 function TEventNameScope.Unknown(const pNames: TArray<string>): TArray<string>;
@@ -1002,7 +1051,7 @@ begin
     VBlocked := RowProblem(pRow);
   VStep.ChangeId := AddChange(pColumn, pRow.Event, pHandler, VBlocked,
     pRow.Source + (if VBlocked = '' then '; ' + VNote else ''));
-  if (VBlocked = '') and (FPlan.Request.FromUnit <> '') then
+  if (VBlocked = '') and ((FPlan.Request.FromUnit <> '') or Assigned(FPlan.Request.UnitsOf)) then
     MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params));
   FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;
   FPlan.Changes[High(FPlan.Changes)].OldValue := pHandler;
@@ -1053,7 +1102,7 @@ begin
   if VBlocked = '' then
     VBlocked := RowProblem(pRow);
   VStep.ChangeId := AddChange(VName, pRow.Event, VStep.Handler, VBlocked, pRow.Source);
-  if (VBlocked = '') and (FPlan.Request.FromUnit <> '') then
+  if (VBlocked = '') and ((FPlan.Request.FromUnit <> '') or Assigned(FPlan.Request.UnitsOf)) then
     MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params));
   if VBlocked <> '' then
     Exit;
@@ -1133,12 +1182,10 @@ begin
   for VUse in VUses do
     if not MatchText(VUse.Name, VOwn) and not MatchText(VUse.Name, VFree) then
       VFree := VFree + [VUse.Name];
-  if VFree = nil then
-    Exit('');
   if FScope = nil then
     FScope := TEventNameScope.Create(BytesText(FForm.UnitBytes, 0, Length(FForm.UnitBytes)), FFormClass, FPlan.Request.FromUnit,
       FPlan.Request.FromClass, FPlan.Request.UnitsOf);
-  Result := string.Join(', ', FScope.Unknown(VFree));
+  Result := string.Join(', ', FScope.Unknown(VFree) + FScope.UnknownMembers(pCode));
 end;
 
 { Why the code of a column cannot be used here: a name of its own form this one lacks; '' = nothing is known against it. }

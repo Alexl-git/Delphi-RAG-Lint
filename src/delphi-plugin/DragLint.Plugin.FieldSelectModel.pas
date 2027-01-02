@@ -509,6 +509,7 @@ var
   VRoot, VSet: TJSONObject;
   VList: TJSONArray;
   VItem: TJSONValue;
+  VMatch: string;
 begin
   pPlan := Default(TFsPlan);
   pError := NoObjectError(pOutput);
@@ -523,6 +524,9 @@ begin
     for VItem in ArrayOf(VSet, 'changes') do
       pPlan.Changes := pPlan.Changes + [ChangeOf(VItem)];
     ReadRows(ArrayOf(VRoot, 'rows'), pPlan.Changes);
+    { repo setup-like, 2.20: what the match of the two datasets rests on comes first }
+    if VRoot.TryGetValue<string>('match.text', VMatch) then
+      pPlan.Warnings := ['match: ' + VMatch];
     VList := ArrayOf(VRoot, 'warnings');
     if VList <> nil then
       for VItem in VList do

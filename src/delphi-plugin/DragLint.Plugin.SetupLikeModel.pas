@@ -23,6 +23,10 @@ type
     FieldCount: Integer;
     /// <summary>The grid views that show it.</summary>
     Views: TArray<string>;
+    /// <summary>The table its form states, itself or through a link in the code; '' = not known (2.20).</summary>
+    Table: string;
+    /// <summary>The names of its persistent fields (2.20).</summary>
+    FieldNames: TArray<string>;
   end;
 
   /// <summary>One side of the run.</summary>
@@ -33,6 +37,15 @@ type
     Dataset: string;
     /// <summary>The grid view; SL_NO_VIEW = leave the grid alone; '' = not chosen.</summary>
     View: string;
+    /// <summary>The table the form states for the dataset; '' = none (2.20).</summary>
+    OwnTable: string;
+    /// <summary>The table the user typed for a dataset whose form states none (2.20).</summary>
+    TypedTable: string;
+    /// <summary>The field names of the dataset (2.20).</summary>
+    FieldNames: TArray<string>;
+    /// <summary>The table the run uses for this side.</summary>
+    /// <returns>The one of the form, else the typed one, else ''.</returns>
+    function Table: string;
   end;
 
   /// <summary>What the user chose.</summary>
@@ -46,6 +59,9 @@ type
     /// <summary>What is missing or wrong, for the status line; '' = the plan can be made.</summary>
     /// <returns>One sentence.</returns>
     function Problem: string;
+    /// <summary>What the match of the two datasets rests on: the table and who names it, or how many field names of how many (2.20).</summary>
+    /// <returns>One sentence; for a request without a problem.</returns>
+    function MatchText: string;
     /// <summary>The arguments of the run, without --apply and --select.</summary>
     /// <returns>For the command line behind `repo setup-like`; the plan id is the same with and without --json.</returns>
     function Args: string;
@@ -81,6 +97,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.JSON;
 
 const
@@ -114,7 +131,7 @@ end;
 function ParseSlDatasets(const pOutput: string; out pDatasets: TArray<TSlDataset>): string;
 var
   VRoot, VItem, VView: TJSONValue;
-  VItems: TJSONArray;
+  VItems, VNames: TJSONArray;
   VOne: TSlDataset;
 begin
   pDatasets := nil;
@@ -132,6 +149,10 @@ begin
       VOne.FieldCount := VItem.GetValue<Integer>('fields');
       for VView in VItem.GetValue<TJSONArray>('views') do
         VOne.Views := VOne.Views + [VView.Value];
+      VItem.TryGetValue<string>('table', VOne.Table);
+      if VItem.TryGetValue<TJSONArray>('fieldNames', VNames) then
+        for VView in VNames do
+          VOne.FieldNames := VOne.FieldNames + [VView.Value];
       pDatasets := pDatasets + [VOne];
     end;
   finally
@@ -140,7 +161,55 @@ begin
   Result := if pDatasets = nil then 'the form has no dataset' else '';
 end;
 
+{ TSlSide }
+
+function TSlSide.Table: string;
+begin
+  Result := if OwnTable <> '' then OwnTable else TypedTable;
+end;
+
+{ How many field names of the first side the second one has. }
+function CommonNames(const pFrom, pTo: TSlSide): Integer;
+var
+  VName: string;
+begin
+  Result := 0;
+  for VName in pFrom.FieldNames do
+    if System.StrUtils.MatchText(VName, pTo.FieldNames) then
+      Inc(Result);
+end;
+
+{ Why the tables of the two sides do not fit; '' = they do, or neither side has one and the field names decide. }
+function TableProblem(const pFrom, pTo: TSlSide): string;
+const
+  ONE_TABLE = '%s names no table. If it holds rows of %s, type %1:s as its table.';
+begin
+  Result := '';
+  if (pFrom.Table + pTo.Table).IndexOfAny([' ', '"', '=']) >= 0 then
+    Exit('A table name has no blank, no quote and no equals sign.');
+  if (pFrom.Table = '') and (pTo.Table = '') then
+    Exit(if CommonNames(pFrom, pTo) > 0 then '' else 'Neither dataset names a table, and they have no field name in common.');
+  if pFrom.Table = '' then
+    Exit(Format(ONE_TABLE, [pFrom.Dataset, pTo.Table]));
+  if pTo.Table = '' then
+    Exit(Format(ONE_TABLE, [pTo.Dataset, pFrom.Table]));
+  if not SameText(pFrom.Table, pTo.Table) then
+    Result := Format('%s is on table %s and %s on table %s.', [pFrom.Dataset, pFrom.Table, pTo.Dataset, pTo.Table]);
+end;
+
 { TSlRequest }
+
+function TSlRequest.MatchText: string;
+var
+  VNamed: string;
+begin
+  if Source.Table = '' then
+    Exit(Format('Match: field names only, %d of %d. No change will be ticked.', [CommonNames(Source, Target), Length(Source.FieldNames)]));
+  VNamed := if Source.OwnTable = '' then Source.Dataset else '';
+  if Target.OwnTable = '' then
+    VNamed := VNamed + (if VNamed = '' then '' else ' and ') + Target.Dataset;
+  Result := 'Match: table ' + Source.Table + (if VNamed = '' then ', stated by both forms.' else ', named by you for ' + VNamed + '.');
+end;
 
 function TSlRequest.Problem: string;
 begin
@@ -153,12 +222,18 @@ begin
     Exit('Source and target are the same dataset.');
   if (Source.View = '') or (Target.View = '') then
     Exit('Several grids show the dataset: choose one.');
+  Result := TableProblem(Source, Target);
 end;
 
 function TSlRequest.Args: string;
+var
+  VSide: TSlSide;
 begin
   Result := Format('--from "%s" --dataset %s --view %s --to "%s" --to-dataset %s --to-view %s',
     [Source.Dfm, Source.Dataset, Source.View, Target.Dfm, Target.Dataset, Target.View]);
+  for VSide in [Source, Target] do
+    if (VSide.OwnTable = '') and (VSide.TypedTable <> '') then
+      Result := Result + Format(' --table %s=%s', [VSide.Dataset, VSide.TypedTable]);
   if Charset <> '' then
     Result := Result + ' --charset ' + Charset;
 end;

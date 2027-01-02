@@ -350,6 +350,8 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   System.Generics.Defaults,
+  System.Rtti,
+  Data.DB,
   DRagLint.Core.Encoding,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.LSP.SyntaxTree,
@@ -396,6 +398,7 @@ type
     FContext: TDfmrCodeContext;
     FNode: TTSNode;
     FParams: TArray<string>;
+    FSenderIsField: Boolean; // the first parameter is declared as TField
     FStdParams: TArray<string>;
     FLocals: TArray<TLocalDecl>;
     FStatements: TArray<TStatement>;
@@ -409,6 +412,7 @@ type
     FInline: TArray<string>; // names inline declarations make (WholeBody)
     FFormName: string; // the variable of the form, read like Self (NameUses)
     FUses: TArray<TDfmrNameUse>; // every place TakeOutsideNames takes a name from
+    FWithMembers: TArray<string>; // members of the field class the `with` statements around the place open
     FDead: TList<TByteRange>; // conditions of an if whose branches are all cut: their fields compute nothing kept
     procedure ReadHeader;
     procedure ReadLocals(const pNode: TTSNode; const pKeyword: string);
@@ -443,6 +447,8 @@ type
     procedure KeepName(const pNode: TTSNode; const pName: string);
     procedure ScanDot(const pNode: TTSNode);
     procedure ScanIdentifier(const pNode: TTSNode);
+    function OpensField(const pNode: TTSNode; out pMembers: TArray<string>): Boolean;
+    procedure UseStdParam(const pNode: TTSNode; pParam: Integer);
     procedure Scan(const pNode: TTSNode);
     procedure CutOthers(const pNode: TTSNode; const pKeep: string);
     function IsCut(const pNode: TTSNode): Boolean;
@@ -499,6 +505,13 @@ const
   N_VAR_DEF = 'varAssignDef';
   N_INHERITED = 'inherited';
   N_WITH = 'with';
+  WITH_ONE = 4;  // named children of a with over one value: with, the value, do, the body
+  WITH_BODY = 3;
+  DB_UNIT = 'Data.DB.';
+  PAT_FIELD_PARAM = ':\s*(?:Data\.)?(?:DB\.)?TField\s*$';
+  { Sender as TFloatField; TFloatField(Sender) }
+  PAT_AS = '^\(?\s*(?<n>\w+)\s+as\s+(?:Data\.)?(?:DB\.)?(?<c>\w+)\s*\)?$';
+  PAT_CAST = '^(?<c>\w+)\s*\(\s*(?<n>\w+)\s*\)$';
   N_IF = 'if';
   N_IF_ELSE = 'ifElse';
   KEYWORD_PREFIX = 'k'; // tree-sitter-delphi names keyword nodes kIf, kThen, kBegin, ...
@@ -574,6 +587,30 @@ end;
 
 { THandler }
 
+{ The public names of a field class of Data.DB with those of its ancestors, from the RTTI of the class; False = it is none. }
+function FieldClassMembers(const pClass: string; out pMembers: TArray<string>): Boolean;
+var
+  VContext: TRttiContext;
+  VType: TRttiType;
+  VMethod: TRttiMethod;
+  VProp: TRttiProperty;
+begin
+  pMembers := nil;
+  VContext := TRttiContext.Create;
+  try
+    VType := VContext.FindType(DB_UNIT + pClass);
+    Result := (VType is TRttiInstanceType) and TRttiInstanceType(VType).MetaclassType.InheritsFrom(TField);
+    if not Result then
+      Exit;
+    for VMethod in VType.GetMethods do
+      pMembers := pMembers + [VMethod.Name];
+    for VProp in VType.GetProperties do
+      pMembers := pMembers + [VProp.Name];
+  finally
+    VContext.Free;
+  end;
+end;
+
 constructor THandler.Create(const pSource: TBytes; const pNode: TTSNode; const pContext: TDfmrCodeContext;
   const pStdParams: TArray<string>);
 begin
@@ -627,6 +664,7 @@ begin
     Exit;
   for VI := 0 to Integer(VArgs.NamedChildCount) - 1 do
     FParams := FParams + DeclaredNames(FSource, VArgs.NamedChild(VI));
+  FSenderIsField := (VArgs.NamedChildCount > 0) and TRegEx.IsMatch(NodeText(FSource, VArgs.NamedChild(0)), PAT_FIELD_PARAM, [roIgnoreCase]);
 end;
 
 procedure THandler.ReadLocals(const pNode: TTSNode; const pKeyword: string);
@@ -1115,6 +1153,36 @@ begin
     Scan(VBase);
 end;
 
+{ True for a `with` over the field that raised the event, as one of the classes of Data.DB: `Sender as TFloatField`,
+  `TFloatField(Sender)` or `Sender`. What its body can name is known then; of every other `with` it is not. }
+function THandler.OpensField(const pNode: TTSNode; out pMembers: TArray<string>): Boolean;
+var
+  VMatch: TMatch;
+  VText: string;
+begin
+  pMembers := nil;
+  if (Length(FParams) = 0) or (pNode.NamedChildCount <> WITH_ONE) then
+    Exit(False);
+  VText := NodeText(FSource, pNode.NamedChild(1));
+  if FSenderIsField and SameText(VText, FParams[0]) then
+    Exit(FieldClassMembers(TField.ClassName, pMembers));
+  VMatch := TRegEx.Match(VText, PAT_AS, [roIgnoreCase]);
+  if not VMatch.Success then
+    VMatch := TRegEx.Match(VText, PAT_CAST, [roIgnoreCase]);
+  Result := VMatch.Success and SameText(VMatch.Groups['n'].Value, FParams[0]) and FieldClassMembers(VMatch.Groups['c'].Value, pMembers);
+end;
+
+{ A parameter gets the name the event type gives it; inside a `with` that has such a member the new name would mean the member. }
+procedure THandler.UseStdParam(const pNode: TTSNode; pParam: Integer);
+begin
+  if (pParam < 0) or (pParam >= Length(FStdParams)) or SameText(NodeText(FSource, pNode), FStdParams[pParam]) then
+    Exit;
+  if MatchText(FStdParams[pParam], FWithMembers) then
+    Problem('a with statement')
+  else
+    AddEdit(pNode, FStdParams[pParam]);
+end;
+
 procedure THandler.ScanIdentifier(const pNode: TTSNode);
 var
   VField: TDfmrCodeField;
@@ -1122,9 +1190,10 @@ var
   VI: Integer;
 begin
   VName := NodeText(FSource, pNode);
+  if MatchText(VName, FWithMembers) then
+    Exit;
   VI := IndexText(VName, FParams);
-  if (VI >= 0) and (VI < Length(FStdParams)) and (not SameText(VName, FStdParams[VI])) then
-    AddEdit(pNode, FStdParams[VI]);
+  UseStdParam(pNode, VI);
   if (VI >= 0) or IsLocal(VName) then
     Exit;
   if FindField(VName, VField) then
@@ -1137,6 +1206,7 @@ procedure THandler.Scan(const pNode: TTSNode);
 var
   VI: Integer;
   VName, VType: string;
+  VOuter, VMembers: TArray<string>;
 begin
   VType := pNode.NodeType;
   if IsCut(pNode) or MatchStr(VType, [N_STRING, N_COMMENT]) then
@@ -1151,10 +1221,17 @@ begin
     UseByName(pNode, VName, '')
   else
   begin
-    if VType = N_WITH then
+    VOuter := FWithMembers;
+    VMembers := nil;
+    if (VType = N_WITH) and not OpensField(pNode, VMembers) then
       Problem('a with statement');
     for VI := 0 to Integer(pNode.NamedChildCount) - 1 do
+    begin
+      if VI = WITH_BODY then
+        FWithMembers := FWithMembers + VMembers; // nil for every other node
       Scan(pNode.NamedChild(VI));
+    end;
+    FWithMembers := VOuter;
   end;
 end;
 
@@ -1463,13 +1540,15 @@ procedure THandler.TakeOutsideNames(const pNode: TTSNode; var pNames: TArray<str
 var
   VI, VParam, VLast: Integer;
   VName, VOwner: string;
+  VOuter, VMembers: TArray<string>;
 begin
   if pNode.NodeType = N_IDENT then
   begin
     VName := NodeText(FSource, pNode);
+    if MatchText(VName, FWithMembers) then
+      Exit;
     VParam := IndexText(VName, FParams);
-    if (VParam >= 0) and (VParam < Length(FStdParams)) and not SameText(VName, FStdParams[VParam]) then
-      AddEdit(pNode, FStdParams[VParam]);
+    UseStdParam(pNode, VParam);
     if (VParam >= 0) or IsLocal(VName) or MatchText(VName, FInline) then
       Exit;
     AddUse(pNode, pNode, False);
@@ -1489,8 +1568,17 @@ begin
     if not SameText(VOwner, NAME_SELF) and not StartsText(FContext.FormClass + '(', VOwner) then
       Dec(VLast);
   end;
+  VOuter := FWithMembers;
+  VMembers := nil;
+  if pNode.NodeType = N_WITH then
+    OpensField(pNode, VMembers);
   for VI := 0 to VLast do
+  begin
+    if VI = WITH_BODY then
+      FWithMembers := FWithMembers + VMembers; // nil for every other node
     TakeOutsideNames(pNode.NamedChild(VI), pNames);
+  end;
+  FWithMembers := VOuter;
 end;
 
 function THandler.WholeBody: TDfmrWholeBody;
