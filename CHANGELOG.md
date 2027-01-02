@@ -47,19 +47,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Rules
 - `collapsible-if` (off by default) sees two ifs in the last arm of a `case` with an `else` too. This shape has no automatic repair.
 
-### No lost text
-- **`ghost-recover` deletes no saved text that it did not put back.** When the unit had been renamed, moved or deleted since an interrupted
-  `ghost-check --in-place`, it deleted the last saved text of the unit without a word and ended with exit 0. Now the text and its journal stay, a
-  `KEPT` line names them and says what to do, exit 1. In a copied or moved folder it writes nothing to the first folder. The IDE shows each such
-  state once; `_D-RAG\ghost-recover.txt` and the button on the About page show it again. (The IDE itself never uses `--in-place`.)
-- **Undo in a copied folder works on the copy.** `--undo` of `repo setup-like`, `repo sync-events`, `form-realign`, `form-colours` and
-  `form-remove-container` restored the files of the first folder and left the copy as it was, exit 0. Now the files beside the undo file are taken
-  back, in a moved folder too, and a line names both folders. What cannot be taken back as a whole is refused. Undo files of older versions still work.
-- `repo restore --run` and `bookmarks-restore` are refused when their record was copied together with the files; before, they wrote into the first folder.
-- An undo also checks that the backup still holds the text from before the run. `repo setup-like --undo --dry-run` makes all the checks and names the files.
-
 ### Field repository
-- An editor that a new grid column cannot get is a blocked change in the first run of `repo setup-like` too; before, only the second run counted it.
 - **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
   once for each dataset. When neither dataset names one, the names of the fields decide: then no change is checked, and two datasets that
   fit equally well are refused and named. The line `match` (`match` in `--json`) always says what the two share. The dialog has a field **Table**
@@ -84,6 +72,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The DDL reader also reads `RECREATE TABLE`, `NCHAR VARYING(n)` (was a CHAR(1)), `BLOB(80, 1)` (was sub type 0), `BLOB SUB_TYPE -5`, `LONG FLOAT` and
   `FLOAT(25)` to `FLOAT(53)` (a DOUBLE PRECISION in Firebird 4).
 - `repo update-orm` counts tables without a unit apart from what it skipped: `2 skipped, 46 without a file`; with `--json` `summary.missing_files`.
+- An editor that a new grid column cannot get is a blocked change in the first run of `repo setup-like` too; before, only the second run counted it.
+- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
+  before it was written and did not compile.
 
 ### RAD Studio
 - **New menu item Field Repository > Suggest Formats and Alignment by Domain...** runs `repo suggest-by-domain`: give the tables, check the values you want, apply.
@@ -143,6 +134,20 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Texts in `{$IFDEF}` branches of other builds are in the table**, marked `not in this build`. Their translations no longer count as gone.
 - **`form-check --language de` shows the forms with their translations** and which captions no longer fit.
 - A field whose only use is a message no longer counts as "place on the screen not known".
+
+### No lost text
+- **`ghost-recover` deletes no saved text that it did not put back.** When the unit had been renamed, moved or deleted since an interrupted
+  `ghost-check --in-place`, it deleted the last saved text of the unit without a word and ended with exit 0. Now the text and its journal stay, a
+  `KEPT` line names them and says what to do, exit 1. In a copied or moved folder it writes nothing to the first folder. The IDE shows each such
+  state once; `_D-RAG\ghost-recover.txt` and the button on the About page show it again. (The IDE itself never uses `--in-place`.)
+- **Undo in a copied folder works on the copy.** `--undo` of `repo setup-like`, `repo sync-events`, `form-realign`, `form-colours` and
+  `form-remove-container` restored the files of the first folder and left the copy as it was, exit 0. Now the files beside the undo file are taken
+  back, in a moved folder too, and a line names both folders. What cannot be taken back as a whole is refused. Undo files of older versions still work.
+- `repo restore --run` and `bookmarks-restore` are refused when their record was copied together with the files; before, they wrote into the first folder.
+- An undo also checks that the backup still holds the text from before the run. `repo setup-like --undo --dry-run` makes all the checks and names the files.
+
+### Known issues
+- A command that writes with `--db` works on the files whose paths are in the index, also when the index was copied. Index the copied folder first.
 
 ## v2.19.0 -- 2027-01-01
 
