@@ -17,9 +17,9 @@
     {
       "type": "cli",
       "verb": "ghost-recover",
-      "usage": "drag-lint ghost-recover <dproj> (restore any file left overlaid by an INTERRUPTED ghost-check)",
+      "usage": "drag-lint ghost-recover <dproj> (restore any file left overlaid by an INTERRUPTED ghost-check --in-place)",
       "helpOrder": 75,
-      "help": ["  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)", "                               Safe to run any time: prints \"nothing pending.\" when there is nothing to do.", "                               Exit 1 when a file could not be restored (its journal stays, run it again)."]
+      "help": ["  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check --in-place)", "                               Safe to run any time: prints \"nothing pending.\" when there is nothing to do.", "                               Exit 1 when a file could not be restored or was left alone: nothing of it is deleted, the KEPT line names it."]
     },
     {
       "type": "ide-about",

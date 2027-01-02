@@ -64,6 +64,7 @@ function RunBookmarksRestore(const pFrom: string; pApply, pJson: Boolean): Integ
 implementation
 
 uses
+  DRagLint.Core.BackupFile,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash,
@@ -72,6 +73,7 @@ uses
 
 const
   SIDECAR_FORMAT   = 'drag-lint-bookmarks/1';
+  KEY_SIDECAR      = 'sidecar'; // 2.20: where the sidecar was written
   RAW_CODEPAGE     = 28591; // ISO-8859-1: one byte <-> one character, both ways
   EXIT_USAGE       = 1;
   EXIT_NOT_FOUND   = 2;
@@ -100,6 +102,20 @@ begin
   H:= THashSHA2.Create;
   H.Update(pEnc.GetBytes(pText));
   Result:= H.HashAsString;
+end;
+
+{ 2.20: a sidecar holds full paths. In a copy of the folder they lead to the files of the first one: the file of the copy that is meant
+  instead; '' = the paths are right. A sidecar that was only put somewhere else has no such file. }
+function FileOfTheCopy(const pSidecar, pWrittenAs, pFile: string): string;
+var
+  Home: string;
+  Item: TRecordedFile;
+begin
+  Home:= ExtractFileDir(TPath.GetFullPath(pSidecar));
+  if SameFile(pWrittenAs, pSidecar) or (MovedPath(pFile, Home, Home) <> '') then Exit('');
+  Item:= Default(TRecordedFile);
+  Item.Path:= pFile;
+  Result:= CounterpartOf(Item, Home);
 end;
 
 procedure Fail(pJson: Boolean; const pReason, pMessage: string);
@@ -239,6 +255,7 @@ begin
     begin
       { the sidecar first: once it is on disk no source write can lose an anchor }
       CreateFolderOf(pOut);
+      Side.AddPair(KEY_SIDECAR, TPath.GetFullPath(pOut));
       TFile.WriteAllBytes(pOut, TEncoding.UTF8.GetBytes(Side.ToJSON));
       for F in Changed.Keys do WriteRaw(F, Changed[F], Enc);
     end;
@@ -295,6 +312,18 @@ begin
     Root.Free;
     Fail(pJson, 'bad-sidecar', 'error: not a ' + SIDECAR_FORMAT + ' sidecar: ' + pFrom);
     Exit(EXIT_NOT_FOUND);
+  end;
+  for FileVal in TJSONObject(Root).GetValue<TJSONArray>('files') do
+  begin
+    Path:= FileVal.GetValue<string>('path');
+    var Meant: string:= FileOfTheCopy(pFrom, TJSONObject(Root).GetValue<string>(KEY_SIDECAR, ''), Path);
+    if Meant <> '' then
+    begin
+      Root.Free;
+      Fail(pJson, 'copied-sidecar', Format('error: the sidecar is a copy: it names %s, and %s lies beside it. Restore in the first folder, or change the ' +
+        '"path" entries of the sidecar. Nothing was written', [Path, Meant]));
+      Exit(EXIT_UNPLACED);
+    end;
   end;
   Enc   := TEncoding.GetEncoding(RAW_CODEPAGE);
   Report:= TJSONObject.Create;

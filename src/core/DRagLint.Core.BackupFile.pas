@@ -25,6 +25,15 @@ type
     Restored: Boolean;
   end;
 
+type
+  /// <summary>A file as an undo file or a run record names it.</summary>
+  TRecordedFile = record
+    /// <summary>The full path it had.</summary>
+    Path: string;
+    /// <summary>The SHA-256 of its content after the run, in hex; '' = not recorded.</summary>
+    Sha256: string;
+  end;
+
 /// <summary>Why an existing file cannot be written now.</summary>
 /// <param name="APath">The file.</param>
 /// <returns>One sentence that names the file and what to do; '' when it can be written or is not there.</returns>
@@ -48,6 +57,42 @@ function FailedWriteOf(const AError: Exception; out AReason: string): string;
 /// <param name="ARight">The other.</param>
 /// <returns>True for the same length and the same bytes.</returns>
 function SameBytes(const ALeft, ARight: TBytes): Boolean;
+
+/// <summary>Do two paths lead to one file? Also when one is a short name, a mapped drive or goes through a junction.</summary>
+/// <param name="ALeft">The one path.</param>
+/// <param name="ARight">The other.</param>
+/// <returns>True for the same path in any case, and for two existing paths of one file on the disk; False when one is not there.</returns>
+function SameFile(const ALeft, ARight: string): Boolean;
+
+/// <summary>The SHA-256 of some bytes.</summary>
+/// <param name="ABytes">The bytes.</param>
+/// <returns>64 hex digits in lower case.</returns>
+function Sha256OfBytes(const ABytes: TBytes): string;
+
+/// <summary>Where the folder was in which an undo file or a run record was written. It holds full paths, so in a copied or moved folder they
+/// lead to other files than the ones beside it.</summary>
+/// <param name="ARecord">The record as it lies on the disk now.</param>
+/// <param name="AWrittenAs">The path it was written under, as it says itself (from 2.20); '' = an older one that does not say it.</param>
+/// <param name="AHome">The folder whose files belong to the record now.</param>
+/// <param name="AFiles">The files it names.</param>
+/// <param name="AHomeBefore">The folder that was the home when it was written; '' = it cannot be told.</param>
+/// <returns>True = the record lies where it was written: its paths are right.</returns>
+/// <remarks>For an older record the files decide: all of them below AHome is the place where it was written; a file with the recorded content
+/// at the same place below AHome shows a copy. Else the time of the record itself tells: a copied file was made after it was written last.</remarks>
+function RecordInPlace(const ARecord, AWrittenAs, AHome: string; const AFiles: TArray<TRecordedFile>; out AHomeBefore: string): Boolean;
+
+/// <summary>The same file below another folder.</summary>
+/// <param name="APath">A full path.</param>
+/// <param name="AFrom">The folder it was below.</param>
+/// <param name="ATo">The folder that takes its place.</param>
+/// <returns>The new path; '' when APath is not below AFrom.</returns>
+function MovedPath(const APath, AFrom, ATo: string): string;
+
+/// <summary>A file below a folder that has the same place as a recorded one: the longest end of its path that is there.</summary>
+/// <param name="AFile">The recorded file.</param>
+/// <param name="AHome">The folder.</param>
+/// <returns>Its path; '' = none, or only one with other content than recorded.</returns>
+function CounterpartOf(const AFile: TRecordedFile; const AHome: string): string;
 
 /// <summary>The newest backup of a file.</summary>
 /// <param name="APath">The file.</param>
@@ -80,8 +125,10 @@ implementation
 
 uses
   System.Classes,
+  System.Hash,
   System.IOUtils,
   DRagLint.Core.DirWalk,
+  Winapi.Windows,
   DRagLint.Core.Encoding;
 
 const
@@ -156,6 +203,86 @@ end;
 function SameBytes(const ALeft, ARight: TBytes): Boolean;
 begin
   Result:= (Length(ALeft) = Length(ARight)) and ((ALeft = nil) or CompareMem(@ALeft[0], @ARight[0], Length(ALeft)));
+end;
+
+{ The identity of a file on its disk. False = the file is not there or does not tell. }
+function TryFileIdentity(const APath: string; out AInfo: TByHandleFileInformation): Boolean;
+begin
+  AInfo:= Default(TByHandleFileInformation);
+  var Handle: THandle:= CreateFile(PChar(APath), 0, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, 0, 0);
+  Result:= Handle <> INVALID_HANDLE_VALUE;
+  if Result then
+    try
+      Result:= GetFileInformationByHandle(Handle, AInfo);
+    finally
+      CloseHandle(Handle);
+    end;
+end;
+
+function SameFile(const ALeft, ARight: string): Boolean;
+begin
+  if (ALeft = '') or (ARight = '') then Exit(False);
+  if SameText(ExpandFileName(ALeft), ExpandFileName(ARight)) then Exit(True);
+  var Left : TByHandleFileInformation;
+  var Right: TByHandleFileInformation;
+  Result:= TryFileIdentity(ALeft, Left) and TryFileIdentity(ARight, Right) and (Left.dwVolumeSerialNumber = Right.dwVolumeSerialNumber) and
+    (Left.nFileIndexHigh = Right.nFileIndexHigh) and (Left.nFileIndexLow = Right.nFileIndexLow);
+end;
+
+function Sha256OfBytes(const ABytes: TBytes): string;
+begin
+  var Hash: THashSHA2:= THashSHA2.Create;
+  Hash.Update(ABytes);
+  Result:= Hash.HashAsString.ToLower;
+end;
+
+function MovedPath(const APath, AFrom, ATo: string): string;
+begin
+  var Full : string:= ExpandFileName(APath);
+  var Above: string:= IncludeTrailingPathDelimiter(ExpandFileName(AFrom));
+  Result:= if Full.StartsWith(Above, True) then IncludeTrailingPathDelimiter(ATo) + Full.Substring(Above.Length) else '';
+end;
+
+function CounterpartOf(const AFile: TRecordedFile; const AHome: string): string;
+begin
+  var Rest: string:= ExpandFileName(AFile.Path).Substring(ExtractFileDrive(AFile.Path).Length).TrimLeft(['\']);
+  while Rest <> '' do
+  begin
+    Result:= TPath.Combine(AHome, Rest);
+    if TFile.Exists(Result) and not SameFile(Result, AFile.Path) and
+      ((AFile.Sha256 = '') or SameText(Sha256OfBytes(TSourceFile.ReadAllBytes(Result)), AFile.Sha256)) then
+      Exit;
+    var Cut: Integer:= Rest.IndexOf('\');
+    Rest:= if Cut < 0 then '' else Rest.Substring(Cut + 1);
+  end;
+  Result:= '';
+end;
+
+function RecordInPlace(const ARecord, AWrittenAs, AHome: string; const AFiles: TArray<TRecordedFile>; out AHomeBefore: string): Boolean;
+begin
+  AHomeBefore:= '';
+  if AWrittenAs <> '' then
+  begin
+    Result:= SameFile(AWrittenAs, ARecord);
+    { the same way down from the home to the record, before and now }
+    var Down: string:= MovedPath(ARecord, AHome, '');
+    if not Result and (Down <> '') and AWrittenAs.EndsWith(Down, True) then AHomeBefore:= ExcludeTrailingPathDelimiter(AWrittenAs.Substring(0, AWrittenAs.Length - Down.Length));
+    Exit;
+  end;
+  var AllBelow: Boolean:= True;
+  for var Item: TRecordedFile in AFiles do
+    if MovedPath(Item.Path, AHome, AHome) = '' then
+    begin
+      AllBelow:= False;
+      var Here: string:= CounterpartOf(Item, AHome);
+      if Here <> '' then
+      begin
+        var Way: string:= MovedPath(Here, AHome, '');
+        AHomeBefore:= ExcludeTrailingPathDelimiter(ExpandFileName(Item.Path).Substring(0, ExpandFileName(Item.Path).Length - Way.Length));
+        Exit(False);
+      end;
+    end;
+  Result:= AllBelow or (TFile.GetCreationTimeUtc(ARecord) <= TFile.GetLastWriteTimeUtc(ARecord));
 end;
 
 function KeepBackup(const APath: string; const AOldBytes: TBytes): string;

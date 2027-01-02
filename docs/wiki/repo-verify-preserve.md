@@ -45,6 +45,8 @@ older in a folder with such a name cannot be found again: `restore` refuses its 
 The bytes of before are still in `files\<n>.before`.
 
 A dry run exits 0 and lists the REFUSED files; `--apply` exits 1 when a file is REFUSED and still restores the others.
+In a copied or moved folder `restore` is refused as a whole, exit 2 (2.20): the manifest names the files of the first folder. Take the run
+back there, or copy `files\<n>.before` by hand.
 The run folder is kept, so a second restore only reports `unchanged`. No `hg revert` is needed.
 
 ## repo verify-preserve

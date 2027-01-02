@@ -63,6 +63,9 @@ cannot be placed (the line is gone, or several lines match), that whole file is
 left untouched: that anchor is reported `unplaced` and the file's other anchors
 `held` (exit 4). A file that
 already has its anchors is reported `already`. The sidecar is never deleted.
+The sidecar names the files with their full paths. When it was copied together with
+them, nothing is written (exit 4, 2.20): restore in the first folder, or change the
+`path` entries.
 Files are handled as raw bytes: line endings and encoding are kept.
 
 `--json` prints one object: `verb`, `apply`, `sidecar`, the counts (`files`,

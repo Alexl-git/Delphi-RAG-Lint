@@ -54,7 +54,7 @@ A form that inherits is looked at together with its ancestor, and a frame with t
 
 ## Writing
 
-`--apply` writes all files or none, with a backup beside each, reads them again and compares every value with the plan. A binary `.dfm` stays binary, a unit keeps its encoding. `--undo` gives the files their old bytes; it refuses when one was changed since.
+`--apply` writes all files or none, with a backup beside each, reads them again and compares every value with the plan. A binary `.dfm` stays binary, a unit keeps its encoding. `--undo` gives the files their old bytes; it refuses when one was changed since. In a copied or moved project folder (2.20) the files of that folder are meant: a line says where the undo file was written, and nothing is written in the first folder. When the run also changed a file outside of the project folder, the undo is refused there as a whole.
 
 A form that was not read, or not to its end, is named with the reason, and the exit code is 2. The other forms are planned and, with `--apply`, written. See [form-check](form-check).
 

@@ -267,9 +267,11 @@ function SetupLikeJournal(const pForm: string): string;
 
 /// <summary>Gives the form and its unit the bytes they had before the last Apply; both or none.</summary>
 /// <param name="pForm">The .dfm file of the target.</param>
+/// <param name="pDryRun">True = all checks, nothing is written.</param>
 /// <returns>The files.</returns>
-/// <exception cref="EFslRefused">There is no such run, a backup is missing, or a file was changed since.</exception>
-function UndoSetupLike(const pForm: string): TArray<string>;
+/// <exception cref="EFslRefused">There is no such run, a backup is missing, a file was changed since, or the file it reads was copied here and the
+/// run also changed a file of another folder.</exception>
+function UndoSetupLike(const pForm: string; pDryRun: Boolean = False): TArray<string>;
 
 implementation
 
@@ -417,10 +419,10 @@ begin
   Result := ExpandFileName(pForm) + JOURNAL_EXTENSION;
 end;
 
-function UndoSetupLike(const pForm: string): TArray<string>;
+function UndoSetupLike(const pForm: string; pDryRun: Boolean): TArray<string>;
 begin
   try
-    Result := UndoFromJournal(SetupLikeJournal(pForm), JOURNAL_SCHEMA);
+    Result := UndoFromJournal(SetupLikeJournal(pForm), JOURNAL_SCHEMA, ubBeside, pDryRun);
   except
     on E: EUndoJournal do
       Exception.RaiseOuterException(EFslRefused.Create(E.Message));
@@ -1323,9 +1325,46 @@ end;
 
 procedure TSetupLike.StepColumns;
 var
+  VRequest: TGridWriteRequest;
+  VAdded: TArray<string>; // the fields of the new columns
+
+  { An editor that a new column cannot get (no item of the form uses it) is a blocked change in this run too, as it is in the next one. }
+  procedure AddLeftOutEditors;
+  var
+    VPlan: TGridWritePlan;
+    VProp: TGridWritePropRow;
+    VChange: TFrChange;
+    VRow: TFslRow;
+    VIds: TDictionary<Integer, Integer>; // id in the plan of the grid -> id of this run
+    VNeeded, VId: Integer;
+  begin
+    if VAdded = nil then
+      Exit;
+    VRequest.Columns := VAdded;
+    VPlan := PlanGridWrite(WorkForm, VRequest);
+    VIds := TDictionary<Integer, Integer>.Create;
+    try
+      for VProp in VPlan.PropRows do
+        for VChange in VPlan.Changes do
+          if (VChange.Id = VProp.Id) and (VProp.Blocked <> '') then
+          begin
+            Add(VChange, fspColumnProperty, VProp.Column + KEY_BREAK + VProp.PropertyName, '');
+            VIds.Add(VProp.Id, FRows.Count);
+            for VRow in FRows.ToArray do
+              if (VRow.Part = fspColumn) and SameText(ComponentOf(VRow.Change.Target), VProp.Column) then
+                Require(VRow.Change.Id);
+            for VNeeded in VProp.Requires do
+              if VIds.TryGetValue(VNeeded, VId) then
+                Require(VId);
+          end;
+    finally
+      VIds.Free;
+    end;
+  end;
+
+var
   VRepo: TFDConnection;
   VForm: TGridCopyForm;
-  VRequest: TGridWriteRequest;
   VRow: TGridWriteRow;
   VPlan: TGridWritePlan;
   VProp: TGridWritePropRow;
@@ -1366,6 +1405,7 @@ begin
         VRequest.Columns := VRequest.Columns + [VRow.FieldName];
   VPlan := PlanGridWrite(VForm, VRequest);
   VIds := nil;
+  VAdded := nil;
   VStarts := TDictionary<Integer, Integer>.Create;
   try
     for VI := 0 to High(VPlan.Changes) do
@@ -1392,7 +1432,12 @@ begin
       if VPart = fspColumnProperty then
         VKey := if VKey = VField then VChange.Target + KEY_BREAK + VChange.Prop else VKey;
       if Add(VChange, VPart, VKey, VNote) then
+      begin
         VIds := VIds + [VPlan.Changes[VI].Id];
+        for VRow in VRequest.Rows do
+          if (VField <> '') and SameText(VRow.FieldName, VField) and not VRow.IsUnbound then
+            VAdded := VAdded + [VField];
+      end;
       VStarts.Add(VPlan.Changes[VI].Id, FRows.Count);
       if VField <> '' then
         for var VNew in FRows.ToArray do
@@ -1410,8 +1455,10 @@ begin
   for VNote in VPlan.Remarks do
     if not IsNothingToDo(VNote) then
       Note(FOptions.Target.View + ': ' + VNote);
-  if VIds <> nil then
-    Save(ApplyGridWrite(VPlan, VIds));
+  if VIds = nil then
+    Exit;
+  Save(ApplyGridWrite(VPlan, VIds));
+  AddLeftOutEditors;
 end;
 
 { ---- the code of the events ---- }

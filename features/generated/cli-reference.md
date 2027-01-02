@@ -1635,7 +1635,7 @@ Described in [ghost-check](../../docs/wiki/ghost-check.md).
 Scans a project's hidden D-RAG folder for recovery journals left behind when a ghost-check overlay was interrupted by a crash.
 
 ```text
-drag-lint ghost-recover <dproj> (restore any file left overlaid by an INTERRUPTED ghost-check)
+drag-lint ghost-recover <dproj> (restore any file left overlaid by an INTERRUPTED ghost-check --in-place)
 ```
 
 Described in [ghost-recover](../../docs/wiki/ghost-recover.md).

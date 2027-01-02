@@ -4209,12 +4209,54 @@ begin
   Result.dwHighDateTime:= Cardinal((AValue shr 32) and $FFFFFFFF);
 end;
 
+const
+  GHOST_ORIG_EXT = '.ghost-orig';
+
+{ 2.20: why a ghost-journal cannot be carried out; '' = it can. pUnits = how many units it names. }
+function GhostJournalProblem(const pJournal, pUnit, pSaved: string; pUnits: Integer): string;
+begin
+  Result:= '';
+  if pUnits > 1 then
+    Result:= 'its journal names more than one unit'
+  else if (pUnit = '') or (pSaved = '') then
+    Result:= 'its journal cannot be read or was not written to the end'
+  { the journal lies beside the saved text: another folder there means that this folder is a copy, or was moved }
+  else if not SameFile(TPath.Combine(ExtractFileDir(pSaved), ExtractFileName(pJournal)), pJournal) then
+    Result:= 'its journal was written in another folder, ' + ExtractFileDir(pSaved) + ', so this folder is a copy or was moved; nothing is written there'
+  else if not TFile.Exists(pUnit) then
+    Result:= 'the unit is not there any more (renamed, moved or deleted): ' + pUnit
+  else if not TFile.Exists(pSaved) then
+    Result:= 'the saved text is missing: ' + pSaved + '; the unit can hold the unsaved text of the interrupted check: ' + pUnit;
+end;
+
+{ 2.20: names what stays and what to do with it. On stdout, one line each: the IDE plugin shows the lines that begin with KEPT. }
+procedure WriteGhostKept(const pSaved, pJournal, pWhy: string);
+begin
+  Writeln('ghost-recover: KEPT ', if pSaved = '' then pJournal else pSaved, ' -- NOT restored: ', pWhy, '.',
+    if pSaved = '' then '' else ' It is the last saved text from before an interrupted compile check: compare it with the unit and copy it over the unit if you need it.',
+    if pJournal = '' then ' Then delete it.' else if pSaved = '' then ' Look at the unit, then delete this journal.' else ' Then delete it and its journal ' + pJournal + '.');
+end;
+
+{ 2.20: a file name that is free, so that the unsaved text of an earlier crash is never written over. }
+function FreeCrashBuffer(const pFile: string): string;
+begin
+  Result:= pFile;
+  var Number: Integer:= 1;
+  while TFile.Exists(Result) do
+  begin
+    Inc(Number);
+    Result:= ChangeFileExt(pFile, Format('.%d%s', [Number, ExtractFileExt(pFile)]));
+  end;
+end;
+
 { v0.47: ghost-recover -- on IDE startup, scan a project's hidden _D-RAG folder
   for ghost-check journals left by a crash mid-overlay and put the file back. To
   lose NOTHING without a prompt, the crash-time content (current on disk) is first
   copied to _D-RAG\<unit>.crash-buffer, THEN the saved original is restored.
   Exit 1 when a file could not be restored (2.6 KNOWN26: it was 0 beside "FAILED to recover"); its journal stays,
-  so a later run tries again. A SKIP (the file was written since) is a decision, not a failure. }
+  so a later run tries again. A SKIP (the file was written since) is a decision, not a failure.
+  2.20: a journal that cannot be carried out stays with its saved original, both are named, exit 1. An original is
+  deleted only after the unit holds its bytes again. }
 function DoGhostRecover(const AArgs: TArgs): Integer;
 var
   Root     : string        ;
@@ -4234,14 +4276,18 @@ var
   OvlFtStr : string        ;
   OvlFtVal : Int64         ;
   CurFT    : TFileTime     ;
+  Known    : TStringList   ; { the saved texts that a journal accounts for }
+  Units    : Integer       ;
+  Kept     : Integer       ;
 begin
   Root:= AArgs.Target;
   if Root = '' then Root:= AArgs.Path;
   if Root = '' then Root:= GetCurrentDir;
   if SameText(ExtractFileExt(Root), '.dproj') then Root:= ExtractFilePath(Root);
-  DragDir:= TPath.Combine(Root, DRAG_HOME_DIR);
+  DragDir:= TPath.Combine(ExpandFileName(if Root = '' then '.' else Root), DRAG_HOME_DIR);
   Recovered:= 0;
   Failed:= 0;
+  Kept:= 0;
   if not TDirectory.Exists(DragDir) then
   begin
     Writeln('ghost-recover: nothing pending.');
@@ -4252,46 +4298,64 @@ begin
   except  // dl:ok try-except-swallowed@63e5, bare-except@63e5 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
     SetLength(Journals, 0);
   end;
-  for J in Journals do
-  begin
-    UnitPath:= '';
-    OrigBak:= '';
-    MtimeStr:= '';
-    FtStr:= '';
-    OvlFtStr:= '';
-    try
-      Lines:= TSourceFile.ReadAllLines(J);
-      for Ln in Lines do
-        if Ln.StartsWith('unit=') then UnitPath:= Copy(Ln, 6, MaxInt)
-      else if Ln.StartsWith('orig=' ) then OrigBak := Copy(Ln, 6, MaxInt)
-      else if Ln.StartsWith('mtime=') then MtimeStr:= Copy(Ln, 7, MaxInt)
-      else if Ln.StartsWith('ovlft=') then OvlFtStr:= Copy(Ln, 7, MaxInt)
-      else if Ln.StartsWith('ft=') then FtStr:= Copy(Ln, 4, MaxInt);
-    except end;  // dl:ok try-except-swallowed@3be8, empty-except@3be8 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
-    { Same ownership rule as the live restore: only undo an overlay that is still
-      OURS. Without this the recovery pass reverted the file to the pre-crash
-      original no matter what had happened since -- including a save the user
-      made after the crash, which it would silently overwrite. The journal now
-      records the timestamp our overlay write left; if the file no longer carries
-      it, someone else wrote the file and the journal is not ours to act on. }
-    if (UnitPath <> '') and TFile.Exists(UnitPath) and (OvlFtStr <> '')
-       and TryStrToInt64(OvlFtStr, OvlFtVal) then
+  Known:= TStringList.Create;
+  try
+    for J in Journals do
     begin
-      if (not ReadFileWriteTime(UnitPath, CurFT)) or (FileTimeToI64(CurFT) <> OvlFtVal) then
+      Units:= 0;
+      UnitPath:= '';
+      OrigBak:= '';
+      MtimeStr:= '';
+      FtStr:= '';
+      OvlFtStr:= '';
+      try
+        Lines:= TSourceFile.ReadAllLines(J);
+        for Ln in Lines do
+          if Ln.StartsWith('unit=') then
+          begin
+            UnitPath:= Copy(Ln, 6, MaxInt);
+            Inc(Units);
+          end
+        else if Ln.StartsWith('orig=' ) then OrigBak := Copy(Ln, 6, MaxInt)
+        else if Ln.StartsWith('mtime=') then MtimeStr:= Copy(Ln, 7, MaxInt)
+        else if Ln.StartsWith('ovlft=') then OvlFtStr:= Copy(Ln, 7, MaxInt)
+        else if Ln.StartsWith('ft=') then FtStr:= Copy(Ln, 4, MaxInt);
+      except end;  // dl:ok try-except-swallowed@3be8, empty-except@3be8 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
+      var Why: string:= GhostJournalProblem(J, UnitPath, OrigBak, Units);
+      if Why <> '' then
       begin
-        Writeln('ghost-recover: SKIP ', UnitPath,
-          ' -- written since the overlay (timestamp differs); refusing to revert it.');
-        Writeln('               Original from before the overlay kept at ', OrigBak, '.');
+        { the saved text that lies here; never one of another folder }
+        var Here: string:= TPath.Combine(DragDir, ExtractFileName(OrigBak));
+        if (OrigBak = '') or not TFile.Exists(Here) then Here:= ChangeFileExt(J, GHOST_ORIG_EXT);
+        if not TFile.Exists(Here) then Here:= '';
+        Known.Add(ExtractFileName(Here));
+        WriteGhostKept(Here, J, Why);
+        Inc(Kept);
         Continue;
       end;
-    end;
-    if (UnitPath <> '') and (OrigBak <> '') and TFile.Exists(OrigBak) and TFile.Exists(UnitPath) then
-    begin
+      Known.Add(ExtractFileName(OrigBak));
+      { Same ownership rule as the live restore: only undo an overlay that is still
+        OURS. Without this the recovery pass reverted the file to the pre-crash
+        original no matter what had happened since -- including a save the user
+        made after the crash, which it would silently overwrite. The journal now
+        records the timestamp our overlay write left; if the file no longer carries
+        it, someone else wrote the file and the journal is not ours to act on. }
+      if (UnitPath <> '') and TFile.Exists(UnitPath) and (OvlFtStr <> '')
+         and TryStrToInt64(OvlFtStr, OvlFtVal) then
+      begin
+        if (not ReadFileWriteTime(UnitPath, CurFT)) or (FileTimeToI64(CurFT) <> OvlFtVal) then
+        begin
+          Writeln('ghost-recover: SKIP ', UnitPath,
+            ' -- written since the overlay (timestamp differs); refusing to revert it.');
+          Writeln('               Original from before the overlay kept at ', OrigBak, '.');
+          Continue;
+        end;
+      end;
       try
         { keep the crash-time content so nothing is ever lost }
-        CrashBuf:= TPath.Combine(DragDir, ExtractFileName(UnitPath) + '.crash-buffer');
+        CrashBuf:= FreeCrashBuffer(TPath.Combine(DragDir, ExtractFileName(UnitPath) + '.crash-buffer'));
         try
-          TFile.Copy(UnitPath, CrashBuf, True);
+          TFile.Copy(UnitPath, CrashBuf);
         except
           on Ex: Exception do
           begin
@@ -4302,6 +4366,8 @@ begin
         end;
         { restore the saved original + mtime (prefer the exact FILETIME) }
         TFile.Copy(OrigBak, UnitPath, True);
+        if not SameBytes(TSourceFile.ReadAllBytes(UnitPath), TSourceFile.ReadAllBytes(OrigBak)) then
+          raise EInOutError.Create('the unit does not hold the saved text');
         if (FtStr <> '') and TryStrToInt64(FtStr, FtVal) then
         begin
           if (not SetFileWriteTime(UnitPath, I64ToFileTime(FtVal))) and (MtimeStr <> '') then try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok try-except-swallowed@b0d9, empty-except@b0d9 -- SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
@@ -4316,17 +4382,20 @@ begin
         Inc(Failed);
         Writeln('FAILED to recover ', UnitPath, ' -- the original is kept at ', OrigBak);
       end; // try
-    end // if
-    else
-    begin
-      { stale/incomplete journal -> drop it }
-      try TFile.Delete(J); except end;  // dl:ok try-except-swallowed@e57f, empty-except@e57f -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
-      try if (OrigBak <> '') and TFile.Exists(OrigBak) then TFile.Delete(OrigBak); except end;  // dl:ok try-except-swallowed@5a5f, empty-except@5a5f -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
-    end;
-  end; // for
+    end; // for
+    for var Lone: string in TDirectory.GetFiles(DragDir, '*' + GHOST_ORIG_EXT) do
+      if Known.IndexOf(ExtractFileName(Lone)) < 0 then
+      begin
+        WriteGhostKept(Lone, '', 'no journal says which unit it belongs to');
+        Inc(Kept);
+      end;
+  finally
+    Known.Free;
+  end;
   Writeln(Format('ghost-recover: %d file(s) restored.', [Recovered]));
   if Failed > 0 then Writeln(ErrOutput, Format('ERROR: ghost-recover: %d file(s) could NOT be restored; close what holds them and run it again.', [Failed]));
-  Result:= if Failed > 0 then 1 else 0;
+  if Kept > 0 then Writeln(ErrOutput, Format('ERROR: ghost-recover: %d journal(s) or saved text(s) were not carried out; nothing of them was deleted, see KEPT.', [Kept]));
+  Result:= if Failed + Kept > 0 then 1 else 0;
 end; // function
 
 // v0.27: drag-lint generate-test --qname X [--framework dunitx|dunit] [--db PATH]

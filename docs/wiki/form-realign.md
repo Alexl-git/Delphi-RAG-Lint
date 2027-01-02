@@ -163,7 +163,7 @@ Press **Write these changes...** in the page. A window shows the changed lines; 
 - while the form has unsaved changes: save or close it first;
 - while another form is open that inherits from the changed one or carries the changed frame: the designer could write the old places back. When the index is older than the files, every other open form counts.
 
-The written form is loaded again in the designer, and the page is drawn again with what is left. To take the run back, use `--undo`, then reload the form.
+The written form is loaded again in the designer, and the page is drawn again with what is left. To take the run back, use `--undo`, then reload the form. In a copied or moved project folder (2.20) the files of that folder are meant: a line says where the undo file was written, and nothing is written in the first folder. When the run also changed a file outside of the project folder, the undo is refused there as a whole.
 
 ## Limits
 

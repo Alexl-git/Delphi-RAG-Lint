@@ -43,6 +43,8 @@ type
     [Test] procedure A1_ApplyOnAnEmptyDataset;
     /// <summary>A second run finds nothing to do.</summary>
     [Test] procedure A2_SecondRunIsEmpty;
+    /// <summary>2.20: an editor that no item of the target uses is counted as blocked in the first run as in the second; the column is made.</summary>
+    [Test] procedure A5_LeftOutEditorIsCountedTwice;
     /// <summary>The code of the calculated fields stands in an order in which each is computed before it is read.</summary>
     [Test] procedure A3_CalcOrder;
     /// <summary>--apply with --dry-run writes nothing.</summary>
@@ -218,6 +220,36 @@ begin
   for VLine in pPlan.Split([NL]) do
     if VLine.StartsWith('# plan ') then
       Exit(VLine);
+end;
+
+procedure TDLV314LikeTest.A5_LeftOutEditorIsCountedTwice;
+
+  { the two lines about the editor, without the ids }
+  function EditorLines(const pPlan: string): string;
+  var
+    VLine: string;
+  begin
+    Result := '';
+    for VLine in pPlan.Split([NL]) do
+      if VLine.StartsWith('[') and VLine.Contains('tvqNQTY Properties') then
+        Result := Result + VLine.Substring(VLine.IndexOf(']')) + NL;
+  end;
+
+var
+  VFirst, VSecond: string;
+  VRun: TDLRunResult;
+begin
+  Change(SOURCE_FORM, '        DataBinding.FieldName = ''QTY''' + NL + '        Width = 50', '        DataBinding.FieldName = ''QTY''' + NL +
+    '        PropertiesClassName = ''TcxSpinEditProperties''' + NL + '        Properties.MinValue = 1.000000000000000000' + NL + '        Width = 50');
+  VRun := Like(NEW_FORM, 'qN', ['--apply']);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
+  VFirst := VRun.Both;
+  Assert.Contains(VFirst, ', 2 blocked, 0 unchecked');
+  Assert.Contains(BlockOf(TextOf(NEW_FORM), 'tvqNQTY'), 'Width = 50', 'the column itself is made');
+  VSecond := Like(NEW_FORM, 'qN', []).Both;
+  Assert.Contains(VSecond, ', 2 changes, 2 blocked, 0 unchecked');
+  Assert.AreNotEqual('', EditorLines(VSecond), 'control');
+  Assert.AreEqual(EditorLines(VSecond), EditorLines(VFirst));
 end;
 
 procedure TDLV314LikeTest.P1_PlanWritesNothing;
