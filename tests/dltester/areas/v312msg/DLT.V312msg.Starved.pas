@@ -152,7 +152,7 @@ var
   Work, Rest: TProcessInformation;
   Input, Silent: THandle;
 begin
-  StartHidden(SysExe('cmd.exe'), LoopOf(100000000), Work);
+  StartHidden(SysExe('cmd.exe'), LoopOf(100_000_000), Work);
   try
     SilentPipe(Input, Silent);
     try
