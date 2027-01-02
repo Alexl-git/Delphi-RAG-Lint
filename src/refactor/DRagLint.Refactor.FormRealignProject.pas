@@ -121,7 +121,7 @@ type
     Only: TRealignAllowances;
   end;
 
-  THost = class(TInterfacedObject, IRealignHost)
+  THost = class(TInterfacedObject, IRealignHost) // dl:ok high-response@ed94 -- REVIEWED 2027-01-01 FORMS320: it answers the planner from the index, the source and the fonts, one short method each
   strict private
     FRun: TVisualRun; { not owned }
     FOverlaps: IVisualLabelOverlaps;

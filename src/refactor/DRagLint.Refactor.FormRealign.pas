@@ -297,7 +297,7 @@ type
     Prop: TVisualProp;
   end;
 
-  TPlanner = class // dl:ok high-response@8062 -- REVIEWED 2026-12-27 FORM-V14: one attempt shares its steps, places and rooms; most calls are rectangle helpers
+  TPlanner = class // dl:ok god-class@8062, high-response@8062 -- REVIEWED 2027-01-01 FORMS320: one attempt shares its steps, places and rooms, each method is one move or one question of it; most calls are rectangle helpers
   strict private
     FForm: TVisualForm;
     FHost: IRealignHost;
@@ -879,7 +879,7 @@ end;
 
 { Move 7. A control docked to the near or far side becomes larger: what is docked further in moves, and the middle becomes smaller. What the middle does not have
   the parent has to give. }
-function TPlanner.GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;  // dl:ok too-many-exit-points@e7d2 -- REVIEWED 2026-12-30 ORMALIGN314: every exit is a refusal with its own sentence
+function TPlanner.GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;  // dl:ok too-many-exit-points@cf9d -- REVIEWED 2027-01-01 FORMS320: every exit is a refusal with its own sentence
 begin
   if (pObj.Facts.Role in [vrLabel, vrStaticText]) and (pObj.Flag('AutoSize') <> vaNo) then
     Exit(Refuse(rrDocked, '%s has Align = %s and takes its size from its text', [NameOf(pObj), pObj.Align]));
