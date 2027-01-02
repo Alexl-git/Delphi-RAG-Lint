@@ -324,7 +324,7 @@ begin
   var FormFile:= ChangeFileExt(pPath, '.dfm');
   Result:= FScope.Only = '';
   for var Name in FScope.Only.Split([';']) do
-    Result:= Result or MatchText(Name.Trim, [FormFile, ExtractFileName(FormFile), ChangeFileExt(ExtractFileName(FormFile), '')]);
+    Result:= Result or MatchText(Name.Trim, [FormFile, ExtractFileName(FormFile), ChangeFileExt(ExtractFileName(FormFile), '')]) or SameText(ExpandFileName(Name.Trim), FormFile);
   Result:= Result and (not Assigned(FScope.IsOurs) or FScope.IsOurs(pPath));
 end;
 

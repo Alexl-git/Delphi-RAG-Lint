@@ -97,6 +97,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.Temp,
   DLB.Spawn;
 
 const
@@ -264,12 +265,8 @@ begin
   begin
     if (Root = '') or not TDirectory.Exists(Root) then Continue;
     for var D: string in TDirectory.GetDirectories(Root, Format('drag-lint-*-%d', [pPid])) do
-      try
-        TDirectory.Delete(D, True);
-        Inc(Result);
-      except
-        on E: Exception do pLocked:= pLocked + [D + ' -- ' + E.Message];
-      end;
+      if TDLTemp.DeleteTree(D, 1) then Inc(Result)
+      else pLocked:= pLocked + [D + ' -- ' + TDLTemp.Remnant(D)];
   end;
 end;
 

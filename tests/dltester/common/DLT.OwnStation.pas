@@ -144,6 +144,8 @@ begin
   if not Result then
     Exit;
   SetEnvironmentVariable(ENV_NAME, nil); // the second process and every tester a test starts stay where they are
+  { a unit may have begun a run: the second process would work inside its folder, and this one deletes that at its end, with the folders of red tests }
+  TDLTemp.EndRun;
   try
     var Station: HWINSTA := CreateWindowStation(nil, 0, WINSTA_ALL_ACCESS or MAXIMUM_ALLOWED, nil);
     if Station = 0 then

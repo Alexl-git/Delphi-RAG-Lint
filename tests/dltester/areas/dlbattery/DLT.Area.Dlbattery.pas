@@ -20,6 +20,7 @@ uses
   DLT.Dlbattery.Build,
   DLT.Dlbattery.Parts,
   DLT.Dlbattery.Prepare,
+  DLT.Dlbattery.WorkFolders,
   DLT.Dlbattery.Run;
 
 end.

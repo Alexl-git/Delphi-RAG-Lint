@@ -23,6 +23,8 @@ areas\t4fs9\DLT.T4fs9.ReparseAcceptanceSelftest.pas	SUBJECT	tools\reparse_accept
 areas\t4fs9\DLT.T4fs9.V152BkTooling2b.pas	PENDING	t4fs9	runs run_exception_unit_writer.ps1 and PS 5.1 / 7 temp scripts (the -File default-param pattern)
 areas\t4fs6\DLT.T4fs6.ControlWide.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target
 areas\v1691reparse\DLT.V1691reparse.Leftover.pas	SUBJECT	tools\reparse-libraries.ps1	runs the library re-parse script on a stub engine and scratch databases
+areas\v319space\DLT.V319space.Detached.pas	SUBJECT	tools\release\start-detached.ps1	starts a dummy script through the detached start of the release freeze
+areas\v319space\DLT.V319space.PruneBackups.pas	SUBJECT	tools\reparse-libraries.ps1	runs -PruneBackups on dummy files
 areas\v1691win32sql\DLT.V1691win32sql.SmokeEngine.pas	SUBJECT	build\smoke-engine.ps1	runs the engine smoke check of the release pack on the engine under test and on broken ones
 areas\t170ai\DLT.T170ai.CyclefixPartAll.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer
 areas\v171reparsea\DLT.V171reparsea.Scheduler.pas	SUBJECT	tools\reparse-libraries.ps1	runs the re-parse scheduler with a stub engine (the script is the subject)

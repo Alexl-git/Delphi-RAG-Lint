@@ -929,7 +929,7 @@ function TProject.IsAsked(const pPath: string): Boolean;
 begin
   Result:= FOnly = '';
   for var Name in FOnly.Split([';']) do
-    Result:= Result or MatchText(Name.Trim, [pPath, ExtractFileName(pPath), ChangeFileExt(ExtractFileName(pPath), '')]);
+    Result:= Result or MatchText(Name.Trim, [pPath, ExtractFileName(pPath), ChangeFileExt(ExtractFileName(pPath), '')]) or SameText(ExpandFileName(Name.Trim), pPath);
 end;
 
 { Makes a number of the form itself larger. The plan can have changed it already. False = it is not written in this file. }
