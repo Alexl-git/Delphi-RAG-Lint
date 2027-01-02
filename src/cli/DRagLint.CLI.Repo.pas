@@ -537,18 +537,25 @@ begin
   Result:= string.Join(',', Units);
 end;
 
-{ 2.20: every unit with a class or record helper that has the member pName }
-function HelperUnits(const pStores: TArray<ISymbolStore>; const pName: string): string;
+{ 2.20: every unit with a class or record helper that has the member pName; with pOnly '' when another type has such a member too }
+function HelperUnits(const pStores: TArray<ISymbolStore>; const pName: string; pOnly: Boolean): string;
 begin
   var Units: TArray<string>:= nil;
   for var St: ISymbolStore in pStores do
     for var S: TSymbol in St.FindSymbolsByExactName(pName) do
-      if (S.ParentId <> 0) and St.GetSymbolById(S.ParentId).IsHelper then
+    begin
+      if S.ParentId = 0 then
+        Continue;
+      var Owner: TSymbol:= St.GetSymbolById(S.ParentId);
+      if Owner.IsHelper then
       begin
         var UnitName: string:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
         if not MatchText(UnitName, Units) then
           Units:= Units + [UnitName];
-      end;
+      end
+      else if pOnly and (Owner.Kind in [skClass, skInterface, skRecord]) then
+        Exit('');
+    end;
   Result:= string.Join(',', Units);
 end;
 
@@ -609,7 +616,7 @@ end;
   a compiler intrinsic (Integer) is System, never a library enum value of that name.
   2.11: '@file:X' (ORM_UNIT_FILE_QUERY) = the file of unit X. 2.18: '@init:X' (ORM_UNIT_START_QUERY) = X when it runs code at start.
   2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; 2.20: '@helpers:X' (ORM_HELPERS_QUERY) = every
-  unit with a helper that has the member X; each question reaches the index once. }
+  unit with a helper that has the member X, '@onlyhelpers:X' (ORM_ONLY_HELPERS_QUERY) = those when no other type has it; each question reaches the index once. }
 function IndexUnitResolver(const pDbs: TArray<string>): TOrmUnitResolver;
 var
   Stores: TArray<ISymbolStore>;
@@ -639,7 +646,9 @@ begin
       else if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
         Result:= DeclaringUnits(Stores, pSymbol.Substring(Length(ORM_UNITS_QUERY)))
       else if pSymbol.StartsWith(ORM_HELPERS_QUERY, True) then
-        Result:= HelperUnits(Stores, pSymbol.Substring(Length(ORM_HELPERS_QUERY)))
+        Result:= HelperUnits(Stores, pSymbol.Substring(Length(ORM_HELPERS_QUERY)), False)
+      else if pSymbol.StartsWith(ORM_ONLY_HELPERS_QUERY, True) then
+        Result:= HelperUnits(Stores, pSymbol.Substring(Length(ORM_ONLY_HELPERS_QUERY)), True)
       else
         Result:= PickedUnit(Stores, pSymbol);
     end;
@@ -1015,7 +1024,10 @@ begin
         IsOpen:= True;
         Resolver:= IndexUnitResolver(NameIndexes(pProject));
       end;
-      Result:= if Assigned(Resolver) then Resolver(if pName.StartsWith('.') then ORM_HELPERS_QUERY + pName.Substring(1) else ORM_UNITS_QUERY + pName) else '';
+      if not Assigned(Resolver) then
+        Exit('');
+      Result:= Resolver(if pName.StartsWith('..') then ORM_ONLY_HELPERS_QUERY + pName.Substring(Length('..'))
+        else if pName.StartsWith('.') then ORM_HELPERS_QUERY + pName.Substring(1) else ORM_UNITS_QUERY + pName);
     end;
 end;
 

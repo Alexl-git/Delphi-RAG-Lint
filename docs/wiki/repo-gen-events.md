@@ -64,7 +64,9 @@ row: there is one body per field and event, no variants); a handler name the uni
 
 **Unchecked** (2.20): code with a name that neither the unit nor a unit it uses declares. The note names it, with the units that
 declare it. Asked are the library index of the configuration or of `--library-db <file>`, and with `--project` the index of the project;
-without any index nothing is unchecked. `--apply` leaves such a change out; add the unit, or choose the change with `--select`.
+without any index no name is judged. Code with a member of a helper whose unit the target does not use is unchecked too: `Text[1].IsDigit`
+needs `System.Character`. `IsDigit`, `IsLetter` and the others of that helper are known without an index; any other member has to be in the
+index, and no class, record or interface there may have a member of the same name. `--apply` leaves such a change out; add the unit, or choose the change with `--select`.
 
 **The events of the view itself (1.69).** A view often has one `OnCustomDrawCell` that draws the cells of all its columns.
 `repo read-grid` stores such handlers whole, per form and view (`DL_GRID_VIEW_EVENTS`, repository schema 11); gen-events

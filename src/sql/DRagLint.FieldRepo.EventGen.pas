@@ -55,7 +55,8 @@ type
   /// </remarks>
   EEventGenError = class(Exception);
 
-  /// <summary>Says which units declare a name: unit names with commas between them, '' = not known (2.19).</summary>
+  /// <summary>Says which units declare a name: unit names with commas between them, '' = not known (2.19). `.X` asks for the units with a
+  /// helper that has the member X, `..X` the same, but '' when another type has a member of that name too (2.20).</summary>
   TFrUnitsOfName = TFunc<string, string>;
 
   /// <summary>What a unit that gets event code knows besides its own declarations (2.19).</summary>
@@ -83,10 +84,11 @@ type
     /// the unit uses elsewhere, one of a unit it uses, and every name when the source form has the same ancestor class and this
     /// unit uses each unit the source uses.</returns>
     function Unknown(const pNames: TArray<string>): TArray<string>;
-    /// <summary>The members in the code that a helper of a unit gives, when the source unit uses that unit and this one does not (2.20).</summary>
+    /// <summary>The members in the code that a helper of a unit gives, when this unit does not use that unit (2.20).</summary>
     /// <param name="pCode">The code of an event; `FText[1].IsDigit` needs System.Character, for example.</param>
-    /// <returns>Each member once, its units in parentheses; nil when the source unit is not known.</returns>
-    /// <remarks>Without an index only the members of TCharHelper are known.</remarks>
+    /// <returns>Each member once, its units in parentheses.</returns>
+    /// <remarks>Without an index only the members of TCharHelper are known. When the source unit is known it has to use the unit of the
+    /// helper, else the member belongs to something else; when it is not, no other type may have a member of that name.</remarks>
     function UnknownMembers(const pCode: string): TArray<string>;
   end;
 
@@ -588,7 +590,8 @@ type
     procedure RemarkAncestorColumns(const pSeen: TArray<string>);
     procedure ReadDeclared;
     function MissingProblem(const pNames, pWhose: string): string;
-    function UncheckedNames(const pCode, pNames, pParams: string): string;
+    function UncheckedNames(const pCode, pNames, pParams: string; pNamesToo: Boolean): string;
+    function KnowsUnits: Boolean;
     function RowProblem(const pRow: TEventGenRow): string;
     procedure MarkUnchecked(const pNames: string);
     procedure PlanViewEvent(const pEvent: TFrViewEvent);
@@ -662,11 +665,12 @@ var
   VMatch: TMatch;
   VName, VUnits, VUnit: string;
   VAsked: TArray<string>;
-  VIsKnown, VIsOfSource: Boolean;
+  VIsKnown, VIsOfSource, VHasSource: Boolean;
 begin
   Result := nil;
-  if FCoversSource or (FFromUses = nil) then
+  if FCoversSource then
     Exit;
+  VHasSource := FFromUses <> nil;
   VAsked := nil;
   for VMatch in TRegEx.Matches(ScanPascal(pCode).Code, NamePattern(PAT_MEMBER)) do
   begin
@@ -674,11 +678,11 @@ begin
     if MatchText(VName, VAsked) then
       Continue;
     VAsked := VAsked + [VName];
-    VUnits := if Assigned(FUnitsOf) then FUnitsOf('.' + VName) else '';
+    VUnits := if Assigned(FUnitsOf) then FUnitsOf((if VHasSource then '.' else '..') + VName) else '';
     if (VUnits = '') and MatchText(VName, CHAR_MEMBERS) then
       VUnits := CHAR_UNIT;
     VIsKnown := False;
-    VIsOfSource := False;
+    VIsOfSource := not VHasSource and (VUnits <> '');
     for VUnit in VUnits.Split([','], TStringSplitOptions.ExcludeEmpty) do
     begin
       VIsKnown := VIsKnown or UsesUnit(VUnit);
@@ -1051,8 +1055,8 @@ begin
     VBlocked := RowProblem(pRow);
   VStep.ChangeId := AddChange(pColumn, pRow.Event, pHandler, VBlocked,
     pRow.Source + (if VBlocked = '' then '; ' + VNote else ''));
-  if (VBlocked = '') and ((FPlan.Request.FromUnit <> '') or Assigned(FPlan.Request.UnitsOf)) then
-    MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params));
+  if VBlocked = '' then
+    MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params, KnowsUnits));
   FPlan.Changes[High(FPlan.Changes)].Op := fcoUpdate;
   FPlan.Changes[High(FPlan.Changes)].OldValue := pHandler;
   if VBlocked = '' then
@@ -1102,8 +1106,8 @@ begin
   if VBlocked = '' then
     VBlocked := RowProblem(pRow);
   VStep.ChangeId := AddChange(VName, pRow.Event, VStep.Handler, VBlocked, pRow.Source);
-  if (VBlocked = '') and ((FPlan.Request.FromUnit <> '') or Assigned(FPlan.Request.UnitsOf)) then
-    MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params));
+  if VBlocked = '' then
+    MarkUnchecked(UncheckedNames(pRow.Body, pRow.Names, VStep.Params, KnowsUnits));
   if VBlocked <> '' then
     Exit;
   FTaken := FTaken + [VStep.Handler];
@@ -1168,8 +1172,15 @@ begin
   Result := if VMissing = nil then '' else FFormClass + ' and its unit have no ' + string.Join(', ', VMissing) + ': the code of ' + pWhose + ' uses it';
 end;
 
-{ Code of another form or view: the names neither form declares and nothing says that this unit knows them (TEventNameScope). }
-function TEventGenPlanner.UncheckedNames(const pCode, pNames, pParams: string): string;
+{ Whether the names in the code of a column can be judged: the source unit or an index is there. What TCharHelper gives is known without. }
+function TEventGenPlanner.KnowsUnits: Boolean;
+begin
+  Result := (FPlan.Request.FromUnit <> '') or Assigned(FPlan.Request.UnitsOf);
+end;
+
+{ Code of another form or view: the names neither form declares and nothing says that this unit knows them (TEventNameScope), and the
+  members of a helper this unit does not use. }
+function TEventGenPlanner.UncheckedNames(const pCode, pNames, pParams: string; pNamesToo: Boolean): string;
 var
   VUse: TDfmrNameUse;
   VUses: TArray<TDfmrNameUse>;
@@ -1185,6 +1196,8 @@ begin
   if FScope = nil then
     FScope := TEventNameScope.Create(BytesText(FForm.UnitBytes, 0, Length(FForm.UnitBytes)), FFormClass, FPlan.Request.FromUnit,
       FPlan.Request.FromClass, FPlan.Request.UnitsOf);
+  if not pNamesToo then
+    VFree := nil;
   Result := string.Join(', ', FScope.Unknown(VFree) + FScope.UnknownMembers(pCode));
 end;
 
@@ -1260,7 +1273,7 @@ begin
       VBlocked := VReason;
   end;
   if (VBlocked = '') and not (SameText(pEvent.FormName, FPlan.FormName) and SameText(pEvent.ViewName, VStep.Column)) then
-    VUnchecked := UncheckedNames(pEvent.Code, pEvent.Names, VStep.Params);
+    VUnchecked := UncheckedNames(pEvent.Code, pEvent.Names, VStep.Params, True);
   VStep.ChangeId := AddChange(VStep.Column, pEvent.Event, VStep.Handler, VBlocked, VNote);
   MarkUnchecked(VUnchecked);
   if VStep.Update then

@@ -26,6 +26,9 @@ const
   /// <summary>2.20: the prefix of the question 'which units have a helper with this member?' a TOrmUnitResolver answers
   /// ('@helpers:IsDigit' -> 'System.Character'; '' = none, or the resolver does not know the question).</summary>
   ORM_HELPERS_QUERY = '@helpers:';
+  /// <summary>2.20: as ORM_HELPERS_QUERY, but '' when a class, a record or an interface has a member of that name too: then the code
+  /// need not mean the helper.</summary>
+  ORM_ONLY_HELPERS_QUERY = '@onlyhelpers:';
   /// <summary>2.11: the prefix of the question 'in which file is this unit?' a TOrmUnitResolver answers ('@file:uMicObjectBase' ->
   /// its full path; '' = not indexed, the file is gone, or the resolver does not know the question).</summary>
   ORM_UNIT_FILE_QUERY = '@file:';

@@ -47,6 +47,9 @@ type
     /// <summary>2.20: with an index, stored code with a name that neither the unit nor a unit it uses declares is not written by --apply; the
     /// note names it.</summary>
     [Test] procedure C6_UnknownNameNotTicked;
+    /// <summary>2.20: stored code with a member of a helper whose unit the target does not use is not written by --apply. IsDigit and its
+    /// like are known without an index; a member another type has too is not judged.</summary>
+    [Test] procedure C7_MemberOfHelperNotTicked;
   end;
 
 implementation
@@ -280,6 +283,40 @@ begin
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.DoesNotContain(FKit.PasText, 'PaintLikeBefore');
   Assert.Contains(FKit.PasText, 'procedure tvOrdersNOTEPropertiesButtonClick(', 'control: the other code is written');
+end;
+
+procedure TDLV171ColumnEventsTest.C7_MemberOfHelperNotTicked;
+const
+  NOTE = 'not checked, declared in neither form: IsDigit (System.Character)';
+var
+  VLib, VBody: string;
+  VR: TDLRunResult;
+begin
+  StoreAndTakeOut;
+  VBody := 'if (''''1'''').Chars[0].IsDigit then Beep;';
+  FKit.Sql(['UPDATE "DL_LAYOUT_EVENTS" SET "EVENT_CODE" = ''' + VBody + ''' WHERE "EVENT_NAME" = ''OnCustomDrawHeader''']);
+  VR := FKit.Repo_('gen-events', ['--to', 'tvOrders']);
+  Assert.IsMatch('OnCustomDrawHeader: [^\r\n]*\r?\n +\(unchecked\)', VR.Both);
+  Assert.Contains(VR.Both, NOTE);
+  VR := FKit.Repo_('gen-events', ['--to', 'tvOrders', '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.DoesNotContain(FKit.PasText, 'IsDigit');
+  Assert.Contains(FKit.PasText, 'procedure tvOrdersNOTEPropertiesButtonClick(', 'control: the other code is written');
+  { a helper the index finds; Amount is a member of a class too, so nobody can say that the code means the helper }
+  VBody := 'if (''''1'''').Twice = (''''1'''').Amount then Beep;';
+  FKit.Sql(['UPDATE "DL_LAYOUT_EVENTS" SET "EVENT_CODE" = ''' + VBody + ''' WHERE "EVENT_NAME" = ''OnCustomDrawHeader''']);
+  VLib := TPath.Combine(TPath.GetDirectoryName(FKit.Dfm), 'lib');
+  TDirectory.CreateDirectory(VLib);
+  TFile.WriteAllText(TPath.Combine(VLib, 'uHelps.pas'), 'unit uHelps;' + NL + 'interface' + NL + 'type' + NL + '  TPlain = class' + NL +
+    '    function Amount: string;' + NL + '  end;' + NL + '  THelps = record helper for string' + NL + '    function Twice: string;' + NL +
+    '    function Amount: string;' + NL + '  end;' + NL + 'procedure Beep;' + NL + 'implementation' + NL + 'end.' + NL);
+  Assert.AreEqual<Integer>(0, TDLEngine.Run(['index', VLib, '--db', VLib + '.sqlite'], TPath.GetDirectoryName(FKit.Dfm)).ExitCode, 'index');
+  VR := FKit.Repo_('gen-events', ['--to', 'tvOrders', '--library-db', VLib + '.sqlite']);
+  Assert.Contains(VR.Both, 'Twice (uHelps)');
+  Assert.DoesNotContain(VR.Both, 'Amount (uHelps)');
+  { control: with the unit in the uses clause the code is fine }
+  FKit.PutPas(TRegEx.Replace(FKit.PasText, '\buses\b', 'uses System.Character, uHelps,', [roIgnoreCase]));
+  Assert.DoesNotContain(FKit.Repo_('gen-events', ['--to', 'tvOrders', '--library-db', VLib + '.sqlite']).Both, '(unchecked)');
 end;
 
 initialization
