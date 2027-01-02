@@ -772,7 +772,7 @@
     "version": "2.12.0"
   },
   "features/index-db-schema.md": {
-    "hash": "72235e3d0267ae694d0f067f67e3eff869c6960814b7d279d6d4fbb8f7bf1e5b",
+    "hash": "0bf6d6fd00605964d994e64d56c48e521e0ac4fdbc1206ae30684e135282a648",
     "version": "2.20.0"
   },
   "features/index-defines.md": {
@@ -1712,7 +1712,7 @@
     "version": "2.14.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "4beb68b3f3f18261ca7d4f307ad0ef94791034fcca36263470a0c9a99326ba28",
+    "hash": "346f7d7ff0e72fe32e675f4d810009c7b0b08b6823b7e74752412d46a0238fd4",
     "version": "2.20.0"
   },
   "features/v152-attrrules.md": {
