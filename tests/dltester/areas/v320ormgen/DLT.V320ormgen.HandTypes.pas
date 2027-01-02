@@ -71,7 +71,7 @@ end;
 
 procedure TDLV320HandTypes.SetType(const pColumn, pType, pAccessor: string);
 begin
-  Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), Format('UPDATE DL_FIELDS_INFO SET VAR_TYPE = %s, FIELD_AS_TYPE = ''%s'' WHERE TABLE_NAME = ''HANDS'' ' +
+  Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), Format('UPDATE DL_FIELDS_INFO SET VAR_TYPE = %s, FIELD_AS_TYPE = ''%s'' WHERE TABLE_NAME = ''HANDS'' ' +  // dl:ok sql-injection-format -- names and types of the constant table of this test, no input
     'AND FIELD_NAME = ''%s''', [if pType = '' then 'NULL' else QuotedStr(pType), pAccessor, pColumn])));
 end;
 

@@ -294,7 +294,7 @@ var
 begin
   StoreAndTakeOut;
   VBody := 'if (''''1'''').Chars[0].IsDigit then Beep;';
-  FKit.Sql(['UPDATE "DL_LAYOUT_EVENTS" SET "EVENT_CODE" = ''' + VBody + ''' WHERE "EVENT_NAME" = ''OnCustomDrawHeader''']);
+  FKit.Sql(['UPDATE "DL_LAYOUT_EVENTS" SET "EVENT_CODE" = ''' + VBody + ''' WHERE "EVENT_NAME" = ''OnCustomDrawHeader''']);  // dl:ok sql-injection-concat -- the text stands in this test, no input
   VR := FKit.Repo_('gen-events', ['--to', 'tvOrders']);
   Assert.IsMatch('OnCustomDrawHeader: [^\r\n]*\r?\n +\(unchecked\)', VR.Both);
   Assert.Contains(VR.Both, NOTE);
@@ -304,7 +304,7 @@ begin
   Assert.Contains(FKit.PasText, 'procedure tvOrdersNOTEPropertiesButtonClick(', 'control: the other code is written');
   { a helper the index finds; Amount is a member of a class too, so nobody can say that the code means the helper }
   VBody := 'if (''''1'''').Twice = (''''1'''').Amount then Beep;';
-  FKit.Sql(['UPDATE "DL_LAYOUT_EVENTS" SET "EVENT_CODE" = ''' + VBody + ''' WHERE "EVENT_NAME" = ''OnCustomDrawHeader''']);
+  FKit.Sql(['UPDATE "DL_LAYOUT_EVENTS" SET "EVENT_CODE" = ''' + VBody + ''' WHERE "EVENT_NAME" = ''OnCustomDrawHeader''']);  // dl:ok sql-injection-concat -- the text stands in this test, no input
   VLib := TPath.Combine(TPath.GetDirectoryName(FKit.Dfm), 'lib');
   TDirectory.CreateDirectory(VLib);
   TFile.WriteAllText(TPath.Combine(VLib, 'uHelps.pas'), 'unit uHelps;' + NL + 'interface' + NL + 'type' + NL + '  TPlain = class' + NL +

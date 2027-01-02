@@ -274,9 +274,11 @@ const
     ('AsDateTime', 'TDateTime'), ('AsSQLTimeStamp', 'TSQLTimeStamp'), ('AsSQLTimeStampOffset', 'TSQLTimeStampOffset'),
     ('AsBlob', 'TStringList'), ('AsBlob', 'TPicture'));
 begin
-  Result := MatchText(pAccessor, ['AsInteger', 'AsLargeInt']) and MatchText(pVarType, NUMBER_TYPES)
-    or MatchText(pAccessor, ['AsString', 'AsWideString']) and MatchText(pVarType, TEXT_TYPES)
-    or MatchText(pAccessor, ['AsByte', 'AsBytes', 'AsBlob']) and SameText(pVarType, BYTES_NAME);
+  if MatchText(pAccessor, ['AsInteger', 'AsLargeInt']) then
+    Exit(MatchText(pVarType, NUMBER_TYPES));
+  if MatchText(pAccessor, ['AsString', 'AsWideString']) then
+    Exit(MatchText(pVarType, TEXT_TYPES));
+  Result := MatchText(pAccessor, ['AsByte', 'AsBytes', 'AsBlob']) and SameText(pVarType, BYTES_NAME);
   for var I: Integer := Low(GIVES) to High(GIVES) do
     Result := Result or SameText(pAccessor, GIVES[I, 0]) and SameText(pVarType, GIVES[I, 1]);
 end;
