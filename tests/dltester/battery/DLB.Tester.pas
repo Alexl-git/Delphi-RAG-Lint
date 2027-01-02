@@ -163,7 +163,7 @@ type
     procedure StopHere(pRunning: TList<TDLBShard>);
     function Verdict: Integer;
     function OwnWork: Boolean;
-    procedure SweepOldReds;
+    class procedure SweepOldReds; static;
     class procedure DeleteWork(const pDir: string; pTries: Integer); static;
     function CleanUp(pExit: Integer): Integer;
   public
@@ -910,7 +910,7 @@ begin
 end;
 
 { The folders of red runs that ended two days ago, of the testers and of this program. }
-procedure TDLBTesterRun.SweepOldReds;
+class procedure TDLBTesterRun.SweepOldReds;
 var
   Left: TArray<string>;
 begin

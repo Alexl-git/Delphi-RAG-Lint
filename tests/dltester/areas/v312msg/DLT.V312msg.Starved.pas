@@ -98,7 +98,7 @@ begin
 end;
 
 { pInput: what the program reads, an inheritable handle; 0 = nothing. }
-procedure StartHidden(const pCommand: string; out pProcess: TProcessInformation; pInput: THandle = 0);
+procedure StartHidden(const pExe, pCommand: string; out pProcess: TProcessInformation; pInput: THandle = 0);
 begin
   var Startup: TStartupInfo:= Default(TStartupInfo);
   Startup.cb:= SizeOf(Startup);
@@ -109,7 +109,7 @@ begin
   end;
   var Command: string:= pCommand;
   UniqueString(Command);
-  Win32Check(CreateProcess(nil, PChar(Command), nil, nil, pInput <> 0, CREATE_NO_WINDOW, nil, nil, Startup, pProcess));
+  Win32Check(CreateProcess(PChar(pExe), PChar(Command), nil, nil, pInput <> 0, CREATE_NO_WINDOW, nil, nil, Startup, pProcess));
 end;
 
 { A pipe nobody writes to: who reads it sleeps until it is closed, however full the machine is. }
@@ -152,11 +152,11 @@ var
   Work, Rest: TProcessInformation;
   Input, Silent: THandle;
 begin
-  StartHidden(LoopOf(100000000), Work);
+  StartHidden(SysExe('cmd.exe'), LoopOf(100000000), Work);
   try
     SilentPipe(Input, Silent);
     try
-      StartHidden(Format('"%s" x', [SysExe('findstr.exe')]), Rest, Input);
+      StartHidden(SysExe('findstr.exe'), 'findstr.exe x', Rest, Input);
       try
         Assert.IsTrue(Settles(Work.dwProcessId, True), 'a loop');
         Assert.IsTrue(Settles(Rest.dwProcessId, False), 'a program that waits for its input');

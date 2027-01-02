@@ -376,8 +376,9 @@ begin
   for var Item: string in pRun.Split([','], TStringSplitOptions.ExcludeEmpty) do Fixtures:= Fixtures + Item.Trim.Split(['.']);
   for var Dir: string in TDirectory.GetDirectories(pAreasDir) do
   begin
-    var Text: string:= '';
-    for var F: string in TDirectory.GetFiles(Dir, '*.pas') do Text:= Text + TFile.ReadAllText(F, TEncoding.ANSI) + #10;
+    var Texts: TArray<string>:= nil;
+    for var F: string in TDirectory.GetFiles(Dir, '*.pas') do Texts:= Texts + [TFile.ReadAllText(F, TEncoding.ANSI)];
+    var Text: string:= string.Join(#10, Texts);
     var Runs: Boolean:= False;
     for var C: string in pCategories do Runs:= Runs or ContainsText(Text, Format('[Category(''%s'')]', [C]));
     for var N: string in Fixtures do Runs:= Runs or ContainsText(Text, '  ' + N + ' = class');

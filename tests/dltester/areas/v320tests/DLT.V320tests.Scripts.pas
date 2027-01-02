@@ -125,11 +125,14 @@ const
   HELPERS = '(?i)WorkTemp\.ps1|_worktemp\.bat';
 begin
   Result:= False;
+  var Helper: TRegEx:= TRegEx.Create(HELPERS);
+  var Comment: TRegEx:= TRegEx.Create('(?i)^(#|rem\b|::|//)');
+  var Words: TRegEx:= TRegEx.Create(TEMP_WORDS);
   for var L: string in pText.Replace(#13, '').Split([#10]) do
   begin
-    if TRegEx.IsMatch(L, HELPERS) then Exit(False);
-    if TRegEx.IsMatch(L.TrimLeft, '(?i)^(#|rem\b|::|//)') then Continue;
-    if TRegEx.IsMatch(L, TEMP_WORDS) then Exit(True);
+    if Helper.IsMatch(L) then Exit(False);
+    if Comment.IsMatch(L.TrimLeft) then Continue;
+    if Words.IsMatch(L) then Exit(True);
   end;
 end;
 
@@ -141,6 +144,7 @@ begin
   Assert.IsTrue(NamesTempItself(PLANT), 'control: no call');
   Assert.IsTrue(NamesTempItself(PLANT + CALL), 'control: the call comes too late');
   Assert.IsFalse(NamesTempItself(CALL + PLANT), 'control: the call comes first');
+  var Call_: TRegEx:= TRegEx.Create('(?i)WorkTemp\.(ps1|bat)');
   var Calls: Integer:= 0;
   var Bad: TArray<string>:= nil;
   for var Dir: string in ['tools', 'build'] do
@@ -149,7 +153,7 @@ begin
       var Rel: string:= F.Substring(Length(TDLPaths.RepoRoot) + 1);
       if not MatchText(ExtractFileExt(F), ['.ps1', '.psm1', '.bat', '.cmd', '.js', '.cjs', '.mjs', '.py']) or MatchText(Rel, [PS_HELPER, BAT_HELPER, READS_ONLY[0]]) then Continue;
       var Text: string:= TFile.ReadAllText(F, TEncoding.ANSI);
-      if TRegEx.IsMatch(Text, '(?i)WorkTemp\.(ps1|bat)') then Inc(Calls);
+      if Call_.IsMatch(Text) then Inc(Calls);
       if NamesTempItself(Text) then Bad:= Bad + [Rel];
     end;
   Assert.AreEqual('', string.Join(', ', Bad), 'these scripts can write into the user temp folder: call ' + PS_HELPER + ' or ' + BAT_HELPER + ' first');
