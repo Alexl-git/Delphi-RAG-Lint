@@ -187,7 +187,7 @@ Indexes: `idx_symbols_name`, `_qname`, `_file`, `_parent`, plus `COLLATE NOCASE`
 |---|---|---|
 | id | INTEGER PK | symbol id |
 | file_id | INTEGER FK files (cascade) | declaring file |
-| parent_id | INTEGER FK symbols (cascade) | enclosing symbol; every symbol roots at its unit, so top level = parent is the unit symbol. In a `.dpr` / `.dpk` (150) the root is a `program` / `package` symbol named by its header, or by the file name for a headerless `.dpr`; program-level const / var / routines are parented to it and qualified by it (`App.COne`). Before 150 they had parent NULL and no program symbol existed |
+| parent_id | INTEGER FK symbols (cascade) | enclosing symbol; every symbol roots at its unit, so top level = parent is the unit symbol. In a `.dpr` / `.dpk` (150) the root is a `program` / `package` symbol named by its header, or by the file name for a headerless `.dpr`; program-level const / var / routines are parented to it and qualified by it (`App.COne`). Before 150 they had parent NULL and no program symbol existed. The fields of a record written in place belong to the constant, variable, field or local that declares it; since 2.20 also those of an array or file of such records, and of a type name like `TTab = array[0..1] of record ... end` |
 | kind | TEXT | see section 4 |
 | name | TEXT | bare name (generic parameters are NOT in it since v23) |
 | qualified_name | TEXT | `Unit.TType.Member` |

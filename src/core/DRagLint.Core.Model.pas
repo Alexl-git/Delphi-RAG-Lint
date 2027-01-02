@@ -416,7 +416,10 @@ const
   { 2.14.0 -> 2.16.0 (2026-12-31, INDEX316: ONE bump for 2.16, with DRAGLINT_RESOLVER_VERSION 2.16.0; no schema version change): a var
     section in a class or record makes fields, not variables; exports with a parameter list; asm behind a directive without a semicolon;
     an include file that begins with a bare declaration is read in the const, type or var section its host has open there. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.16.0';
+  { 2.16.0 -> 2.20.0 (2027-01-01, INDEX320: ONE bump for 2.20, with DRAGLINT_RESOLVER_VERSION 2.20.0; no schema version change): the
+    fields of a record written in place as the element of an array or a file hang under the declaration (constant, variable, field,
+    local or type name), as those of a record without an array do since 1.68; they were fields of the unit or of the class. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.20.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -775,7 +778,10 @@ const
     or destructor is no target of Create or Destroy; members in the main block of a program and in an initialization; with over a
     variable of the library; and the type of a property that is declared again without one is stored from the library, too, behind
     PROP_TYPE_FROM_LIBRARY, so no report writes it later. }
-  DRAGLINT_RESOLVER_VERSION = '2.16.0';
+  { 2.16.0 -> 2.20.0 (2027-01-01, INDEX320, ONE bump for the 2.20 resolver group, riding the 2.20.0 extractor bump): members of an
+    element of `array[..] of record .. end`, field names in tables of constants, and the overload an exports entry names by its
+    parameters. }
+  DRAGLINT_RESOLVER_VERSION = '2.20.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

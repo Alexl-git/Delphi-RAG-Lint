@@ -16,3 +16,5 @@ The library index holds the RTL, VCL and third-party sources. Project indexes ar
 ```text
 drag-lint index --all --only Library --platform win64
 ```
+
+A form that lies in the library folders twice with the same name and the same content is indexed once, the one beside its unit first (since 2.20). The run says how many copies it left out.

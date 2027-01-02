@@ -94,11 +94,20 @@ function NonUnitKindText(pKind: TNonUnitKind): string;
 /// <remarks>A Python or C++ package inside a project folder brings hundreds of generated .inc files. A walk leaves them out.</remarks>
 function IsCSourceInclude(const pPath: string): Boolean;
 
+/// <summary>2.20: the form files that say nothing another file of the list does not say: same name, same bytes.</summary>
+/// <param name="pFiles">The files a library section walks, in walk order.</param>
+/// <returns>The copies to leave out. Of equal forms the first with its unit beside it stays, else the first.</returns>
+/// <remarks>Delphi ships many forms twice: beside the unit under source and beside the .dcu under lib. A form with other bytes (a
+/// translated one, an older one) is no copy. A file that cannot be read is no copy either.</remarks>
+function DoubledForms(const pFiles: TArray<string>): TArray<string>;
+
 implementation
 
 uses
   DRagLint.Core.Encoding,
   System.Classes,
+  System.Generics.Collections,
+  System.IOUtils,
   System.RegularExpressions,
   System.StrUtils,
   System.SysUtils;
@@ -389,6 +398,46 @@ begin
     on EStreamError do Exit;
   end;
   Result:= IsCSource(TSourcePage.ByteText(Head));
+end;
+
+{ The same bytes; False when one of them cannot be read. }
+function SameBytes(const pOne, pOther: string): Boolean;
+begin
+  Result:= False;
+  try
+    if TFile.GetSize(pOne) <> TFile.GetSize(pOther) then Exit;
+    var One  : TBytes:= TFile.ReadAllBytes(pOne);  // dl:ok taint-path-traversal@2416 -- REVIEWED 2027-01-01: INDEX320: reads two forms of the walk's own list, only to compare them
+    var Other: TBytes:= TFile.ReadAllBytes(pOther);
+    Result:= (Length(One) = Length(Other)) and ((One = nil) or CompareMem(Pointer(One), Pointer(Other), Length(One)));
+  except  // the walk opens the file again and says what is wrong
+    on EInOutError do Exit;
+    on EStreamError do Exit;
+  end;
+end;
+
+function DoubledForms(const pFiles: TArray<string>): TArray<string>;
+var
+  Kept: TDictionary<string, TArray<string>>; { by name: the forms that stay }
+begin
+  Result:= nil;
+  Kept:= TDictionary<string, TArray<string>>.Create;
+  try
+    for var WithUnit: Boolean in [True, False] do
+      for var Path: string in pFiles do
+      begin
+        if not MatchText(ExtractFileExt(Path), ['.dfm', '.fmx']) or (FileExists(ChangeFileExt(Path, '.pas')) <> WithUnit) then Continue;
+        var Name  : string:= LowerCase(ExtractFileName(Path));
+        var Equals: TArray<string>;
+        if not Kept.TryGetValue(Name, Equals) then Equals:= nil;
+        var IsCopy: Boolean:= False;
+        for var Other: string in Equals do
+          if not IsCopy and not SameText(Other, Path) then IsCopy:= SameBytes(Other, Path);
+        if IsCopy then Result:= Result + [Path]
+        else Kept.AddOrSetValue(Name, Equals + [Path]);
+      end;
+  finally
+    Kept.Free;
+  end;
 end;
 
 end.

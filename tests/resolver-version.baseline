@@ -882,7 +882,9 @@
 #   2026-12-30 CODEPAGE314 (no version step): EnsureUtf8Bytes reads the numbers of an old FORM file as letters of its page; for a source file it does what it did. A project of 49 files (100,347 references) indexed with the 2.13.0 engine and with this one: 68 of 69 tables equal, the last differs in one time stamp.
 #   2026-12-31 2.13.0 -> 2.16.0 (INDEX316, ONE bump for 2.16): class constructors are no target of Create / Destroy, members in the main block of a program, with over a library variable, property types from the library stored.
 # superseded: 2.13.0|c799f131753ba43f26e53ab643957788452c0d0b959866e8cd45739966c8d5da
-2.16.0|a6cf2cd037ad3c13926d5f2bc8f0ce7a7f01b5edf1eb9cb04ac36d3cb44648a7
+2.20.0|f315f54698f403882c4593e1578480fe6e1a63f3428b7cf020aab29e7513f1c8
+# superseded: 2.16.0|a6cf2cd037ad3c13926d5f2bc8f0ce7a7f01b5edf1eb9cb04ac36d3cb44648a7
+#   2027-01-01 2.16.0 -> 2.20.0 (INDEX320, the one renewal of 2.20): members of elements of such arrays, with over them and the field names in tables of constants are linked; an exports entry with parameters leads to the overload with these parameter types.
 # superseded: 2.12.0|9cf06c624a12f580e99e84139f4b70a20d0fc0542248850bcc7691fc595cfbdd
 #   same version, not released yet: a cast of a variable to its own type keeps the helper of the place the variable was declared at (two helpers of one type).
 # superseded: 2.12.0|9429077181992fd1c4b098888bca272a320b3997d0e4412a8a8f857260540d94

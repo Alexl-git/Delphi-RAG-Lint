@@ -5549,6 +5549,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveOne(const ACallRef: TReference): TCallEdge;
+    /// <summary>2.20: the overload an entry of an exports clause names by its parameters: `exports Log(A: Integer) name 'LogI'`.</summary>
+    /// <param name="AEntry">The reference of kind export.</param>
+    /// <param name="ATarget">The routine its name alone leads to; 0 = none.</param>
+    /// <returns>The routine beside ATarget with the same name and the parameter types of the entry; ATarget when the entry has no
+    /// parameters or none fits.</returns>
+    function ExportedOverload(const AEntry: TReference; ATarget: Int64): Int64;
 
     /// <summary>1.52 EXTR: True when this pass consults at least one library (extra) store.</summary>
     /// <returns>False for a pass without --library-db / libraryResolve: ResolveOne then keeps the
@@ -12834,8 +12840,8 @@ begin
     T:= WithReceiverType(ARef, E, Txt, TxtFile, TxtLine);
     T:= WithAliasTarget(T, Txt, TxtFile, TxtLine);
   end;
-  { a variable or field of an inline `record .. end` is its own type (DeclaredTypeId) }
-  if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS + [skField, skVarDecl, skLocalVar]) then T:= 0;
+  { a variable or field of an inline `record .. end` is its own type (DeclaredTypeId); 2.20: a constant or a named array of such records too }
+  if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS + [skField, skVarDecl, skLocalVar, skConstDecl, skTypeAlias]) then T:= 0;
   AStmts[AStmt].Entities[AEnt].TypeId  := T;
   AStmts[AStmt].Entities[AEnt].TypeText:= if T > 0 then '' else Txt;
   AStmts[AStmt].Entities[AEnt].TextFile:= TxtFile;
@@ -12888,6 +12894,11 @@ begin
     if Result <= 0 then Exit;
     var Alias: TSymbol:= SymbolById(Result);
     if Alias.Kind <> skTypeAlias then Exit;
+    { 2.20: `TTab = array[0..1] of record A: Integer; end`: the fields of an element hang under TTab }
+    var Kids: TList<TSymbol>:= ChildrenOf(Alias.Id);
+    if Kids <> nil then
+      for var Kid: TSymbol in Kids do
+        if Kid.Kind = skField then Exit;
     var Target: string:= Trim(Alias.Signature);
     if StartsText(DISTINCT_TYPE, Target) then Target:= TrimLeft(Copy(Target, Length(DISTINCT_TYPE) + 1, MaxInt));
     if IsValidIdent(Target, True) then
@@ -14261,6 +14272,15 @@ begin
   else if AReason = 'hidden' then Inc(FMemberReadStats.Hidden)
   else if AReason = 'qualified' then Inc(FMemberReadStats.Qualified)
   else Inc(FMemberReadStats.Unreadable);
+end;
+
+const
+  INLINE_RECORD_WORD = 'record ';
+
+{ 1.71: a type text that is an inline `record ..` (packed or not), not a name. }
+function IsInlineRecordText(const AText: string): Boolean;
+begin
+  Result:= AText.StartsWith(INLINE_RECORD_WORD, True) or AText.StartsWith('packed ' + INLINE_RECORD_WORD, True);
 end;
 
 { X1: the ELEMENT type text of an array type text, or '' when ATypeText is not
@@ -15922,6 +15942,7 @@ var
   PrevText: string ; // item 4: the type text before the step that failed
   TextFile : Int64 ; // the unit that wrote TypeText: its names are resolved there
   TextScope: Int64 ; // the scope that wrote it: its generic parameters are not types
+  TextDecl : TSymbol; // 2.20: the declaration that wrote it; the fields of `array of record .. end` hang under it
   Indexed  : Boolean; // E-RENAME-RESIDUE: the segment named an indexed property, so its first '[' is the property's own
   CurSeg   : string ; // 1.65 X3: the segment Sels was read from (a call head without its paren group)
   ArrayStep: Boolean; // 1.71: the last '[' took a dimension of an array (not a default property)
@@ -16017,6 +16038,7 @@ var
         TypeId   := 0;
         TextFile := Alias.FileId;
         TextScope:= Alias.Id;
+        TextDecl := Alias;
       end;
       if (ASel = '[') and TypeText.StartsWith('^') then
       begin
@@ -16058,8 +16080,11 @@ var
   { The current value's type as a symbol id, implicitly dereferenced. }
   function CurrentTypeId: Int64;
   begin
-    Result:= TypeId;
-    if TypeText <> '' then
+    Result:= if TypeText = '' then TypeId else 0;
+    { 2.20: an element of `array[..] of record .. end`: the declaration that wrote the text owns the fields }
+    if IsInlineRecordText(TypeText) and ContainsStr(TextDecl.Signature, TypeText) then
+      Result:= DeclaredTypeId(TypeText, TextDecl, TextDecl.FileId);
+    if (Result = 0) and (TypeText <> '') then
       Result:= if TypeText.StartsWith('^') or (ArrayElementTypeText(TypeText) <> '') then 0 // no members
                else ResolveTypeNameInScope(TypeText, TextFile, TextScope); { 2.5 ANCESTORFIELD25: nested types first }
     if (Result = 0) and (TypeText <> '') then Result:= OwnImplTypeAt(TypeText, TextFile, SymbolById(TextScope).StartLine);
@@ -16131,6 +16156,7 @@ var
       TypeText := ConstTypeText(Fixed.Signature);
       TextFile := Fixed.FileId;
       TextScope:= Fixed.ParentId;
+      TextDecl := Fixed;
       Exit(TypeText <> '');
     end;
     if (Decl.Id <= 0) and (not Declared) and (Encl.ParentId > 0) and not SameText(AName, 'Result') then
@@ -16140,6 +16166,7 @@ var
       TypeText := Trim(LocalTypeText(Decl));
       TextFile := Decl.FileId;
       TextScope:= Decl.ParentId;
+      TextDecl := Decl;
       Indexed  := (Decl.Kind = skProperty) and StartsText(PROPERTY_INDEXED_DIRECTIVE, Decl.Directives);
     end
     else if Declared then
@@ -16157,7 +16184,16 @@ var
         no id -- its text is `array [0 .. 64] of TfrmGageport2` -- so read the
         TEXT and let the selector take the element type. Only when the id path
         had nothing, so no edge that bound before can move. }
-      if (TypeId = 0) and (ArrayElementTypeText(OrdText) <> '') then TypeText:= OrdText
+      if (TypeId = 0) and (ArrayElementTypeText(OrdText) <> '') then
+      begin
+        TypeText:= OrdText;
+        var Value: TSymbol;
+        if ContainsText(OrdText, INLINE_RECORD_WORD) then
+        begin
+          ValueDeclaredText(ACallRef, AName, True, Value);
+          TextDecl:= Value;
+        end;
+      end
       else if (TypeId = 0) and OrdText.StartsWith('^') then
       begin
         { 2.3 XRES23E: a value of an ANONYMOUS pointer type (`Tbl: ^TTbl` -> `Tbl^[I].F`) answers no id; its
@@ -16235,6 +16271,7 @@ var
       TypeId   := 0;
       TextFile := Value.FileId;
       TextScope:= Value.ParentId;
+      TextDecl := Value;
       SegIx    := K + 1;
       CurSeg   := Segs[SegIx];
       Exit(TypeText <> '');
@@ -16325,6 +16362,7 @@ var
     TypeId   := 0;
     TextFile := Member.FileId;
     TextScope:= Member.ParentId;
+    TextDecl := Member;
     Result   := (Member.Id > 0) and (TypeText <> '');
     { 2.2 R22B (X9): a field declared `Sub: record .. end` (variant parts too) is its own type -- its fields are
       its children, so `P^.Sub.Code.Tree` walks on, as TypeReceiverCore's plain chain does (1.68 ANONREC) }
@@ -21784,12 +21822,6 @@ begin
     Result:= DeclaredResultTypeId(SymbolById(Target));
 end;
 
-{ 1.71: a type text that is an inline `record ..` (packed or not), not a name. }
-function IsInlineRecordText(const AText: string): Boolean;
-begin
-  Result:= AText.StartsWith('record ', True) or AText.StartsWith('packed record ', True);
-end;
-
 function TCallResolver.TypeOfRecordFieldPath(const ARef: TReference; var AText: TRcvTypeText): Int64;
 const
   CMark  = '[]';
@@ -21875,8 +21907,21 @@ var
     EnterInstance(Result, ALeaf);
   end;
 
-  { 1.71: the constant or variable whose initializer holds ARef, when its type is an inline record that owns its
-    fields: the last declaration of the scope that starts before ARef. 0 otherwise. }
+  { 2.20: the type of ADecl is a record written in place, or an array of one, and the fields hang under ADecl. }
+  function OwnsItsFields(const ADecl: TSymbol): Boolean;
+  begin
+    var Text   : string:= ADecl.Signature;
+    var Element: string:= ArrayElementTypeText(Text);
+    while Element <> '' do
+    begin
+      Text   := Element;
+      Element:= ArrayElementTypeText(Text);
+    end;
+    Result:= DeclaredTypeId(Text, ADecl, ADecl.FileId) = ADecl.Id;
+  end;
+
+  { 1.71: the constant or variable whose initializer holds ARef, when its type is an inline record (2.20: or an array of
+    one) that owns its fields: the last declaration of the scope that starts before ARef. 0 otherwise. }
   function InlineRecordOwner: Int64;
 
     function Before(ALine1, ACol1, ALine2, ACol2: Integer): Boolean;
@@ -21893,7 +21938,7 @@ var
       if (S.Kind in [skConstDecl, skVarDecl, skLocalVar]) and (S.FileId = ARef.FileId)
          and Before(S.StartLine, S.StartCol, ARef.StartLine, ARef.StartCol)
          and Before(Last.StartLine, Last.StartCol, S.StartLine, S.StartCol) then Last:= S;
-    if (Last.Id > 0) and (DeclaredTypeId(Last.Signature, Last, Last.FileId) = Last.Id) then Result:= Last.Id;
+    if (Last.Id > 0) and OwnsItsFields(Last) then Result:= Last.Id;
   end;
 
   function Marks(const ASeg: string; out AName: string): Integer;
@@ -21919,7 +21964,7 @@ begin
   { 1.71: `record .. end` / `record .. end.P`: no type name, the declaration itself is the type }
   var InlineEnd: Integer:= ARef.ReceiverText.ToLower.LastIndexOf(KW_END) + Length(KW_END);
   var AsInline: Boolean:= IsInlineRecordText(ARef.ReceiverText) and (InlineEnd >= Length(KW_END))
-    and ((InlineEnd = Length(ARef.ReceiverText)) or (ARef.ReceiverText.Chars[InlineEnd] = '.'));
+    and ((InlineEnd = Length(ARef.ReceiverText)) or CharInSet(ARef.ReceiverText.Chars[InlineEnd], ['.', '[']));
   var Segs:= (if AsInline then 'record' + ARef.ReceiverText.Substring(InlineEnd) else ARef.ReceiverText).Split(['.']);
   if AsInline then Result:= InlineRecordOwner
   else
@@ -21944,7 +21989,7 @@ begin
     var M:= NearestClassMember(Result, Name);
     if M.Id <= 0 then Exit(0);
     FileId:= M.FileId;
-    Result:= Step(M.Signature, Mk, Leaf);
+    Result:= if OwnsItsFields(M) then M.Id else Step(M.Signature, Mk, Leaf);
   end;
   if Result <= 0 then AText.Text:= Leaf;
 end;
@@ -22097,6 +22142,73 @@ begin
   if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind; // D08 / D10 mark
 end;
 
+{ 2.20: the parameter list behind the name at ALine, ACol, over line ends, with blanks for its comments and for the text of its
+  strings; '' when none stands there. }
+function ParamListBehind(ALines: TStrings; ALine, ACol: Integer): string;
+begin
+  Result:= '';
+  if (ALines = nil) or not InRange(ALine, 1, ALines.Count) then Exit;
+  var Part: TArray<string>:= [Copy(ALines[ALine - 1], ACol, MaxInt)];
+  for var L: Integer:= ALine to Min(ALine + ARGSCAN_MAX_LINES, ALines.Count) - 1 do Part:= Part + [ALines[L]];
+  var Text  : string := string.Join(#10, Part);
+  var Depth : Integer:= 0;
+  var Open  : Integer:= 0;
+  var Closer: string := ''; { what ends the comment or string that is open }
+  var At    : Integer:= 1;
+  while (At <= Length(Text)) and (IsIdentPart(Text[At]) or (Text[At] = '&')) do Inc(At); { the name }
+  while At <= Length(Text) do
+  begin
+    var Two: string:= Copy(Text, At, 2);
+    if Closer <> '' then
+    begin
+      var Ends: Boolean:= Copy(Text, At, Length(Closer)) = Closer;
+      Text[At]:= ' ';
+      if Ends then
+      begin
+        Inc(At, Length(Closer) - 1);
+        Text[At]:= ' ';
+        Closer  := '';
+      end;
+    end
+    else if (Two = '//') or (Two = '(*') or CharInSet(Text[At], ['{', '''']) then
+    begin
+      Closer:= if Two = '//' then #10 else if Two = '(*' then '*)' else if Text[At] = '{' then '}' else '''';
+      Text[At]:= ' ';
+      if Two = '(*' then
+      begin
+        Inc(At);
+        Text[At]:= ' ';
+      end;
+    end
+    else if Text[At] = '(' then
+    begin
+      if Depth = 0 then Open:= At;
+      Inc(Depth);
+    end
+    else if Text[At] = ')' then
+    begin
+      Dec(Depth);
+      if Depth <= 0 then Exit(if Open = 0 then '' else Copy(Text, Open, At - Open + 1).Replace(#10, ' '));
+    end
+    else if (Depth = 0) and (Text[At] > ' ') then Exit; { no list }
+    Inc(At);
+  end;
+end;
+
+function TCallResolver.ExportedOverload(const AEntry: TReference; ATarget: Int64): Int64;
+var
+  Named: TList<TSymbol>;
+begin
+  Result:= ATarget;
+  if (ATarget <= 0) or FileIsStale(AEntry.FileId) or not FNameToRoutines.TryGetValue(LowerCase(AEntry.NameText), Named) or (Named.Count < 2) then Exit;
+  var Wanted: string:= ParamTypeKey(ParamListBehind(LinesOf(AEntry.FileId), AEntry.StartLine, AEntry.StartCol));
+  if Wanted = '' then Exit;
+  var Found: TSymbol:= SymbolById(ATarget);
+  if ParamTypeKey(Found.Signature) = Wanted then Exit;
+  for var S: TSymbol in Named do
+    if (S.ParentId = Found.ParentId) and (ParamTypeKey(S.Signature) = Wanted) then Exit(S.Id);
+end;
+
 function TCallResolver.ResolveOne(const ACallRef: TReference): TCallEdge;
 var
   Lines   : TStringList;
@@ -22130,6 +22242,7 @@ begin
     Result:= ResolveOne(AsCall);
     Result.RefId    := ACallRef.Id;
     Result.ValueOnly:= True;
+    Result.TargetSymbolId:= ExportedOverload(ACallRef, Result.TargetSymbolId);
     Exit;
   end;
 

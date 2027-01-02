@@ -3892,14 +3892,35 @@ end;
 
 procedure WalkAnonRecordMembers(const ADeclClass: TTSNode; const AState: TWalkState; AOwnerIdx: Integer; const AOwnerQName: string); forward;
 
-{ 1.68 EXT168-PARSE2 (P2-1): the inline record / object a routine-local declaration declares -- the
-  declClass directly under ADecl's `type` field of `vLoc: packed record LA: Integer; end;` (a classic
-  declVar, or an inline varDef / varAssignDef statement) -- or a null node for any other declared type. }
-function InlineRecordOf(const ADecl: TTSNode): TTSNode;
+{ 2.20: a type that other types can stand in: `array[0..1] of`, `file of`, `set of`. }
+function HoldsTypes(const ANodeType: string): Boolean;
+begin
+  Result:= MatchStr(ANodeType, ['type', 'declArray', 'declFile', 'declSet']);
+end;
+
+{ The record (class, object) written in place in a type: `record LA: Integer; end`, and since 2.20 also the elements of
+  `array[0..1] of record LA: Integer; end`, `file of record .. end`. A null node for any other type. }
+function InlineRecordIn(const AType: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
-  var TypeField:= ADecl.ChildByField('type');
-  if not TypeField.IsNull then Result:= FindNamedChildOfType(TypeField, 'declClass');
+  if AType.IsNull or not HoldsTypes(AType.NodeType) then Exit;
+  Result:= FindNamedChildOfType(AType, 'declClass');
+  for var i: Integer:= 0 to AType.NamedChildCount - 1 do
+    if Result.IsNull then Result:= InlineRecordIn(AType.NamedChild(i));
+end;
+
+{ 2.20: what stands around the record InlineRecordIn finds: the bounds and index types of its arrays. The members of the record
+  are left out; WalkAnonRecordMembers hangs them under the declaration. }
+procedure WalkAroundInlineRecord(const AType: TTSNode; const AState: TWalkState; AParentSymbolIdx: Integer; const AParentQualifiedName: string);
+begin
+  for var i: Integer:= 0 to AType.NamedChildCount - 1 do
+  begin
+    var Kid: TTSNode:= AType.NamedChild(i);
+    if Kid.NodeType = 'declClass' then Continue;
+    if HoldsTypes(Kid.NodeType) then WalkAroundInlineRecord(Kid, AState, AParentSymbolIdx, AParentQualifiedName)
+    else if Kid.NodeType = 'identifier' then EmitTypeExprRefs(Kid, AState, 0) { `array[TEnum] of` }
+    else Walk(Kid, AState, AParentSymbolIdx, AParentQualifiedName);
+  end;
 end;
 
 { v14 (D5, Task 3) / v23: emit a routine's locals as skLocalVar symbols parented
@@ -3991,7 +4012,7 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
     EmitInlineEnums(LTypeField, AState, FirstIdx, FirstQN);
     if FirstIdx >= 0 then
     begin
-      var InlineRec:= InlineRecordOf(ADeclVar);
+      var InlineRec:= InlineRecordIn(LTypeField);
       if not InlineRec.IsNull then WalkAnonRecordMembers(InlineRec, AState, FirstIdx, FirstQN);
     end;
   end;
@@ -4901,11 +4922,11 @@ begin
     the record's members under the local (EmitDeclVar), so walking the `type` child here would emit them
     a second time, under the unit (the old orphan Unit.XA). Every other child is walked as before. }
   var LocalDeclNode: Boolean:= (NodeType = 'varDef') or (NodeType = 'varAssignDef') or ((NodeType = 'declVar') and (AState.RoutineDepth > 0));
-  if LocalDeclNode and (AState.CurrentRoutineIdx >= 0) and not InlineRecordOf(ANode).IsNull then
+  if LocalDeclNode and (AState.CurrentRoutineIdx >= 0) and not InlineRecordIn(ANode.ChildByField('type')).IsNull then
   begin
     for i:= 0 to ANode.NamedChildCount - 1 do
-      if (ANode.NamedChild(i).NodeType <> 'type') or FindNamedChildOfType(ANode.NamedChild(i), 'declClass').IsNull then
-        Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
+      if InlineRecordIn(ANode.NamedChild(i)).IsNull then Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName)
+      else WalkAroundInlineRecord(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
     Exit;
   end;
 
@@ -5036,6 +5057,7 @@ begin
     { LAST. Everything above has declined, so this claims only shapes that
       produced NO row at all -- measured: a plain alias to a KEYWORD target
       (`= string`), a subrange, an array type and a set type. See its header. }
+    var AliasIdx: Integer:= AState.Symbols.Count; { the row TryWalkOtherTypeDecl writes first }
     if TryWalkOtherTypeDecl(ANode, AState, AParentSymbolIdx, AParentQualifiedName) then
     begin
       { MEMBER B2. Every handler above Exits, and this one did too, so the type
@@ -5054,8 +5076,18 @@ begin
         that once made every resolved call also look unverified. The runner's
         TElemField assertion (exactly 1, not >= 1) is the guard on that. }
       for i:= 0 to ANode.NamedChildCount - 1 do
-        if ANode.NamedChild(i).NodeType <> 'identifier' then   // skip the alias NAME
-          Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
+      begin
+        var AliasPart: TTSNode:= ANode.NamedChild(i);
+        if AliasPart.NodeType = 'identifier' then Continue; // skip the alias NAME
+        { 2.20: `TTab = array[0..1] of record A: Integer; end`: the members hang under TTab }
+        var AliasRec: TTSNode:= InlineRecordIn(AliasPart);
+        if AliasRec.IsNull then Walk(AliasPart, AState, AParentSymbolIdx, AParentQualifiedName)
+        else
+        begin
+          WalkAroundInlineRecord(AliasPart, AState, AParentSymbolIdx, AParentQualifiedName);
+          WalkAnonRecordMembers(AliasRec, AState, AliasIdx, AState.Symbols[AliasIdx].QualifiedName);
+        end;
+      end;
       Exit;
     end;
     // Nothing claimed it and it has no `type:` wrapper at all -- fall through
@@ -5100,7 +5132,7 @@ begin
     { 1.68 EXT168-ANONREC: `FData: record ... end;` -- its members hang under the field (the first
       name), see WalkAnonRecordMembers; every other child is walked as before. }
     var FAnonRec:= Default(TTSNode);
-    if (not FTypeNode.IsNull) and (FTypeNode.NodeType = 'type') then FAnonRec:= FindNamedChildOfType(FTypeNode, 'declClass');
+    if (not FTypeNode.IsNull) and (FTypeNode.NodeType = 'type') then FAnonRec:= InlineRecordIn(FTypeNode);
     var FFirstIdx  : Integer:= -1;
     var FFirstQName: string := '';
     for i:= 0 to ANode.NamedChildCount - 1 do
@@ -5145,7 +5177,10 @@ begin
     begin
       var FChild:= ANode.NamedChild(i);
       if (not FAnonRec.IsNull) and (FFirstIdx >= 0) and (FChild.NodeType = 'type') then
-        WalkAnonRecordMembers(FAnonRec, AState, FFirstIdx, FFirstQName)
+      begin
+        WalkAroundInlineRecord(FChild, AState, AParentSymbolIdx, AParentQualifiedName);
+        WalkAnonRecordMembers(FAnonRec, AState, FFirstIdx, FFirstQName);
+      end
       else Walk(FChild, AState, AParentSymbolIdx, AParentQualifiedName);
     end;
     Exit;
@@ -5251,9 +5286,13 @@ begin
     begin
       var KChild:= ANode.NamedChild(i);
       var KAnonRec:= Default(TTSNode);
-      if (KIdx >= 0) and (KChild.NodeType = 'type') then KAnonRec:= FindNamedChildOfType(KChild, 'declClass');
+      if (KIdx >= 0) and (KChild.NodeType = 'type') then KAnonRec:= InlineRecordIn(KChild);
       if KAnonRec.IsNull then Walk(KChild, AState, AParentSymbolIdx, AParentQualifiedName)
-      else WalkAnonRecordMembers(KAnonRec, AState, KIdx, KOwner);
+      else
+      begin
+        WalkAroundInlineRecord(KChild, AState, AParentSymbolIdx, AParentQualifiedName);
+        WalkAnonRecordMembers(KAnonRec, AState, KIdx, KOwner);
+      end;
     end;
     Exit;
   end; // if
@@ -5278,8 +5317,7 @@ begin
     var VTypeField:= ANode.ChildByField('type');
     { 1.68 EXT168-ANONREC: `GVar: record ... end;` -- the members are walked AFTER the names are
       emitted, under the first one (WalkAnonRecordMembers), not here under the unit. }
-    var VAnonRec:= Default(TTSNode);
-    if not VTypeField.IsNull then VAnonRec:= FindNamedChildOfType(VTypeField, 'declClass');
+    var VAnonRec: TTSNode:= InlineRecordIn(VTypeField);
     if not VTypeField.IsNull then
     begin
       var VTyperef:= FindNamedChildOfType(VTypeField, 'typeref');
@@ -5338,7 +5376,11 @@ begin
     EmitInlineEnums(VTypeField, AState, VFirstIdx, VFirstQName);
     if not VAnonRec.IsNull then
     begin
-      if VFirstIdx >= 0 then WalkAnonRecordMembers(VAnonRec, AState, VFirstIdx, VFirstQName)
+      if VFirstIdx >= 0 then
+      begin
+        WalkAroundInlineRecord(VTypeField, AState, AParentSymbolIdx, AParentQualifiedName);
+        WalkAnonRecordMembers(VAnonRec, AState, VFirstIdx, VFirstQName);
+      end
       else Walk(VTypeField, AState, AParentSymbolIdx, AParentQualifiedName); { no name: as before }
     end;
     { Lane REFTYPE: `GInit: Integer = RiJ;` -- the initializer is a usage. Only
