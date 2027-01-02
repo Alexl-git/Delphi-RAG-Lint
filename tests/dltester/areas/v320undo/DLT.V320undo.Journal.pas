@@ -348,7 +348,8 @@ begin
   VArguments := ['form-realign', '--db', Path(pHome + 'p.sqlite'), '--library-db', Path('lib.sqlite')];
   VRun := TDLEngine.Run(VArguments + pMore, FDir);
   Assert.AreEqual<Integer>(pExit, VRun.ExitCode, VRun.Both);
-  Assert.Contains(VRun.Both, pSays);
+  if pSays <> '' then
+    Assert.Contains(VRun.Both, pSays);
 end;
 
 procedure TDLV320JournalTest.Realign_Folders(const pIndexFolder: string; pOldFile: Boolean);

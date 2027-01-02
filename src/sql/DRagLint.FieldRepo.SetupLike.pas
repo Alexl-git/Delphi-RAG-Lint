@@ -1435,7 +1435,7 @@ begin
       begin
         VIds := VIds + [VPlan.Changes[VI].Id];
         for VRow in VRequest.Rows do
-          if (VField <> '') and SameText(VRow.FieldName, VField) then // not a column without a field
+          if (VField <> '') and SameText(VRow.FieldName, VField) and not VRow.IsUnbound then
             VAdded := VAdded + [VField];
       end;
       VStarts.Add(VPlan.Changes[VI].Id, FRows.Count);
