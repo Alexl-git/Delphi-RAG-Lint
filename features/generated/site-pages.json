@@ -1248,8 +1248,8 @@
     "version": "2.14.0"
   },
   "features/repo-gen-events.md": {
-    "hash": "ac21948d626e6efd886992839bab94b263c1cb10fa2497632e1c98dc612f7268",
-    "version": "2.14.0"
+    "hash": "97a6805fd1beca0635b91b8d0012696966b113d1e9ce0900eafbb669f9ac08c9",
+    "version": "2.18.0"
   },
   "features/repo-gen-fib-consumer.md": {
     "hash": "7b4defc06e452b1d00489a863670b257c763a48233a63afb0a469a3dee555260",
@@ -1304,7 +1304,7 @@
     "version": "2.15.0"
   },
   "features/repo-setup-like.md": {
-    "hash": "945986507baeaf54623cafc48015cdd026f70d753c8cd316cb570cf815793472",
+    "hash": "5f26da26b147a186329ea2a2850b9276554be6a1adef88f6d7dfc7de3fabe4c6",
     "version": "2.18.0"
   },
   "features/repo-suggest-by-domain.md": {

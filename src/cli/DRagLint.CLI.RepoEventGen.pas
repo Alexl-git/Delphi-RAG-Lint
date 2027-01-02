@@ -9,6 +9,9 @@ unit DRagLint.CLI.RepoEventGen;
 
 interface
 
+uses
+  System.SysUtils;
+
 const
   /// <summary>This unit's part of the `repo` sub-verb list in the "use one of" message.</summary>
   /// <remarks>Starts with ', '.</remarks>
@@ -33,6 +36,7 @@ function IsRepoEventGenSub(const pSub: string): Boolean;
 /// <param name="pPath">The repository file (already resolved from --repo / --project); opened read-only.</param>
 /// <param name="pJson">--json: one JSON object (verb, mode, plan, form, dfm, unit, view, class, layout, table,
 /// handlers, changeSet, notes, remarks, applied, written, backups) instead of text.</param>
+/// <param name="pUnitsOf">Asked for the units that declare a name the code uses (2.20); nil = nobody knows.</param>
 /// <returns>0 = ok (a dry run and a plan without changes included); 1 = a form or unit that cannot be read, a view the
 /// form does not have or that is no TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView, a repository
 /// that does not exist or is below schema 3, a plan the --select file does not belong to, a file that cannot be
@@ -54,13 +58,12 @@ function IsRepoEventGenSub(const pSub: string): Boolean;
 /// <seealso cref="DRagLint.CLI.RepoEventGen.RunOptions"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean; const pUnitsOf: TFunc<string, string>): Integer;
 
 implementation
 
 uses
   DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
-  System.SysUtils,
   System.Math,
   System.StrUtils,
   System.IOUtils,
@@ -310,8 +313,9 @@ begin
   end;
 end;
 
-function RunOptions(const pPath: string; const pOptions: TRunOptions): Integer;
+function RunOptions(const pPath: string; const pOptions: TRunOptions; const pUnitsOf: TFunc<string, string>): Integer;
 var
+  VRequest: TEventGenRequest;
   VForm: TGridCopyForm;
   VPlan: TEventGenPlan;
   VIds: TArray<Integer>;
@@ -319,7 +323,9 @@ var
   VBackups: TArray<string>;
 begin
   VForm := LoadForm(pOptions);
-  VPlan := PlanEventGen(VForm, LoadRequest(pPath, VForm, pOptions));
+  VRequest := LoadRequest(pPath, VForm, pOptions);
+  VRequest.UnitsOf := pUnitsOf;
+  VPlan := PlanEventGen(VForm, VRequest);
   VIds := nil;
   VOutputs := nil;
   VBackups := nil;
@@ -333,7 +339,7 @@ begin
   Result := EXIT_OK;
 end;
 
-function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean; const pUnitsOf: TFunc<string, string>): Integer;
 var
   VOptions: TRunOptions;
   VError: string;
@@ -345,7 +351,7 @@ begin
     Exit(EXIT_USAGE);
   end;
   try
-    Result := RunOptions(pPath, VOptions);
+    Result := RunOptions(pPath, VOptions, pUnitsOf);
   except
     on E: Exception do
     begin

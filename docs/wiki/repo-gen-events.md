@@ -2,7 +2,7 @@
 
 ```
 drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>]
-                          (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
+                          [--library-db <file>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 ```
 
 Puts the column event code the repository holds for a table into the form: for every column of the grid view `--to`
@@ -61,6 +61,10 @@ two stored bodies for one field and event (for example a `GRID_DISPLAYTEXT_BODY`
 row: there is one body per field and event, no variants); a handler name the unit already has; a type unit the interface uses clause lacks
 (`cxGridCustomTableView`; `cxGraphics` for OnCustomDrawCell; `cxEdit` for OnGetProperties; `System.Types` /
 `Winapi.Windows` and `Vcl.Controls` for OnGetCellHint); code whose macro names a field the dataset does not have.
+
+**Unchecked** (2.20): code with a name that neither the unit nor a unit it uses declares. The note names it, with the units that
+declare it. Asked are the library index of the configuration or of `--library-db <file>`, and with `--project` the index of the project;
+without any index nothing is unchecked. `--apply` leaves such a change out; add the unit, or choose the change with `--select`.
 
 **The events of the view itself (1.69).** A view often has one `OnCustomDrawCell` that draws the cells of all its columns.
 `repo read-grid` stores such handlers whole, per form and view (`DL_GRID_VIEW_EVENTS`, repository schema 11); gen-events

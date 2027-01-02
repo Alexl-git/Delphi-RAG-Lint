@@ -10,6 +10,32 @@ TDLV314LikeDialogTest.D5_Undo
 	.192
 	.96
 TDLV314LikeDialogTest.D7_ApplyWrites
+TDLV314LikeDialogTest.D8_NoTable
+TDLV314LikeDialogTest.D9_OneTableKnown
+TDLV314LikeTablesTest.C1_CalcFieldStaysEmpty
+TDLV314LikeTablesTest.C2_CalcFieldFilled
+TDLV314LikeTablesTest.G1_DatasetNameWithoutGrid
+@TDLV314LikeTablesTest.G2_DatasetEvent
+	.grid
+	.none
+TDLV314LikeTablesTest.M1_MemberOfHelper
+TDLV314LikeTablesTest.M2_MemberFromIndex
+TDLV314LikeTablesTest.T10_BlockedToo
+TDLV314LikeTablesTest.T1_FieldNamesOnly
+TDLV314LikeTablesTest.T2_FieldNamesChosen
+TDLV314LikeTablesTest.T3_TableNamed
+TDLV314LikeTablesTest.T4_OneTableKnown
+TDLV314LikeTablesTest.T5_WrongTable
+TDLV314LikeTablesTest.T6_NothingInCommon
+TDLV314LikeTablesTest.T7_TargetFound
+TDLV314LikeTablesTest.T8_RivalNamed
+TDLV314LikeTablesTest.T9_Json
+TDLV314LikeTablesTest.W1_WithOverTheField
+@TDLV314LikeTablesTest.W2_OtherWith
+	.class
+	.other
+	.two
+TDLV314LikeTablesTest.W3_ParameterHidden
 TDLV314LikeTest.A1_ApplyOnAnEmptyDataset
 TDLV314LikeTest.A2_SecondRunIsEmpty
 TDLV314LikeTest.A3_CalcOrder
