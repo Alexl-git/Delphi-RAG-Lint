@@ -1982,6 +1982,8 @@ uses
   DLT.V314class.Fields in 'areas\v314class\DLT.V314class.Fields.pas',
   DLT.Area.V314captions in 'areas\v314captions\DLT.Area.V314captions.pas',
   DLT.V314captions.Sources in 'areas\v314captions\DLT.V314captions.Sources.pas',
+  DLT.Area.V320undo in 'areas\v320undo\DLT.Area.V320undo.pas',
+  DLT.V320undo.Ghost in 'areas\v320undo\DLT.V320undo.Ghost.pas',
   DLT.Area.V314like in 'areas\v314like\DLT.Area.V314like.pas',
   DLT.V314like.SetupLike in 'areas\v314like\DLT.V314like.SetupLike.pas',
   DLT.V314like.Tables in 'areas\v314like\DLT.V314like.Tables.pas',

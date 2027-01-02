@@ -104,6 +104,19 @@ function BinaryDfmToText(const pBin: TBytes): string;
 /// change the owning .pas buffer, which the .pas overlay already carries; see the wiki page.</remarks>
 function GhostDfmEnabled: Boolean;
 
+const
+  /// <summary>The file in the _D-RAG folder with what ghost-recover said last about files it left alone.</summary>
+  GHOST_RECOVER_NOTE = 'ghost-recover.txt';
+
+/// <summary>What the user must see of a ghost-recover run: the lines about files it kept or could not restore.</summary>
+/// <param name="pOutput">The output of the verb.</param>
+/// <param name="pFolder">The _D-RAG folder of the project.</param>
+/// <param name="pAlways">True = the user asked: the lines also when they were shown before. False = the start of the IDE: each state once.</param>
+/// <returns>The lines; nil = nothing to show.</returns>
+/// <remarks>Keeps the lines in GHOST_RECOVER_NOTE of the folder, so that they can be read again, and deletes that file when there
+/// are none any more. When it cannot be written the lines come again at the next start.</remarks>
+function GhostRecoverLines(const pOutput, pFolder: string; pAlways: Boolean): TArray<string>;
+
 implementation
 
 uses
@@ -114,6 +127,37 @@ uses
 const
   DFM_SIGNATURE: array[0..3] of Byte = (Ord('T'), Ord('P'), Ord('F'), Ord('0'));
   SIGNATURE_SCAN_LIMIT = 4096;
+
+function GhostRecoverLines(const pOutput, pFolder: string; pAlways: Boolean): TArray<string>;
+const
+  SHOWN: array[0..2] of string = ('ghost-recover: KEPT ', 'FAILED to recover ', 'ghost-recover: WARNING: ');
+begin
+  Result:= nil;
+  for var Line: string in pOutput.Replace(#13, '').Split([#10]) do
+    for var Start: string in SHOWN do
+      if Line.StartsWith(Start) then
+        Result:= Result + [Line];
+  var NoteFile: string:= TPath.Combine(pFolder, GHOST_RECOVER_NOTE);
+  try
+    if Result = nil then
+    begin
+      if TFile.Exists(NoteFile) then
+        TFile.Delete(NoteFile);
+      Exit;
+    end;
+    var Text: string:= string.Join(sLineBreak, Result) + sLineBreak;
+    if TFile.Exists(NoteFile) and (TSourceFile.ReadAllText(NoteFile, TEncoding.UTF8) = Text) then
+    begin
+      if not pAlways then
+        Result:= nil;
+      Exit;
+    end;
+    TFile.WriteAllText(NoteFile, Text, TEncoding.UTF8);
+  except
+    on E: EInOutError do; { the folder is not writable: shown again next time }
+    on E: EStreamError do;
+  end;
+end;
 
 constructor TGhostOverlayManifest.Create;
 begin

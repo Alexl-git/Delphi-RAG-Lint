@@ -4250,7 +4250,8 @@ const
   GHOST_RECOVER_RAN = 'file(s) restored'; { the verb's last line: it ran, so a non-zero exit code is its verdict and not a missing engine }
   { exit code <> 0 (2.6: also for a file that could not be restored) }
   GHOST_RECOVER_FAILED = 'drag-lint: ghost-recover FAILED: a file left by an interrupted buffer-compile was not restored. '
-    + 'Close what holds the file, then use About > Recover Buffer-Compile Files.';
+    + 'The next lines say why and where the saved text is. They stand in ghost-recover.txt of the project _D-RAG folder too; '
+    + 'About > Recover Buffer-Compile Files tries again and shows them again.';
   GHOST_RECOVERED = 'drag-lint: recovered file(s) left by an interrupted buffer-compile -- originals restored; crash-time '
     + 'content kept in the project _D-RAG folder.';
   GHOST_RECOVERED_BOX = 'drag-lint: recovered file(s) from an interrupted buffer-compile.'#13#10
@@ -4275,14 +4276,19 @@ begin
       ExitCode  : Integer;
       DidRecover: Boolean;
       DidFail   : Boolean;
+      Kept      : TArray<string>; { 2.20: what was left alone, and why }
     begin
+      Kept:= nil;
       DidRecover:= False;
       DidFail:= False;
       try
         CmdLine:= Format('"%s" ghost-recover "%s"', [ExePath, ProjFile]);
         ExitCode:= RunAndCaptureStdout(CmdLine, Output);
         DidRecover:= Output.Contains('Recovered ');
-        DidFail:= (ExitCode <> 0) and Output.Contains(GHOST_RECOVER_RAN);
+        Kept:= GhostRecoverLines(Output, TPath.Combine(ExtractFilePath(ProjFile), '_D-RAG'), AInteractive);
+        { at the start of the IDE each state is told once }
+        DidFail:= (ExitCode <> 0) and Output.Contains(GHOST_RECOVER_RAN) and (AInteractive or (Kept <> nil));
+        for var Line: string in Kept do DebugLog(Line);
         DebugLog(Format('GhostRecover: exit=%d recovered=%s', [ExitCode, BoolToStr(DidRecover, True)]));
       except
         on E: Exception do DebugLog('GhostRecover: EXC ' + E.Message);
@@ -4293,11 +4299,15 @@ begin
           var
             MS: IOTAMessageServices;
           begin
-            if DidFail and Supports(BorlandIDEServices, IOTAMessageServices, MS) then MS.AddTitleMessage(GHOST_RECOVER_FAILED);
+            if DidFail and Supports(BorlandIDEServices, IOTAMessageServices, MS) then
+            begin
+              MS.AddTitleMessage(GHOST_RECOVER_FAILED);
+              for var Line: string in Kept do MS.AddTitleMessage(Line);
+            end;
             if DidRecover and Supports(BorlandIDEServices, IOTAMessageServices, MS) then MS.AddTitleMessage(GHOST_RECOVERED);
             if AInteractive then
             begin
-              if DidFail then IdeShowMessage(GHOST_RECOVER_FAILED)
+              if DidFail then IdeShowMessage(GHOST_RECOVER_FAILED + sLineBreak + sLineBreak + string.Join(sLineBreak + sLineBreak, Kept))
               else if DidRecover then IdeShowMessage(GHOST_RECOVERED_BOX)
               else IdeShowMessage(GHOST_NOTHING);
             end;

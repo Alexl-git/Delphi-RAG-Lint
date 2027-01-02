@@ -49,6 +49,12 @@ function FailedWriteOf(const AError: Exception; out AReason: string): string;
 /// <returns>True for the same length and the same bytes.</returns>
 function SameBytes(const ALeft, ARight: TBytes): Boolean;
 
+/// <summary>Do two paths lead to one file? Also when one is a short name, a mapped drive or goes through a junction.</summary>
+/// <param name="ALeft">The one path.</param>
+/// <param name="ARight">The other.</param>
+/// <returns>True for the same path in any case, and for two existing paths of one file on the disk; False when one is not there.</returns>
+function SameFile(const ALeft, ARight: string): Boolean;
+
 /// <summary>The newest backup of a file.</summary>
 /// <param name="APath">The file.</param>
 /// <returns>The path of the backup with the highest number; '' when there is none.</returns>
@@ -81,6 +87,7 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
+  Winapi.Windows,
   DRagLint.Core.Encoding;
 
 const
@@ -153,6 +160,30 @@ end;
 function SameBytes(const ALeft, ARight: TBytes): Boolean;
 begin
   Result:= (Length(ALeft) = Length(ARight)) and ((ALeft = nil) or CompareMem(@ALeft[0], @ARight[0], Length(ALeft)));
+end;
+
+{ The identity of a file on its disk. False = the file is not there or does not tell. }
+function TryFileIdentity(const APath: string; out AInfo: TByHandleFileInformation): Boolean;
+begin
+  AInfo:= Default(TByHandleFileInformation);
+  var Handle: THandle:= CreateFile(PChar(APath), 0, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, 0, 0);
+  Result:= Handle <> INVALID_HANDLE_VALUE;
+  if Result then
+    try
+      Result:= GetFileInformationByHandle(Handle, AInfo);
+    finally
+      CloseHandle(Handle);
+    end;
+end;
+
+function SameFile(const ALeft, ARight: string): Boolean;
+begin
+  if (ALeft = '') or (ARight = '') then Exit(False);
+  if SameText(ExpandFileName(ALeft), ExpandFileName(ARight)) then Exit(True);
+  var Left : TByHandleFileInformation;
+  var Right: TByHandleFileInformation;
+  Result:= TryFileIdentity(ALeft, Left) and TryFileIdentity(ARight, Right) and (Left.dwVolumeSerialNumber = Right.dwVolumeSerialNumber) and
+    (Left.nFileIndexHigh = Right.nFileIndexHigh) and (Left.nFileIndexLow = Right.nFileIndexLow);
 end;
 
 function KeepBackup(const APath: string; const AOldBytes: TBytes): string;
