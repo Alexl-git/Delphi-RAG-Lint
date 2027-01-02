@@ -30,6 +30,8 @@ const
   DLT_RUN_MARKER = 'dltester-run.marker';
   /// <summary>The file a run root carries instead once it holds only the folders of red tests: SweepStale leaves it alone.</summary>
   DLT_KEPT_MARKER = 'dltester-kept.marker';
+  /// <summary>The folders of a red run go this many hours after the run (SweepKept); the owner's space rule.</summary>
+  DLT_KEPT_HOURS = 48;
   /// <summary>How a tester's line on stderr begins that says which folders of red tests it kept; DLBattery repeats it.</summary>
   DLT_KEPT_NOTE = 'DLT.Temp: kept ';
   /// <summary>How the line begins that names the run root which the tester itself still holds. Its exit cleaner deletes it; DLBattery does it too,
@@ -37,6 +39,9 @@ const
   DLT_HELD_NOTE = 'DLT.Temp: held until the tester has ended, then deleted: ';
   /// <summary>Where the work folders go when TEMP is the user temp folder: this folder of the drive the program runs from.</summary>
   DLT_OWN_TEMP = '\TEMP\dlt';  // dl-hyg:ok the one place that names it
+
+  /// <summary>How the names of DLBattery's work folders begin: of a run, and of the evidence of a full run.</summary>
+  DLT_RUN_PREFIXES: array[0..1] of string = ('dltester-run-', 'dltester-exe-');
 
 type
   /// <summary>One run's temp root and the scope registry of the folders made under it.</summary>
@@ -211,6 +216,19 @@ type
     /// <param name="pMinAgeSec">Minimum age (creation time) in seconds; the plan says 3600.</param>
     /// <returns>The number of roots deleted.</returns>
     class function SweepStale(const pBase: string; pMinAgeSec: Integer): Integer;
+    /// <summary>Gives the folder of a red run the marker SweepKept goes by; its time is the end of the run.</summary>
+    /// <param name="pRoot">The folder.</param>
+    /// <param name="pText">What is in it, for a reader.</param>
+    /// <remarks>Never raises: a marker that cannot be written is named on stderr, and the folder stays for ever.</remarks>
+    class procedure MarkKept(const pRoot, pText: string);
+    /// <summary>Deletes the folders of red runs that ended long enough ago.</summary>
+    /// <param name="pBase">The folder they stand in; a missing one, or a junction, sweeps nothing.</param>
+    /// <param name="pMinAgeHours">Hours since the marker was written.</param>
+    /// <param name="pLeft">The folders a delete could not remove, each with what is left in it. They keep their marker with its time, so the next run tries again.</param>
+    /// <returns>The number of folders deleted.</returns>
+    /// <remarks>Only a folder with DLT_KEPT_MARKER whose name is a run id or begins like a work folder of DLBattery (DLT_RUN_PREFIXES); never a junction, and never
+    /// what a junction in it points to. One process at a time sweeps a folder, another one skips it. Never raises for a folder it cannot delete.</remarks>
+    class function SweepKept(const pBase: string; pMinAgeHours: Integer; out pLeft: TArray<string>): Integer;
     /// <summary>Deletes a folder tree, retrying while a just-killed child releases a handle.</summary>
     /// <param name="pDir">The folder; '' or missing is a no-op.</param>
     /// <param name="pTries">Attempts, DELETE_RETRY_MS apart (a file the tester itself still holds
@@ -546,7 +564,7 @@ begin
         Writeln(ErrOutput, 'DLT.Temp: progress.json of a kept root not deleted -- ', SysErrorMessage(GetLastError));
       { from now on it holds what somebody may want to read, not what a dead run forgot }
       try
-        TFile.WriteAllText(TPath.Combine(FRoot, DLT_KEPT_MARKER), string.Join(sLineBreak, FKept.ToArray));
+        TDLTemp.MarkKept(FRoot, string.Join(sLineBreak, FKept.ToArray));
         TFile.Delete(TPath.Combine(FRoot, DLT_RUN_MARKER));
       except
         on E: Exception do TDLTemp.Say('DLT.Temp: marker of a kept root: ' + E.Message);  // a red run stays what it is, with or without the marker
@@ -860,6 +878,87 @@ begin
   end;
 end;
 
+class procedure TDLTemp.MarkKept(const pRoot, pText: string);
+begin
+  try
+    TFile.WriteAllText(TPath.Combine(pRoot, DLT_KEPT_MARKER), pText);
+  except
+    on E: Exception do Say('DLT.Temp: marker of a kept folder: ' + E.Message);  // the run is over: its verdict does not change
+  end;
+end;
+
+{ True for a folder that is there and is no junction or symbolic link. }
+function IsRealFolder(const pDir: string): Boolean;
+begin
+  var Attr: DWORD:= GetFileAttributes(PChar(pDir));
+  Result:= (Attr <> INVALID_FILE_ATTRIBUTES) and (Attr and FILE_ATTRIBUTE_DIRECTORY <> 0) and (Attr and FILE_ATTRIBUTE_REPARSE_POINT = 0);
+end;
+
+{ A name the runner gives: a run id, or a work folder of DLBattery. }
+function IsRunnerName(const pName: string): Boolean;
+begin
+  Result:= IsRunIdName(pName);
+  for var P: string in DLT_RUN_PREFIXES do Result:= Result or pName.StartsWith(P, True);
+end;
+
+{ The end of a red run. False = no such marker: the folder is not one of a red run, or another process deletes it just now. }
+function KeptSince(const pRoot: string; out pTime: TFileTime): Boolean;
+var
+  Data: TWin32FileAttributeData;
+begin
+  Result:= GetFileAttributesEx(PChar(TPath.Combine(pRoot, DLT_KEPT_MARKER)), GetFileExInfoStandard, @Data) and
+    (Data.dwFileAttributes and (FILE_ATTRIBUTE_DIRECTORY or FILE_ATTRIBUTE_REPARSE_POINT) = 0);
+  if Result then pTime:= Data.ftLastWriteTime;
+end;
+
+function HoursSince(const pTime: TFileTime): Double;
+const
+  TICKS_PER_HOUR = 36_000_000_000.0; { of 100 ns }
+var
+  Now_: TFileTime;
+begin
+  GetSystemTimeAsFileTime(Now_);
+  Result:= (Int64(Now_) - Int64(pTime)) / TICKS_PER_HOUR;
+end;
+
+{ What a delete left behind keeps its marker with the old time, so the next run tries again. }
+procedure PutMarkerBack(const pRoot: string; const pTime: TFileTime);
+begin
+  var Marker: string:= TPath.Combine(pRoot, DLT_KEPT_MARKER);
+  if not TFile.Exists(Marker) then TDLTemp.MarkKept(pRoot, 'left over');
+  var H: THandle:= CreateFile(PChar(Marker), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ or FILE_SHARE_WRITE, nil, OPEN_EXISTING, 0, 0);
+  if H = INVALID_HANDLE_VALUE then Exit;
+  SetFileTime(H, nil, nil, @pTime);
+  CloseHandle(H);
+end;
+
+class function TDLTemp.SweepKept(const pBase: string; pMinAgeHours: Integer; out pLeft: TArray<string>): Integer;
+var
+  Ended: TFileTime;
+begin
+  Result:= 0;
+  pLeft:= nil;
+  if not IsRealFolder(pBase) then Exit;
+  { the testers of a sharded run start together: the file is gone with its handle, also after a crash }
+  var Turn: THandle:= CreateFile(PChar(TPath.Combine(pBase, 'dltester-sweep.lock')), GENERIC_WRITE, 0, nil, CREATE_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE, 0);
+  if Turn = INVALID_HANDLE_VALUE then Exit;
+  try
+    for var Dir: string in TDirectory.GetDirectories(pBase) do
+    begin
+      if not IsRunnerName(ExtractFileName(Dir)) or not IsRealFolder(Dir) or not KeptSince(Dir, Ended) or (HoursSince(Ended) < pMinAgeHours) then Continue;
+      if DeleteTree(Dir, SCOPE_DELETE_TRIES) then
+      begin
+        Inc(Result);
+        Continue;
+      end;
+      pLeft:= pLeft + [Dir + ' -- left: ' + Remnant(Dir)];
+      PutMarkerBack(Dir, Ended);
+    end;
+  finally
+    CloseHandle(Turn);
+  end;
+end;
+
 class function TDLTemp.BeginRun: TDLTempRun;
 begin
   TMonitor.Enter(GLock);
@@ -869,6 +968,9 @@ begin
     var Base: string:= DefaultBase;
     EnsureDir(Base);
     SweepStale(Base, DLT_STALE_RUN_SEC);
+    var Left: TArray<string>;
+    SweepKept(Base, DLT_KEPT_HOURS, Left);
+    for var L: string in Left do Say('DLT.Temp: folder of an old red run not deleted: ' + L);
     GRun:= TDLTempRun.Create(Base, NewRunId, GetEnvironmentVariable('DLTESTER_KEEP_TEMP') <> '0');
     var Tmp: string:= TPath.Combine(GRun.Root, 'tmp');
     SetEnvironmentVariable('TEMP', PChar(Tmp));

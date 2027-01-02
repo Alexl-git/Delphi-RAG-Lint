@@ -158,6 +158,7 @@ type
     procedure StopHere(pRunning: TList<TDLBShard>);
     function Verdict: Integer;
     function OwnWork: Boolean;
+    procedure SweepOldReds;
     class procedure DeleteWork(const pDir: string; pTries: Integer); static;
     function CleanUp(pExit: Integer): Integer;
   public
@@ -856,6 +857,20 @@ begin
   Result:= (FOpt.WorkDir = '') and (GetEnvironmentVariable('DL_KEEP_WORKDIR') <> '1');
 end;
 
+{ The folders of red runs that ended two days ago, of the testers and of this program. }
+procedure TDLBTesterRun.SweepOldReds;
+var
+  Left: TArray<string>;
+begin
+  var Gone: Integer:= 0;
+  for var Base: string in [ExcludeTrailingPathDelimiter(TPath.GetTempPath), TDLTemp.DefaultBase] do
+  begin
+    Inc(Gone, TDLTemp.SweepKept(Base, DLT_KEPT_HOURS, Left));
+    for var L: string in Left do Say('  (folder of an old red run not deleted: ' + L + ')');
+  end;
+  if Gone > 0 then Say(Format('NOTE: deleted %d folder(s) of red runs that ended more than %d hours ago', [Gone, DLT_KEPT_HOURS]));
+end;
+
 { A folder that cannot be deleted is named; it changes no result. }
 class procedure TDLBTesterRun.DeleteWork(const pDir: string; pTries: Integer);
 begin
@@ -1067,10 +1082,18 @@ begin
   { of a red run the folders of its red areas stay, without what can be made again }
   var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine'), TPath.Combine(FWork, SHARED_FOLDER), TPath.Combine(FWork, 'rule-cache')];
   if OwnWork and Green then Gone:= [FWork];
-  if OwnWork and not Green then Say('  work folders of the red areas: ' + FWork);
+  if OwnWork and not Green then
+  begin
+    TDLTemp.MarkKept(FWork, 'red areas'); { SweepKept goes by it }
+    Say(Format('  work folders of the red areas: %s (a run that starts %d hours from now deletes them)', [FWork, DLT_KEPT_HOURS]));
+  end;
   if FP4Dir <> '' then
     if (pExit = EXIT_GREEN) or TDLBChild.Closed then Gone:= Gone + [FP4Dir]
-    else Say('  results and failures.log of this run: ' + FP4Dir);
+    else
+    begin
+      if OwnWork then TDLTemp.MarkKept(FP4Dir, 'results of a red run');
+      Say('  results and failures.log of this run: ' + FP4Dir);
+    end;
   for var D: string in Gone do DeleteWork(D, DLT_DELETE_TRIES);
 end;
 
@@ -1087,6 +1110,7 @@ begin
   Result:= PrepareEngine;
   if Result <> GO_ON then Exit;
   UseDevGraphviz;
+  SweepOldReds;
   { every child runs the flat v1 layout unless the caller chose one, so a test engine never touches the real %APPDATA%\drag-lint }
   if GetEnvironmentVariable('DRAGLINT_LAYOUT') = '' then SetEnv('DRAGLINT_LAYOUT', 'v1');
   FWork:= FOpt.WorkDir;

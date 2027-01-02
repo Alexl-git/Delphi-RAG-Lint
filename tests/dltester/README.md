@@ -51,8 +51,8 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   `[SetupFixture]` when the fixture ends) or `TDLWorkDir.New` (under `<root>\work`, deleted at the latest at run end; `TDLWorkDir.Drop` hands it back, and it
   goes when the test or fixture ends green). A test that needs a folder gone at once calls `TDLTemp.DeleteTree`.
   Never a bare TEMP path: `DLT.T4as5.V166DtestHygNoBareTemp` fails on one (`// dl-hyg:ok <why>` for fixture TEXT).
-* The folders of a FAILED test or fixture stay: the run prints `DLT.Temp: kept n work folder(s) of red tests under <root>`. No later run deletes them, so
-  delete them when you have read them (48 hours at most). `DLTESTER_KEEP_TEMP=0` deletes them like the green ones.
+* The folders of a FAILED test or fixture stay: the run prints `DLT.Temp: kept n work folder(s) of red tests under <root>`. The first run that starts
+  48 hours after the end of that run deletes them (`TDLTemp.SweepKept`): only folders with the runner's own marker `dltester-kept.marker`, never through a junction; one that cannot be deleted is named. `DLTESTER_KEEP_TEMP=0` deletes them like the green ones.
 * A delete never follows a junction or symbolic link, and a folder that cannot be deleted never makes a green test red.
 * Compiler gate (`TT4eDcc.Slot`, semaphore `Global\DLTester.T4e.DccSlots.2`): `DLTESTER_DCC_SLOTS` = slots (1..64; default
   Max(3, Min(cores/4, RAM GB/4)), 8 on a 32-core / 96 GB box); `DLTESTER_DCC_MAX_WAIT_S` = the gate budget (default 600 s,

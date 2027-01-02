@@ -30,6 +30,9 @@ type
     [TestCase('Named', 'base')]
     [TestCase('Default', 'tmp\dltester')]
     procedure RedAreaStaysGreenAreaGoes(const pBase: string);
+    /// <summary>The folders of a red run, that of the run and that of its test, go with the first run that starts 48 hours later, and that run says so.
+    /// CONTROL: a run that starts before leaves them.</summary>
+    [Test] procedure RedFoldersGoAfterTwoDays;
     /// <summary>CONTROL: the same run without the planted fault leaves no folder at all.</summary>
     [Test] procedure GreenRunLeavesNothing;
     /// <summary>A green test whose folder cannot be deleted (it is the current folder) stays green, and so does the run.</summary>
@@ -123,6 +126,30 @@ begin
   Assert.IsTrue(TFile.Exists(TPath.Combine(Reds[0], 'evidence.txt')), 'with its files');
   Assert.Contains(R.StdOut, ExtractFileDir(ExtractFileDir(Reds[0])), 'the run names it');
   Assert.AreEqual(0, Integer(Length(Folders(pBase, 'plant-green-*'))), 'nothing of a green test');
+end;
+
+procedure TDLTDlbatteryWorkFoldersTest.RedFoldersGoAfterTwoDays;
+const
+  A_DAY = 1.0;
+  TWO_DAYS = 2.1;
+begin
+  var Base: string:= TPath.Combine(FDir, NAMED_BASE);
+  var R: TDLProcResult:= Run(RED_CATEGORY, [PLANT_WORK, PLANT_RED], Base);
+  Assert.AreEqual(EXIT_RED, R.ExitCode, R.Both);
+  var Roots: TArray<string>:= TDirectory.GetDirectories(TPath.Combine(FDir, 'tmp'), RUN_MASK) + TDirectory.GetDirectories(Base);
+  Assert.AreEqual(2, Integer(Length(Roots)), 'premise: the folder of the run and the one of its tester; ' + string.Join(' ', Roots));
+  for var Age: Double in [A_DAY, TWO_DAYS] do
+  begin
+    for var D: string in Roots do
+    begin
+      Assert.IsTrue(TFile.Exists(TPath.Combine(D, DLT_KEPT_MARKER)), 'the marker of a red run: ' + D);
+      TFile.SetLastWriteTime(TPath.Combine(D, DLT_KEPT_MARKER), Now - Age);
+    end;
+    R:= Run(RED_CATEGORY, [PLANT_WORK], Base);
+    Assert.AreEqual(0, R.ExitCode, R.Both);
+    for var D: string in Roots do Assert.AreEqual(Age < TWO_DAYS, TDirectory.Exists(D), Format('%.1f days later: %s; %s', [Age, D, R.Both]));
+  end;
+  Assert.Contains(R.StdOut, 'deleted 2 folder(s) of red runs', 'the run says so');
 end;
 
 procedure TDLTDlbatteryWorkFoldersTest.GreenRunLeavesNothing;
