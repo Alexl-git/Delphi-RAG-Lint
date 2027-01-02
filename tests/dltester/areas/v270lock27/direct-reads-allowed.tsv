@@ -38,6 +38,7 @@ index\DRagLint.Index.DispatchResolver.pas	1	extraction surface (pinned by hash):
 index\DRagLint.Index.IndirectCalls.pas	1	extraction surface (pinned by hash): a held file ends that file's transaction and is counted; to be moved with the next extraction change
 index\DRagLint.Index.LspStats.pas	1	a log, recovery file or scratch copy of drag-lint
 index\DRagLint.Index.Manifest.pas	1	a marker or output file drag-lint wrote itself
+index\DRagLint.Index.NonUnit.pas	2	are two forms of a library the same bytes? A held file counts as another file and the walk reads it itself
 lint\DRagLint.Lint.RuleCache.pas	1	drag-lint's own cache: unreadable means computed again
 lint\DRagLint.Lint.ScanPool.pas	3	what an own scan process of this run said or wrote down (its messages, the rule it stood still in): neither source nor settings
 lint\v300\DRagLint.V300.VisualRun.pas	1	the table of control classes that ships with the engine: neither source nor settings
