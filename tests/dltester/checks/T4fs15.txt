@@ -69,6 +69,7 @@
 @TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck
 	.--no-write-back leaves the DB byte-identical (SHA-256 unchanged)
 	.--no-write-back still resolves Align=TAlign
+	.2.16: the same query WITHOUT the flag leaves the DB byte-identical, too
 	.Align is NOT 'unknown'
 	.Align is NOT the FMX decoy 'TAlignLayout' (scope disambiguation)
 	.Align type resolves to 'TAlign' (bridged across the alias break)
@@ -77,7 +78,6 @@
 	.FMX.Layouts.TLayout's ambiguous 'TCustomControl' resolves into FMX.WinControls, not Vcl.WinControls (criterion 5, reverse direction)
 	.FMX.Layouts.TLayout.Kind is NOT the Vcl decoy type 'TWinKind' (criterion 5, reverse direction)
 	.FMX.Layouts.TLayout.Kind resolves to FMX's 'TFmxKind' (criterion 3, reverse direction)
-	.2.16: the same query WITHOUT the flag leaves the DB byte-identical, too
 	.POSITIVE CONTROL: the hash of a DB whose types were cleared differs (probe is not blind)
 	.SAFETY: TcxTypedButton.Align NOT overwritten
 	.Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' NEVER resolves into the FMX decoy (criterion 5)
