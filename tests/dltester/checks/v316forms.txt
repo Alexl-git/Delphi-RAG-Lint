@@ -43,10 +43,12 @@ TDLTV316ContainerTest.TakesTheRoomIsRefused
 TDLTV316RealignRoomTest.FormGrowsToWhatWasDrawn
 TDLTV316RealignRoomTest.FormGrowsUpToTheLimit
 @TDLTV316RealignRoomTest.Grows
+	.AndBecomesSmallerByThatPart
 	.BehindALabelWithoutHeight
 	.BothNumbersOfIt
 	.CodeSetsTheOtherAxis
 	.CustomAlignOnAPage
+	.DockedIntoFreeRoom
 	.DockedText
 	.FillGivesHeight
 	.FillMoves
@@ -68,7 +70,9 @@ TDLTV316RealignRoomTest.FormGrowsUpToTheLimit
 	.ThatOfTheOtherPage
 	.TheDesignSizeToo
 	.TheFillGives
+	.TheFillGivesAPart
 	.TheOneAroundToo
+	.TheParentGrowsForTheRest
 	.TiedInsideFollows
 	.TiedIsTheMoveInside
 	.TiedOnTheOtherPage
@@ -79,6 +83,7 @@ TDLTV316RealignRoomTest.FormGrowsUpToTheLimit
 	.WhatIsInItFollows
 	.Wider
 @TDLTV316RealignRoomTest.Refuses
+	.ALabelWithTheSizeOfItsTextFills
 	.CodeSetsThisAxis
 	.CustomAlignWithItsEvent
 	.FillTooSmall

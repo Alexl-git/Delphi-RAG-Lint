@@ -117,7 +117,7 @@ object RefuseForm: TRefuseForm
       Height = 46
       AutoSize = False
       Caption = 'Customer number of the last order'
-      Align = alLeft
+      Align = alCustom
     end
   end
   object PanelTied: TPanel

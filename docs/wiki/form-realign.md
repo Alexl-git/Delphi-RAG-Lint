@@ -60,7 +60,7 @@ It is not sure where a label stands, and form-realign refuses with `tied-by-anch
 
 Panels or group boxes of one parent are the rows of a table when they have the same class, left edge and width, stand one below the other, and have a control with the same left and right edge in them. When a text in such a column needs room, the column gets wider in **every** row.
 
-- Cells that are docked to the left or right grow into the empty middle of the row, or take the room from a label that fills the middle.
+- Cells that are docked to the left or right grow into the empty middle of the row, or take the room from what fills the middle; a control that is no label gives at most a quarter (since 2.20).
 - When a row has no room left, the frame around the table grows once.
 - A row with a control across the column that has other edges stops the repair: `across-the-line`.
 
@@ -143,7 +143,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `parent-places-children` | The parent places its children itself, for example `TFlowPanel`. |
 | `parent-kind` | The parent would have to grow and is not a group box, a panel or a grid panel; or it is a tab page whose size cannot be changed safely. |
 | `across-the-line` | A control lies across the line where the form would be pulled apart. |
-| `docked` | The control is docked and its parent gives it its size; or it is a docked cell, and what fills the middle of the row is no label. |
+| `docked` | The control is docked and its parent gives it its size; or what fills the rest beside it is a label that takes its size from its text. |
 | `tied-by-anchor` | A label has an `AnchorX` or `AnchorY`, and where it stands when the form is loaded is not sure. |
 | `form-too-small` | The form would have to grow and no limit was given, the limit is too small, or the form sets its own largest size. |
 | `not-solved` | No step was enough, or more room does not help: the control is tied to the left or upper edge, which it passes. |

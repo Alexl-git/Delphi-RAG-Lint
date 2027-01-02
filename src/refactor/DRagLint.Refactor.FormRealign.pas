@@ -902,9 +902,12 @@ begin
     var Least:= Fill.Number(LEAST_PROPS[pAxis]);
     if Least.Known and (Least.Value > 0) then
       Gives:= EnsureRange(Size - Least.Value, 0, Gives);
+    { the parent grows first and the fill with it; then the fill makes room for the whole }
+    if (Gives < pPixels) and not GrowParent(pObj.Parent, pAxis, pPixels - Gives) then
+      Exit(False);
     if SameText(pObj.Align, NEAR_DOCK[pAxis]) then
-      Add(Fill, pAxis, Gives, 0, 0);
-    if (Gives > 0) and not Resize(Fill, pAxis, -Gives) then
+      Add(Fill, pAxis, pPixels, 0, 0);
+    if not Resize(Fill, pAxis, -pPixels) then
       Exit(False);
   end
   else
@@ -921,7 +924,7 @@ begin
   if not Resize(pObj, pAxis, pPixels) then
     Exit(False);
   Include(FMoves, if (Fill = nil) and (Inner = nil) then rmFreeRoom else rmShift);
-  Result:= (Gives = pPixels) or GrowParent(pObj.Parent, pAxis, pPixels - Gives);
+  Result:= (Fill <> nil) or (Gives = pPixels) or GrowParent(pObj.Parent, pAxis, pPixels - Gives);
 end;
 
 { A control that passes the edge it is tied to. Tied to both edges it becomes smaller, and what is in it follows; else it moves. }
