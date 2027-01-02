@@ -114,15 +114,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **You are told when a rule in `_D-RAG\rules` is an unchanged copy of an older sample of drag-lint**: the notice `index-rule-old-copy` names your file, the version and the file to copy. At present this is
   `own-class-member-count` from before 2.18. drag-lint does not touch your file, the rule still runs, and the exit code stays.
 
-## v2.19.0 -- 2027-01-01
-
-### Repairs: a file is never changed without a backup
-- **`lint <file> --fix --apply` with forward slashes in the path could overwrite the source (2.18.0 and before).** For a file of no project, written `C:/x/uS.pas`, the trial copy
-  for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
-  Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
-  unit, and `find-unit --apply` finds the project of a path with forward slashes.
-## v2.20.0 -- unreleased
-
 ### Translation
 - **`export-texts` masks a password that goes through a class or a record.** `Settings.DbWord := 'herbstwind'` and elsewhere `Conn.Password := Settings.DbWord`: the word came to the table in
   full. Fields, properties with a getter, methods, records, constant arrays and function results are followed now, also over several units.
@@ -141,7 +132,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`form-check --language de` shows the forms with their translations** and which captions no longer fit.
 - A field whose only use is a message no longer counts as "place on the screen not known".
 
-## v2.19.0 -- unreleased
+## v2.19.0 -- 2027-01-01
+
+### Repairs: a file is never changed without a backup
+- **`lint <file> --fix --apply` with forward slashes in the path could overwrite the source (2.18.0 and before).** For a file of no project, written `C:/x/uS.pas`, the trial copy
+  for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
+  Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
+  unit, and `find-unit --apply` finds the project of a path with forward slashes.
 
 ### Translation
 - **`export-texts` lists texts that can be a password at the end of its answer.** A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked in the table. Such a
