@@ -1601,6 +1601,8 @@ uses
   DLT.V318small.WriteOrder in 'areas\v318small\DLT.V318small.WriteOrder.pas',
   DLT.Area.V318falsec in 'areas\v318falsec\DLT.Area.V318falsec.pas',
   DLT.V318falsec.Rules in 'areas\v318falsec\DLT.V318falsec.Rules.pas',
+  DLT.Area.V320false in 'areas\v320false\DLT.Area.V320false.pas',
+  DLT.V320false.Rules in 'areas\v320false\DLT.V320false.Rules.pas',
   DLT.Area.V316cli in 'areas\v316cli\DLT.Area.V316cli.pas',
   DLT.V316cli.Arguments in 'areas\v316cli\DLT.V316cli.Arguments.pas',
   DLT.V316cli.Sample in 'areas\v316cli\DLT.V316cli.Sample.pas',

@@ -85,6 +85,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.StrUtils
   , System.IOUtils
   , DRagLint.Core.Encoding
   , System.Generics.Collections
@@ -129,6 +130,42 @@ begin
   Result:= False;
   for var Hit: TStringLitMatch in AStore.SearchText(AClassName, 'phrase', 'pas', MAX_HITS) do
     if SameText(Hit.Text, AClassName) and not SameText(Hit.FilePath, AOwnPath) then Exit(True);
+end;
+
+{ 2.20 FALSE320: the texts that the forms of one program store in their .dfm, lower case, by the .dfm that holds them: a page control
+  that loads forms keeps the name of the form or of its class (FormName = 'frmOrders', Forms.Strings = ('frmOrders')). Labels are no use. }
+function StoredNames(const AStore: ISymbolStore; const AUnits: TList<Int64>; const APaths: TIdPaths): TObjectDictionary<string, TList<string>>;
+const
+  SHOWN: array[0..2] of string = ('caption', 'text', 'hint');
+begin
+  Result:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  for var UnitId: Int64 in AUnits do
+  begin
+    var UnitPath: string;
+    if not APaths.TryGetValue(UnitId, UnitPath) then Continue;
+    var FormPath: string:= SiblingFormPath(AStore, UnitPath);
+    if FormPath = '' then Continue;
+    for var Row: TDfmPropertyRow in AStore.GetDfmProperties(AStore.FindFileIdByPath(FormPath)) do
+    begin
+      var Name: string:= LowerCase(Trim(Row.ValueText));
+      if not IsValidIdent(Name) or MatchText(Copy(Row.Name, LastDelimiter('.', Row.Name) + 1, MaxInt), SHOWN) then Continue;
+      if not Result.ContainsKey(Name) then Result.Add(Name, TList<string>.Create);
+      if not Result[Name].Contains(FormPath) then Result[Name].Add(FormPath);
+    end;
+  end;
+end;
+
+{ True when a .dfm other than AOwnForm stores one of ANames. }
+function IsNamedInForm(const AStored: TObjectDictionary<string, TList<string>>; const ANames: TList<string>; const AOwnForm: string): Boolean;
+begin
+  Result:= False;
+  for var Name: string in ANames do
+  begin
+    var Forms: TList<string>;
+    if not AStored.TryGetValue(LowerCase(Name), Forms) then Continue;
+    for var Path: string in Forms do
+      if not SameText(Path, AOwnForm) then Exit(True);
+  end;
 end;
 
 { The unit takes part in a DI container (v156 G-61): a di_bindings row in its own file (a self-registration or
@@ -212,6 +249,8 @@ var
   Programs: TObjectDictionary<Int64, TList<Int64>>;  // program file -> units it lists
   Classes : TList<string>;
   Findings: TList<TLintFinding>;
+  Named   : TDictionary<Int64, Boolean>; // files that the code of a program names; 2.20 FALSE320: of any program, a service and its application share units
+  Stored  : TObjectDictionary<string, TList<string>>; // of the program in hand; nil = not asked yet
 begin
   Result:= nil;
   if AStore = nil then Exit;
@@ -220,6 +259,7 @@ begin
   Programs:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   Classes:= TList<string>.Create;
   Findings:= TList<TLintFinding>.Create;
+  Named:= TDictionary<Int64, Boolean>.Create;
   try
     for var Edge: TFileScopeEdge in AStore.GetUnitScopeEdges do
     begin
@@ -243,18 +283,20 @@ begin
         Users.AddOrSetValue(Edge.TargetFileId, True);
     end;
 
+    { Every symbol the program code references, by file: CreateForm(TMainForm, ..),
+      a qualified UnitX.Run, an `exports` entry. Uses-clause names carry no ref. }
+    for var ProgramId: Int64 in Programs.Keys do
+      for var Ref: TReference in AStore.GetReferencesFromFile(ProgramId) do
+        if Ref.SymbolId <> 0 then
+        begin
+          var Sym: TSymbol:= AStore.GetSymbolById(Ref.SymbolId);
+          if (Sym.Id <> 0) and (Sym.Kind <> skUnit) then Named.AddOrSetValue(Sym.FileId, True);
+        end;
+
     for var Prog: TPair<Int64, TList<Int64>> in Programs do
     begin
-      { Every symbol the program code references, by file: CreateForm(TMainForm, ..),
-        a qualified UnitX.Run, an `exports` entry. Uses-clause names carry no ref. }
-      var Named:= TDictionary<Int64, Boolean>.Create;
+      Stored:= nil;
       try
-        for var Ref: TReference in AStore.GetReferencesFromFile(Prog.Key) do
-          if Ref.SymbolId <> 0 then
-          begin
-            var Sym: TSymbol:= AStore.GetSymbolById(Ref.SymbolId);
-            if (Sym.Id <> 0) and (Sym.Kind <> skUnit) then Named.AddOrSetValue(Sym.FileId, True);
-          end;
         var ProgName: string:= ExtractFileName(Paths[Prog.Key]);
         for var UnitId: Int64 in Prog.Value do
         begin
@@ -290,15 +332,20 @@ begin
                 Break;
               end;
             if Opened then Continue;
+            for var Sym: TSymbol in AStore.FindSymbolsByFile(FormPath) do
+              if Sym.Kind = skForm then Classes.Add(Sym.Name);
+            if Stored = nil then Stored:= StoredNames(AStore, Prog.Value, Paths);
+            if IsNamedInForm(Stored, Classes, FormPath) then Continue;
           end;
           Findings.Add(MakeFinding(UnitPath, UnitLine, TPath.GetFileNameWithoutExtension(UnitPath), ProgName, FormPath <> ''));
         end;
       finally
-        Named.Free;
+        Stored.Free;
       end;
     end;
     Result:= Findings.ToArray;
   finally
+    Named.Free;
     Findings.Free;
     Classes.Free;
     Programs.Free;

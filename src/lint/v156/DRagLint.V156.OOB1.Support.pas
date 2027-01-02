@@ -83,11 +83,6 @@ type
     class function RepeatedLiterals(const AStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>; static;
   end;
 
-/// <summary>Whether the heading of a unit says that a tool wrote it and forbids editing.</summary>
-/// <param name="ALines">The source, by line.</param>
-/// <returns>True when a comment before the first section names a generator and says do not edit / do not modify.</returns>
-function IsGeneratedUnitHeader(const ALines: TArray<string>): Boolean;
-
 implementation
 
 uses
@@ -98,6 +93,7 @@ uses
   , System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.TestUnits
+  , DRagLint.Lint.GeneratedCode { IsGeneratedUnitHeader }
   , DRagLint.V312.KeepsAlive
   ;
 
@@ -360,31 +356,6 @@ begin
   var W: TArray<string>:= AText.ToLower.Split([' ', #9, ',', '(', ')', '=']);
   for var I: Integer:= 0 to High(SQL_PAIRS) div 2 do
     if Has(W, SQL_PAIRS[I * 2]) and Has(W, SQL_PAIRS[I * 2 + 1]) then Exit(True);
-end;
-
-{ FPFIX25-10B: a unit its header declares GENERATED (featuregen's verb table, a generated registry): its literals are
-  the generator's output table, maintained by regenerating, never by hand. The header is every line before the first
-  `interface` / `implementation` / `uses` / `program` / `library` line (at most HEADER_MAX_LINES); it must name the
-  generator ("generat...") AND forbid editing ("do not edit" / "do not modify"). Both, or the unit is hand-written. }
-function IsGeneratedUnitHeader(const ALines: TArray<string>): Boolean;
-const
-  HEADER_MAX_LINES = 30;
-  SECTION_WORDS: array[0..4] of string = ('interface', 'implementation', 'uses', 'program', 'library');
-begin
-  var NamesGenerator: Boolean:= False;
-  var ForbidsEdit: Boolean:= False;
-  for var I: Integer:= 0 to High(ALines) do
-  begin
-    if I >= HEADER_MAX_LINES then Break;
-    var Ln: string:= ALines[I].Trim.ToLower;
-    var Stop: Boolean:= False;
-    for var W: string in SECTION_WORDS do
-      if SameText(Ln, W) or Ln.StartsWith(W + ' ') then Stop:= True;
-    if Stop then Break;
-    NamesGenerator:= NamesGenerator or Ln.Contains('generat');
-    ForbidsEdit:= ForbidsEdit or Ln.Contains('do not edit') or Ln.Contains('do not modify');
-  end;
-  Result:= NamesGenerator and ForbidsEdit;
 end;
 
 class function TOOB1Checks.RepeatedLiterals(const AStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>;

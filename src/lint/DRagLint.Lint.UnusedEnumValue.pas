@@ -27,7 +27,9 @@ unit DRagLint.Lint.UnusedEnumValue;
     * every finding carries the type's declaration as its SCOPE (ScopeFile /
       ScopeLine), so ONE `// dl:ok unused-enum-value -- <reason>` on the type
       line reviews every value of it (DRagLint.CLI.ApplyLineMarkers).
-  2.11 SELF311: the value with ordinal 0 is never reported -- a new object, a Default(T) and a global hold it unnamed. }
+  2.11 SELF311: the value with ordinal 0 is never reported -- a new object, a Default(T) and a global hold it unnamed.
+  2.20 FALSE320: a type name that several units declare stands for the one of the same unit, else for all of them; a type
+  named as in a C header (SYM_TYPE, cairo_status_t) repeats foreign numbers. }
 
 interface
 
@@ -97,6 +99,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.RegularExpressions
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Core.Encoding
@@ -127,6 +130,8 @@ const
   DIRECTIVE_EXTERNAL = 'external';
   SET_OF_WORDS = 'set of ';
   ARRAY_OPEN   = 'array[';
+  ARRAY_SPACED = 'array [';
+  C_TYPE_TAIL  = '_t';
   RANGE_DOTS   = '..';
   { UNUSEDENUMFN25: the symbol kinds whose signature can spell `array[TEnum] of X` }
   CONTAINER_KINDS: array[0..4] of string = (KIND_TYPE, 'const', 'var', 'field', 'local_var');
@@ -159,9 +164,17 @@ end;
 { UNUSEDENUMFN25: the index part of the first `array[...]` in ASignature (lower case), '' when there is none. }
 function ArrayIndexText(const ASignature: string): string;
 begin
-  var P: Integer:= Pos(ARRAY_OPEN, ASignature);
+  var Text: string:= ASignature.Replace(ARRAY_SPACED, ARRAY_OPEN);
+  var P: Integer:= Pos(ARRAY_OPEN, Text);
   if P = 0 then Exit('');
-  Result:= Copy(ASignature, P, Pos(']', ASignature, P) - P);
+  Result:= Copy(Text, P, Pos(']', Text, P) - P);
+end;
+
+{ 2.20 FALSE320: True when AName is written as in a C header: words joined by _ without a small letter (J_COLOR_SPACE), or a
+  name that ends in _t. Such a type repeats the numbers of foreign code; a value nobody names here has to stay. }
+function IsHeaderTypeName(const AName: string): Boolean;
+begin
+  Result:= AName.EndsWith(C_TYPE_TAIL) or (AName.Contains('_') and (AName = AName.ToUpper));
 end;
 
 { ENUMSET26: the element type of the `set of X` ASignature (lower case) spells, '' when it spells none. }
@@ -253,7 +266,7 @@ end;
 function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding>;
 var
   Enums      : TDictionary<Int64, TSymbol>;   { enum type id -> type }
-  EnumByName : TDictionary<string, Int64>;    { lower name -> type id; 0 when two share it }
+  EnumByName : TObjectDictionary<string, TList<TSymbol>>; { lower name -> the types of that name, in index order }
   ValueOf    : TDictionary<Int64, TSymbol>;   { value id -> value }
   BoundToEnum: TDictionary<Int64, Int64>;     { value / typed symbol id -> type id }
   SetTypes   : TDictionary<Int64, Int64>;     { set type id -> its enum id }
@@ -267,17 +280,35 @@ var
   Pairs      : TList<TValuePair>;             { neighbouring value refs that may be a range }
   Findings   : TList<TLintFinding>;
 
-  { The enum a lower-case type name stands for, directly or as the name of a set type; 0 when none or ambiguous. }
-  function EnumOfTypeName(const ANameLc: string): Int64;
+  { The enum a lower-case name stands for in file AFileId: the only one, the one of that file, else the id of the first one
+    with a minus sign, which stands for all of them; 0 when there is none. }
+  function EnumNamed(const ANameLc: string; AFileId: Int64): Int64;
   begin
-    if not EnumByName.TryGetValue(ANameLc, Result) and not SetByName.TryGetValue(ANameLc, Result) then Result:= 0;
+    var Same: TList<TSymbol>;
+    if not EnumByName.TryGetValue(ANameLc, Same) then Exit(0);
+    for var E: TSymbol in Same do
+      if E.FileId = AFileId then Exit(E.Id);
+    Result:= if Same.Count = 1 then Same[0].Id else -Same[0].Id;
+  end;
+
+  { The enum a lower-case type name stands for, directly or as the name of a set type; 0 when none or ambiguous. }
+  function EnumOfTypeName(const ANameLc: string; AFileId: Int64): Int64;
+  begin
+    Result:= EnumNamed(ANameLc, AFileId);
+    if Result = 0 then SetByName.TryGetValue(ANameLc, Result);
   end;
 
   { The enum the declared type of a symbol stands for: TKind, a set type of it, or `set of TKind` in place. }
-  function EnumOfSignature(const ASignature: string): Int64;
+  function EnumOfSignature(const ASymbol: TSymbol): Int64;
   begin
-    Result:= EnumOfTypeName(LowerCase(DeclaredTypeName(ASignature)));
-    if Result = 0 then EnumByName.TryGetValue(LowerCase(SetElementName(LowerCase(ASignature))), Result);
+    Result:= EnumOfTypeName(LowerCase(DeclaredTypeName(ASymbol.Signature)), ASymbol.FileId);
+    if Result = 0 then Result:= EnumNamed(LowerCase(SetElementName(LowerCase(ASymbol.Signature))), ASymbol.FileId);
+  end;
+
+  { True when something reaches the values of AEnum by number, or those of every type of its name. }
+  function IsReachedByNumber(const AEnum: TSymbol): Boolean;
+  begin
+    Result:= Implicit.ContainsKey(AEnum.Id) or Implicit.ContainsKey(-EnumByName[LowerCase(AEnum.Name)][0].Id);
   end;
 
   { ENUMSET26: a set type (`TKinds = set of TKind`, or an alias of one) stands for its enum: a cast to it, or an implicit-use
@@ -287,17 +318,16 @@ var
     for var S: TSymbol in AStore.FindSymbolsByKind(KIND_TYPE, False, MaxInt) do
     begin
       var Lc: string:= LowerCase(S.Name);
-      var E: Int64:= 0;
-      if not EnumByName.TryGetValue(LowerCase(SetElementName(LowerCase(S.Signature))), E) then
-        SetByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E);
-      if E <= 0 then Continue;
+      var E: Int64:= EnumNamed(LowerCase(SetElementName(LowerCase(S.Signature))), S.FileId);
+      if E = 0 then SetByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E);
+      if E = 0 then Continue;
       SetTypes.AddOrSetValue(S.Id, E);
       var Known: Int64;
       if not SetByName.TryGetValue(Lc, Known) then Known:= if EnumByName.ContainsKey(Lc) then 0 else E;
       SetByName.AddOrSetValue(Lc, if Known = E then E else 0);
       { set types of two enums share the name: a use by that name cannot be told apart, so both enums stay silent }
       if Known <> E then Implicit.AddOrSetValue(E, True);
-      if (Known <> E) and (Known > 0) then Implicit.AddOrSetValue(Known, True);
+      if (Known <> E) and (Known <> 0) then Implicit.AddOrSetValue(Known, True);
     end;
   end;
 
@@ -336,7 +366,7 @@ var
     try
       for var P: TValuePair in Pairs do
       begin
-        if Implicit.ContainsKey(P.EnumId) then Continue;
+        if IsReachedByNumber(Enums[P.EnumId]) then Continue;
         for var V: TSymbol in AByEnum[P.EnumId] do
         begin
           var Ordinal: Integer:= StrToIntDef(Trim(V.Signature), NO_ORDINAL);
@@ -352,6 +382,44 @@ var
           InRange.AddOrSetValue(V.Id, True);
         end;
       end;
+    finally
+      LinesOf.Free;
+    end;
+  end;
+
+  { 2.20 FALSE320: an enum in a variable, field or type `function(..): T; stdcall` mirrors a foreign header, as with an external
+    routine. The index keeps no calling convention of these, so the source is read where the signature names an enum. }
+  procedure NameForeignCallTypes;
+  const
+    HOLDERS: array[0..3] of string = (KIND_TYPE, 'const', 'var', 'field');
+    LINES_READ = 20;
+    TYPE_NAME  = ':\s*(\w+)';
+    FOREIGN    = '^\w+\s*[:=]\s*(function|procedure)\s*(\([^()]*\))?\s*(:\s*[\w.]+)?\s*;?\s*(stdcall|cdecl)\b';
+  begin
+    var Words: TRegEx:= TRegEx.Create(TYPE_NAME);
+    var Header: TRegEx:= TRegEx.Create(FOREIGN, [roIgnoreCase]);
+    var LinesOf: TDictionary<Int64, TArray<string>>:= TDictionary<Int64, TArray<string>>.Create;
+    try
+      for var K: string in HOLDERS do
+        for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
+        begin
+          var Sig: string:= LowerCase(Trim(S.Signature));
+          if not Sig.StartsWith('function') and not Sig.StartsWith('procedure') then Continue;
+          for var Word: TMatch in Words.Matches(Sig) do
+          begin
+            var E: Int64:= EnumOfTypeName(Word.Groups[1].Value, S.FileId);
+            if (E = 0) or Implicit.ContainsKey(E) then Continue;
+            var Lines: TArray<string>;
+            if not LinesOf.TryGetValue(S.FileId, Lines) then
+            begin
+              var Path: string:= AStore.GetFilePath(S.FileId);
+              Lines:= if TFile.Exists(Path) then ReadSourceFileLines(Path) else nil;
+              LinesOf.Add(S.FileId, Lines);
+            end;
+            var Text: string:= string.Join(' ', Copy(Lines, S.StartLine - 1, LINES_READ));
+            if Header.IsMatch(Copy(Text, Pos(LowerCase(S.Name), LowerCase(Text)), MaxInt)) then Implicit.AddOrSetValue(E, True);
+          end;
+        end;
     finally
       LinesOf.Free;
     end;
@@ -386,9 +454,9 @@ var
           `Low(TFlag)` whose TFlag the resolver left unbound (measured on the engine tree) }
         if R.SymbolId <= 0 then
         begin
-          var ByNm: Int64:= EnumOfTypeName(LowerCase(R.NameText));
+          var ByNm: Int64:= EnumOfTypeName(LowerCase(R.NameText), AFileId);
           { ORDINALUSE25: for K in TKind do iterates every member. A set variable (for K in S) names no enum type there. }
-          if (ByNm > 0) and (HasImplicitName or SameText(R.Kind, REF_CALL) or IsIteratedType(Refs, I, ForIns)) then Implicit.AddOrSetValue(ByNm, True);
+          if (ByNm <> 0) and (HasImplicitName or SameText(R.Kind, REF_CALL) or IsIteratedType(Refs, I, ForIns)) then Implicit.AddOrSetValue(ByNm, True);
           R.SymbolId:= UnboundValue(R);
           if R.SymbolId > 0 then
           begin
@@ -440,7 +508,7 @@ begin
   Result:= nil;
   if AStore = nil then Exit;
   Enums      := TDictionary<Int64, TSymbol>.Create;
-  EnumByName := TDictionary<string, Int64>.Create;
+  EnumByName := TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
   ValueOf    := TDictionary<Int64, TSymbol>.Create;
   BoundToEnum:= TDictionary<Int64, Int64>.Create;
   Named      := TDictionary<Int64, Boolean>.Create;
@@ -458,8 +526,8 @@ begin
     begin
       Enums.AddOrSetValue(E.Id, E);
       var Lc: string:= LowerCase(E.Name);
-      { a name two enums share types nothing by name }
-      if EnumByName.ContainsKey(Lc) then EnumByName[Lc]:= 0 else EnumByName.Add(Lc, E.Id);
+      if not EnumByName.ContainsKey(Lc) then EnumByName.Add(Lc, TList<TSymbol>.Create);
+      EnumByName[Lc].Add(E);
     end;
     if Enums.Count = 0 then Exit;
     for var V in AStore.FindSymbolsByKind('enum_value', False, MaxInt) do
@@ -481,8 +549,8 @@ begin
       for var K: string in TYPED_KINDS do
         for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
         begin
-          var E: Int64:= EnumOfSignature(S.Signature);
-          if E <= 0 then Continue;
+          var E: Int64:= EnumOfSignature(S);
+          if E = 0 then Continue;
           BoundToEnum.AddOrSetValue(S.Id, E);
           { a property of the type may be streamed (DFM) by name }
           if K = KIND_PROPERTY then Implicit.AddOrSetValue(E, True);
@@ -499,8 +567,9 @@ begin
         var IndexText: string:= ArrayIndexText(LowerCase(S.Signature));
         if IndexText = '' then Continue;
         for var EnumPair in EnumByName do
-          if (EnumPair.Value > 0) and ContainsWord(IndexText, EnumPair.Key) then Implicit.AddOrSetValue(EnumPair.Value, True);
+          if ContainsWord(IndexText, EnumPair.Key) then Implicit.AddOrSetValue(EnumNamed(EnumPair.Key, S.FileId), True);
       end;
+    NameForeignCallTypes;
     for var N in IMPLICIT_USE do Implicits.AddOrSetValue(N, True);
     for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
 
@@ -520,7 +589,7 @@ begin
       NameRangeMembers(ByEnum);
       for var Pair in ByEnum do
       begin
-        if Implicit.ContainsKey(Pair.Key) then Continue;
+        if IsReachedByNumber(Enums[Pair.Key]) or IsHeaderTypeName(Enums[Pair.Key].Name) then Continue;
         var AnyNamed: Boolean:= False;
         for var V in Pair.Value do
           if Named.ContainsKey(V.Id) then AnyNamed:= True;

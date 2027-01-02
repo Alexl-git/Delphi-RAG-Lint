@@ -1,0 +1,1 @@
+Units of the tests area v320false. A line marked `// HIT <rule>` must be reported by that rule, `// HIT+2 <rule>` means the line two below (a comment right above or behind would change the finding); no other line may be.

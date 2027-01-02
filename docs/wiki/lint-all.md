@@ -51,7 +51,8 @@ A cause that one change repairs is reported once, with the number or the names o
   (the `Unit1` of every demo) are no conflict.
 - `unused-global`: five or more unused interface constants of one unit are one finding; so are five or more unused interface types, five or more
   routines of the implementation that nothing calls, and five or more unused constants of the implementation with the same prefix.
-- `duplicate-code` leaves out two files of the same name: `duplicate-unit-on-search-path` says it already.
+- `duplicate-code` leaves out two files of the same name: `duplicate-unit-on-search-path` says it already. A finding in a unit whose heading
+  names a generator and says "do not edit" or "do not modify" is left out too (2.20).
 - An unused component of a data module is reported by `datamodule-component-unused` only, not a second time by `dfm-component-unused`.
 
 The text report also prints the same sentence only once per file when it would stand there five times or more: the line ends with

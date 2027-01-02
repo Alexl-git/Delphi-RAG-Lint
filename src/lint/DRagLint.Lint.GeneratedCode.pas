@@ -8,6 +8,8 @@ unit DRagLint.Lint.GeneratedCode;
 // every hand method of such a unit. The METHOD-level rules are now dropped only on a line inside a DB-RAD region;
 // the UNIT-level rules (god-class, unit-too-large) stay per unit. The per-file cache is keyed on the file age and
 // guarded by a lock (serve / LSP lint many runs in one process).
+// 2.20 FALSE320: a copy inside a unit whose heading names a generator and forbids editing is the generator's (736 of 1455
+// duplicate-code findings over 22 code bases, nearly all in the containers of JCL and the JvEx units); only duplicate-code asks for it.
 interface
 
 
@@ -53,6 +55,11 @@ function HasGeneratorMarker(const pText: string): Boolean;
 /// </remarks>
 function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer): Boolean;
 
+/// <summary>Whether the heading of a unit says that a tool wrote it and forbids editing.</summary>
+/// <param name="ALines">The source, by line.</param>
+/// <returns>True when a comment before the first section names a generator and says do not edit / do not modify.</returns>
+function IsGeneratedUnitHeader(const ALines: TArray<string>): Boolean;
+
 implementation
 
 uses
@@ -60,14 +67,15 @@ uses
   System.SysUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, DRagLint.Core.NameRegEx, System.Generics.Collections;
 
 const
-  SIZE_RULES: array[0..8] of string = ('too-many-bool-fields', 'cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
+  DUPLICATE_RULE = 'duplicate-code';
+  SIZE_RULES: array[0..8] of string = ('too-many-bool-fields', 'cyclomatic-complexity', 'cognitive-complexity', 'god-class', DUPLICATE_RULE,
     'unit-too-large', 'method-too-long', 'class-too-large', 'high-response');
   UNIT_RULES: array[0..3] of string = ('too-many-bool-fields', 'god-class', 'unit-too-large', 'high-response');
   { NOISEFIX-167: a unit of the OLDER DB-RAD generator carries REGION 'DB-RAD <id>' start lines with no
     hash (object, client and server units of a generated ORM); their regions are mostly empty
     placeholders, so the region-line test cannot see the template code. In such a unit these rules drop unit-wide
     (noise audit of such units: god-class 4/9, high-response 5/6, duplicate-code 7/8 of the FPs). }
-  LEGACY_UNIT_RULES: array[0..4] of string = ('too-many-bool-fields', 'god-class', 'unit-too-large', 'high-response', 'duplicate-code');
+  LEGACY_UNIT_RULES: array[0..4] of string = ('too-many-bool-fields', 'god-class', 'unit-too-large', 'high-response', DUPLICATE_RULE);
   REGION_MARK = '{$REGION ''DB-RAD ';
   HASH_MARK = ' hash=';
   HASH_WINDOW = 40;
@@ -77,6 +85,7 @@ type
     Age: TDateTime;
     Exists: Boolean;
     Marked: Boolean;
+    HandsOff: Boolean; // 2.20 FALSE320: see IsGeneratedUnitHeader
     Legacy: Boolean; // NOISEFIX-167: a hash-less DB-RAD region start (older generator), only when not Marked
     Rows: TArray<Boolean>;
     Shells: TArray<Boolean>; // FPHARV27-A: per line, a routine header whose routine encloses a DB-RAD region
@@ -105,6 +114,31 @@ begin
     P:= PosEx(REGION_MARK, pText, P + 1);
   end;
   Result:= False;
+end;
+
+{ FPFIX25-10B: a unit its header declares GENERATED (featuregen's verb table, a generated registry): its literals are
+  the generator's output table, maintained by regenerating, never by hand. The header is every line before the first
+  `interface` / `implementation` / `uses` / `program` / `library` line (at most HEADER_MAX_LINES); it must name the
+  generator ("generat...") AND forbid editing ("do not edit" / "do not modify"). Both, or the unit is hand-written. }
+function IsGeneratedUnitHeader(const ALines: TArray<string>): Boolean;
+const
+  HEADER_MAX_LINES = 60; { 2.20 FALSE320: 30 before; a licence of 30 lines stands above the remark in the JvEx units }
+  SECTION_WORDS: array[0..4] of string = ('interface', 'implementation', 'uses', 'program', 'library');
+begin
+  var NamesGenerator: Boolean:= False;
+  var ForbidsEdit: Boolean:= False;
+  for var I: Integer:= 0 to High(ALines) do
+  begin
+    if I >= HEADER_MAX_LINES then Break;
+    var Ln: string:= ALines[I].Trim.ToLower;
+    var Stop: Boolean:= False;
+    for var W: string in SECTION_WORDS do
+      if SameText(Ln, W) or Ln.StartsWith(W + ' ') then Stop:= True;
+    if Stop then Break;
+    NamesGenerator:= NamesGenerator or Ln.Contains('generat');
+    ForbidsEdit:= ForbidsEdit or Ln.Contains('do not edit') or Ln.Contains('do not modify');
+  end;
+  Result:= NamesGenerator and ForbidsEdit;
 end;
 
 { Per 1-based line of pText, True when the line lies inside a DB-RAD region (the region's own REGION / ENDREGION
@@ -168,6 +202,7 @@ begin
   try
     var Text: string:= TSourcePage.ByteText(TSourceFile.ReadAllBytes(pFileName));
     Result.Marked:= HasGeneratorMarker(Text);
+    Result.HandsOff:= IsGeneratedUnitHeader(Text.Split([#10]));
     if Result.Marked then
     begin
       Result.Rows:= GeneratedRegionLines(Text);
@@ -190,13 +225,15 @@ begin
   GLock.Enter;
   try
     var E: TGenEntry:= EntryOf(pFileName);
+    if E.HandsOff and SameText(pRuleId, DUPLICATE_RULE) then
+      Exit(True);
     if E.Legacy then
       Exit(MatchText(pRuleId, LEGACY_UNIT_RULES));
     if not E.Marked then
       Exit(False);
     if MatchText(pRuleId, UNIT_RULES) then
       Exit(True);
-    Result:= InRange(pLine, 1, High(E.Rows)) and (E.Rows[pLine] or (SameText(pRuleId, 'duplicate-code') and E.Shells[pLine]));
+    Result:= InRange(pLine, 1, High(E.Rows)) and (E.Rows[pLine] or (SameText(pRuleId, DUPLICATE_RULE) and E.Shells[pLine]));
   finally
     GLock.Leave;
   end;

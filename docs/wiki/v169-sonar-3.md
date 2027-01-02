@@ -16,7 +16,7 @@ With `--json` the document gains a `duplication` member: `min_tokens`, `files_sc
 nothing is parsed and the member is absent (opt-in, like `--halstead`).
 
 * `duplicated_blocks` = the clone pairs, so it equals the number of `duplicate-code` findings of `lint-all`
-  on the same index at default thresholds.
+  on the same index at default thresholds, plus the pairs that `lint-all` leaves out (generated units, copies of one file).
 * `duplicated_lines` = distinct source lines inside at least one side of a pair; `lines` = the line count of
   the scanned units (`.pas` files that still exist on disk), so the percentage never exceeds 100.
 * Measured on DB copies of the server (3.6 %, 32 s) and client (3.0 %, 29 s) indexes of a large client/server app.

@@ -96,6 +96,8 @@ function IsConsoleProgram(const ASource: TBytes): Boolean;
 /// <item>names-itself: ANode = a string constant whose text is the end of its own name AOther, an HTTP header name or a name in the registry.</item>
 /// <item>hides-nothing: ANode = a try with an empty except part; see HidesNoError.</item>
 /// <item>ends-in-raise: ANode = the statements of a handler; the last one is a plain raise.</item>
+/// <item>counter-step: ANode = a directive that switches range or overflow checks off; one Inc or Dec follows, then a check goes on again. Or the block of options the
+/// IDE writes into a project file: OPTIMIZATION stands right above it.</item>
 /// <item>short-text: ANode = a loop counter; the bound AOther is the length of a short string.</item>
 /// </list>Pure; reads the syntax tree and the text of this unit only.</remarks>
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;
@@ -779,6 +781,20 @@ begin
     + '|' + LONG_NAMES[Idx] + '\s+' + (if IsConst then 'OFF' else 'ON') + ')\s*\}', [roIgnoreCase]);
 end;
 
+// {$Q-} Inc(FVersion) {$Q+}: a counter that may wrap, the code says why the check is off. And the options in the order of the IDE.
+function IsCounterStep(const ADirective: TTSNode; const ARawSource: TBytes): Boolean;
+const
+  AHEAD  = 400;
+  BEFORE = 60;
+  STEP   = '^\s*(\{\$[RQ]-\}\s*)?(Inc|Dec)\s*\((\([^()]*\)|[^();])*\)\s*;?\s*(\{\$IFDEF[^}]*\}\s*)?\{\$([RQ]\+|(RANGECHECKS|OVERFLOWCHECKS)\s+ON)';
+  OPTIONS= '\{\$OPTIMIZATION\s+\w+\}\s*$';
+begin
+  var First: Integer:= Integer(ADirective.StartByte);
+  var Last: Integer:= Integer(ADirective.EndByte);
+  Result:= TRegEx.IsMatch(Slice(ARawSource, Last, Min(Last + AHEAD, Length(ARawSource))), STEP, [roIgnoreCase])
+    or TRegEx.IsMatch(Slice(ARawSource, Max(0, First - BEFORE), First), OPTIONS, [roIgnoreCase]);
+end;
+
 { X + 0 beside X + 4, or as an argument beside X + Width: the neutral number keeps the row readable. 1 shl 0 is the first bit of a mask, FIRST + 0 in a
   constant the first of a numbered list (8 * 1 in one a written-out sum), Patch shl 0 beside Minor shl 12 the lowest part of a
   number put together, (V shr 0) and $FF or (V and $3F) shr 0 its lowest one, V3 := Seed + 0 beside V2 := Seed + PRIME a start value. }
@@ -1146,6 +1162,7 @@ begin
   if AShape = 'leaves-loop' then Exit(MutationsLeaveLoop(ANode, ASource));
   if AShape = 'explained-empty' then Exit(IsExplainedEmpty(ANode, ARawSource));
   if AShape = 'restored-below' then Exit(IsRestoredBelow(ANode, ASource, ARawSource));
+  if AShape = 'counter-step' then Exit(IsCounterStep(ANode, ARawSource));
   if AShape = 'aligned-row' then Exit(IsAlignedRow(ANode, ASource));
   if AShape = 'proven-length' then Exit(IsLengthProven(ANode, ASource, AOther));
   if AShape = 'same-test' then Exit(IsTestedByCondition(ANode, ASource));

@@ -3,6 +3,18 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Rules: fewer wrong findings
+- **`unused-enum-value` is right in 36 of 40 findings read at random, before in 20.** An enum with a name that two units have is now told apart by the unit, and a use by number
+  of one of them that fits both counts for both. `array [TSize]` with a space counts as a use like `array[TSize]`. Types named as in a C header (`SYM_TYPE`, `cairo_status_t`)
+  and types in a `function(..); stdcall` variable repeat foreign numbers and are silent.
+- **`duplicate-code` is silent in a unit whose heading names a generator and says "do not edit" or "do not modify".** On the code measured that was every second finding.
+- `undocumented-check-suppression`: `{$Q-} Inc(FVersion); {$Q+}` is silent, one step of a counter that may wrap; so is the block of options that the IDE writes into a
+  project file.
+- `unit-used-by-no-unit`: a form is used when another form of the program keeps its name or class in a property (`FormName = 'frmOrders'`), and a unit is used when the code of another
+  program in the index names it, as with a service and its application.
+
 ## v2.19.0 -- 2027-01-01
 
 ### Repairs: a file is never changed without a backup
