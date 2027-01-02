@@ -112,8 +112,7 @@ An index records TWO fingerprints, and they owe different remedies.
 `drag-lint info --json --db <index>` prints both and a verdict (`current`,
 `resolve-owed`, `reparse-owed`, `index-newer`, `incomplete`) with the command to run.
 `incomplete` (2.6) means the last index run was stopped, crashed or was killed:
-run the same command again. If it was the very first run of a project, and a file was
-saved in the IDE or drag-lint was updated since, add `--rebuild` once. See [info](info).
+run the same command again. See [info](info).
 `index-newer` means the index was built or resolved by a NEWER engine than the
 one answering: reads work, but `index` with this engine is refused (a writer
 never downgrades an index), so the remedy is a newer engine, not a re-resolve.
