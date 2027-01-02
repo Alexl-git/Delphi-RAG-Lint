@@ -105,9 +105,8 @@ end;
 procedure TDLV320BranchesTest.NotGone;
 begin
   Rows('  ShowMessage(''Order was sent'');'#10'  ShowMessage(''Done'');'#10);
-  var Table: string:= TFile.ReadAllText(P('texts.csv'));
   TDLEngine.Run(['export-texts', '--project', P('App.dpr'), '--language', 'de', '--output', P('de.csv')], FWork);
-  Table:= TFile.ReadAllText(P('de.csv'));
+  var Table: string:= TFile.ReadAllText(P('de.csv'));
   Assert.Contains(Table, 'translation_de');
   var Lines: TArray<string>:= TFile.ReadAllLines(P('de.csv'));
   var Column: Integer:= 0;

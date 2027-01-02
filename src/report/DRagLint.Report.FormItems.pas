@@ -164,16 +164,18 @@ end;
 procedure TItemReader.Node;
 const
   PICTURES = 4 * SizeOf(Integer);
+  WITH_EXPANDED = 3;
+  WITH_CHECKS = 5;
 begin
   Skip(SizeOf(Integer)); { the size of this record }
   Skip(PICTURES);
-  if FVersion >= 3 then
+  if FVersion >= WITH_EXPANDED then
     Skip(SizeOf(Integer));
-  if FVersion >= 5 then
+  if FVersion >= WITH_CHECKS then
     Skip(1);
   Skip(if Odd(FVersion) then SizeOf(Integer) else SizeOf(Int64));
   var Children:= Number;
-  if FVersion >= 3 then
+  if FVersion >= WITH_EXPANDED then
     Skip(1);
   FTexts.Add(Wide(Small));
   for var I:= 1 to Children do
@@ -202,6 +204,8 @@ procedure TItemReader.Items;
 const
   PICTURES = 3 * SizeOf(Integer);
   LAST_VERSION = 6;
+  WITH_GROUPS = 3;
+  WITH_COLUMN_DATA = 5;
 begin
   if FData = nil then
     Exit;
@@ -214,14 +218,14 @@ begin
   begin
     Skip(PICTURES);
     var Columns:= Number;
-    if FVersion >= 3 then
+    if FVersion >= WITH_GROUPS then
       Skip(SizeOf(Integer));
     Skip(DataSize);
     FTexts.Add(Wide(Small));
     for var Column:= 1 to Columns do
     begin
       FTexts.Add(Wide(Small));
-      if FVersion >= 5 then
+      if FVersion >= WITH_COLUMN_DATA then
         Skip(DataSize);
     end;
   end;

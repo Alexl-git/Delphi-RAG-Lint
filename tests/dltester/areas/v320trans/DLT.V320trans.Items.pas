@@ -132,20 +132,21 @@ begin
   var Data: TBytes;
   SetLength(Data, FData.Size);
   Move(FData.Memory^, Data[0], FData.Size);
-  var Hex: string:= '';
+  var Hex: TArray<string>:= nil;
   for var I: Integer:= 0 to High(Data) do
-    Hex:= Hex + (if I mod LINE_BYTES = 0 then #10'      ' else '') + IntToHex(Data[I], 2);
+    Hex:= Hex + [(if I mod LINE_BYTES = 0 then #10'      ' else '') + IntToHex(Data[I], 2)];
   var Path: string:= TPath.Combine(FWork, 'uMain.dfm');
-  TDLWorkDir.WriteAsciiCrlf(Path, 'object Main: TMain'#10'  object ' + pObject + #10'    ' + pProp + ' = {' + Hex + '}'#10'  end'#10'end'#10);
+  TDLWorkDir.WriteAsciiCrlf(Path, 'object Main: TMain'#10'  object ' + pObject + #10'    ' + pProp + ' = {' + string.Join('', Hex) + '}'#10'  end'#10'end'#10);
   var Input: TTextInput:= Default(TTextInput);
   Input.BaseDir:= FWork;
   Input.Files:= [Path];
   var Texts: TTextList:= TTextList.Create;
   try
     FormTextSource.Collect(Input, Texts);
-    Result:= '';
+    var Parts: TArray<string>:= nil;
     for var One: TUserText in Texts.Items do
-      Result:= Result + Format('%d %s%s|', [One.ItemNo, One.Text, if One.NoText = '' then '' else ' (' + One.NoText + ')']);
+      Parts:= Parts + [Format('%d %s%s|', [One.ItemNo, One.Text, if One.NoText = '' then '' else ' (' + One.NoText + ')'])];
+    Result:= string.Join('', Parts);
   finally
     Texts.Free;
   end;

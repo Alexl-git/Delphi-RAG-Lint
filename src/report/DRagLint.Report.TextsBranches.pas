@@ -25,6 +25,7 @@ uses
 const
   NONE = -1;
   QUOTE = Ord('''');
+  LINE_ENDS = [10, 13];
 
 type
   { From one directive of a block to the next one. }
@@ -106,10 +107,10 @@ begin
   var Quotes:= pFrom;
   while (Quotes < Length(FRaw)) and (FRaw[Quotes] = QUOTE) do
     Inc(Quotes);
-  if (Quotes - pFrom >= THREE) and Odd(Quotes - pFrom) and (Quotes < Length(FRaw)) and (FRaw[Quotes] in [10, 13]) then
+  if (Quotes - pFrom >= THREE) and Odd(Quotes - pFrom) and (Quotes < Length(FRaw)) and (FRaw[Quotes] in LINE_ENDS) then
     Exit(IndexAfter(DupeString('''', Quotes - pFrom), Quotes));
   Result:= pFrom + 1;
-  while (Result < Length(FRaw)) and not (FRaw[Result] in [QUOTE, 10, 13]) do
+  while (Result < Length(FRaw)) and not (FRaw[Result] in [QUOTE] + LINE_ENDS) do
     Inc(Result);
   Result:= Result + Ord((Result < Length(FRaw)) and (FRaw[Result] = QUOTE));
 end;
@@ -237,7 +238,7 @@ begin
         Result:= Result or (FRaw[I] = QUOTE) and not FSeen[I];
         FSeen[I]:= True;
       end
-      else if not (FRaw[I] in [10, 13]) then
+      else if not (FRaw[I] in LINE_ENDS) then
         pVersion[I]:= Ord(' ');
   finally
     Chosen.Free;

@@ -109,7 +109,7 @@ const
   TEXT_ENDINGS: array[0..14] of string = ('Caption', 'Hint', 'Text', 'Title', 'DisplayLabel', 'Lines', 'Memo', 'Items', 'Description', 'Prompt', 'NullString',
     'DisplayName', 'Categories', 'Header', 'ItemData.Detail');
   { properties that hold a name of the database }
-  DATA_ENDINGS: array[0..15] of string = ('Field', 'Fields', 'FieldName', 'FieldNames', 'TableName', 'IndexName', 'IndexDefs', 'DatabaseName', 'ProcName',
+  DATA_ENDINGS: array[0..16] of string = ('Field', 'Fields', 'FieldName', 'FieldNames', 'MemberName', 'TableName', 'IndexName', 'IndexDefs', 'DatabaseName', 'ProcName',
     'ParamName', 'GeneratorName', 'ProcedureName', 'Origin', 'LookupResultField', 'AliasName', 'SessionName');
   FORMAT_PROPS: array[0..7] of string = ('DisplayFormat', 'EditFormat', 'EditMask', 'Format', 'FormatStr', 'Mask', 'DateFormat', 'TimeFormat');
   { properties that are settings of the program }

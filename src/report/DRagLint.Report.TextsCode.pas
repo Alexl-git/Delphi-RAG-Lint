@@ -208,7 +208,7 @@ end;
 
 constructor TCodeFile.Create(const pPath: string; pNumber, pVersion: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
 const
-  MOST_ROUTINES = 1000000; { the locals of two versions are not the same ones }
+  MOST_ROUTINES = 1_000_000; { the locals of two versions are not the same ones }
 begin
   inherited Create;
   FRoutines:= pVersion * MOST_ROUTINES;
@@ -1159,7 +1159,7 @@ begin
     ReadLoose(Left, TTextEnd.Unknown, FIsSecret and not MatchStr(Left.NodeType, [V210_IDENT, V210_DOT, N_SUBSCRIPT]), FIsDoubt, nil);
 end;
 
-{ for var Word in WORDS do }
+{ The loop over a list: each of its texts is in the variable. }
 procedure TCodeFile.ReadForIn(const pNode: TTSNode);
 begin
   var List:= pNode.ChildByField('iterable');
@@ -1410,6 +1410,12 @@ begin
     (pFound.IsSecret or not IsWordOfParser(pFound) and pWays.ComesTo(pFound.Goal, SECRET_REASON, if pGoal.Kind = teShown then 1 else MOST_STEPS));
 end;
 
+{ No way is certain: a word of it can come to a password. }
+function CanArrive(const pFound: TFoundText; const pWays: TTextWays): Boolean;
+begin
+  Result:= pFound.IsDoubt or pWays.CanComeToSecret(pFound.Goal) or pWays.CanComeToSecret(TTextEnd.Named(pFound.Loose));
+end;
+
 { Why a text that is not masked can be a password all the same; '' = nothing says so. }
 function DoubtOf(const pFound: TFoundText; const pGoal: TTextEnd; pWays: TTextWays): string;
 const
@@ -1425,9 +1431,10 @@ begin
   var IsGiven:= pFound.IsSecret or pWays.ComesTo(pFound.Goal, SECRET_REASON, MOST_STEPS);
   if NamesSecret(Text) and EndsText('_' + Text, pFound.Row.Prop) then
     Exit; { fn_RSA_private_encrypt = 'RSA_private_encrypt' }
+  var IsExplained:= (pGoal.Kind = teHidden) and not MatchStr(pGoal.Why, [WHY_KEY, WHY_COMPARED]);
   if IsGiven and (Text.Length <= MOST_LETTERS) then
     Result:= 'it is given to something that holds a password'
-  else if CanBeSecret(Text) and not pFound.Joined and not ((pGoal.Kind = teHidden) and (pGoal.Why <> WHY_KEY) and (pGoal.Why <> WHY_COMPARED)) and (pFound.IsDoubt or pWays.CanComeToSecret(pFound.Goal) or pWays.CanComeToSecret(TTextEnd.Named(pFound.Loose))) then
+  else if CanBeSecret(Text) and not pFound.Joined and not IsExplained and CanArrive(pFound, pWays) then
     Result:= 'it can come to something that holds a password';
 end;
 

@@ -239,9 +239,10 @@ const
 
   function Answer(pCount: Integer): string;
   begin
-    var Body: string:= '';
+    var Calls: TArray<string>:= nil;
     for var I: Integer:= 0 to pCount - 1 do
-      Body:= Body + Format('  List.Add(''%s'');'#10, [WORDS[I]]);
+      Calls:= Calls + [Format('  List.Add(''%s'');'#10, [WORDS[I]])];
+    var Body: string:= string.Join('', Calls);
     TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uA.pas'), 'unit uA;'#10'interface'#10'implementation'#10'procedure Go;'#10'var'#10'  List: TStringList;'#10'begin'#10 + Body +
       '  Conn.Password := List[0];'#10'end;'#10'end.'#10);
     Result:= TDLEngine.Run(['export-texts', '--root', FWork, '--output', TPath.Combine(FWork, 'texts.csv')], FWork).StdErr;

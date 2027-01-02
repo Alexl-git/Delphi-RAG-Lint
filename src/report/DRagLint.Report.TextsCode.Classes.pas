@@ -48,17 +48,19 @@ type
     FFileNo: Integer;
     FName: string;
     FMembers: TDictionary<string, TClassMember>;
+    FAncestor: string;
+    FAlias: string;
   public
-    /// <summary>The type it comes from; '' = none.</summary>
-    Ancestor: string;
-    /// <summary>The type it is a second name or a pointer of; '' = it is a type of its own.</summary>
-    Alias: string;
     /// <summary>Creates it without members.</summary>
     /// <param name="pFile">The number of its file.</param>
     /// <param name="pName">Its name, lower case.</param>
     constructor Create(pFile: Integer; const pName: string);
     /// <summary>Frees the members.</summary>
     destructor Destroy; override;
+    /// <summary>The type it comes from; '' = none.</summary>
+    property Ancestor: string read FAncestor write FAncestor;
+    /// <summary>The type it is a second name or a pointer of; '' = it is a type of its own.</summary>
+    property Alias: string read FAlias write FAlias;
     /// <summary>The number of its file.</summary>
     property FileNo: Integer read FFileNo;
     /// <summary>Its name.</summary>
@@ -137,6 +139,7 @@ const
 implementation
 
 uses
+  System.StrUtils,
   System.SysUtils,
   DRagLint.Core.NameRegEx;
 
@@ -144,18 +147,21 @@ const
   MOST_PARENTS = 30; { a class that is its own ancestor in wrong code }
 
 function TypeText(const pSource: string): string;
+const
+  LIST_TYPE = '^(?:packed )?(?:array ?(?:\[[^\]]*\])? ?of (.+)|(?:[\w.]+\.)?(?:tarray|tlist|tobjectlist|ilist|ienumerable) ?<(.+)>)$';
 begin
   Result:= LowerCase(TRegEx.Replace(TRegEx.Replace(pSource, '\{[^}]*\}|//[^\r\n]*', ' '), '\s+', ' ')).Trim;
-  var Lists:= '';
-  var Match:= TRegEx.Match(Result, '^(?:packed )?(?:array ?(?:\[[^\]]*\])? ?of (.+)|(?:[\w.]+\.)?(?:tarray|tlist|tobjectlist|ilist|ienumerable) ?<(.+)>)$');
+  var Depth:= 0;
+  var ListType:= TRegEx.Create(LIST_TYPE);
+  var Match:= ListType.Match(Result);
   while Match.Success do
   begin
-    Lists:= Lists + LIST_MARK;
+    Inc(Depth);
     Result:= (if Match.Groups[1].Value <> '' then Match.Groups[1].Value else Match.Groups[2].Value).Trim;
-    Match:= TRegEx.Match(Result, '^(?:packed )?(?:array ?(?:\[[^\]]*\])? ?of (.+)|(?:[\w.]+\.)?(?:tarray|tlist|tobjectlist|ilist|ienumerable) ?<(.+)>)$');
+    Match:= ListType.Match(Result);
   end;
   Match:= TRegEx.Match(Result, '^(?:class of |type )?\^? ?&?(?:\w+\.)*&?(\w+) ?(?:<.*>)?$');
-  Result:= if Match.Success then Match.Groups[1].Value + Lists else '';
+  Result:= if Match.Success then Match.Groups[1].Value + DupeString(LIST_MARK, Depth) else '';
 end;
 
 { ---------- TTypeAt ---------- }
@@ -279,6 +285,7 @@ end;
 function TTextClasses.FindMember(const pClass: TTextClass; const pName: string; out pOwner: TTextClass; out pMember: TClassMember): TClassState;
 begin
   pOwner:= pClass;
+  pMember:= Default(TClassMember);
   for var I:= 1 to MOST_PARENTS do
   begin
     if pOwner.Members.TryGetValue(pName, pMember) then

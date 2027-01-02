@@ -48,7 +48,8 @@ begin
     'end.'#10);
   TDLWorkDir.WriteAsciiCrlf(P('uMain.fmx'), 'object Main: TMain'#10'  Caption = ''Main form'''#10'  DesignerMasterStyle = 0'#10'  object lblHead: TLabel'#10 +
     '    StyledSettings = [Size]'#10'    Size.Width = 120.000000000000000000'#10'    StyleLookup = ''listheader style'''#10'    TextSettings.Font.Family = ''Comic Sans MS'''#10 +
-    '    Text = ''Orders of today'''#10'  end'#10'  object Label2: TLabel'#10'    Text = ''Label2'''#10'  end'#10'end'#10);
+    '    Text = ''Orders of today'''#10'  end'#10'  object Label2: TLabel'#10'    Text = ''Label2'''#10'  end'#10 +
+    '  object Links: TLinks'#10'    Columns = <'#10'      item'#10'        MemberName = ''Order place'''#10'        Header = ''Place'''#10'      end>'#10'  end'#10'end'#10);
   TDLWorkDir.WriteAsciiCrlf(P('uMain.iPhone.fmx'), 'inherited Main_iPhone: TMain_iPhone'#10'  inherited lblHead: TLabel'#10'    Text = ''Orders'''#10'  end'#10'end'#10);
   TDLWorkDir.WriteAsciiCrlf(P('uChild.fmx'), 'inherited Child: TChild'#10'  Caption = ''Child form'''#10'end'#10);
   TDLWorkDir.WriteAsciiCrlf(P('Other.fmx'), 'object Other: TOther'#10'  Caption = ''Left over'''#10'end'#10);
@@ -76,9 +77,9 @@ end;
 
 procedure TDLV320FireMonkeyTest.Texts;
 const
-  EXPECTED: array[0..6] of string = ('uMain/(form)/Caption=Main form;', 'uMain/lblHead/StyleLookup=listheader style (setting);',
+  EXPECTED: array[0..8] of string = ('uMain/(form)/Caption=Main form;', 'uMain/lblHead/StyleLookup=listheader style (setting);',
     'uMain/lblHead/TextSettings.Font.Family=Comic Sans MS (font);', 'uMain/lblHead/Text=Orders of today;', 'uMain/Label2/Text=Label2 (name of the component);',
-    'uMain.iPhone/lblHead/Text=Orders;', 'uChild/(form)/Caption=Child form;');
+    '=Order place (name in the database);', '=Place;', 'uMain.iPhone/lblHead/Text=Orders;', 'uChild/(form)/Caption=Child form;');
 begin
   for var Asked: string in ['--project=App.dpr', '--root=.'] do
   begin

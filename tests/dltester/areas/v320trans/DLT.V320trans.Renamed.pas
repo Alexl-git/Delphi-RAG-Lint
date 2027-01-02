@@ -72,12 +72,12 @@ begin
   var Scope: TTextScope:= Default(TTextScope);
   Scope.HasRepo:= True;
   var Found: TTextMatches:= MatchTexts(Now(pTexts), Kept(pKnown), Scope);
-  Result:= '';
+  var Parts: TArray<string>:= nil;
   for var One: TTextMatch in Found.Texts do
-    Result:= Result + LETTERS[One.State] + (if One.Known < 0 then '-' else One.Known.ToString) + ' ';
+    Parts:= Parts + [LETTERS[One.State] + (if One.Known < 0 then '-' else One.Known.ToString)];
   for var I: Integer in Found.Gone do
-    Result:= Result + 'gone' + I.ToString + ' ';
-  Result:= Result.Trim;
+    Parts:= Parts + ['gone' + I.ToString];
+  Result:= string.Join(' ', Parts);
 end;
 
 const
