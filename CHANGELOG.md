@@ -27,7 +27,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `FindWindow('TfrmMain', nil)` leads to its receiver; so does a number held in a local variable. What is only known at run time stays `?`.
 - `flow` no longer says "the class of TfrmMain is only known at run time" for `TfrmMain.Create` of a form without a constructor of its own.
 - MCP tool `flow`: `from` is optional, `to` alone asks for what starts a routine.
-## v2.20.0 -- unreleased
 
 ### Field repository
 - **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
@@ -43,6 +42,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo setup-like` is much faster on large forms.
 - **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
   change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
+- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
+  before it was written and did not compile.
 - Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
   before it was written and did not compile. This holds for `repo setup-like` and `repo gen-events`.
 - **`repo refresh-schema` keeps more types set by hand.** `VAR_TYPE` `Int64` for an `INTEGER` column, `double` with `AsFloat` for a `NUMERIC`, `TDateTime`
