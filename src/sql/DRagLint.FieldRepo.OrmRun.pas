@@ -186,6 +186,7 @@ function RestoreOrmRun(const pManifest: string; pApply, pJson: Boolean; pOut: TS
 implementation
 
 uses
+  DRagLint.Core.BackupFile,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.OrmFile,
   System.IOUtils,
@@ -197,6 +198,7 @@ const
   FILES_FOLDER = 'files';
   SNAPSHOT_EXT = '.before';
   ID_STAMP = 'yyyymmdd"-"hhnnss"-"zzz';
+  KEY_MANIFEST = 'manifest'; { 2.20: where the manifest was written }
   EXIT_DONE = 0;
   EXIT_REFUSED = 1;
 
@@ -269,6 +271,7 @@ begin
   try
     VRoot.AddPair('run', pRun.Id);
     VRoot.AddPair('verb', pVerb);
+    VRoot.AddPair(KEY_MANIFEST, ExpandFileName(TPath.Combine(VFolder, ORM_RUN_MANIFEST)));
     VRoot.AddPair('created_utc', DateToISO8601(TTimeZone.Local.ToUniversalTime(Now)));
     VFiles := TJSONArray.Create;
     VRoot.AddPair('files', VFiles);
@@ -342,7 +345,7 @@ begin  if pRun = '' then
 end;
 
 { the entries of a manifest, and its run id }
-function ReadRun(const pManifest: string; out pId: string): TArray<TRunEntry>;
+function ReadRun(const pManifest: string; out pId, pWrittenAs: string): TArray<TRunEntry>;
 var
   VValue: TJSONValue;
   VFiles: TJSONArray;
@@ -355,6 +358,7 @@ begin
     if (VValue is not TJSONObject) or not TJSONObject(VValue).TryGetValue<TJSONArray>('files', VFiles) then
       raise EOrmRunError.CreateFmt('%s is not a run manifest', [pManifest]);
     pId := TJSONObject(VValue).GetValue<string>('run', '');
+    pWrittenAs := TJSONObject(VValue).GetValue<string>(KEY_MANIFEST, '');
     for VItem in VFiles do
     begin
       VEntry.FileName := VItem.GetValue<string>('file', '');
@@ -385,10 +389,10 @@ function OrmRunPreserveInputs(const pManifest: string): TArray<TOrmPreserveInput
 var
   VEntry: TRunEntry;
   VItem: TOrmPreserveInput;
-  VId: string;
+  VId, VWrittenAs: string;
 begin
   Result := [];
-  for VEntry in ReadRun(pManifest, VId) do
+  for VEntry in ReadRun(pManifest, VId, VWrittenAs) do
   begin
     if LostFolder(VEntry) <> '' then
       raise EOrmRunError.Create(VEntry.FileName + ': ' + LostFolder(VEntry));
@@ -402,6 +406,31 @@ begin
       VItem.After := TSourceFile.ReadAllText(VEntry.FileName, TSourcePage.Machine);
     Result := Result + [VItem];
   end;
+end;
+
+{ 2.20: the manifest holds full paths. In a copied or moved folder they lead to the files of the first one: refused as a whole. }
+procedure CheckPlace(const pManifest, pWrittenAs: string; const pEntries: TArray<TRunEntry>);
+var
+  VFiles: TArray<TRecordedFile>;
+  VFile: TRecordedFile;
+  VEntry: TRunEntry;
+  VHome, VBefore: string;
+begin
+  VFiles := [];
+  for VEntry in pEntries do
+  begin
+    VFile.Path := VEntry.FileName;
+    VFile.Sha256 := VEntry.AfterSha;
+    VFiles := VFiles + [VFile];
+  end;
+  { <home>\dl-orm-runs\<run id>\manifest.json }
+  VHome := ExtractFileDir(ExtractFileDir(ExpandFileName(pManifest)));
+  if SameText(ExtractFileName(VHome), ORM_RUN_FOLDER) then
+    VHome := ExtractFileDir(VHome);
+  if (VFiles <> nil) and not RecordInPlace(pManifest, pWrittenAs, VHome, VFiles, VBefore) then
+    raise EOrmRunError.CreateFmt('%s is a copy, or its folder was moved%s. It names the files of the first place, for example %s: take the run back there. ' +
+      'The old content of each file is in the folder %s beside it. Nothing was written', [pManifest, if pWrittenAs <> '' then ' (it was written as ' + pWrittenAs + ')'
+      else if VBefore <> '' then ' from ' + VBefore else '', VFiles[0].Path, FILES_FOLDER]);
 end;
 
 { what restore does with one entry, and why when it refuses }
@@ -440,13 +469,14 @@ const
 var
   VEntries: TArray<TRunEntry>;
   VEntry: TRunEntry;
-  VId, VReason: string;
+  VId, VReason, VWrittenAs: string;
   VAction: TRestoreAction;
   VCounts: array [TRestoreAction] of Integer;
   VJsonFiles: TJSONArray;
   VRoot: TJSONObject;
 begin
-  VEntries := ReadRun(pManifest, VId);
+  VEntries := ReadRun(pManifest, VId, VWrittenAs);
+  CheckPlace(pManifest, VWrittenAs, VEntries);
   FillChar(VCounts, SizeOf(VCounts), 0);
   VRoot := TJSONObject.Create;
   try

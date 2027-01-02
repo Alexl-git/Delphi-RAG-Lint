@@ -3697,9 +3697,9 @@ begin
 end; // function
 
 var { v0.47: ONE guard shared by Compile&Diagnose, compile-on-save AND ghost-check.
-    They all run msbuild on the SAME project; ghost-check additionally overlays
-    the unsaved buffer on the real .pas, so a concurrent compile would build that
-    overlay and mis-attribute its findings to the saved file. Mutually exclusive. }
+    They all compile the SAME project, so they are mutually exclusive. ghost-check
+    compiles the unsaved buffers from a shadow folder; the plugin never passes
+    --in-place, so the real .pas is not written. }
   GProjectBuildBusy: Integer = 0;
 
   { Task 6 auto-refresh: single-flight guard for the Full Compile Sweep. Separate
@@ -4173,12 +4173,12 @@ begin
 end; // function
 
 /// <summary>Compiles the project in its CURRENT state and pushes compiler errors
-/// into the Diagnostics overlay: if any units are unsaved it overlays ALL of their
-/// buffers (engine 'ghost-check', guaranteed per-file restore) so errors in unsaved
+/// into the Diagnostics overlay: if any units are unsaved it compiles ALL of their
+/// buffers from a shadow folder (engine 'ghost-check') so errors in unsaved
 /// code across every edited unit appear without saving; if nothing is unsaved it
 /// runs a plain compile of the saved project (so the startup / tab-switch triggers
-/// still surface errors). Out-of-process, async, single-flight; no file is
-/// permanently changed.</summary>
+/// still surface errors). Out-of-process, async, single-flight; no source file is
+/// written.</summary>
 /// <returns>True if a compile started; False only if one was already running -- so
 /// the idle / switch auto-triggers can retry.</returns>
 function RunGhostCheckAsync(AInteractive: Boolean): Boolean;
@@ -4239,22 +4239,24 @@ begin
   RunGhostCheckAsync(True);
 end;
 
-{ v0.47: restore any file left overlaid by a CRASHED ghost-check (engine writes a
-  journal to the project's hidden _D-RAG before overlaying; a hard kill leaves it).
-  Async; when AInteractive shows a dialog, otherwise (startup auto-run) it only
-  posts to the IDE Messages pane IF something was recovered -- no prompt. The
-  engine restores the saved original and keeps the crash-time content in
-  _D-RAG\<unit>.crash-buffer, so nothing is ever lost. }
+{ v0.47: restore any file left overlaid by an interrupted `ghost-check --in-place`.
+  The plugin itself never passes --in-place (since 2026-09-08 a check compiles from
+  a shadow folder and writes no journal), so this is for a run from a command line
+  and for journals of an older version. Async; when AInteractive shows a dialog,
+  otherwise (startup auto-run) it only posts to the IDE Messages pane -- no prompt.
+  The engine restores the saved original and keeps the crash-time content in
+  _D-RAG\<unit>.crash-buffer. 2.20: what it must leave alone is told once for each
+  state (GhostRecoverLines) and stays in _D-RAG\ghost-recover.txt. }
 procedure RunGhostRecoverFor(const AProjFile: string; AInteractive: Boolean);
 const
   GHOST_RECOVER_RAN = 'file(s) restored'; { the verb's last line: it ran, so a non-zero exit code is its verdict and not a missing engine }
   { exit code <> 0 (2.6: also for a file that could not be restored) }
-  GHOST_RECOVER_FAILED = 'drag-lint: ghost-recover FAILED: a file left by an interrupted buffer-compile was not restored. '
+  GHOST_RECOVER_FAILED = 'drag-lint: ghost-recover FAILED: a file left by an interrupted ghost-check --in-place was not restored. '
     + 'The next lines say why and where the saved text is. They stand in ghost-recover.txt of the project _D-RAG folder too; '
     + 'About > Recover Buffer-Compile Files tries again and shows them again.';
-  GHOST_RECOVERED = 'drag-lint: recovered file(s) left by an interrupted buffer-compile -- originals restored; crash-time '
+  GHOST_RECOVERED = 'drag-lint: recovered file(s) left by an interrupted ghost-check --in-place -- originals restored; crash-time '
     + 'content kept in the project _D-RAG folder.';
-  GHOST_RECOVERED_BOX = 'drag-lint: recovered file(s) from an interrupted buffer-compile.'#13#10
+  GHOST_RECOVERED_BOX = 'drag-lint: recovered file(s) from an interrupted ghost-check --in-place.'#13#10
     + '(Originals restored; crash-time content saved in _D-RAG.)';
   GHOST_NOTHING = 'drag-lint: nothing to recover.';
 var
@@ -8918,8 +8920,8 @@ begin
         try EnqueueRefreshFindings(GetActiveProjectFile, ResolvePrimaryIndexDb, False); except end;
     end;
     { v0.47: best-effort crash recovery on startup -- if a project is already open,
-    restore any file left overlaid by a crashed ghost-check (no prompt; only posts
-    to the Messages pane if it actually recovered something). The "Recover
+    restore any file left overlaid by an interrupted ghost-check --in-place (no prompt;
+    only posts to the Messages pane if there is something to tell). The "Recover
     Buffer-Compile Files" menu is the reliable manual fallback. }
     try RunGhostRecover(False); except end;
 

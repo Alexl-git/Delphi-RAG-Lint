@@ -8,6 +8,8 @@ interface
 implementation
 
 uses
+  DLT.V320undo.Journal,  // dl:ok unused-unit-in-uses -- REVIEWED 2027-01-01 UNDO320: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V320undo.Records,  // dl:ok unused-unit-in-uses -- REVIEWED 2027-01-01 UNDO320: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V320undo.Ghost;  // dl:ok unused-unit-in-uses -- REVIEWED 2027-01-01 UNDO320: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

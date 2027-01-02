@@ -227,20 +227,19 @@ begin
   if CommandLineFlag(FLAG_APPLY) or CommandLineFlag(FLAG_SELECT) then
     raise EUsage.CreateFmt('%s does not go with %s or %s', [FLAG_UNDO, FLAG_APPLY, FLAG_SELECT]);
   VForm := TPath.GetFullPath(Needed(FLAG_TO, 'the form to take back'));
-  if CommandLineFlag(FLAG_DRY_RUN) then
-  begin
-    if not TFile.Exists(SetupLikeJournal(VForm)) then
-      raise EFslRefused.Create('there is no run to take back: ' + SetupLikeJournal(VForm) + ' does not exist');
-    VFiles := nil;
-  end
-  else
-    VFiles := UndoSetupLike(VForm);
+  var VDry: Boolean := CommandLineFlag(FLAG_DRY_RUN);
+  VFiles := UndoSetupLike(VForm, VDry);
+  var VDone: TArray<string> := nil;
+  if not VDry then
+    VDone := VFiles;
   if pJson then
   begin
     VRoot := TJSONObject.Create;
     try
       VRoot.AddPair('verb', SUB_NAME);
-      VRoot.AddPair('undone', StringsJson(VFiles));
+      VRoot.AddPair('undone', StringsJson(VDone));
+      if VDry then
+        VRoot.AddPair('would_undo', StringsJson(VFiles));
       Writeln(VRoot.ToJSON);
     finally
       VRoot.Free;
@@ -248,9 +247,9 @@ begin
     Exit;
   end;
   for VLine in VFiles do
-    Writeln('restored: ', VLine);
-  if VFiles = nil then
-    Writeln('dry run: nothing written; without ', FLAG_DRY_RUN, ' the files named in ', SetupLikeJournal(VForm), ' get their old bytes back');
+    Writeln(if VDry then 'would restore: ' else 'restored: ', VLine);
+  if VDry then
+    Writeln('dry run: nothing written; without ', FLAG_DRY_RUN, ' these files get their old bytes back');
 end;
 
 { The datasets of one form and their grids: what the dialog in RAD Studio offers. }

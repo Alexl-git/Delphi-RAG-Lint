@@ -89,9 +89,11 @@ function EventSyncJournal(const pForm: string): string;
 
 /// <summary>Gives a form and its unit the bytes they had before the last sync wrote them; both or none. The repository stays as it is.</summary>
 /// <param name="pForm">The .dfm file of the target.</param>
+/// <param name="pDryRun">True = all checks, nothing is written.</param>
 /// <returns>The files.</returns>
-/// <exception cref="EFesError">There is no such run, a backup is missing, or a file was changed since.</exception>
-function UndoEventSync(const pForm: string): TArray<string>;
+/// <exception cref="EFesError">There is no such run, a backup is missing, a file was changed since, or the file it reads was copied here and the
+/// run also changed a file of another folder.</exception>
+function UndoEventSync(const pForm: string; pDryRun: Boolean = False): TArray<string>;
 
 type
 
@@ -235,10 +237,10 @@ begin
   Result := ExpandFileName(pForm) + JOURNAL_EXTENSION;
 end;
 
-function UndoEventSync(const pForm: string): TArray<string>;
+function UndoEventSync(const pForm: string; pDryRun: Boolean): TArray<string>;
 begin
   try
-    Result := UndoFromJournal(EventSyncJournal(pForm), JOURNAL_SCHEMA);
+    Result := UndoFromJournal(EventSyncJournal(pForm), JOURNAL_SCHEMA, ubBeside, pDryRun);
   except
     on E: EUndoJournal do
       Exception.RaiseOuterException(EFesError.Create(E.Message));

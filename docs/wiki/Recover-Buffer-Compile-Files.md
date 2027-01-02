@@ -1,7 +1,8 @@
 # Recover Buffer-Compile Files
 
 Restores any file left holding unsaved-buffer content after a
-Compile Buffer (unsaved) run was interrupted (for example by a crash).
+`ghost-check --in-place` run was interrupted (for example by a crash).
+Compile Buffer (unsaved) of the IDE never uses `--in-place` and writes no source file.
 Reach for it, or let the IDE run it automatically, so no unit is left
 holding overlaid content instead of its saved original.
 
@@ -28,4 +29,5 @@ Illustrative only:
 drag-lint ghost-recover "C:\Projects\MyApp\MyApp.dproj"
 ```
 This would check for any file left overlaid by an interrupted
-Compile Buffer (unsaved) run and restore it to its saved original.
+`ghost-check --in-place` and restore it to its saved original. What it cannot restore it
+leaves alone and names; see `ghost-recover`.

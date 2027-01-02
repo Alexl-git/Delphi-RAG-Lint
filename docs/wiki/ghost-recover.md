@@ -1,9 +1,9 @@
 # ghost-recover
 
 Scans a project's hidden `_D-RAG` folder for recovery journals left behind
-when a `ghost-check` overlay was interrupted by a crash, and restores each
+when a `ghost-check --in-place` was interrupted by a crash, and restores each
 affected file to its saved original content. Reach for it (or let the IDE run
-it automatically) after a crash during a buffer-compile, so no unit is left
+it automatically) after a crash during such a run (the IDE itself never uses `--in-place`), so no unit is left
 holding overlaid (unsaved-buffer) content.
 
 ## Running it from the CLI
@@ -45,7 +45,7 @@ Buffer-Compile Files" menu item is the user-facing action for it. The
 plugin shows the `KEPT` and `FAILED` lines in the Messages view, each state once; they also stand in
 `_D-RAG\ghost-recover.txt`, and the About button shows them again. The plugin's editor code (RunGhostRecoverForProject, DragLint.Plugin.Editor.pas) shells out to this verb, both on
 demand and automatically after a project loads, to restore any file left
-overlaid by a crashed ghost-check.
+overlaid by an interrupted `ghost-check --in-place`.
 
 ## What it needs
 Not needed, per the feature map's Index column.
