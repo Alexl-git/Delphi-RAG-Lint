@@ -345,7 +345,7 @@ type
       { 1.52.3 INCR-BASEFIELD: every file this run parsed (lowercase full path -> path);
         ApplyInheritedFieldFacts rewrites their recorded ancestor-file lists, then clears it. }
       FParsedPaths    : TDictionary<string, string>        ;
-      { 2.20 FACTS_PENDING_META_KEY. FUnfinished: what a stopped run left, read at the first admitted file, lowercase path;
+      { 2.20 FACTS_PENDING_META_KEY. FUnfinished: what a stopped run left, read when a file could be skipped, lowercase path;
         such a file is never skipped. FMarked: the files THIS run marked, for ClearFactsPending. FKeepMarks: a group of
         files was lost after its commit, so this run cannot say whose facts it finished; the marks stay. }
       FUnfinished     : TDictionary<string, Boolean>       ;
@@ -2277,7 +2277,8 @@ begin
     if not FKeepMarks then
     begin
       FStore.ClearFactsPending(FMarked.ToArray);
-      for var P: string in FMarked do FUnfinished.Remove(LowerCase(TPath.GetFullPath(StringReplace(P, '/', '\', [rfReplaceAll]))));
+      if FUnfinished <> nil then { nil: a run that reads every file anyway never asked }
+        for var P: string in FMarked do FUnfinished.Remove(LowerCase(TPath.GetFullPath(StringReplace(P, '/', '\', [rfReplaceAll]))));
       FMarked.Clear;
     end;
   finally
@@ -2517,6 +2518,8 @@ begin
       begin
         Seen.Add(Key);
         Paths.Add(Site.Path);
+        { 2.20: the contexts above live in memory; a run stopped before the include is parsed must not skip it next time. }
+        if AKeepContexts then FStore.MarkIncludePending(Site.Path);
       end;
     end;
     { INCRPP: inputs the preprocess result hangs on besides the host's own bytes. An include

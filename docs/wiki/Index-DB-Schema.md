@@ -785,6 +785,11 @@ All three live in `schema_meta` and drive "is this index current".
   constant `DRAGLINT_EXTRACTOR_VERSION` changes only when extraction changes. Per file the
   same string is kept in `files.indexed_at_fingerprint`, so an interrupted run resumes
   instead of restarting.
+* `facts_pending:<lowercased path>` (2.20) marks a file that is stored while part of its facts still waits for other
+  files: the inherited fields and the UI affinity of its routines (written by the facts-inherited stage), or, for an
+  include, its parse in the context of a unit read before it. The mark is written in the transaction of the file and
+  removed after the facts. After a run that came to its end there is none; the next run reads a marked file again
+  whatever its time and size say.
 * **resolver** `resolver_fingerprint`, e.g. `r=1.31.0-alpha;schema=27`: the resolve-pass
   generation. A mismatch re-runs resolve (without re-parsing) so `refs.symbol_id`,
   `call_edges`, `member_accesses` etc. are rebuilt.

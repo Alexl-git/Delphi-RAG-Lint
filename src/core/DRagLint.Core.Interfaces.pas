@@ -34,7 +34,8 @@ const
   ANCESTOR_FILES_META_KEY = 'file_ancestors:';
   /// <summary>2.20: the schema_meta key prefix of the mark "stored, but what its routines take from OTHER files (inherited
   /// fields, UI affinity) is not written yet"; the full key is this plus the lowercased full path. Written in the file's
-  /// own transaction (ISymbolStore.MarkFactsPending), removed when IIndexer.ApplyInheritedFieldFacts is through. An
+  /// own transaction (ISymbolStore.MarkFactsPending), removed when IIndexer.ApplyInheritedFieldFacts is through. An include
+  /// gets one as well when a file that includes it is stored (MarkIncludePending). An
   /// indexer never skips a file that still has one: its run was stopped in between, and only a parse finds the
   /// candidates again.</summary>
   FACTS_PENDING_META_KEY = 'facts_pending:';
@@ -3982,6 +3983,13 @@ type
     /// <exception cref="Exception">Any database error: the file must not be committed without its mark.</exception>
     /// <remarks>Called inside the file tx, so that the mark and the rows it speaks of are one commit.</remarks>
     procedure MarkFactsPending(const AToken: TFileTxToken; APending: Boolean);
+    /// <summary>2.20: marks an include as waiting for its parse: a file that includes it was read, and what the include
+    /// means there may be another text now, though its own bytes are the same.</summary>
+    /// <param name="AIncludePath">The include; one this index does not hold gets no mark (it is parsed anyway).</param>
+    /// <exception cref="Exception">Any database error.</exception>
+    /// <remarks>Written before the including file is stored, so a stop between the two costs one parse. The include's own
+    /// parse removes the mark (MarkFactsPending).</remarks>
+    procedure MarkIncludePending(const AIncludePath: string);
     /// <summary>2.20: the files whose facts an earlier, stopped run left unfinished.</summary>
     /// <returns>Lowercased full paths, in no order; empty after a run that came to its end.</returns>
     function FactsPendingFiles: TArray<string>;

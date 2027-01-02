@@ -5241,6 +5241,9 @@ type
       /// <param name="AToken">The file's open tx.</param>
       /// <param name="APending">Write the mark, or remove it and the ancestor-file list.</param>
       procedure MarkFactsPending(const AToken: TFileTxToken; APending: Boolean);
+      /// <summary>Implements ISymbolStore.MarkIncludePending.</summary>
+      /// <param name="AIncludePath">The include.</param>
+      procedure MarkIncludePending(const AIncludePath: string);
       /// <summary>Implements ISymbolStore.FactsPendingFiles.</summary>
       /// <returns>Lowercased full paths; empty for an index without schema_meta.</returns>
       function FactsPendingFiles: TArray<string>;
@@ -10245,6 +10248,12 @@ begin
   else
     ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k WHERE f.id = ?)',
       [FACTS_PENDING_META_KEY, ANCESTOR_FILES_META_KEY, AToken.FileId]);
+end;
+
+procedure TSQLiteSymbolStore.MarkIncludePending(const AIncludePath: string);
+begin
+  ExecWide(FConn, 'INSERT OR IGNORE INTO schema_meta(key, value) SELECT ? || LOWER(path), ''1'' FROM files WHERE LOWER(path) = LOWER(?)',
+    [FACTS_PENDING_META_KEY, NormalizeStoredPath(AIncludePath)]);
 end;
 
 function TSQLiteSymbolStore.FactsPendingFiles: TArray<string>;
