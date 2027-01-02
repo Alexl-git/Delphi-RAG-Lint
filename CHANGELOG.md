@@ -73,8 +73,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `FLOAT(25)` to `FLOAT(53)` (a DOUBLE PRECISION in Firebird 4).
 - `repo update-orm` counts tables without a unit apart from what it skipped: `2 skipped, 46 without a file`; with `--json` `summary.missing_files`.
 
-## v2.20.0 -- unreleased
-
 ### RAD Studio
 - **New menu item Field Repository > Suggest Formats and Alignment by Domain...** runs `repo suggest-by-domain`: give the tables, check the values you want, apply.
 - The Form Check page of the DL Console has two new fields: the Delphi version that loads the forms (`--target-compiler`, also for the repair) and fonts that stand in for missing ones (`--font-as`).
