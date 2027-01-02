@@ -10,8 +10,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
   Spring4D), a method on a member of a record without a type name, `with TSafeRect(FRect) do`, `GetCharWidth(.., FWidth)`, an argument behind `Callback<A, B>.Create(..)`, and `TInner`
   beside `TInner<T>`. Measured on 22 public code bases: 135 findings before, 97 now; the 38 that are gone were all wrong, and of the 84 places that are left 81 are right (before: 81 of 111).
 - `unsafe-typecast-without-is` (off by default) is silent for `TComboBox(Sender)` in an event handler that only the form file names, each time for an event of a `TComboBox`, for a copy made with
-  `TFieldClass(F.ClassType).Create`, and for the result of a call that got the class: `TChild(Find(TChild))`. 7951 findings before, 7795 now; 26 of the 156 were read, all wrong.
-- `di-resolve-unregistered` no longer takes a routine for reached because of a call of the same name that the index could not link.
+  `TFieldClass(F.ClassType).Create`, and for the result of a call that got the class: `TChild(Find(TChild))`. For a DevExpress editor the events of its `Properties` count too. 7951 findings before, 7795 now; 26 of the 156 were read, all wrong.
+- `di-resolve-unregistered` no longer takes a routine for reached because of a call of the same name that the index could not link. For all rules that ask whether a routine is reached, a static class method is not
+  taken for the method of an interface with the same name.
 - `cyclomatic-complexity` counts `for X in Y do` like every other loop, so does the value in the index (`metrics`, charts, `Complexity:`). Nothing new was reported on the 22 code bases; three numbers
   rose by one or two. A `dl:ok` marker stays valid.
 

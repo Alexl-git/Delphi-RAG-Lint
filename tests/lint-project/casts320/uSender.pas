@@ -13,6 +13,8 @@ type
     cbWide: TWideCombo;
     edName: TEdit;
     grList: TGrid;
+    cxMode: TcxCombo;
+    cxName: TcxCustomEdit;
     procedure ModeChange(Sender: TObject);
     procedure ModeExit(Sender: TObject);
     procedure ModeLater(Sender: TObject);
@@ -20,6 +22,9 @@ type
     procedure ModeReplaced(Sender: TObject);
     procedure ModeNested(Sender: TObject);
     procedure PartChange(Sender: TObject);
+    procedure EditorChange(Sender: TObject);
+    procedure EditorBoth(Sender: TObject);
+    procedure EditorPart(Sender: TObject);
     procedure NobodyCalls(Sender: TObject);
     procedure Inherited1(Sender: TObject);
   public
@@ -76,6 +81,22 @@ end;
 procedure TSenderForm.PartChange(Sender: TObject);
 begin
   Tag:= TGrid(Sender).Tag; // HIT unsafe-typecast-without-is
+end;
+
+{ an editor of DevExpress calls the events of its Properties with itself as Sender }
+procedure TSenderForm.EditorChange(Sender: TObject);
+begin
+  Tag:= TcxCombo(Sender).ItemIndex;
+end;
+
+procedure TSenderForm.EditorBoth(Sender: TObject);
+begin
+  Tag:= TcxCombo(Sender).ItemIndex; // HIT unsafe-typecast-without-is
+end;
+
+procedure TSenderForm.EditorPart(Sender: TObject);
+begin
+  Tag:= TcxCombo(Sender).ItemIndex; // HIT unsafe-typecast-without-is
 end;
 
 procedure TSenderForm.NobodyCalls(Sender: TObject);

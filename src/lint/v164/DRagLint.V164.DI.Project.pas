@@ -577,7 +577,9 @@ begin
         R.ImplStart := Q.Fields[5].AsInteger;
         R.ImplEnd := Q.Fields[6].AsInteger;
         Dir := ' ' + LowerCase(Q.Fields[7].AsString) + ' ';
-        R.Root := LowerCase(Q.Fields[8].AsString).Contains('published') or IntfMethods.ContainsKey(LowerCase(R.Name));
+        { 2.20: a static class method cannot implement the interface method with its name }
+        R.Root := LowerCase(Q.Fields[8].AsString).Contains('published')
+          or IntfMethods.ContainsKey(LowerCase(R.Name)) and not Dir.Contains(' static ');
         for D in ROOT_DIRECTIVES do
           if Dir.Contains(' ' + D + ' ') then R.Root := True;
         FRoutines.AddOrSetValue(R.Id, R);

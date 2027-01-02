@@ -352,11 +352,11 @@
     "version": "2.18.0"
   },
   "features/di-ast-rules.md": {
-    "hash": "5660e35b4ee5d21cb50d4a926eb92aa0c5ac8891bc45fea65c4d9d60761ec99c",
+    "hash": "235744b9e06102152cee01c80a29a0837b2177d54ffe4d801e0b33af3ee57934",
     "version": "2.19.0"
   },
   "features/di-container-rules.md": {
-    "hash": "6ace6f356e7b9e29f77737febadebfae66a07307b4cf004138306ff776b7bb7a",
+    "hash": "6ae69ea3ae49832257612d114fafdcafdb7de93e546246916607a6bd0b407a52",
     "version": "2.19.0"
   },
   "features/diff.md": {
@@ -1172,7 +1172,7 @@
     "version": "2.15.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "2763770f6819f2a5304b614b8f1208c23cabbe34fdfb57d6f2fa464d144b6511",
+    "hash": "0f88ee8a157a93d0491178f35f433ec9d48ef11623c842e154689c5389ab9cce",
     "version": "2.19.0"
   },
   "features/refactoring-overview.md": {

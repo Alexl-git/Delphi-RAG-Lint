@@ -1770,8 +1770,11 @@ begin
 end;
 
 { 2.20: TComboBox(Sender) in an event handler that only the form file names, each time for an event of a TComboBox. A form that inherits
-  the handler counts too; an event of a part (Properties.OnChange) has another sender. }
+  the handler counts too. An event of a part (Columns.OnChange) has another sender, but an editor of DevExpress calls the events of its
+  Properties with itself. }
 function TRefTypeScan.IsSenderOfForm(const ANode: TTSNode; const AOperand: string; const ATarget: TTypeFacts): Boolean;
+const
+  CX_EDITOR = 'tcxcustomedit';
 var
   OwnClass: string;
   FormId  : Int64;
@@ -1804,7 +1807,10 @@ begin
   begin
     var IsOwnForm: Boolean:= SameText(One.Form, OwnClass);
     if IsOwnForm and (One.FileId <> FormId) or not IsOwnForm and not FactsOfName(One.Form).MayHaveAncestor(OwnClass.ToLower) then Continue;
-    if One.Event.Contains('.') or One.Event.Contains('[') or not FactsOfName(One.Sender).HasAncestor(ATarget.Name.ToLower) then Exit(False);
+    var Sender: TTypeFacts:= FactsOfName(One.Sender);
+    var IsOwnEvent: Boolean:= TRegEx.IsMatch(One.Event, '^\w+$')
+      or TRegEx.IsMatch(One.Event, '^Properties\.On\w+$', [roIgnoreCase]) and Sender.HasAncestor(CX_EDITOR);
+    if not IsOwnEvent or not Sender.HasAncestor(ATarget.Name.ToLower) then Exit(False);
     Result:= True;
   end;
 end;

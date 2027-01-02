@@ -46,6 +46,14 @@ type
   TGrid = class(TControl)
   end;
 
+  TcxCustomEdit = class(TControl)
+  end;
+
+  TcxCombo = class(TcxCustomEdit)
+  public
+    ItemIndex: Integer;
+  end;
+
   TFormClass = class of TForm;
 
   TForm = class(TControl)

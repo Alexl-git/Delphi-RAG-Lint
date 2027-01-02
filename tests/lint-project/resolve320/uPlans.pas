@@ -1,6 +1,7 @@
 unit uPlans;
 
-{ 2.20, di-resolve-unregistered: a call of an unknown object does not lead to the method with the same name. }
+{ 2.20, di-resolve-unregistered: a call of an unknown object does not lead to the method with the same name,
+  and a static class method does not implement the interface method with its name. }
 
 interface
 
@@ -18,6 +19,17 @@ type
     procedure Run;
   end;
 
+  IKeeper = interface
+    ['{7E0C2B53-6C0E-4E0D-9C1B-0C7C7F4B0A14}']
+    procedure Keep(pContainer: TContainer);
+    procedure LoadFrom(pContainer: TContainer);
+  end;
+
+  TKeeper = class(TInterfacedObject)
+  public
+    procedure Keep(pContainer: TContainer);
+  end;
+
   TPriceForm = class(TForm)
     procedure PriceClick(Sender: TObject);
   end;
@@ -26,6 +38,7 @@ type
   public
     class procedure Inject(pContainer: TContainer); static;
     class procedure CreateNew(pContainer: TContainer); static;
+    class procedure LoadFrom(pContainer: TContainer); static;
     class procedure Open(pContainer: TContainer); static;
     class procedure OpenNow(pContainer: TContainer); static;
   end;
@@ -44,12 +57,22 @@ begin
   Inject(pContainer);
 end;
 
+class procedure TPlans.LoadFrom(pContainer: TContainer);
+begin
+  Inject(pContainer);
+end;
+
 class procedure TPlans.Open(pContainer: TContainer);
 begin
   OpenNow(pContainer);
 end;
 
 class procedure TPlans.OpenNow(pContainer: TContainer);
+begin
+  pContainer.Resolve<IPriceService>.Run; // HIT di-resolve-unregistered
+end;
+
+procedure TKeeper.Keep(pContainer: TContainer);
 begin
   pContainer.Resolve<IPriceService>.Run; // HIT di-resolve-unregistered
 end;
