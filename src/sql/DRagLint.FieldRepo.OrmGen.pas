@@ -114,6 +114,7 @@ type
     FLongLabel: string;
     FFbType: Integer;
     FOctets: Boolean;
+    FRawBlob: Boolean;
     FScale: Integer;
     FReadOnly: Boolean;
     FIdentityAlways: Boolean;
@@ -209,6 +210,8 @@ type
     /// <summary>2.6 ORMSAVE26: the column is a CHAR / VARCHAR CHARACTER SET OCTETS, BINARY or VARBINARY (FbIsOctets); LoadTable sets it
     /// after Create. False when the repository knows neither the sub type nor the character set.</summary>
     property Octets: Boolean read FOctets write FOctets;
+    /// <summary>2.20: whether the column is a BLOB of sub type 0, whose parameter takes no memo.</summary>
+    property RawBlob: Boolean read FRawBlob write FRawBlob;
     /// <summary>2.11: the digits behind the point (FIELD_SCALE without its sign); LoadTable sets it after Create. -1 when the repository
     /// does not know them.</summary>
     property Scale: Integer read FScale write FScale;
@@ -3515,6 +3518,7 @@ begin
         Field.LongLabel:= Q.Fields[FC_LONG_LABEL].AsString.Trim;
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
+        Field.RawBlob:= FbIsBlob(Field.FbType) and not Q.Fields[FC_SUBTYPE].IsNull and (Q.Fields[FC_SUBTYPE].AsInteger = 0);
         Field.ReadOnly:= Q.Fields[FC_COMPUTED].AsString.Trim <> '';
         Field.IdentityAlways:= not Q.Fields[FC_IDENTITY].IsNull and (Q.Fields[FC_IDENTITY].AsInteger = IDENTITY_ALWAYS);
         Field.Identity:= not Q.Fields[FC_IDENTITY].IsNull and (Q.Fields[FC_SEQ].AsString.Trim = '') and not Field.ISENUM and
@@ -4984,29 +4988,37 @@ end;
 
 { 2.5 ORMDATESAVE25 / ORMBLOBSAVE25: the TFDParam property that takes the value of a column. The query is prepared before it is
   bound, so FireDAC has typed the parameter (ftDate, ftSmallInt, ftWideMemo ..); a setter that gives it another type makes
-  FireDAC refuse the Save (-338). .Value keeps the prepared type. }
+  FireDAC refuse the Save (-338). .Value keeps the prepared type. 2.20: a double set by hand for an INTEGER does not compile as .AsInteger. }
 function ParamAccessor(pField: TOrmField): string;
 begin
-  Result:= if FbAccessorRetypes(pField.FbType, pField.FIELD_AS_TYPE) or pField.IsOctetsText then 'Value' else pField.FIELD_AS_TYPE;
+  Result:= if FbAccessorRetypes(pField.FbType, pField.FIELD_AS_TYPE) or pField.IsOctetsText
+    or SameText(pField.VAR_TYPE, 'double') and MatchText(pField.FIELD_AS_TYPE, ['AsInteger', 'AsLargeInt']) then 'Value' else pField.FIELD_AS_TYPE;
 end;
 
 { The line before a SMALLINT parameter is set: FireDAC cuts a number .Value gives it to 16 bits without an error, so Save would
   store another number and Load read another row. System.Error raises ERangeError and needs no uses entry (a thin unit does
   not use System.SysUtils). 2.6 ORMSAVE26: the same for text in OCTETS, where FireDAC stores '?' or a similar letter for a
-  character the ANSI code page does not have (since 2.11 CheckAnsi, which names the column). No line for a column of another type. }
+  character the ANSI code page does not have (since 2.11 CheckAnsi, which names the column). No line for a column of another type.
+  2.20: an Int64 set by hand for a SMALLINT or INTEGER, an integer for a BIGINT needs none; a double is no ordinal to cast. }
 procedure AddRangeCheck(pCode: TStringList; pField: TOrmField; const pIndent, pName: string);
+const
+  FB_SMALLINT = 7;
+  FB_INTEGER = 8;
 begin
-  if SameText(pField.FIELD_AS_TYPE, 'AsInteger') and (ParamAccessor(pField) = 'Value') then
+  if (pField.FbType = FB_SMALLINT) and MatchText(pField.FIELD_AS_TYPE, ['AsInteger', 'AsLargeInt']) and not SameText(pField.VAR_TYPE, 'double') then
     pCode.Add(Format('%0:sif SmallInt(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]))
+  else if (pField.FbType = FB_INTEGER) and SameText(pField.VAR_TYPE, 'Int64') then
+    pCode.Add(Format('%0:sif Integer(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]))
   else if pField.IsOctetsText then
     pCode.Add(Format('%0:sCheckAnsi(Obj.%1:s, ''%1:s'');', [pIndent, pName]));
 end;
 
 { 2.6 ORMSAVE26: the statement that binds a TBytes column. The project's SetBytes makes the parameter ftBytes and fills it up to
-  the column size, right for BINARY(n); FireDAC typed the one of a VARBINARY(n) ftVarBytes (-338) and .Value keeps that. }
+  the column size, right for BINARY(n); FireDAC typed the one of a VARBINARY(n) ftVarBytes (-338) and .Value keeps that. 2.20: the
+  parameter of a BLOB has no size, SetBytes refused every value; .Value keeps its type too. }
 function BindByteArray(pField: TOrmField; const pParam, pName: string): string;
 begin
-  Result:= if pField.Octets and FbIsVarying(pField.FbType) then Format('%s.Value:= Obj.%s ;', [pParam, pName])
+  Result:= if pField.Octets and FbIsVarying(pField.FbType) or FbIsBlob(pField.FbType) then Format('%s.Value:= Obj.%s ;', [pParam, pName])
     else Format('SetBytes(%s, Obj.%s);', [pParam, pName]);
 end;
 
@@ -6851,8 +6863,9 @@ begin
     else if CurField.VAR_TYPE.ToUpper = 'TBYTES' then
       SectionCode.Add('      ' + BindByteArray(CurField, Format('QRYSave.Params[%d]', [I]), CurField.StoredName))
     else if CurField.VAR_TYPE.ToUpper = 'TSTRINGLIST' then
+      { 2.20: a list set by hand for a CHAR / VARCHAR or a BLOB of sub type 0: its parameter is no memo }
       SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.Text;',
-        [I, if FSaveForm <> osfLegacy then 'AsWideMemo' else if FbAccessorRetypes(CurField.FbType, 'AsString') then 'Value' else 'AsString',
+        [I, if (CurField.FbType > 0) and (CurField.RawBlob or not FbIsBlob(CurField.FbType)) then 'Value' else if FSaveForm <> osfLegacy then 'AsWideMemo' else if FbAccessorRetypes(CurField.FbType, 'AsString') then 'Value' else 'AsString',
         CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TPICTURE' then
       SectionCode.Add(Format('     SaveImageField(qrySave, QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
@@ -8146,7 +8159,7 @@ var
   begin
     if not TFile.Exists(pFile) then
     begin
-      pSkipped.Add(pFile + ': file does not exist');
+      pSkipped.Add(pFile + ORM_NO_FILE);
       Exit;
     end;
     Before:= ReadUnitText(pFile);
@@ -8674,7 +8687,7 @@ begin
       FileName:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
       if not TFile.Exists(FileName) then
       begin
-        pSkipped.Add(FileName + ': file does not exist');
+        pSkipped.Add(FileName + ORM_NO_FILE);
         Continue;
       end;
       Notes.Clear;

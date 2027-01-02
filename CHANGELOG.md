@@ -20,7 +20,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
   change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
 - Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
-  before it was written and did not compile.
+  before it was written and did not compile. This holds for `repo setup-like` and `repo gen-events`.
+- **`repo refresh-schema` keeps more types set by hand.** `VAR_TYPE` `Int64` for an `INTEGER` column, `double` with `AsFloat` for a `NUMERIC`, `TDateTime`
+  with `AsDateTime` for a `TIMESTAMP`, `string` or `TBytes` for a binary `BLOB` were set back at every refresh. They stay now while the column keeps its type,
+  and a line names each of them. A type that does not fit `FIELD_AS_TYPE` is set back as before. The generated Save takes these types: `TBytes` of a BLOB,
+  `TBcd` of a DOUBLE PRECISION and `TStringList` of a VARCHAR failed, and a number too large for the column is refused.
+- **`repo seed-fb --ddl` and `repo refresh-schema --ddl` read every clause of `ALTER TABLE T ADD A .., ADD B .., ADD CONSTRAINT ..`.** Only the first column
+  was stored, and with NOT NULL, default and key of the others, without a message. A clause that is no ADD is listed.
+- The DDL reader also reads `RECREATE TABLE`, `NCHAR VARYING(n)` (was a CHAR(1)), `BLOB(80, 1)` (was sub type 0), `BLOB SUB_TYPE -5`, `LONG FLOAT` and
+  `FLOAT(25)` to `FLOAT(53)` (a DOUBLE PRECISION in Firebird 4).
+- `repo update-orm` counts tables without a unit apart from what it skipped: `2 skipped, 46 without a file`; with `--json` `summary.missing_files`.
 
 ## v2.19.0 -- 2027-01-01
 

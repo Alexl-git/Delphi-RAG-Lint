@@ -84,17 +84,31 @@ function TryFbFieldVarType(pType, pSubType, pLength: Integer; out pVarType: stri
 /// <param name="pVarType">VAR_TYPE of the repository row; '' is not chosen.</param>
 /// <param name="pType">RDB$FIELD_TYPE of the column.</param>
 /// <param name="pSubType">RDB$FIELD_SUB_TYPE of the column.</param>
-/// <returns>True for a type of the project (TColour, TABZMemoryStream), for a Boolean in a number or text column and for TBytes in a CHAR or
-/// VARCHAR, whatever its character set (2.14; BINARY and VARBINARY have sub type 1 and get TBytes from the dictionary); False for a type
-/// the dictionary knows otherwise, because an older version may have written it (double for a NUMERIC).</returns>
-function FbIsHandVarType(const pVarType: string; pType, pSubType: Integer): Boolean;
+/// <param name="pLength">RDB$FIELD_LENGTH of the column; 0 when the row does not know it.</param>
+/// <param name="pAccessor">FIELD_AS_TYPE of the repository row.</param>
+/// <returns>True for a type of the project (TColour, TABZMemoryStream), for a Boolean in a number or text column, for TBytes in a CHAR or
+/// VARCHAR, whatever its character set (2.14), and for a type of the dictionary that is not the one of this column when the accessor
+/// gives it (2.20: Int64 for an INTEGER, double with AsFloat for a NUMERIC, TDateTime with AsDateTime for a TIMESTAMP). False for a type
+/// the accessor cannot give (double with AsString), with which a unit does not compile, and for TBytes of a text BLOB, whose bytes
+/// FireDAC returns as UTF-16.</returns>
+function FbIsHandVarType(const pVarType: string; pType, pSubType, pLength: Integer; const pAccessor: string): Boolean;
+
+/// <summary>Whether a VAR_TYPE is a name of the type dictionary and not one of the project (2.20).</summary>
+/// <param name="pVarType">The Delphi type; letter case does not matter.</param>
+/// <returns>True for integer, string, TBytes and so on, and for Byte.</returns>
+function FbIsDictionaryVarType(const pVarType: string): Boolean;
+
+const
+  /// <summary>The pSubType of FbIsHandVarType for a row that holds none.</summary>
+  FB_SUBTYPE_UNKNOWN = -1;
 
 /// <summary>Whether a TFDParam setter gives the prepared parameter of a column another data type, which FireDAC refuses when the
 /// statement is executed (-338 "Param type changed").</summary>
 /// <param name="pType">RDB$FIELD_TYPE; 0 when the repository does not know it.</param>
 /// <param name="pAccessor">The TFDParam property, e.g. AsInteger.</param>
 /// <returns>True for AsDateTime on DATE (12), TIME (13) and TIME WITH TIME ZONE (28), AsInteger on SMALLINT (7), AsString on a
-/// BLOB (261) and AsFMTBCD on a NUMERIC / DECIMAL of up to 9 digits (7, 8); False for every other pair.</returns>
+/// BLOB (261) and AsFMTBCD on a NUMERIC / DECIMAL of up to 9 digits (7, 8). 2.20, for a type set by hand: AsDateTime on TIMESTAMP (35), and
+/// AsInteger, AsLargeInt, AsFloat and AsFMTBCD on a number column of another type. False for every other pair.</returns>
 /// <remarks>Not the whole list of pairs FireDAC refuses: tests\dltester\KNOWN-ISSUES-2.5.md names the others.</remarks>
 function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
 
@@ -110,6 +124,11 @@ function FbIsOctets(pType, pSubType: Integer; const pCharset: string): Boolean;
 /// <param name="pType">RDB$FIELD_TYPE; 0 when the repository does not know it.</param>
 /// <returns>True for 37; False for a CHAR / BINARY and for every other type.</returns>
 function FbIsVarying(pType: Integer): Boolean;
+
+/// <summary>2.20: whether the column is a BLOB of any sub type.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <returns>True for 261.</returns>
+function FbIsBlob(pType: Integer): Boolean;
 
 /// <summary>2.11: whether the column is a DECFLOAT.</summary>
 /// <param name="pType">RDB$FIELD_TYPE.</param>
@@ -140,9 +159,12 @@ function FbIsDate(pType: Integer): Boolean;
 implementation
 
 uses
+  System.StrUtils,
   System.SysUtils;
 
 const
+  BYTE_NAME = 'Byte';
+  BYTES_NAME = 'TBytes';
   FB_TYPE_SHORT = 7;
   FB_TYPE_LONG = 8;
   FB_TYPE_FLOAT = 10;
@@ -233,32 +255,63 @@ begin
   Result := FindEntry(pType, pSubType, Item);
   pVarType := Item.VarType;
   if Result and (pType = FB_TYPE_CHAR) and (pSubType = 1) and (pLength = 1) then
-    pVarType := 'Byte';
+    pVarType := BYTE_NAME;
 end;
 
-function FbIsHandVarType(const pVarType: string; pType, pSubType: Integer): Boolean;
+function FbIsDictionaryVarType(const pVarType: string): Boolean;
+begin
+  Result := SameText(pVarType, BYTE_NAME);
+  for var Item: TFbTypeEntry in FbTypeEntries do
+    Result := Result or SameText(Item.VarType, pVarType);
+end;
+
+{ the accessor gives a value of that type: a generated unit with the pair compiles (each pair was compiled, 2.20) }
+function AccessorGives(const pAccessor, pVarType: string): Boolean;
+const
+  NUMBER_TYPES: array [0 .. 2] of string = ('integer', 'Int64', 'double');
+  TEXT_TYPES: array [0 .. 1] of string = ('string', 'TStringList');
+  GIVES: array [0 .. 8, 0 .. 1] of string = (('AsFloat', 'double'), ('AsFloat', 'TBCD'), ('AsSingle', 'double'), ('AsBCD', 'TBCD'),
+    ('AsDateTime', 'TDateTime'), ('AsSQLTimeStamp', 'TSQLTimeStamp'), ('AsSQLTimeStampOffset', 'TSQLTimeStampOffset'),
+    ('AsBlob', 'TStringList'), ('AsBlob', 'TPicture'));
+begin
+  Result := MatchText(pAccessor, ['AsInteger', 'AsLargeInt']) and MatchText(pVarType, NUMBER_TYPES)
+    or MatchText(pAccessor, ['AsString', 'AsWideString']) and MatchText(pVarType, TEXT_TYPES)
+    or MatchText(pAccessor, ['AsByte', 'AsBytes', 'AsBlob']) and SameText(pVarType, BYTES_NAME);
+  for var I: Integer := Low(GIVES) to High(GIVES) do
+    Result := Result or SameText(pAccessor, GIVES[I, 0]) and SameText(pVarType, GIVES[I, 1]);
+end;
+
+function FbIsHandVarType(const pVarType: string; pType, pSubType, pLength: Integer; const pAccessor: string): Boolean;
 const
   BOOLEAN_NAME = 'Boolean';
-  BYTES_NAME = 'TBytes';
+  SUBTYPE_TEXT = 1;
+var
+  OfColumn: string;
 begin
   if pVarType = '' then
     Exit(False);
   if SameText(pVarType, BOOLEAN_NAME) then
     Exit(pType <> FB_TYPE_BOOLEAN);
-  if SameText(pVarType, BYTES_NAME) then
-    Exit((pSubType = 0) and ((pType = FB_TYPE_CHAR) or (pType = FB_TYPE_VARCHAR)));
-  Result := not SameText(pVarType, 'Byte');
-  for var Item: TFbTypeEntry in FbTypeEntries do
-    if SameText(Item.VarType, pVarType) then
-      Exit(False);
+  if SameText(pVarType, BYTES_NAME) and (pSubType <= 0) and ((pType = FB_TYPE_CHAR) or (pType = FB_TYPE_VARCHAR)) then
+    Exit(True);
+  if SameText(pVarType, BYTES_NAME) and FbIsBlob(pType) and (pSubType = SUBTYPE_TEXT) then
+    Exit(False);
+  if not FbIsDictionaryVarType(pVarType) then
+    Exit(True);
+  { without the sub type nobody can say what the column would have got }
+  Result := (pSubType <> FB_SUBTYPE_UNKNOWN) and TryFbFieldVarType(pType, pSubType, pLength, OfColumn) and not SameText(OfColumn, pVarType)
+    and AccessorGives(pAccessor, pVarType);
 end;
 
 function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
 begin
   case pType of
-    FB_TYPE_DATE, FB_TYPE_TIME, FB_TYPE_TIME_TZ: Result := SameText(pAccessor, 'AsDateTime');
-    FB_TYPE_SHORT: Result := SameText(pAccessor, 'AsInteger') or SameText(pAccessor, 'AsFMTBCD');
-    FB_TYPE_LONG: Result := SameText(pAccessor, 'AsFMTBCD');
+    FB_TYPE_DATE, FB_TYPE_TIME, FB_TYPE_TIME_TZ, FB_TYPE_TIMESTAMP: Result := SameText(pAccessor, 'AsDateTime');
+    FB_TYPE_SHORT: Result := MatchText(pAccessor, ['AsInteger', 'AsLargeInt', 'AsFloat', 'AsFMTBCD']);
+    FB_TYPE_LONG: Result := MatchText(pAccessor, ['AsLargeInt', 'AsFloat', 'AsFMTBCD']);
+    FB_TYPE_INT64: Result := MatchText(pAccessor, ['AsInteger', 'AsFloat']);
+    FB_TYPE_INT128, FB_TYPE_DEC16, FB_TYPE_DEC34: Result := MatchText(pAccessor, ['AsInteger', 'AsLargeInt', 'AsFloat']);
+    FB_TYPE_FLOAT, FB_TYPE_DOUBLE: Result := MatchText(pAccessor, ['AsInteger', 'AsLargeInt', 'AsFMTBCD']);
     FB_TYPE_BLOB: Result := SameText(pAccessor, 'AsString');
   else
     Result := False;
@@ -276,6 +329,11 @@ end;
 function FbIsVarying(pType: Integer): Boolean;
 begin
   Result := pType = FB_TYPE_VARCHAR;
+end;
+
+function FbIsBlob(pType: Integer): Boolean;
+begin
+  Result := pType = FB_TYPE_BLOB;
 end;
 
 function FbIsDecFloat(pType: Integer): Boolean;
