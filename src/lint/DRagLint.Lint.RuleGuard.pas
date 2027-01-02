@@ -139,7 +139,7 @@ procedure RenameSkippedFile(const AFrom, ATo: string);
 
 /// <summary>Records what the run must say about one rule under a notice id of its own, and writes it to stderr.</summary>
 /// <param name="ANotice">The notice id, one of DRagLint.Core.Notices.</param>
-/// <param name="ARule">The rule.</param>
+/// <param name="ARule">The rule; '' when it ran and nothing of it is missing.</param>
 /// <param name="AFile">The file the sentence is about.</param>
 /// <param name="ASentence">The sentence, one line.</param>
 /// <param name="AHarmless">False: findings are missing, so the run ends with exit code 2 instead of 0.</param>
@@ -319,7 +319,7 @@ end;
 procedure NoteRuleNotice(const ANotice, ARule, AFile, ASentence: string; AHarmless: Boolean);
 begin
   var Skip: TRuleSkip:= Default(TRuleSkip);
-  Skip.RuleIds := [ARule];
+  if ARule <> '' then Skip.RuleIds:= [ARule];
   Skip.FilePath:= AFile;
   Skip.Notice  := ANotice;
   Skip.Sentence:= ASentence;

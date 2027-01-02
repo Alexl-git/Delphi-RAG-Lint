@@ -3,6 +3,22 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Rules: fewer wrong findings
+- `read-never-assigned` knows more ways to fill a field without an assignment: `InjectField('FStore')` of a container registration, a record whose property or operator runs code (`Event<T>` of
+  Spring4D), a method on a member of a record without a type name, `with TSafeRect(FRect) do`, `GetCharWidth(.., FWidth)`, an argument behind `Callback<A, B>.Create(..)`, and `TInner`
+  beside `TInner<T>`. Measured on 22 public code bases: 135 findings before, 97 now; the 38 that are gone were all wrong, and of the 84 places that are left 81 are right (before: 81 of 111).
+- `unsafe-typecast-without-is` (off by default) is silent for `TComboBox(Sender)` in an event handler that only the form file names, each time for an event of a `TComboBox`, for a copy made with
+  `TFieldClass(F.ClassType).Create`, and for the result of a call that got the class: `TChild(Find(TChild))`. 7951 findings before, 7795 now; 26 of the 156 were read, all wrong.
+- `di-resolve-unregistered` no longer takes a routine for reached because of a call of the same name that the index could not link.
+- `cyclomatic-complexity` counts `for X in Y do` like every other loop, so does the value in the index (`metrics`, charts, `Complexity:`). Nothing new was reported on the 22 code bases; three numbers
+  rose by one or two. A `dl:ok` marker stays valid.
+
+### Rules of your own
+- **You are told when a rule in `_D-RAG\rules` is an unchanged copy of an older sample of drag-lint**: the notice `index-rule-old-copy` names your file, the version and the file to copy. At present this is
+  `own-class-member-count` from before 2.18. drag-lint does not touch your file, the rule still runs, and the exit code stays.
+
 ## v2.19.0 -- 2027-01-01
 
 ### Repairs: a file is never changed without a backup

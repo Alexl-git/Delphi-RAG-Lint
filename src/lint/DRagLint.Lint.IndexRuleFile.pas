@@ -72,6 +72,11 @@ type
     /// <param name="pText">Any text.</param>
     /// <returns>One line without control and direction characters, cut at 500 characters ('...').</returns>
     class function CleanText(const pText: string): string; static;
+    /// <summary>What to say about a rule whose query is an older one of a sample that comes with drag-lint.</summary>
+    /// <param name="pRule">The rule.</param>
+    /// <returns>A sentence that names the version and the file to take; '' when the query is the present one, was changed by the user, or is no
+    /// sample. Only the query decides, not "enabled" or the texts, and white space in it does not count.</returns>
+    class function OldCopyNote(const pRule: TIndexRule): string; static;
   end;
 
 implementation
@@ -99,6 +104,19 @@ const
   KEYS: array[0..12] of string = ('id', 'title', 'severity', 'category', 'message', 'sql', 'sql_file', 'enabled', 'timeout_ms', 'max_rows',
     'needs', 'description', 'example');
   NEEDS_KEYS: array[0..1] of string = ('tables', 'schema');
+
+type
+  { A query of a sample that a later version has replaced. }
+  TFormerQuery = record
+    Id: string;
+    Since: string;  { the version with the new query }
+    Digest: string; { SHA-256 of the old one, white space as one blank }
+  end;
+
+const
+  { Who changes the query of rules\*.dlrule.json adds the digest of the one before: the area v320rules checks it. }
+  FORMER_QUERIES: array[0..0] of TFormerQuery = (
+    (Id: 'own-class-member-count'; Since: '2.18'; Digest: 'dffbd13da05fdd9a4eca1079e681cf39ea78fecee3a3af802474bd892f016e15'));
 
 type
   { What is wrong with a rule file; the text is the message of the user. }
@@ -292,6 +310,18 @@ begin
   pRule.MaxRows:= NumberOf(pRoot, 'max_rows', TIndexRuleFile.DEFAULT_ROWS, 1, TIndexRuleFile.MAX_ROWS);
   ReadNeeds(pRoot, pRule);
   ReadStatement(pRoot, pRule);
+end;
+
+class function TIndexRuleFile.OldCopyNote(const pRule: TIndexRule): string;
+begin
+  Result:= '';
+  for var Former: TFormerQuery in FORMER_QUERIES do
+    if SameText(Former.Id, pRule.Id) and SameText(Former.Digest, THashSHA2.GetHashString(string.Join(' ', pRule.Sql.Split([' ', #9, #10, #13], TStringSplitOptions.ExcludeEmpty)))) then
+    begin
+      var Present: string:= TPath.Combine(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules'), Former.Id + INDEX_RULE_EXT);
+      Exit(Format('rule %s: %s is an unchanged copy of a sample of drag-lint before %s, which has a better query since. Copy %s over it, set "enabled" again and allow it (rule-allow).',
+        [pRule.Id, pRule.FileName, Former.Since, Present]));
+    end;
 end;
 
 class function TIndexRuleFile.Read(const pFileName: string): TIndexRule;

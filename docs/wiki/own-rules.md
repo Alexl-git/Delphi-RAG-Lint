@@ -164,6 +164,10 @@ Each has a wrong and a right version in the [examples](Rule-Examples).
 | `own-sql-names-table` | SQL text that names a table of a list |
 | `own-class-member-count` | a class with more than 60 members; since 2.18 a property counts once together with its getter, its setter and its field `F<name>`, and a property that is only published again does not count. A copy in `_D-RAG\rules` keeps its old query |
 
+A new version of drag-lint never changes the copy in your project. Since 2.20 `lint`, `lint-project`, `lint-all` and `rule-check` say so when the query of a rule is an unchanged older
+one of a sample: the notice `index-rule-old-copy` names your file, the version with the better query and the file to copy. The rule still runs, and the exit code stays. To take the new
+one, copy the file over yours, set `enabled` again and allow it (`rule-allow`). To keep the old one without the notice, change something in the query, for example a comment. A query you changed is never mentioned.
+
 See also: [sql](sql) for a single question, [run-notices](run-notices), [lint-all](lint-all).
 
 ## Your own words in comments and texts
