@@ -7207,6 +7207,15 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ClearCompilerFindingsForFile(AFileId: Int64);
+      /// <summary>Implements ISymbolStore.ReplaceCompilerFindings in one transaction.</summary>
+      /// <param name="AFileIds">The files whose old findings go.</param>
+      /// <param name="AFindings">The new findings.</param>
+      /// <param name="ACompiledAt">Stored with each of AFileIds; 0 = not stored.</param>
+      /// <exception cref="Exception">Of the database, after the rollback.</exception>
+      procedure ReplaceCompilerFindings(const AFileIds: TArray<Int64>; const AFindings: TArray<TCompilerFinding>; ACompiledAt: Int64);
+      /// <summary>Implements ISymbolStore.RelinkCompilerFindings.</summary>
+      /// <returns>How many paths were found.</returns>
+      function RelinkCompilerFindings: Integer;
       /// <summary>Implements ISymbolStore.FileIdsWithCompilerErrors: distinct non-NULL file_id of Error / Fatal rows.</summary>
       /// <returns>The file ids.</returns>
       function FileIdsWithCompilerErrors: TArray<Int64>;
@@ -24664,6 +24673,51 @@ end;
 procedure TSQLiteSymbolStore.ClearCompilerFindingsForFile(AFileId: Int64);
 begin
   ExecWide(FConn, 'DELETE FROM compiler_findings WHERE file_id = ?', [AFileId]);
+end;
+
+procedure TSQLiteSymbolStore.ReplaceCompilerFindings(const AFileIds: TArray<Int64>; const AFindings: TArray<TCompilerFinding>; ACompiledAt: Int64);
+begin
+  FConn.StartTransaction;
+  try
+    RelinkCompilerFindings;
+    for var FileId: Int64 in AFileIds do
+    begin
+      ClearCompilerFindingsForFile(FileId);
+      if ACompiledAt > 0 then SetFileCompiledAt(FileId, ACompiledAt);
+    end;
+    for var Finding: TCompilerFinding in AFindings do InsertCompilerFinding(Finding);
+    FConn.Commit;
+  except
+    if NativeInTransaction then FConn.Rollback else ResyncLostTransaction;
+    raise;
+  end;
+end;
+
+function TSQLiteSymbolStore.RelinkCompilerFindings: Integer;
+begin
+  Result:= 0;
+  var Paths: TStringList:= TStringList.Create;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT DISTINCT raw_path FROM compiler_findings WHERE file_id IS NULL';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      Paths.Add(Q.Fields[0].AsWideString);
+      Q.Next;
+    end;
+    for var Path: string in Paths do
+    begin
+      var FileId: Int64:= FindFileIdByPath(Path);  // dl:ok query-in-loop@9871 -- ENGINE320: one prepared lookup for each file with a compiler finding that lost its file in a rebuild (a few); it tries both directions of the slashes
+      if FileId <= 0 then Continue; { a unit outside this index }
+      ExecWide(FConn, 'UPDATE compiler_findings SET file_id = ? WHERE file_id IS NULL AND raw_path = ?', [FileId, Path]);
+      Inc(Result);
+    end;
+  finally
+    Q.Free;
+    Paths.Free;
+  end;
 end;
 
 function TSQLiteSymbolStore.FileIdsWithCompilerErrors: TArray<Int64>;

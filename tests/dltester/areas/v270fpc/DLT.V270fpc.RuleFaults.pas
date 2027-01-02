@@ -60,12 +60,11 @@ type
     /// <param name="pClass">The exception class.</param>
     /// <param name="pExit">The exit code it always had.</param>
     [Test]
-    [TestCase('memory', 'EOutOfMemory,3')]
     [TestCase('broken database', 'EFDDBEngineException,3')]
     [TestCase('cancel', 'EAbort,3')]
     [TestCase('settings', 'ESettingsUnreadable,2')]
     procedure FatalStaysFatal(const pClass: string; pExit: Integer);
-    /// <summary>The same for a rule that runs in a group: memory ends the run, it is not one more skipped rule.</summary>
+    /// <summary>The same for a rule that runs in a group: a cancelled run ends, it is not one more skipped rule.</summary>
     [Test] procedure FatalInAGroupStaysFatal;
     /// <summary>The language server publishes the other findings and one diagnostic that names the rule.</summary>
     [Test] procedure LspNamesTheRule;
@@ -226,7 +225,7 @@ procedure TDLV270RuleFaultsTest.FatalInAGroupStaysFatal;
 const
   FATAL_EXIT = 3;
 begin
-  var Res: TDLProcResult:= Run('enum-raw-literal/EOutOfMemory', ['lint', FFx.P('proj\uFault.pas'), '--enable', 'enum-raw-literal', '--db', FDb, '--library-db', 'none', '--json'], {pMayEnd=}True);
+  var Res: TDLProcResult:= Run('enum-raw-literal/EAbort', ['lint', FFx.P('proj\uFault.pas'), '--enable', 'enum-raw-literal', '--db', FDb, '--library-db', 'none', '--json'], {pMayEnd=}True);
   Assert.AreEqual(FATAL_EXIT, Res.ExitCode, Res.StdErr);
 end;
 

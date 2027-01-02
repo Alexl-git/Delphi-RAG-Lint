@@ -226,7 +226,7 @@ const
     (Name: 'DRAGLINT_INDEX_TEST_FAIL_FILE';           Purpose: 'test hook: index fails on the named file'),
     (Name: 'DRAGLINT_INDEX_TEST_WORKER_FAIL';         Purpose: 'test hook: an index extraction worker fails on the file with this leaf name'),
     (Name: 'DRAGLINT_INDEX_TEST_WORKER_JITTER';       Purpose: 'test hook: index extraction workers wait up to this many ms per file (0 = off), so they finish out of walk order'),
-    (Name: 'DRAGLINT_INDEX_WORKERS';                  Purpose: 'index: number of extraction workers (as --workers N; capped to the logical processors - 2; 1 or unset = no workers); the resolve pass stays on one thread'),
+    (Name: 'DRAGLINT_INDEX_WORKERS';                  Purpose: 'index: number of extraction workers (as --workers N; capped to the logical processors - 2 and to what the free memory carries; 1 or unset = no workers); the resolve pass stays on one thread'),
     (Name: 'DRAGLINT_INDIRECT_LOG';                   Purpose: 'index: 1 prints the indirect-call edges counters line to stdout'),
     (Name: 'DRAGLINT_LAYOUT';                         Purpose: 'installed-layout switch: unset or v2 = layout v2 (the default since 2.1: manifest in %APPDATA%\drag-lint, logs and library in %LOCALAPPDATA%\drag-lint); v1 or any other value = the flat layout beside the exe'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
@@ -1491,7 +1491,12 @@ begin
       Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0);
       Result.SizeGuardMBSet:= True;
     end
-    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }  // dl:ok multiple-statements-per-line@0fca -- REVIEWED 2026-12-20 INT21: one line per flag, as every neighbour of this argument table
+    else if (A = '--workers') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.WorkersText:= ParamStr(i);
+      SetEnvironmentVariable(INDEX_WORKERS_ENV, PChar(Result.WorkersText)); { 1.71 PARWALK: the process and its index children }
+    end
     else if (A = '--max-file-kb') and (i < ParamCount) then
     begin
       Inc(i);
@@ -3033,6 +3038,12 @@ begin
       begin
         Writeln(ErrOutput, 'ERROR: --rebuild and --recompile are mutually exclusive ' +
           '(--rebuild clears every indexed file from the DB first; --recompile updates it in place).');
+        Exit(2);
+      end;
+      var NoWorkers: string:= IndexWorkersRefusal(Args);
+      if NoWorkers <> '' then
+      begin
+        Writeln(ErrOutput, NoWorkers);
         Exit(2);
       end;
       { 2.14: --define was read for other verbs and had no effect here }

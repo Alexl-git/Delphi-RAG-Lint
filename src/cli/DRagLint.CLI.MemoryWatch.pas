@@ -11,6 +11,9 @@ interface
 /// <remarks>Forgets what an earlier run noted. The hook stays for the life of the process, so a lack of memory behind EndMemoryWatch is noted too.</remarks>
 procedure BeginMemoryWatch;
 
+/// <summary>Notes that memory ran out in a process of this run.</summary>
+procedure NoteLackOfMemory;
+
 /// <summary>Whether memory ran out since BeginMemoryWatch, on any thread.</summary>
 /// <returns>True also when the exception was caught.</returns>
 function MemoryRanOut: Boolean;
@@ -21,18 +24,26 @@ function MemoryRanOut: Boolean;
 /// <remarks>Can be called again. The text names the 64-bit engine when this is the 32-bit one.</remarks>
 function EndMemoryWatch(pCode: Integer): Integer;
 
+/// <summary>The memory that new work can still use.</summary>
+/// <returns>Megabytes: the free memory, or what the page file still backs when that is less; 0 when Windows does not say.</returns>
+/// <remarks>The environment variable DRAGLINT_TEST_AVAIL_PHYS_MB replaces the measured value, for tests.</remarks>
+function FreeMemoryMB: Int64;
+
 implementation
 
 uses
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
+  System.Math,
   FireDAC.Stan.Error;
 
 type
   TRaiseHook = procedure(pRecord: PExceptionRecord);
 
 const
+  TEST_FREE_ENV       = 'DRAGLINT_TEST_AVAIL_PHYS_MB'; { test seam: the free memory }
+  BYTES_PER_MB        = 1024 * 1024;
   EXIT_NO_MEMORY      = 3;    { as every other FATAL }
   SQLITE_NOMEM        = 7;
   SQLITE_IOERR_NOMEM  = 3082; { a read that found no memory }
@@ -78,6 +89,11 @@ begin
   GWatching:= True;
 end;
 
+procedure NoteLackOfMemory;
+begin
+  GRanOut:= True;
+end;
+
 function MemoryRanOut: Boolean;
 begin
   Result:= GRanOut;
@@ -90,6 +106,16 @@ begin
   GRanOut:= False;
   Writeln(ErrOutput, TEXT_NO_MEMORY + TEXT_WHAT_HELPS);
   Result:= EXIT_NO_MEMORY;
+end;
+
+function FreeMemoryMB: Int64;
+begin
+  Result:= StrToInt64Def(System.SysUtils.GetEnvironmentVariable(TEST_FREE_ENV), -1);
+  if Result >= 0 then Exit;
+  var Status: TMemoryStatusEx:= Default(TMemoryStatusEx);
+  Status.dwLength:= SizeOf(Status);
+  if not GlobalMemoryStatusEx(Status) then Exit(0);
+  Result:= Min(Int64(Status.ullAvailPhys), Int64(Status.ullAvailPageFile)) div BYTES_PER_MB;
 end;
 
 end.

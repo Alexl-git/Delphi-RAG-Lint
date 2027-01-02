@@ -142,6 +142,8 @@ type
     Said: TArray<TArray<string>>;
     /// <summary>The most memory the scan processes had together at one moment, in bytes.</summary>
     PeakBytes: Int64;
+    /// <summary>2.20: a process ran out of memory in a rule and went on without it; the findings say which one.</summary>
+    NoMemory: Boolean;
   end;
 
 const
@@ -528,7 +530,9 @@ begin
   var Code: DWORD:= High(DWORD);
   GetExitCodeProcess(ARun.Handle, Code);
   { the command line turns the 0 of a run that could not read a file into LINT_EXIT_INCOMPLETE }
-  if (Code <> 0) and (Code <> LINT_EXIT_INCOMPLETE) then
+  var NoMemory: Boolean:= (Code = FATAL_EXIT) and (MemoryNote = '') and TFile.Exists(ShardResultPath(FSetup.Folder, ARun.Number));
+  if NoMemory then FOut.NoMemory:= True { its result is whole, or the reading below fails }
+  else if (Code <> 0) and (Code <> LINT_EXIT_INCOMPLETE) then
   begin
     if Code = LINT_EXIT_STANDSTILL then ReadStandstill(ARun)
     else NoteFatal(ARun, Code);

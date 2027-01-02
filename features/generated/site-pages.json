@@ -660,8 +660,8 @@
     "version": "2.11.0"
   },
   "features/full-compile-sweep.md": {
-    "hash": "c9b9d0242a07638a3336dd205679e117cfe2c33b4477a29d2222130b08870c70",
-    "version": "2.11.0"
+    "hash": "d8caf4f93cbddc026cd6f7abde11bedc5fa2e7b814830887cb8352565824c9fe",
+    "version": "2.18.0"
   },
   "features/gain-usage-log.md": {
     "hash": "de21e87f59be350d8afbdbd9efaf81fb1dc836de627be92fc8b14a805afe1ee1",
@@ -784,8 +784,8 @@
     "version": "2.15.0"
   },
   "features/index-workers.md": {
-    "hash": "f7debb8371b23685ec1d79f78dfe5e0134db41b1b71404252257b3ea47b6f21e",
-    "version": "2.15.0"
+    "hash": "4256bd4e5addfcb4ff8120ebfa5213d04e2d05ecbfe41d7515a6d178c18ccc8c",
+    "version": "2.18.0"
   },
   "features/index.md": {
     "hash": "1f5a298b8d6980a4ed09079a241802144281774cb49f4576b128646dc55b6758",
