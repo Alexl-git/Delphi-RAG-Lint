@@ -25,7 +25,15 @@ Any one of these silences the symbol:
 - a property naming it as its `write` accessor;
 - a global declared with an initialiser (`G: Integer = 7`), declared `absolute`, or the target of an `absolute` alias;
 - an unbound ref of the same name that writes by any of the shapes above;
-- an attribute of a framework in front of a field, `[Inject]`, `[Default('z')]` (since 2.18): the code that reads the attribute at run time sets the field. `[Weak]`, `[Unsafe]`, `[Volatile]`, `[Ref]` and `[Align]` belong to the compiler and set nothing.
+- an attribute of a framework in front of a field, `[Inject]`, `[Default('z')]` (since 2.18): the code that reads the attribute at run time sets the field. `[Weak]`, `[Unsafe]`, `[Volatile]`, `[Ref]` and `[Align]` belong to the compiler and set nothing;
+- since 2.20, code that fills the field without an assignment to it:
+  - `.InjectField('FStore')` in a container registration, for every field of that name;
+  - a property of a record that is read through a method (`FChanged.Invoke`), and an `Implicit` or `Explicit` operator of the record with a `var` parameter. A generic type that no index
+    declares and whose name does not begin with T or I (`Event<T>` of Spring4D) is taken for such a record;
+  - a method on a member of a record without a type name (`FLock.Gate.Enter`);
+  - `with TSafeRect(FRect) do Top := 1`, a record under a cast;
+  - a parameter `const Widths` without a type of a routine called `Get..` (`GetCharWidth` of Windows);
+  - the field of the same name in the class of the same name, `TInner` beside `TInner<T>` in one file.
 
 ## Never reported
 Typed constants, record fields (a record is filled whole), published fields and the fields of a class's default-visibility section (the form loader streams them from the DFM).
