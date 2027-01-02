@@ -54,7 +54,7 @@ the end all red tests stand once more under `=== RED: n ===`, and a file holds t
 
 The work folder of a green area (`dltester-run-<pid>-<tag>\sNN` below TEMP) is deleted as soon as the area ends. Of a red run the folders of its red areas
 stay, without the copy of the engine; the run prints their place as `work folders of the red areas:`. The first run that starts 48 hours later deletes
-them; to keep one longer, delete the file `dltester-kept.marker` in it.
+them; to keep one longer, delete the file `dltester-kept.marker` in it. The log folder of a battery without `--log-dir` (`draglint_battery_<stamp>` below TEMP) goes the same way.
 Nothing goes to the user temp folder: with TEMP there the run works in `\TEMP\dlt` on the drive of the checkout. `DL_KEEP_WORKDIR=1` keeps everything.
 
 ## Rules it keeps

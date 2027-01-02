@@ -1107,7 +1107,7 @@ begin
     Exit(EXIT_GREEN);
   end;
   FLogDir:= FOpt.LogDir;
-  if FLogDir = '' then FLogDir:= TPath.Combine(TPath.GetTempPath, 'draglint_battery_' + FormatDateTime('yyyymmdd-hhnnss', Now));
+  if FLogDir = '' then FLogDir:= TPath.Combine(TPath.GetTempPath, DLT_LOG_PREFIX + FormatDateTime('yyyymmdd-hhnnss', Now));
   FLogDir:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(FLogDir));
   TDirectory.CreateDirectory(FLogDir);
   Say('  logs: ' + FLogDir);
@@ -1148,6 +1148,11 @@ begin
   end;
   FSw.Stop;
   Result:= Summarize;
+  if FOpt.LogDir = '' then
+  begin
+    TDLTemp.MarkKept(FLogDir, 'logs of a battery');
+    Say(Format('  the logs stay %d hours: a later run deletes them (--log-dir names a folder no run deletes)', [DLT_KEPT_HOURS]));
+  end;
 end;
 
 end.

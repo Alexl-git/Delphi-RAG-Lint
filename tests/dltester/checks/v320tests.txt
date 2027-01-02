@@ -1,0 +1,26 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV320PartialRunTest.HelpersAreFoundInTheSources
+TDLTV320PartialRunTest.P4IsSkippedInAPartialRun
+@TDLTV320PartialRunTest.RealAreaGetsItsProgram
+	.LSP stub
+	.LSP stub through a common unit
+	.data module
+	.engine of the worktree
+	.repository tests
+	.rule editor
+	.settings program
+TDLTV320PartialRunTest.RunVerbNamesTheHelpers
+TDLTV320PartialRunTest.StubIsBuiltOnce
+@TDLTV320ScriptTempTest.BatchHelperMovesTemp
+	.other
+	.short
+	.user
+TDLTV320ScriptTempTest.EveryScriptAsksForItsTemp
+@TDLTV320ScriptTempTest.PowerShellHelperMovesTemp
+	.below
+	.neighbour
+	.none
+	.other
+	.short
+	.user

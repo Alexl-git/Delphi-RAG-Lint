@@ -42,8 +42,10 @@ const
   /// <summary>Where the work folders go when TEMP is the user temp folder: this folder of the drive the program runs from.</summary>
   DLT_OWN_TEMP = '\TEMP\dlt';  // dl-hyg:ok the one place that names it
 
-  /// <summary>How the names of DLBattery's work folders begin: of a run, and of the evidence of a full run.</summary>
-  DLT_RUN_PREFIXES: array[0..1] of string = ('dltester-run-', 'dltester-exe-');
+  /// <summary>How the name of a battery's log folder begins when the caller names none.</summary>
+  DLT_LOG_PREFIX = 'draglint_battery_';
+  /// <summary>How the names of DLBattery's work folders begin: of a run, of the evidence of a full run, and of the logs of a battery.</summary>
+  DLT_RUN_PREFIXES: array[0..2] of string = ('dltester-run-', 'dltester-exe-', DLT_LOG_PREFIX);
 
 type
   /// <summary>One run's temp root and the scope registry of the folders made under it.</summary>

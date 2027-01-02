@@ -617,7 +617,7 @@ begin
           end;
         end;
       end;
-      FRec.Add('shared-folder .sqlite references located', SeenPaths > 0, Format('(%d reference(s))', [SeenPaths]));  // dl:ok duplicate-code@b62b -- REVIEWED 2026-12-06 DTEST4G: parallel per-doc blocks transcribed from the runner
+      FRec.Add('shared-folder .sqlite references located', SeenPaths > 0, Format('(%d reference(s))', [SeenPaths]));
       FRec.Add('no doc names a database in the dead shared-project layout', DeadPaths.Count = 0, Format('(%d offender(s)) %s', [DeadPaths.Count, string.Join('; ', DeadPaths.ToArray)]));
     finally
       DeadPaths.Free;
@@ -1348,7 +1348,7 @@ begin
   var CtlHits: TArray<string>:= NonAsciiLines(TBytes.Create($61, $0D, $0A, $62, $E2, $80, $94, $63));
   FRec.Add('CONTROL A1 a planted em dash is seen, on the right line', (Length(CtlHits) = 1) and (CtlHits[0] = 'line 2: 3 byte(s)'),
     '(' + string.Join('; ', CtlHits) + ')');
-  var CtlClean: TArray<string>:= NonAsciiLines(TBytes.Create($61, $0D, $0A, $7E, $7F));  // dl:ok magic-literal@63da -- REVIEWED 2026-12-06 DTEST4G: expected number or byte copied from the runner check
+  var CtlClean: TArray<string>:= NonAsciiLines(TBytes.Create($61, $0D, $0A, $7E, $7F));
   FRec.Add('CONTROL A2 a pure-ASCII buffer is clean', Length(CtlClean) = 0, '(' + string.Join('; ', CtlClean) + ')');
   var Inst: string:= TPath.Combine(Repo, 'docs\INSTALL.md');
   FRec.Add('docs\INSTALL.md present', TFile.Exists(Inst), Inst);

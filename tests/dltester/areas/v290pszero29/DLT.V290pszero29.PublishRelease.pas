@@ -74,6 +74,7 @@ const
   PWSH = 'pwsh.exe';
   ORCHESTRATOR = 'tools\publish-release.ps1';
   GUARD_LIB = 'tools\lib\ReleaseGuard.ps1';
+  SITE_PAGES = 'WWW\help\dl';
   GATE = 'tools\featuregen-gate.ps1';
   WIKI = 'tools\publish-wiki.ps1';
   PACK = 'build\pack-lint-release.ps1';
@@ -208,11 +209,13 @@ const
 begin
   var Version: string:= TRegEx.Match(TFile.ReadAllText(TDLPaths.Repo(MODEL)), 'DRAGLINT_VERSION\s*=\s*''([^'']+)''').Groups[1].Value;
   var R: TStubRun:= RunScript(TDLPaths.Repo(ORCHESTRATOR), ['-Version', Version, '-DryRun']);
-  { the page gate of the dry run starts the deployed engine; the run verb puts the one of this worktree there when it was built here }
-  if (R.ExitCode <> 0) and (GetEnvironmentVariable(DLT_PARTIAL_ENV) = '1') and not TFile.Exists(TDLPaths.Repo(STUB_ENGINE)) then
+  { the page gate of the dry run starts the deployed engine and compares the generated pages, which are not in git: a new worktree has neither }
+  var Lacks: string:= if not TFile.Exists(TDLPaths.Repo(STUB_ENGINE)) then 'engine in ' + STUB_ENGINE
+    else if not TDirectory.Exists(TDLPaths.Repo(SITE_PAGES)) then 'generated pages in ' + SITE_PAGES + ' (featuregen build --all)' else '';
+  if (R.ExitCode <> 0) and (GetEnvironmentVariable(DLT_PARTIAL_ENV) = '1') and (Lacks <> '') then
   begin
     for var Id: string in [ID_DRY_EXIT, ID_DRY_ALL, ID_DRY_ORDER, ID_DRY_SAYS] do
-      FRec.Add(Id, True, 'SKIP: a run of some areas and no engine in ' + STUB_ENGINE + ' of this checkout; the whole battery checks it');
+      FRec.Add(Id, True, 'SKIP: a run of some areas and no ' + Lacks + ' of this checkout; the whole battery checks it');
     CheckWrongVersion;
     Exit;
   end;

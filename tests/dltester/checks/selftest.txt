@@ -20,6 +20,7 @@ TDLCrashGuardCases.AccessViolationIsKept
 TDLCrashGuardCases.AccessViolationIsKeptOfAnAsyncRun
 TDLCrashGuardCases.FixRunIsJudgedOnStdOut
 TDLCrashGuardCases.HelpTextIsNotACrash
+TDLCrashGuardCases.LongPathIsKept
 TDLCrashGuardCases.LostJobOfAnAsyncRunIsNoCleanEnd
 TDLCrashGuardCases.OutputFileIsJudged
 TDLCrashGuardCases.ReasonClassifiesRuns
@@ -75,13 +76,13 @@ TDLRunNameFilterE2E.CutOffNameSelectsNothing
 	.TwoWordsAreNoCategory
 TDLUnderLoadCases.HoldDoubles
 TDLUnderLoadCases.LoadIsAPercentage
-TDLUnderLoadCases.WaitUntilLooks
 @TDLUnderLoadCases.Measured
 	.a lasting red stays red
 	.green at once
 	.just below the line counts
 	.red on a free machine counts
 	.red on a full machine is measured again
+TDLUnderLoadCases.WaitUntilLooks
 TDLZeroAreaCases.NoListedAreaRunsZeroTests
 TDLZeroAreaCases.NoListedAreaUnitLeavesAFixtureUnregistered
 TDLZeroAreaCases.PlantedEmptyAreaIsRed

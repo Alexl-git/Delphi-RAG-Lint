@@ -50,6 +50,7 @@ uses
   DLT.Engine,
   DLT.Paths,
   DLT.Process,
+  DLT.UnderLoad,
   DLT.WorkDir;
 
 const
@@ -126,10 +127,15 @@ procedure TDLTV312MemoryTest.TreesLeaveWithTheirHeap;
 begin
   var R: TDLRunResult:= TDLEngine.Run(['index', TDLPaths.Repo('src\lint'), '--db', Path(REAL_DB), '--library-db', 'none'], FWork);
   Assert.AreEqual(0, R.ExitCode, 'index: ' + R.StdErr);
-  var Kept: Double:= KeptOfPeak(Lint('1', PASS_RULE, ['--jobs', '1'], REAL_DB));
-  Assert.IsTrue(Kept < KEPT_PART, Format('%.2f of the most is still held', [Kept]));
-  Kept:= KeptOfPeak(Lint('0', PASS_RULE, ['--jobs', '1'], REAL_DB));
-  Assert.IsTrue(Kept >= KEPT_PART, Format('control: only %.2f is held without the heap too, so this test shows nothing', [Kept]));
+  { one look at the memory at the end of the pass: on a full machine it was red once (2.19) and green alone }
+  Assert.AreEqual('', TDLUnderLoad.Measure('memory given back after a pass',
+    function: string
+    begin
+      var Own: Double:= KeptOfPeak(Lint('1', PASS_RULE, ['--jobs', '1'], REAL_DB));
+      var Old: Double:= KeptOfPeak(Lint('0', PASS_RULE, ['--jobs', '1'], REAL_DB));
+      Result:= if Own >= KEPT_PART then Format('%.2f of the most is still held', [Own])
+        else if Old < KEPT_PART then Format('control: only %.2f is held without the heap too, so this test shows nothing', [Old]) else '';
+    end));
 end;
 
 procedure TDLTV312MemoryTest.ScanProcessGivesTreesBackAfterAPass;
