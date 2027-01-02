@@ -1,0 +1,111 @@
+program Hand;
+
+{ The units of hand.sql with types set by hand, on a database made with it. Hand.exe <fbclient.dll> <database file> <hand.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.DateUtils, System.IOUtils, Data.FmtBcd,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage, iHANDS, uHANDS, uHANDS_SERVER;
+
+var
+  Failures: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat);
+end;
+
+procedure Check(const pStorage: IThreadStorage; pLog: TLastErrorLog);
+begin
+  var LogRef: IABZLoggingSys:= pLog;
+  var Service: IDataService<ImcHANDS>:= TDataService_HANDS_SERVER.Create(pStorage, LogRef);
+  var Row: ImcHANDS:= TmcHANDS.Create(nil);
+  var Moment: TDateTime:= EncodeDateTime(2026, 7, 4, 12, 30, 5, 0);
+  Row.ID:= 1;
+  Row.N_BIG:= 2000000000;
+  Row.N_BIG2:= -5;
+  Row.D_STAMP:= Moment;
+  Row.A_SUM:= 12.25;
+  Row.F_EXACT:= StrToBcd('0.5', TFormatSettings.Invariant);
+  Row.T_BIN:= 'abc';
+  Row.M_TEXT:= 'line';
+  Row.M_RAW:= TBytes.Create(1, 0, 255);
+  Row.M_RAW2:= TBytes.Create(7, 8);
+
+  Row.M_LIST.Text:= 'one';
+  Row.T_LIST.Text:= 'two';
+  Row.N_SMALL:= -32768;
+  Row.N_SMALLR:= 7;
+  Row.N_LESS:= -9;
+  Row.N_REAL:= 42;
+  Row.A_LONG:= 1.0625;
+  Row.F_BCD:= StrToBcd('0.25', TFormatSettings.Invariant);
+  Row.B_ONE:= TBytes.Create(66);
+  Row.T_NOTE:= 'note';
+  Expect(Service.Save(Row), 'Save: ' + pLog.TakeLastError);
+  var Back: ImcHANDS:= TmcHANDS.Create(nil);
+  Back.ID:= 1;
+  Expect(Service.Load(Back), 'Load: ' + pLog.TakeLastError);
+  Expect(Back.N_BIG = 2000000000, 'Int64 of an INTEGER');
+  Expect(Back.N_BIG2 = -5, 'Int64 with AsInteger');
+  Expect(SameDateTime(Back.D_STAMP, Moment), 'TDateTime of a TIMESTAMP');
+  Expect(Back.A_SUM = 12.25, 'double of a NUMERIC');
+  Expect(BcdToDouble(Back.F_EXACT) = 0.5, 'TBcd of a DOUBLE PRECISION');
+  Expect(Back.T_BIN = 'abc', 'string of a VARBINARY');
+  Expect(Back.M_TEXT = 'line', 'string of a text BLOB');
+  Expect((Length(Back.M_RAW) = 3) and (Back.M_RAW[2] = 255), 'TBytes of a BLOB');
+  Expect((Length(Back.M_RAW2) = 2) and (Back.M_RAW2[1] = 8), 'TBytes of a BLOB, AsBlob');
+
+  Expect(Back.M_LIST.Text.Trim = 'one', 'TStringList of a BLOB');
+  Expect(Back.T_LIST.Text.Trim = 'two', 'TStringList of a VARCHAR');
+  Expect(Back.N_SMALL = -32768, 'Int64 of a SMALLINT');
+  Expect(Back.N_SMALLR = 7, 'double of a SMALLINT');
+  Expect(Back.N_LESS = -9, 'Integer of a BIGINT');
+  Expect(Back.N_REAL = 42, 'double of an INTEGER');
+  Expect(Back.A_LONG = 1.0625, 'double of a NUMERIC(18,4)');
+  Expect(BcdToDouble(Back.F_BCD) = 0.25, 'TBcd with AsFloat');
+  Expect((Length(Back.B_ONE) = 1) and (Back.B_ONE[0] = 66), 'TBytes of a BINARY(1)');
+  { the same row once more without the bytes }
+  Back.M_RAW:= nil;
+  Expect(Service.Save(Back), 'second Save: ' + pLog.TakeLastError);
+  Expect(Service.Load(Row), 'second Load: ' + pLog.TakeLastError);
+  Expect(Length(Row.M_RAW) = 0, 'an empty TBytes of a BLOB');
+  Expect(Length(Row.M_RAW2) = 2, 'the other BLOB stays');
+  Row.N_BIG:= Int64(MaxInt) + 1;
+  Expect(not Service.Save(Row), 'an Int64 too large for INTEGER was saved');
+  pLog.TakeLastError;
+  Row.N_BIG:= MaxInt;
+  Row.N_SMALL:= 32768;
+  Expect(not Service.Save(Row), 'an Int64 too large for SMALLINT was saved');
+  pLog.TakeLastError;
+  Row.N_SMALL:= 32767;
+  Expect(Service.Save(Row), 'the largest numbers: ' + pLog.TakeLastError);
+end;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    var Connection: TFDConnection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Check(TMicThreadStorage.Create(Connection), TLastErrorLog.Create);
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Expect(False, 'program: ' + E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

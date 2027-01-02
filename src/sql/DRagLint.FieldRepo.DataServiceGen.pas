@@ -621,6 +621,7 @@ var
   ToCheck  : Integer;
   Columns  : Integer;
   Changed  : Integer;
+  NoFile   : Integer;
   Run: TOrmRunInfo;
 begin
   var Unchecked: string:= UncheckedBase(pOptions);
@@ -670,6 +671,7 @@ begin
   ToCheck:= 0;
   Columns:= 0;
   Changed:= 0;
+  NoFile:= 0;
   for S in pSkipped do
   begin
     { v169 ORM168: a WARNING line (gen-orm, hand-written type outside the regions) is not a skipped unit }
@@ -693,7 +695,10 @@ begin
       pOut.Add(S);
     end
     else
+    begin
+      Inc(NoFile, Ord(S.EndsWith(ORM_NO_FILE)));
       pOut.Add('skipped ' + S);
+    end;
   end;
   if not pOptions.Apply then
     for C in pPlan do
@@ -706,7 +711,9 @@ begin
         pOut.Add('add to project: ' + C.FileName);
   Run:= Default(TOrmRunInfo);
   Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run)]) else 'dry run';
-  WarnTail:= if Warned > 0 then Format(', %d warned', [Warned]) else '';
+  WarnTail:= if NoFile > 0 then Format(', %d without a file', [NoFile]) else '';
+  if Warned > 0 then
+    WarnTail:= WarnTail + Format(', %d warned', [Warned]);
   if HandLines > 0 then
     WarnTail:= WarnTail + Format(', %d line(s) of hand code to change', [HandLines]);
   if ToCheck > 0 then
@@ -715,7 +722,7 @@ begin
     pOut.Add(Format('%d column(s) are new, gone or of another type: the client and the server must be built from the same units, a row the ' +
       'other version sends is read wrong', [Changed]));
   pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped%s; %s',
-    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned - HandLines - ToCheck - Columns, WarnTail, Tail]));
+    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned - HandLines - ToCheck - Columns - NoFile, WarnTail, Tail]));
   AddOrmRunLine(Run, pOut);
 end;
 

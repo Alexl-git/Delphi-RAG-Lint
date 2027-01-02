@@ -178,7 +178,11 @@ columns that changed since the last refresh:
    without a message, so the compiler does not find it.
 4. Build the client and the server from the same units and install them together: the row they send each other has no version of its own.
 
-A `VAR_TYPE` you set by hand (a type of your project, or `Boolean` for a number column) stays while the column keeps its type. When the
+A `VAR_TYPE` you set by hand stays while the column keeps its type: a type of your project, `Boolean` for a number column, and since 2.20
+also a type drag-lint itself uses elsewhere, when `FIELD_AS_TYPE` gives it: `Int64` for an `INTEGER`, `double` with `AsFloat` for a `NUMERIC`,
+`TDateTime` with `AsDateTime` for a `TIMESTAMP`, `string` for a `BLOB`, `TBytes` for one of sub type 0. For those the refresh prints
+`ORDERS.TOTAL: VAR_TYPE double was set by hand and stays; the column itself gives TBCD (clear VAR_TYPE to get that)`. A pair that cannot
+work (`double` with `AsString`, `Byte` for a number column, `TBytes` for a text `BLOB`) is set back to the standard type. When the
 column gets another type, the refresh writes the standard one and a warning names the column. Until 2.11 every refresh wrote the standard type.
 
 ### Hand code that needs a change (2.6)
@@ -206,6 +210,10 @@ Hand code before or behind region 3 counts, so a field set there is not listed. 
 outside the regions. When one of them is not what the generator writes now, the unit is named with the routine and the first new line:
 run `gen-dataservice --table <T>` again (it writes the whole unit), or take the line over by hand. `NextID` of a server unit or base unit
 written up to 2.11 reads the number before it is fetched and ends in an access violation; one line names the first such unit and counts the others.
+
+**Tables without a unit (2.20).** A table whose unit is not in the folder is listed as `skipped <file>: file does not exist`, and the last line
+counts these apart from what was left out for another reason: `0 new, 12 changed, 120 unchanged, 2 skipped, 46 without a file; 12 written`.
+With `--json`, `summary.skipped` is the length of the list as before, and `summary.missing_files` says how many of them have no file.
 
 ### Exit codes of update-orm (2.6)
 
@@ -1214,8 +1222,9 @@ The repository, not the project index, holds what the database says about itself
 `schema_database` (the Database value only, never a password). Read them through
 `DRagLint.FieldRepo.SchemaFacts` (`HasSchema`, `SchemaInfo`, `ColumnCharLength`, `PrimaryKey`).
 
-`--ddl` reads one or more SQL files offline: CREATE DOMAIN / TABLE / GENERATOR / SEQUENCE and ALTER TABLE ADD
-[CONSTRAINT]; CREATE INDEX is ignored, SET TERM blocks are skipped, unknown statements are listed with file and
+`--ddl` reads one or more SQL files offline: CREATE DOMAIN / TABLE / GENERATOR / SEQUENCE / INDEX, RECREATE TABLE (2.20), COMMENT ON and
+ALTER TABLE ADD [CONSTRAINT], also several clauses in one statement (2.20; a clause that is no ADD is listed); procedures and triggers in
+SET TERM blocks are skipped, unknown statements are listed with file and
 line as warnings and never stop the run. A malformed CREATE TABLE is an error naming file and line and nothing is
 written. With a DDL source only what the DDL declares can be proposed for deletion.
 
