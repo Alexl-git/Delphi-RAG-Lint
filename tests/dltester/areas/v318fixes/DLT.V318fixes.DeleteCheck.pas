@@ -53,6 +53,12 @@ type
     procedure FieldInAString(const pFormCode, pUnitCode: string);
     /// <summary>A name of ASCII letters in a string written with character numbers ('Q'#84'Y') is found too.</summary>
     [Test] procedure AsciiFieldWithNumbers;
+    /// <summary>The field is named through a constant, or as an index of a name, and that name begins with a letter outside ASCII (2.20).</summary>
+    /// <param name="pUnitCode">utf8 or ansi.</param>
+    [Test]
+    [TestCase('UTF-8 unit', 'utf8')]
+    [TestCase('ANSI unit', 'ansi')]
+    procedure ThroughANameOutsideAscii(const pUnitCode: string);
     /// <summary>A hard space right behind the name hides no use.</summary>
     [Test] procedure HardSpaceBehindTheName;
     /// <summary>The form names the field: in other capital letters, and with the letter as #nnn.</summary>
@@ -208,6 +214,18 @@ procedure TDLV318DeleteCheck.AsciiFieldWithNumbers;
 begin
   Blocked(Plan('qNX', 'QTY2', 'utf8', 'utf8', 'qN.FieldByName(''Q''#84''Y2'').Clear;'), 'the unit names ');
   Blocked(Plan('qNX', 'QTY2', 'utf8', 'utf8', 'qN.FieldByName(''QTY2'').Clear;'), 'the unit names ');
+end;
+
+procedure TDLV318DeleteCheck.ThroughANameOutsideAscii(const pUnitCode: string);
+const
+  WHY = 'the unit names ';
+  SPELLINGS: array[0..1] of string = ('FELD', O_CAPITAL + 'FELD');
+begin
+  for var VName: string in SPELLINGS do // the first one is the control
+  begin
+    Blocked(Plan('qNX', 'QTY2', 'utf8', pUnitCode, 'const ' + VName + ' = ''QTY2''; qN.FieldByName(' + VName + ').Clear;'), WHY);
+    Blocked(Plan('qNX', 'QTY2', 'utf8', pUnitCode, VName + '[''QTY2''] := 1;'), WHY);
+  end;
 end;
 
 procedure TDLV318DeleteCheck.HardSpaceBehindTheName;

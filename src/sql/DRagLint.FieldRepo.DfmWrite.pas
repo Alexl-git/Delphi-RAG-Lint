@@ -3248,7 +3248,7 @@ end;
 function TDfmUnitDocument.IsWordToken(pIndex: Integer): Boolean;
 begin
   Result := InRange(pIndex, 0, High(FTokens)) and (FTokens[pIndex].Text <> '') and
-    (CharInSet(FTokens[pIndex].Text[1], ['A'..'Z', 'a'..'z', '_', '&']));
+    (CharInSet(FTokens[pIndex].Text[1], ['A'..'Z', 'a'..'z', '_', '&']) or (Ord(FTokens[pIndex].Text[1]) >= FIRST_NON_ASCII));
 end;
 
 { What the open parenthesis or bracket at pOpen makes of everything inside it: an argument list of a call that takes
