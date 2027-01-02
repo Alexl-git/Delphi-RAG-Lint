@@ -44,12 +44,14 @@ type
     [Test] procedure EqualMembers;
     /// <summary>An overridden method and a method of an interface are one with the first one.</summary>
     [Test] procedure VirtualMethods;
+    /// <summary>Five suspects of one file share a line with their number; four have one each.</summary>
+    [Test] procedure ManyInOneLine;
   end;
 
 implementation
 
 uses
-  System.IOUtils, System.SysUtils, DLT.WorkDir, DRagLint.Diagnostics.ParseCache, DRagLint.Report.Texts, DRagLint.Report.TextsCode, DRagLint.Report.TextsSuspect;
+  System.IOUtils, System.SysUtils, DLT.Engine, DLT.WorkDir, DRagLint.Diagnostics.ParseCache, DRagLint.Report.Texts, DRagLint.Report.TextsCode, DRagLint.Report.TextsSuspect;
 
 const
   WORD_IS = 'herbstwind';
@@ -171,7 +173,7 @@ end;
 procedure TDLV320PasswordsTest.Receivers;
 begin
   Assert.AreEqual('masked;', OnWay(BOX, PUT_IN + '  Conn.Params.Values[''Password''] := Settings.DbWord;'#10), 'Values');
-  Assert.AreEqual('masked;', OnWay(BOX, PUT_IN + '  Conn.Params.Add(''Password='' + Settings.DbWord);'#10), 'a pair');
+  Assert.AreEqual('masked;masked;', OnWay(BOX, PUT_IN + '  Conn.Params.Add(''Password='' + Settings.DbWord);'#10), 'a pair, masked too');
   Assert.AreEqual('masked;', OnWay(BOX, PUT_IN + '  Conn.SetPassword(Settings.DbWord);'#10), 'a setter');
   Assert.AreEqual('masked;', OnWay(BOX, PUT_IN + '  if edtPassword.Text = Settings.DbWord then Beep;'#10), 'compared');
   Assert.AreEqual('masked;', GivenTo(BOX, PUT_IN, 'Trim(Settings.DbWord)'), 'Trim(x)');
@@ -229,6 +231,31 @@ begin
     Format(TELLS, ['TMore', 'ShowMessage(pWhat)']) + Format(CALLS, ['ITeller'])]), 'an interface');
   Assert.AreEqual('The list=file or address;', Seen(['type TBase = class'#10 + Format(METHOD, ['']) + 'TMore = class'#10 + Format(METHOD, ['']) + 'implementation'#10 +
     Format(TELLS, ['TBase', 'OpenURL(pWhat)']) + Format(TELLS, ['TMore', 'ShowMessage(pWhat)']) + Format(CALLS, ['TBase'])]), 'control: two classes');
+end;
+
+procedure TDLV320PasswordsTest.ManyInOneLine;
+const
+  WORDS: array[0..4] of string = ('herbstwind', 'winterwald', 'sommertag', 'regenbogen', 'nebelbank');
+
+  function Answer(pCount: Integer): string;
+  begin
+    var Body: string:= '';
+    for var I: Integer:= 0 to pCount - 1 do
+      Body:= Body + Format('  List.Add(''%s'');'#10, [WORDS[I]]);
+    TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uA.pas'), 'unit uA;'#10'interface'#10'implementation'#10'procedure Go;'#10'var'#10'  List: TStringList;'#10'begin'#10 + Body +
+      '  Conn.Password := List[0];'#10'end;'#10'end.'#10);
+    Result:= TDLEngine.Run(['export-texts', '--root', FWork, '--output', TPath.Combine(FWork, 'texts.csv')], FWork).StdErr;
+  end;
+
+begin
+  var Four: string:= Answer(4);
+  Assert.Contains(Four, '4 text(s) of the table');
+  Assert.Contains(Four, 'uA.pas:11  re... (10 characters)', 'the last of four has its own line');
+  var Five: string:= Answer(5);
+  Assert.Contains(Five, '5 text(s) of the table', 'all are counted');
+  Assert.Contains(Five, 'uA.pas:8  5 texts of this file, the first is he... (10 characters)');
+  Assert.DoesNotContain(Five, 'uA.pas:9');
+  Assert.DoesNotContain(Five, WORDS[0], 'never in full');
 end;
 
 initialization

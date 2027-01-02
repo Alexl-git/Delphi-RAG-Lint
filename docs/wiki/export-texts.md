@@ -96,17 +96,21 @@ its value looks like a name.
 ## Passwords
 
 A password is written as `<masked>`, in every column: one in a connection or an address, one behind a word like *password*, and what the
-program gives to something with such a name. In the notes a text in quotes is `'...'`.
+program gives to something with such a name. The way is followed over variables, constants, parameters and results, and over the fields, properties and methods of a
+class or a record: `Settings.DbWord := 'herbstwind'` in one unit and `Conn.Password := Settings.DbWord` in another one. In the notes a text in quotes is `'...'`.
 
-A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked. When a word of the table can be one, the answer ends with a list:
+Where the way is not certain, the word is not masked but named: an object whose class the program does not know, an entry of a string list, the default value of a parameter,
+a resourcestring. The same goes for a password under a name that says nothing (`C_START = 'sommer2024'`). The answer then ends with a list:
 
 ```text
-export-texts: 2 text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:
+export-texts: 14 text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:
   uLogin.pas:41  so... (10 characters): a word and a number
   uMain.dfm:518  ma... (9 characters): a password many programs begin with
+  uSetup.pas:77  12 texts of this file, the first is he... (10 characters): it can come to something that holds a password
 ```
 
-The list shows the first two characters and the length, never the whole word. It knows passwords many programs begin with, a word and a number, digits or signs for
+The list shows the first two characters and the length, never the whole word. More than four words of one file that are there because of their way, or more than four entries
+of one list, share a line with their number. Of the words that only *can* come to a password, most are harmless: names of fields that go through the same string list. It knows passwords many programs begin with, a word and a number, digits or signs for
 letters, and letters, digits and signs mixed. Words that differ in their number only (`room101`, `room102`) count as names. It can name a harmless word, and it does not
 find a password that is a plain word or has several words: read the table before you give it to somebody.
 
@@ -116,8 +120,8 @@ find a password that is a plain word or has several words: read the table before
 - The items of a `TTreeView` or `TListView` are stored in binary. They are not in the table; each such list is named, and the exit code is 2.
 - A text put together with variables is one row with `{1}`, `{2}` for them; the note names them. What a loop builds, or a file or the database holds, is not there.
 - Code in a branch this build does not compile (`{$IFDEF}`) is not read.
-- Where a text of the code goes is followed by names. When two units have a constant, a variable or a routine of one name, the uses clauses say which one is meant; names of class members, and
-  names in units with an include file, can still be mixed. When the place is not clear, it counts as a text and the note says `place on the screen not known`.
+- Where a text of the code goes is followed by names. When two units have a constant, a variable or a routine of one name, the uses clauses say which one is meant; a class member is
+  followed in its class. Names in units with an include file, and members of an object whose class is not known, can still be mixed. When the place is not clear, it counts as a text and the note says `place on the screen not known`.
 
 See also: [import-texts](import-texts), [check-texts](check-texts), [form-check](form-check) (`--text-growth` shows which texts no longer fit when they get longer), [font-report](font-report),
 [Source code page](source-code-page).

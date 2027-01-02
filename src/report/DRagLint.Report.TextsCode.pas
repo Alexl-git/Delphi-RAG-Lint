@@ -821,6 +821,8 @@ begin
         Left:= Child;
       end;
   end
+  else if Left.NodeType = V210_DOT then
+    Read(Left.ChildByField(V210_F_LHS), TTextEnd.Unknown) { to write Box.Title is no use of it }
   else if Left.NodeType <> V210_IDENT then
     Read(Left, TTextEnd.Unknown);
   var Goal:= TargetEnd(Left);
@@ -1144,7 +1146,7 @@ begin
       FWays.AddLoose(Name, TTextEnd.Named(FLoose));
   end;
   if (Left.NodeType <> V210_IDENT) or not MatchText(Source(Member), ['Length', 'IsEmpty']) then { they say nothing about the text }
-    ReadLoose(Left, TTextEnd.Unknown, FIsSecret and not MatchStr(Left.NodeType, [V210_IDENT, V210_DOT]), FIsDoubt, nil);
+    ReadLoose(Left, TTextEnd.Unknown, FIsSecret and not MatchStr(Left.NodeType, [V210_IDENT, V210_DOT, N_SUBSCRIPT]), FIsDoubt, nil);
 end;
 
 { for var Word in WORDS do }
@@ -1242,6 +1244,12 @@ begin
     ReadType(pNode)
   else if Kind = 'declProp' then
     ReadProperty(pNode)
+  else if Kind = 'declField' then
+  begin
+    for var Child in V210Children(pNode) do
+      if Child.NodeType <> V210_IDENT then { to declare it is no use of it }
+        Read(Child, TTextEnd.Unknown);
+  end
   else if Kind = 'caseLabel' then
   begin
     for var Child in V210Children(pNode) do
@@ -1408,6 +1416,8 @@ begin
     TRegEx.IsMatch(Text, '(?i)^(n[/_]a|true|false|yes|no(ne)?|null|nil|nan|default|unknown|[\d.,:%+-]{1,4})$') then
     Exit;
   var IsGiven:= pFound.IsSecret or pWays.ComesTo(pFound.Goal, SECRET_REASON, MOST_STEPS);
+  if NamesSecret(Text) and EndsText('_' + Text, pFound.Row.Prop) then
+    Exit; { fn_RSA_private_encrypt = 'RSA_private_encrypt' }
   if IsGiven and (Text.Length <= MOST_LETTERS) then
     Result:= 'it is given to something that holds a password'
   else if CanBeSecret(Text) and not pFound.Joined and not ((pGoal.Kind = teHidden) and (pGoal.Why <> WHY_KEY) and (pGoal.Why <> WHY_COMPARED)) and (pFound.IsDoubt or pWays.CanComeToSecret(pFound.Goal) or pWays.CanComeToSecret(TTextEnd.Named(pFound.Loose))) then

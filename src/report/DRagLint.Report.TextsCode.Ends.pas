@@ -625,10 +625,16 @@ begin
   FLoose.Add(TPair<string, TTextEnd>.Create(pName, pEnd));
 end;
 
-{ From the passwords back to everything that can come there. }
+{ A local name, or one IsCertain knows. }
+function IsOneThing(const pName: string): Boolean;
+begin
+  Result:= pName.StartsWith('l:') or IsCertain([pName]);
+end;
+
+{ From the passwords back to everything that can come there. A name nobody can place is followed once: behind it lies half of the program. }
 procedure TTextWays.FollowDoubts(const pWhy: string);
 const
-  MOST_ROUNDS = 8; { a longer way goes through several things of one name }
+  MOST_ROUNDS = 8;
 begin
   for var Way in FWays do
     for var One in Way.Value do
@@ -636,11 +642,11 @@ begin
         FDoubts.AddOrSetValue(Way.Key, True);
   var Found:= TList<string>.Create;
   try
-    for var Round:= 1 to StrToIntDef(GetEnvironmentVariable('DLX'), MOST_ROUNDS) do
+    for var Round:= 1 to MOST_ROUNDS do
     begin
       Found.Clear;
       for var Way in FWays do
-        if not FDoubts.ContainsKey(Way.Key) then
+        if ((Round = 1) or IsOneThing(Way.Key)) and not FDoubts.ContainsKey(Way.Key) then
           for var One in Way.Value do
             if CanComeToSecret(One) then
             begin
@@ -648,7 +654,7 @@ begin
               Break;
             end;
       for var Loose in FLoose do
-        if not FDoubts.ContainsKey(Loose.Key) and CanComeToSecret(Loose.Value) then
+        if ((Round = 1) or IsOneThing(Loose.Key)) and not FDoubts.ContainsKey(Loose.Key) and CanComeToSecret(Loose.Value) then
           Found.Add(Loose.Key);
       if Found.Count = 0 then
         Break;

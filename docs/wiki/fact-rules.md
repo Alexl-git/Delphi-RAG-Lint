@@ -15,7 +15,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 | `io-in-frequent-ui-event` | warning | an event that runs very often reads or writes a file, a database or the network | `lint-all` |
 | `comment-names-missing-member` | hint | a comment writes `TFoo.Bar`, and `TFoo` has no `Bar` | `lint`, `lint-all` |
 
-The first two follow the calls of the project, and the message shows the way: `Load > ReadFile > TFile.ReadAllText (Names.pas:122)`.
+The first two follow the calls of the project, and the message shows the way: `Load > ReadFile > TFile.ReadAllText`, with the unit and the line of the last call in brackets.
 
 ## What counts as input or output
 

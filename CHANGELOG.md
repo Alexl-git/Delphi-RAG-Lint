@@ -3,6 +3,16 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Translation
+- **`export-texts` masks a password that goes through a class or a record.** `Settings.DbWord := 'herbstwind'` and elsewhere `Conn.Password := Settings.DbWord`: the word came to the table in
+  full. Fields, properties with a getter, methods, records, constant arrays and function results are followed now, also over several units.
+- **What is not certain is named at the end of the answer, never left out in silence**: an entry of a string list, an object whose class is not known, a default value, a resourcestring.
+  More than four such words of one file share a line.
+- **Equal member names of two classes are no longer mixed.** `One.Note` that a message shows and `Two.Note` that is a file name are told apart by the class.
+- A field whose only use is a message no longer counts as "place on the screen not known".
+
 ## v2.19.0 -- unreleased
 
 ### Translation
