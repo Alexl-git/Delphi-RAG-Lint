@@ -1132,7 +1132,7 @@ begin
   Writeln('                               --language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.');
   Writeln('                               A form lists only what its own .dfm or .fmx writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
   Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
-  Writeln('                               A word of the table that can be a password, by its look or because its way is not certain, is named at the end, with file and line, never in full.');
+  Writeln('                               A word of the table that can be a password, by its look or because its way is not certain, is listed at the end by file and line only.');
   Writeln('                               Not read: report files outside the form. A text in an $IFDEF branch of another build is marked: not in this build.');
   Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
   Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
@@ -3316,7 +3316,7 @@ begin
     Writeln('                               --language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.');
     Writeln('                               A form lists only what its own .dfm or .fmx writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
     Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
-    Writeln('                               A word of the table that can be a password, by its look or because its way is not certain, is named at the end, with file and line, never in full.');
+    Writeln('                               A word of the table that can be a password, by its look or because its way is not certain, is listed at the end by file and line only.');
     Writeln('                               Not read: report files outside the form. A text in an $IFDEF branch of another build is marked: not in this build.');
     Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
     Exit;

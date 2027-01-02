@@ -251,10 +251,11 @@ const
 begin
   var Four: string:= Answer(4);
   Assert.Contains(Four, '4 text(s) of the table');
-  Assert.Contains(Four, 'uA.pas:11  re... (10 characters)', 'the last of four has its own line');
+  Assert.Contains(Four, '  uA.pas:11  it ', 'the last of four has its own line');
   var Five: string:= Answer(5);
   Assert.Contains(Five, '5 text(s) of the table', 'all are counted');
-  Assert.Contains(Five, 'uA.pas:8  5 texts of this file, the first is he... (10 characters)');
+  Assert.Contains(Five, '  uA.pas:8  5 texts of this file, this is the first: it ');
+  Assert.DoesNotContain(Four + Five, 'characters');
   Assert.DoesNotContain(Five, 'uA.pas:9');
   Assert.DoesNotContain(Five, WORDS[0], 'never in full');
 end;

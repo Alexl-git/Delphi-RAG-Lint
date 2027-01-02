@@ -104,12 +104,12 @@ a resourcestring. The same goes for a password under a name that says nothing (`
 
 ```text
 export-texts: 14 text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:
-  uLogin.pas:41  so... (10 characters): a word and a number
-  uMain.dfm:518  ma... (9 characters): a password many programs begin with
-  uSetup.pas:77  12 texts of this file, the first is he... (10 characters): it can come to something that holds a password
+  uLogin.pas:41  it looks like a password
+  uMain.dfm:518  it looks like a password
+  uSetup.pas:77  12 texts of this file, this is the first: it can come to something that holds a password
 ```
 
-The list shows the first two characters and the length, never the whole word. More than four words of one file that are there because of their way, or more than four entries
+The list says where the word stands and nothing else of it: not how it begins, how long it is or what it is made of. In the table itself the word stands as it is. More than four words of one file that are there because of their way, or more than four entries
 of one list, share a line with their number. Of the words that only *can* come to a password, most are harmless: names of fields that go through the same string list. It knows passwords many programs begin with, a word and a number, digits or signs for
 letters, and letters, digits and signs mixed. Words that differ in their number only (`room101`, `room102`) count as names. It can name a harmless word, and it does not
 find a password that is a plain word or has several words: read the table before you give it to somebody.

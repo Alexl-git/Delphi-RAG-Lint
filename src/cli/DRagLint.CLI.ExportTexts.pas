@@ -194,7 +194,7 @@ begin
   Result:= Text.FilePath + '|' + pSuspect.Why + '|' + Result;
 end;
 
-{ A password under a name that says nothing stands in the table: the end of the answer says where, and never what. }
+{ A password under a name that says nothing stands in the table: the end of the answer says where, and nothing of the text. }
 procedure WriteSuspects(const pRun: TTextRun; const pArgs: TExportTextsArgs);
 const
   MOST_LINES = 4; { of one group }
@@ -221,13 +221,13 @@ begin
         Continue; { the first one spoke for it }
       var Text:= pRun.Texts.Items[One.Index];
       var Place:= ExtractRelativePath(IncludeTrailingPathDelimiter(pRun.BaseDir), Text.FilePath) + (if Text.Line = 0 then '' else ':' + Text.Line.ToString);
-      var Hint:= One.Hint;
+      var Many:= '';
       if Count > MOST_LINES then
       begin
-        Hint:= Format('%d texts%s, the first is %s', [Count, if Text.Prop.EndsWith('[]') then ' of ' + Text.Prop else ' of this file', One.Hint]);
+        Many:= Format('%d texts of %s, this is the first: ', [Count, if Text.Prop.EndsWith('[]') then Text.Prop else 'this file']);
         Groups[GroupOf(pRun, One)]:= 0;
       end;
-      Lines:= Lines + [Format('  %s  %s: %s', [Place, Hint, One.Why])];
+      Lines:= Lines + [Format('  %s  %s%s', [Place, Many, One.Why])];
     end;
   finally
     Groups.Free;

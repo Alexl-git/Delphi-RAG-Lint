@@ -13,9 +13,7 @@ type
   TSuspect = record
     /// <summary>Its index in the texts.</summary>
     Index: Integer;
-    /// <summary>Its first two characters and its length, never the text.</summary>
-    Hint: string;
-    /// <summary>What it looks like, a few words.</summary>
+    /// <summary>Why it is one. Says nothing of the text: not how it begins, how long it is or what it is made of.</summary>
     Why: string;
   end;
 
@@ -72,7 +70,7 @@ type
   public
     constructor Create(const pTexts: TArray<TUserText>);
     destructor Destroy; override;
-    function WhyOf(const pText: TUserText): string;
+    function LooksLikeOne(const pText: TUserText): Boolean;
   end;
 
 constructor TSuspectFinder.Create(const pTexts: TArray<TUserText>);
@@ -149,46 +147,35 @@ begin
   Result:= HasDigit and HasSmall and (Letters >= FEWEST_LETTERS) and (pWord.IndexOfAny(['!', '@', '#', '$', '^', '~', '*', '?']) >= 0) and not FNameWithSign.IsMatch(pWord);
 end;
 
-function TSuspectFinder.WhyOf(const pText: TUserText): string;
+{ A password many programs begin with, a word and a number, digits or signs for letters, letters with digits and signs. Which of them stays here:
+  it would tell a reader of the answer what to try. }
+function TSuspectFinder.LooksLikeOne(const pText: TUserText): Boolean;
 begin
-  Result:= '';
+  Result:= False;
   var Word:= pText.Text.Trim;
-  if (pText.Doubt <> '') and (Word <> MASKED_VALUE) then
-    Exit(pText.Doubt);
   if (Word.Length < SHORTEST) or (Word.Length > LONGEST) or (Word = MASKED_VALUE) or MatchStr(pText.NoText, ['font', 'GUID', 'file or address', 'no letters', 'SQL']) then
     Exit;
   for var Ch in Word do
     if CharInSet(Ch, NO_PASSWORD_SIGNS) then
       Exit;
-  if FDefaults.IsMatch(Word) then
-    Result:= 'a password many programs begin with'
-  else if HasLettersReplaced(Word) then
-    Result:= 'a word with digits or signs for letters'
-  else if IsWordAndNumber(Word, ChangeFileExt(ExtractFileName(pText.FilePath), '')) then
-    Result:= 'a word and a number'
-  else if HasSignAndNumber(Word) then
-    Result:= 'letters, digits and signs'
-  else if FMixed.IsMatch(Word) then
-    Result:= 'letters and digits mixed';
+  Result:= FDefaults.IsMatch(Word) or HasLettersReplaced(Word) or HasSignAndNumber(Word) or FMixed.IsMatch(Word) or
+    IsWordAndNumber(Word, ChangeFileExt(ExtractFileName(pText.FilePath), ''));
 end;
 
 function SuspiciousTexts(const pTexts: TArray<TUserText>): TArray<TSuspect>;
-const
-  SHOWN_CHARACTERS = 2;
 begin
   Result:= nil;
   var Finder:= TSuspectFinder.Create(pTexts);
   try
     for var I:= 0 to High(pTexts) do
     begin
-      var Why:= Finder.WhyOf(pTexts[I]);
-      if Why = '' then
-        Continue;
       var One: TSuspect;
       One.Index:= I;
-      One.Why:= Why;
-      One.Hint:= Format('%s... (%d characters)', [pTexts[I].Text.Trim.Substring(0, SHOWN_CHARACTERS), pTexts[I].Text.Trim.Length]);
-      Result:= Result + [One];
+      One.Why:= if pTexts[I].Text.Trim = MASKED_VALUE then '' else pTexts[I].Doubt;
+      if (One.Why = '') and Finder.LooksLikeOne(pTexts[I]) then
+        One.Why:= 'it looks like a password';
+      if One.Why <> '' then
+        Result:= Result + [One];
     end;
   finally
     Finder.Free;

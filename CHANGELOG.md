@@ -14,6 +14,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **A translation stays after a rename, also of a text that stands at many places.** `Cancel` on a renamed form, in a renamed class or routine keeps its translation; so far it was only offered.
   A table exported before the rename still fits.
 - **The items of `TTreeView` and `TListView` are in the table**, for all versions of Delphi. So far the list was only named, and the exit code was 2.
+- **The list of texts that can be a password says the place only.** 2.19.0 also showed the first two characters, the length and what the word is made of. Now it is file, line and
+  *it looks like a password* or the way it can take. The rows of the table are as before.
 - **FireMonkey forms (`.fmx`) are read**, also the ones for one device (`uMain.iPhone.fmx`).
 - **Texts in `{$IFDEF}` branches of other builds are in the table**, marked `not in this build`. Their translations no longer count as gone.
 - **`form-check --language de` shows the forms with their translations** and which captions no longer fit.
