@@ -1774,7 +1774,8 @@ end;
   Properties with itself. }
 function TRefTypeScan.IsSenderOfForm(const ANode: TTSNode; const AOperand: string; const ATarget: TTypeFacts): Boolean;
 const
-  CX_EDITOR = 'tcxcustomedit';
+  CX_EDITOR   = 'tcxcustomedit';
+  EDITOR_PART = 'Properties.';
 var
   OwnClass: string;
   FormId  : Int64;
@@ -1808,8 +1809,9 @@ begin
     var IsOwnForm: Boolean:= SameText(One.Form, OwnClass);
     if IsOwnForm and (One.FileId <> FormId) or not IsOwnForm and not FactsOfName(One.Form).MayHaveAncestor(OwnClass.ToLower) then Continue;
     var Sender: TTypeFacts:= FactsOfName(One.Sender);
-    var IsOwnEvent: Boolean:= TRegEx.IsMatch(One.Event, '^\w+$')
-      or TRegEx.IsMatch(One.Event, '^Properties\.On\w+$', [roIgnoreCase]) and Sender.HasAncestor(CX_EDITOR);
+    var PartEnd: Integer:= LastDelimiter('.[', One.Event);
+    var IsOwnEvent: Boolean:= (PartEnd = 0)
+      or (PartEnd = Length(EDITOR_PART)) and StartsText(EDITOR_PART, One.Event) and Sender.HasAncestor(CX_EDITOR);
     if not IsOwnEvent or not Sender.HasAncestor(ATarget.Name.ToLower) then Exit(False);
     Result:= True;
   end;
