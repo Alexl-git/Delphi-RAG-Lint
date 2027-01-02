@@ -81,7 +81,9 @@ type
 /// binary flag), an x'NN' DEFAULT is kept as written (SEEDFBBINARY25).
 /// FIELD_LENGTH is the byte length: VARCHAR(n) CHARACTER SET UTF8 is 4n, any other charset n; CHAR_LENGTH is always n.
 /// Text without a character set has the DEFAULT CHARACTER SET that a CREATE DATABASE or ALTER DATABASE before it states, else
-/// '' (unknown); NCHAR is ISO8859_1. DECIMAL up to 9 digits is an INTEGER, only NUMERIC up to 4 digits is a SMALLINT (2.15). A column of a domain declared later in the files takes
+/// '' (unknown); NCHAR is ISO8859_1. FLOAT(25) and more digits is a DOUBLE PRECISION; BLOB(80, 1) has sub type 1 (2.20). Each
+/// clause of an ALTER TABLE counts for itself: an ADD is read, any other is listed as unknown (2.20). RECREATE TABLE replaces the
+/// table an earlier statement declared. DECIMAL up to 9 digits is an INTEGER, only NUMERIC up to 4 digits is a SMALLINT (2.15). A column of a domain declared later in the files takes
 /// that domain's type at the end of the read (with its precision, charset and collation; its default stays the
 /// effective DefaultSource, never OwnDefaultSource). Schema 8: FactsVersion is 8; an identity or sequence without
 /// START WITH / INCREMENT BY gets Firebird 4's 1 / 1; a COLLATE naming the charset's default collation reads as '';
@@ -157,10 +159,12 @@ const
   PREC_INT64 = 18;
   PREC_DEFAULT = 9;
   DEC16_DIGITS = 16;
+  FLOAT_DIGITS = 24;              { binary digits; FLOAT(25) .. FLOAT(53) is a DOUBLE PRECISION }
   UTF8_BYTES = 4;
   NATIONAL_CHARSET = 'ISO8859_1'; { of NCHAR }
   UNKNOWN_TEXT_MAX = 60;
   DEFAULT_PREFIX = 'DEFAULT ';
+  AUTO_NAME_PREFIX = 'INTEG_';    { of a constraint the script does not name }
   { Firebird 4: an identity or sequence without START WITH / INCREMENT BY starts at 1 and steps by 1 }
   IDENTITY_DEFAULT_START = 1;
   IDENTITY_DEFAULT_INCREMENT = 1;
@@ -168,6 +172,7 @@ const
   GENERATED_EXPR_OFFSET = 3;      { GENERATED ALWAYS AS <(expr)> }
   ON_COMMIT_KIND_OFFSET = 3;      { <)> ON COMMIT <PRESERVE | DELETE> ROWS }
   STMT_ARG_TOKEN = 3;             { ALTER SEQUENCE / INDEX name <arg>; COMMENT ON kind <name> }
+  RECREATE_TEMPORARY_NAME = 4;    { RECREATE GLOBAL TEMPORARY TABLE <name> }
   CHARSET_NAME_OFFSET = 3;        { DEFAULT CHARACTER SET <name> }
   INDEX_KEY_OFFSET = 3;           { <name> ON table <key> }
   { the terminator isql scripts switch to around PSQL bodies (SET TERM ^ ;) }
@@ -275,6 +280,10 @@ type
     procedure ParseColumn(const pTable: string; pFrom, pTo, pLine: Integer);
     procedure ParseTableConstraint(const pTable: string; pFrom, pTo, pLine: Integer);
     procedure ParseAlterTable(pLine: Integer);
+    procedure ParseAddClause(const pTable: string; pFrom, pTo, pLine: Integer);
+    procedure ForgetTable(const pTable: string);
+    procedure ReadFloat(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+    procedure ReadBlobHead(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
     procedure AddKey(const pTable, pName, pKind: string; const pCols: TArray<string>);
     procedure AddForeignKey(const pTable, pName: string; const pCols: TArray<string>; pRefIdx, pEnd: Integer;
       pLine: Integer);
@@ -613,6 +622,31 @@ begin
   Inc(pIdx, TIME_ZONE_WORDS);
 end;
 
+{ FLOAT [(binary digits)] }
+procedure TDdlParser.ReadFloat(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+begin
+  pSpec.FieldType := FB_FLOAT;
+  if not IsSym(pIdx, '(') then
+    Exit;
+  var VAt: Integer := pIdx + 1;
+  if IntAt(VAt) > FLOAT_DIGITS then
+    pSpec.FieldType := FB_DOUBLE;
+  pIdx := AfterClose(pIdx, pLine);
+end;
+
+{ BLOB ( [segment size] [, sub type] ) }
+procedure TDdlParser.ReadBlobHead(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+begin
+  var VEnd: Integer := AfterClose(pIdx, pLine);
+  for var VAt: Integer := pIdx to VEnd - 1 do
+    if IsSym(VAt, ',') then
+    begin
+      var VNumber: Integer := VAt + 1;
+      pSpec.SubType := IntAt(VNumber);
+    end;
+  pIdx := VEnd;
+end;
+
 procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@f7bb, cognitive-complexity@9a9b -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order ; REVIEWED 2026-12-24 ORMTZDDL26: the WITH [OUT] TIME ZONE clause moved to ReadZoneClause (3 more branches there, not here); rehashed after the call replaced the inline skip
 var
   VWord: string;
@@ -648,11 +682,13 @@ begin
     Exit;
   end;
   Inc(pIdx);
-  if (VWord = 'VARCHAR') or ((VWord = 'CHARACTER') or (VWord = 'CHAR')) and IsWord(pIdx, 'VARYING') then
+  if (VWord = 'VARCHAR') or ((VWord = 'CHARACTER') or (VWord = 'CHAR') or (VWord = 'NCHAR')) and IsWord(pIdx, 'VARYING') then
   begin
     if IsWord(pIdx, 'VARYING') then
       Inc(pIdx);
     ReadLen(FB_VARCHAR);
+    if VWord = 'NCHAR' then
+      pSpec.Charset := NATIONAL_CHARSET;
   end
   else if (VWord = 'VARBINARY') or (VWord = 'BINARY') and IsWord(pIdx, 'VARYING') then
   begin
@@ -692,9 +728,11 @@ begin
     pSpec.FieldType := FB_INT64
   else if VWord = 'INT128' then
     pSpec.FieldType := FB_INT128
-  else if (VWord = 'FLOAT') or (VWord = 'REAL') then
+  else if VWord = 'FLOAT' then
+    ReadFloat(pIdx, pSpec, pLine)
+  else if VWord = 'REAL' then
     pSpec.FieldType := FB_FLOAT
-  else if (VWord = 'DOUBLE') and IsWord(pIdx, 'PRECISION') then
+  else if (VWord = 'DOUBLE') and IsWord(pIdx, 'PRECISION') or (VWord = 'LONG') and IsWord(pIdx, 'FLOAT') then
   begin
     Inc(pIdx);
     pSpec.FieldType := FB_DOUBLE;
@@ -749,8 +787,12 @@ begin
           pSpec.SubType := 1
         else if IsWord(pIdx, 'BINARY') then
           pSpec.SubType := 0
-        else if (pIdx < Length(FToks)) and (FToks[pIdx].Kind = tkNumber) then
-          pSpec.SubType := StrToIntDef(FToks[pIdx].Value, 0);
+        else
+        begin
+          { a type of the project is a negative number }
+          pSpec.SubType := IntAt(pIdx);
+          Dec(pIdx);
+        end;
         Inc(pIdx);
       end
       else if IsWord(pIdx, 'SEGMENT') then
@@ -760,7 +802,7 @@ begin
           Inc(pIdx);
       end
       else if IsSym(pIdx, '(') then
-        pIdx := MatchClose(pIdx) + 1
+        ReadBlobHead(pIdx, pSpec, pLine)
       else
         Break;
   end
@@ -789,7 +831,7 @@ var
 begin
   if pExplicit <> '' then
     Exit(pExplicit);
-  VKey := 'INTEG_' + pTable + '_' + pKind;
+  VKey := AUTO_NAME_PREFIX + pTable + '_' + pKind;
   FAutoNames.TryGetValue(VKey, VNo);
   Inc(VNo);
   FAutoNames.AddOrSetValue(VKey, VNo);
@@ -1236,31 +1278,76 @@ begin
   FDomains.Add(VItem);
 end;
 
+{ the column or constraint behind an ADD }
+procedure TDdlParser.ParseAddClause(const pTable: string; pFrom, pTo, pLine: Integer);
+begin
+  if IsWord(pFrom, 'COLUMN') then
+    Inc(pFrom);
+  if pFrom >= pTo then
+    Fail(pLine, 'ALTER TABLE ' + pTable + ' ADD names nothing');
+  if IsWord(pFrom, 'CONSTRAINT') or IsWord(pFrom, 'PRIMARY') or IsWord(pFrom, 'UNIQUE') or IsWord(pFrom, 'FOREIGN')
+    or IsWord(pFrom, 'CHECK') then
+    ParseTableConstraint(pTable, pFrom, pTo, pLine)
+  else
+    ParseColumn(pTable, pFrom, pTo, pLine);
+end;
+
+{ ALTER TABLE name clause [, clause ...]: every ADD is read, any other clause is listed as unknown }
 procedure TDdlParser.ParseAlterTable(pLine: Integer);
 var
-  VUnknown: TFbDdlUnknown;
   VTable: string;
-  VIdx: Integer;
+  VIdx, VFrom, VDepth: Integer;
+
+  procedure Clause(pTo: Integer);
+  begin
+    if IsWord(VFrom, 'ADD') then
+      ParseAddClause(VTable, VFrom + 1, pTo, pLine)
+    else if (VFrom = STMT_ARG_TOKEN) and (pTo = Length(FToks)) then
+      AddUnknown(FFile, pLine, FChunk)
+    else
+      AddUnknown(FFile, pLine, 'ALTER TABLE ' + VTable + ' ' + SpanText(VFrom, pTo));
+    VFrom := pTo + 1;
+  end;
+
 begin
   VTable := NameAt(2);
-  VIdx := 3;  // dl:ok magic-literal@4848 -- REVIEWED 2026-11-22 FR-SCHEMA: column width / type code of a schema table definition, named by the column beside it
-  if (VTable = '') or not IsWord(VIdx, 'ADD') then
+  if VTable = '' then
   begin
-    VUnknown := Default(TFbDdlUnknown);
-    VUnknown.FileName := FFile;
-    VUnknown.Line := pLine;
-    VUnknown.Text := LeftStr(Trim(FChunk), UNKNOWN_TEXT_MAX);
-    FUnknown.Add(VUnknown);
+    AddUnknown(FFile, pLine, FChunk);
     Exit;
   end;
-  Inc(VIdx);
-  if IsWord(VIdx, 'COLUMN') then
-    Inc(VIdx);
-  if IsWord(VIdx, 'CONSTRAINT') or IsWord(VIdx, 'PRIMARY') or IsWord(VIdx, 'UNIQUE') or IsWord(VIdx, 'FOREIGN')
-    or IsWord(VIdx, 'CHECK') then
-    ParseTableConstraint(VTable, VIdx, Length(FToks), pLine)
-  else
-    ParseColumn(VTable, VIdx, Length(FToks), pLine);
+  VFrom := STMT_ARG_TOKEN;
+  VDepth := 0;
+  for VIdx := STMT_ARG_TOKEN to High(FToks) do
+    if IsSym(VIdx, '(') then
+      Inc(VDepth)
+    else if IsSym(VIdx, ')') then
+      Dec(VDepth)
+    else if (VDepth = 0) and IsSym(VIdx, ',') then
+      Clause(VIdx);
+  Clause(Length(FToks));
+end;
+
+{ RECREATE TABLE: what earlier statements said of the table is gone }
+procedure TDdlParser.ForgetTable(const pTable: string);
+var
+  VIdx: Integer;
+begin
+  for VIdx := FTables.Count - 1 downto 0 do
+    if FTables[VIdx].Name = pTable then
+      FTables.Delete(VIdx);
+  for VIdx := FColumns.Count - 1 downto 0 do
+    if FColumns[VIdx].TableName = pTable then
+      FColumns.Delete(VIdx);
+  for VIdx := FConstraints.Count - 1 downto 0 do
+    if FConstraints[VIdx].TableName = pTable then
+      FConstraints.Delete(VIdx);
+  for VIdx := FIndices.Count - 1 downto 0 do
+    if FIndices[VIdx].TableName = pTable then
+      FIndices.Delete(VIdx);
+  FNextPos.Remove(pTable);
+  for var VKind: string in ['PK', 'UNIQUE', 'FK', 'CHECK'] do
+    FAutoNames.Remove(AUTO_NAME_PREFIX + pTable + '_' + VKind);
 end;
 
 { CREATE SEQUENCE / GENERATOR name [START WITH n] [INCREMENT [BY] m] }
@@ -1650,6 +1737,14 @@ begin
       ParseCreateIndex(VIdx + 1, VUnique, VDescending);
       Exit;
     end;
+  end
+  else if IsWord(0, 'RECREATE') and (IsWord(1, 'TABLE') or IsWord(1, 'GLOBAL')) then
+  begin
+    VTemporary := IsWord(1, 'GLOBAL');
+    VIdx := if VTemporary then RECREATE_TEMPORARY_NAME else 2;
+    ForgetTable(NameAt(VIdx));
+    ParseCreateTable(VIdx, FToks[0].Line, VTemporary);
+    Exit;
   end
   else if IsWord(0, 'ALTER') and IsWord(1, 'TABLE') then
   begin
