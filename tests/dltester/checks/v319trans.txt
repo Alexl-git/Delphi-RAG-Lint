@@ -55,4 +55,5 @@ TDLV319SuspectsTest.NeverInFull
 	.Type
 	.Word
 TDLV319SuspectsTest.OnlyWhatTheTableShows
+TDLV319SuspectsTest.PlaceOnly
 TDLV319SuspectsTest.Series

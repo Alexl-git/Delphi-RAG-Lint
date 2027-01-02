@@ -121,6 +121,27 @@ your version and the new one. What stays stable: "Stability" in README.md.
   for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
   Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
   unit, and `find-unit --apply` finds the project of a path with forward slashes.
+## v2.20.0 -- unreleased
+
+### Translation
+- **`export-texts` masks a password that goes through a class or a record.** `Settings.DbWord := 'herbstwind'` and elsewhere `Conn.Password := Settings.DbWord`: the word came to the table in
+  full. Fields, properties with a getter, methods, records, constant arrays and function results are followed now, also over several units.
+- **What is not certain is named at the end of the answer, never left out in silence**: an entry of a string list, an object whose class is not known, a default value, a resourcestring.
+  More than four such words of one file share a line.
+- **Equal member names of two classes are no longer mixed.** `One.Note` that a message shows and `Two.Note` that is a file name are told apart by the class.
+- **A translation stays after a rename, also of a text that stands at many places.** `Cancel` on a renamed form, in a renamed class or routine keeps its translation; so far it was only offered.
+  A table exported before the rename still fits.
+- **The items of `TTreeView` and `TListView` are in the table**, for all versions of Delphi. So far the list was only named, and the exit code was 2.
+- **`export-texts` and `check-texts` take longer where a project has many `{$IFDEF}` branches.** JVCL, the worst case we measured (almost every unit has one): about 66 s instead of 30 s
+  in 2.19.0, both engines in turn on a PC with 45 to 70 % load. Most of it is the second reading of the units (638 more versions); following a password over members costs about a fifth more.
+- **The list of texts that can be a password says the place only.** 2.19.0 also showed the first two characters, the length and what the word is made of. Now it is file, line and
+  *it looks like a password* or the way it can take. The rows of the table are as before.
+- **FireMonkey forms (`.fmx`) are read**, also the ones for one device (`uMain.iPhone.fmx`).
+- **Texts in `{$IFDEF}` branches of other builds are in the table**, marked `not in this build`. Their translations no longer count as gone.
+- **`form-check --language de` shows the forms with their translations** and which captions no longer fit.
+- A field whose only use is a message no longer counts as "place on the screen not known".
+
+## v2.19.0 -- unreleased
 
 ### Translation
 - **`export-texts` lists texts that can be a password at the end of its answer.** A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked in the table. Such a

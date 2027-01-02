@@ -108,7 +108,7 @@
     "version": "2.4.0"
   },
   "features/check-texts.md": {
-    "hash": "df72a9502413ba768c12c71b9b8c6c96a4c14cd1cf228b942256cdc37ee7db9c",
+    "hash": "606992722ad70193fd2a024a8046ec8c2b0940c2062b0a0a5267e1d393f9e735",
     "version": "2.18.0"
   },
   "features/circular-dependency-report.md": {
@@ -512,7 +512,7 @@
     "version": "2.18.0"
   },
   "features/export-texts.md": {
-    "hash": "ab344d8255774cc86fca003b476c2c7047bf3c6c89f071de8028909d366c3751",
+    "hash": "6b77a8a22006ec78a24d76f0d41e40fa85719e097386c2c6c124549863f8a434",
     "version": "2.18.0"
   },
   "features/export-to-obsidian.md": {
@@ -628,8 +628,8 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "023e6ff0a1881e0fba3e1062cea598d6263d3262a3f9e477d86944cee87791be",
-    "version": "2.16.0"
+    "hash": "a27736841d98fc8f0239610bafb0a7eff9fc98e24b672412cb90b95d1d2d1ae1",
+    "version": "2.18.0"
   },
   "features/form-colours.md": {
     "hash": "a196bcd8defc0a77af3a1100b8a739dc170fc30a0a03f934e2aef7a7a94372b7",
@@ -760,7 +760,7 @@
     "version": "2.4.0"
   },
   "features/import-texts.md": {
-    "hash": "cedbbf8710927f4e12b47d3291ac7c5ce607170133d2af1ae9c07fad22232d99",
+    "hash": "3e0f891a04c591bc767f729138d3f4f5f41a22a4c4e16a692211a0ef2a22e479",
     "version": "2.18.0"
   },
   "features/inc-indexing.md": {
@@ -2008,8 +2008,8 @@
     "version": "2.14.0"
   },
   "features/v290-fact-rules.md": {
-    "hash": "b2792a711a554cc4669be018c3adae1bac927c2e721cf9fb8b5b05c555b4be8d",
-    "version": "2.14.0"
+    "hash": "0dbf46425d841c3abf6b44017d0c397a163d8344bd80e17d0500141db36701fc",
+    "version": "2.18.0"
   },
   "features/v290-lint-all-jobs.md": {
     "hash": "a954c65d9b682b8b352e28195522cda3195e1b873d6a8bcaba9cc064ce5f40c9",

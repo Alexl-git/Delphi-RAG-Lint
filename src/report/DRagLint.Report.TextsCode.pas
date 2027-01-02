@@ -11,7 +11,8 @@ uses
 
 /// <summary>The texts written in the code: resourcestring, const, literal.</summary>
 /// <returns>A source for the .pas, .dpr, .dpk and .inc files of the input.</returns>
-/// <remarks>Reads through TAstParseCache: with its preprocessor on, only the branches this build compiles; it releases the trees it does not
+/// <remarks>Reads through TAstParseCache. With its preprocessor on, a text in a branch this build does not compile is marked as no text, and it
+/// comes after the others of its unit; it releases the trees it does not
 /// need any more. Not thread-safe. A text put together with variables is one row with {1}, {2} for them; the note names them.</remarks>
 function CodeTextSource: ITextSource;
 
@@ -27,8 +28,11 @@ uses
   DRagLint.Core.NameRegEx,
   TreeSitter,
   DRagLint.Diagnostics.ParseCache,
+  DRagLint.LSP.SyntaxTree,
+  DRagLint.Report.TextsBranches,
   DRagLint.V154.SqlText,
   DRagLint.V210.Ast,
+  DRagLint.Report.TextsCode.Classes,
   DRagLint.Report.TextsCode.Ends,
   DRagLint.Report.TextsCode.Owners,
   DRagLint.Report.TextsSecret;
@@ -47,9 +51,12 @@ const
   N_ELSE = 'kElse';
   N_THEN = 'kThen';
   F_ARGS = 'args';
+  F_TYPE = 'type';
+  OF_SELF = 'self';
   RESULT_NAME = 'result';
   EMPTY_TEXT = '''''';
   NO_ITEM = 0;
+  OTHER_BUILD = 'not in this build';
 
 type
   { One text at its place. }
@@ -60,7 +67,10 @@ type
     Joined: Boolean;
     InTest: Boolean;
     IsSecret: Boolean; { it is given to something that holds a password }
+    IsDoubt: Boolean; { it stands where a password can stand }
+    Loose: TArray<string>; { the lists it is put into }
     Parts: TArray<string>; { the names it is joined with }
+    IsOther: Boolean; { this build does not compile it }
     EndsSentence: Boolean; { it goes on with a sentence that stands in a constant }
     StartByte: Cardinal;
   end;
@@ -71,7 +81,8 @@ type
     Name: string; { qualified, as written }
     Routine: string; { lower case; '' = no routine }
     Prefix: string; { of its locals in TTextWays }
-    Locals: TDictionary<string, Boolean>;
+    ClassName: string; { the class a name without a dot can belong to; '' = none }
+    Locals: TDictionary<string, string>; { a name, and its type as a path of PlaceName }
     constructor Create(pOwner: TScope);
     destructor Destroy; override;
   end;
@@ -101,23 +112,30 @@ type
     FTexts: TList<TFoundText>;
     FWays: TTextWays;
     FNames: TTextNames;
-    FFile: TFileNames;
     FScope: TScope;
     FRoutines: Integer;
     FInTest: Boolean;
     FIsSecret: Boolean; { what is read now is given to something that holds a password }
+    FIsDoubt: Boolean; { what is read now stands where a password can stand }
+    FLoose: TArray<string>; { what is read now is put into these lists }
+    FWiths: Integer; { how many `with` stand around the place }
+    FValueType: string; { the type of the constant that is read, as a path of PlaceName }
     FDefaults: TDictionary<string, Boolean>; { default values of parameters are written twice }
     function Source(const pNode: TTSNode): string;
     function UnitNames(const pName: string): TArray<string>;
     function NamesOf(const pName: string): TArray<string>;
-    function MemberNames(const pBefore, pName: string): TArray<string>;
+    function Around: string;
+    function TypeOfNode(const pNode: TTSNode): string;
+    function LocalType(const pName: string; out pType: string): Boolean;
+    function PathOf(const pNode: TTSNode): string;
     procedure NoteFile(const pRoot: TTSNode);
-    procedure NoteNames(const pNode: TTSNode; pPlace: TNamePlace);
-    procedure NoteRoutine(const pHead: TTSNode; pPlace: TNamePlace);
+    procedure NoteNames(const pNode: TTSNode; pPlace: TNamePlace; const pClass: TTextClass; pIsLinked: Boolean);
+    procedure NoteRoutine(const pHead: TTSNode; pPlace: TNamePlace; const pClass: TTextClass; pIsLinked: Boolean);
+    procedure NoteType(const pNode: TTSNode);
     function TargetEnd(const pNode: TTSNode): TTextEnd;
     procedure Enter(const pName: string);
     procedure Leave;
-    procedure Declare(const pName: string);
+    procedure Declare(const pName, pType: string);
     procedure Emit(const pJoin: TJoin; const pGoal: TTextEnd; pKind: TTextKind; const pOwner, pProp: string; pItem: Integer);
     procedure Piece(const pNode: TTSNode; var pJoin: TJoin);
     procedure Variable(const pNode: TTSNode; var pJoin: TJoin);
@@ -127,11 +145,16 @@ type
     procedure ReadName(const pName: string; const pGoal: TTextEnd);
     procedure ReadNames(const pNames: TArray<string>; const pGoal: TTextEnd);
     procedure ReadSecret(const pNode: TTSNode; const pGoal: TTextEnd; pIsSecret: Boolean);
+    function NamesOfList(const pNode: TTSNode): TArray<string>;
     procedure ReadCall(const pNode: TTSNode; const pGoal: TTextEnd);
     procedure ReadBinary(const pNode: TTSNode; const pGoal: TTextEnd);
     procedure ReadIf(const pNode: TTSNode; const pGoal: TTextEnd);
     procedure ReadAssignment(const pNode: TTSNode);
     procedure ReadConst(const pNode: TTSNode; pKind: TTextKind);
+    procedure ReadDot(const pNode: TTSNode; const pGoal: TTextEnd);
+    procedure ReadForIn(const pNode: TTSNode);
+    procedure ReadWith(const pNode: TTSNode);
+    procedure ReadLoose(const pNode: TTSNode; const pGoal: TTextEnd; pIsSecret, pIsDoubt: Boolean; const pLoose: TArray<string>);
     procedure ReadValue(const pNode: TTSNode; const pGoal: TTextEnd; pKind: TTextKind; const pOwner: string; pItem: Integer);
     procedure ReadConsts(const pNode: TTSNode);
     procedure ReadVar(const pNode: TTSNode);
@@ -142,16 +165,18 @@ type
     procedure Read(const pNode: TTSNode; const pGoal: TTextEnd);
     function NameOfHead(const pNode: TTSNode): string;
     function PlainName(const pNode: TTSNode): string;
-    procedure DeclareParameter(const pName: string; pPosition: Integer; pComesBack: Boolean);
+    procedure DeclareParameter(const pName, pType: string; pPosition: Integer; pComesBack: Boolean);
     procedure ReadDefault(const pNode: TTSNode; const pName: string; pPosition: Integer);
   public
-    constructor Create(const pPath: string; pNumber: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+    { pVersion: 0 = as this build compiles it, else the version of OtherBranches }
+    constructor Create(const pPath: string; pNumber, pVersion: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
     destructor Destroy; override;
-    procedure Run;
+    procedure Run(const pSrc: TBytes; const pRoot: TTSNode);
   end;
 
   TCodeTextSource = class(TInterfacedObject, ITextSource)
   strict private
+    procedure ReadFile(const pPath: string; pNumber: Integer; const pFound: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
     procedure Finish(var pFound: TFoundText; pWays: TTextWays);
   public
     procedure Collect(const pInput: TTextInput; const pTexts: TTextList);
@@ -168,7 +193,9 @@ constructor TScope.Create(pOwner: TScope);
 begin
   inherited Create;
   Owner:= pOwner;
-  Locals:= TDictionary<string, Boolean>.Create;
+  Locals:= TDictionary<string, string>.Create;
+  if Assigned(pOwner) then
+    ClassName:= pOwner.ClassName;
 end;
 
 destructor TScope.Destroy;
@@ -179,9 +206,12 @@ end;
 
 { ---------- TCodeFile ---------- }
 
-constructor TCodeFile.Create(const pPath: string; pNumber: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+constructor TCodeFile.Create(const pPath: string; pNumber, pVersion: Integer; pTexts: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+const
+  MOST_ROUTINES = 1_000_000; { the locals of two versions are not the same ones }
 begin
   inherited Create;
+  FRoutines:= pVersion * MOST_ROUTINES;
   FPath:= pPath;
   FUnit:= ChangeFileExt(ExtractFileName(pPath), '');
   FNumber:= pNumber;
@@ -214,9 +244,9 @@ begin
   Scope.Free;
 end;
 
-procedure TCodeFile.Declare(const pName: string);
+procedure TCodeFile.Declare(const pName, pType: string);
 begin
-  FScope.Locals.AddOrSetValue(LowerCase(pName), True);
+  FScope.Locals.AddOrSetValue(LowerCase(pName), pType);
 end;
 
 function TCodeFile.Source(const pNode: TTSNode): string;
@@ -224,63 +254,176 @@ begin
   Result:= if pNode.IsNull then '' else TEncoding.UTF8.GetString(FSrc, pNode.StartByte, pNode.EndByte - pNode.StartByte);
 end;
 
-{ A name of the unit, and the same name where other units have or use it, unless many classes have it. }
+{ The class for PlaceName. }
+function TCodeFile.Around: string;
+begin
+  Result:= if FWiths > 0 then IN_WITH else FScope.ClassName;
+end;
+
+{ A name without a dot: a member of the class around it, something of this unit or of a used one. }
 function TCodeFile.UnitNames(const pName: string): TArray<string>;
 begin
-  Result:= [Format('u:%d:%s', [FNumber, pName])];
-  if not IsCommonName(pName) then
-    Result:= Result + [PlaceName(FNumber, '', pName)];
+  Result:= [PlaceName(FNumber, Around, '', pName)];
 end;
 
-{ The names of something behind a dot; only the uses clauses say whether a unit stands before it. }
-function TCodeFile.MemberNames(const pBefore, pName: string): TArray<string>;
+{ The type a declaration names, from TypeText; '' = none. }
+function TCodeFile.TypeOfNode(const pNode: TTSNode): string;
 begin
-  Result:= [if IsCommonName(pName) then Format('u:%d:%s', [FNumber, LowerCase(pName)]) else PlaceName(FNumber, pBefore, pName)];
+  var Node:= pNode.ChildByField(F_TYPE);
+  Result:= if Node.IsNull then '' else TypeText(Source(Node));
 end;
 
-procedure TCodeFile.NoteRoutine(const pHead: TTSNode; pPlace: TNamePlace);
+{ Is it a local name, and of what type? }
+function TCodeFile.LocalType(const pName: string; out pType: string): Boolean;
+begin
+  pType:= '';
+  var Scope:= FScope;
+  while Assigned(Scope) do
+  begin
+    if Scope.Locals.TryGetValue(LowerCase(pName), pType) then
+      Exit(True);
+    Scope:= Scope.Owner;
+  end;
+  Result:= False;
+end;
+
+{ What stands before a dot, as PlaceName wants it. }
+function TCodeFile.PathOf(const pNode: TTSNode): string;
+var
+  Before: string;
+begin
+  var Node:= V210Unwrap(pNode);
+  if Node.IsNull then
+    Exit(A_MEMBER);
+  var Kind:= Node.NodeType;
+  Result:= A_MEMBER;
+  if Kind = V210_IDENT then
+  begin
+    var Name:= LowerCase(Source(Node)).Replace('&', '');
+    if LocalType(Name, Before) then
+      Result:= if Before = '' then A_MEMBER else Before
+    else if Name = OF_SELF then
+      Result:= if FScope.ClassName = '' then A_MEMBER else TYPE_MARK + FScope.ClassName
+    else if (Name <> RESULT_NAME) and (FWiths = 0) then
+      Result:= Name;
+    Exit;
+  end;
+  if Kind = V210_DOT then
+  begin
+    Before:= PathOf(Node.ChildByField(V210_F_LHS));
+    if Before <> A_MEMBER then
+      Result:= Before + '.' + LowerCase(Source(Node.ChildByField(V210_F_RHS)));
+  end
+  else if (Kind = N_SUBSCRIPT) or (Kind = V210_CALL) then
+  begin
+    Before:= PathOf(Node.ChildByField(V210_F_ENTITY));
+    if Before <> A_MEMBER then
+      Result:= Before + (if Kind = V210_CALL then CALL_MARK else ITEM_MARK);
+  end
+  else if Kind = V210_UNARY then
+  begin
+    if Source(Node).EndsWith('^') then
+      Result:= PathOf(Node.ChildByField('operand'));
+  end
+  else if (Kind = V210_BINARY) and (Node.ChildByField('operator').NodeType = 'kAs') then
+    Result:= TYPE_MARK + TypeText(Source(Node.ChildByField(V210_F_RHS)));
+end;
+
+procedure TCodeFile.NoteRoutine(const pHead: TTSNode; pPlace: TNamePlace; const pClass: TTextClass; pIsLinked: Boolean);
 begin
   var Name:= NameOfHead(pHead);
-  if (pPlace in [npType, npRoutine]) or Name.Contains('.') then
-    FNames.DeclareMember(FNumber, LastPart(Name))
-  else if Name <> '' then
-    FNames.Declare(FNumber, Name, pPlace = npInterface);
+  if (Name = '') or Name.Contains('.') then
+    Exit;
+  if pPlace = npRoutine then
+    FNames.DeclareInner(FNumber, Name)
+  else if pPlace <> npType then
+    FNames.Declare(FNumber, Name, pPlace = npInterface, TypeOfNode(pHead))
+  else if Assigned(pClass) then
+  begin
+    var Member:= Default(TClassMember);
+    Member.TypeName:= TypeOfNode(pHead);
+    Member.IsMethod:= True;
+    Member.IsOverride:= TRegEx.IsMatch(Source(pHead), '(?i);\s*override\b');
+    FNames.Classes.DeclareMember(pClass, Name, Member, pIsLinked);
+  end;
+end;
+
+{ A class, record or interface with its members, or another name of a type. }
+procedure TCodeFile.NoteType(const pNode: TTSNode);
+begin
+  var Name:= '';
+  for var Child in V210Children(pNode) do
+    if (Name = '') and MatchStr(Child.NodeType, [V210_IDENT, 'genericTpl']) then
+      Name:= PlainName(Child);
+  var Node:= pNode.ChildByField(F_TYPE);
+  if (Name = '') or Node.IsNull then
+    Exit;
+  var Body:= if (Node.NodeType = 'type') and (Node.NamedChildCount > 0) then Node.NamedChild(0) else Node;
+  if MatchStr(Body.NodeType, ['typeref', 'declArray']) then
+  begin
+    FNames.Classes.Declare(FNumber, Name, '').Alias:= TypeText(Source(Node));
+    Exit;
+  end;
+  var Head:= LowerCase(Source(Body));
+  var IsHelper:= TRegEx.IsMatch(Head, '^(class|record) helper\b');
+  if not IsHelper and not TRegEx.IsMatch(Head, '^(packed )?(class|record|object|interface|dispinterface)\b') then
+    Exit;
+  var Ancestor:= '';
+  for var Part in V210Children(Body) do
+    if (Part.NodeType = 'typeref') and (Ancestor = '') and not IsHelper then
+      Ancestor:= TypeText(Source(Part));
+  NoteNames(Body, npType, FNames.Classes.Declare(FNumber, Name, Ancestor), IsHelper or Head.StartsWith('interface') or Head.StartsWith('dispinterface'));
 end;
 
 { What the file declares, without the statements. }
-procedure TCodeFile.NoteNames(const pNode: TTSNode; pPlace: TNamePlace);
+procedure TCodeFile.NoteNames(const pNode: TTSNode; pPlace: TNamePlace; const pClass: TTextClass; pIsLinked: Boolean);
 begin
   for var Child in V210Children(pNode) do
   begin
     var Kind:= Child.NodeType;
-    if MatchStr(Kind, ['block', 'asm', N_DEFAULT, 'declUses', N_ARGUMENT, 'declArgs', 'typeref', 'comment']) then
+    if MatchStr(Kind, ['block', 'asm', N_DEFAULT, 'declUses', N_ARGUMENT, 'declArgs', 'declPropArgs', 'typeref', 'comment']) then
       Continue;
     if Kind = N_HEAD then
-      NoteRoutine(Child, pPlace)
+      NoteRoutine(Child, pPlace, pClass, pIsLinked)
     else if Kind = V210_ROUTINE then
     begin
       for var Head in V210Children(Child) do
         if Head.NodeType = N_HEAD then
-          NoteRoutine(Head, pPlace);
+          NoteRoutine(Head, pPlace, pClass, pIsLinked);
       for var Inner in V210Children(Child) do
         if Inner.NodeType = V210_ROUTINE then
-          NoteNames(Child, npRoutine);
+          NoteNames(Child, npRoutine, nil, False);
     end
     else if MatchStr(Kind, [N_CONST, 'declVar', 'declField', 'declProp']) then
     begin
-      for var Part in V210Children(Child) do
-        if Part.NodeType = V210_IDENT then
-          if pPlace = npType then
-            FNames.DeclareMember(FNumber, Source(Part))
-          else if pPlace <> npRoutine then
-            FNames.Declare(FNumber, Source(Part), pPlace = npInterface);
-      if pPlace <> npRoutine then
-        NoteNames(Child, npType); { the fields of a record without a name }
+      var TypeName:= TypeOfNode(Child);
+      var IsProperty:= Kind = 'declProp';
+      if IsProperty and not Child.ChildByField(F_ARGS).IsNull and (TypeName <> '') then
+        TypeName:= TypeName + LIST_MARK;
+      for var I:= 0 to Child.NamedChildCount - 1 do
+      begin
+        var Part:= Child.NamedChild(I);
+        if Part.NodeType <> V210_IDENT then
+          Continue;
+        if pPlace <> npType then
+        begin
+          if pPlace <> npRoutine then
+            FNames.Declare(FNumber, Source(Part), pPlace = npInterface, TypeName);
+        end
+        else if Assigned(pClass) and not (IsProperty and Child.ChildByField(F_TYPE).IsNull) then { `property Title;` is the one of the ancestor }
+        begin
+          var Member:= Default(TClassMember);
+          Member.TypeName:= TypeName;
+          FNames.Classes.DeclareMember(pClass, Source(Part), Member, pIsLinked);
+        end;
+        if IsProperty then
+          Break; { the accessors are no names of their own }
+      end;
     end
     else if Kind = 'declType' then
-      NoteNames(Child, npType)
+      NoteType(Child)
     else
-      NoteNames(Child, if MatchStr(Kind, ['implementation', 'program', 'library']) then npImplementation else pPlace);
+      NoteNames(Child, if MatchStr(Kind, ['implementation', 'program', 'library']) then npImplementation else pPlace, pClass, pIsLinked);
   end;
 end;
 
@@ -301,10 +444,11 @@ procedure TCodeFile.NoteFile(const pRoot: TTSNode);
 
 begin
   var HasInclude:= TRegEx.IsMatch(Source(pRoot), '(?i)(\{|\(\*)\$I(NCLUDE)?\s');
-  FFile:= FNames.AddFile(FNumber, FUnit, HasInclude or SameText(ExtractFileExt(FPath), '.inc'));
-  ReadUses(pRoot, FFile.UsedUnits);
-  NoteNames(pRoot, npInterface);
+  var Names:= FNames.AddFile(FNumber, FUnit, HasInclude or SameText(ExtractFileExt(FPath), '.inc'));
+  ReadUses(pRoot, Names.UsedUnits);
+  NoteNames(pRoot, npInterface, nil, False);
 end;
+
 { The names of something in TTextWays: a local of the routine, or a name of the unit that other units can use too. }
 function TCodeFile.NamesOf(const pName: string): TArray<string>;
 begin
@@ -338,12 +482,24 @@ end;
 { Reads an expression that is, or is not, given to something that holds a password. }
 procedure TCodeFile.ReadSecret(const pNode: TTSNode; const pGoal: TTextEnd; pIsSecret: Boolean);
 begin
-  var Outside:= FIsSecret;
+  ReadLoose(pNode, pGoal, pIsSecret, False, nil);
+end;
+
+{ The same for an expression that can hold a password, or is put into lists that can hold one. }
+procedure TCodeFile.ReadLoose(const pNode: TTSNode; const pGoal: TTextEnd; pIsSecret, pIsDoubt: Boolean; const pLoose: TArray<string>);
+begin
+  var WasSecret:= FIsSecret;
+  var WasDoubt:= FIsDoubt;
+  var Lists:= FLoose;
   FIsSecret:= pIsSecret;
+  FIsDoubt:= pIsDoubt;
+  FLoose:= pLoose;
   try
     Read(pNode, pGoal);
   finally
-    FIsSecret:= Outside;
+    FIsSecret:= WasSecret;
+    FIsDoubt:= WasDoubt;
+    FLoose:= Lists;
   end;
 end;
 
@@ -362,22 +518,11 @@ begin
   if Indexed and MatchText(LastPart(Target), ['Values', 'FieldValues', 'Params']) then
     Exit(TTextEnd.Named(NamesOf(LastPart(Target))));
   var Names:= NamesOf(LastPart(Target));
-  if Target.Contains('.') then { R.Title is no local Title }
-    if Names[0].StartsWith('l:') then
-      Names:= [Format('u:%d:%s', [FNumber, LowerCase(LastPart(Target))])]
-    else
-      Names:= MemberNames(Target.Substring(0, Target.LastIndexOf('.')), LastPart(Target));
-  if Node.NodeType = V210_IDENT then
-  begin
-    var Name:= LowerCase(Target);
-    var Scope:= FScope;
-    while Assigned(Scope) do
-    begin
-      if Scope.Locals.ContainsKey(Name) then
-        Exit(TTextEnd.Named(Names)); { a local variable may be called Text or Hint }
-      Scope:= Scope.Owner;
-    end;
-  end;
+  if Node.NodeType = V210_DOT then
+    Names:= [PlaceName(FNumber, Around, PathOf(Node.ChildByField(V210_F_LHS)), LastPart(Target))];
+  var LocalOne: string;
+  if (Node.NodeType = V210_IDENT) and LocalType(Target, LocalOne) then
+    Exit(TTextEnd.Named(Names)); { a local variable may be called Text or Hint }
   Result:= EndOfTarget(Target, Names);
 end;
 
@@ -392,6 +537,8 @@ begin
   Found.Parts:= pJoin.Names;
   Found.InTest:= FInTest;
   Found.IsSecret:= FIsSecret;
+  Found.IsDoubt:= FIsDoubt;
+  Found.Loose:= FLoose;
   Found.StartByte:= pJoin.StartByte;
   Found.Row.Kind:= pKind;
   Found.Row.Text:= pJoin.Text;
@@ -508,7 +655,7 @@ begin
   { a number behind LAST_KEY= is no text }
   var IsPair:= TRegEx.IsMatch(Join.Bare, '(?i)((password|passwd|pwd|passwort|secret|token)"?\s*[=:]|key"?\s*[=:](?!\s*%[-\d:.*]*[dux]))');
   for var Part in Join.Rest do
-    ReadSecret(Part, pGoal, FIsSecret or IsPair);
+    ReadLoose(Part, pGoal, FIsSecret or IsPair, FIsDoubt, FLoose);
 end;
 
 procedure TCodeFile.ReadChildren(const pNode: TTSNode);
@@ -530,7 +677,38 @@ begin
     FWays.Add(Name, pGoal);
     if FIsSecret then
       FWays.Add(Name, TTextEnd.Hidden(SECRET_REASON));
+    if FLoose <> nil then
+      FWays.AddLoose(Name, TTextEnd.Named(FLoose));
   end;
+end;
+
+{ L.Add('x'), Dict.AddOrSetValue('key', 'x') }
+function PutsIntoList(const pRoutine: string): Boolean;
+begin
+  Result:= MatchText(pRoutine, ['Add', 'AddPair', 'AddObject', 'AddOrSetValue', 'AddStrings', 'AddRange', 'Append', 'Insert', 'Push', 'Enqueue', 'Put', 'TryAdd']);
+end;
+
+{ Conn.Open('name', 'x'), Login(.., 'x'): the name of the user comes first, and a library does not say what its parameters are called }
+function IsLoginArgument(const pRoutine: string; pArg, pLast: Integer): Boolean;
+begin
+  Result:= (pArg > 0) and (pLast > 0) and MatchText(pRoutine, ['Open', 'Connect', 'Login', 'Logon', 'LogOnUser', 'Authenticate', 'SignIn', 'SetCredentials', 'AddCredential']);
+end;
+
+{ Password:= Ini.ReadString('Db', 'Login', 'x'): the last argument, but not a key. Password:= Known('x'): each that is no key or file }
+function IsValueArgument(const pRoutine: string; pArg, pLast: Integer; const pGoal: TTextEnd): Boolean;
+begin
+  Result:= if StartsText('Read', pRoutine) or StartsText('Get', pRoutine) then (pArg > 0) and (pArg = pLast) else pGoal.Kind <> teHidden;
+end;
+
+{ The list something is put into. }
+function TCodeFile.NamesOfList(const pNode: TTSNode): TArray<string>;
+begin
+  var Node:= V210Unwrap(pNode);
+  Result:= nil;
+  if Node.NodeType = V210_IDENT then
+    Result:= NamesOf(Source(Node))
+  else if Node.NodeType = V210_DOT then
+    Result:= [PlaceName(FNumber, Around, PathOf(Node.ChildByField(V210_F_LHS)), LastPart(Source(Node)))];
 end;
 
 procedure TCodeFile.ReadCall(const pNode: TTSNode; const pGoal: TTextEnd);
@@ -559,9 +737,19 @@ begin
   if IsComparing then
     for var Arg in Args do
       IsSecret:= IsSecret or HoldsSecret(Source(Arg));
-  var Before:= if Callee.Contains('.') then Callee.Substring(0, Callee.LastIndexOf('.')) else '';
-  if (pGoal.Kind <> teUnknown) and not PassesOn(Callee, 0) then
-    ReadNames(if Before = '' then NamesOf(Callee) else MemberNames(Before, LastPart(Callee)), pGoal);
+  var Before:= if Entity.NodeType = V210_DOT then PathOf(Entity.ChildByField(V210_F_LHS)) else if Callee.Contains('.') then A_MEMBER else '';
+  if ((pGoal.Kind <> teUnknown) or FIsSecret) and not PassesOn(Callee, 0) then
+    if Before = '' then
+      ReadNames(NamesOf(Callee), pGoal)
+    else
+    begin
+      FWays.Add(PlaceName(FNumber, Around, Before, LastPart(Callee)), pGoal);
+      if FIsSecret then
+        FWays.AddSecret(PlaceName(FNumber, Around, Before, LastPart(Callee)));
+    end;
+  var Lists: TArray<string>:= FLoose;
+  if (Entity.NodeType = V210_DOT) and PutsIntoList(LastPart(Callee)) then
+    Lists:= Lists + NamesOfList(Entity.ChildByField(V210_F_LHS));
   for var I:= 0 to High(Args) do
   begin
     var Goal: TTextEnd;
@@ -573,8 +761,9 @@ begin
       Goal:= EndOfArgument(Callee, I, Source(Args[0]));
     for var N:= 0 to High(Goal.Names) do
       if Goal.Names[N] = ParamName(LastPart(Callee), I) then
-        Goal.Names[N]:= PlaceParam(FNumber, Before, LastPart(Callee), I);
-    ReadSecret(Args[I], Goal, FIsSecret and PassesOn(Callee, I) or IsSecret and (Goal.Kind <> teShown));
+        Goal.Names[N]:= PlaceParam(FNumber, Around, Before, LastPart(Callee), I);
+    var CanHold:= FIsDoubt or FIsSecret and IsValueArgument(LastPart(Callee), I, High(Args), Goal) or IsLoginArgument(LastPart(Callee), I, High(Args));
+    ReadLoose(Args[I], Goal, FIsSecret and PassesOn(Callee, I) or IsSecret and (Goal.Kind <> teShown), CanHold, Lists);
     { Add('Password', 'x') }
     IsSecret:= IsSecret or (Args[I].NodeType = N_STRING) and NamesSecret(Source(Args[I])) and not Source(Args[I]).Contains(' ');
     { a var or out parameter brings a text back }
@@ -633,13 +822,17 @@ begin
   end;
   if Left.NodeType = 'varAssignDef' then
   begin
+    var TypeName:= TypeOfNode(Left);
+    var Path:= if TypeName <> '' then TYPE_MARK + TypeName else PathOf(Right);
     for var Child in V210Children(Left) do
       if Child.NodeType = V210_IDENT then
       begin
-        Declare(Source(Child));
+        Declare(Source(Child), Path);
         Left:= Child;
       end;
   end
+  else if Left.NodeType = V210_DOT then
+    Read(Left.ChildByField(V210_F_LHS), TTextEnd.Unknown) { to write Box.Title is no use of it }
   else if Left.NodeType <> V210_IDENT then
     Read(Left, TTextEnd.Unknown);
   var Goal:= TargetEnd(Left);
@@ -664,11 +857,15 @@ begin
   if IsList then
   begin
     var Item:= 0;
+    var Outer:= FValueType;
+    if Outer <> '' then
+      FValueType:= Outer + ITEM_MARK;
     for var Child in V210Children(pNode) do
     begin
       Inc(Item);
       ReadValue(Child, pGoal, pKind, pOwner + '[]', Item);
     end;
+    FValueType:= Outer;
   end
   else if pNode.NodeType = 'recInitializer' then
   begin
@@ -688,8 +885,12 @@ begin
     if Length(Parts) < 2 then
       Exit;
     var Field:= Source(Parts[0]);
-    var Goal:= EndOfTarget('X.' + Field, MemberNames(A_MEMBER, Field) + pGoal.Names);
+    var Outer:= FValueType;
+    var Goal:= EndOfTarget('X.' + Field, [PlaceName(FNumber, Around, if Outer = '' then A_MEMBER else Outer, Field)] + pGoal.Names);
+    if Outer <> '' then
+      FValueType:= Outer + '.' + LowerCase(Field);
     ReadValue(Parts[1], Goal, pKind, pOwner + '.' + Field, pItem);
+    FValueType:= Outer;
   end
   else if (pNode.NodeType = N_STRING) or (pNode.NodeType = V210_BINARY) and (pNode.ChildByField('operator').NodeType = 'kAdd') then
   begin
@@ -709,12 +910,14 @@ end;
 procedure TCodeFile.ReadConst(const pNode: TTSNode; pKind: TTextKind);
 begin
   var Name:= '';
+  var TypeName:= TypeOfNode(pNode);
+  FValueType:= if TypeName = '' then '' else TYPE_MARK + TypeName;
   for var Child in V210Children(pNode) do
     if (Child.NodeType = V210_IDENT) and (Name = '') then
     begin
       Name:= Source(Child);
       if FScope.Prefix <> '' then
-        Declare(Name);
+        Declare(Name, FValueType);
     end
     else if Child.NodeType <> 'type' then
     begin
@@ -728,8 +931,11 @@ begin
       end;
       var Goal:= if pKind = tkResourceString then TTextEnd.Shown('resourcestring') else TTextEnd.Named(NamesOf(Name));
       FIsSecret:= (pKind = tkConst) and NamesSecret(Name);
+      if pKind = tkResourceString then
+        FLoose:= NamesOf(Name); { it is shown, and nothing else would say that a password is made of it }
       ReadValue(Value, Goal, pKind, if FScope.Name = '' then Name else FScope.Name + '.' + Name, NO_ITEM);
       FIsSecret:= False;
+      FLoose:= nil;
     end;
 end;
 
@@ -751,12 +957,14 @@ end;
 procedure TCodeFile.ReadVar(const pNode: TTSNode);
 begin
   var Name:= '';
+  var TypeName:= TypeOfNode(pNode);
+  FValueType:= if TypeName = '' then '' else TYPE_MARK + TypeName;
   for var Child in V210Children(pNode) do
     if Child.NodeType = V210_IDENT then
     begin
       Name:= Source(Child);
       if FScope.Prefix <> '' then
-        Declare(Name);
+        Declare(Name, FValueType);
     end
     else if (Child.NodeType = N_DEFAULT) and (V210Children(Child) <> nil) then
     begin
@@ -781,12 +989,12 @@ begin
 end;
 
 { What is given to a parameter goes to its name inside of the body; a var or out parameter gives it back. }
-procedure TCodeFile.DeclareParameter(const pName: string; pPosition: Integer; pComesBack: Boolean);
+procedure TCodeFile.DeclareParameter(const pName, pType: string; pPosition: Integer; pComesBack: Boolean);
 begin
-  Declare(pName);
+  Declare(pName, if pType = '' then '' else TYPE_MARK + pType);
   var Inside:= TTextEnd.Named(NamesOf(pName));
   var Parts:= FScope.Name.Split(['.']);
-  var Outside: TArray<string>:= [if Length(Parts) > 1 then ParamName(FScope.Routine, pPosition) else PlaceParam(FNumber, '', FScope.Routine, pPosition)];
+  var Outside: TArray<string>:= [PlaceParam(FNumber, FScope.ClassName, '', FScope.Routine, pPosition)];
   if Length(Parts) > 1 then
     Outside:= Outside + [ParamName(Parts[High(Parts) - 1] + '.' + FScope.Routine, pPosition)];
   for var One in Outside do
@@ -807,7 +1015,7 @@ begin
   if (Values = nil) or FDefaults.ContainsKey(Mark) then
     Exit;
   FDefaults.Add(Mark, True);
-  var Name:= if FScope.Name.Contains('.') then ParamName(LastPart(FScope.Name), pPosition) else PlaceParam(FNumber, '', FScope.Name, pPosition);
+  var Name:= PlaceParam(FNumber, FScope.ClassName, '', LastPart(FScope.Name), pPosition);
   ReadSecret(Values[0], TTextEnd.Named([Name]), NamesSecret(pName));
 end;
 
@@ -831,7 +1039,7 @@ begin
       begin
         Name:= Source(Part);
         if pIsBody then
-          DeclareParameter(Name, Position, ComesBack);
+          DeclareParameter(Name, TypeOfNode(Arg), Position, ComesBack);
         Inc(Position);
       end
       else if Part.NodeType = N_DEFAULT then
@@ -848,7 +1056,12 @@ begin
       Head:= Child;
       Break;
     end;
-  Enter(NameOfHead(Head));
+  var FullName:= NameOfHead(Head);
+  Enter(FullName);
+  if FullName.Contains('.') then
+    FScope.ClassName:= LowerCase(LastPart(FullName.Substring(0, FullName.LastIndexOf('.'))));
+  var Withs:= FWiths;
+  FWiths:= 0;
   try
     Inc(FRoutines);
     FScope.Routine:= LowerCase(LastPart(FScope.Name));
@@ -858,6 +1071,7 @@ begin
       if Child.NodeType <> N_HEAD then
         Read(Child, TTextEnd.Unknown);
   finally
+    FWiths:= Withs;
     Leave;
   end;
 end;
@@ -870,6 +1084,7 @@ begin
     begin
       Name:= PlainName(Child);
       Enter(Name);
+      FScope.ClassName:= LowerCase(Name);
     end
     else
     begin
@@ -904,11 +1119,85 @@ begin
       if Word = 'kRead' then
         ReadName(Accessor, TTextEnd.Named(NamesOf(Name)))
       else
-        ReadName(Name, TTextEnd.Named(NamesOf(Accessor) + [ParamName(Accessor, 0)]));
+        ReadName(Name, TTextEnd.Named(NamesOf(Accessor) + [PlaceParam(FNumber, Around, '', Accessor, 0)]));
+      Word:= '';
+    end
+    else if (Child.NodeType = V210_DOT) and (Word <> '') then { read FData.Title }
+    begin
+      var Inner:= NamesOfList(Child);
+      if Word = 'kRead' then
+        ReadNames(Inner, TTextEnd.Named(NamesOf(Name)))
+      else
+        ReadName(Name, TTextEnd.Named(Inner));
       Word:= '';
     end
     else
       Read(Child, TTextEnd.Unknown);
+  end;
+end;
+
+{ Settings.DbWord, uConst.TITLE, Word.Trim }
+procedure TCodeFile.ReadDot(const pNode: TTSNode; const pGoal: TTextEnd);
+begin
+  var Left:= pNode.ChildByField(V210_F_LHS);
+  var Member:= pNode.ChildByField(V210_F_RHS);
+  if (Member.NodeType = V210_IDENT) and PassesOn(Source(Member), 0) then
+  begin
+    Read(Left, pGoal);
+    Exit;
+  end;
+  if Member.NodeType = V210_IDENT then
+  begin
+    var Name:= PlaceName(FNumber, Around, PathOf(Left), Source(Member));
+    FWays.Add(Name, pGoal);
+    if FIsSecret then
+      FWays.AddSecret(Name);
+    if FLoose <> nil then
+      FWays.AddLoose(Name, TTextEnd.Named(FLoose));
+  end;
+  if (Left.NodeType <> V210_IDENT) or not MatchText(Source(Member), ['Length', 'IsEmpty']) then { they say nothing about the text }
+    ReadLoose(Left, TTextEnd.Unknown, FIsSecret and not MatchStr(Left.NodeType, [V210_IDENT, V210_DOT, N_SUBSCRIPT]), FIsDoubt, nil);
+end;
+
+{ The loop over a list: each of its texts is in the variable. }
+procedure TCodeFile.ReadForIn(const pNode: TTSNode);
+begin
+  var List:= pNode.ChildByField('iterable');
+  var Item:= pNode.ChildByField('iterator');
+  var Goal:= TTextEnd.Unknown;
+  if Item.NodeType = 'varAssignDef' then
+  begin
+    var TypeName:= TypeOfNode(Item);
+    var Path:= PathOf(List);
+    Path:= if TypeName <> '' then TYPE_MARK + TypeName else if Path = A_MEMBER then '' else Path + ITEM_MARK;
+    for var Part in V210Children(Item) do
+      if Part.NodeType = V210_IDENT then
+      begin
+        Declare(Source(Part), Path);
+        Goal:= TTextEnd.Named(NamesOf(Source(Part)));
+      end;
+  end
+  else if Item.NodeType = V210_IDENT then
+    Goal:= TTextEnd.Named(NamesOf(Source(Item)));
+  for var Child in V210Children(pNode) do
+    if V210Same(Child, List) then
+      Read(Child, Goal)
+    else if not V210Same(Child, Item) then
+      Read(Child, TTextEnd.Unknown);
+end;
+
+{ Inside of it a name without a dot can belong to what the `with` names. }
+procedure TCodeFile.ReadWith(const pNode: TTSNode);
+begin
+  var Body:= pNode.ChildByField(V210_F_BODY);
+  for var Child in V210Children(pNode) do
+    if Body.IsNull or not V210Same(Child, Body) then
+      Read(Child, TTextEnd.Unknown);
+  Inc(FWiths);
+  try
+    Read(Body, TTextEnd.Unknown);
+  finally
+    Dec(FWiths);
   end;
 end;
 
@@ -929,23 +1218,11 @@ begin
   else if Kind = V210_ASSIGN then
     ReadAssignment(pNode)
   else if Kind = V210_DOT then
-  begin
-    var Member:= pNode.ChildByField(V210_F_RHS);
-    if Member.NodeType = V210_IDENT then
-      if not NamesOf(Source(Member))[0].StartsWith('l:') then { E.Text is not the local Text }
-      begin
-        var Before:= Source(pNode.ChildByField(V210_F_LHS));
-        { a constant with its unit in front; the members of all classes have only their names, and 'close' or 'gzip' would be a password }
-        if FFile.UsedUnits.Contains(LowerCase(Before)) or SameText(Before, FUnit) then
-          ReadNames(MemberNames(Before, Source(Member)), pGoal)
-        else
-          for var Name in MemberNames(Before, Source(Member)) do
-            FWays.Add(Name, pGoal);
-      end;
-    var Left:= pNode.ChildByField(V210_F_LHS);
-    if (Left.NodeType <> V210_IDENT) or not MatchText(Source(Member), ['Length', 'IsEmpty']) then { they say nothing about the text }
-      Read(Left, TTextEnd.Unknown);
-  end
+    ReadDot(pNode, pGoal)
+  else if Kind = 'foreach' then
+    ReadForIn(pNode)
+  else if Kind = 'with' then
+    ReadWith(pNode)
   else if (Kind = N_PARENS) or (Kind = N_BRACKETS) then
   begin
     for var Child in V210Children(pNode) do
@@ -957,7 +1234,7 @@ begin
   begin
     Read(pNode.ChildByField(V210_F_ENTITY), pGoal);
     for var Arg in V210Args(pNode) do
-      Read(Arg, TTextEnd.Hidden(WHY_KEY));
+      ReadSecret(Arg, TTextEnd.Hidden(WHY_KEY), False);
   end
   else if Kind = 'declConsts' then
     ReadConsts(pNode)
@@ -977,6 +1254,12 @@ begin
     ReadType(pNode)
   else if Kind = 'declProp' then
     ReadProperty(pNode)
+  else if Kind = 'declField' then
+  begin
+    for var Child in V210Children(pNode) do
+      if Child.NodeType <> V210_IDENT then { to declare it is no use of it }
+        Read(Child, TTextEnd.Unknown);
+  end
   else if Kind = 'caseLabel' then
   begin
     for var Child in V210Children(pNode) do
@@ -994,14 +1277,11 @@ begin
     ReadChildren(pNode);
 end;
 
-procedure TCodeFile.Run;
+procedure TCodeFile.Run(const pSrc: TBytes; const pRoot: TTSNode);
 begin
-  var Parsed:= TAstParseCache.Get(FPath);
-  if not Assigned(Parsed.Tree) then
-    Exit;
-  FSrc:= Parsed.Src;
-  NoteFile(Parsed.Tree.RootNode);
-  Read(Parsed.Tree.RootNode, TTextEnd.Unknown);
+  FSrc:= pSrc;
+  NoteFile(pRoot);
+  Read(pRoot, TTextEnd.Unknown);
 end;
 
 { ---------- the reasons of a text without a known end ---------- }
@@ -1130,6 +1410,34 @@ begin
     (pFound.IsSecret or not IsWordOfParser(pFound) and pWays.ComesTo(pFound.Goal, SECRET_REASON, if pGoal.Kind = teShown then 1 else MOST_STEPS));
 end;
 
+{ No way is certain: a word of it can come to a password. }
+function CanArrive(const pFound: TFoundText; const pWays: TTextWays): Boolean;
+begin
+  Result:= pFound.IsDoubt or pWays.CanComeToSecret(pFound.Goal) or pWays.CanComeToSecret(TTextEnd.Named(pFound.Loose));
+end;
+
+{ Why a text that is not masked can be a password all the same; '' = nothing says so. }
+function DoubtOf(const pFound: TFoundText; const pGoal: TTextEnd; pWays: TTextWays): string;
+const
+  SHORTEST = 3;
+  MOST_STEPS = 3;
+  MOST_LETTERS = 40;
+begin
+  Result:= '';
+  var Text:= pFound.Bare.Trim;
+  if (Text.Length < SHORTEST) or not TRegEx.IsMatch(Text, '[A-Za-z0-9]') or (pGoal.Kind = teShown) and Text.Contains(' ') or
+    TRegEx.IsMatch(Text, '(?i)^(n[/_]a|true|false|yes|no(ne)?|null|nil|nan|default|unknown|[\d.,:%+-]{1,4})$') then
+    Exit;
+  var IsGiven:= pFound.IsSecret or pWays.ComesTo(pFound.Goal, SECRET_REASON, MOST_STEPS);
+  if NamesSecret(Text) and EndsText('_' + Text, pFound.Row.Prop) then
+    Exit; { fn_RSA_private_encrypt = 'RSA_private_encrypt' }
+  var IsExplained:= (pGoal.Kind = teHidden) and not MatchStr(pGoal.Why, [WHY_KEY, WHY_COMPARED]);
+  if IsGiven and (Text.Length <= MOST_LETTERS) then
+    Result:= 'it is given to something that holds a password'
+  else if CanBeSecret(Text) and not pFound.Joined and not IsExplained and CanArrive(pFound, pWays) then
+    Result:= 'it can come to something that holds a password';
+end;
+
 { `SBase + ' or attach %s'`: the end of a sentence is judged with its beginning. What the rule for unread texts takes for a password stays hidden. }
 procedure MarkEndsOfSentences(const pTexts: TList<TFoundText>);
 begin
@@ -1188,7 +1496,9 @@ procedure TCodeTextSource.Finish(var pFound: TFoundText; pWays: TTextWays);
 begin
   var Goal:= GoalOf(pFound, pWays);
   var Reason:= if IsSecretWord(pFound, Goal, pWays) then SECRET_REASON else ReasonOf(pFound, Goal);
-  pFound.Row.NoText:= Reason;
+  pFound.Row.NoText:= if (Reason = '') and pFound.IsOther then OTHER_BUILD else Reason;
+  if Reason <> SECRET_REASON then
+    pFound.Row.Doubt:= DoubtOf(pFound, Goal, pWays);
   if Reason <> '' then
     Exit;
   if Goal.Kind = teUnknown then
@@ -1197,44 +1507,94 @@ begin
     AddNote('shown as: ' + Goal.Why);
 end;
 
+{ The unit as this build compiles it, then the texts of the branches it leaves out: their keys come last. }
+procedure TCodeTextSource.ReadFile(const pPath: string; pNumber: Integer; const pFound: TList<TFoundText>; pWays: TTextWays; pNames: TTextNames);
+var
+  InFile, Others: TList<TFoundText>;
+
+  procedure ReadVersion(pVersion: Integer; const pSrc: TBytes; const pRoot: TTSNode);
+  begin
+    InFile.Clear;
+    var CodeFile:= TCodeFile.Create(pPath, pNumber, pVersion, InFile, pWays, pNames);
+    try
+      CodeFile.Run(pSrc, pRoot);
+    finally
+      CodeFile.Free;
+    end;
+  end;
+
+  procedure AddSorted(const pTexts: TList<TFoundText>);
+  begin
+    pTexts.Sort;
+    NumberTexts(pTexts);
+    pFound.AddRange(pTexts);
+  end;
+
+begin
+  var ByPlace:= TComparer<TFoundText>.Construct(
+    function(const pLeft, pRight: TFoundText): Integer
+    begin
+      Result:= if pLeft.StartByte < pRight.StartByte then -1 else if pLeft.StartByte > pRight.StartByte then 1 else 0;
+    end);
+  InFile:= TList<TFoundText>.Create(ByPlace);
+  Others:= TList<TFoundText>.Create(ByPlace);
+  var Places:= TDictionary<Cardinal, Boolean>.Create;
+  try
+    var Parsed:= TAstParseCache.Get(pPath);
+    if not Assigned(Parsed.Tree) then
+      Exit;
+    ReadVersion(0, Parsed.Src, Parsed.Tree.RootNode);
+    AddSorted(InFile);
+    var Versions:= OtherBranches(Parsed.RawSrc, Parsed.Src);
+    for var I:= 0 to High(Versions) do
+    begin
+      var Tree:= ParseDelphiUtf8(Versions[I]);
+      try
+        ReadVersion(I + 1, Versions[I], Tree.RootNode);
+      finally
+        Tree.Free;
+      end;
+      for var One in InFile do
+        if (Parsed.RawSrc[One.StartByte] <> Parsed.Src[One.StartByte]) and Places.TryAdd(One.StartByte, True) then
+        begin
+          var Other:= One;
+          Other.IsOther:= True;
+          Others.Add(Other);
+        end;
+    end;
+    AddSorted(Others);
+  finally
+    Places.Free;
+    Others.Free;
+    InFile.Free;
+  end;
+end;
+
 procedure TCodeTextSource.Collect(const pInput: TTextInput; const pTexts: TTextList);
 begin
   var Ways:= TTextWays.Create;
   var Names:= TTextNames.Create;
   var Found:= TList<TFoundText>.Create;
-  var InFile:= TList<TFoundText>.Create(TComparer<TFoundText>.Construct(
-    function(const pLeft, pRight: TFoundText): Integer
-    begin
-      Result:= if pLeft.StartByte < pRight.StartByte then -1 else if pLeft.StartByte > pRight.StartByte then 1 else 0;
-    end));
   try
     for var I:= 0 to High(pInput.Files) do
     begin
       if not MatchText(ExtractFileExt(pInput.Files[I]), ['.pas', '.dpr', '.dpk', '.inc']) then
         Continue;
-      InFile.Clear;
-      var CodeFile:= TCodeFile.Create(pInput.Files[I], I, InFile, Ways, Names);
-      try
-        CodeFile.Run;
-      finally
-        CodeFile.Free;
-      end;
+      ReadFile(pInput.Files[I], I, Found, Ways, Names);
       TAstParseCache.ClearAbove;
-      InFile.Sort;
-      NumberTexts(InFile);
-      Found.AddRange(InFile);
     end;
     var WhatIsMeant: TFindNames:=
       function(const pName: string): TArray<string>
       begin
         Result:= Names.Find(pName);
       end;
-    Ways.Rename(WhatIsMeant);
+    Ways.Rename(WhatIsMeant, SECRET_REASON);
     for var I:= 0 to Found.Count - 1 do
     begin
       var One:= Found[I];
       One.Goal:= One.Goal.Renamed(WhatIsMeant);
       One.Parts:= RenamedAll(One.Parts, WhatIsMeant);
+      One.Loose:= RenamedAll(One.Loose, WhatIsMeant);
       Found[I]:= One;
     end;
     Ways.Solve;
@@ -1246,7 +1606,6 @@ begin
       pTexts.Add(One.Row);
     end;
   finally
-    InFile.Free;
     Found.Free;
     Names.Free;
     Ways.Free;

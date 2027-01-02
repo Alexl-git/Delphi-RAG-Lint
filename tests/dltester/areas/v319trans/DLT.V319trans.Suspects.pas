@@ -48,6 +48,9 @@ type
     [Test] procedure Series;
     /// <summary>The list never holds the whole word, and is the end of the answer.</summary>
     [Test] procedure NeverInFull;
+    /// <summary>The list says the place only: words with another beginning, length and shape give the same answer, letter for letter.</summary>
+    /// <remarks>Decision of the owner, 1 January 2027: by place only, without the text, not masked.</remarks>
+    [Test] procedure PlaceOnly;
     /// <summary>What is masked already, or left out of the table by --skip-marked, is not listed.</summary>
     [Test] procedure OnlyWhatTheTableShows;
   end;
@@ -92,7 +95,7 @@ procedure TDLV319SuspectsTest.Listed(const pWord: string);
 begin
   var Answer: TDLRunResult:= Export(['Order was sent', pWord]);
   Assert.Contains(Answer.StdErr, '1 text(s) of the table ' + HEAD_LINE);
-  Assert.Contains(Answer.StdErr, Format('uA.pas:8  %s... (%d characters)', [pWord.Substring(0, 2), pWord.Length]));
+  Assert.Contains(Answer.StdErr, '  uA.pas:8  it looks like a password'#13#10);
 end;
 
 procedure TDLV319SuspectsTest.NotListed(const pWord: string);
@@ -115,6 +118,26 @@ begin
   Assert.Contains(TFile.ReadAllText(P('texts.csv')), 'sommer2024', 'control: the table has it');
   Assert.IsTrue(Answer.StdErr.IndexOf('for the user') < Answer.StdErr.IndexOf(HEAD_LINE), 'it is the end of the answer');
   Assert.Contains(Answer.StdErr, '<masked>', 'it says what to do');
+end;
+
+procedure TDLV319SuspectsTest.PlaceOnly;
+const
+  WORDS: array[0..4] of string = ('masterkey', 'sommer2024', 'Jjd8fhHS8df', 's3cret', 'blue!sky7');
+
+  function ListOf(const pWord: string): string;
+  begin
+    var Answer: TDLRunResult:= Export(['Order was sent', pWord]);
+    Assert.AreEqual('', Answer.StdOut.Trim, pWord);
+    Assert.Contains(TFile.ReadAllText(P('texts.csv')), pWord, 'the row of the table is not masked');
+    Result:= Answer.StdErr.Substring(Answer.StdErr.IndexOf(HEAD_LINE));
+  end;
+
+begin
+  var First: string:= ListOf(WORDS[0]);
+  Assert.Contains(First, 'uA.pas:8', 'control: it is listed');
+  for var Word: string in WORDS do
+    Assert.AreEqual(First, ListOf(Word), False, Word);
+  Assert.DoesNotContain(First, 'characters');
 end;
 
 procedure TDLV319SuspectsTest.OnlyWhatTheTableShows;

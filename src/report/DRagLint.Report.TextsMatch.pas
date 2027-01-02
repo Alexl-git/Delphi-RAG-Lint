@@ -19,7 +19,8 @@ type
     tsValid,
     /// <summary>It has a translation, but the text was changed since, or somebody marked it.</summary>
     tsOutdated,
-    /// <summary>The one text that had this translation is gone, and this is the one new text with the same words: it was renamed.</summary>
+    /// <summary>The text that had this translation is gone, and this is the one new text with the same words, or the only one of them whose key
+    /// differs in one name: a component, a routine or a unit was renamed.</summary>
     tsMoved,
     /// <summary>No translation of its own; the one of a changed text at the same place, or of the same words elsewhere, may fit.</summary>
     tsOffered);
@@ -102,6 +103,12 @@ type
     FScope: TTextScope;
     FResult: TTextMatches;
     FIsUsed: TArray<Boolean>; { the translations whose key is there today, or that are offered at their old place }
+    FNewUnits: TDictionary<string, string>; { a unit that is gone, and its name of today; both in small letters }
+    function TodayKey(pKnown: Integer): string;
+    procedure TakeMoved(const pTextOf: TDictionary<Integer, Integer>);
+    procedure LearnUnits;
+    procedure FollowUnits;
+    procedure FindAlmostSameKey(const pSigns: TArray<string>);
     procedure ByKey;
     procedure SortOutLost;
     procedure FindMoved;
@@ -110,6 +117,7 @@ type
     procedure OfferSameWords;
   public
     constructor Create(const pTexts: TArray<TUserText>; const pKnown: TArray<TTranslation>; const pScope: TTextScope);
+    destructor Destroy; override;
     function Run: TTextMatches;
   end;
 
@@ -124,6 +132,26 @@ function UnitOfKey(const pKey: string): string;
 begin
   var Start:= pKey.IndexOf(':') + 1;
   Result:= pKey.Substring(Start, pKey.IndexOf('/', Start) - Start);
+end;
+
+{ `form:uMain/Button1/Caption` -> `form:/Button1/Caption`; '' for a text of the repository, which has no unit. }
+function KeyWithoutUnit(const pKey: string): string;
+begin
+  Result:= if StartsText(REPO_PREFIX, pKey) then '' else LowerCase(pKey.Substring(0, pKey.IndexOf(':') + 1) + pKey.Substring(pKey.IndexOf('/')));
+end;
+
+{ One name of the two keys is another one, and nothing else. pSigns: what stands between two names. }
+function DifferInOneName(const pOne, pOther: string; const pSigns: TArray<string>): Boolean;
+begin
+  var Left:= LowerCase(pOne).Split(pSigns);
+  var Right:= LowerCase(pOther).Split(pSigns);
+  if (Left = nil) or (Length(Left) <> Length(Right)) or (Copy(Left[0], 1, Pos(':', Left[0])) <> Copy(Right[0], 1, Pos(':', Right[0]))) then
+    Exit(False);
+  var Others:= 0;
+  for var I:= 0 to High(Left) do
+    if Left[I] <> Right[I] then
+      Inc(Others);
+  Result:= Others = 1;
 end;
 
 procedure AddTo(const pLists: TIndexLists; const pName: string; pIndex: Integer);
@@ -184,6 +212,13 @@ begin
   FResult:= Default(TTextMatches);
   SetLength(FResult.Texts, Length(pTexts));
   SetLength(FIsUsed, Length(pKnown));
+  FNewUnits:= TDictionary<string, string>.Create;
+end;
+
+destructor TTextMatcher.Destroy;
+begin
+  FNewUnits.Free;
+  inherited;
 end;
 
 procedure TTextMatcher.ByKey;
@@ -221,6 +256,163 @@ begin
         FResult.Gone:= FResult.Gone + [I];
 end;
 
+{ The key a lost text would have today when only its unit was renamed. }
+function TTextMatcher.TodayKey(pKnown: Integer): string;
+begin
+  Result:= LowerCase(FKnown[pKnown].Key);
+  var Name: string;
+  if not StartsText(REPO_PREFIX, Result) and FNewUnits.TryGetValue(UnitOfKey(Result), Name) then
+    Result:= Result.Substring(0, Result.IndexOf(':') + 1) + Name + Result.Substring(Result.IndexOf('/'));
+end;
+
+{ pTextOf: the text of today each of these translations goes to. }
+procedure TTextMatcher.TakeMoved(const pTextOf: TDictionary<Integer, Integer>);
+begin
+  var StillGone: TArray<Integer>:= nil;
+  for var Gone in FResult.Gone do
+  begin
+    var Text: Integer;
+    if pTextOf.TryGetValue(Gone, Text) then
+    begin
+      FResult.Texts[Text].State:= tsMoved;
+      FResult.Texts[Text].Known:= Gone;
+    end
+    else
+      StillGone:= StillGone + [Gone];
+  end;
+  FResult.Gone:= StillGone;
+end;
+
+{ A unit without a text of today was renamed when a unit nobody knew has its texts: at least two with the same words at the same place, and more of
+  them than any other new unit. }
+procedure TTextMatcher.LearnUnits;
+const
+  LEAST_VOTES = 2;
+  SIGN = '>';
+var
+  Count: Integer;
+begin
+  var Today:= TDictionary<string, Boolean>.Create;
+  var Before:= TDictionary<string, Boolean>.Create;
+  var NewAt:= TIndexLists.Create([doOwnsValues]);
+  var Votes:= TDictionary<string, Integer>.Create;
+  var Best:= TDictionary<string, Integer>.Create;
+  try
+    for var Text in FTexts do
+      Today.AddOrSetValue(LowerCase(UnitOfKey(Text.Key)), True);
+    for var Known in FKnown do
+      Before.AddOrSetValue(LowerCase(UnitOfKey(Known.Key)), True);
+    for var I:= 0 to High(FTexts) do
+      if (KeyWithoutUnit(FTexts[I].Key) <> '') and not Before.ContainsKey(LowerCase(UnitOfKey(FTexts[I].Key))) then
+        AddTo(NewAt, KeyWithoutUnit(FTexts[I].Key) + TextHash(FTexts[I].Text), I);
+    for var Gone in FResult.Gone do
+    begin
+      var Old:= LowerCase(UnitOfKey(FKnown[Gone].Key));
+      var News: TList<Integer>;
+      if (KeyWithoutUnit(FKnown[Gone].Key) = '') or Today.ContainsKey(Old) or
+        not NewAt.TryGetValue(KeyWithoutUnit(FKnown[Gone].Key) + TextHash(FKnown[Gone].Source), News) then
+        Continue;
+      for var I in News do
+      begin
+        var Vote:= Old + SIGN + LowerCase(UnitOfKey(FTexts[I].Key));
+        Votes.TryGetValue(Vote, Count);
+        Votes.AddOrSetValue(Vote, Count + 1);
+      end;
+    end;
+    for var Vote in Votes do
+    begin
+      var Names:= Vote.Key.Split([SIGN]);
+      if not Best.TryGetValue(Names[0], Count) then
+        Count:= LEAST_VOTES - 1;
+      if Vote.Value > Count then
+        FNewUnits.AddOrSetValue(Names[0], Names[1])
+      else if Vote.Value = Count then
+        FNewUnits.Remove(Names[0]); { two units have as many }
+      Best.AddOrSetValue(Names[0], Max(Count, Vote.Value));
+    end;
+  finally
+    Best.Free;
+    Votes.Free;
+    NewAt.Free;
+    Before.Free;
+    Today.Free;
+  end;
+end;
+
+{ In a renamed unit each text has its old key but for the unit. One with other words is offered its old translation. }
+procedure TTextMatcher.FollowUnits;
+begin
+  if FNewUnits.Count = 0 then
+    Exit;
+  var Keys:= TDictionary<string, Integer>.Create;
+  var Taken:= TDictionary<Integer, Integer>.Create;
+  try
+    for var I:= 0 to High(FTexts) do
+      if FResult.Texts[I].State = tsNew then
+        Keys.AddOrSetValue(LowerCase(FTexts[I].Key), I);
+    for var Gone in FResult.Gone do
+    begin
+      var Text: Integer;
+      if not Keys.TryGetValue(TodayKey(Gone), Text) then
+        Continue;
+      Keys.Remove(TodayKey(Gone)); { two units can have become one }
+      if TextHash(FTexts[Text].Text) = TextHash(FKnown[Gone].Source) then
+        Taken.Add(Gone, Text)
+      else
+      begin
+        FResult.Texts[Text].State:= tsOffered;
+        FResult.Texts[Text].Known:= Gone;
+        FIsUsed[Gone]:= True;
+      end;
+    end;
+    TakeMoved(Taken);
+  finally
+    Taken.Free;
+    Keys.Free;
+  end;
+end;
+
+{ `Cancel` stands on many forms. The one whose key differs in one name only is the renamed one, when there is no second. }
+procedure TTextMatcher.FindAlmostSameKey(const pSigns: TArray<string>);
+var
+  News: TList<Integer>;
+begin
+  var NewBy:= TIndexLists.Create([doOwnsValues]);
+  var TextOf:= TDictionary<Integer, Integer>.Create;
+  var Claims:= TDictionary<Integer, Integer>.Create; { how many lost texts want this new one }
+  try
+    for var I:= 0 to High(FTexts) do
+      if FResult.Texts[I].State = tsNew then
+        AddTo(NewBy, TextHash(FTexts[I].Text), I);
+    for var Gone in FResult.Gone do
+    begin
+      if FIsUsed[Gone] or not NewBy.TryGetValue(TextHash(FKnown[Gone].Source), News) then
+        Continue;
+      var Found:= NONE;
+      var Count:= 0;
+      for var I in News do
+        if DifferInOneName(TodayKey(Gone), FTexts[I].Key, pSigns) then
+        begin
+          Found:= I;
+          Inc(Count);
+          var Before: Integer;
+          Claims.TryGetValue(I, Before);
+          Claims.AddOrSetValue(I, Before + 1);
+        end;
+      if Count = 1 then
+        TextOf.Add(Gone, Found);
+    end;
+    for var Pair in TextOf.ToArray do
+      if Claims[Pair.Value] > 1 then
+        TextOf.Remove(Pair.Key);
+    TakeMoved(TextOf);
+  finally
+    Claims.Free;
+    TextOf.Free;
+    NewBy.Free;
+  end;
+end;
+
 { Exactly one text is gone and exactly one is new with the same words: a component, unit or field was renamed. }
 procedure TTextMatcher.FindMoved;
 var
@@ -228,26 +420,22 @@ var
 begin
   var GoneBy:= TIndexLists.Create([doOwnsValues]);
   var NewBy:= TIndexLists.Create([doOwnsValues]);
+  var TextOf:= TDictionary<Integer, Integer>.Create;
   try
     for var I in FResult.Gone do
       AddTo(GoneBy, TextHash(FKnown[I].Source), I);
     for var I:= 0 to High(FTexts) do
       if FResult.Texts[I].State = tsNew then
         AddTo(NewBy, TextHash(FTexts[I].Text), I);
-    var StillGone: TArray<Integer>:= nil;
     for var I in FResult.Gone do
     begin
       var Hash:= TextHash(FKnown[I].Source);
-      if GoneBy.TryGetValue(Hash, Olds) and (Olds.Count = 1) and NewBy.TryGetValue(Hash, News) and (News.Count = 1) then
-      begin
-        FResult.Texts[News[0]].State:= tsMoved;
-        FResult.Texts[News[0]].Known:= I;
-      end
-      else
-        StillGone:= StillGone + [I];
+      if not FIsUsed[I] and GoneBy.TryGetValue(Hash, Olds) and (Olds.Count = 1) and NewBy.TryGetValue(Hash, News) and (News.Count = 1) then
+        TextOf.Add(I, News[0]);
     end;
-    FResult.Gone:= StillGone;
+    TakeMoved(TextOf);
   finally
+    TextOf.Free;
     NewBy.Free;
     GoneBy.Free;
   end;
@@ -306,7 +494,7 @@ begin
   try
     for var I in FResult.Gone do
       if PlaceOfKey(FKnown[I].Key) <> '' then
-        AddTo(GoneAt, LowerCase(PlaceOfKey(FKnown[I].Key)), I);
+        AddTo(GoneAt, PlaceOfKey(TodayKey(I)), I);
     for var I:= 0 to High(FTexts) do
       if FResult.Texts[I].State = tsNew then
         AddTo(NewAt, LowerCase(PlaceOfKey(FTexts[I].Key)), I);
@@ -348,7 +536,11 @@ function TTextMatcher.Run: TTextMatches;
 begin
   ByKey;
   SortOutLost;
+  LearnUnits;
+  FollowUnits;
   FindMoved;
+  FindAlmostSameKey(['/', '.']); { TOld.Go and TNew.Go rather than TNew.Run }
+  FindAlmostSameKey(['/']);
   OfferSamePlace;
   OfferSameWords;
   Result:= FResult;

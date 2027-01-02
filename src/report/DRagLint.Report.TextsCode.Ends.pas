@@ -39,6 +39,9 @@ type
     Steps: Integer;
     /// <summary>The class of an exception; '' = none.</summary>
     ExceptionClass: string;
+    /// <summary>All of it in one text: two ends with the same one are the same end.</summary>
+    /// <returns>The text.</returns>
+    function Key: string;
     /// <summary>The same end with other names.</summary>
     /// <param name="pFind">Gives the names one name means.</param>
     /// <returns>The end.</returns>
@@ -64,12 +67,23 @@ type
   /// <remarks>Not thread-safe. Names are lower case.</remarks>
   TTextWays = class
   strict private
-    FWays: TObjectDictionary<string, TList<TTextEnd>>;
+    FWays: TObjectDictionary<string, TList<Integer>>; { the numbers of the ends of a name in FEnds, each once }
+    FEnds: TList<TTextEnd>;
+    FEndNumbers: TDictionary<string, Integer>; { by TTextEnd.Key }
+    FNameNumbers: TDictionary<string, Integer>;
+    FPairs: TDictionary<Int64, Boolean>; { the name and the end of every way }
     FShown: TDictionary<string, TTextEnd>;
     FParents: TDictionary<string, string>;
+    FSecrets: TDictionary<string, Boolean>; { names that are given to something that holds a password, before Rename }
+    FDoubts: TDictionary<string, Boolean>; { names a password can have, but nobody knows for certain }
+    FLoose: TList<TPair<string, TTextEnd>>; { ways a text can take, which say nothing else about it }
     function HiddenEnd(const pName: string; pSeen: TDictionary<string, Boolean>; out pWhy: string): Boolean;
     function ShownBy(const pEnd: TTextEnd; out pShown: TTextEnd): Boolean;
     function IsForDevelopers(const pClass: string): Boolean;
+    function NumberOf(const pEnd: TTextEnd): Integer;
+    procedure AddNumbers(const pName: string; const pEnds: TArray<Integer>);
+    function EndsToSecret: TArray<Boolean>;
+    procedure FollowDoubts(const pWhy: string);
   public
     /// <summary>Creates it without any ways.</summary>
     constructor Create;
@@ -83,9 +97,22 @@ type
     /// <param name="pClass">The class.</param>
     /// <param name="pParent">Its ancestor.</param>
     procedure AddClass(const pClass, pParent: string);
+    /// <summary>What has this name is given to something that holds a password. When Rename finds one thing that is meant for certain, it gets the
+    /// end pWhy of Rename; else the name is a doubt, see CanComeToSecret.</summary>
+    /// <param name="pName">The name.</param>
+    procedure AddSecret(const pName: string);
+    /// <summary>What has the name pName can go to pEnd, for example through a list. It counts for CanComeToSecret only.</summary>
+    /// <param name="pName">The name.</param>
+    /// <param name="pEnd">Where it can go.</param>
+    procedure AddLoose(const pName: string; const pEnd: TTextEnd);
     /// <summary>Replaces every name by the names it means. Call it once, after the last Add and before Solve.</summary>
     /// <param name="pFind">Gives the names.</param>
-    procedure Rename(const pFind: TFindNames);
+    /// <param name="pWhy">The reason of the hidden end that holds passwords.</param>
+    procedure Rename(const pFind: TFindNames; const pWhy: string);
+    /// <summary>Can a text come to a password at all, over any way, also over a name nobody can place?</summary>
+    /// <param name="pEnd">Where it goes first, after Rename.</param>
+    /// <returns>True = a person has to look at it.</returns>
+    function CanComeToSecret(const pEnd: TTextEnd): Boolean;
     /// <summary>Follows the ways. Call it once, after the last Add and before the first Final.</summary>
     procedure Solve;
     /// <summary>Is a text used as pWhy at one place at least?</summary>
@@ -245,6 +272,11 @@ function TTextEnd.Renamed(const pFind: TFindNames): TTextEnd;
 begin
   Result:= Self;
   Result.Names:= RenamedAll(Names, pFind);
+end;
+
+function TTextEnd.Key: string;
+begin
+  Result:= string.Join(#1, [Ord(Kind).ToString, Why, ExceptionClass, Steps.ToString, string.Join(#2, Names)]);
 end;
 
 class function TTextEnd.Unknown: TTextEnd;
@@ -530,31 +562,71 @@ const
     'einvalidopexception', 'eassertionfailed', 'einvalidpointer', 'einvalidcast', 'eabstracterror');
 begin
   inherited Create;
-  FWays:= TObjectDictionary<string, TList<TTextEnd>>.Create([doOwnsValues]);
+  FWays:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+  FEnds:= TList<TTextEnd>.Create;
+  FEndNumbers:= TDictionary<string, Integer>.Create;
+  FNameNumbers:= TDictionary<string, Integer>.Create;
+  FPairs:= TDictionary<Int64, Boolean>.Create;
   FShown:= TDictionary<string, TTextEnd>.Create;
   FParents:= TDictionary<string, string>.Create;
+  FSecrets:= TDictionary<string, Boolean>.Create;
+  FDoubts:= TDictionary<string, Boolean>.Create;
+  FLoose:= TList<TPair<string, TTextEnd>>.Create;
   for var Name in DEVELOPER_CLASSES do
     FParents.Add(Name, WHY_DEVELOPER);
 end;
 
 destructor TTextWays.Destroy;
 begin
+  FLoose.Free;
+  FDoubts.Free;
+  FSecrets.Free;
   FParents.Free;
   FShown.Free;
+  FPairs.Free;
+  FNameNumbers.Free;
+  FEndNumbers.Free;
+  FEnds.Free;
   FWays.Free;
   inherited;
 end;
 
-procedure TTextWays.Add(const pName: string; const pEnd: TTextEnd);
-var
-  Ends: TList<TTextEnd>;
+{ The same end has one number, at however many places it stands. }
+function TTextWays.NumberOf(const pEnd: TTextEnd): Integer;
 begin
+  var Key:= pEnd.Key;
+  if FEndNumbers.TryGetValue(Key, Result) then
+    Exit;
+  Result:= FEnds.Add(pEnd);
+  FEndNumbers.Add(Key, Result);
+end;
+
+{ A second way from a name to the same end says nothing new. A name nobody can place means hundreds of names, and each gets all of its ends. }
+procedure TTextWays.AddNumbers(const pName: string; const pEnds: TArray<Integer>);
+const
+  NUMBER_BITS = 32;
+var
+  Ends: TList<Integer>;
+begin
+  var Name: Integer;
+  if not FNameNumbers.TryGetValue(pName, Name) then
+  begin
+    Name:= FNameNumbers.Count;
+    FNameNumbers.Add(pName, Name);
+  end;
   if not FWays.TryGetValue(pName, Ends) then
   begin
-    Ends:= TList<TTextEnd>.Create;
+    Ends:= TList<Integer>.Create;
     FWays.Add(pName, Ends);
   end;
-  Ends.Add(pEnd);
+  for var One in pEnds do
+    if FPairs.TryAdd(Int64(Name) shl NUMBER_BITS or One, True) then
+      Ends.Add(One);
+end;
+
+procedure TTextWays.Add(const pName: string; const pEnd: TTextEnd);
+begin
+  AddNumbers(pName, [NumberOf(pEnd)]);
 end;
 
 procedure TTextWays.AddClass(const pClass, pParent: string);
@@ -592,18 +664,115 @@ begin
         Exit(True);
 end;
 
-procedure TTextWays.Rename(const pFind: TFindNames);
+procedure TTextWays.AddSecret(const pName: string);
+begin
+  FSecrets.AddOrSetValue(pName, True);
+end;
+
+procedure TTextWays.AddLoose(const pName: string; const pEnd: TTextEnd);
+begin
+  FLoose.Add(TPair<string, TTextEnd>.Create(pName, pEnd));
+end;
+
+{ A local name, or one IsCertain knows. }
+function IsOneThing(const pName: string): Boolean;
+begin
+  Result:= pName.StartsWith('l:') or IsCertain([pName]);
+end;
+
+{ From the passwords back to everything that can come there. A name nobody can place is followed once: behind it lies half of the program. }
+procedure TTextWays.FollowDoubts(const pWhy: string);
+const
+  MOST_ROUNDS = 8;
+begin
+  for var Way in FWays do
+    for var One in Way.Value do
+      if (FEnds.List[One].Kind = teHidden) and (FEnds.List[One].Why = pWhy) then
+        FDoubts.AddOrSetValue(Way.Key, True);
+  var Found:= TList<string>.Create;
+  try
+    for var Round:= 1 to MOST_ROUNDS do
+    begin
+      Found.Clear;
+      var IsToSecret:= EndsToSecret;
+      for var Way in FWays do
+        if ((Round = 1) or IsOneThing(Way.Key)) and not FDoubts.ContainsKey(Way.Key) then
+          for var One in Way.Value do
+            if IsToSecret[One] then
+            begin
+              Found.Add(Way.Key);
+              Break;
+            end;
+      for var Loose in FLoose do
+        if ((Round = 1) or IsOneThing(Loose.Key)) and not FDoubts.ContainsKey(Loose.Key) and CanComeToSecret(Loose.Value) then
+          Found.Add(Loose.Key);
+      if Found.Count = 0 then
+        Break;
+      for var Name in Found do
+        FDoubts.AddOrSetValue(Name, True);
+    end;
+  finally
+    Found.Free;
+  end;
+end;
+
+{ CanComeToSecret of each end, asked once for all names that have it. }
+function TTextWays.EndsToSecret: TArray<Boolean>;
+begin
+  SetLength(Result, FEnds.Count);
+  for var I:= 0 to FEnds.Count - 1 do
+    Result[I]:= CanComeToSecret(FEnds.List[I]);
+end;
+
+function TTextWays.CanComeToSecret(const pEnd: TTextEnd): Boolean;
+begin
+  Result:= False;
+  for var Name in pEnd.Names do
+    if FDoubts.ContainsKey(Name) then
+      Exit(True);
+end;
+
+procedure TTextWays.Rename(const pFind: TFindNames; const pWhy: string);
 begin
   var Old:= FWays;
-  FWays:= TObjectDictionary<string, TList<TTextEnd>>.Create([doOwnsValues]);
+  var OldEnds:= FEnds.ToArray;
+  FWays:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+  FEnds.Clear;
+  FEndNumbers.Clear;
+  FNameNumbers.Clear;
+  FPairs.Clear;
   try
+    var NewNumbers: TArray<Integer>:= nil;
+    SetLength(NewNumbers, Length(OldEnds));
+    for var I:= 0 to High(OldEnds) do
+      NewNumbers[I]:= NumberOf(OldEnds[I].Renamed(pFind));
     for var Way in Old do
+    begin
+      var Ends:= Way.Value.ToArray;
+      for var I:= 0 to High(Ends) do
+        Ends[I]:= NewNumbers[Ends[I]];
       for var Name in pFind(Way.Key) do
-        for var One in Way.Value do
-          Add(Name, One.Renamed(pFind));
+        AddNumbers(Name, Ends);
+    end;
   finally
     Old.Free;
   end;
+  for var Secret in FSecrets.Keys do
+  begin
+    var Names:= pFind(Secret);
+    var IsKnown:= IsCertain(Names);
+    for var Name in Names do
+      if IsKnown then
+        Add(Name, TTextEnd.Hidden(pWhy))
+      else
+        FDoubts.AddOrSetValue(Name, True);
+  end;
+  var Loose:= FLoose.ToArray;
+  FLoose.Clear;
+  for var One in Loose do
+    for var Name in pFind(One.Key) do
+      AddLoose(Name, One.Value.Renamed(pFind));
+  FollowDoubts(pWhy);
 end;
 
 procedure TTextWays.Solve;
@@ -611,16 +780,24 @@ var
   Shown: TTextEnd;
 begin
   var Steps:= 0;
+  var IsShown: TArray<Boolean>:= nil;
+  var ShownAs: TArray<TTextEnd>:= nil;
+  SetLength(IsShown, FEnds.Count);
+  SetLength(ShownAs, FEnds.Count);
   var Found:= TDictionary<string, TTextEnd>.Create;
   try
     repeat
       Inc(Steps);
       Found.Clear;
+      for var I:= 0 to FEnds.Count - 1 do { once for all names that have this end; FShown stays as it is in a round }
+        if not IsShown[I] then
+          IsShown[I]:= ShownBy(FEnds.List[I], ShownAs[I]);
       for var Way in FWays do
         if not FShown.ContainsKey(Way.Key) then
           for var One in Way.Value do
-            if ShownBy(One, Shown) then
+            if IsShown[One] then
             begin
+              Shown:= ShownAs[One];
               Shown.Steps:= Steps;
               Found.Add(Way.Key, Shown);
               Break;
@@ -635,19 +812,19 @@ end;
 
 function TTextWays.IsHiddenOnce(const pEnd: TTextEnd; const pWhy: string): Boolean;
 var
-  Ends: TList<TTextEnd>;
+  Ends: TList<Integer>;
 begin
   Result:= False;
   for var Name in pEnd.Names do
     if FWays.TryGetValue(Name, Ends) then
       for var One in Ends do
-        if (One.Kind = teHidden) and (One.Why = pWhy) then
+        if (FEnds.List[One].Kind = teHidden) and (FEnds.List[One].Why = pWhy) then
           Exit(True);
 end;
 
 function TTextWays.ComesTo(const pEnd: TTextEnd; const pWhy: string; pSteps: Integer): Boolean;
 var
-  Ends: TList<TTextEnd>;
+  Ends: TList<Integer>;
 begin
   Result:= IsHiddenOnce(pEnd, pWhy);
   if Result or (pSteps <= 1) then
@@ -655,13 +832,13 @@ begin
   for var Name in pEnd.Names do
     if FWays.TryGetValue(Name, Ends) then
       for var One in Ends do
-        if ComesTo(One, pWhy, pSteps - 1) then
+        if ComesTo(FEnds.List[One], pWhy, pSteps - 1) then
           Exit(True);
 end;
 
 function TTextWays.HiddenEnd(const pName: string; pSeen: TDictionary<string, Boolean>; out pWhy: string): Boolean;
 var
-  Ends: TList<TTextEnd>;
+  Ends: TList<Integer>;
   Why: string;
 begin
   pWhy:= '';
@@ -670,7 +847,9 @@ begin
   pSeen.Add(pName, True);
   if not FWays.TryGetValue(pName, Ends) then
     Exit(False);
-  for var One in Ends do
+  for var Number in Ends do
+  begin
+    var One:= FEnds.List[Number];
     case One.Kind of
       teHidden: pWhy:= if pWhy = '' then One.Why else pWhy;
       teShown: pWhy:= if pWhy = '' then WHY_DEVELOPER else pWhy;
@@ -697,6 +876,7 @@ begin
     else
       Exit(False);
     end;
+  end;
   Result:= True;
 end;
 

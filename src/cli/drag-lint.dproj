@@ -1047,10 +1047,12 @@
         <DCCReference Include="..\report\DRagLint.Report.TextsStore.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsMatch.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsImport.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsBranches.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsForm.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsRepo.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsCode.Ends.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TextsCode.Classes.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsCode.Owners.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TextsSuspect.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrder.pas"/>
@@ -1114,6 +1116,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepair.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepairApply.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormItems.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormSource.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>

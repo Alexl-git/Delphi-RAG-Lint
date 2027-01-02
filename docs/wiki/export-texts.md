@@ -90,34 +90,38 @@ Each form lists what its own file writes. A button that `TOrdersForm` takes from
 ## What is no text for the user
 
 These rows are marked, not left out, because the program can be wrong: names of fields and tables, fonts, SQL, formats, values a control
-stores, settings, addresses, numbers, lines of a log, and the caption `Label1` that RAD Studio wrote. A property it does not know counts as a text unless
+stores, settings, addresses, numbers, texts of another build, lines of a log, and the caption `Label1` that RAD Studio wrote. A property it does not know counts as a text unless
 its value looks like a name.
 
 ## Passwords
 
 A password is written as `<masked>`, in every column: one in a connection or an address, one behind a word like *password*, and what the
-program gives to something with such a name. In the notes a text in quotes is `'...'`.
+program gives to something with such a name. The way is followed over variables, constants, parameters and results, and over the fields, properties and methods of a
+class or a record: `Settings.DbWord := 'herbstwind'` in one unit and `Conn.Password := Settings.DbWord` in another one. In the notes a text in quotes is `'...'`.
 
-A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked. When a word of the table can be one, the answer ends with a list:
+Where the way is not certain, the word is not masked but named: an object whose class the program does not know, an entry of a string list, the default value of a parameter,
+a resourcestring. The same goes for a password under a name that says nothing (`C_START = 'sommer2024'`). The answer then ends with a list:
 
 ```text
-export-texts: 2 text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:
-  uLogin.pas:41  so... (10 characters): a word and a number
-  uMain.dfm:518  ma... (9 characters): a password many programs begin with
+export-texts: 14 text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:
+  uLogin.pas:41  it looks like a password
+  uMain.dfm:518  it looks like a password
+  uSetup.pas:77  12 texts of this file, this is the first: it can come to something that holds a password
 ```
 
-The list shows the first two characters and the length, never the whole word. It knows passwords many programs begin with, a word and a number, digits or signs for
+The list says where the word stands and nothing else of it: not how it begins, how long it is or what it is made of. In the table itself the word stands as it is. More than four words of one file that are there because of their way, or more than four entries
+of one list, share a line with their number. Of the words that only *can* come to a password, most are harmless: names of fields that go through the same string list. It knows passwords many programs begin with, a word and a number, digits or signs for
 letters, and letters, digits and signs mixed. Words that differ in their number only (`room101`, `room102`) count as names. It can name a harmless word, and it does not
 find a password that is a plain word or has several words: read the table before you give it to somebody.
 
 ## Limits
 
-- Not read: `.fmx` forms, report files outside of the form file.
-- The items of a `TTreeView` or `TListView` are stored in binary. They are not in the table; each such list is named, and the exit code is 2.
+- Not read: report files outside of the form file.
+- The items of a `TTreeView` or `TListView` are read from the binary value of the form. When it is damaged, or of a version that is not known, the list is named, and the exit code is 2.
 - A text put together with variables is one row with `{1}`, `{2}` for them; the note names them. What a loop builds, or a file or the database holds, is not there.
-- Code in a branch this build does not compile (`{$IFDEF}`) is not read.
-- Where a text of the code goes is followed by names. When two units have a constant, a variable or a routine of one name, the uses clauses say which one is meant; names of class members, and
-  names in units with an include file, can still be mixed. When the place is not clear, it counts as a text and the note says `place on the screen not known`.
+- A text in a branch this build does not compile (`{$IFDEF}`) is in the table, marked `not in this build`. In a unit with many nested blocks some can be missing.
+- Where a text of the code goes is followed by names. When two units have a constant, a variable or a routine of one name, the uses clauses say which one is meant; a class member is
+  followed in its class. Names in units with an include file, and members of an object whose class is not known, can still be mixed. When the place is not clear, it counts as a text and the note says `place on the screen not known`.
 
 See also: [import-texts](import-texts), [check-texts](check-texts), [form-check](form-check) (`--text-growth` shows which texts no longer fit when they get longer), [font-report](font-report),
 [Source code page](source-code-page).

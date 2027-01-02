@@ -49,6 +49,8 @@ Step by step, with the repair and the way back: [Check all forms before you chan
 
 * `--font-change "Old=New"` replaces the name everywhere; `"Old:8=New:9"` also changes the size of the places that have size 8.
 * `--text-growth 30` makes each caption 30 % longer with its own characters.
+* `--language de` shows the captions in German, as [import-texts](import-texts) keeps them beside the project, so it needs `--project`. Captions without a translation stay as they are;
+  the notes say how many. Entries of lists and titles of grid columns that lie in a collection are not tried. An outdated translation is shown too.
 * `--scale 150` gives the form the numbers it has on a screen with 150 %.
 
 Only the forms of the project itself are looked at, with the rules that can compare a form with its change; the others are named in the notes. Controls that are docked or anchored
@@ -89,7 +91,7 @@ names each form file and asks; only these files are written, each with a backup 
 | `--library-db <file>` | the index of the component libraries; `none` works without one |
 | `--html <file>` | write the page |
 | `--pages <folder>` | write a page for each form, also without findings |
-| `--font-change`, `--scale`, `--text-growth` | see "What if" |
+| `--font-change`, `--scale`, `--text-growth`, `--language` | see "What if" |
 | `--target-compiler`, `--font-as` | see "The form after loading" |
 | `--json` | the findings as JSON, schema `form-check/1`, with the rectangle of each control in pixels of the form |
 

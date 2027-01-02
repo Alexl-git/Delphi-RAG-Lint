@@ -9,11 +9,11 @@ interface
 
 type
   /// <summary>The flags `form-check` accepts.</summary>
-  TFormCheckFlag = (fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfFontAs, fcfTargetCompiler, fcfHtml, fcfPages, fcfJson, fcfHelp, fcfOutputEncoding);
+  TFormCheckFlag = (fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfLanguage, fcfFontAs, fcfTargetCompiler, fcfHtml, fcfPages, fcfJson, fcfHelp, fcfOutputEncoding);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
-  FORM_CHECK_FLAG_NAMES: array[TFormCheckFlag] of string = ('--project', '--db', '--library-db', '--form', '--font-change', '--scale', '--text-growth',
+  FORM_CHECK_FLAG_NAMES: array[TFormCheckFlag] of string = ('--project', '--db', '--library-db', '--form', '--font-change', '--scale', '--text-growth', '--language',
     '--font-as', '--target-compiler', '--html', '--pages', '--json', '--help', '--output-encoding');
 
 /// <summary>Runs the `form-check` verb from the process command line (ParamStr(2) onwards).</summary>
@@ -39,10 +39,14 @@ uses
   DRagLint.CLI.ConsumerDbs,
   DRagLint.CLI.HelpText,
   DRagLint.CLI.Support,
+  DRagLint.CLI.TextsRun,
   DRagLint.Report.FormCheckHtml,
   DRagLint.Report.FormSource,
   DRagLint.Report.FormCheckName,  // dl:unit DRagLint.Report.FormCheckName accepted -- the names of these constants belong to that unit
   DRagLint.Report.FormCheck,
+  DRagLint.Report.Texts,
+  DRagLint.Report.TextsMatch,
+  DRagLint.Report.TextsStore,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Simulate;
 
@@ -54,8 +58,8 @@ const
   FIRST_ARG = 2; { ParamStr(1) is the verb }
   SCHEMA = FORM_CHECK_VERB + '/1';
   USAGE_LINE = 'usage: drag-lint ' + FORM_CHECK_VERB + ' (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] ' +
-    '[--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]';
-  VALUE_FLAGS = [fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfFontAs, fcfTargetCompiler, fcfHtml, fcfPages, fcfOutputEncoding];
+    '[--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--language <code>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]';
+  VALUE_FLAGS = [fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfLanguage, fcfFontAs, fcfTargetCompiler, fcfHtml, fcfPages, fcfOutputEncoding];
   FULL_SCALE_PIXELS = 96; { pixels per inch at 100 % }
   FULL_SCALE = 100;
   LEAST_SCALE = 50;
@@ -73,6 +77,7 @@ type
     Given: set of TFormCheckFlag;
     Changes: TArray<TVisualChange>;
     ChangeTexts: TArray<string>;
+    Notes: TArray<string>; { about the changes, for the report }
     Compiler: Integer; { 0 = not given }
     procedure AddChange(const pChange: TVisualChange; const pText: string);
   end;
@@ -198,6 +203,53 @@ begin
   Result:= TryStrToInt(pArgs.Values[pFlag].TrimRight(['%']).Trim, pPercent) and (pPercent >= pLeast) and (pPercent <= pMost);
 end;
 
+{ The captions of the forms in another language, as import-texts keeps them. '' = there are some. }
+function ReadTranslations(var pArgs: TFormCheckArgs): string;
+const
+  HAS_TRANSLATION = [tsValid, tsMoved, tsOutdated];
+begin
+  var Asked:= Default(TTextProgram);
+  Asked.Project:= if fcfProject in pArgs.Given then ExpandFileName(pArgs.Values[fcfProject]) else '';
+  Asked.Language:= pArgs.Values[fcfLanguage];
+  if Asked.Project = '' then
+    Exit('--language needs --project: the translations are kept beside it');
+  Result:= ProgramProblem(Asked);
+  if Result <> '' then
+    Exit;
+  var Edits: TArray<TVisualEdit>:= nil;
+  var Without:= 0;
+  var InLists:= 0;
+  var Run:= TTextRun.Create(Asked);
+  try
+    if not Run.Kept.Exists then
+      Exit(Format('there are no translations in %s: %s. import-texts makes them', [Asked.Language, Run.Kept.Where]));
+    try
+      Run.Read(True);
+    except
+      on E: ETranslationStore do
+        Exit(E.Message);
+    end;
+    for var I:= 0 to Run.Texts.Items.Count - 1 do
+    begin
+      var Text:= Run.Texts.Items[I];
+      var Match:= Run.Matches.Texts[I];
+      if Match.State not in HAS_TRANSLATION then
+        Inc(Without, Ord(Text.NoText = ''))
+      else if (Text.Kind = tkForm) and not Text.Prop.Contains('[') then
+        Edits:= Edits + [TVisualEdit.Make(Text.FilePath, Text.Line, Text.Prop, Run.Known[Match.Known].Text)]
+      else
+        Inc(InLists);
+    end;
+  finally
+    Run.Free;
+  end;
+  pArgs.AddChange(TVisualChange.Edits(Edits), 'texts in ' + Asked.Language);
+  if Without > 0 then
+    pArgs.Notes:= pArgs.Notes + [Format('%d text(s) of the forms have no translation in %s and stay as they are', [Without, Asked.Language])];
+  if InLists > 0 then
+    pArgs.Notes:= pArgs.Notes + [Format('%d translation(s) of entries of lists and columns are not tried', [InLists])];
+end;
+
 { '' when the changes to try can be read. They are done in the order font, text, scale: a scaled form has other pixels per inch. }
 function ReadChanges(var pArgs: TFormCheckArgs): string;
 begin
@@ -211,6 +263,12 @@ begin
     if (Before.Size = 0) <> (After.Size = 0) then
       Exit('--font-change takes a size for both fonts or for none: ' + pArgs.Values[fcfFontChange]);
     pArgs.AddChange(TVisualChange.Font(Before.Name, After.Name, Before.Size, After.Size), Format('font %s becomes %s', [Before.Text, After.Text]));
+  end;
+  if fcfLanguage in pArgs.Given then
+  begin
+    Result:= ReadTranslations(pArgs);
+    if Result <> '' then
+      Exit;
   end;
   var Percent: Integer;
   if fcfTextGrowth in pArgs.Given then
@@ -481,6 +539,7 @@ begin
     var Report:= BuildFormCheck(Options);
     if Warning <> '' then
       Report.Notes:= Report.Notes + [Warning]; { who reads the JSON or the page does not see stderr }
+    Report.Notes:= Report.Notes + pArgs.Notes;
     if fcfPages in pArgs.Given then
       WritePages(Report, ExpandFileName(pArgs.Values[fcfPages]));
     if fcfHtml in pArgs.Given then

@@ -26,6 +26,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Generics.Collections,
   DRagLint.CLI.HelpText,
   DRagLint.CLI.TextsRun,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the shared answer to an unknown flag
@@ -185,21 +186,53 @@ begin
     Writeln(ErrOutput, VERB_NAME, ': without --repo the texts of the field repository are not in the table');
 end;
 
-{ A password under a name that says nothing stands in the table: the end of the answer says where, and never what. }
-procedure WriteSuspects(const pRun: TTextRun; const pArgs: TExportTextsArgs);
+{ The suspects that share one line of the answer when they are many: those of one list, or those of one file that are there because of their way. }
+function GroupOf(const pRun: TTextRun; const pSuspect: TSuspect): string;
 begin
-  var Lines: TArray<string>:= nil;
+  var Text:= pRun.Texts.Items[pSuspect.Index];
+  Result:= if Text.Prop.EndsWith('[]') then Text.Prop else if Text.Doubt <> '' then ':' else pSuspect.Index.ToString;
+  Result:= Text.FilePath + '|' + pSuspect.Why + '|' + Result;
+end;
+
+{ A password under a name that says nothing stands in the table: the end of the answer says where, and nothing of the text. }
+procedure WriteSuspects(const pRun: TTextRun; const pArgs: TExportTextsArgs);
+const
+  MOST_LINES = 4; { of one group }
+begin
+  var Suspects: TArray<TSuspect>:= nil;
   for var One in SuspiciousTexts(pRun.Texts.Items.ToArray) do
-  begin
-    var Text:= pRun.Texts.Items[One.Index];
-    if pArgs.SkipMarked and (Text.NoText <> '') or pArgs.OnlyOpen and not IsOpen(pRun, One.Index) then
-      Continue; { it is not in the table }
-    var Place:= ExtractRelativePath(IncludeTrailingPathDelimiter(pRun.BaseDir), Text.FilePath);
-    Lines:= Lines + [Format('  %s%s  %s: %s', [Place, if Text.Line = 0 then '' else ':' + Text.Line.ToString, One.Hint, One.Why])];
-  end;
-  if Lines = nil then
+    if not (pArgs.SkipMarked and (pRun.Texts.Items[One.Index].NoText <> '') or pArgs.OnlyOpen and not IsOpen(pRun, One.Index)) then
+      Suspects:= Suspects + [One]; { the others are not in the table }
+  if Suspects = nil then
     Exit;
-  Writeln(ErrOutput, Format('%s: %d text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:', [VERB_NAME, Length(Lines)]));
+  var Lines: TArray<string>:= nil;
+  var Groups:= TDictionary<string, Integer>.Create;
+  try
+    for var One in Suspects do
+    begin
+      var Count: Integer;
+      Groups.TryGetValue(GroupOf(pRun, One), Count);
+      Groups.AddOrSetValue(GroupOf(pRun, One), Count + 1);
+    end;
+    for var One in Suspects do
+    begin
+      var Count:= Groups[GroupOf(pRun, One)];
+      if Count = 0 then
+        Continue; { the first one spoke for it }
+      var Text:= pRun.Texts.Items[One.Index];
+      var Place:= ExtractRelativePath(IncludeTrailingPathDelimiter(pRun.BaseDir), Text.FilePath) + (if Text.Line = 0 then '' else ':' + Text.Line.ToString);
+      var Many:= '';
+      if Count > MOST_LINES then
+      begin
+        Many:= Format('%d texts of %s, this is the first: ', [Count, if Text.Prop.EndsWith('[]') then Text.Prop else 'this file']);
+        Groups[GroupOf(pRun, One)]:= 0;
+      end;
+      Lines:= Lines + [Format('  %s  %s%s', [Place, Many, One.Why])];
+    end;
+  finally
+    Groups.Free;
+  end;
+  Writeln(ErrOutput, Format('%s: %d text(s) of the table can be a password, although no name says so. Look at them before you give the table to somebody:', [VERB_NAME, Length(Suspects)]));
   for var Line in Lines do
     Writeln(ErrOutput, Line);
   Writeln(ErrOutput, '  If one is a password, write ', MASKED_VALUE, ' into its row, and better take it out of the program.');

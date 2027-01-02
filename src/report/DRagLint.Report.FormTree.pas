@@ -106,6 +106,7 @@ type
     FOrder: TList<TFontCodeUnit>;
     FForms: TObjectList<TFormFile>;
     FGaps: TArray<TFormGap>;
+    function FormBeside(const pUnitPath: string): string;
     procedure NameMissingSource(const pForm: TFormFile; const pUnitPath: string);
     function UnitOf(const pFrom: TFontCodeUnit; const pClass: string): TFontCodeUnit;
     procedure AddUnit(const pUnit: TFontCodeUnit);
@@ -151,6 +152,7 @@ uses
 
 const
   FORM_EXTENSION = '.dfm';
+  FIREMONKEY_EXTENSION = '.fmx';
   KIND_STRING = 'string';
   MAX_ANCESTORS = 50; { a class that is its own ancestor would never end }
 
@@ -255,7 +257,7 @@ begin
           Continue;
       end;
   for var Path in pFiles do
-    if SameText(ExtractFileExt(Path), FORM_EXTENSION) and (FormOf(Path) = nil) then
+    if MatchText(ExtractFileExt(Path), [FORM_EXTENSION, FIREMONKEY_EXTENSION]) and (FormOf(Path) = nil) then
       try
         var Beside: TFontCodeUnit;
         if not FUnits.TryGetValue(UnitKey(Path), Beside) then
@@ -281,10 +283,18 @@ begin
     Result:= Result or SameText(Gap.Path, pPath);
 end;
 
+{ The form file of a unit: the .fmx when it is among the files. }
+function TFormTree.FormBeside(const pUnitPath: string): string;
+begin
+  Result:= ChangeFileExt(pUnitPath, FIREMONKEY_EXTENSION);
+  if (FormOf(Result) = nil) and not HasGap(Result) then
+    Result:= ChangeFileExt(pUnitPath, FORM_EXTENSION);
+end;
+
 { The form takes values from the form beside a unit; when that one was not read completely, they are missing here. }
 procedure TFormTree.NameMissingSource(const pForm: TFormFile; const pUnitPath: string);
 begin
-  var Source:= ChangeFileExt(pUnitPath, FORM_EXTENSION);
+  var Source:= FormBeside(pUnitPath);
   if HasGap(Source) and not HasGap(pForm.Path) then
     FGaps:= FGaps + [TFormGap.Make(pForm.Path, Format('it takes values from %s, which was not read to its end', [Source]), True)];
 end;
@@ -347,7 +357,7 @@ begin
     while (At <> nil) and (Distance <= MAX_ANCESTORS) do
     begin
       NameMissingSource(pForm, At.Path);
-      var Target:= FormOf(ChangeFileExt(At.Path, FORM_EXTENSION));
+      var Target:= FormOf(FormBeside(At.Path));
       if (Target <> nil) and (Length(Target.FObjects) > 0) and SameText(Name, Target.FObjects[0].ClassName) and
         ((Target <> pForm) or (I > 0)) then
       begin
@@ -387,7 +397,7 @@ begin
     pForm.FKeys[I]:= Scope + pForm.FObjects[I].Name;
     var Declaring:= UnitOf(pForm.FUnit, pForm.FObjects[I].ClassName);
     var IsFrame:= SameText(pForm.FObjects[I].ObjKind, 'inline') or
-      (Declaring <> nil) and (FormOf(ChangeFileExt(Declaring.Path, FORM_EXTENSION)) <> nil);
+      (Declaring <> nil) and (FormOf(FormBeside(Declaring.Path)) <> nil);
     Scopes[I]:= if IsFrame then pForm.FKeys[I] + '.' else Scope;
   end;
 end;
