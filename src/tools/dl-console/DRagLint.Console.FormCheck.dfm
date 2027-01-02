@@ -12,21 +12,21 @@ object DLFormCheckPage: TDLFormCheckPage
   TabOrder = 0
   object splForms: TSplitter
     Left = 310
-    Top = 124
+    Top = 172
     Width = 5
-    Height = 356
+    Height = 308
   end
   object pnlOptions: TPanel
     Left = 0
     Top = 0
     Width = 1056
-    Height = 124
+    Height = 172
     Align = alTop
     BevelOuter = bvNone
     TabOrder = 0
     DesignSize = (
       1056
-      124)
+      172)
     object lblFontFrom: TLabel
       Left = 8
       Top = 6
@@ -66,6 +66,22 @@ object DLFormCheckPage: TDLFormCheckPage
       Height = 15
       Caption = '&Longer texts'
       FocusControl = cboGrowth
+    end
+    object lblCompiler: TLabel
+      Left = 8
+      Top = 54
+      Width = 75
+      Height = 15
+      Caption = '&Delphi version'
+      FocusControl = cboCompiler
+    end
+    object lblFontAs: TLabel
+      Left = 170
+      Top = 54
+      Width = 190
+      Height = 15
+      Caption = 'F&onts missing here, measured as'
+      FocusControl = edtFontAs
     end
     object edtFontFrom: TEdit
       Left = 8
@@ -114,85 +130,108 @@ object DLFormCheckPage: TDLFormCheckPage
       Style = csDropDownList
       TabOrder = 4
     end
+    object cboCompiler: TComboBox
+      Left = 8
+      Top = 72
+      Width = 154
+      Height = 23
+      Hint = 'The Delphi that loads the forms. Delphi 5 multiplies a form whose TextHeight does not fit its font. Check and the repair use it.'
+      Style = csDropDownList
+      DropDownCount = 24
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 5
+    end
+    object edtFontAs: TEdit
+      Left = 170
+      Top = 72
+      Width = 540
+      Height = 23
+      Hint = 'For a font that is not on this PC: Missing=Installed, several with ; between them. Only Check uses it.'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 6
+      TextHint = 'Segoe UI Variable Text=Segoe UI'
+    end
     object btnFormCheck: TButton
       Left = 8
-      Top = 56
+      Top = 104
       Width = 92
       Height = 27
       Hint = 'Check all forms of the project, with the change filled in above. Nothing is written.'
       Caption = '&Check'
       ParentShowHint = False
       ShowHint = True
-      TabOrder = 5
+      TabOrder = 7
       OnClick = btnFormCheckClick
     end
     object btnFormCancel: TButton
       Left = 106
-      Top = 56
+      Top = 104
       Width = 92
       Height = 27
       Caption = 'C&ancel'
-      TabOrder = 6
+      TabOrder = 8
       OnClick = btnFormCancelClick
     end
     object btnFormPreview: TButton
       Left = 214
-      Top = 56
+      Top = 104
       Width = 130
       Height = 27
       Hint = 'Show how the texts that are cut would get their room, for the form chosen below or for all forms. Nothing is written.'
       Caption = 'Pre&view repair'
       ParentShowHint = False
       ShowHint = True
-      TabOrder = 7
+      TabOrder = 9
       OnClick = btnFormPreviewClick
     end
     object btnFormRepair: TButton
       Left = 350
-      Top = 56
+      Top = 104
       Width = 130
       Height = 27
       Hint = 'Write the repairs of the preview. The files are named and you are asked first.'
       Caption = 'Wri&te repair...'
       ParentShowHint = False
       ShowHint = True
-      TabOrder = 8
+      TabOrder = 10
       OnClick = btnFormRepairClick
     end
     object btnFormBrowser: TButton
       Left = 486
-      Top = 56
+      Top = 104
       Width = 130
       Height = 27
       Caption = 'Open &in browser'
-      TabOrder = 9
+      TabOrder = 11
       OnClick = btnFormBrowserClick
     end
     object pbFormRun: TProgressBar
       Left = 632
-      Top = 61
+      Top = 109
       Width = 416
       Height = 17
       Anchors = [akLeft, akTop, akRight]
       Style = pbstMarquee
-      TabOrder = 11
+      TabOrder = 13
       Visible = False
     end
     object edtFormCommand: TEdit
       Left = 8
-      Top = 92
+      Top = 140
       Width = 1040
       Height = 23
       Anchors = [akLeft, akTop, akRight]
       ReadOnly = True
-      TabOrder = 10
+      TabOrder = 12
     end
   end
   object lvForms: TListView
     Left = 0
-    Top = 124
+    Top = 172
     Width = 310
-    Height = 356
+    Height = 308
     Align = alLeft
     Columns = <
       item
@@ -216,15 +255,15 @@ object DLFormCheckPage: TDLFormCheckPage
   end
   object pnlShown: TPanel
     Left = 315
-    Top = 124
+    Top = 172
     Width = 741
-    Height = 356
+    Height = 308
     Align = alClient
     BevelOuter = bvNone
     TabOrder = 2
     object splFindings: TSplitter
       Left = 0
-      Top = 211
+      Top = 163
       Width = 741
       Height = 5
       Cursor = crVSplit
@@ -234,14 +273,14 @@ object DLFormCheckPage: TDLFormCheckPage
       Left = 0
       Top = 0
       Width = 741
-      Height = 211
+      Height = 163
       Align = alClient
       BevelOuter = bvNone
       TabOrder = 0
     end
     object lvFormFindings: TListView
       Left = 0
-      Top = 216
+      Top = 168
       Width = 741
       Height = 140
       Align = alBottom

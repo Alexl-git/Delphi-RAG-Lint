@@ -24,6 +24,10 @@ type
     Scale: Integer;
     /// <summary>How much longer the texts become, in percent; 0 = as they are.</summary>
     Growth: Integer;
+    /// <summary>The Delphi that loads the forms, as --target-compiler takes it; '' = the one the index says.</summary>
+    Compiler: string;
+    /// <summary>Fonts that stand in for missing ones: Missing=Installed, several with ; between them; '' = none.</summary>
+    FontAs: string;
     /// <summary>What is wrong with the fields.</summary>
     /// <returns>A sentence without a full stop; '' when they can be used.</returns>
     function Problem: string;
@@ -122,14 +126,16 @@ function FormCheckArgs(const pDb: string; const pWhatIf: TDLFormWhatIf; const pF
 /// <param name="pDb">The index.</param>
 /// <param name="pForm">Only this form file; '' = all.</param>
 /// <param name="pPage">The page to write.</param>
+/// <param name="pCompiler">See TDLFormWhatIf.Compiler.</param>
 /// <returns>The arguments, quoted. It writes no form.</returns>
-function RepairPreviewArgs(const pDb, pForm, pPage: string): string;
+function RepairPreviewArgs(const pDb, pForm, pPage: string; const pCompiler: string = ''): string;
 
 /// <summary>The command that writes the repairs.</summary>
 /// <param name="pDb">The index.</param>
 /// <param name="pFiles">The form files that may be written, at least one; no other form is looked at.</param>
+/// <param name="pCompiler">The one of the preview, see TDLFormWhatIf.Compiler.</param>
 /// <returns>The arguments, quoted; '' when the list is empty or too long for a command line.</returns>
-function RepairApplyArgs(const pDb: string; const pFiles: TArray<string>): string;
+function RepairApplyArgs(const pDb: string; const pFiles: TArray<string>; const pCompiler: string = ''): string;
 
 /// <summary>Reads the output of form-check --json.</summary>
 /// <param name="pExit">The exit code.</param>
@@ -160,6 +166,7 @@ const
   REALIGN_VERB = 'form-realign';
   FLAG_DB = ' --db ';
   FLAG_FORM = ' --form ';
+  FLAG_COMPILER = ' --target-compiler ';
   CHANGE_NEW = 'new';
   MOST_ARGUMENTS = 30000; { CreateProcess takes 32767 characters with the program }
   MOST_POINTS = 400;
@@ -178,6 +185,17 @@ begin
     and InRange(pNew, 1, MOST_POINTS);
 end;
 
+{ Missing=Installed, several with ; between them. }
+function AreFontPairs(const pText: string): Boolean;
+begin
+  Result := True;
+  for var Pair: string in pText.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var Sides: TArray<string> := Pair.Split(['=']);
+    Result := Result and (Length(Sides) = 2) and (Sides[0].Trim <> '') and (Sides[1].Trim <> '');
+  end;
+end;
+
 function TDLFormWhatIf.Problem: string;
 begin
   var Old, New: Integer;
@@ -189,7 +207,9 @@ begin
   else if (Sizes <> '') and (FontFrom = '') then
     Result := 'a size changes together with a font: name both fonts too'
   else if (Sizes <> '') and not IsSizePair(Sizes, Old, New) then
-    Result := 'write the size as old=new, for example 8=9';
+    Result := 'write the size as old=new, for example 8=9'
+  else if FontAs.Contains('"') or not AreFontPairs(FontAs) then
+    Result := 'write a font that stands in as Missing=Installed, several with ; between them';
 end;
 
 function TDLFormWhatIf.Args: string;
@@ -205,6 +225,10 @@ begin
     Result := Result + ' --scale ' + Scale.ToString;
   if Growth > 0 then
     Result := Result + ' --text-growth ' + Growth.ToString;
+  if Compiler <> '' then
+    Result := Result + FLAG_COMPILER + QuoteArg(Compiler);
+  if FontAs <> '' then
+    Result := Result + ' --font-as ' + QuoteArg(FontAs);
 end;
 
 function FormCheckArgs(const pDb: string; const pWhatIf: TDLFormWhatIf; const pFolder: string): string;
@@ -212,18 +236,25 @@ begin
   Result := FORM_CHECK_VERB + FLAG_DB + QuoteArg(pDb) + pWhatIf.Args + ' --pages ' + QuoteArg(pFolder) + ' --json';
 end;
 
-function RepairPreviewArgs(const pDb, pForm, pPage: string): string;
+{ The fonts that stand in are no switch of form-realign. }
+function RealignArgs(const pDb, pForms, pCompiler: string): string;
 begin
-  Result := REALIGN_VERB + FLAG_DB + QuoteArg(pDb) + (if pForm = '' then '' else FLAG_FORM + QuoteArg(pForm))
+  Result := REALIGN_VERB + FLAG_DB + QuoteArg(pDb) + (if pForms = '' then '' else FLAG_FORM + QuoteArg(pForms))
+    + (if pCompiler = '' then '' else FLAG_COMPILER + QuoteArg(pCompiler));
+end;
+
+function RepairPreviewArgs(const pDb, pForm, pPage, pCompiler: string): string;
+begin
+  Result := RealignArgs(pDb, pForm, pCompiler)
     + ' --html --output ' + QuoteArg(pPage) + ' --json';
 end;
 
-function RepairApplyArgs(const pDb: string; const pFiles: TArray<string>): string;
+function RepairApplyArgs(const pDb: string; const pFiles: TArray<string>; const pCompiler: string): string;
 begin
   Result := '';
   if pFiles = nil then
     Exit;
-  Result := REALIGN_VERB + FLAG_DB + QuoteArg(pDb) + FLAG_FORM + QuoteArg(string.Join(';', pFiles)) + ' --apply --json';
+  Result := RealignArgs(pDb, string.Join(';', pFiles), pCompiler) + ' --apply --json';
   if Result.Length > MOST_ARGUMENTS then
     Result := '';
 end;

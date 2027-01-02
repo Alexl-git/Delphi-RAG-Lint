@@ -35,6 +35,10 @@ type
     cboScale: TComboBox;
     lblGrowth: TLabel;
     cboGrowth: TComboBox;
+    lblCompiler: TLabel;
+    lblFontAs: TLabel;
+    cboCompiler: TComboBox;
+    edtFontAs: TEdit;
     btnFormCheck: TButton;
     btnFormCancel: TButton;
     btnFormPreview: TButton;
@@ -96,6 +100,7 @@ type
       FRunStarted: TDateTime; { UTC }
       FAnswer: TDLFormAnswer;
       FPreviewed: TArray<TPreviewed>;
+      FPreviewCompiler: string;
       FOnStatus: TGetStrProc;
       FOnFindHost: TFunc<string>;
     function WhatIf: TDLFormWhatIf;
@@ -150,6 +155,7 @@ const
   REPAIR_PAGE = 'repair.html';
   SCALES: array[0..6] of Integer = (0, 125, 150, 175, 200, 250, 300);
   GROWTHS: array[0..6] of Integer = (0, 10, 20, 30, 50, 75, 100);
+  COMPILERS = '5,6,7,2005,2007,2009,2010,XE,XE2,XE3,XE4,XE5,XE6,XE7,XE8,10,10.1,10.2,10.3,10.4,11,12,13'; { as --target-compiler takes them }
   RUN_WORDS: array[Boolean] of string = ('reading the forms', 'writing the forms');
 
 function PercentOf(const pValues: array of Integer; pIndex: Integer): Integer;
@@ -184,6 +190,10 @@ begin
   cboFontTo.Items.Assign(Screen.Fonts);
   FillPercents(cboScale, SCALES);
   FillPercents(cboGrowth, GROWTHS);
+  cboCompiler.Items.Add('as the index says');
+  for var Version: string in string(COMPILERS).Split([',']) do
+    cboCompiler.Items.Add('Delphi ' + Version);
+  cboCompiler.ItemIndex := 0;
   UpdateButtons;
 end;
 
@@ -238,6 +248,8 @@ begin
   Result.Sizes := Trim(edtSizes.Text);
   Result.Scale := PercentOf(SCALES, cboScale.ItemIndex);
   Result.Growth := PercentOf(GROWTHS, cboGrowth.ItemIndex);
+  Result.Compiler := if cboCompiler.ItemIndex > 0 then string(COMPILERS).Split([','])[cboCompiler.ItemIndex - 1] else '';
+  Result.FontAs := Trim(edtFontAs.Text);
 end;
 
 { Index in FAnswer.Forms; ALL_FORMS for the first row and without a choice. }
@@ -292,8 +304,9 @@ end;
 procedure TDLFormCheckPage.btnFormPreviewClick(Sender: TObject);
 begin
   FPreviewed := nil;
+  FPreviewCompiler := WhatIf.Compiler;
   FRunPage := TPath.Combine(PagesFolder, REPAIR_PAGE);
-  Start(rkPreview, RepairPreviewArgs(FDb, if ChosenForm = ALL_FORMS then '' else FAnswer.Forms[ChosenForm].FileName, FRunPage));
+  Start(rkPreview, RepairPreviewArgs(FDb, if ChosenForm = ALL_FORMS then '' else FAnswer.Forms[ChosenForm].FileName, FRunPage, FPreviewCompiler));
 end;
 
 { The first previewed file that is not as it was; '' = none. }
@@ -310,7 +323,7 @@ begin
   var Files: TArray<string> := nil;
   for var Item: TPreviewed in FPreviewed do
     Files := Files + [Item.FileName];
-  var Args: string := RepairApplyArgs(FDb, Files);
+  var Args: string := RepairApplyArgs(FDb, Files, FPreviewCompiler);
   if Args = '' then
   begin
     Status('not run: too many forms for one command; choose a form in the list and preview its repair');

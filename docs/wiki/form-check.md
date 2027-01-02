@@ -72,6 +72,9 @@ between them do was not measured; Form Check then shows the numbers of the file 
 The page **Form Check** does the same with the mouse: pick the change, press **Check**, and choose a form in the list to see its picture and its findings. A double click on a
 finding opens the form file. **Cancel** ends a long check.
 
+Since 2.20 **Delphi version** says which Delphi loads the forms (`--target-compiler`); Check and the repair use it. **Fonts missing here, measured as** takes `Missing=Installed`, several with
+`;` between them (`--font-as`); only Check uses it.
+
 **Preview repair** shows what [form-realign](form-realign) would do for the chosen form, or for all of them when the row `All forms` is chosen. It writes nothing. **Write repair**
 names each form file and asks; only these files are written, each with a backup beside it. If one of them was changed since the preview, nothing is written.
 
