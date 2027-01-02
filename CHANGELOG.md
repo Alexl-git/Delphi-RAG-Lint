@@ -91,19 +91,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
   project file.
 - `unit-used-by-no-unit`: a form is used when another form of the program keeps its name or class in a property (`FormName = 'frmOrders'`), and a unit is used when the code of another
   program in the index names it, as with a service and its application.
-
-### For contributors: tests and scripts
-- **Scripts in `tools` and `build` that are run by hand no longer write into the user temp folder.** When `TEMP` lies there they use `\TEMP\dlt` on the drive of the
-  checkout, as the test runner does; any other `TEMP` stays.
-- **The folders of red test runs are deleted 48 hours after their run** by the next run: only folders with the runner's own marker, never through a junction. One that cannot be
-  deleted is named. To keep a folder longer, delete the file `dltester-kept.marker` in it.
-- **A run of some areas builds the helper programs that their tests start** (LSP stub, data modules, rule editor, settings program) when they are missing; `--skip-prepare` leaves it out.
-  `DLBattery.exe prepare --only` takes these programs by file name too. The parity check P4 is skipped in such a run, no longer red.
-- The tests also run with a long `TEMP` path, and two timing checks no longer depend on the clock.
-
-## v2.20.0 -- unreleased
-
-### Rules: fewer wrong findings
 - `read-never-assigned` knows more ways to fill a field without an assignment: `InjectField('FStore')` of a container registration, a record whose property or operator runs code (`Event<T>` of
   Spring4D), a method on a member of a record without a type name, `with TSafeRect(FRect) do`, `GetCharWidth(.., FWidth)`, an argument behind `Callback<A, B>.Create(..)`, and `TInner`
   beside `TInner<T>`. Measured on 22 public code bases: 135 findings before, 97 now; the 38 that are gone were all wrong, and of the 84 places that are left 81 are right (before: 81 of 111).
@@ -113,6 +100,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
   taken for the method of an interface with the same name.
 - `cyclomatic-complexity` counts `for X in Y do` like every other loop, so does the value in the index (`metrics`, charts, `Complexity:`). Nothing new was reported on the 22 code bases; three numbers
   rose by one or two. A `dl:ok` marker stays valid.
+
+### For contributors: tests and scripts
+- **Scripts in `tools` and `build` that are run by hand no longer write into the user temp folder.** When `TEMP` lies there they use `\TEMP\dlt` on the drive of the
+  checkout, as the test runner does; any other `TEMP` stays.
+- **The folders of red test runs are deleted 48 hours after their run** by the next run: only folders with the runner's own marker, never through a junction. One that cannot be
+  deleted is named. To keep a folder longer, delete the file `dltester-kept.marker` in it.
+- **A run of some areas builds the helper programs that their tests start** (LSP stub, data modules, rule editor, settings program) when they are missing; `--skip-prepare` leaves it out.
+  `DLBattery.exe prepare --only` takes these programs by file name too. The parity check P4 is skipped in such a run, no longer red.
+- The tests also run with a long `TEMP` path, and two timing checks no longer depend on the clock.
 
 ### Rules of your own
 - **You are told when a rule in `_D-RAG\rules` is an unchanged copy of an older sample of drag-lint**: the notice `index-rule-old-copy` names your file, the version and the file to copy. At present this is
