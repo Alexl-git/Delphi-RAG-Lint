@@ -423,14 +423,19 @@ begin
   if CommandLineFlag('--apply') or CommandLineFlag('--select') or CommandLineFlag('--from') or CommandLineFlag(FLAG_FROM_REPO) then
     raise EUsage.CreateFmt('%s goes with --to or --to-server only', [FLAG_UNDO]);
   VFiles := nil;
+  var VForms: TArray<string> := nil;
   for VPart in (CommandLineValue('--to') + LIST_SEPARATOR + CommandLineValue('--to-server')).Split([LIST_SEPARATOR]) do
     if Trim(VPart) <> '' then
-      if not CommandLineFlag('--dry-run') then
-        VFiles := VFiles + UndoEventSync(TPath.GetFullPath(Trim(VPart)))
-      else if TFile.Exists(EventSyncJournal(TPath.GetFullPath(Trim(VPart)))) then
-        VFiles := VFiles + [EventSyncJournal(TPath.GetFullPath(Trim(VPart)))]
-      else
-        raise EFesError.Create('there is no run to take back: ' + EventSyncJournal(TPath.GetFullPath(Trim(VPart))) + ' does not exist');
+      VForms := VForms + [TPath.GetFullPath(Trim(VPart))];
+  for VPart in VForms do // all are checked before the first is written
+  begin
+    UndoEventSync(VPart, True);
+    if CommandLineFlag('--dry-run') then
+      VFiles := VFiles + [EventSyncJournal(VPart)];
+  end;
+  if not CommandLineFlag('--dry-run') then
+    for VPart in VForms do
+      VFiles := VFiles + UndoEventSync(VPart);
   if VFiles = nil then
     raise EUsage.CreateFmt('give the form to take back: %s --to <form.dfm>', [FLAG_UNDO]);
   if pJson then

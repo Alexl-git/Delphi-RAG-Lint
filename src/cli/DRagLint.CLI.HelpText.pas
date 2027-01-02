@@ -588,11 +588,11 @@ begin
   Writeln('       ^ compiles each UNSAVED buffer from a shadow dir; your real files are NEVER written.');
   Writeln('         --in-place restores the old behaviour (overwrites the real files for the compile,');
   Writeln('         then restores them) -- it can lose live edits if the IDE reloads inside that window.');
-  Writeln('                               compile the UNSAVED editor buffer by overlaying it on the real unit.');
-  Writeln('                               Backs the IDE''s "Compile Buffer (unsaved)". Restores the original on exit.');
-  Writeln('  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)');
+  Writeln('                               compiles the project with the UNSAVED editor buffer in place of the unit.');
+  Writeln('                               Backs the IDE''s "Compile Buffer (unsaved)", which never uses --in-place.');
+  Writeln('  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check --in-place)');
   Writeln('                               Safe to run any time: prints "nothing pending." when there is nothing to do.');
-  Writeln('                               Exit 1 when a file could not be restored (its journal stays, run it again).');
+  Writeln('                               Exit 1 when a file could not be restored or was left alone: nothing of it is deleted, the KEPT line names it.');
   Writeln('  drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--shadow <dir>] [--resolve-uses] [--db PATH] [--format json|text]');
   Writeln('  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]');
   Writeln('                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.');
@@ -2519,15 +2519,15 @@ begin
     Writeln('       ^ compiles each UNSAVED buffer from a shadow dir; your real files are NEVER written.');
     Writeln('         --in-place restores the old behaviour (overwrites the real files for the compile,');
     Writeln('         then restores them) -- it can lose live edits if the IDE reloads inside that window.');
-    Writeln('                               compile the UNSAVED editor buffer by overlaying it on the real unit.');
-    Writeln('                               Backs the IDE''s "Compile Buffer (unsaved)". Restores the original on exit.');
+    Writeln('                               compiles the project with the UNSAVED editor buffer in place of the unit.');
+    Writeln('                               Backs the IDE''s "Compile Buffer (unsaved)", which never uses --in-place.');
     Exit;
   end;
   if pVerb = 'ghost-recover' then
   begin
-    Writeln('  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)');
+    Writeln('  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check --in-place)');
     Writeln('                               Safe to run any time: prints "nothing pending." when there is nothing to do.');
-    Writeln('                               Exit 1 when a file could not be restored (its journal stays, run it again).');
+    Writeln('                               Exit 1 when a file could not be restored or was left alone: nothing of it is deleted, the KEPT line names it.');
     Exit;
   end;
   if pVerb = 'check-unit' then

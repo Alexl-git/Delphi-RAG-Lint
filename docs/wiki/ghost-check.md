@@ -29,8 +29,8 @@ Illustrative only:
 drag-lint ghost-check C:\Projects\MyApp\MyApp.dproj --unit C:\Projects\MyApp\frmOrders.pas --buffer C:\Projects\MyApp\_D-RAG\frmOrders.buf --platform win32 --format json
 ```
 This would compile `MyApp.dproj` with `frmOrders.pas`'s content replaced by
-the buffer file, report diagnostics as JSON, then restore `frmOrders.pas`
-unchanged.
+the buffer file and report diagnostics as JSON; `frmOrders.pas` itself is not
+written.
 
 ## Unsaved form changes (opt-in)
 By default the IDE command overlays unsaved `.pas` buffers only. Set the

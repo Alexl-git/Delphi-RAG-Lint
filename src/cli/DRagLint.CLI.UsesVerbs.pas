@@ -352,6 +352,16 @@ procedure GhostApplyOverlay(var E: TGhostOverlay);
 var
   JournalText: string;
 begin
+  { A pair that an interrupted check left, or that another unit of the same name has in this run, is never written over: its
+    .ghost-orig can be the only copy of the last saved text. }
+  var Stem: string:= ChangeFileExt(E.OrigBak, '');
+  var Number: Integer:= 1;
+  while TFile.Exists(E.OrigBak) or TFile.Exists(E.Journal) do
+  begin
+    Inc(Number);
+    E.OrigBak:= Format('%s.%d%s', [Stem, Number, ExtractFileExt(E.OrigBak)]);
+    E.Journal:= ChangeFileExt(E.OrigBak, ExtractFileExt(E.Journal));
+  end;
   try
     TFile.WriteAllBytes(E.OrigBak, E.OrigBytes);
     JournalText:= 'unit=' + E.RealPath + sLineBreak + 'orig=' + E.OrigBak + sLineBreak +

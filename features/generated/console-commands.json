@@ -6481,7 +6481,7 @@
       "about": "Compiles a project with one or more units' content temporarily replaced by their unsaved editor buffers, then restores the original files unchanged",
       "wikiPage": "ghost-check",
       "usage": "ghost-check <dproj> ( --unit <real.pas> --buffer <buf> | --overlays <manifest> ) [--platform win32|win64] [--in-place] [--format json|text]",
-      "summary": "^ compiles each UNSAVED buffer from a shadow dir; your real files are NEVER written.\n--in-place restores the old behaviour (overwrites the real files for the compile,\nthen restores them) -- it can lose live edits if the IDE reloads inside that window.\ncompile the UNSAVED editor buffer by overlaying it on the real unit.\nBacks the IDE's \"Compile Buffer (unsaved)\". Restores the original on exit.",
+      "summary": "^ compiles each UNSAVED buffer from a shadow dir; your real files are NEVER written.\n--in-place restores the old behaviour (overwrites the real files for the compile,\nthen restores them) -- it can lose live edits if the IDE reloads inside that window.\ncompiles the project with the UNSAVED editor buffer in place of the unit.\nBacks the IDE's \"Compile Buffer (unsaved)\", which never uses --in-place.",
       "params": [
         {
           "name": "",
@@ -6553,7 +6553,7 @@
       "about": "Scans a project's hidden D-RAG folder for recovery journals left behind when a ghost-check overlay was interrupted by a crash",
       "wikiPage": "ghost-recover",
       "usage": "ghost-recover <dproj>",
-      "summary": "(restore any file left overlaid by an INTERRUPTED ghost-check)\nSafe to run any time: prints \"nothing pending.\" when there is nothing to do.\nExit 1 when a file could not be restored (its journal stays, run it again).",
+      "summary": "(restore any file left overlaid by an INTERRUPTED ghost-check --in-place)\nSafe to run any time: prints \"nothing pending.\" when there is nothing to do.\nExit 1 when a file could not be restored or was left alone: nothing of it is deleted, the KEPT line names it.",
       "writes": true,
       "params": [
         {
