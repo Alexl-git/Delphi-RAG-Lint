@@ -17,7 +17,8 @@ unit DRagLint.V164.DI.Project;
   resolved call edge or a by-name reference chain leads to code outside any routine (the program
   body, an initialization section, a DFM event binding, a class declaration), or to a virtual /
   override / dynamic / message / published routine or one named like an interface method. A walk
-  that exceeds its budget answers LIVE. Without a program in the index the closure is not whole:
+  that exceeds its budget answers LIVE. B1 says that the program comes to the line, so for B1 (2.20) a call that is not
+  resolved and only has the name of the routine leads nowhere; B2 and B3 take it for a caller. Without a program in the index the closure is not whole:
   every routine counts as live and B1 / B3 stay silent.
   Called only by DRagLint.V151.Dispatch (the provider mechanism of the v151 lanes).
 
@@ -290,12 +291,15 @@ type
     FRoutines  : TDictionary<Int64, TDiRoutine>;
     FByFile    : TObjectDictionary<Int64, TList<Int64>>;
     FLive      : TDictionary<Int64, Boolean>;
+    FSureLive  : TDictionary<Int64, Boolean>; { the answers of IsLive with ASure }
     FLines     : TDictionary<string, TArray<string>>;
     { 1.68 LINTPERF3: SymbolIdsNamed answers (a lower(name) scan of every symbol per call) and the
       call index IsLive walks (one scan of every reference per BFS level before). }
     FIdsNamed  : TDictionary<string, TArray<Int64>>;
     FBoundCallers: TObjectDictionary<Int64, TList<Int64>>;   { routine id -> enclosing ids of the refs whose call edge targets it }
     FNameCallers : TObjectDictionary<string, TList<Int64>>;  { lower routine name -> enclosing ids of the refs of that name with no call edge }
+    FFormCallers : TObjectDictionary<string, TList<Int64>>;  { the part of them that stands in form files }
+    FNamedById   : TObjectDictionary<Int64, TList<Int64>>;   { routine id -> enclosing ids of the refs bound to it with no call edge }
     procedure LoadCallIndex;
     { The roots of an unreachable routine's caller closure: its members nothing calls. }
     function DeadRoots(ARoutine: Int64): TArray<Int64>;
@@ -322,7 +326,8 @@ type
   public
     constructor Create(const ADbPath: string);
     destructor Destroy; override;
-    function IsLive(ARoutine: Int64): Boolean;
+    { ASure: a call that is not resolved does not count as a call of the routine with its name }
+    function IsLive(ARoutine: Int64; ASure: Boolean = False): Boolean;
     function CheckUnregistered: TArray<TLintFinding>;
     function ProgramsOver(AFileId: Int64): TArray<Int64>;
     function ShareProgram(AFileA, AFileB: Int64): Boolean;
@@ -469,6 +474,7 @@ begin
   FRoutines := TDictionary<Int64, TDiRoutine>.Create;
   FByFile := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FLive := TDictionary<Int64, Boolean>.Create;
+  FSureLive := TDictionary<Int64, Boolean>.Create;
   FLines := TDictionary<string, TArray<string>>.Create;
   FIdsNamed := TDictionary<string, TArray<Int64>>.Create;
   FPrograms := TDictionary<Int64, TArray<Int64>>.Create;
@@ -488,11 +494,14 @@ end;
 destructor TDiProject.Destroy;
 begin
   FConn.Free;
+  FNamedById.Free;
+  FFormCallers.Free;
   FNameCallers.Free;
   FBoundCallers.Free;
   FPrograms.Free;
   FIdsNamed.Free;
   FLines.Free;
+  FSureLive.Free;
   FLive.Free;
   FByFile.Free;
   FRoutines.Free;
@@ -678,7 +687,7 @@ begin
   end;
 end;
 
-function TDiProject.IsLive(ARoutine: Int64): Boolean;
+function TDiProject.IsLive(ARoutine: Int64; ASure: Boolean): Boolean;
 var
   Visited : TDictionary<Int64, Boolean>;
   Frontier: TList<Int64>;
@@ -709,7 +718,8 @@ var
 
 begin
   if (ARoutine = 0) or not FHasProgram then Exit(True);
-  if FLive.TryGetValue(ARoutine, Result) then Exit;
+  var Known: TDictionary<Int64, Boolean>:= if ASure then FSureLive else FLive;
+  if Known.TryGetValue(ARoutine, Result) then Exit;
   Live := False;
   Visited := TDictionary<Int64, Boolean>.Create;
   Frontier := TList<Int64>.Create;
@@ -739,16 +749,18 @@ begin
         as the row was; the level's outcome does not depend on the order the pairs come in. }
       LoadCallIndex;
       for Target in Frontier do
-      begin
-        if Live then Break;
-        if FBoundCallers.TryGetValue(Target, Callers) then
-          for Encl in Callers do
-            if Visit(Target, Encl) then Break;
-      end;
+        for var ById: TObjectDictionary<Int64, TList<Int64>> in [FBoundCallers, FNamedById] do
+        begin
+          if Live then Break;
+          if ById.TryGetValue(Target, Callers) then
+            for Encl in Callers do
+              if Visit(Target, Encl) then Break;
+        end;
+      var Named: TObjectDictionary<string, TList<Int64>>:= if ASure then FFormCallers else FNameCallers;
       for var Pair: TPair<string, TList<Int64>> in ByName do
       begin
         if Live then Break;
-        if FNameCallers.TryGetValue(Pair.Key, Callers) then
+        if Named.TryGetValue(Pair.Key, Callers) then
           for Encl in Callers do
           begin
             for Id in Pair.Value do
@@ -761,16 +773,16 @@ begin
       Frontier.AddRange(Next);
     end;
     Result := Live;
-    if Result then FLive.AddOrSetValue(ARoutine, True)
+    if Result then Known.AddOrSetValue(ARoutine, True)
     else
-      for Id in Visited.Keys do FLive.AddOrSetValue(Id, False);  // the whole closure has no root
+      for Id in Visited.Keys do Known.AddOrSetValue(Id, False);  // the whole closure has no root
   finally
     ByName.Free;
     Next.Free;
     Frontier.Free;
     Visited.Free;
   end;
-  if Result then FLive.AddOrSetValue(ARoutine, True);
+  if Result then Known.AddOrSetValue(ARoutine, True);
 end;
 
 { 1.69 RULES-FOLLOW (owner ruling 2026-12-15): di-registration-unreachable reports only the ROOT of a dead
@@ -839,11 +851,37 @@ var
   Names : TDictionary<string, Boolean>;
   R     : TDiRoutine;
   Q     : TFDQuery;
-  List  : TList<Int64>;
   Name  : string;
   Encl, Target: Int64;
+
+  procedure Add(AById: TObjectDictionary<Int64, TList<Int64>>; AId: Int64); overload;
+  var
+    List: TList<Int64>;
+  begin
+    if not AById.TryGetValue(AId, List) then
+    begin
+      List := TList<Int64>.Create;
+      AById.Add(AId, List);
+    end;
+    List.Add(Encl);
+  end;
+
+  procedure Add(AByName: TObjectDictionary<string, TList<Int64>>); overload;
+  var
+    List: TList<Int64>;
+  begin
+    if not AByName.TryGetValue(Name, List) then
+    begin
+      List := TList<Int64>.Create;
+      AByName.Add(Name, List);
+    end;
+    List.Add(Encl);
+  end;
+
 begin
   if FBoundCallers <> nil then Exit;
+  FNamedById := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  FFormCallers := TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
   FBoundCallers := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FNameCallers := TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
   Names := TDictionary<string, Boolean>.Create;
@@ -851,8 +889,8 @@ begin
     for R in FRoutines.Values do Names.AddOrSetValue(LowerCase(R.Name), True);
     { the old per-level query's columns, every row once; only the rows a frontier (always routines of
       FRoutines) can ever match are kept: a call edge into a routine, or an edge-less ref named like one }
-    Q := Query('SELECT lower(r.name_text), COALESCE(r.enclosing_symbol_id, 0), COALESCE(ce.target_symbol_id, 0) ' +
-      'FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id');
+    Q := Query('SELECT lower(r.name_text), COALESCE(r.enclosing_symbol_id, 0), COALESCE(ce.target_symbol_id, 0), ' +
+      'COALESCE(r.symbol_id, 0), r.kind = ''event-binding'' FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id');
     try
       while not Q.Eof do
       begin
@@ -860,27 +898,16 @@ begin
         Target := Q.Fields[2].AsLargeInt;
         if Target <> 0 then
         begin
-          if FRoutines.ContainsKey(Target) then
-          begin
-            if not FBoundCallers.TryGetValue(Target, List) then
-            begin
-              List := TList<Int64>.Create;
-              FBoundCallers.Add(Target, List);
-            end;
-            List.Add(Encl);
-          end;
+          if FRoutines.ContainsKey(Target) then Add(FBoundCallers, Target);
         end
         else
         begin
           Name := Q.Fields[0].AsString;
           if Names.ContainsKey(Name) then
           begin
-            if not FNameCallers.TryGetValue(Name, List) then
-            begin
-              List := TList<Int64>.Create;
-              FNameCallers.Add(Name, List);
-            end;
-            List.Add(Encl);
+            Add(FNameCallers);
+            if Q.Fields[4].AsInteger <> 0 then Add(FFormCallers)
+            else if FRoutines.ContainsKey(Q.Fields[3].AsLargeInt) then Add(FNamedById, Q.Fields[3].AsLargeInt);
           end;
         end;
         Q.Next;
@@ -1100,7 +1127,7 @@ begin
               if Tok = P then Wild := True;
         if not Registered.ContainsKey(Norm) and not Wild
           and not DiNorm(SourceSpan(Q.Fields[0].AsString, Q.Fields[2].AsInteger, Q.Fields[4].AsInteger)).Contains(TRY_RESOLVE)
-          and IsLive(if FRoutines.ContainsKey(Encl) then Encl else 0) then
+          and IsLive(if FRoutines.ContainsKey(Encl) then Encl else 0, {ASure=}True) then
           Result := Result + [MakeFinding(RULE_DI_RESOLVE_UNREGISTERED, SEV_WARNING, Q.Fields[0].AsString,
             Q.Fields[2].AsInteger, Q.Fields[3].AsInteger,
             Format('Resolve<%s> is reachable from the program, but no registration in the project names %0:s ' +

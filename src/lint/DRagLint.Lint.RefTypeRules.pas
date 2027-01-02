@@ -574,6 +574,33 @@ type
     function Map: TDictionary<Int64, TRefFact>;
   end;
 
+  /// <summary>One event of a form file.</summary>
+  TFormEvent = record
+    Event : string; { the property, Properties.OnChange for a part of the component }
+    Sender: string; { the class of the component }
+    Form  : string; { the class of the form }
+    FileId: Int64;
+  end;
+
+  /// <summary>Which components call a method through a form file, and whether anything else can.</summary>
+  /// <remarks>Reads the form files of the index on the first question. The query belongs to the caller.</remarks>
+  TFormEvents = class
+  strict private
+    FQuery: TFDQuery;
+    FNamed: TDictionary<string, TArray<TFormEvent>>; { method name -> the events that name it; nil = not read yet }
+    procedure Load;
+  public
+    constructor Create(const AQuery: TFDQuery);
+    destructor Destroy; override;
+    /// <summary>The events that call the method whose body starts at a line, when only form files name it.</summary>
+    /// <param name="AFileId">The unit.</param>
+    /// <param name="ALine">First line of the body.</param>
+    /// <param name="AClass">The class the method belongs to.</param>
+    /// <param name="AFormId">The form file of the unit, 0 without one.</param>
+    /// <returns>Every event with the method's name, also those of other forms; nil when the code names the method too.</returns>
+    function EventsOf(AFileId: Int64; ALine: Integer; out AClass: string; out AFormId: Int64): TArray<TFormEvent>;
+  end;
+
   /// <summary>One run over a project index.</summary>
   TRefTypeScan = class  // dl:ok god-class@9eb0, high-response@9eb0 -- REVIEWED 2026-11-05: one scan and its caches; the rules share the type closure and the per-file ref map, and splitting them would only pass that state around
     strict private
@@ -604,6 +631,7 @@ type
       FSrc     : TBytes;
       FSymbols : TDictionary<Int64, TSymbol>;
       FAliasOf : TDictionary<string, string>; { type name -> what ResolveAlias answers; the lookup was per ARGUMENT }
+      FFormEvents: TFormEvents;
       FTests   : TClassTests; { the class tests of the current file, for unsafe-typecast-without-is; nil = the rule is off }
       FWithDepth: Integer;
       FTyped    : Boolean; { 2.2 LSPS4: inside unsafe-typecast-without-is, StaticType may fall back to a DelphiLSP fact }
@@ -682,6 +710,7 @@ type
       procedure CheckUpcastThenDowncast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       procedure CheckRedundantCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       function IsOwnCracker(const AOuter: TTypeFacts): Boolean;
+      function IsSenderOfForm(const ANode: TTSNode; const AOperand: string; const ATarget: TTypeFacts): Boolean;
       procedure CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
     /// <summary>The paired-variable guard of unsafe-typecast-without-is (2.5 FPFIX25-7B): `Y:= X; if X is T then T(Y)`.</summary>
     /// <param name="ANode">The cast; its enclosing routine is searched.</param>
@@ -898,6 +927,91 @@ begin
   GRefRun:= Default(TRefRun);
 end;
 
+constructor TFormEvents.Create(const AQuery: TFDQuery);
+begin
+  inherited Create;
+  FQuery:= AQuery;
+end;
+
+destructor TFormEvents.Destroy;
+begin
+  FNamed.Free;
+  inherited;
+end;
+
+{ A component without a name has its class as the name of its symbol. An index without the table of the form properties has no events. }
+procedure TFormEvents.Load;
+const
+  TABLE_SQL = 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = ''dfm_properties''';
+  EVENTS_SQL = 'SELECT lower(p.value_text), p.name, p.file_id, ' +
+    '(SELECT COALESCE(c.signature, c.name) FROM symbols c WHERE c.file_id = p.file_id AND c.kind IN (''form'', ''component'') ' +
+    'AND c.start_line <= p.start_line AND c.end_line >= p.start_line ORDER BY c.start_line DESC LIMIT 1), ' +
+    '(SELECT r.signature FROM symbols r WHERE r.file_id = p.file_id AND r.kind = ''form'' LIMIT 1) ' +
+    'FROM refs b JOIN dfm_properties p ON p.file_id = b.file_id AND p.start_line = b.start_line AND p.value_text = b.name_text ' +
+    'WHERE b.kind = ''event-binding''';
+var
+  Known: TArray<TFormEvent>;
+begin
+  FNamed:= TDictionary<string, TArray<TFormEvent>>.Create;
+  FQuery.SQL.Text:= TABLE_SQL;
+  FQuery.Open;
+  var IsThere: Boolean:= not FQuery.Eof;
+  FQuery.Close;
+  if not IsThere then Exit;
+  FQuery.SQL.Text:= EVENTS_SQL;
+  FQuery.Open;
+  try
+    while not FQuery.Eof do
+    begin
+      var One: TFormEvent;
+      var Method: string:= FQuery.Fields[0].AsString;
+      One.Event := FQuery.Fields[1].AsString;
+      One.FileId:= FQuery.Fields[2].AsLargeInt;
+      One.Sender:= FQuery.Fields[3].AsString;
+      One.Form  := FQuery.Fields[4].AsString;
+      if not FNamed.TryGetValue(Method, Known) then Known:= nil;
+      FNamed.AddOrSetValue(Method, Known + [One]);
+      FQuery.Next;
+    end;
+  finally
+    FQuery.Close;
+  end;
+end;
+
+function TFormEvents.EventsOf(AFileId: Int64; ALine: Integer; out AClass: string; out AFormId: Int64): TArray<TFormEvent>;
+const
+  METHOD_SQL = 'SELECT m.id, lower(m.name), c.name, COALESCE(f.form_file_id, 0) FROM symbols m JOIN symbols c ON c.id = m.parent_id ' +
+    'JOIN files f ON f.id = m.file_id WHERE m.file_id = :f AND m.impl_start_line = :l AND c.kind = ''class''';
+  USE_SQL = 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND kind <> ''event-binding'' AND COALESCE(symbol_id, :s) = :s LIMIT 1';
+begin
+  Result := nil;
+  AClass := '';
+  AFormId:= 0;
+  if FNamed = nil then Load;
+  if FNamed.Count = 0 then Exit;
+  FQuery.SQL.Text:= METHOD_SQL;
+  FQuery.ParamByName('f').AsLargeInt:= AFileId;
+  FQuery.ParamByName('l').AsInteger:= ALine;
+  FQuery.Open;
+  if FQuery.Eof then
+  begin
+    FQuery.Close;
+    Exit;
+  end;
+  var Id: Int64:= FQuery.Fields[0].AsLargeInt;
+  var Name: string:= FQuery.Fields[1].AsString;
+  AClass := FQuery.Fields[2].AsString;
+  AFormId:= FQuery.Fields[3].AsLargeInt;
+  FQuery.Close;
+  if not FNamed.TryGetValue(Name, Result) then Exit;
+  FQuery.SQL.Text:= USE_SQL;
+  BindText(FQuery.ParamByName('n'), Name);
+  FQuery.ParamByName('s').AsLargeInt:= Id;
+  FQuery.Open;
+  if not FQuery.Eof then Result:= nil;
+  FQuery.Close;
+end;
+
 constructor TRefTypeScan.Create(const AStore, ALibStore: ISymbolStore; const ARules: TArray<string>);
 begin
   inherited Create;
@@ -928,6 +1042,7 @@ begin
   { 2.1 N27: every read here is Open, a forward walk and Close -- no row is kept in the dataset }
   FQuery.FetchOptions.Unidirectional:= True;
   AttachQueryReuse(FQuery); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
+  FFormEvents:= TFormEvents.Create(FQuery);
   FRefQuery:= TFDQuery.Create(nil);
   FRefQuery.Connection:= FQuery.Connection;
   FRefQuery.FetchOptions.Unidirectional:= True;
@@ -937,6 +1052,7 @@ end;
 destructor TRefTypeScan.Destroy;
 begin
   FRefQuery.Free;
+  FFormEvents.Free;
   FQuery.Free;
   FEmitted.Free;
   FHidden.Free;
@@ -1653,6 +1769,46 @@ begin
   Result:= Ok and FTests.Protects(ANode, SrcX, AClass);
 end;
 
+{ 2.20: TComboBox(Sender) in an event handler that only the form file names, each time for an event of a TComboBox. A form that inherits
+  the handler counts too; an event of a part (Properties.OnChange) has another sender. }
+function TRefTypeScan.IsSenderOfForm(const ANode: TTSNode; const AOperand: string; const ATarget: TTypeFacts): Boolean;
+var
+  OwnClass: string;
+  FormId  : Int64;
+
+  { ANode's text has AOperand as a word; AAhead = what stands before it, ABehind = what stands behind it }
+  function HasOperand(const APart: TTSNode; const AAhead, ABehind: string): Boolean;
+  begin
+    Result:= not APart.IsNull and TRegEx.IsMatch(Text(APart), AAhead + '\b' + AOperand + '\b' + ABehind, [roIgnoreCase]);
+  end;
+
+begin
+  Result:= False;
+  if not TRegEx.IsMatch(AOperand, '^\w+$') then Exit;
+  var Routine: TTSNode:= Default(TTSNode);
+  var Up: TTSNode:= ANode.Parent;
+  while not Up.IsNull do
+  begin
+    { an anonymous method or a nested routine may have a parameter of the same name }
+    if (Up.NodeType = NODE_LAMBDA) and HasOperand(Up.ChildByField(FIELD_ARGS), '', '') then Exit;
+    if Up.NodeType = NODE_DEFPROC then
+    begin
+      if not Routine.IsNull and HasOperand(Routine.ChildByField(FIELD_HEADER), '', '') then Exit;
+      Routine:= Up;
+    end;
+    Up:= Up.Parent;
+  end;
+  if Routine.IsNull or not HasOperand(Routine.ChildByField(FIELD_HEADER), '\(\s*(const\s+)?', '\s*:\s*(System\.)?TObject\b')
+    or HasOperand(Routine.ChildByField(FIELD_BODY), '', '\s*:=') then Exit;
+  for var One: TFormEvent in FFormEvents.EventsOf(FFileId, Integer(Routine.StartPoint.Row) + 1, OwnClass, FormId) do
+  begin
+    var IsOwnForm: Boolean:= SameText(One.Form, OwnClass);
+    if IsOwnForm and (One.FileId <> FormId) or not IsOwnForm and not FactsOfName(One.Form).MayHaveAncestor(OwnClass.ToLower) then Continue;
+    if One.Event.Contains('.') or One.Event.Contains('[') or not FactsOfName(One.Sender).HasAncestor(ATarget.Name.ToLower) then Exit(False);
+    Result:= True;
+  end;
+end;
+
 procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@32f9 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 9, the reason stands; REVIEWED 2026-12-23 FPFIX25-7B (first 2026-11-05): guard clauses, each declining a shape the rule cannot prove; the paired-variable guard is one more
 var
   Inner  : TTypeFacts;
@@ -1698,6 +1854,7 @@ begin
   if FTests.Protects(ANode, OperandText, AOuter.Name, IsKindOf) or WasSetToTarget(OperandText) then Exit;
   if IsPairedGuarded(ANode, OperandText, AOuter.Name) then Exit; { 2.5 FPFIX25-7B: Y:= X; if X is T then T(Y) }
   if IsOutArgument(ANode, FSrc, FStore, FLib, FFileId) then Exit; { 2.9: the call overwrites the operand unread }
+  if IsSenderOfForm(ANode, OperandText, AOuter) then Exit;
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',
       [AOuter.Name, OperandText, Source.Facts.Name, AOuter.Name]));

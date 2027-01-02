@@ -31,6 +31,11 @@ type
     function Text(const ANode: TTSNode): string;
     function ClassText(const ANode: TTSNode): string;
     function AsksClass(const AMember: TTSNode; const AMethod: string): Boolean;
+    function SetName(const AAssign: TTSNode): string;
+    function ArgumentsOf(const ACall: TTSNode): TTSNode;
+    function GetsClass(const ACall: TTSNode; const AClass: string): Boolean;
+    function ModelOf(const AValue: TTSNode): string;
+    function IsAskedFor(const AValue, ACast: TTSNode; const AClass: string; const AIsKindOf: TClassIsKindOf): Boolean;
     procedure AddTest(const AOperand: TTSNode; const AClass: string; const ATest: TTSNode);
     procedure AddTwin(const AOne, AOther, ATest: TTSNode);
     procedure Collect(const ANode: TTSNode);
@@ -58,7 +63,8 @@ type
     /// <param name="AClass">The class; type arguments and a unit in front do not count.</param>
     /// <param name="AIsKindOf">Knows which class descends from which; nil = only a test for AClass itself counts.</param>
     /// <returns>True after a test that has said yes, after a comparison of its class with that of an object so tested, for an object the unit
-    /// itself made as an AClass, after the assignment of a value so tested, and for the parameter of an anonymous method that goes into one call together with the class.</returns>
+    /// itself made as an AClass, after the assignment of a value so tested, for the parameter of an anonymous method that goes into one call together with the class, for what
+    /// a call returned that got the class itself (Find(TForm2)), and for a copy made from the class of an object so tested (TFieldClass(F.ClassType).Create).</returns>
     function Protects(const ACast: TTSNode; const AOperand, AClass: string; const AIsKindOf: TClassIsKindOf = nil): Boolean;
     /// <summary>What AOperand was set to last before ACast.</summary>
     /// <param name="ACast">The cast, or any node at that place.</param>
@@ -85,6 +91,7 @@ const
   N_DOT = 'exprDot';
   N_TYPE_DOT = 'typerefDot';
   N_ASSIGN = 'assignment';
+  N_INLINE_VAR = 'varAssignDef'; { the left side of var X: T:= .. }
   N_IDENT = 'identifier';
   N_ROUTINE = 'defProc';
   N_LAMBDA = 'lambda';
@@ -210,6 +217,55 @@ begin
   Result:= not AMember.IsNull and (AMember.NodeType = N_DOT) and SameText(Text(AMember.ChildByField(F_RHS)), AMethod);
 end;
 
+{ The variable an assignment sets, as written; of var X: T:= .. only X. }
+function TClassTests.SetName(const AAssign: TTSNode): string;
+begin
+  var Target: TTSNode:= AAssign.ChildByField(F_LHS);
+  if Target.IsNull or (Target.NodeType <> N_INLINE_VAR) then Exit(Text(Target));
+  Result:= '';
+  for var I: Integer:= 0 to Integer(Target.NamedChildCount) - 1 do
+    if Target.NamedChild(I).NodeType = N_IDENT then Exit(Text(Target.NamedChild(I)));
+end;
+
+{ The argument list of a call, null for every other node. }
+function TClassTests.ArgumentsOf(const ACall: TTSNode): TTSNode;
+begin
+  Result:= if ACall.IsNull or (ACall.NodeType <> N_CALL) then Default(TTSNode) else ACall.ChildByField(F_ARGS);
+end;
+
+{ One argument of the call is the class itself. }
+function TClassTests.GetsClass(const ACall: TTSNode; const AClass: string): Boolean;
+begin
+  Result:= False;
+  var List: TTSNode:= ArgumentsOf(ACall);
+  if List.IsNull then Exit;
+  for var I: Integer:= 0 to Integer(List.NamedChildCount) - 1 do
+    if MatchStr(List.NamedChild(I).NodeType, [N_IDENT, N_DOT]) and (LeafOf(ClassText(List.NamedChild(I))) = AClass) then Exit(True);
+end;
+
+{ TFieldClass(F.ClassType).Create(..), the class also through a variable: the new object has the class of F. '' for every other value. }
+function TClassTests.ModelOf(const AValue: TTSNode): string;
+begin
+  Result:= '';
+  var Made: TTSNode:= if AValue.NodeType = N_CALL then AValue.ChildByField(F_ENTITY) else AValue;
+  if Made.IsNull or (Made.NodeType <> N_DOT) or not StartsText(CONSTRUCTOR_PREFIX, Text(Made.ChildByField(F_RHS))) then Exit;
+  var Kind: TTSNode:= Made.ChildByField(F_LHS);
+  if not Kind.IsNull and (Kind.NodeType = N_IDENT) then Kind:= LastValue(AValue, Text(Kind));
+  var List: TTSNode:= ArgumentsOf(Kind);
+  if not List.IsNull and (List.NamedChildCount = 1) then Kind:= List.NamedChild(0);
+  if AsksClass(Kind, CLASS_TYPE) then Result:= Text(Kind.ChildByField(F_LHS));
+end;
+
+{ AValue, which ACast casts, comes from a call that got the class, or is a copy made from the class of an object that is tested. }
+function TClassTests.IsAskedFor(const AValue, ACast: TTSNode; const AClass: string; const AIsKindOf: TClassIsKindOf): Boolean;
+begin
+  if AValue.IsNull then Exit(False);
+  if GetsClass(AValue, AClass) and not StartsText(CONSTRUCTOR_PREFIX, Text(AValue.ChildByField(F_ENTITY).ChildByField(F_RHS))) then Exit(True);
+  var Model: string:= ModelOf(AValue);
+  Result:= (Model <> '') and IsTested(ACast, Model, AClass, AIsKindOf)
+    and not Assigns(CodeAround(ACast), Default(TTSNode), Model, AValue.EndByte, ACast.StartByte);
+end;
+
 procedure TClassTests.AddTest(const AOperand: TTSNode; const AClass: string; const ATest: TTSNode);
 var
   Known  : TArray<TTSNode>;
@@ -254,7 +310,7 @@ procedure TClassTests.Collect(const ANode: TTSNode);
       var Dot: Integer:= Value.LastIndexOf('.');
       if (Dot > 0) and Value.Substring(Dot + 1).ToLower.StartsWith(CONSTRUCTOR_PREFIX) then Built:= LeafOf(Value.Substring(0, Dot));
     end;
-    if Built <> '' then FBuilt.AddOrSetValue(Text(ANode.ChildByField(F_LHS)).ToLower + '|' + Built, True);
+    if Built <> '' then FBuilt.AddOrSetValue(SetName(ANode).ToLower + '|' + Built, True);
   end;
 
 begin
@@ -324,7 +380,7 @@ begin
   Result:= False;
   if ANode.IsNull or (ANode.EndByte <= AFrom) or (ANode.StartByte >= AUpTo) then Exit;
   var StandsThere: Boolean:= (ANode.NodeType = N_ASSIGN) and (ANode.StartByte >= AFrom) and (ANode.EndByte <= AUpTo);
-  if StandsThere and SameText(Text(ANode.ChildByField(F_LHS)), AOperand) and (ACast.IsNull or not PassesBy(ANode, ACast)) then Exit(True);
+  if StandsThere and SameText(SetName(ANode), AOperand) and (ACast.IsNull or not PassesBy(ANode, ACast)) then Exit(True);
   for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
     if Assigns(ANode.NamedChild(I), ACast, AOperand, AFrom, AUpTo) then Exit(True);
 end;
@@ -488,11 +544,7 @@ begin
   if Method.IsNull or (Method.NodeType <> N_LAMBDA) or not DeclaresParam(Method.ChildByField(F_ARGS), AOperand) then Exit;
   var Call: TTSNode:= Method.Parent;
   while not Call.IsNull and not MatchStr(Call.NodeType, [N_CALL, N_LAMBDA, N_ROUTINE, N_ASSIGN]) do Call:= Call.Parent;
-  if Call.IsNull or (Call.NodeType <> N_CALL) then Exit;
-  var Arguments: TTSNode:= Call.ChildByField(F_ARGS);
-  if Arguments.IsNull then Exit;
-  for var I: Integer:= 0 to Integer(Arguments.NamedChildCount) - 1 do
-    if MatchStr(Arguments.NamedChild(I).NodeType, [N_IDENT, N_DOT]) and (LeafOf(ClassText(Arguments.NamedChild(I))) = AClass) then Exit(True);
+  Result:= GetsClass(Call, AClass);
 end;
 
 function TClassTests.LastValue(const ACast: TTSNode; const AOperand: string): TTSNode;
@@ -508,7 +560,7 @@ begin
         var Before: TTSNode:= Up.NamedChild(I);
         if (Before.EndByte > Child.StartByte) or not Assigns(Before, Default(TTSNode), AOperand, Before.StartByte, Before.EndByte) then Continue;
         if (Before.NodeType = N_STATEMENT) and (Before.NamedChildCount > 0) then Before:= Before.NamedChild(0);
-        if (Before.NodeType = N_ASSIGN) and SameText(Text(Before.ChildByField(F_LHS)), AOperand) then Result:= Before.ChildByField(F_RHS);
+        if (Before.NodeType = N_ASSIGN) and SameText(SetName(Before), AOperand) then Result:= Before.ChildByField(F_RHS);
         Exit;
       end;
     Child:= Up;
@@ -525,6 +577,10 @@ begin
   { the value was tested before the variable got it: List[0] is T, then X gets List[0] }
   var Value: TTSNode:= LastValue(ACast, AOperand);
   if not Value.IsNull and not SameText(Text(Value), AOperand) and IsTested(Value, Text(Value), Wanted, AIsKindOf) then Exit(True);
+  var List: TTSNode:= ArgumentsOf(ACast);
+  var Whole: TTSNode:= if List.IsNull or (List.NamedChildCount = 0) then Default(TTSNode) else List.NamedChild(0);
+  if not Whole.IsNull and (Whole.NodeType = N_CALL) then Value:= Whole; { TForm2(Find(TForm2)) }
+  if IsAskedFor(Value, ACast, Wanted, AIsKindOf) then Exit(True);
   Result:= False;
   if not FTwins.TryGetValue(ScopeKey(ACast) + AOperand.ToLower, Twins) then Exit;
   for var Twin: TTSNode in Twins do

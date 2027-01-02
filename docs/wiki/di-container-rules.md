@@ -17,6 +17,8 @@ Without a program (`.dpr`) in the index the closure is not whole -- the caller a
 ## di-resolve-unregistered (warning)
 A `Resolve<I>` that the program reaches, for an `I` that no registration in the project names: no `RegisterType<T>.Implements<I>` / `.As<I>`, no `RegisterInstance<I>` / `RegisterFactory<I>` (any registration the index stores as `di-unresolved` counts for every type it names), and no self-registered class (`RegisterType<TFoo>` without `Implements`) implementing `I`. Spring4D raises when the line runs. Since 1.69 the resolve is checked in any expression position, not only when its value is assigned: `if GlobalContainer.Resolve<I> <> nil then` and `Take(GlobalContainer.Resolve<I>)` report too (there the finding sits on `Resolve`).
 
+Since 2.20 the routine must be reached by a call that the index has linked: a call of the same name that could not be linked no longer makes it reached for this rule (for the two rules below it still does).
+
 Not reported: `TryResolve` (it answers False by design); a resolve of a generic parameter of the enclosing routine or class (`Resolve<I>`, `Resolve<IDataService<I>>` inside `TObjectFactory<I>` -- a wildcard); a resolve in a routine nothing reaches (for example overloads of a factory that nothing calls); a project that holds no registration at all (the container is configured outside it). Type texts compare without whitespace, case or unit qualifiers (`DIIntf.IAlpha` = `IAlpha`).
 
 ## di-duplicate-registration (warning)
