@@ -92,8 +92,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unit-used-by-no-unit`: a form is used when another form of the program keeps its name or class in a property (`FormName = 'frmOrders'`), and a unit is used when the code of another
   program in the index names it, as with a service and its application.
 
-## v2.20.0 -- unreleased
-
 ### For contributors: tests and scripts
 - **Scripts in `tools` and `build` that are run by hand no longer write into the user temp folder.** When `TEMP` lies there they use `\TEMP\dlt` on the drive of the
   checkout, as the test runner does; any other `TEMP` stays.
