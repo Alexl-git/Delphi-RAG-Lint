@@ -840,8 +840,8 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "495f12df14640c5fe809ea06882d3a5cca84538fd3fa3560437bb9fb36393a5f",
-    "version": "2.17.0"
+    "hash": "314f76c2448cac429df256fc337a41777feb746cabae7c4b2679e2352438d93e",
+    "version": "2.19.0"
   },
   "features/lint-buffer-unsaved.md": {
     "hash": "e6cac732d66112fbc724535b9bd06cbed5bcf5a277bdda0abe6f605bbd784b51",
@@ -1752,8 +1752,8 @@
     "version": "2.14.0"
   },
   "features/v152-proj2.md": {
-    "hash": "098e9a7287293d786ca6f3f8d0cca78517b6280a8aae68efa677b74443d98875",
-    "version": "2.17.0"
+    "hash": "8dea0817ae22a3feffc5df4ed66a71d453fa7e4f9e193b8dce282fbed162ed82",
+    "version": "2.19.0"
   },
   "features/v152-ptw.md": {
     "hash": "fb77fb6009ad81bb25d0973fe1708fa309ed3ef35489693a3ededf5128f0250d",
@@ -1880,8 +1880,8 @@
     "version": "2.14.0"
   },
   "features/v169-sonar-3.md": {
-    "hash": "c073875b0a0f8ee11995bb958948c09368156cce341e697faf36c8e4ad7376b5",
-    "version": "2.14.0"
+    "hash": "881c57271962feb9ba2265e4cf395902baabacd848a7f573a2cc692392adf39c",
+    "version": "2.19.0"
   },
   "features/v169-sonar-4.md": {
     "hash": "ac7443c52268130d55c31ca592c5851cb1b8fcd89749a8b41d64b13bcaa3a285",

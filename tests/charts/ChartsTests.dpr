@@ -348,6 +348,7 @@ uses
   DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
   DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
   DRagLint.V156.OOB1.Support in '..\..\src\lint\v156\DRagLint.V156.OOB1.Support.pas',
+  DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',
   DRagLint.V312.KeepsAlive in '..\..\src\lint\v312\DRagLint.V312.KeepsAlive.pas',
   DRagLint.Project.CondSeed in '..\..\src\project\DRagLint.Project.CondSeed.pas',
   DRagLint.Project.CondSelect in '..\..\src\project\DRagLint.Project.CondSelect.pas',

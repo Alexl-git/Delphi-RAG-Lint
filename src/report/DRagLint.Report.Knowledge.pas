@@ -124,7 +124,7 @@ implementation
 uses
   System.StrUtils, System.IOUtils, System.DateUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.Encoding, DRagLint.Explorer.Store, DRagLint.Report.AuthorNames, DRagLint.Report.KnowledgeHistory, DRagLint.Report.ChangeHistory,
-  DRagLint.V156.OOB1.Support;
+  DRagLint.Lint.GeneratedCode;
 
 const
   PERCENT = 100;

@@ -10,11 +10,15 @@
 ; when it is the last child; a directive followed by another directive still
 ; reports, once: the switch right behind another {$R-} / {$Q-} belongs to that
 ; one (2.8). Known FN: a comment on the NEXT line counts as well.
+; 2.20: {$Q-} Inc(FVersion) {$Q+} is silent: one step of a counter between off and on again says itself why the check is off;
+; so is the option block that the IDE writes into a .dpr (OPTIMIZATION stands right above).
 ((_ (pp) @warn . (_) @next)
   (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)")
   (#not-match? @next "^(//|\\(\\*|\\{[^$])")
   ; FPFIX25-9: the IDE-generated .dpk header block is boilerplate (see checks-disabled-directive).
-  (#not-in? @warn "package"))
+  (#not-in? @warn "package")
+  (#not-harmless? @warn "counter-step"))
 ((_ (pp) @warn .)
   (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)")
-  (#not-in? @warn "package"))
+  (#not-in? @warn "package")
+  (#not-harmless? @warn "counter-step"))

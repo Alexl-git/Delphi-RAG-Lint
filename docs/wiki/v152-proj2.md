@@ -11,7 +11,7 @@ A unit fires when ALL of these hold:
 
 1. the program file (`.dpr`) lists it in its `uses` clause;
 2. no other indexed unit has it in a `uses` clause;
-3. the program code never names one of its symbols (`Application.CreateForm(TMainForm, MainForm)`,
+3. the code of no program in the index names one of its symbols (`Application.CreateForm(TMainForm, MainForm)`,
    `UnitX.Run`, an `exports` entry all count as a name);
 4. it is not a self-registering unit -- see the exemptions.
 
@@ -27,6 +27,8 @@ it. Remove it from the project, or wire it in.
 | Registers a class in a DI container itself (`GlobalContainer.RegisterType<T>...`) | silent |
 | A form (an indexed sibling `.dfm` / `.fmx`) that the program code creates | silent |
 | A form whose class another unit names in a string (`FindClass('TNamedForm')`) | silent: opened by name |
+| A form whose name or class stands in a property of another form of the program (`FormName = 'frmOrders'`, an item of `Forms.Strings`), for example of a page control that loads forms | silent (2.20); a caption, text or hint does not count |
+| A unit that the code of another program in the index names (a service and its application) | silent (2.20) |
 | A form with only an `initialization` section (`RegisterClass(TMyForm)`) that nothing opens | **fires**: a form is exempt only when something opens it |
 | A `.dpk` member | never a candidate: a package lists its members by design |
 
