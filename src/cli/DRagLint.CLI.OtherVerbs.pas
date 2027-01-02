@@ -2220,9 +2220,12 @@ begin
   UnitPath:= AArgs.InFile;
   { --add-project is repeatable (G3): every name is kept, in order; a repeat is skipped. }
   ProjNames:= [];
-  for ProjName in AArgs.AddProjectNames do
-    if (Trim(ProjName) <> '') and not MatchText(Trim(ProjName), ProjNames) then
-      ProjNames:= ProjNames + [Trim(ProjName)];
+  for var Given: string in AArgs.AddProjectNames do
+  begin
+    ProjName:= TSharedUnit.ProjectName(Given);
+    if (ProjName <> '') and not MatchText(ProjName, ProjNames) then
+      ProjNames:= ProjNames + [ProjName];
+  end;
   WasAdded:= False;
 
   if UnitPath = '' then

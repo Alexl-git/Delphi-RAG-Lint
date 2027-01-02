@@ -130,6 +130,12 @@ type
     /// </remarks>
     class function AddProject(const AUnitPath, AProject: string; out ANewText: string): Boolean;
 
+    /// <summary>The name under which a marker lists a project.</summary>
+    /// <param name="AProject">A project name, or the file name or path of its .dproj, .dpr or .dpk.</param>
+    /// <returns>For such a file its name without folder and extension; else the text, trimmed.</returns>
+    /// <remarks>lint-all looks up the index of a listed project by this name; it never found a path. Thread-safe.</remarks>
+    class function ProjectName(const AProject: string): string;
+
     /// <summary>IsShared, against text already in memory.</summary>
     /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ScanHeader(AText,
@@ -201,7 +207,7 @@ implementation
 
 uses
   System.Classes, { 2.1 N27: TThread -- the thread an IsShared run memo belongs to }
-  DRagLint.Core.Encoding, System.SysUtils
+  DRagLint.Core.Encoding, System.SysUtils, System.StrUtils
   , System.Generics.Collections
   , DRagLint.Lint.ReviewMarker  // SHARED_MARK
   ;
@@ -441,6 +447,13 @@ begin
   FreeAndNil(GSharedRunKept);
 end;
 
+class function TSharedUnit.ProjectName(const AProject: string): string;
+begin
+  Result:= AProject.Trim;
+  if MatchText(ExtractFileExt(Result), ['.dproj', '.dpr', '.dpk']) then
+    Result:= ChangeFileExt(ExtractFileName(Result.Replace('/', PathDelim)), '');
+end;
+
 class function TSharedUnit.ProjectsOfText(const AText: string): TArray<string>;
 var
   MarkPos, LineStart, LineStop: Integer;
@@ -459,7 +472,7 @@ begin
   Names:= TList<string>.Create;
   try
     for Tok in Body.Split([',']) do
-      if Trim(Tok) <> '' then Names.Add(Trim(Tok));
+      if Trim(Tok) <> '' then Names.Add(ProjectName(Tok));
     Result:= Names.ToArray;
   finally
     Names.Free;
@@ -481,7 +494,7 @@ begin
   ANewText:= AText;
   Result  := False;
 
-  Proj:= Trim(AProject);
+  Proj:= ProjectName(AProject);
   if Proj = '' then Exit;
 
   MarkPos:= ScanHeader(AText, swMarkInComment);
