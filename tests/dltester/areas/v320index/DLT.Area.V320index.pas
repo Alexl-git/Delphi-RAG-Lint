@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V320index.LibraryForms,
+  DLT.V320index.StopResume,
   DLT.V320index.Gaps;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

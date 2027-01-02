@@ -1303,6 +1303,7 @@ uses
   DLT.Area.V320index in 'areas\v320index\DLT.Area.V320index.pas',
   DLT.V320index.Gaps in 'areas\v320index\DLT.V320index.Gaps.pas',
   DLT.V320index.LibraryForms in 'areas\v320index\DLT.V320index.LibraryForms.pas',
+  DLT.V320index.StopResume in 'areas\v320index\DLT.V320index.StopResume.pas',
   DLT.V317orm.LintClean in 'areas\v317orm\DLT.V317orm.LintClean.pas',
   DLT.Area.V317orm in 'areas\v317orm\DLT.Area.V317orm.pas',
   DLT.Area.V315index in 'areas\v315index\DLT.Area.V315index.pas',

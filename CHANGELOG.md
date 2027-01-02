@@ -13,6 +13,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A library holds a form once when it lies there twice with the same name and the same content (Delphi ships many under
   `source` and under `lib`); the one beside its unit stays. A translated form stays too. The run names the number left out.
 - An index made by an earlier version is named as old by every query and read again in full by the next index run.
+- **An index run that was stopped and started again ends with the same content as one that ran through.** Before, the files stored ahead of the stop kept incomplete facts about their routines without a word: which inherited
+  fields a routine reads and writes, whether it touches the user interface, and sometimes "has no side effect" for a routine that has one. Now the index marks such files, and the next run reads them once more. The
+  same holds for a stop between the steps at the end of a run (the type of an inherited `property Caption;`, calls after a unit was deleted) and between a unit and an include it reads under another define.
+  An index that was stopped under 2.19 or earlier is right after the renewal by this version. With an earlier version only `index --rebuild` that runs to its end repairs it.
 
 ### Library index
 - **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The folder of the compiled units holds copies of many forms that the source folders hold too; such a copy is counted here but left out of the index (see above).

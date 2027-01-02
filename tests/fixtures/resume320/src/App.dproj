@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>App.dpr</MainSource>
+    <ProjectVersion>20.3</ProjectVersion>
+    <FrameworkType>None</FrameworkType>
+    <Base>True</Base>
+    <Config Condition="'$(Config)'==''">Debug</Config>
+    <Platform Condition="'$(Platform)'==''">Win64</Platform>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="AChild.pas"/>
+    <DCCReference Include="AForm.pas"/>
+    <DCCReference Include="BHost.pas"/>
+    <DCCReference Include="CHost.pas"/>
+    <DCCReference Include="DHelp.pas"/>
+    <DCCReference Include="MUser.pas"/>
+    <DCCReference Include="NGrand.pas"/>
+    <DCCReference Include="ZBase.pas"/>
+    <DCCReference Include="ZControls.pas"/>
+  </ItemGroup>
+</Project>

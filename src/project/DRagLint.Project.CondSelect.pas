@@ -1251,9 +1251,12 @@ begin
         end;
     if (Result.Seed.Path <> '') and not Result.Seed.Loaded then
       Result.Seed.Clear:= (Length(Rows) = Length(Sel.Rows)) and ProjectNamesClear(AStore, Libs, Result.CopyPaths);
+    Result.SetChanged:= not SamePathSet(Prev, Rows);
+    { 2.20: before the new set is stored. Every edge is derived again for it, and a run stopped in between must say so to
+      the next one, which finds the set unchanged; a run that ends stamps again. }
+    if Result.SetChanged then AStore.SetMetaValue('resolver_fingerprint', '');
     AStore.PutProjectCopies(Rows);
     AStore.SetMetaValue(COND_SELECT_STAMP_KEY, StoredCopyStamp(Sel.Stamp, Length(Rows)));
-    Result.SetChanged:= not SamePathSet(Prev, Rows);
 
     if Reason <> '' then
     begin
