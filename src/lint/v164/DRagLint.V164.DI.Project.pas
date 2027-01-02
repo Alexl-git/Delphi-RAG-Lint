@@ -693,7 +693,7 @@ var
   Frontier: TList<Int64>;
   Next    : TList<Int64>;
   ByName  : TObjectDictionary<string, TList<Int64>>;
-  Id, Encl, Target: Int64;
+  Id, Target: Int64;
   Same    : TList<Int64>;
   Callers : TList<Int64>;
   R       : TDiRoutine;
@@ -716,10 +716,10 @@ var
     end;
   end;
 
-  procedure VisitAll(const ACallers: TObjectDictionary<Int64, TList<Int64>>; ACallee: Int64);
+  procedure VisitEach(const ACallers: TList<Int64>; ACallee: Int64);
   begin
-    if Live or not ACallers.TryGetValue(ACallee, Callers) then Exit;
-    for var Caller: Int64 in Callers do
+    if Live then Exit;
+    for var Caller: Int64 in ACallers do
       if Visit(ACallee, Caller) then Break;
   end;
 
@@ -757,20 +757,15 @@ begin
       LoadCallIndex;
       for Target in Frontier do
       begin
-        VisitAll(FBoundCallers, Target);
-        VisitAll(FNamedById, Target);
+        if FBoundCallers.TryGetValue(Target, Callers) then VisitEach(Callers, Target);
+        if FNamedById.TryGetValue(Target, Callers) then VisitEach(Callers, Target);
       end;
       var Named: TObjectDictionary<string, TList<Int64>>:= if ASure then FFormCallers else FNameCallers;
       for var Pair: TPair<string, TList<Int64>> in ByName do
       begin
         if Live then Break;
         if Named.TryGetValue(Pair.Key, Callers) then
-          for Encl in Callers do
-          begin
-            for Id in Pair.Value do
-              if Visit(Id, Encl) then Break;
-            if Live then Break;
-          end;
+          for Id in Pair.Value do VisitEach(Callers, Id);
       end;
       if Visited.Count > REACH_NODE_BUDGET then Live := True;  // undecided: never report it
       Frontier.Clear;

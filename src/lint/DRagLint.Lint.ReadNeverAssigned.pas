@@ -196,7 +196,6 @@ type
     function IsDeclared(const AName: string): Boolean;
     function IsTypeName(AFileId: Int64; const AName: string): Boolean;
     function IsRecordByName(const ATypeText: string): Boolean;
-    function ConvertsByVar(const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
     function ReadsByMethod(const ARec: TSymbol; const AName: string): Boolean;
     function RunsRecordCode(const ARef: TReference; const ASym: TSymbol): Boolean;
   public
@@ -886,7 +885,7 @@ begin
 end;
 
 { `class operator Implicit(var A: TRec): IFoo`: the conversion may fill the record it reads. }
-function TCollector.ConvertsByVar(const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
+function ConvertsByVar(const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
 begin
   Result:= False;
   for var Member: TSymbol in AIn.FindAllChildSymbols(ARec.Id) do
