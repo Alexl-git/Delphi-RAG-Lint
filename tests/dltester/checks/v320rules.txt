@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV320OldCopyTest.OldQuery_IsNamed
+@TDLTV320OldCopyTest.Others_AreNot
+	.changed
+	.present
+@TDLTV320OldCopyTest.SampleQuery_IsPinned
+	.caller
+	.data layer
+	.members
+	.query
+	.table
+@TDLTV320RulesTest.MarkedLinesOnly
+	.casts
+	.filled
+	.loops
+	.resolve

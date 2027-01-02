@@ -120,6 +120,8 @@ begin
     Doc.AddPair('enabled', TJSONBool.Create(pRule.Enabled));
     Doc.AddPair('status', STATUS_WORDS[pRan.Status]);
     Doc.AddPair('reason', pRan.Reason);
+    var Old: string:= TIndexRuleFile.OldCopyNote(pRule);
+    if Old <> '' then Doc.AddPair('old_copy', Old);
     var Rows: TJSONArray:= TJSONArray.Create;
     Doc.AddPair('rows', Rows);
     for var Finding: TLintFinding in pRan.Findings do
@@ -149,6 +151,8 @@ begin
     Writeln(Format('rule %s works: %d row(s) in %d ms; %s', [pRule.Id, Length(pRan.Findings), pRan.ElapsedMs,
       if pRule.Enabled then 'it is on' else 'it is off ("enabled": false)']));
   if pRan.Reason <> '' then Writeln(ErrOutput, Format('rule %s (%s): %s', [pRule.Id, ExtractFileName(pRule.FileName), pRan.Reason]));
+  var Old: string:= TIndexRuleFile.OldCopyNote(pRule);
+  if Old <> '' then Writeln(ErrOutput, Old);
 end;
 
 procedure PrintAllowJson(const pFolder: string; const pAnswer: TIndexRuleAnswer; const pRules: TArray<TIndexRule>);

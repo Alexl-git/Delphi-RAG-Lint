@@ -1,7 +1,7 @@
 {
-  "product": "2.20.0",
-  "extractor": "2.20.0",
-  "resolver": "2.20.0",
+  "product": "2.19.0",
+  "extractor": "2.16.0",
+  "resolver": "2.16.0",
   "schema": 30,
   "groups": [
     {
@@ -949,13 +949,13 @@
             {
               "name": "--workers",
               "arg": "N",
-              "summary": "threads that read files, default 1; at most the logical processors - 2, in the 32-bit engine at most 8, and as many as the free memory carries."
+              "summary": "threads that read files, default 1; at most the logical processors - 2, in the 32-bit engine at most 8."
             }
           ]
         }
       ],
       "audience": "both",
-      "pitfalls": ["--workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8, and as many as the free memory carries."],
+      "pitfalls": ["--workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8."],
       "questions": [
         {
           "ask": "How do I index a big folder or library faster on a many-core machine?",
@@ -972,10 +972,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2027-01-01",
+        "date": "2026-12-31",
         "by": "ENGINE",
-        "build": "2.19.0",
-        "surfaceHash": "04c9c422b0d3fcb00e802bb471941f97e9fb35938110e8692e367a61099175ed"
+        "build": "2.15.0",
+        "surfaceHash": "ae04ca661b5340f706f105164f4df91336b3ea8a3c650fe4aaedb03349998986"
       }
     },
     {
@@ -3772,30 +3772,30 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.7.0",
-      "summary": "Shows what can run after a routine, and what starts it, through calls, messages, timers, events, painting, forms, threads and datasets",
+      "summary": "Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets",
       "intro": "Read this when a click or a call does more than its code shows: flow lists what can run after a routine, also through PostMessage, a timer or an event property, with place, condition and delay.",
       "help": {
-        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. `Invalidate`, `Repaint`, `Refresh` and `Update` lead to the `Paint` and the `OnPaint` handler of that control, and a posted message to the handler of `Application.OnMessage`, which sees it first. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--from` and `--to` only the shortest way to one routine is printed. `--to` alone goes backward: it prints what starts a routine, up to the click, the timer or the message that begins the chain, with the line of the event in the form file. A component or an event can stand for its handler: `tmrAuto`, `TfrmMain.btnGo.OnClick`. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved. In the index of a platform library, or one made with `--shallow`, the uses of variables are not stored: the locks are then read from the source, the report says `not complete`, and nothing there is called proved.",
-        "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them; `flow --to <routine>` shows all of them. Use `--deadlocks` when a program with threads hangs now and then.",
+        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. `Invalidate`, `Repaint`, `Refresh` and `Update` lead to the `Paint` and the `OnPaint` handler of that control, and a posted message to the handler of `Application.OnMessage`, which sees it first. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved. In the index of a platform library, or one made with `--shallow`, the uses of variables are not stored: the locks are then read from the source, the report says `not complete`, and nothing there is called proved.",
+        "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them. Use `--deadlocks` when a program with threads hangs now and then.",
         "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:150\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:171  [line 155]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 179, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas  [line 186]  if CaretPrecededByDot  ..\n```",
-        "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. The name of a program stands for the main block of its .dpr. `--to <routine>` prints only the shortest way there; without `--from` it prints what starts the routine. Exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--min-confidence medium` leaves out the candidates. `--only-project` leaves out library calls and messages without a handler. `--deadlocks` looks at the whole project and takes only `--json` and `--db`. `--json` prints the schema `flow/1`, with `--deadlocks` the schema `deadlocks/1`. `--db PATH` is required."
+        "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. The name of a program stands for the main block of its .dpr. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--min-confidence medium` leaves out the candidates. `--only-project` leaves out library calls and messages without a handler. `--deadlocks` looks at the whole project and takes only `--json` and `--db`. `--json` prints the schema `flow/1`, with `--deadlocks` the schema `deadlocks/1`. `--db PATH` is required."
       },
       "wikiPage": "flow",
       "surfaces": [
         {
           "type": "cli",
           "verb": "flow",
-          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --to <routine> --db PATH [--json] (what starts a routine, backward to the timer, event or message); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)",
+          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)",
           "flags": [
             {
               "name": "--from",
               "arg": "<routine>",
-              "summary": "the routine to start at, or a component or event: TfrmMain.Timer1."
+              "summary": "the routine to start at."
             },
             {
               "name": "--to",
               "arg": "<routine>",
-              "summary": "print only the shortest way to this routine; without --from: what starts it."
+              "summary": "print only the shortest way to this routine."
             },
             {
               "name": "--depth",
@@ -3826,16 +3826,12 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.20: --to <routine> without --from = what starts it, backward over calls, timers, messages and events to the click, timer or message that begins the chain (exit 1 = nothing); a name can be a component or an event: TfrmMain.Timer1, TfrmMain.btnGo.OnClick", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)"]
+          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)"]
         }
       ],
       "audience": "both",
       "requires": ["index"],
       "questions": [
-        {
-          "ask": "What starts this routine, when find-callers shows no call?",
-          "command": "drag-lint flow --to <Unit.TForm.Method> --db <db>"
-        },
         {
           "ask": "What runs after this click, also through messages and timers?",
           "command": "drag-lint flow --from <Unit.TForm.btnClick> --only-project --db <db>"
@@ -3867,9 +3863,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2027-01-01",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.18.0",
+        "build": "2.13.0",
         "surfaceHash": "6f37e92c48e57c81779edf5cd9a9dd20da39ea1aa1329ea1c7c43a6b1bd6146d"
       }
     },
@@ -21379,7 +21375,7 @@
       "summary": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity",
       "intro": "Read this when your team has a rule no shipped rule covers: write one SELECT on the index into a file, and lint, lint-all and the editor report its rows as findings.",
       "help": {
-        "what": "A file `<name>.dlrule.json` holds an id, a title, a severity and one `SELECT` that returns `file` and `line`. The files in `_D-RAG\\rules` of the project and in the rules folder are rules of `lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor. `drag-lint rule-check` checks one file, runs it and prints its rows and the time. Rules that came with a project run only after `drag-lint rule-allow`; a rule that is added or changed later is asked for again. The tab Own rules of the DL Console writes, tries and saves a rule. IDE: drag-lint > Rules > New Rule from a Query....",
+        "what": "A file `<name>.dlrule.json` holds an id, a title, a severity and one `SELECT` that returns `file` and `line`. The files in `_D-RAG\\rules` of the project and in the rules folder are rules of `lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor. `drag-lint rule-check` checks one file, runs it and prints its rows and the time. Rules that came with a project run only after `drag-lint rule-allow`; a rule that is added or changed later is asked for again. Since 2.20 an unchanged copy of an older sample is named with the file to take (notice `index-rule-old-copy`). The tab Own rules of the DL Console writes, tries and saves a rule. IDE: drag-lint > Rules > New Rule from a Query....",
         "when": "Use it for a rule of your team, for example \"no query component on a form\". For a question you ask once, use `drag-lint sql`.",
         "example": "```text\ndrag-lint rule-check _D-RAG\\rules\\own-class-member-count.dlrule.json --db _D-RAG\\App.sqlite\n```",
         "flags": "`--db <file.sqlite>` or `--project <X.dproj>` names the index; `--rules-dir <dir>` is the rules folder whose ids are taken; `--json` or `--format json` prints one document (schema rule-check/1). `rule-allow`: with the path of one `*.dlrule.json` it allows only that rule; `--dry-run` names the rules, says which are not allowed and stores nothing, `--revoke` takes the yes back."
@@ -24919,7 +24915,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all --db <file.sqlite> [--project <file.dproj>] [--rule unit-used-by-no-unit|unit-not-in-dpr] (unit-used-by-no-unit: default ON, category project-wide, warning, lint-all only; exempt: initialization section or container registration, a form only when the code of a program, a FindClass('TName') string or a property of another form opens it; unit-not-in-dpr: the whole compile closure minus the library / third-party roots (registry library paths + manifest Library include), units outside the project roots reported on the .dpr)",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--project <file.dproj>] [--rule unit-used-by-no-unit|unit-not-in-dpr] (unit-used-by-no-unit: default ON, category project-wide, warning, lint-all only; exempt: initialization section or container registration, a form only when the program code or a FindClass('TName') string opens it; unit-not-in-dpr: the whole compile closure minus the library / third-party roots (registry library paths + manifest Library include), units outside the project roots reported on the .dpr)",
           "flags": [
             {
               "name": "--project",
@@ -26899,7 +26895,7 @@
         "what": "`drag-lint shared-unit --in <file.pas>` reads the `dl:shared` marker of a unit, which records which projects share it, and with `--add-project <name>` extends it. It is a dry run until you add `--apply`.",
         "when": "Use it when one unit is compiled by more than one project and you want that recorded in the source, so a rename or a fix on it can be checked in every owning project.",
         "example": "```text\ndrag-lint shared-unit --in src\\cli\\DRagLint.CLI.Common.pas --add-project Billing\n...\\src\\cli\\DRagLint.CLI.Common.pas: shared\n  projects: Billing\n  would add \"Billing\" (dry-run, pass --apply to write)\n```\n\nshows the marker as it would read; repeat with `--apply` to write it.",
-        "flags": "`--in <file.pas>` is required; `--add-project <name>` (repeatable) adds a project, named as such or by the path of its project file; `--apply` writes; `--json` prints the result for scripts."
+        "flags": "`--in <file.pas>` is required; `--add-project <name>` (repeatable) adds a project; `--apply` writes; `--json` prints the result for scripts."
       },
       "wikiPage": "shared-unit",
       "surfaces": [
@@ -28882,7 +28878,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, labels that run under a field, and controls that their panel or window cuts off, the room they need: moves controls apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. In a table made of panels the column gets wider in every row. A panel or group box that is too small for its controls grows when there is room around it. A control tied to the right or lower edge that it passes is pulled in. AnchorX and AnchorY of DevExpress labels are kept right. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --target-compiler 5: a form that Delphi 5 multiplies when it loads it (dfm-scaled-at-load) gets Scaled = False; then its texts are checked and repaired. A form that stays multiplied is not repaired where loading makes the room.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, labels that run under a field, and controls that their panel or window cuts off, the room they need: moves controls apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. In a table made of panels the column gets wider in every row. A panel or group box that is too small for its controls grows when there is room around it. AnchorX and AnchorY of DevExpress labels are kept right. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --target-compiler 5: a form that Delphi 5 multiplies when it loads it (dfm-scaled-at-load) gets Scaled = False; then its texts are checked and repaired. A form that stays multiplied is not repaired where loading makes the room.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -45588,10 +45584,10 @@
       "summary": "repo setup-like: gives one dataset and its grid the fields, captions, events, calculated fields and columns of another one, as one plan with undo",
       "intro": "Read this when one form is finished and the next one shows the same table. repo setup-like gives the second dataset the persistent fields, captions, formats, event code and calculated fields of the first one, and its grid the same columns in the same order. It shows one plan, writes it in one step and can take it back.",
       "help": {
-        "what": "`drag-lint repo setup-like --from <form.dfm> --dataset <name> --to <form.dfm> --to-dataset <name>` prints one plan: new persistent fields in the order of the source, the captions, formats and visibility of fields that are there, the grid columns with captions and widths in the order of the source grid, and the event code under names of the target, `OnCalcFields` with each field computed before it is read. `--apply` writes the form and its unit, both or neither, with backups; `--undo` takes the run back. No field repository is needed and none is changed. Code that names the grid view or its columns gets the view and the columns of the target that show the same field; a name without one counterpart blocks the change and is named. What the SQL of the target does not return is blocked with the reason, a handler written by hand stays, and the command is refused when it is not clear which table or grid is meant. The `match` line of the plan says why the two datasets belong together: the table their forms state, a table you name with `--table`, or only the names of their fields (then no change is checked). In RAD Studio the menu item Field Repository > Set Up Dataset and Grid Like Another One shows the same plan and has the undo. The character set of the connection, stated in the forms or with `--charset`, decides between TStringField and TWideStringField.",
+        "what": "`drag-lint repo setup-like --from <form.dfm> --dataset <name> --to <form.dfm> --to-dataset <name>` prints one plan: new persistent fields in the order of the source, the captions, formats and visibility of fields that are there, the grid columns with captions and widths in the order of the source grid, and the event code under names of the target, `OnCalcFields` with each field computed before it is read. `--apply` writes the form and its unit, both or neither, with backups; `--undo` takes the run back. No field repository is needed and none is changed. Code that names the grid view or its columns gets the view and the columns of the target that show the same field; a name without one counterpart blocks the change and is named. What the SQL of the target does not return is blocked with the reason, a handler written by hand stays, and the command is refused when it is not clear which table or grid is meant. In RAD Studio the menu item Field Repository > Set Up Dataset and Grid Like Another One shows the same plan and has the undo. The character set of the connection, stated in the forms or with `--charset`, decides between TStringField and TWideStringField.",
         "when": "Use it when a second query on the same table needs the fields, the code and the grid columns of a dataset that is finished.",
         "example": "```text\ndrag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick\n[11] insert OrderPick.dfm tvPickQTY:  -> TcxGridDBColumn QTY\n  note: caption 'Pieces', width 50\n  needs change 3\n```\n\nshows that the grid of the second dataset gets the column QTY; repeat with `--apply` to write the whole plan.",
-        "flags": "`--from <form.dfm>` and `--dataset <name>` name the finished dataset, `--to <form.dfm>` and `--to-dataset <name>` the one to set up. `--table <dataset>=<table>` names the table of a dataset that states none, for example a TFDMemTable; give it once for each. `--view <grid view>` and `--to-view <grid view>` name the grids when there are several, `--view none` leaves the grid out. `--repo <file>` or `--project <project file>` adds what a field repository knows. `--charset <name|none>` states the character set of the connection when the forms do not. `--library-db <file>` names the library index that tells which unit declares a name. `--apply`, `--select <id file>`, `--undo` or `--dry-run`; `--json`."
+        "flags": "`--from <form.dfm>` and `--dataset <name>` name the finished dataset, `--to <form.dfm>` and `--to-dataset <name>` the one to set up. `--view <grid view>` and `--to-view <grid view>` name the grids when there are several, `--view none` leaves the grid out. `--repo <file>` or `--project <project file>` adds what a field repository knows. `--charset <name|none>` states the character set of the connection when the forms do not. `--library-db <file>` names the library index that tells which unit declares a name. `--apply`, `--select <id file>`, `--undo` or `--dry-run`; `--json`."
       },
       "wikiPage": "repo-setup-like",
       "surfaces": [
@@ -45600,7 +45596,7 @@
           "verb": "repo",
           "sub": "setup-like",
           "example": "drag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick",
-          "usage": "drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> [--to-dataset <name>] [--to-view <grid view>] [--table <dataset>=<table>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]",
+          "usage": "drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]",
           "flags": [
             {
               "name": "--from",
@@ -45625,12 +45621,7 @@
             {
               "name": "--to-dataset",
               "arg": "<name>",
-              "summary": "the dataset to set up, on the same table or with the same field names; without it the one dataset of the form that fits."
-            },
-            {
-              "name": "--table",
-              "arg": "<dataset>=<table>",
-              "summary": "the table whose rows a dataset holds when its form names none (TFDMemTable); once for each dataset (2.20)."
+              "summary": "the dataset to set up; it must be on the same table."
             },
             {
               "name": "--to-view",
@@ -45680,16 +45671,16 @@
             },
             {
               "name": "--json",
-              "summary": "one JSON document: table, match, source, target, bde, changeSet, rows, plan, warnings, applied, written, backups."
+              "summary": "one JSON document: table, source, target, bde, changeSet, rows, plan, warnings, applied, written, backups."
             }
           ],
           "helpOrder": 122,
-          "help": ["  drag-lint repo setup-like     --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> [--to-dataset <name>] [--to-view <grid view>] [--table <dataset>=<table>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]   (2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; event code gets the names of the target for fields and, since 2.19, for the grid view and its columns; a name without one counterpart is BLOCKED, one of a unit the target does not use is unchecked (--library-db names the library index that knows units); what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; the match line says what the two datasets share: a table the forms state, one you name with --table (2.20, once for each dataset, for example for a TFDMemTable), or only field names, then nothing is checked and two equally good targets are refused; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)"]
+          "help": ["  drag-lint repo setup-like     --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]   (2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; event code gets the names of the target for fields and, since 2.19, for the grid view and its columns; a name without one counterpart is BLOCKED, one of a unit the target does not use is unchecked (--library-db names the library index that knows units); what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)"]
         },
         {
           "type": "ide-menu",
           "path": "drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...",
-          "steps": ["Open the form to set up; select the dataset in the designer, or choose it in the dialog", "Choose drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...", "Choose the finished dataset and its grid, on this form or with Browse... on another one, type the table of a dataset that names none, and press Show Plan...", "Check the changes you want and press Apply (repo setup-like --select); the form is loaded again", "Undo Last Run in the same dialog takes it back (repo setup-like --undo)"]
+          "steps": ["Open the form to set up; select the dataset in the designer, or choose it in the dialog", "Choose drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...", "Choose the finished dataset and its grid, on this form or with Browse... on another one, and press Show Plan...", "Check the changes you want and press Apply (repo setup-like --select); the form is loaded again", "Undo Last Run in the same dialog takes it back (repo setup-like --undo)"]
         }
       ],
       "audience": "both",
@@ -45702,10 +45693,6 @@
         {
           "ask": "How do I take back what setup-like wrote?",
           "command": "drag-lint repo setup-like --undo --to <form.dfm>"
-        },
-        {
-          "ask": "How do I set up a TFDMemTable like another one when neither names a table?",
-          "command": "drag-lint repo setup-like --from <form.dfm> --dataset <name> --to <form.dfm> --to-dataset <name> --table <dataset>=<table>"
         }
       ],
       "verified": {
@@ -45885,11 +45872,6 @@
           ],
           "helpOrder": 123,
           "help": ["  drag-lint repo suggest-by-domain (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--all] [--select <id file> [--apply]] [--dry-run] [--json]   (2.18; a display format, edit format and alignment for fields that have none, from the other fields of the same database domain; a value is offered when at least two fields of the domain have the property, at least 80 % of them have this value and at least half of the domain's fields have one, only offered values are printed, with one line per reason for the rest, --all prints every value; a value a field has is never changed; --select, --apply and the # plan line as repo suggest-by-name; DL_FIELD_PROVENANCE keeps the source (ORIGIN_KIND domain); a text backup first; repo suggest-by-domain --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
-        },
-        {
-          "type": "ide-menu",
-          "path": "drag-lint > Field Repository > Suggest Formats and Alignment by Domain...",
-          "steps": ["Open the project; the field repository belongs to it", "Choose drag-lint > Field Repository > Suggest Formats and Alignment by Domain...", "Give the tables to fill, or leave the field empty for every table; then only the offered values are listed", "Check the values you want: nothing is checked at the start, and Check all takes the offered ones only", "Press Apply (repo suggest-by-domain --select); repo suggest-by-domain --undo takes the run back"]
         }
       ],
       "audience": "both",
@@ -47503,10 +47485,10 @@
       "summary": "Writes stored grid column event code and grid view event code into new handlers of a form and keeps the handlers it made up to date; dry run by default",
       "intro": "Read this when the repository holds event code for a grid view of a form: of its columns' fields, or (1.69) of the view itself. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup. Its volatile DLFR region is rewritten by a later run: hand edits inside are lost, code outside stays. A handler without the region is yours, never touched. An inherited column gets no new handler. --from FORM.VIEW takes the view events of another form.",
       "help": {
-        "what": "`drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` writes the event code stored in the field repository into new handlers of a form: for each column of a grid view bound to a field whose repository row holds event code, and for the view itself (one OnCustomDrawCell for all columns). It adds a published declaration and a body, and keeps the handlers it made up to date; its volatile DLFR region is rewritten by a later run, a handler without the region is yours and never touched. With a library or project index, code with a name that neither the unit nor a unit it uses declares is unchecked and the note names it. Dry run by default.",
+        "what": "`drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` writes the event code stored in the field repository into new handlers of a form: for each column of a grid view bound to a field whose repository row holds event code, and for the view itself (one OnCustomDrawCell for all columns). It adds a published declaration and a body, and keeps the handlers it made up to date; its volatile DLFR region is rewritten by a later run, a handler without the region is yours and never touched. Dry run by default.",
         "when": "Use it when the repository holds event code for a grid view and the form should get the handlers without copying them by hand.",
         "example": "```text\ndrag-lint repo gen-events --dfm OrderForm.dfm --to tvOrders --table ORDERS --repo plan.dlrepo\n# plan ae604cbd676f816b\ngen-events ORDERS -> tvOrders (TcxGridDBTableView, layout DBTable) in OrderForm.dfm: 0 changes, 0 blocked\ndry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)\n```\n\nprints the handlers it would add (none here: the empty repository has no events for ORDERS); repeat with `--apply` to write them with a backup. `--table` is required when the grid's dataset names none: otherwise the verb stops with `the table of tvOrders is not known ... give --table <TABLE>`.",
-        "flags": "`--to <view>` the target view; `--from <form.view>` takes the view from another form; `--table <TABLE>` the table; `--unit <file.pas>`; `--library-db <file>` the library index that tells which unit declares a name; `--repo <file>` or `--project <project file>`; `--apply` or `--select <id file>` write, `--dry-run` previews; `--json`."
+        "flags": "`--to <view>` the target view; `--from <form.view>` takes the view from another form; `--table <TABLE>` the table; `--unit <file.pas>`; `--repo <file>` or `--project <project file>`; `--apply` or `--select <id file>` write, `--dry-run` previews; `--json`."
       },
       "wikiPage": "repo-gen-events",
       "surfaces": [
@@ -47514,7 +47496,7 @@
           "type": "cli",
           "verb": "repo",
           "sub": "gen-events",
-          "usage": "drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>] [--library-db <file>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+          "usage": "drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
           "flags": [
             {
               "name": "--dfm",
@@ -47537,11 +47519,6 @@
               "name": "--table",
               "arg": "<TABLE>",
               "summary": "name of the database table the generator or check works on, as written in the repository."
-            },
-            {
-              "name": "--library-db",
-              "arg": "<file>",
-              "summary": "the library index that tells which unit declares a name in event code; without it the one of the configuration (2.20)."
             },
             {
               "name": "--repo",
@@ -47571,7 +47548,7 @@
             }
           ],
           "helpOrder": 120,
-          "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>] [--library-db <file>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView / FDGridProvider TFDGPGridTableView (1.64: macros in the provider dialect, table from DescribeKey TABLE=) bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a volatile DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint, 2.0: OnCustomDrawHeader, OnCustomDrawGroupSummaryCell and the editor's Properties.OnButtonClick / OnValidate / OnChange / OnEditValueChanged / OnCloseUp / OnPopup / OnInitPopup (handler named as the IDE does, COLUMN + the event path without dots and On: colNOTEPropertiesButtonClick; the dotted line in the DFM); a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; 1.69: an assigned event whose handler holds the region COLUMN.EVENT is an update -- the region is rewritten from the repository, hand edits inside it are lost (the dry run says so), an intact hashed region of 1.61 .. 1.68 becomes volatile, code outside the region stays; a handler without the region is reported, never touched; 1.69: also the stored events of the VIEW itself (DL_GRID_VIEW_EVENTS of repo read-grid, schema 11: OnCustomDrawCell for all columns, ...), whole, into a handler VIEW+Event under the same rules -- those of this form and view, or with --from <form.view> those of another one; a component, member or declaration its code uses and this form lacks blocks the change and is named, names that cannot be checked leave it unchecked (written by --select only), an inherited view gets none; 1.69.1: in an inherited form a column the DFM inherits gets no new handler either (the ancestor form may assign the event), a handler with the region is kept up to date, and the field, dataset and table the descendant DFM does not state are read from the ancestor DFMs; blocked: a hashed region edited by hand, no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
+          "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView / FDGridProvider TFDGPGridTableView (1.64: macros in the provider dialect, table from DescribeKey TABLE=) bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a volatile DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint, 2.0: OnCustomDrawHeader, OnCustomDrawGroupSummaryCell and the editor's Properties.OnButtonClick / OnValidate / OnChange / OnEditValueChanged / OnCloseUp / OnPopup / OnInitPopup (handler named as the IDE does, COLUMN + the event path without dots and On: colNOTEPropertiesButtonClick; the dotted line in the DFM); a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; 1.69: an assigned event whose handler holds the region COLUMN.EVENT is an update -- the region is rewritten from the repository, hand edits inside it are lost (the dry run says so), an intact hashed region of 1.61 .. 1.68 becomes volatile, code outside the region stays; a handler without the region is reported, never touched; 1.69: also the stored events of the VIEW itself (DL_GRID_VIEW_EVENTS of repo read-grid, schema 11: OnCustomDrawCell for all columns, ...), whole, into a handler VIEW+Event under the same rules -- those of this form and view, or with --from <form.view> those of another one; a component, member or declaration its code uses and this form lacks blocks the change and is named, names that cannot be checked leave it unchecked (written by --select only), an inherited view gets none; 1.69.1: in an inherited form a column the DFM inherits gets no new handler either (the ancestor form may assign the event), a handler with the region is kept up to date, and the field, dataset and table the descendant DFM does not state are read from the ancestor DFMs; blocked: a hashed region edited by hand, no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
         }
       ],
       "audience": "both",

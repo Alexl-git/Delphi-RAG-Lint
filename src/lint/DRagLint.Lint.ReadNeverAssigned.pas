@@ -29,8 +29,13 @@ unit DRagLint.Lint.ReadNeverAssigned;
       2.8): the class describes the memory of another one, which fills it;    * a method called on it while its type is a RECORD (`FLock.BeginRead`, 1.69
       LINT-FP2): the method gets the record itself as Self and may fill it. Also on
       an element of a static array of records and on a record inside the record.
-      Not a class method (no Self), a property or a field read; a field of a class,
-      pointer or unresolved type is never changed by a call through it;
+      Not a class method (no Self) or a field read; a field of a class, pointer or unresolved
+      type is never changed by a call through it. Since 2.20 also a property whose getter is a
+      method, a conversion by an operator with a var parameter, and a method on a member of a
+      record without a name (RunsRecordCode);
+    * .InjectField('FName') in a container registration (2.20), for every field of that name;
+    * the same field of a class of the same name in the same file, TInner and TInner<T> (2.20): one
+      describes the memory of the other;
     * an UNBOUND ref of the same name that writes by any of the shapes above
       (the resolver left it unbound -- a write through it may be this symbol);
     * a property naming it as its `write` accessor;
@@ -131,6 +136,7 @@ const
   CALLEE_UNKNOWN    = 0;     { nothing declares the name }
   CALLEE_ROUTINE    = 1;
   CALLEE_OTHER      = 2;     { a type (a cast) or another non-routine }
+  MAX_CHAIN         = 200;   { characters read behind a name for .Member.Member or ('FName') }
   DECL_LOOKAHEAD    = 3;     { lines a declaration may span to its ';' }
   WS                = [' ', #9, #10, #13];
 
@@ -187,7 +193,16 @@ type
     function OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
     function TakesText(AFileId: Int64; const ACallee: string; AIndex: Integer): Boolean;
     function IsMade(const AClass: TSymbol): Boolean;
+    function IsDeclared(const AName: string): Boolean;
+    function IsTypeName(AFileId: Int64; const AName: string): Boolean;
+    function IsRecordByName(const ATypeText: string): Boolean;
+    function ReadsByMethod(const ARec: TSymbol; const AName: string): Boolean;
+    function RunsRecordCode(const ARef: TReference; const ASym: TSymbol): Boolean;
   public
+    /// <summary>The field a container registration names: InjectField('FName').</summary>
+    /// <param name="ARef">A ref of the name InjectField.</param>
+    /// <returns>The name in lower case; '' when no text stands there.</returns>
+    function InjectedName(const ARef: TReference): string;
     /// <summary>True for a global of a procedural type in the interface section: a hook other programs set.</summary>
     function IsPublicHook(const ASym: TSymbol): Boolean;
     constructor Create(const AStore, ALibStore: ISymbolStore);
@@ -321,8 +336,14 @@ begin
   while (Result >= 1) and IsNameChar(S[Result]) do Dec(Result);
 end;
 
-{ The per-index var/out flags of a routine signature `(var A, B: T; const C: U)`. }
-function ParamModes(const ASig: string): TArray<Boolean>;
+{ GetCharWidth(DC, First, Last, Widths), `const Widths` without a type: Windows gets the address and writes there. }
+function FillsUntyped(const ARoutine: string): Boolean;
+begin
+  Result:= StartsText('Get', ARoutine);
+end;
+
+{ The per-index var/out flags of a routine signature `(var A, B: T; const C: U)`. AUntyped: a const without a type counts too. }
+function ParamModes(const ASig: string; AUntyped: Boolean = False): TArray<Boolean>;
 var
   S, Grp, Head: string;
   Open, Close, I, Depth, GStart: Integer;
@@ -356,8 +377,8 @@ begin
       if Head = '' then Continue;
       { attributes in front: [ref], [Weak] }
       while (Head <> '') and (Head[1] = '[') do Head:= Trim(Copy(Head, SkipBalancedFwd(Head, 1), MaxInt));
-      var IsVar: Boolean:= StartsText('var ', Head) or StartsText('out ', Head);
       var Colon: Integer:= Pos(':', Head);
+      var IsVar: Boolean:= StartsText('var ', Head) or StartsText('out ', Head) or (AUntyped and (Colon = 0) and StartsText('const ', Head));
       var Names: string:= if Colon > 0 then Copy(Head, 1, Colon - 1) else Head;
       var Count: Integer:= 1;
       for var C in Names do
@@ -467,7 +488,7 @@ var
   procedure Merge(const AParams: string);
   begin
     Known:= CALLEE_ROUTINE;
-    var M: TArray<Boolean>:= ParamModes(AParams);
+    var M: TArray<Boolean>:= ParamModes(AParams, FillsUntyped(ACallee));
     if Length(M) > Length(Modes) then SetLength(Modes, Length(M));
     for var I:= 0 to High(M) do
       if M[I] then Modes[I]:= True;
@@ -591,6 +612,25 @@ begin
   end;
 end;
 
+{ The place of the '<' when type arguments end with the '>' at K: Callback<IView, IArgs>.Create(. Else K. }
+function TypeArgsStart(const S: string; K: Integer): Integer;
+begin
+  Result:= K;
+  if (K = Length(S)) or not CharInSet(S[K + 1], ['.', '(']) then Exit;
+  var Depth: Integer:= 0;
+  for var I: Integer:= K downto 1 do
+    case S[I] of
+      '>': Inc(Depth);
+      '<':
+        begin
+          Dec(Depth);
+          if Depth = 0 then Exit(I);
+        end;
+    else
+      if not IsNameChar(S[I]) and not CharInSet(S[I], ['.', ',', ' ', #9, #10, #13]) then Exit;
+    end;
+end;
+
 { The unmatched open bracket an argument whose preceding delimiter sits at B
   belongs to, and the argument's 0-based index; 0 when a ';' ends the search. }
 function EnclosingOpen(const S: string; B: Integer; out AIndex: Integer): Integer;
@@ -612,6 +652,7 @@ begin
           if Depth = 0 then Exit(K);
           Dec(Depth);
         end;
+      '>': if Depth = 0 then K:= TypeArgsStart(S, K);
       ',': if Depth = 0 then Inc(AIndex);
       ';': if Depth = 0 then Exit;
       '''':
@@ -675,7 +716,7 @@ begin
       for var Ov in FStore.FindSymbolsByExactName(Sym.Name) do
         if (Ov.Id = Sym.Id) or (IsRoutineKind(Ov.Kind) and (Ov.ParentId = Sym.ParentId)) then
         begin
-          var M: TArray<Boolean>:= ParamModes(Ov.Signature);
+          var M: TArray<Boolean>:= ParamModes(Ov.Signature, FillsUntyped(Sym.Name));
           if Length(M) > Length(Modes) then SetLength(Modes, Length(M));
           for var I:= 0 to High(M) do
             if M[I] then Modes[I]:= True;
@@ -823,6 +864,80 @@ begin
   end;
 end;
 
+function TCollector.IsDeclared(const AName: string): Boolean;
+begin
+  Result:= (FStore.FindSymbolsByNameAnyCase(AName) <> nil) or ((FLib <> nil) and (FLib.FindSymbolsByNameAnyCase(AName) <> nil));
+end;
+
+function TCollector.IsTypeName(AFileId: Int64; const AName: string): Boolean;
+begin
+  var Key: string:= CalleeKey(AFileId, AName);
+  if not FCalleeKnown.ContainsKey(Key) then LearnCallee(AFileId, AName, Key);
+  Result:= FCalleeKnown[Key] = CALLEE_OTHER;
+end;
+
+{ A generic type that no index declares and that is not called T.. or I..: Event<T> of Spring4D, a record by convention. }
+function TCollector.IsRecordByName(const ATypeText: string): Boolean;
+begin
+  var Leaf: string:= if ATypeText.Contains('<') then Trim(ATypeText.Split(['<'])[0]) else '';
+  Leaf:= Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
+  Result:= (Leaf <> '') and not TRegEx.IsMatch(Leaf, '^[TI][A-Z]') and not IsDeclared(Leaf);
+end;
+
+{ `class operator Implicit(var A: TRec): IFoo`: the conversion may fill the record it reads. }
+function ConvertsByVar(const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
+begin
+  Result:= False;
+  for var Member: TSymbol in AIn.FindAllChildSymbols(ARec.Id) do
+    if MatchText(Member.Name, ['Implicit', 'Explicit']) then
+    begin
+      var Modes: TArray<Boolean>:= ParamModes(Member.Signature);
+      if (Modes <> nil) and Modes[0] then Exit(True);
+    end;
+end;
+
+{ AName is a property of the project's record ARec and its getter is a method. }
+function TCollector.ReadsByMethod(const ARec: TSymbol; const AName: string): Boolean;
+begin
+  var Prop: TSymbol:= FStore.FindChildSymbolByName(ARec.Id, AName);
+  if (Prop.Id <= 0) or (Prop.Kind <> skProperty) then Exit(False);
+  var Getter: TMatch:= TRegEx.Match(DeclTail(Prop), '\sread\s+(\w+)');
+  if not Getter.Success then Exit(False);
+  var Reader: TSymbol:= FStore.FindChildSymbolByName(ARec.Id, Getter.Groups[1].Value);
+  Result:= (Reader.Id > 0) and IsRoutineKind(Reader.Kind);
+end;
+
+{ 2.20: code of the record ASym holds runs on it without a method call in the source: a property read through a method (F.Invoke),
+  a conversion (`Result := F`), or a method on a member of a record without a name. }
+function TCollector.RunsRecordCode(const ARef: TReference; const ASym: TSymbol): Boolean;
+const
+  NAMELESS = '^(packed\s+)?record\b';
+begin
+  var Src: TSrcText:= TextOf(ARef.FileId);
+  var P: Integer:= if Src = nil then 0 else Src.OffsetOf(ARef.StartLine, ARef.StartCol);
+  if P = 0 then Exit(False);
+  { what stands behind the name: .Member, .Member.Member, or something else }
+  var Chain: TMatch:= TRegEx.Match(Copy(Src.Text, P + Length(ARef.NameText), MAX_CHAIN), '^\s*\.\s*(\w+)(\s*\.\s*\w+)?');
+  var TypeText: string:= Trim(ASym.Signature);
+  if TRegEx.IsMatch(TypeText, NAMELESS, [roIgnoreCase]) then Exit(Chain.Success and (Chain.Groups.Count > 2));
+  if IsRecordByName(TypeText) then Exit(True);
+  var Rec: TSymbol;
+  var Holder: ISymbolStore;
+  if not RecordOf(TypeText, ASym.FileId, Rec, Holder) then Exit(False);
+  Result:= if Chain.Success then (Holder = FStore) and ReadsByMethod(Rec, Chain.Groups[1].Value) else ConvertsByVar(Rec, Holder);
+end;
+
+function TCollector.InjectedName(const ARef: TReference): string;
+begin
+  Result:= '';
+  var Src: TSrcText:= TextOf(ARef.FileId);
+  if Src = nil then Exit;
+  var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
+  if P = 0 then Exit;
+  var Named: TMatch:= TRegEx.Match(Copy(Src.Text, P, MAX_CHAIN), '^\w+\s*\(\s*''(\w+)''');
+  if Named.Success then Result:= LowerCase(Named.Groups[1].Value);
+end;
+
 { 2.9 GUARDS28: every routine ACallee can mean takes argument AIndex as a string: the compiler makes a text of the array, the
   callee never sees its address. False when no index declares the name. }
 function TCollector.TakesText(AFileId: Int64; const ACallee: string; AIndex: Integer): Boolean;
@@ -956,6 +1071,10 @@ begin
   var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
   if P = 0 then Exit;
   var B: Integer:= BeforeReceiver(S, P);
+  { 2.20: with TSafeRect(FRect) do Top := 0 -- the cast of a record is the record itself }
+  var NStart: Integer;
+  var Cast: string:= if (B > 0) and (S[B] = '(') then CalleeBefore(S, B, NStart) else '';
+  if (Cast <> '') and IsTypeName(ARef.FileId, Cast) then B:= SkipWsBack(S, NStart - 1);
   if (B < Length('with')) or not SameText(Copy(S, B - Length('with') + 1, Length('with')), 'with') then Exit;
   if CategoryInReach(FStore, Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface] then Exit;
   var TypeText: string:= StaticElementType(Trim(ASym.Signature));
@@ -983,7 +1102,7 @@ end;
 
 function TCollector.MayFill(const ARef: TReference; const ASym: TSymbol): Boolean;
 begin
-  Result:= CallsRecordMethod(ARef, ASym) or HandsOverCharArray(ARef, ASym) or ReadsOverlay(ARef, ASym) or OpensWith(ARef, ASym);
+  Result:= CallsRecordMethod(ARef, ASym) or RunsRecordCode(ARef, ASym) or HandsOverCharArray(ARef, ASym) or ReadsOverlay(ARef, ASym) or OpensWith(ARef, ASym);
 end;
 
 function TCollector.DeclTail(const ASym: TSymbol): string;
@@ -1137,6 +1256,8 @@ var
   Parents    : TDictionary<Int64, TSymbol>;
   Coll       : TCollector;
   Findings   : TList<TLintFinding>;
+  Injected   : TDictionary<string, Boolean>;              { fields named by InjectField, lower case }
+  Namesakes  : TDictionary<string, Boolean>;              { NamesakeKey of the written fields }
   LeftOut    : TDictionary<Int64, TArray<THiddenName>>;   { file id -> the names of its left-out branches, read on demand }
   TypedWrites: TObjectDictionary<string, TList<string>>;  { name -> receiver type leaves of the unbound writes }
   RcvQuery   : TFDQuery;                                  { nil: no ref_receivers / ref_types facts }
@@ -1208,6 +1329,13 @@ var
     if Result then Parents.Add(ASym.ParentId, AParent);
   end;
 
+  { The same for TInner and TInner<T> of one file. }
+  function NamesakeKey(const ASym: TSymbol): string;
+  begin
+    var Owner: TSymbol;
+    Result:= if (ASym.Kind = skField) and ParentOf(ASym, Owner) then LowerCase(Format('%d|%s|%s', [ASym.FileId, Owner.Name, ASym.Name])) else '';
+  end;
+
   procedure AddCandidate(const ASym: TSymbol);
   begin
     Cand.AddOrSetValue(ASym.Id, ASym);
@@ -1232,6 +1360,7 @@ var
     S: TSymbol;
   begin
     var IsRw: Boolean:= SameText(R.Kind, REF_READ) or SameText(R.Kind, REF_MEMBER_ACCESS);
+    if SameText(R.NameText, 'InjectField') then Injected.AddOrSetValue(Coll.InjectedName(R), True);
     if (R.SymbolId > 0) and Cand.TryGetValue(R.SymbolId, S) then
     begin
       if (R.FileId = S.FileId) and (R.StartLine = S.StartLine) and (R.StartCol = S.StartCol) then Exit;
@@ -1377,6 +1506,8 @@ begin
   ReadSeen   := TDictionary<Int64, Boolean>.Create;
   NameWritten:= TDictionary<string, Boolean>.Create;
   TypedWrites:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  Injected   := TDictionary<string, Boolean>.Create;
+  Namesakes  := TDictionary<string, Boolean>.Create;
   LeftOut    := TDictionary<Int64, TArray<THiddenName>>.Create;
   RcvQuery   := nil;
   SibRefs    := nil;
@@ -1445,6 +1576,8 @@ begin
       OpenNames.Free;
     end;
 
+    for var Id: Int64 in Written.Keys do Namesakes.AddOrSetValue(NamesakeKey(Cand[Id]), True);
+
     { the would-be findings, then the declaration-text exemptions }
     var Open: TList<TSymbol>:= TList<TSymbol>.Create;
     try
@@ -1473,7 +1606,7 @@ begin
             if TSourceFile.WasUnreadable(AStore.GetFilePath(S.FileId)) then Continue;
             var IsField: Boolean:= S.Kind = skField;
             if not IsField and GlobalExempt(S) then Continue;
-            if IsField and Coll.IsFilledByAttribute(S) then Continue;
+            if IsField and (Coll.IsFilledByAttribute(S) or Injected.ContainsKey(Lc) or Namesakes.ContainsKey(NamesakeKey(S))) then Continue;
 
             if SiblingMayWrite(S) or NamedInLeftOut(S) then Continue;
             Report(S, IsField);
@@ -1504,6 +1637,8 @@ begin
     RcvQuery.Free;
     TypedWrites.Free;
     LeftOut.Free;
+    Namesakes.Free;
+    Injected.Free;
     NameWritten.Free;
     ReadSeen.Free;
     Written.Free;

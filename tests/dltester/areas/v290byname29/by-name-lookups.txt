@@ -55,6 +55,7 @@ Lint.ProjectRules | UsesOfUnit | 1 | harmless -- asks for a unit by its name; a 
 Lint.ProjectRules | InitDepVerdict | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.ProjectRules | Add | 2 | limit -- a call of a stranger of that name in the test project or in a project that shares the unit withholds unused-public-symbol
 Lint.ReadNeverAssigned | TCollector.BoundCallee | 1 | harmless -- takes only the overloads with the parent of the bound routine
+Lint.ReadNeverAssigned | TCollector.IsDeclared | 1 | limit -- asked only for a generic type that is not called T.. or I..: a type of that name in a unit out of sight makes the field judged like a class, as all of them were before 2.20; the type itself is in no index, so there is no row in reach to compare
 Lint.RefTypeRules | TRefTypeScan.TypeRows | 1 | harmless -- VisibleFacts, IsOutOfSight and SeesOwnClass judge the rows, by the uses clause and the section
 Lint.RefTypeRules | TRefTypeScan.FactsOfName | 1 | harmless -- all types of the name are merged; IsOutOfSight, and VisibleFacts when there are several, judge them
 Lint.RefTypeRules | TRefTypeScan.OwnRefCountClasses | 1 | limit -- descent is known by class names only; a stranger with the name of an ancestor and an _AddRef silences interface-holder-of-non-refcounted

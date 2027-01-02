@@ -248,6 +248,8 @@ begin
   else
     NoteRuleNotice(if Ran.Status = irsFailed then NOTICE_INDEX_RULE_FAILED else NOTICE_INDEX_RULE_LIMITED, pRule.Id, pRule.FileName,
       Format('rule %s (%s): %s', [pRule.Id, ExtractFileName(pRule.FileName), Ran.Reason]), {AHarmless=}Ran.Status <> irsFailed);
+  var Old: string:= TIndexRuleFile.OldCopyNote(pRule);
+  if Old <> '' then NoteRuleNotice(NOTICE_INDEX_RULE_OLD_COPY, '', pRule.FileName, Old, {AHarmless=}True);
   Result:= Ran.Findings;
   FAnswers.Add(pRule.FileName, Result);
 end;
