@@ -1253,6 +1253,7 @@ begin
   Writeln(Format('%sstage: %s -- started %s', [AIndent, ALabel, FormatDateTime('hh:nn:ss', NowLocal)]));
   Flush(Output);
   T0  := TStopwatch.StartNew;
+  TestGate('stage-' + ALabel); { test seam: a run that is stopped at the begin of any stage }
   BeatStep(ALabel); { a stage without counters must not show the previous stage's step and N }
   Beat:= TStageHeartbeat.Create(AIndent, ALabel);
   try
@@ -1353,7 +1354,10 @@ begin
   { 2.1 FACTSPEED3: facts-inherited and prop-types climb class chains through GetTransitiveAncestors, one
     type_ancestors query per hop; after the ancestry stage nothing below writes type_ancestors, so one in-memory
     copy serves all three stages. Skipped when no file was parsed and prop-types is skipped too (nothing climbs). }
-  var Bulk: Boolean:= (AIndexer.ParsedFiles > 0) or not FormatOk;
+  { 2.20: a run that was stopped after it stored its files left no resolver stamp. This one may parse nothing, and the
+    bare properties of those files still wait for their types. }
+  var Moved: Boolean:= (AIndexer.ParsedFiles > 0) or (AStore.GetMetaValue(RESOLVER_FP_KEY) = '');
+  var Bulk: Boolean:= Moved or not FormatOk;
   if Bulk then AStore.BeginAncestorBulk;
   try
   Stage(AIndent, 'facts-inherited', procedure begin AIndexer.ApplyInheritedFieldFacts; end);
@@ -1369,7 +1373,7 @@ begin
     or another format re-checks every bare row. }
   var Since: Int64:= 0;
   if FormatOk then Since:= StrToInt64Def(Copy(Marker, Length(PROP_TYPES_FORMAT) + 2, MaxInt), 0);
-  if (AIndexer.ParsedFiles = 0) and FormatOk then
+  if not Moved and FormatOk then
     Writeln(AIndent + 'stage: prop-types -- skipped, no file changed and this index already holds the filled types.')
   else
     Stage(AIndent, 'prop-types', procedure

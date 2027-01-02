@@ -345,6 +345,12 @@ type
       { 1.52.3 INCR-BASEFIELD: every file this run parsed (lowercase full path -> path);
         ApplyInheritedFieldFacts rewrites their recorded ancestor-file lists, then clears it. }
       FParsedPaths    : TDictionary<string, string>        ;
+      { 2.20 FACTS_PENDING_META_KEY. FUnfinished: what a stopped run left, read at the first admitted file, lowercase path;
+        such a file is never skipped. FMarked: the files THIS run marked, for ClearFactsPending. FKeepMarks: a group of
+        files was lost after its commit, so this run cannot say whose facts it finished; the marks stay. }
+      FUnfinished     : TDictionary<string, Boolean>       ;
+      FMarked         : TList<string>                      ;
+      FKeepMarks      : Boolean                            ;
       FSkippedUpToDate: Integer                            ;
       { Files this indexer got PAST the up-to-date skip for, i.e. every file it
         may have written rows for. Backs IIndexer.ParsedFiles -- see there. }
@@ -1186,6 +1192,8 @@ type
       { 1.71: writes ui_affinity of every routine this run held, against the finished store, so the
         answer does not depend on the order the files were walked in. Returns the rows written. }
       function ApplyUiAffinity: Integer;
+      { 2.20: True when the run that stored this file was stopped before its facts were finished. }
+      function FactsUnfinished(const AFilePath: string): Boolean;
     public
       /// <summary>1.56 (lane EXT-S): installs a per-routine extraction hook for every indexer of the
       /// process. Called from the `initialization` of the unit that owns the extraction
@@ -1951,6 +1959,7 @@ begin
   FPendingKeys:= TDictionary<string, Integer>.Create;
   FIntern      := TDictionary<string, string>.Create;
   FParsedPaths := TDictionary<string, string>.Create;
+  FMarked      := TList<string>.Create;
   FIgnoreStack:= nil;
   { PP-Task-9: safe default -- preprocessing OFF until a caller opts in via
     SetPreprocess. A bare TIndexer (tests, embedders) keeps the pre-Task-9 raw
@@ -1988,6 +1997,8 @@ begin
   FreeAndNil(FPages);
   FIntern.Free;
   FParsedPaths.Free;
+  FUnfinished.Free;
+  FMarked.Free;
   FHeld.Free;
   FHeldUi.Free;
   FErrorFiles.Free;
@@ -2080,6 +2091,16 @@ begin
     H.Touches[I].IsGlobal:= ATouches[I].IsGlobal;
   end;
   FHeldUi.Add(H);
+end;
+
+function TIndexer.FactsUnfinished(const AFilePath: string): Boolean;
+begin
+  if FUnfinished = nil then
+  begin
+    FUnfinished:= TDictionary<string, Boolean>.Create;
+    for var P: string in FStore.FactsPendingFiles do FUnfinished.AddOrSetValue(P, True);
+  end;
+  Result:= (FUnfinished.Count > 0) and FUnfinished.ContainsKey(LowerCase(TPath.GetFullPath(StringReplace(AFilePath, '/', '\', [rfReplaceAll]))));
 end;
 
 function TIndexer.ApplyUiAffinity: Integer;
@@ -2251,6 +2272,14 @@ begin
       Inc(Result);
     end;
     StoreAncestorFiles;
+    { 2.20: LAST. A run stopped anywhere above keeps its marks, and the next one reads these files again. }
+    TestGate('facts-marks');
+    if not FKeepMarks then
+    begin
+      FStore.ClearFactsPending(FMarked.ToArray);
+      for var P: string in FMarked do FUnfinished.Remove(LowerCase(TPath.GetFullPath(StringReplace(P, '/', '\', [rfReplaceAll]))));
+      FMarked.Clear;
+    end;
   finally
     Deps.Free;
     FilePaths.Free;
@@ -3592,7 +3621,8 @@ begin
     and FIncContexts.TryGetValue(LowerCase(TPath.GetFullPath(AFilePath)), IncRun) and (IncRun.Count > 0);
   { 2.4 IDXFLAGS24: an explicit --deep over a shallow parse (or --shallow over a deep one) never skips, like an .inc in context. }
   var DepthDiffers: Boolean:= StoredDepthDiffers(AFilePath);
-  var MaySkip: Boolean:= (not HasIncCtx) and (not DepthDiffers) and ((not FForceReparse) or MayResume);
+  { 2.20: nor does a file whose run was stopped before its facts were finished. }
+  var MaySkip: Boolean:= (not HasIncCtx) and (not DepthDiffers) and ((not FForceReparse) or MayResume) and not FactsUnfinished(AFilePath);
   if MaySkip
     and IndexPages.IsSettled(AFilePath) { 2.13 }
     and FStore.FileStampIsCurrent(AFilePath, Mtime, TFile.GetSize(AFilePath))
@@ -4543,6 +4573,7 @@ begin
       in its hosts' contexts is never one. }
     var NonUnit: TNonUnitKind:= if FDeferIncReports and not AJob.IsInclude then AFile.NonUnit else nukNone;
     SetLength(Ids, Length(AFile.Parse.Symbols));
+    var HeldBefore: Integer:= FHeld.Count + FHeldUi.Count;
     var TProf: Int64:= ProfNow;
     Token:= FStore.OpenFileTx(AJob.Path, AJob.Mtime, AJob.Sha, AJob.Parser.LanguageName);
     try
@@ -4561,6 +4592,7 @@ begin
       if NonUnit <> nukNone then
       begin
         FStore.MarkNonUnit(Token, NonUnitKindText(NonUnit));
+        FStore.MarkFactsPending(Token, False);
         FStore.CommitFileTx(Token);
         ReportProgress(AJob.Path, 0, 0, 0);
         CountNonUnit(AJob.Path, NonUnit);
@@ -4591,7 +4623,11 @@ begin
       TProf:= ProfNow;
       if (FTestFailFileName <> '') and SameText(ExtractFileName(AJob.Path), FTestFailFileName) then
         raise EInOutError.Create('DRAGLINT_INDEX_TEST_FAIL_FILE: injected store failure');
+      { 2.20: what this file holds lives in memory until ApplyInheritedFieldFacts; the mark says so on disk. }
+      var Pending: Boolean:= FHeld.Count + FHeldUi.Count > HeldBefore;
+      FStore.MarkFactsPending(Token, Pending);
       FStore.CommitFileTx(Token);
+      if Pending then FMarked.Add(AJob.Path);
       Inc(GProfCommit, ProfNow - TProf);
       { 152c RINC2: during a folder walk an include with a tree parse error is reported at the
         walk's end (FlushDeferredIncReports), when every host's include sites are stored. }
@@ -4636,6 +4672,7 @@ begin
           begin
             { the store reopened the batch; the walk goes on, the lost files fail the run }
             Inc(FFailedFiles, L.LostFiles);
+            FKeepMarks:= True;
             Writeln(ErrOutput, '  ERROR ' + L.Message);
             Flush(ErrOutput);
           end;

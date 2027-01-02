@@ -5237,6 +5237,16 @@ type
       /// <param name="AToken">The file's open tx.</param>
       /// <param name="AKind">The kind text.</param>
       procedure MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
+      /// <summary>Implements ISymbolStore.MarkFactsPending (a schema_meta row, FACTS_PENDING_META_KEY).</summary>
+      /// <param name="AToken">The file's open tx.</param>
+      /// <param name="APending">Write the mark, or remove it and the ancestor-file list.</param>
+      procedure MarkFactsPending(const AToken: TFileTxToken; APending: Boolean);
+      /// <summary>Implements ISymbolStore.FactsPendingFiles.</summary>
+      /// <returns>Lowercased full paths; empty for an index without schema_meta.</returns>
+      function FactsPendingFiles: TArray<string>;
+      /// <summary>Implements ISymbolStore.ClearFactsPending.</summary>
+      /// <param name="APaths">The files, any case.</param>
+      procedure ClearFactsPending(const APaths: TArray<string>);
       /// <summary>1.67 COND-EXT: implements ISymbolStore.HasCondFacts (file_conditionals and
       /// file_build, V167_COND_FACT_TABLES); probed once, forgotten by Migrate.</summary>
       /// <returns>True when both tables exist.</returns>
@@ -10225,6 +10235,52 @@ begin
   for var T: string in Tables do ExecWide(FConn, 'DELETE FROM ' + T + ' WHERE file_id = ?', [AToken.FileId]);
   ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) SELECT ''' + FILE_NON_UNIT_META_KEY + ''' || path, ? FROM files WHERE id = ?',
     [AKind, AToken.FileId]);
+end;
+
+procedure TSQLiteSymbolStore.MarkFactsPending(const AToken: TFileTxToken; APending: Boolean);
+begin
+  if APending then
+    ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) SELECT ? || LOWER(path), ''1'' FROM files WHERE id = ?',
+      [FACTS_PENDING_META_KEY, AToken.FileId])
+  else
+    ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k WHERE f.id = ?)',
+      [FACTS_PENDING_META_KEY, ANCESTOR_FILES_META_KEY, AToken.FileId]);
+end;
+
+function TSQLiteSymbolStore.FactsPendingFiles: TArray<string>;
+begin
+  Result:= nil;
+  if not TableExists('schema_meta') then Exit;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    { a range of the primary key: no scan of the many other keys }
+    Q.SQL.Text:= 'SELECT key FROM schema_meta WHERE key >= :a AND key < :b';
+    Q.ParamByName('a').AsWideString:= FACTS_PENDING_META_KEY;
+    Q.ParamByName('b').AsWideString:= FACTS_PENDING_META_KEY + #$FFFF;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      Result:= Result + [Q.Fields[0].AsString.Substring(Length(FACTS_PENDING_META_KEY))];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.ClearFactsPending(const APaths: TArray<string>);
+begin
+  if Length(APaths) = 0 then Exit;
+  FConn.StartTransaction;
+  try
+    for var P: string in APaths do
+      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key = ?', [FACTS_PENDING_META_KEY + LowerCase(NormalizeStoredPath(P))]);
+    FConn.Commit;
+  except
+    FConn.Rollback;
+    raise;
+  end;
 end;
 
 procedure TSQLiteSymbolStore.PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
@@ -19328,12 +19384,15 @@ begin
       DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }  // dl:ok query-in-loop@fb4b -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FTS5 literal-row clean-up per evicted file inside the single open transaction; the batch is the files being evicted and the FTS triggers need the rows still present per file
       NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
       { 2.10 R1: what schema_meta holds under the path of the file }
-      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // 2.10 R1: one DELETE per removed file beside its row
-                    'WHERE f.id = ? UNION ALL SELECT ? || path FROM files WHERE id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem, FILE_NON_UNIT_META_KEY, LItem]);
+      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ? UNION ALL SELECT ?) k ' +  // 2.10 R1: one DELETE per removed file beside its row
+                    'WHERE f.id = ? UNION ALL SELECT ? || path FROM files WHERE id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, FACTS_PENDING_META_KEY, LItem, FILE_NON_UNIT_META_KEY, LItem]);
       ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
     DropRowsOfGoneFiles;
     SettleSymbolNames;
+    { 2.20: in this transaction. The caller took the stamp away only after the link stages; a run stopped before that left
+      no trace of the removal, and the next one skipped the calls pass over it. A run that ends stamps again. }
+    if AIds.Count > 0 then ExecWide(FConn, 'UPDATE schema_meta SET value = '''' WHERE key = ?', ['resolver_fingerprint']);
     FConn.Commit;
   except
     ForgetSymbolNames;
@@ -19566,8 +19625,8 @@ begin
     FConn.ExecSQL('DELETE FROM string_literals'); { FTS5 sync triggers fire unless deferred above }  // dl:ok sql-update-delete-without-where@4ebf -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
     FConn.ExecSQL('DELETE FROM files');           { cascades everything else    }  // dl:ok sql-update-delete-without-where@f038 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
     DropRowsOfGoneFiles;
-    ExecWide(FConn, 'DELETE FROM schema_meta WHERE key LIKE ? OR key LIKE ? OR key LIKE ?',  // what schema_meta holds under the path of a file
-      [FILE_INCLUDES_META_KEY + '%', ANCESTOR_FILES_META_KEY + '%', FILE_NON_UNIT_META_KEY + '%']);
+    ExecWide(FConn, 'DELETE FROM schema_meta WHERE key LIKE ? OR key LIKE ? OR key LIKE ? OR key LIKE ?',  // what schema_meta holds under the path of a file
+      [FILE_INCLUDES_META_KEY + '%', ANCESTOR_FILES_META_KEY + '%', FACTS_PENDING_META_KEY + '%', FILE_NON_UNIT_META_KEY + '%']);
     if TableExists('symbol_names') then RebuildSymbolNames; { of no symbol: emptied }
     SetMetaValue(REBUILD_IN_PROGRESS_META_KEY, '1'); { same commit as the clear }
     FConn.Commit;

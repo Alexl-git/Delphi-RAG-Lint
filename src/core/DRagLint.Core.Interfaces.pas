@@ -32,6 +32,12 @@ const
   /// missing or newer than the file's parse makes the file out of date. An empty value is
   /// stored as no row.</summary>
   ANCESTOR_FILES_META_KEY = 'file_ancestors:';
+  /// <summary>2.20: the schema_meta key prefix of the mark "stored, but what its routines take from OTHER files (inherited
+  /// fields, UI affinity) is not written yet"; the full key is this plus the lowercased full path. Written in the file's
+  /// own transaction (ISymbolStore.MarkFactsPending), removed when IIndexer.ApplyInheritedFieldFacts is through. An
+  /// indexer never skips a file that still has one: its run was stopped in between, and only a parse finds the
+  /// candidates again.</summary>
+  FACTS_PENDING_META_KEY = 'facts_pending:';
   { schema_meta key of the library databases the last run with a library read (JSON); absent when there was none }
   EXTERNAL_STORES_META_KEY = 'external_stores';
 
@@ -3969,6 +3975,21 @@ type
     /// <param name="AKind">The kind text (NonUnitKindText).</param>
     /// <remarks>Called inside the file tx. OpenFileTx removes the mark, so every parse decides again.</remarks>
     procedure MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
+    /// <summary>2.20: says whether the facts of the open file wait for the end of the walk (FACTS_PENDING_META_KEY).</summary>
+    /// <param name="AToken">The file's open tx; supplies file_id.</param>
+    /// <param name="APending">True writes the mark. False removes it, and with it the ancestor-file list of an earlier
+    /// parse: a file that waits for nothing has no ancestor in another file either.</param>
+    /// <exception cref="Exception">Any database error: the file must not be committed without its mark.</exception>
+    /// <remarks>Called inside the file tx, so that the mark and the rows it speaks of are one commit.</remarks>
+    procedure MarkFactsPending(const AToken: TFileTxToken; APending: Boolean);
+    /// <summary>2.20: the files whose facts an earlier, stopped run left unfinished.</summary>
+    /// <returns>Lowercased full paths, in no order; empty after a run that came to its end.</returns>
+    function FactsPendingFiles: TArray<string>;
+    /// <summary>2.20: removes the marks of MarkFactsPending, in one transaction.</summary>
+    /// <param name="APaths">The files, any case; one without a mark is no error.</param>
+    /// <exception cref="Exception">Any database error; then every mark stays.</exception>
+    /// <remarks>Call it only after the facts of these files are written.</remarks>
+    procedure ClearFactsPending(const APaths: TArray<string>);
     /// <summary>1.52 EXTINC: every current host of an include (file_includes) with the context
     /// hash stored for it by the include's last parse.</summary>
     /// <param name="AIncPath">Absolute path of the include (compared case-insensitively).</param>
