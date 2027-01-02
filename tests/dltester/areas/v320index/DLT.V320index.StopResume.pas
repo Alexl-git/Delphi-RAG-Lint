@@ -58,6 +58,7 @@ const
   RX_PARSED  = ' -> \d+ symbols';
   RX_IDLE    = 'skipped \d+ up-to-date';
   MARKS_SQL  = 'SELECT COUNT(*) FROM schema_meta WHERE key LIKE ''facts_pending:%''';
+  STAMPS_SQL = 'SELECT COUNT(*) FROM schema_meta WHERE key = ''indexer_fingerprint'' AND value <> ''''';
   STAGES: array[0..8] of string = ('stage-uses-targets', 'stage-ancestry', 'stage-facts-inherited', 'facts-marks', 'stage-helpers',
     'stage-prop-types', 'stage-calls', 'dispatch', 'stage-search');
 
@@ -110,6 +111,11 @@ type
     procedure Edit(const pFile, pOld, pNew: string);
     /// <summary>Appends an empty line to every unit, include and script.</summary>
     procedure TouchAll;
+    /// <summary>Gives the project a define that ZControls.pas reads, so that a run without the project reads it differently.</summary>
+    procedure DefineInProject;
+    /// <summary>Indexes one file alone, as the IDE does after a save: no project is named.</summary>
+    /// <param name="pFile">File name.</param>
+    procedure RunOneFile(const pFile: string);
     /// <summary>One run to its end.</summary>
     /// <param name="pDb">The database.</param>
     /// <returns>Its output.</returns>
@@ -246,6 +252,20 @@ begin
   if R.ExitCode <> 0 then
     raise EStopSetup.CreateFmt('%s: index ended with %d: %s', [Name, R.ExitCode, R.Both]);
   Result:= R.Both;
+end;
+
+procedure TStopCase.RunOneFile(const pFile: string);
+begin
+  var R: TDLProcResult:= TT3.Go(Fx, ['index', TPath.Combine(Src, pFile), '--db', Db, '--library-db', 'none', '--rule-cache-warm', 'off']);
+  if R.ExitCode <> 0 then
+    raise EStopSetup.CreateFmt('%s: index of one file ended with %d: %s', [Name, R.ExitCode, R.Both]);
+end;
+
+procedure TStopCase.DefineInProject;
+begin
+  Edit('App.dproj', '<Base>True</Base>', '<Base>True</Base><DCC_Define>IN_PROJECT</DCC_Define>');
+  Edit('ZControls.pas', 'implementation', '{$IFDEF IN_PROJECT}'#13#10'procedure OnlyInProject;'#13#10#13#10'{$ENDIF}'#13#10'implementation'#13#10#13#10 +
+    '{$IFDEF IN_PROJECT}'#13#10'procedure OnlyInProject;'#13#10'begin'#13#10'end;'#13#10'{$ENDIF}');
 end;
 
 procedure TStopCase.StopInWalk(pFiles, pDelayMs: Integer; pAsk: Boolean);
@@ -436,6 +456,48 @@ begin
           'INSERT OR REPLACE INTO schema_meta(key, value) SELECT ''indexer_fingerprint'', MAX(indexed_at_fingerprint) FROM files');
         Result:= C.Verdict;
       end);
+    Check('very-first-run-stopped-under-an-older-engine',
+      function: string
+      begin
+        var C: TStopCase:= TStopCase.New(Fx, 'olderfirst', True);
+        C.StopInWalk(9, GROUP_MS);
+        { a first run that was stopped leaves no stamp of the index, only those of its files }
+        TT4fSqlite.Exec(C.Db, 'DELETE FROM schema_meta WHERE key LIKE ''facts_pending:%''; ' +
+          'UPDATE files SET indexed_at_fingerprint = ''v=2.19.0'' || substr(indexed_at_fingerprint, instr(indexed_at_fingerprint, '';''))');
+        Result:= IfThen(TT4fSqlite.Scalar(C.Db, STAMPS_SQL) = '0', '', 'the stopped first run left an index stamp; ') + C.Verdict;
+      end);
+    Check('very-first-run-stopped-then-one-file-alone',
+      function: string
+      begin
+        var C: TStopCase:= TStopCase.New(Fx, 'onefile', True);
+        C.DefineInProject;
+        C.StopInWalk(5, GROUP_MS);
+        var Before: string:= TT4fSqlite.Scalar(C.Db, 'SELECT COUNT(*) FROM files WHERE path LIKE ''%ZControls.pas''');
+        C.RunOneFile('ZControls.pas');
+        var Reading: string:= TT4fSqlite.Scalar(C.Db, 'SELECT COUNT(*) FROM symbols WHERE name = ''OnlyInProject''');
+        Result:= (if (Before = '0') and (Reading = '0') then '' else Format('set-up: reached %s, define seen %s; ', [Before, Reading])) + C.Verdict;
+      end);
+    Check('very-first-run-stopped-keeps-the-files-of-the-same-engine',
+      function: string
+      begin
+        var C: TStopCase:= TStopCase.New(Fx, 'keeps', True);
+        C.StopInWalk(9, GROUP_MS);
+        var Kept: Integer:= StrToIntDef(TT4fSqlite.Scalar(C.Db, 'SELECT COUNT(*) FROM files f WHERE NOT EXISTS (SELECT 1 FROM schema_meta m WHERE m.key = ''facts_pending:'' || LOWER(f.path))'), 0);
+        var Next: string:= C.Run(C.Db);
+        var M: TMatch:= TRegEx.Match(Next, 'skipped (\d+) up-to-date');
+        Result:= (if (Kept > 0) and M.Success and (StrToInt(M.Groups[1].Value) >= Kept) then '' else Format('%d files needed nothing; %s', [Kept, Copy(Next, 1, SHOWN)]));
+      end);
+    Check('one-file-alone-in-a-complete-index-forces-nothing',
+      function: string
+      begin
+        var C: TStopCase:= TStopCase.New(Fx, 'complete', True);
+        C.DefineInProject;
+        C.Run(C.Db);
+        C.Edit('ZControls.pas', 'TWinControl = class(TControl)', 'TWinControl = class(TControl) { edited }');
+        C.RunOneFile('ZControls.pas');
+        var Next: string:= C.Run(C.Db);
+        Result:= IfThen(TRegEx.IsMatch(Next, RX_PARSED), 'parsed again: ' + Copy(Next, 1, SHOWN), '') + C.Verdict;
+      end);
   finally
     Fx.Free;
   end;
@@ -458,7 +520,8 @@ initialization
     'edited-files-killed-at-facts-marks', 'edited-files-killed-at-stage-helpers', 'edited-files-killed-at-stage-prop-types',
     'edited-files-killed-at-stage-calls', 'edited-files-killed-at-dispatch', 'edited-files-killed-at-stage-search',
     'deleted-unit-killed-before-the-links', 'include-in-a-new-context-killed-before-its-parse', 'sources-changed-and-deleted-after-the-stop',
-    'stopped-under-an-older-engine']);
+    'stopped-under-an-older-engine', 'very-first-run-stopped-under-an-older-engine', 'very-first-run-stopped-then-one-file-alone',
+    'very-first-run-stopped-keeps-the-files-of-the-same-engine', 'one-file-alone-in-a-complete-index-forces-nothing']);
   TDUnitX.RegisterTestFixture(TDLTV320indexStopResumeTest);
 
 end.

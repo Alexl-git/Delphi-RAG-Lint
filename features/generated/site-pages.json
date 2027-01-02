@@ -832,7 +832,7 @@
     "version": "2.6.0"
   },
   "features/library-fresh-rebuild.md": {
-    "hash": "f7fb9e2a01af34a94526aa0f3b075fa5cc4d7b1acf7e779695e7816e6db2d2b5",
+    "hash": "6d82ebe4be6fcb8cad48a60cc5c873a514b2fbe980df3dd93ad4e123332104eb",
     "version": "2.20.0"
   },
   "features/link-orm.md": {
@@ -932,7 +932,7 @@
     "version": "2.15.0"
   },
   "features/maintenance.md": {
-    "hash": "5f9a34e3479c55a3f466b59cca208bee0f51ef4b58216880af6d96f38761a2fc",
+    "hash": "fce9033da31e7d20be8f5303f7dd87dd982101d1e48153d6aa575f53a65c4290",
     "version": "2.20.0"
   },
   "features/map-report.md": {

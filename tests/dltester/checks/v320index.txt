@@ -74,5 +74,9 @@
 	.include-in-a-new-context-killed-before-its-parse
 	.killed-in-the-walk-folder-then-in-the-facts-pass-then-in-the-calls-pass
 	.killed-in-the-walk-project
+	.one-file-alone-in-a-complete-index-forces-nothing
 	.sources-changed-and-deleted-after-the-stop
 	.stopped-under-an-older-engine
+	.very-first-run-stopped-keeps-the-files-of-the-same-engine
+	.very-first-run-stopped-then-one-file-alone
+	.very-first-run-stopped-under-an-older-engine

@@ -166,9 +166,11 @@ begin
   FRec.Add('S1e indexer_fingerprint is still the old one', Meta(Db, 'indexer_fingerprint') = FpOld, Meta(Db, 'indexer_fingerprint'));
   FRec.Add('S1f the pass really completed, so the resolver stamp is written', Meta(Db, 'resolver_fingerprint') <> '', Meta(Db, 'resolver_fingerprint'));
   FRec.Add('S1g --resolve-only touched no per-file stamp', NotCurrent(Db) = Owed, 'not-current=' + IntToStr(NotCurrent(Db)));
+  // 2.20: a file stored before the stop whose facts wait for the whole walk is read again as well, whatever its stamp says
+  var Waiting: Integer:= StrToInt(TT43.SqlAll(FFx, Db, 'SELECT count(*) FROM files f JOIN schema_meta m ON m.key = ''facts_pending:'' || LOWER(f.path) WHERE f.indexed_at_fingerprint LIKE ''' + CURRENT_STAMP_LIKE + '''')[0][0]);
   var Next: TDLProcResult:= TT4.Go(FFx, ['index', FSrc, '--db', Db], False, RUN_TIMEOUT_MS);
   var Parsed: Integer:= ParsedCount(Next.Both);
-  FRec.Add('S1h the next plain run parses exactly the files not stamped current', (Next.ExitCode = 0) and (Parsed = Owed), 'parsed=' + IntToStr(Parsed) + ' owed=' + IntToStr(Owed));
+  FRec.Add('S1h the next plain run parses exactly the files not stamped current', (Next.ExitCode = 0) and (Parsed = Owed + Waiting), 'parsed=' + IntToStr(Parsed) + ' owed=' + IntToStr(Owed) + ' waiting=' + IntToStr(Waiting));
   FRec.Add('S1i ... promotes the fingerprint', Meta(Db, 'indexer_fingerprint') <> FpOld, Meta(Db, 'indexer_fingerprint'));
   FRec.Add('S1j ... and ends row-identical to a clean index', SameAsClean(Db));
 end;

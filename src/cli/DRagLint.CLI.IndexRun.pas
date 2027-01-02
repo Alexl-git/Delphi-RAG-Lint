@@ -4227,12 +4227,11 @@ end;
 // Decides whether this run re-parses everything, and records the current
 // fingerprint. Returns True when the incremental skip is bypassed.
 //
-// GRANDFATHERED: a DB with no stored fingerprint adopts the current one
-// SILENTLY rather than forcing a reparse. Treating "unknown" as "stale" would
-// force a one-time full re-parse of every existing index -- including the
-// ~1.8 GB library-Win64 -- on the first run of this build, which is exactly the
-// mass reindex the project is holding off until the schema settles. Files gain
-// protection as they are next reindexed; --force-reparse covers the rest.
+// NO STORED FINGERPRINT (2.20): no run into this DB ever came to its end. Until
+// 2.20 the run took such a DB as its own, and a file another engine had stored
+// before the stop, or a one-file run without the project's defines after it, was
+// skipped as up to date for good. Now the stamps of the files decide: when one
+// differs, the run reads those files again and keeps the ones at its own stamp.
 function ApplyIndexerFingerprint(const AStore: ISymbolStore; const AIndexer: IIndexer;
   AForceArg, ARebuild, APreprocess: Boolean; const APlatform, ACfgLimb: string;
   AResolveOnly: Boolean): Boolean;
@@ -4241,7 +4240,9 @@ var
 begin
   Cur := IndexerFingerprint(AStore, APreprocess, APlatform, ACfgLimb);
   Prev:= AStore.GetMetaValue(INDEXER_FP_KEY);
-  Result:= AForceArg or ((Prev <> '') and (Prev <> Cur));
+  var Others: Int64:= 0; { files of a DB without a stamp that another engine or another build stored }
+  if (Prev = '') and not AResolveOnly then Others:= AStore.CountFilesNotStampedWith(Cur);
+  Result:= AForceArg or (Others > 0) or ((Prev <> '') and (Prev <> Cur));
   { Say which of the three reasons actually applies. --rebuild sets ForceReparse
     (after the wipe every file is new anyway), so reporting it as
     "--force-reparse" would name a flag the caller never passed and hide the
@@ -4249,6 +4250,7 @@ begin
   if Result then
     if ARebuild then Writeln('Rebuild: ON (--rebuild; the index is cleared before the walk, so every file in scope is parsed fresh)')
     else if AForceArg then Writeln('Force reparse: ON (--force-reparse; ignoring the up-to-date skip)')
+    else if Others > 0 then Writeln(Format('No index run into this DB came to its end, and %d file(s) in it were read by another engine or with other settings; those this run reaches are read again.', [Others]))
     else if AResolveOnly then Writeln(Format('Indexer changed since this DB was built (%s -> %s): --resolve-only parses nothing, the stored parses stay.', [Prev, Cur]))
     else Writeln(Format('Indexer changed since this DB was built (%s -> %s): re-parsing every file in scope.', [Prev, Cur]));
   AIndexer.SetForceReparse(Result);
