@@ -1,0 +1,45 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV320BranchesTest.ManyBranches
+TDLV320BranchesTest.Marked
+TDLV320BranchesTest.NoDirective
+TDLV320BranchesTest.NotGone
+TDLV320BranchesTest.Password
+TDLV320BranchesTest.Versions
+TDLV320FireMonkeyTest.OnlyOfUnits
+TDLV320FireMonkeyTest.Texts
+TDLV320FormCheckTest.LongTranslation
+TDLV320FormCheckTest.Refused
+TDLV320FormCheckTest.Untranslated
+TDLV320ItemsTest.Damaged
+TDLV320ItemsTest.Keys
+@TDLV320ItemsTest.List
+	.ColumnData
+	.ColumnData64
+	.D2009
+	.Group
+TDLV320ItemsTest.OldForms
+@TDLV320ItemsTest.Tree
+	.Classes
+	.Classes64
+	.D2009
+	.Expanded
+	.Expanded64
+	.State
+	.State64
+TDLV320PasswordsTest.Doubts
+TDLV320PasswordsTest.EqualMembers
+TDLV320PasswordsTest.Fields
+TDLV320PasswordsTest.GivenButNotMasked
+TDLV320PasswordsTest.Harmless
+TDLV320PasswordsTest.Lists
+TDLV320PasswordsTest.ManyInOneLine
+TDLV320PasswordsTest.PropertiesAndMethods
+TDLV320PasswordsTest.Receivers
+TDLV320PasswordsTest.Records
+TDLV320PasswordsTest.VirtualMethods
+TDLV320RenamedTest.NotCertain
+TDLV320RenamedTest.OldTable
+TDLV320RenamedTest.RenamedAndChanged
+TDLV320RenamedTest.RenamedComponent
+TDLV320RenamedTest.RenamedForm
