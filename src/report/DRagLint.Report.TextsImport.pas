@@ -112,8 +112,10 @@ type
     FTextByKey: TDictionary<string, Integer>;
     FTextByHash: TDictionary<string, Integer>;   { NONE = several texts have these words }
     FTwice: TDictionary<string, Integer>;        { keys with several translations, and their first row }
+    FTextByOldKey: TDictionary<string, Integer>; { texts renamed after the table was written, by the key they have there }
     FSecrets: TTextSecrets;
     procedure ReadLists;
+    procedure ReadRenamed;
     procedure CheckProject;
     procedure FollowMoved;
     procedure RemoveGone;
@@ -157,12 +159,14 @@ begin
   FTextByKey:= TDictionary<string, Integer>.Create;
   FTextByHash:= TDictionary<string, Integer>.Create;
   FTwice:= TDictionary<string, Integer>.Create;
+  FTextByOldKey:= TDictionary<string, Integer>.Create;
   FSecrets:= TTextSecrets.Create;
 end;
 
 destructor TImportPlanner.Destroy;
 begin
   FSecrets.Free;
+  FTextByOldKey.Free;
   FTwice.Free;
   FTextByHash.Free;
   FTextByKey.Free;
@@ -183,12 +187,32 @@ begin
     FEntries.AddOrSetValue(LowerCase(One.Key), One);
 end;
 
+{ The rows against the texts of today, as the kept translations before. A text that has a translation of its own is not given away. }
+procedure TImportPlanner.ReadRenamed;
+begin
+  var Rows: TArray<TTranslation>:= nil;
+  for var Row in FTable.Rows do
+    if TextHash(Row.Text) = Row.TextHash then
+    begin
+      var One:= Default(TTranslation);
+      One.Key:= Row.Key;
+      One.Source:= Row.Text;
+      Rows:= Rows + [One];
+    end;
+  var Scope:= Default(TTextScope);
+  Scope.HasRepo:= True;
+  var Found:= MatchTexts(FTexts, Rows, Scope);
+  for var I:= 0 to High(FTexts) do
+    if (Found.Texts[I].State = tsMoved) and not (FMatches.Texts[I].State in [tsValid, tsOutdated]) then
+      FTextByOldKey.AddOrSetValue(LowerCase(Rows[Found.Texts[I].Known].Key), I);
+end;
+
 { A renamed unit changes many keys, but not the words. }
 procedure TImportPlanner.CheckProject;
 begin
   var Known:= 0;
   for var Row in FTable.Rows do
-    if FTextByKey.ContainsKey(LowerCase(Row.Key)) or FTextByHash.ContainsKey(Row.TextHash) or FEntries.ContainsKey(LowerCase(Row.Key)) then
+    if FTextByKey.ContainsKey(LowerCase(Row.Key)) or FTextByOldKey.ContainsKey(LowerCase(Row.Key)) or FTextByHash.ContainsKey(Row.TextHash) or FEntries.ContainsKey(LowerCase(Row.Key)) then
       Inc(Known);
   if Known * LEAST_KNOWN_OF < Length(FTable.Rows) then
     raise ETextTable.CreateFmt('only %d of %d rows belong to a text of this program. Is this the table of another project?', [Known, Length(FTable.Rows)]);
@@ -218,10 +242,10 @@ begin
     end;
 end;
 
-{ The text of today a row belongs to: by its key, else by its words when only one text has them. }
+{ The text of today a row belongs to: by its key, else by the key it had before a rename, else by its words when only one text has them. }
 function TImportPlanner.TextOf(const pRow: TTableRow): Integer;
 begin
-  if not FTextByKey.TryGetValue(LowerCase(pRow.Key), Result) and not FTextByHash.TryGetValue(pRow.TextHash, Result) then
+  if not FTextByKey.TryGetValue(LowerCase(pRow.Key), Result) and not FTextByOldKey.TryGetValue(LowerCase(pRow.Key), Result) and not FTextByHash.TryGetValue(pRow.TextHash, Result) then
     Result:= NONE;
 end;
 
@@ -353,6 +377,7 @@ end;
 function TImportPlanner.Run: TImportPlan;
 begin
   ReadLists;
+  ReadRenamed;
   CheckProject;
   FollowMoved;
   RemoveGone;

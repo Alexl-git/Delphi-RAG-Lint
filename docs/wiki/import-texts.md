@@ -72,7 +72,13 @@ missing, or fewer than half of its rows belong to this program.
 An `outdated` or `offered` translation that comes back as it was is **not taken**. Change it, or write `ok` into the state when it fits.
 
 A text without a name (an entry of a list, a text in a statement) has a new key when it is changed, so its old translation can only be offered.
-A renamed component, unit or field keeps its translation when exactly one text went and one came with the same words.
+A renamed component, class, routine, unit or field keeps its translation:
+
+* when exactly one text went and one came with the same words, or
+* when the words stand at many places (`Cancel`), and only one of the new ones has the old key but for one name.
+
+A renamed unit is known by its texts: two or more of them stand in a new unit at the same places. Its other texts go along; one that was changed in the same step is offered its old
+translation. When two new places can be meant, nothing is taken. A table that was exported before the rename can still be imported.
 
 ## The file
 
