@@ -1406,7 +1406,7 @@ Described in [font-report](../../docs/wiki/font-report.md).
 Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form.
 
 ```text
-drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]
+drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--language <code>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1420,6 +1420,7 @@ drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sql
 | `--font-change` | `<Old[:size]=New[:size]>` | what if: another font, with a size for both or for none; nothing is written. |  |
 | `--scale` | `<percent>` | what if: another screen scaling, 50 to 500. |  |
 | `--text-growth` | `<percent>` | what if: longer texts, as in a translation, 1 to 300. |  |
+| `--language` | `<code>` | what if: the captions in this language, as import-texts keeps them; needs --project. |  |
 | `--font-as` | `<Old=New>` | an installed font that stands in for one that is not on this PC; several with a semicolon between them. |  |
 | `--target-compiler` | `<ver\|auto>` | the Delphi that loads the forms; Delphi 5 multiplies a form whose TextHeight does not fit its font. |  |
 | `--json` |  | print the findings as JSON, with the rectangle of each control. |  |

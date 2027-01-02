@@ -1130,10 +1130,10 @@ begin
   Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
   Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
   Writeln('                               --language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.');
-  Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+  Writeln('                               A form lists only what its own .dfm or .fmx writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
   Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
-  Writeln('                               A word of the table that can be a password under a name that says nothing is named at the end, with file and line, never in full.');
-  Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+  Writeln('                               A word of the table that can be a password, by its look or because its way is not certain, is named at the end, with file and line, never in full.');
+  Writeln('                               Not read: report files outside the form. A text in an $IFDEF branch of another build is marked: not in this build.');
   Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
   Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)');
@@ -1168,11 +1168,11 @@ begin
   Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
   Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
   Writeln('                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
-  Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]');
+  Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--language <code>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]');
   Writeln('                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)');
   Writeln('                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.');
   Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
-  Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
+  Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30, --language de (kept by import-texts): what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
   Writeln('                               --target-compiler 5: the forms are drawn and judged as Delphi 5 has them after loading, multiplied when TextHeight does not fit the font; without it the index says which Delphi. --font-as "Missing=Installed": a font that stands in for one that is not on this PC.');
   Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
   Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; possible: places that look wrong but that code can change, with the reason (no findings, look yourself); not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.');
@@ -3314,10 +3314,10 @@ begin
     Writeln('                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.');
     Writeln('                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.');
     Writeln('                               --language de adds translation_de, state_de (new, ok, outdated, offered) and was_de, the old text; --only-open leaves out what is ok. The table goes back with import-texts.');
-    Writeln('                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
+    Writeln('                               A form lists only what its own .dfm or .fmx writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.');
     Writeln('                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.');
-    Writeln('                               A word of the table that can be a password under a name that says nothing is named at the end, with file and line, never in full.');
-    Writeln('                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).');
+    Writeln('                               A word of the table that can be a password, by its look or because its way is not certain, is named at the end, with file and line, never in full.');
+    Writeln('                               Not read: report files outside the form. A text in an $IFDEF branch of another build is marked: not in this build.');
     Writeln('                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag.');
     Exit;
   end;
@@ -3364,11 +3364,11 @@ begin
   end;
   if pVerb = 'form-check' then
   begin
-    Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]');
+    Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--language <code>] [--font-as "<Old=New>"] [--target-compiler <ver|auto>] [--html <file>] [--pages <folder>] [--json]');
     Writeln('                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)');
     Writeln('                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.');
     Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
-    Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
+    Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30, --language de (kept by import-texts): what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
     Writeln('                               --target-compiler 5: the forms are drawn and judged as Delphi 5 has them after loading, multiplied when TextHeight does not fit the font; without it the index says which Delphi. --font-as "Missing=Installed": a font that stands in for one that is not on this PC.');
     Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
     Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; possible: places that look wrong but that code can change, with the reason (no findings, look yourself); not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.');
@@ -3893,7 +3893,8 @@ begin
       '--allowed-fonts'];
   if pName = 'form-check' then
     Result := ['--project', '--db', '--form', '--library-db', '--html', '--pages',
-      '--font-change', '--scale', '--text-growth', '--font-as', '--target-compiler', '--json'];
+      '--font-change', '--scale', '--text-growth', '--language', '--font-as', '--target-compiler',
+      '--json'];
   if pName = 'form-colours' then
     Result := ['--project', '--db', '--library-db', '--form', '--code', '--all',
       '--apply', '--undo', '--json', '--preview-json', '--output'];
