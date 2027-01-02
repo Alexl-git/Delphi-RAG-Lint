@@ -47,6 +47,8 @@ type
     procedure List(pVersion: Integer);
     /// <summary>Both controls in a form of a program before Delphi 2009.</summary>
     [Test] procedure OldForms;
+    /// <summary>The short strings of such a form are read in the page the project declares, not in the one of this PC.</summary>
+    [Test] procedure OldFormsInTheirPage;
     /// <summary>A value that breaks off gives no row; the form is named, as before.</summary>
     [Test] procedure Damaged;
     /// <summary>Equal items have different keys, and a changed order keeps the keys.</summary>
@@ -56,7 +58,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.SysUtils, DLT.WorkDir, DRagLint.Core.Encoding, DRagLint.Report.Texts, DRagLint.Report.TextsForm;
+  System.IOUtils, System.SysUtils, DLT.WorkDir, DRagLint.Core.Encoding, DRagLint.Core.SourcePages, DRagLint.Report.Texts, DRagLint.Report.TextsForm;
 
 procedure TDLV320ItemsTest.Setup;
 begin
@@ -66,6 +68,7 @@ end;
 
 procedure TDLV320ItemsTest.TearDown;
 begin
+  TSourcePages.EndRun;
   FData.Free;
   TDLWorkDir.Drop(FWork);
 end;
@@ -196,6 +199,21 @@ begin
   PutShort('Bolts');
   Assert.AreEqual<Int64>(40, FData.Size);
   Assert.AreEqual('1 Parts|2 Bolts|', Seen('lvParts: TListView', 'Items.Data'), 'a list view');
+end;
+
+procedure TDLV320ItemsTest.OldFormsInTheirPage;
+const
+  CYRILLIC = 1251;
+begin
+  var Rule: TPageRule:= Default(TPageRule);
+  Rule.Root    := FWork;
+  Rule.Page    := CYRILLIC;
+  Rule.Origin  := spoCfg;
+  Rule.OldForms:= True;
+  TSourcePages.BeginRun(Rule);
+  PutNumbers([1, 29, -1, -1, -1, -1, 0, 0]);
+  PutBytes([4, $CF, $EB, $E0, $F2]);
+  Assert.AreEqual('1 '#$041F#$043B#$0430#$0442'|', Seen('tvParts: TTreeView', 'Items.Data'));
 end;
 
 procedure TDLV320ItemsTest.Damaged;

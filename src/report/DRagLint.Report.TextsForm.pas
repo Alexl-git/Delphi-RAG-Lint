@@ -365,7 +365,8 @@ begin
   if FLines = nil then
     FLines:= TEncoding.UTF8.GetString(TFormSource.Read(FForm.Path).Bytes).Split([#10]);
   var Texts: TArray<string>;
-  if not ReadItemTexts(FForm.Rows[pRow].Name, BinaryValue(FLines, FForm.Rows[pRow].StartLine), Texts) then
+  if not ReadItemTexts(FForm.Rows[pRow].Name, BinaryValue(FLines, FForm.Rows[pRow].StartLine),
+    TSourcePage.OfFile(FForm.Path, nil, spfIndex).Encoding, Texts) then
     TSourceFile.Report(FForm.Path, Format('only partly read: line %d, the items of %s are damaged or of an unknown version and not in the table',
       [FForm.Rows[pRow].StartLine, PlaceOf(FForm.Rows[pRow].ObjectOrdinal)]));
   FPaths[pRow]:= FPaths[pRow].Substring(0, FPaths[pRow].LastIndexOf('.')); { Items.NodeData, later perhaps another name }

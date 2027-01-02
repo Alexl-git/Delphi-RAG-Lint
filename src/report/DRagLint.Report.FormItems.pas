@@ -24,10 +24,11 @@ function HoldsItems(const pProp: string): Boolean;
 /// <summary>The texts of the items, as the form shows them from top to bottom.</summary>
 /// <param name="pProp">A property HoldsItems knows.</param>
 /// <param name="pData">Its value.</param>
+/// <param name="pPage">The code page of the short strings in Items.Data; not freed here. The other two hold UTF-16.</param>
 /// <param name="pTexts">The texts; of a list view each caption with the texts of its further columns behind it. Empty ones too.</param>
 /// <returns>False for a layout that is not known, or a value that breaks off.</returns>
 /// <remarks>Pure.</remarks>
-function ReadItemTexts(const pProp: string; const pData: TBytes; out pTexts: TArray<string>): Boolean;
+function ReadItemTexts(const pProp: string; const pData: TBytes; pPage: TEncoding; out pTexts: TArray<string>): Boolean;
 
 implementation
 
@@ -48,6 +49,7 @@ type
   TItemReader = class
   strict private
     FData: TBytes;
+    FPage: TEncoding; { of the short strings; not owned }
     FAt: Integer;
     FTexts: TList<string>;
     FVersion: Byte;
@@ -64,7 +66,7 @@ type
     procedure OldNodes;
     procedure OldItems;
   public
-    constructor Create(const pData: TBytes);
+    constructor Create(const pData: TBytes; pPage: TEncoding);
     destructor Destroy; override;
     function Read(const pProp: string): TArray<string>;
   end;
@@ -98,10 +100,11 @@ end;
 
 { ---------- TItemReader ---------- }
 
-constructor TItemReader.Create(const pData: TBytes);
+constructor TItemReader.Create(const pData: TBytes; pPage: TEncoding);
 begin
   inherited Create;
   FData:= pData;
+  FPage:= pPage;
   FTexts:= TList<string>.Create;
 end;
 
@@ -137,13 +140,13 @@ begin
   Result:= TEncoding.Unicode.GetString(FData, Start, pLength * SizeOf(Char));
 end;
 
-{ A text of a program before Delphi 2009, in the code page of its PC. }
+{ A text of a program before Delphi 2009, in the code page of its project. }
 function TItemReader.Short: string;
 begin
   var Count: Integer:= Small;
   var Start:= FAt;
   Skip(Count);
-  Result:= TEncoding.ANSI.GetString(FData, Start, Count);
+  Result:= FPage.GetString(FData, Start, Count);
 end;
 
 { The class of a node: its name, or an empty one and the number of a name that was there before. }
@@ -281,11 +284,11 @@ begin
   Result:= FTexts.ToArray;
 end;
 
-function ReadItemTexts(const pProp: string; const pData: TBytes; out pTexts: TArray<string>): Boolean;
+function ReadItemTexts(const pProp: string; const pData: TBytes; pPage: TEncoding; out pTexts: TArray<string>): Boolean;
 begin
   pTexts:= nil;
   Result:= True;
-  var Reader:= TItemReader.Create(pData);
+  var Reader:= TItemReader.Create(pData, pPage);
   try
     try
       pTexts:= Reader.Read(pProp);
