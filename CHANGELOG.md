@@ -16,7 +16,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **An index run that was stopped and started again ends with the same content as one that ran through** (one exception: Known issues). Before, the files stored ahead of the stop kept incomplete facts about their routines without a word: which inherited
   fields a routine reads and writes, whether it touches the user interface, and sometimes "has no side effect" for a routine that has one. Now the index marks such files, and the next run reads them once more. The
   same holds for a stop between the steps at the end of a run (the type of an inherited `property Caption;`, calls after a unit was deleted) and between a unit and an include it reads under another define.
-  An index that was stopped under 2.19 or earlier is right after the renewal by this version. With an earlier version only `index --rebuild` that runs to its end repairs it.
+  An index that was stopped and continued under 2.19 or earlier is right after the renewal by this version. With an earlier version only `index --rebuild` that runs to its end repairs it.
 
 ### Library index
 - **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The folder of the compiled units holds copies of many forms that the source folders hold too; such a copy is counted here but left out of the index (see above).
@@ -158,7 +158,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Known issues
 - A command that writes with `--db` works on the files whose paths are in the index, also when the index was copied. Index the copied folder first.
-- If the very first index run of a project was stopped and a file was saved in the IDE before it was continued, run `index --project App.dproj --rebuild` once. Otherwise that one file stays read without the defines of the project until it changes. 2.19.0 and older have this fault too.
+- If the very first index run of a project was stopped, and before it was continued a file was saved in the IDE or drag-lint was updated, run `index --project App.dproj --rebuild` once. Otherwise the saved file stays read without the defines of the project, and the files of the older version are not read again, until they change. 2.19.0 and older have this fault too.
 
 ## v2.19.0 -- 2027-01-01
 
