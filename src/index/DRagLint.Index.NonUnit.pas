@@ -406,7 +406,7 @@ begin
   Result:= False;
   try
     if TFile.GetSize(pOne) <> TFile.GetSize(pOther) then Exit;
-    var One  : TBytes:= TFile.ReadAllBytes(pOne);  // dl:ok taint-path-traversal@2416 -- REVIEWED 2027-01-01: INDEX320: reads two forms of the walk's own list, only to compare them
+    var One  : TBytes:= TFile.ReadAllBytes(pOne);
     var Other: TBytes:= TFile.ReadAllBytes(pOther);
     Result:= (Length(One) = Length(Other)) and ((One = nil) or CompareMem(Pointer(One), Pointer(Other), Length(One)));
   except  // the walk opens the file again and says what is wrong

@@ -1467,7 +1467,9 @@
 #   2026-12-31 2.14.0 -> 2.16.0 (INDEX316, ONE bump for 2.16): fields behind var in a class, exports with parameters, assembler asm, includes that begin with a bare declaration. The 2.16.0 resolver group rides the same re-parse.
 #   2026-12-31 INT36 (2.16.0, hash only, no version step): the INDEX316 sources merged with MEM316, FP316 and SPEED316. No index of 2.16.0 is in use yet; Virtual-TreeView and jcf-pascal-format indexed before and after SPEED316 hold the same rows.
 # superseded: 2.16.0|207b6201c74d1d3ab06de571ff13c7679fa57f0552edf7f47f948142289a54d0
-2.20.0|d36f3c26da90fd92c9dc4c982b5e634ad55e07d1813d02496e188aecd81668da
+# INT40 2027-01-01: the hash only, no version step (2.20.0 is not released). INDEX320 took its hash on a base without the last lanes of 2.19; merged with them (Analysis.Cfg, Analysis.StructWalk, Core.Model and others) the surface has this hash. BDSLIB320, FLOW320, ENGINE320, MEMTABLE320, FAULTS320, ORMGEN320, FORMS320 and FALSE320 do not change it.
+# superseded: 2.20.0|d36f3c26da90fd92c9dc4c982b5e634ad55e07d1813d02496e188aecd81668da
+2.20.0|6e894b6c7d36a1ea852e13e904466979d33982045c89094331daa5be19e1d206
 #   2027-01-01 2.16.0 -> 2.20.0 (INDEX320, the one renewal of 2.20): fields of a record written in place as element of an array, a file or a set belong to the declaration that wrote it (CTab.Name, TTab.Name), not to the unit or class; names of bounds and index types there are read once. Indexes of every earlier version are read again in full.
 #   2027-01-01 FIXES319 (2.19.0, hash only, no version step): Analysis.Cfg reads the else of a case as its own (IsElseOfCase, OwnElse), but not with FirstWithTargetOnly, the setting of the two callers that write rows.
 #   276 units full of such cases (and the Inno Setup sources) indexed by 2.18.0 and by this code: 86 of 88 tables equal, 46 (21) of them empty; files and schema_meta (times) differ.
