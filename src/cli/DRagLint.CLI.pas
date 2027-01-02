@@ -1969,7 +1969,7 @@ begin
     else if (A = '--add-project') and (i < ParamCount) then
     begin
       Inc(i);
-      Result.AddProjectNames:= Result.AddProjectNames + [NativeIfPath(ParamStr(i))];
+      Result.AddProjectNames:= Result.AddProjectNames + [ParamStr(i)];
     end
     else if (A = '--shadow') and (i < ParamCount) then
     begin

@@ -1,0 +1,30 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV320BeginEnd.Fixed
+	.assembler behind
+	.block inside the body
+	.body begins in a branch
+	.end in a branch
+	.no directive
+	.other branch behind
+@TDLV320CollapsibleIf.Reported
+	.block in the arm
+	.else of a case
+	.else of an except part
+	.else of the inner if
+	.else of the inner if in an arm
+	.no else
+	.two statements
+@TDLV320SharedUnit.ListedAlready
+	.name
+	.path of 2.19
+@TDLV320SharedUnit.WritesTheName
+	.dot backslash
+	.dot slash
+	.file name
+	.name
+	.name with a dot
+	.not there
+	.program
+	.whole path
+	.whole path with slashes

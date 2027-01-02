@@ -54,6 +54,3 @@ TDLV319FormPaths.Realign_RefusedSaysNothingWritten
 	.back
 	.dot
 	.whole
-@TDLV319Slashes.SharedUnit_WritesAWindowsPath
-	.back
-	.whole

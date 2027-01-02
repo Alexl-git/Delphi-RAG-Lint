@@ -23,6 +23,20 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`index --rebuild` no longer hides the compiler findings.** They lost their file, and the next `refresh-findings` could not store the same finding again, so the editor did not show it.
 - **Compiler findings in the index are replaced all at once.** A `refresh-findings`, `reconcile-project` or `compile-check` that is stopped or breaks while it writes leaves the old findings; before, a part of them was lost. After a compile that failed, units without a new message keep their old ones.
 
+## v2.20.0 -- unreleased
+
+### Repairs and writing commands
+- **The repair of `missing-begin-end` no longer puts its `end` into one branch of a conditional block** (setting `bodies: all`). For a body such as
+  `{$IFDEF CPUX64}AsmPause;{$ELSE}asm pause; end;{$ENDIF}` on one line, `begin` stood in front of the block and `end` in its first branch: the unit compiled for one platform
+  and no longer for the other, and the check by the compiler tries only one. Such a body is left alone now.
+- **`repo write-dfm` no longer offers a field for deletion that the unit names through a name such as `ÄFELD`** (`const ÄFELD = 'QTY'`, `ÄTab['QTY']`). A constant or an indexed name that
+  begins with a letter outside ASCII was not seen.
+- `shared-unit --add-project` takes the path of a project file and writes the name of the project: `./App.dproj` gives `App`. Up to 2.19 the path went into the marker, and `lint-all` never
+  found that project. Markers with such a path are read as the name.
+
+### Rules
+- `collapsible-if` (off by default) sees two ifs in the last arm of a `case` with an `else` too. This shape has no automatic repair.
+
 ## v2.19.0 -- 2027-01-01
 
 ### Repairs: a file is never changed without a backup

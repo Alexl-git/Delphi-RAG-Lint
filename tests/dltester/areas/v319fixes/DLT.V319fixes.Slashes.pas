@@ -39,12 +39,6 @@ type
     [TestCase('dot', 'dot')]
     [TestCase('back', 'back')]
     procedure LintFix_ThatBreaksTheUnitIsNotWritten(const pHow: string);
-    /// <summary>shared-unit writes the path of the project into the unit as Windows spells it.</summary>
-    /// <param name="pHow">How the path is spelled.</param>
-    [Test]
-    [TestCase('whole', 'whole')]
-    [TestCase('back', 'back')]
-    procedure SharedUnit_WritesAWindowsPath(const pHow: string);
   end;
 
 implementation
@@ -56,7 +50,6 @@ uses
 const
   EOL = #13#10;
   SOURCE = 'uS.pas';
-  PROJECT = 'P.dproj';
 
 procedure TDLV319Slashes.Setup;
 begin
@@ -106,15 +99,6 @@ begin
   Assert.Contains(R.Out, 'REFUSED (does-not-compile): uS.pas compiles now and does not with the repairs: uS.pas(', R.Out);
   Assert.Contains(R.Out, 'Nothing was written to it.', R.Out);
   Assert.IsFalse(TFile.Exists(FFx.P(SOURCE + '.bak')), 'no backup of a file that stays');
-end;
-
-procedure TDLV319Slashes.SharedUnit_WritesAWindowsPath(const pHow: string);
-begin
-  FFx.Put(SOURCE, 'unit uS;~interface~implementation~end.~'.Replace('~', EOL));
-  FFx.Put(PROJECT, '<Project/>');
-  var R: TC4Res := FFx.Run(['shared-unit', '--in', Spelled(SOURCE, pHow), '--add-project', Spelled(PROJECT, pHow), '--apply']);
-  Assert.AreEqual(0, R.Code, R.Out);
-  Assert.Contains(FFx.Text(SOURCE), FFx.P(PROJECT), R.Out);
 end;
 
 initialization

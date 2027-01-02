@@ -3,6 +3,13 @@
 ; is a different node type, so the else cases never match.
 ((if condition: (_) @a then: (if condition: (_) @b then: (_) @s)) @warn)
 
+; `case N of 1: if A then if B then X; else Y; end` (2.20): the grammar gives the
+; else of the case, or of an except part, to the outer if. In code of Delphi an
+; else that stands behind two ifs belongs to the inner one, so an ifElse with a
+; bare if as its then part is always this shape. No fix: the node also holds the
+; else part.
+((ifElse condition: (_) @a3 then: (if condition: (_) @b3 then: (_) @s3)) @warn)
+
 ; begin/end form: the block must hold exactly ONE statement, the inner if.
 ; Sibling anchors are NOT reliable here (measured 2026-10-27: `(kBegin) . (if)`
 ; also matched `begin if B then X; Y; Z; end`, and a trailing anchor never

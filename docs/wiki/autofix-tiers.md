@@ -172,7 +172,8 @@ The line `fix: N certain, N possible` counts findings: two findings of one rule 
 
 - `is-not-operator` reports `not (X is C)` only where `C` can be the name of a class. `X is not Box.ItemClass` with a class reference does not compile (E2010, E2012), although `X is Box.ItemClass` does. The fix also needs an index that knows the class; without one the finding stays and the output says `not fixed: C is not known to be a class`.
 - `redundant-parentheses` puts a blank where two words would join: `not(Up)` becomes `not Up`.
-- `collapsible-if` keeps the `;` in front of a comment that ends on a later line.
+- `collapsible-if` keeps the `;` in front of a comment that ends on a later line. Two ifs in front of the `else` of a `case` are reported without a repair (2.20).
+- `missing-begin-end` leaves a body alone when its `begin` or `end` would stand inside one branch of an `{$IFDEF}` block, also when the block is on one line (2.20).
 - `ifthen-to-if-expression` is certain only when the types of both arms are known and fit each other, and no arm is a cast of an Int64 such as `TObject(I)`: there dcc32 stops with an internal error (F2084).
 
 ## Reaching it in the IDE
