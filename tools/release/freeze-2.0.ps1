@@ -4,7 +4,7 @@
 
     pwsh -NoProfile -File tools\release\freeze-2.0.ps1 -Wt <worktree> -Date <yyyy-mm-dd> [-DryRun]
 
-  -Wt      the worktree to freeze (its own build is used; nothing outside it is written except a log in %TEMP%)
+  -Wt      the worktree to freeze (its own build is used; nothing outside it is written except a log in the temp folder, tools\lib\WorkTemp.ps1)
   -Date    the release date written into CHANGELOG.md ("## v2.0.0 -- <date>")
   -DryRun  builds nothing when an engine exists, writes nothing, and lists every replacement it would make
            (file:line, old -> new) plus the steps it would run afterwards.
@@ -35,6 +35,7 @@ param(
   [Parameter(Mandatory)][ValidatePattern('^\d{4}-\d{2}-\d{2}$')][string]$Date,
   [switch]$DryRun
 )
+$null = & (Join-Path $PSScriptRoot '..\lib\WorkTemp.ps1') # TEMP is never the user temp folder
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $Wt = (Resolve-Path -LiteralPath $Wt).Path

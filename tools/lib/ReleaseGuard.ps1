@@ -24,7 +24,7 @@ Set-StrictMode -Version Latest
 
 function Invoke-WithEngineBackup {
   param([Parameter(Mandatory)][string]$EnginePath, [Parameter(Mandatory)][scriptblock]$Action,
-        [string]$BackupDir = "$env:TEMP\drag-lint-engine-backup-$PID")
+        [string]$BackupDir = (Join-Path (& (Join-Path $PSScriptRoot 'WorkTemp.ps1')) "drag-lint-engine-backup-$PID"))
   if (-not (Test-Path -LiteralPath $EnginePath)) { throw "engine not found: $EnginePath" }
   New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
   $bak = Join-Path $BackupDir ([IO.Path]::GetFileName($EnginePath) + '.bak')

@@ -441,6 +441,7 @@ foreach ($part in $parts) {
 }
 [void]$html.AppendLine('</body></html>')
 
+$null = & (Join-Path $PSScriptRoot 'lib\WorkTemp.ps1') # TEMP is never the user temp folder
 $tmpHtml = Join-Path ([System.IO.Path]::GetTempPath()) ("draglint-manual-" + [Guid]::NewGuid().ToString('N') + ".html")
 [System.IO.File]::WriteAllText($tmpHtml, $html.ToString(), (New-Object System.Text.UTF8Encoding $false))
 Write-Host "assembled $pageCount page(s) -> $tmpHtml" -ForegroundColor Cyan

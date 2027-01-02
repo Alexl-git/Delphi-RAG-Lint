@@ -7,7 +7,7 @@
 # Exit 0 = PASS, 1 = FAIL. 7-bit ASCII, CRLF. pwsh 7.
 param(
   [Parameter(Mandatory)][string]$Tsblank,
-  [string]$Out = (Join-Path ([IO.Path]::GetTempPath()) 'tsblank-selfcheck'),
+  [string]$Out = (Join-Path (& (Join-Path $PSScriptRoot '..\lib\WorkTemp.ps1')) 'tsblank-selfcheck'),
   [switch]$PositiveControl
 )
 $ErrorActionPreference = 'Stop'
