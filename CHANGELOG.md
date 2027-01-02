@@ -3,6 +3,20 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### Repairs and writing commands
+- **The repair of `missing-begin-end` no longer puts its `end` into one branch of a conditional block** (setting `bodies: all`). For a body such as
+  `{$IFDEF CPUX64}AsmPause;{$ELSE}asm pause; end;{$ENDIF}` on one line, `begin` stood in front of the block and `end` in its first branch: the unit compiled for one platform
+  and no longer for the other, and the check by the compiler tries only one. Such a body is left alone now.
+- **`repo write-dfm` no longer offers a field for deletion that the unit names through a name such as `ÄFELD`** (`const ÄFELD = 'QTY'`, `ÄTab['QTY']`). A constant or an indexed name that
+  begins with a letter outside ASCII was not seen.
+- `shared-unit --add-project` takes the path of a project file and writes the name of the project: `./App.dproj` gives `App`. Up to 2.19 the path went into the marker, and `lint-all` never
+  found that project. Markers with such a path are read as the name.
+
+### Rules
+- `collapsible-if` (off by default) sees two ifs in the last arm of a `case` with an `else` too. This shape has no automatic repair.
+
 ## v2.19.0 -- 2027-01-01
 
 ### Repairs: a file is never changed without a backup
