@@ -11,6 +11,9 @@ unit DRagLint.Refactor.FormRealign;
     4. Frame. What moved does not fit any more: the group box, the panel or the panel of a TDBCtrlGrid around it becomes larger, by the
        same moves one level up. The form itself only grows up to a limit the user gives.
 
+  A CONTROL TIED TO THE EDGE IT PASSES (2.20), Anchors right or bottom. It is pulled in: tied to both edges it becomes smaller by at most a quarter, else it moves. When
+  that does not work the container grows and the control stays where the file says.
+
   THE SECOND PASS (2.13). What the moves above refuse because a label has an AnchorX or AnchorY, or because it is one cell of a table made of
   panels, is tried again when everything else is planned. So a form without such a finding gets the plan it always got.
     5. Anchor. What a DevExpress label with AnchorX / AnchorY means by its place is read from the property, see AnchorPointOf; the point is
@@ -50,6 +53,10 @@ type
     Grow: array[TRealignAxis] of Integer;
     /// <summary>Does the control become larger? False for a label that has its size and only runs under another control.</summary>
     Resize: Boolean;
+    /// <summary>The axes along which the control of the finding is pulled into its container, instead of the container growing.</summary>
+    Inward: TRealignAxes;
+    /// <summary>Controls that keep their place while the container grows up to them: tied to the edge that they pass.</summary>
+    Stay: TArray<TVisualObject>;
     /// <summary>A control becomes larger along one axis.</summary>
     /// <param name="pAxis">The axis.</param>
     /// <param name="pPixels">By how much.</param>
@@ -84,8 +91,8 @@ type
 
   /// <summary>What was done for a finding.</summary>
   /// <remarks>rmFreeRoom, rmShift, rmColumn, rmFrame: the moves of the unit; rmForm: the form became larger;
-  /// rmScaled: the form file got Scaled = False.</remarks>
-  TRealignMove = (rmFreeRoom, rmShift, rmColumn, rmFrame, rmForm, rmScaled);
+  /// rmScaled: the form file got Scaled = False; rmInside: the control was pulled into its container.</remarks>
+  TRealignMove = (rmFreeRoom, rmShift, rmColumn, rmFrame, rmForm, rmScaled, rmInside);
   /// <summary>Set of TRealignMove.</summary>
   TRealignMoves = set of TRealignMove;
 
@@ -220,7 +227,7 @@ const
     'parent-places-children', 'parent-kind', 'across-the-line', 'form-too-small', 'docked', 'not-in-this-file', 'tied-by-anchor', 'not-solved', 'new-finding',
     'form-file');
   /// <summary>The spelling of the moves in JSON.</summary>
-  REALIGN_MOVES: array[TRealignMove] of string = ('free-room', 'shift', 'column', 'frame', 'form', 'scaled');
+  REALIGN_MOVES: array[TRealignMove] of string = ('free-room', 'shift', 'column', 'frame', 'form', 'scaled', 'inside');
 
 /// <summary>Plans the repair of the findings of one form.</summary>
 /// <param name="pForm">The form after TVisualForm.Calculate. Afterwards it has the planned numbers.</param>
@@ -259,10 +266,13 @@ const
   STRETCH_DOCKS: array[TRealignAxis, 0..2] of string = (('alTop', 'alBottom', 'alClient'), ('alLeft', 'alRight', 'alClient'));
   LEAST_PROPS: array[TRealignAxis] of string = ('Constraints.MinWidth', 'Constraints.MinHeight');
   LARGER: array[TRealignAxis] of string = ('wider', 'higher');
+  SMALLER: array[TRealignAxis] of string = ('narrower', 'lower');
   OTHER_AXIS: array[TRealignAxis] of TRealignAllowance = (raOnlyHigh, raOnlyWide);
-  { a control that fills the rest gives a container one part of this many }
+  { a control becomes smaller by at most one part of this many }
   FILL_GIVES = 4;
   NOT_DOCKED = 'alNone';
+  OWN_DOCK = 'alCustom';
+  DOCK_EVENT = 'OnAlignPosition'; { without it the VCL leaves a control with alCustom where it is }
   PLACES_CHILDREN = [vrLayout, vrBar, vrPages, vrReport];
   CAN_GROW = [vrGroup, vrPanel, vrRepeater];
   IS_ROW = [vrGroup, vrPanel];
@@ -301,7 +311,8 @@ type
     FRefusal: TRealignRefusal;
     FSecond: Boolean;                { the second pass: anchors and tables }
     FContainer: TVisualObject;       { the attempt makes this container larger; nil: it makes room for a text }
-    FAtAnchor: Boolean;              { an attempt of the first pass ended at an anchor }
+    FStay: TArray<TVisualObject>;    { see TRealignWay.Stay }
+    FTryAgain: Boolean;              { an attempt of the first pass ended at an anchor or at a docked control }
     FRows: TArray<TVisualObject>;    { while a column grows: the rows, which become larger together }
     FRowsMissing: Integer;           { by how much }
     function Refuse(pReason: TRealignReason; const pText: string; const pArgs: array of const): Boolean;
@@ -321,11 +332,14 @@ type
     function MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
     function PlacesKnownIn(const pObj: TVisualObject): Boolean;
     function GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+    function PullIn(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function RowsOf(const pRow: TVisualObject): TArray<TVisualObject>;
     function ColumnOf(const pCell: TVisualObject; out pCells: TArray<TVisualObject>): Boolean;
     function GrowColumn(const pCells: TArray<TVisualObject>; pPixels: Integer): Boolean;
     function GrowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
-    function PagesMayGrow(const pPages: TVisualObject; pAxis: TRealignAxis): Boolean;
+    function PagesMayChange(const pPages: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+    procedure AddDesignSize(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer);
+    function StaysOutside(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
     function GrowForm(pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function Resize(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function FollowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
@@ -566,7 +580,7 @@ begin
     Exit(True);
   if not FSecond then
   begin
-    FAtAnchor:= True;
+    FTryAgain:= True;
     Exit(Refuse(rrTiedByAnchor, '%s sets its place from %s when the form is loaded', [NameOf(pObj), ANCHOR_POINTS[pAxis]]));
   end;
   var Point:= AnchorPointOf(pObj, pAxis = raAcross);
@@ -691,6 +705,7 @@ begin
   begin
     if (FSecond or (FContainer <> nil)) and MatchText(pObj.Align, [NEAR_DOCK[pAxis], FAR_DOCK[pAxis]]) then
       Exit(GrowDocked(pObj, pAxis, pPixels));
+    FTryAgain:= FTryAgain or MatchText(pObj.Align, [NEAR_DOCK[pAxis], FAR_DOCK[pAxis]]);
     if not MatchText(pObj.Align, STRETCH_DOCKS[pAxis]) then
       Exit(Refuse(rrDocked, '%s has Align = %s: a larger one takes the room from the controls beside it', [NameOf(pObj), pObj.Align]));
     Exit(GrowParent(pObj.Parent, pAxis, pPixels)); { the parent hands its new size on }
@@ -877,7 +892,7 @@ begin
   if Fill <> nil then
   begin
     var IsText: Boolean:= (Fill.Facts.Role in [vrLabel, vrStaticText]) and (Fill.Flag('AutoSize') = vaNo);
-    if not IsText and ((FContainer = nil) or (Fill.Facts.Role in [vrLabel, vrStaticText])) then
+    if not IsText and (Fill.Facts.Role in [vrLabel, vrStaticText]) then
       Exit(Refuse(rrDocked, '%s fills the rest of %s: a larger %s takes the room from it', [NameOf(Fill), NameOf(pObj.Parent), NameOf(pObj)]));
     if not MayTouch(Fill, pAxis) or not IsText and not PlacesKnownIn(Fill) then
       Exit(False);
@@ -887,7 +902,10 @@ begin
     var Least:= Fill.Number(LEAST_PROPS[pAxis]);
     if Least.Known and (Least.Value > 0) then
       Gives:= EnsureRange(Size - Least.Value, 0, Gives);
-    Add(Fill, pAxis, if SameText(pObj.Align, NEAR_DOCK[pAxis]) then Gives else 0, -Gives, 0);
+    if SameText(pObj.Align, NEAR_DOCK[pAxis]) then
+      Add(Fill, pAxis, Gives, 0, 0);
+    if (Gives > 0) and not Resize(Fill, pAxis, -Gives) then
+      Exit(False);
   end
   else
     Gives:= Min(pPixels, Max(0, Free - REALIGN_GAP));
@@ -904,6 +922,30 @@ begin
     Exit(False);
   Include(FMoves, if (Fill = nil) and (Inner = nil) then rmFreeRoom else rmShift);
   Result:= (Gives = pPixels) or GrowParent(pObj.Parent, pAxis, pPixels - Gives);
+end;
+
+{ A control that passes the edge it is tied to. Tied to both edges it becomes smaller, and what is in it follows; else it moves. }
+function TPlanner.PullIn(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+begin
+  if not MayTouch(pObj, pAxis) then
+    Exit(False);
+  Include(FMoves, rmInside);
+  var Box:= BoxOf(pObj);
+  if NEAR_ANCHOR[pAxis] not in pObj.Anchors then
+  begin
+    if Near(Box, pAxis) < pPixels then
+      Exit(Refuse(rrAcrossTheLine, '%s is larger than the room of %s', [NameOf(pObj), NameOf(pObj.Parent)]));
+    Add(pObj, pAxis, -pPixels, 0, 0);
+    Exit(True);
+  end;
+  var Size:= Far(Box, pAxis) - Near(Box, pAxis);
+  var Gives:= Size div FILL_GIVES;
+  var Least:= pObj.Number(LEAST_PROPS[pAxis]);
+  if Least.Known and (Least.Value > 0) then
+    Gives:= Min(Gives, Size - Least.Value);
+  if pPixels > Gives then
+    Exit(Refuse(rrNotSolved, '%s would have to become %d px %s, and it gives at most a quarter of its size', [NameOf(pObj), pPixels, SMALLER[pAxis]]));
+  Result:= PlacesKnownIn(pObj) and Resize(pObj, pAxis, -pPixels);
 end;
 
 { The panels that are rows of one table with pRow, pRow among them; only pRow when there is no table. }
@@ -1021,15 +1063,15 @@ begin
   Result:= FollowParent(pParent, pAxis, pPixels);
 end;
 
-{ Does every page become larger by what the page control becomes larger? }
-function TPlanner.PagesMayGrow(const pPages: TVisualObject; pAxis: TRealignAxis): Boolean;
+{ Does the size of every page change by what the one of the page control changes? }
+function TPlanner.PagesMayChange(const pPages: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
 const
   TAB_ROWS: array[TRealignAxis, 0..1] of string = (('MultiLine', 'Properties.MultiLine'), ('TabPosition', 'Properties.TabPosition'));
   MORE_ROWS: array[0..2] of string = ('True', 'tpLeft', 'tpRight');
 begin
   for var Name in TAB_ROWS[pAxis] do
     if MatchText(pPages.Text(Name), MORE_ROWS) then
-      Exit(Refuse(rrParentKind, '%s would have to become %s, and it can put its tabs in other rows then', [NameOf(pPages), LARGER[pAxis]]));
+      Exit(Refuse(rrParentKind, '%s would have to become %s, and it can put its tabs in other rows then', [NameOf(pPages), if pPixels > 0 then LARGER[pAxis] else SMALLER[pAxis]]));
   Result:= True;
 end;
 
@@ -1052,18 +1094,31 @@ begin
     Exit(False);
   Include(FMoves, rmForm);
   Add(Root, pAxis, 0, pPixels, 0);
+  AddDesignSize(Root, pAxis, pPixels);
   Result:= FollowParent(Root, pAxis, pPixels);
 end;
 
+{ A form or panel that stores the size it was drawn with: the number goes along, as the form designer writes it. Pages: see Resize. }
+procedure TPlanner.AddDesignSize(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer);
+begin
+  var Stored: TVisualProp;
+  if (pObj.Facts.Role not in [vrPage, vrPages, vrRepeater]) and pObj.Find(DESIGN_SIZE, Stored) and SameText(Stored.Path, FForm.Path) then
+    Add(pObj, pAxis, 0, 0, pPixels);
+end;
+
+{ pPixels below 0: the control becomes smaller. }
 function TPlanner.Resize(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
 begin
+  if (pPixels < 0) and (Far(BoxOf(pObj), pAxis) - Near(BoxOf(pObj), pAxis) + pPixels < 1) then
+    Exit(Refuse(rrNotSolved, 'nothing would be left of %s', [NameOf(pObj)]));
   var Limit:= pObj.Number(LIMIT_PROPS[pAxis]);
-  if Limit.Known and (Limit.Value > 0) and (Far(BoxOf(pObj), pAxis) - Near(BoxOf(pObj), pAxis) + pPixels > Limit.Value) then
+  if (pPixels > 0) and Limit.Known and (Limit.Value > 0) and (Far(BoxOf(pObj), pAxis) - Near(BoxOf(pObj), pAxis) + pPixels > Limit.Value) then
     Exit(Refuse(rrDocked, '%s of %s does not allow the size it would need', [LIMIT_PROPS[pAxis], NameOf(pObj)]));
-  if (pObj.Facts.Role = vrPages) and not PagesMayGrow(pObj, pAxis) then
+  if (pObj.Facts.Role = vrPages) and not PagesMayChange(pObj, pAxis, pPixels) then
     Exit(False);
   if (pObj.Facts.Role <> vrPage) or pObj.Has(SIZE_PROPS[pAxis]) then { a tab sheet stores no size }
     Add(pObj, pAxis, 0, pPixels, 0);
+  AddDesignSize(pObj, pAxis, pPixels);
   if (pObj.Facts.Role = vrPages) and pObj.Has(PAGE_ENDS[pAxis]) then
     Add(pObj, pAxis, 0, 0, pPixels);
   { the panel of a TDBCtrlGrid grows by a part of this: see GrowParent }
@@ -1074,7 +1129,14 @@ begin
         Add(Page, pAxis, 0, 0, pPixels);
 end;
 
-{ The parent became larger: docked controls follow as Delphi docks them, anchored ones as they would with the window. }
+{ Is it one that the container of the finding grows up to? }
+function TPlanner.StaysOutside(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
+begin
+  Result:= TArray.Contains<TVisualObject>(FStay, pObj) and FBefore[pObj].Known and FRooms[pObj.Parent].Known and
+    (Far(FBefore[pObj].Rect, pAxis) > Far(FRooms[pObj.Parent].Rect, pAxis));
+end;
+
+{ The size of the parent changed: docked controls follow as Delphi docks them, anchored ones as they would with the window. }
 function TPlanner.FollowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
 begin
   for var Child in pParent.Children do
@@ -1088,9 +1150,10 @@ begin
   Result:= True;
   var Stretches: Boolean:= MatchText(pObj.Align, STRETCH_DOCKS[pAxis]);
   var Goes: Boolean:= SameText(pObj.Align, FAR_DOCK[pAxis]);
-  if not IsDocked(pObj) then
+  var IsFree: Boolean:= not IsDocked(pObj) or SameText(pObj.Align, OWN_DOCK) and not pObj.Parent.Has(DOCK_EVENT);
+  if IsFree then
   begin
-    if FHandled.Contains(pObj) or (pObj.Parent.Facts.Role = vrRepeater) then
+    if FHandled.Contains(pObj) or (pObj.Parent.Facts.Role = vrRepeater) or StaysOutside(pObj, pAxis) then
       Exit;
     if FAR_ANCHOR[pAxis] in pObj.Anchors then
       if NEAR_ANCHOR[pAxis] in pObj.Anchors then
@@ -1098,10 +1161,10 @@ begin
       else
         Goes:= True
     else if NEAR_ANCHOR[pAxis] not in pObj.Anchors then
-      Exit(Refuse(rrDocked, '%s keeps its distance to both sides of %s, which would become larger', [NameOf(pObj), NameOf(pObj.Parent)]));
+      Exit(Refuse(rrDocked, '%s keeps its distance to both sides of %s, which would get another size', [NameOf(pObj), NameOf(pObj.Parent)]));
   end;
   if not (Stretches or Goes) then
-    if MatchText(pObj.Align, ['alLeft', 'alTop', NOT_DOCKED]) then
+    if IsFree or MatchText(pObj.Align, ['alLeft', 'alTop', NOT_DOCKED]) then
       Exit
     else
       Exit(Refuse(rrDocked, 'how %s (%s) is docked is not known', [NameOf(pObj), pObj.ClsName]));
@@ -1292,8 +1355,9 @@ end;
 function TPlanner.MakeRoom(const pNeed: TRealignNeed; const pWay: TRealignWay; pAxis: TRealignAxis): Boolean;
 begin
   FContainer:= pNeed.Container;
+  FStay:= pWay.Stay;
   if FContainer <> nil then
-    Exit(GrowParent(FContainer, pAxis, pWay.Grow[pAxis]));
+    Exit(if pAxis in pWay.Inward then PullIn(pNeed.Obj, pAxis, pWay.Grow[pAxis]) else GrowParent(FContainer, pAxis, pWay.Grow[pAxis]));
   if not BoxesKnown(pNeed.Obj.Parent) then
     Exit(False);
   if FSecond and (pAxis = raAcross) then
@@ -1451,8 +1515,8 @@ begin
         if Need.Ways = nil then
           Item.Refusal:= TRealignRefusal.Make(rrNotSolved, if Need.NoWay <> '' then Need.NoWay
             else 'it starts on the other control, so no move of that one to the right or down helps');
-        FAtAnchor:= False;
-        if not TryWays(Need, WaysNow(Need), Known, Item) and (FAtAnchor or (Need.Container <> nil) or InTable(Need.Obj)) then
+        FTryAgain:= False;
+        if not TryWays(Need, WaysNow(Need), Known, Item) and (FTryAgain or (Need.Container <> nil) or InTable(Need.Obj)) then
           Again:= Again + [Length(Result.Items)];
       end;
       Result.Items:= Result.Items + [Item];

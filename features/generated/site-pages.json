@@ -628,8 +628,8 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "023e6ff0a1881e0fba3e1062cea598d6263d3262a3f9e477d86944cee87791be",
-    "version": "2.16.0"
+    "hash": "d0dab626cabd36828f446b3c9eeeab03dc2fb5242ad0c63880dae0aa8174cc52",
+    "version": "2.18.0"
   },
   "features/form-colours.md": {
     "hash": "a196bcd8defc0a77af3a1100b8a739dc170fc30a0a03f934e2aef7a7a94372b7",
@@ -640,7 +640,7 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "ba1c87b07384c62ab1b0bd385cb357a4f065baae4ec6e7194d36e4e56a2ab89f",
+    "hash": "6bd5a62f2333a9042597dd79ac26228657b6a70dca57e401294218f70887fa6c",
     "version": "2.18.0"
   },
   "features/form-remove-container.md": {

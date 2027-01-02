@@ -653,10 +653,48 @@ begin
   end;
 end;
 
+{ The ways for a container that cuts pRoom.Obj off. A control tied to the edge it passes is pulled in, or the container grows and the control stays where the file says; then
+  all controls of the container count at once, because the second time they would follow the edge. One that lies wholly outside is not pulled in: the container is the mistake. }
+function ContainerWays(const pRooms: TArray<TVisualRoomWanted>; const pRoom: TVisualRoomWanted): TArray<TRealignWay>;
+begin
+  var Way:= Default(TRealignWay);
+  Way.Grow[raAcross]:= Max(pRoom.Across, pRoom.Tied.X);
+  Way.Grow[raDown]:= Max(pRoom.Down, pRoom.Tied.Y);
+  for var Axis:= Low(TRealignAxis) to High(TRealignAxis) do
+    if Way.Grow[Axis] > 0 then
+      Include(Way.Axes, Axis);
+  var Inside:= Way;
+  if pRoom.Tied.X > 0 then
+    Include(Inside.Inward, raAcross);
+  if pRoom.Tied.Y > 0 then
+    Include(Inside.Inward, raDown);
+  var Across: Integer:= Way.Grow[raAcross];
+  var Down: Integer:= Way.Grow[raDown];
+  var IsAway:= False;
+  for var Other in pRooms do
+    if (Other.Parent = pRoom.Parent) and (Other.Why = '') then
+    begin
+      Across:= Max(Across, Max(Other.Across, Other.Tied.X));
+      Down:= Max(Down, Max(Other.Down, Other.Tied.Y));
+      if Other.Tied <> TPoint.Zero then
+        Way.Stay:= Way.Stay + [Other.Obj];
+      IsAway:= IsAway or Other.Away;
+    end;
+  if Way.Stay <> nil then
+  begin
+    Way.Grow[raAcross]:= Across;
+    Way.Grow[raDown]:= Down;
+  end;
+  Result:= [Way];
+  if (Inside.Inward <> []) and not IsAway then
+    Result:= [Inside, Way];
+end;
+
 { What dfm-control-outside-parent and dfm-control-cut-at-open find: the container has to grow. }
 procedure THost.AddContainers(const pForm: TVisualForm; const pNeeds: TList<TRealignNeed>);
 begin
-  for var Room in FRooms.Wanted(pForm) do
+  var Rooms:= FRooms.Wanted(pForm);
+  for var Room in Rooms do
   begin
     var Need:= Default(TRealignNeed);
     Need.Rule:= Room.Rule;
@@ -665,15 +703,7 @@ begin
     Need.Container:= Room.Parent;
     Need.NoWay:= Room.Why;
     if Room.Why = '' then
-    begin
-      var Way:= Default(TRealignWay);
-      Way.Grow[raAcross]:= Room.Across;
-      Way.Grow[raDown]:= Room.Down;
-      for var Axis:= Low(TRealignAxis) to High(TRealignAxis) do
-        if Way.Grow[Axis] > 0 then
-          Include(Way.Axes, Axis);
-      Need.Ways:= [Way];
-    end;
+      Need.Ways:= ContainerWays(Rooms, Room);
     pNeeds.Add(Need);
   end;
 end;

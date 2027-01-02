@@ -37,6 +37,7 @@ It takes the first step that is enough:
 | `free-room` | The control grows into empty room. A right-aligned text grows to the left, a centred one to both sides. |
 | `shift` | Everything behind the control moves away. |
 | `column` | Fields that stand in one column stay in one column, also when only one row needs the room. |
+| `inside` | Since 2.20: a control tied to the right or lower edge that it passes is pulled in. See [below](#controls-tied-to-the-edge-they-pass). |
 | `frame` | The group box, the panel or the panel of a `TDBCtrlGrid` around it grows. |
 | `form` | `ClientWidth` or `ClientHeight` grows, only up to `--max-client-width` / `--max-client-height`. |
 
@@ -80,8 +81,19 @@ Since 2.17. A panel or group box that is lower or narrower than the controls in 
 
 - **A tab page** has the size its page control gives it, so the page control grows (since 2.18). What is docked or anchored on **every** page of it follows, and the room around the page control is made as for a panel. `DesignSize`, the size Delphi stores for a page, gets the pixels too, on every page that has it (since 2.19; before, such a page was refused). Not done, with the reason, when the larger page control can put its tabs in another number of rows (`MultiLine`, tabs at the left or right). In JSON a number of `DesignSize` has `item`: 1 is the width, 2 the height.
 
-Not repaired, with the reason: a control tied to the edge that it passes (a larger container does not show it, it has to be moved), a container whose frame is not known, and everything code
+Since 2.20 `DesignSize` of a form and of a panel gets the pixels too, when the file stores it.
+
+Not repaired, with the reason: a control tied to the left or upper edge that it passes, a container whose frame is not known, and everything code
 sets. On 11 sets of form files of applications, libraries and demos, this step alone repairs few of these findings: most need a larger form, or the control has to be moved.
+
+## Controls tied to the edge they pass
+
+Since 2.20. A control with `akRight` or `akBottom` keeps its distance from that edge, also when the distance is negative. A larger window or panel does not show it: it moves along.
+
+1. **The control is pulled in** (`inside`). Tied to one edge only, it moves until it ends at the edge. Tied to both, it becomes smaller, by at most a quarter of its size; what is docked or anchored in it follows.
+2. **Else the container becomes larger and the control stays where the file says.** All controls of the container count at once. This is the first way when one of them lies wholly outside: then the container is the mistake.
+
+A form grows only with `--max-client-width` or `--max-client-height`, here too.
 
 ## Buttons at the window border
 
@@ -134,7 +146,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `docked` | The control is docked and its parent gives it its size; or it is a docked cell, and what fills the middle of the row is no label. |
 | `tied-by-anchor` | A label has an `AnchorX` or `AnchorY`, and where it stands when the form is loaded is not sure. |
 | `form-too-small` | The form would have to grow and no limit was given, the limit is too small, or the form sets its own largest size. |
-| `not-solved` | No step was enough, or more room does not help: the control is tied to the edge it passes. |
+| `not-solved` | No step was enough, or more room does not help: the control is tied to the left or upper edge, which it passes. |
 | `new-finding` | The repair would cut or cover something else. 
 | `form-file` | The form was read only in part, or it is UTF-16, which Delphi cannot load. |
 
