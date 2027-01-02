@@ -35,6 +35,7 @@ type
     [TestCase('PushesAnchors', 'HitPush|shift|EdPush.Left HitPush.Width LiveCentre.AnchorX LiveCentre.Left LiveRight.AnchorX LiveRight.Left StoredMid.AnchorX StoredMid.Left', '|')]
     [TestCase('Docked', 'HitDock|free-room|HitDock.AnchorX HitDock.Width', '|')]
     [TestCase('Down', 'HitDown|free-room|HitDown.AnchorY HitDown.Height', '|')]
+    [TestCase('FilledByAnEdit', 'HitFull|free-room shift frame|EdFull.Left EdFull.Width HitFull.AnchorX HitFull.Width P9.Width', '|')]
     procedure Anchors(const pControl, pMoves, pChanged: string);
     /// <summary>A column of a table grows by the same amount in every row, and nothing else of the table changes.</summary>
     /// <param name="pControl">The control with the finding.</param>
@@ -53,7 +54,6 @@ type
     [TestCase('OldPoint', 'HitOld|tied-by-anchor|the text is not set to that side', '|')]
     [TestCase('WrapsAndGrows', 'HitWrap|tied-by-anchor|where WrapAuto stands when the form is loaded is not sure', '|')]
     [TestCase('Repository', 'HitRepo|tied-by-anchor|the alignment can come from LabelItem', '|')]
-    [TestCase('FilledByAnEdit', 'HitFull|docked|EdFull fills the rest of P9', '|')]
     [TestCase('RowWithOtherEdges', 'HitOB|across-the-line|Heading in the row RowSpan has other edges than the column', '|')]
     [TestCase('CutsTheMiddle', 'HitTB|new-finding|the change would make a new finding', '|')]
     [TestCase('CodeMakesItSmaller', 'HitSmall|code-sets-place|it sets width of SideSmall', '|')]
@@ -188,7 +188,9 @@ begin
   Assert.AreEqual('||' + pMoves, FindingOf(FPlan, pControl));
   var Names: TArray<string>:= [pControl];
   if pControl = 'HitPush' then
-    Names:= Names + ['EdPush', 'LiveRight', 'LiveCentre', 'StoredMid'];
+    Names:= Names + ['EdPush', 'LiveRight', 'LiveCentre', 'StoredMid']
+  else if pControl = 'HitFull' then
+    Names:= Names + ['EdFull', 'P9'];
   Assert.AreEqual(pChanged, ChangedOf(FPlan, Names));
   if pControl = 'HitPush' then
     for var Item in ['LiveRight', 'LiveCentre', 'StoredMid'] do

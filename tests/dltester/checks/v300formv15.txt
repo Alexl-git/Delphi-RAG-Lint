@@ -22,6 +22,10 @@ TDLTV300FormPageTest.TooManyFiles
 	.OneFont
 	.Quote
 	.SizeAlone
+	.StandsIn
+	.StandsInForNothing
+	.StandsInHalf
+	.StandsInQuote
 	.ZeroSize
 TDLTV300FormWindowTest.Cancels
 TDLTV300FormWindowTest.ChangedFormStopsTheRepair

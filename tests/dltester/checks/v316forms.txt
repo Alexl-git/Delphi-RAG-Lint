@@ -40,39 +40,60 @@ TDLTV316ContainerTest.TakesTheRoomIsRefused
 	.MulDiv
 	.OwnFont
 	.With
+TDLTV316RealignRoomTest.FormGrowsToWhatWasDrawn
 TDLTV316RealignRoomTest.FormGrowsUpToTheLimit
 @TDLTV316RealignRoomTest.Grows
+	.AndBecomesSmallerByThatPart
 	.BehindALabelWithoutHeight
 	.BothNumbersOfIt
 	.CodeSetsTheOtherAxis
+	.CustomAlignOnAPage
+	.DockedIntoFreeRoom
+	.DockedText
 	.FillGivesHeight
 	.FillMoves
 	.FillOfTheOtherPage
+	.FillWithAFillInIt
 	.FromBelow
+	.MoreThanAQuarter
 	.NextOneMoves
 	.NextToThePageControl
+	.NoRoomInside
 	.OneMoreUnderIt
 	.PageOfAPageControl
 	.PageWithDesignSize
 	.PanelOnAPage
+	.PanelWithDesignSize
 	.Splitted
 	.Stack
+	.TextInADockedPanel
 	.ThatOfTheOtherPage
 	.TheDesignSizeToo
+	.TheFillGives
+	.TheFillGivesAPart
 	.TheOneAroundToo
+	.TheParentGrowsForTheRest
+	.TiedInsideFollows
+	.TiedIsTheMoveInside
 	.TiedOnTheOtherPage
+	.TiedToBothEdges
+	.TiedToTheBottom
+	.TiedToTheRight
 	.TwoInOne
+	.WhatIsInItFollows
 	.Wider
 @TDLTV316RealignRoomTest.Refuses
+	.ALabelWithTheSizeOfItsTextFills
 	.CodeSetsThisAxis
+	.CustomAlignWithItsEvent
 	.FillTooSmall
 	.FillWouldCut
 	.Form
+	.FormTooSmallForAll
 	.Left
 	.PageControlFillsTheForm
 	.PageWithRowsOfTabs
 	.PlacesOfAnOtherStack
-	.Tied
 TDLTV316RealignRoomTest.SilentForms
 TDLTV316RealignRoomTest.WrittenFormsShowTheControls
 @TDLTV316StacksTest.Messages

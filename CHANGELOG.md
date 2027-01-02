@@ -73,6 +73,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `FLOAT(25)` to `FLOAT(53)` (a DOUBLE PRECISION in Firebird 4).
 - `repo update-orm` counts tables without a unit apart from what it skipped: `2 skipped, 46 without a file`; with `--json` `summary.missing_files`.
 
+## v2.20.0 -- unreleased
+
+### RAD Studio
+- **New menu item Field Repository > Suggest Formats and Alignment by Domain...** runs `repo suggest-by-domain`: give the tables, check the values you want, apply.
+- The Form Check page of the DL Console has two new fields: the Delphi version that loads the forms (`--target-compiler`, also for the repair) and fonts that stand in for missing ones (`--font-as`).
+
+### Forms
+- **`form-realign` repairs controls tied to the right or lower edge that they pass.** The control is pulled in (new step `inside`): it moves, or becomes smaller by at most a quarter when it is tied to both edges. When that does not fit, the container grows and the control stays where the file says. Before, each was refused.
+- `form-realign`: a cut text in a label or panel docked to an edge takes the room from the control that fills the rest, and a control with `alCustom` counts as free when its parent has no `OnAlignPosition`.
+- `form-realign`: `DesignSize` of a form or panel goes along when its size changes.
+
 ## v2.19.0 -- 2027-01-01
 
 ### Repairs: a file is never changed without a backup

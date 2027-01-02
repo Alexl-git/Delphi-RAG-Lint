@@ -55,6 +55,13 @@ function FieldRepoEventGenArgs(const pDfm, pView: string; pApply: Boolean): stri
 /// <remarks>Pure.</remarks>
 function FieldRepoFieldEventArgs(const pDfm, pDataset: string): string;
 
+/// <summary>The arguments of repo suggest-by-name and repo suggest-by-domain for the tables the user typed.</summary>
+/// <param name="pDomain">True = suggest-by-domain.</param>
+/// <param name="pTables">As typed, with commas; '' = every table.</param>
+/// <returns>'--table "A,B"', with every value that is only shown too; '' as tables gives the offered values only.</returns>
+/// <remarks>Pure.</remarks>
+function FieldRepoSuggestArgs(pDomain: Boolean; const pTables: string): string;
+
 /// <summary>What the menu does with the outcome of the in-process apply of a write-dfm plan.</summary>
 /// <param name="pOutcome">faoApplied, faoFailed or faoFallback (DragLint.Plugin.FormApply).</param>
 /// <param name="pTitle">The dialog title of the run ('drag-lint: ...').</param>
@@ -222,6 +229,8 @@ const
   SETUP_LIKE_CMD_ID = 'field-repository-17-setup-like'; { 2.14 LIKETHAT314 }
   SUGGEST_CMD_ID = 'field-repository-18-suggest-by-name'; { 2.14 SUGGEST315 }
   SUB_SUGGEST = 'suggest-by-name';
+  SUGGEST_DOMAIN_CMD_ID = 'field-repository-22-suggest-by-domain'; { 2.20 }
+  SUB_SUGGEST_DOMAIN = 'suggest-by-domain';
   PREVIEW_CHANGE_CMD_ID = 'field-repository-19-preview-change'; { 2.14 PREVIEW315 }
   FIELD_EVENTS_CMD_ID = 'field-repository-20-field-events'; { 2.16 FIELDREPO316 }
   UNDO_FIELD_EVENTS_CMD_ID = 'field-repository-21-undo-field-events';
@@ -320,6 +329,13 @@ function FieldRepoFieldEventArgs(const pDfm, pDataset: string): string;
 begin
   Result:= '--from-repository --to "' + pDfm + '"';
   if pDataset <> '' then Result:= Result + ' --dataset "' + pDataset + '"';
+end;
+
+function FieldRepoSuggestArgs(pDomain: Boolean; const pTables: string): string;
+begin
+  var Tables: string:= pTables.Replace(' ', '').Replace('"', '');
+  if Tables = '' then Exit(if pDomain then '' else '--offers-only'); { suggest-by-domain prints the offers only anyway }
+  Result:= '--table "' + Tables + '"' + (if pDomain then ' --all' else '');
 end;
 
 function InProcessApplyVerdict(pOutcome: TFaOutcome; const pTitle, pMessage: string; out pText: string): Boolean;
@@ -1399,35 +1415,52 @@ begin
     slaUndo: UndoLastRun(Form, SUB_SETUP_LIKE);
   end;
 end;
-{ ---- 2.14 SUGGEST315: repo suggest-by-name ---- }
+{ ---- 2.14 SUGGEST315: repo suggest-by-name; 2.20: repo suggest-by-domain ---- }
 
-{ Captions and widths other tables have for a column of the same name; nothing is checked until the user checks it. The empty
-  form file is no form: ApplySelection then has nothing to reload. }
-procedure InvokeSuggestByName(Sender: TObject);
+{ Values for fields that have none; nothing is checked until the user checks it. The empty form file is no form: ApplySelection
+  then has nothing to reload. }
+procedure Suggest(pDomain: Boolean; const pWhat, pPrompt: string);
 var
   Form: TFormContext;
-  Tables, Args: string;
+  Sub, Tables, Args: string;
 begin
   Form:= Default(TFormContext);
-  Form.Title:= 'drag-lint: Suggest Captions and Widths';
+  Form.Title:= 'drag-lint: ' + pWhat;
   if not ResolveContext(Form.Exe, Form.Project) then Exit;
   Tables:= '';
-  if not IdeInputQuery('Suggest captions and widths', 'Tables to fill, with commas (empty = all; only what other tables agree on):', Tables) then Exit;
-  Tables:= Tables.Replace(' ', '').Replace('"', '');
-  Args:= if Tables = '' then '--offers-only' else '--table "' + Tables + '"';
-  RunFormStep(Form, SUB_SUGGEST, Args + ' ' + JSON_FLAG,
+  if not IdeInputQuery(pWhat, pPrompt, Tables) then Exit;
+  Sub:= if pDomain then SUB_SUGGEST_DOMAIN else SUB_SUGGEST;
+  Args:= FieldRepoSuggestArgs(pDomain, Tables);
+  RunFormStep(Form, Sub, Args + ' ' + JSON_FLAG,
     procedure(const pOutput: string)
     var
       Plan: TFsPlan;
     begin
-      if PlanOf(Form, pOutput, Plan) and Confirmed(Form, Plan) then ApplySelection(Form, SUB_SUGGEST, Args, Plan);
+      if PlanOf(Form, pOutput, Plan) and Confirmed(Form, Plan) then ApplySelection(Form, Sub, Args, Plan);
     end);
+end;
+
+{ Captions and widths other tables have for a column of the same name. }
+procedure InvokeSuggestByName(Sender: TObject);
+begin
+  Suggest(False, 'Suggest Captions and Widths', 'Tables to fill, with commas (empty = all; only what other tables agree on):');
+end;
+
+{ Formats and alignment the other fields of the same database domain have. }
+procedure InvokeSuggestByDomain(Sender: TObject);
+begin
+  Suggest(True, 'Suggest Formats and Alignment', 'Tables to fill, with commas (empty = all; only what the domain agrees on):');
 end;
 {$ELSE}
 
 procedure InvokeSuggestByName(Sender: TObject);
 begin
   Cmd152NotYetAvailable(SUGGEST_CMD_ID);
+end;
+
+procedure InvokeSuggestByDomain(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(SUGGEST_DOMAIN_CMD_ID);
 end;
 
 procedure InvokeGenCalc(Sender: TObject);
@@ -1569,6 +1602,7 @@ begin
   RegisterRow('field-repository-19-preview-change', 'Preview a Change of a Field...', True, InvokePreviewChange);  { 2.14; same literal rule }
   RegisterRow('field-repository-20-field-events', 'Write Field Events into Dataset...', True, InvokeFieldEvents);  { 2.16; same literal rule }
   RegisterRow('field-repository-21-undo-field-events', 'Undo Field Events of This Form', True, InvokeUndoFieldEvents);  { 2.16; same literal rule }
+  RegisterRow('field-repository-22-suggest-by-domain', 'Suggest Formats and Alignment by Domain...', True, InvokeSuggestByDomain);  { 2.20; same literal rule }
 end;
 
 initialization

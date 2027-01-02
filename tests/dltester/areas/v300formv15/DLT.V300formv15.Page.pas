@@ -17,6 +17,10 @@ type
     /// <summary>Fields that do not fit together are refused with a sentence.</summary>
     [Test]
     [TestCase('Nothing', '||||', '|')]
+    [TestCase('StandsIn', '|||Fira Code=Consolas; Lato=Arial|', '|')]
+    [TestCase('StandsInForNothing', '|||Lato|Missing=Installed', '|')]
+    [TestCase('StandsInHalf', '|||Fira Code=Consolas;Lato=|Missing=Installed', '|')]
+    [TestCase('StandsInQuote', '|||La"to=Arial|Missing=Installed', '|')]
     [TestCase('Font', 'Tahoma|Segoe UI|8=9||', '|')]
     [TestCase('OneFont', 'Tahoma||||name both fonts', '|')]
     [TestCase('SizeAlone', '||8=9||name both fonts too', '|')]
@@ -24,7 +28,7 @@ type
     [TestCase('ZeroSize', 'Tahoma|Arial|0=9||old=new', '|')]
     [TestCase('Quote', 'Tah"oma|Arial|||quote', '|')]
     [TestCase('Colon', 'Tahoma:8|Arial|||colon', '|')]
-    procedure WhatIfFields(const pFrom, pTo, pSizes, pUnused, pSays: string);
+    procedure WhatIfFields(const pFrom, pTo, pSizes, pFontAs, pSays: string);
     /// <summary>The command lines; only the last one writes, and it names each file.</summary>
     [Test] procedure Commands;
     /// <summary>More files than a command line takes give no command.</summary>
@@ -73,12 +77,13 @@ uses
 const
   NARROW = 736; { the page in a window of the least width the console allows, at 96 dpi }
 
-procedure TDLTV300FormPageTest.WhatIfFields(const pFrom, pTo, pSizes, pUnused, pSays: string);
+procedure TDLTV300FormPageTest.WhatIfFields(const pFrom, pTo, pSizes, pFontAs, pSays: string);
 begin
   var Change:= Default(TDLFormWhatIf);
   Change.FontFrom:= pFrom;
   Change.FontTo:= pTo;
   Change.Sizes:= pSizes;
+  Change.FontAs:= pFontAs;
   if pSays = '' then
     Assert.AreEqual('', Change.Problem)
   else
@@ -95,6 +100,12 @@ begin
   Change.Scale:= 150;
   Change.Growth:= 30;
   Assert.AreEqual('form-check --db a.sqlite --font-change "Tahoma:8=Segoe UI:9" --scale 150 --text-growth 30 --pages t --json', FormCheckArgs('a.sqlite', Change, 't'));
+  Change:= Default(TDLFormWhatIf);
+  Change.Compiler:= '5';
+  Change.FontAs:= 'Fira Code=Consolas;Lato=Arial';
+  Assert.AreEqual('form-check --db a.sqlite --target-compiler 5 --font-as "Fira Code=Consolas;Lato=Arial" --pages t --json', FormCheckArgs('a.sqlite', Change, 't'));
+  Assert.AreEqual('form-realign --db a.sqlite --form uA.dfm --target-compiler 5 --html --output p.html --json', RepairPreviewArgs('a.sqlite', 'uA.dfm', 'p.html', '5'));
+  Assert.AreEqual('form-realign --db a.sqlite --form uA.dfm --target-compiler 5 --apply --json', RepairApplyArgs('a.sqlite', ['uA.dfm'], '5'));
   Assert.AreEqual('form-realign --db a.sqlite --html --output p.html --json', RepairPreviewArgs('a.sqlite', '', 'p.html'));
   Assert.AreEqual('form-realign --db a.sqlite --form uA.dfm --html --output p.html --json', RepairPreviewArgs('a.sqlite', 'uA.dfm', 'p.html'));
   Assert.AreEqual('form-realign --db a.sqlite --form "C:\a b\uA.dfm;C:\a b\uB.dfm" --apply --json', RepairApplyArgs('a.sqlite', ['C:\a b\uA.dfm', 'C:\a b\uB.dfm']));
@@ -161,7 +172,7 @@ begin
     for var J:= I + 1 to pPanel.ControlCount - 1 do
       Assert.IsFalse(Control.BoundsRect.IntersectsWith(pPanel.Controls[J].BoundsRect), Control.Name + ' lies on ' + pPanel.Controls[J].Name);
   end;
-  Assert.AreEqual(10, Texts, 'control: labels and buttons looked at');
+  Assert.AreEqual(12, Texts, 'control: labels and buttons looked at');
 end;
 
 { A window of the least width with the page on it, for as long as pDo runs. }

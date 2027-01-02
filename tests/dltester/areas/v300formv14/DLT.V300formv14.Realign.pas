@@ -55,7 +55,7 @@ type
     [TestCase('ParentKind', 'HitSheet|parent-kind|TTabSheet', '|')]
     [TestCase('AcrossTheLine', 'HitAcross|across-the-line|EdBelow lies across the line', '|')]
     [TestCase('FormTooSmall', 'HitGrow|form-too-small|no limit for its size was given', '|')]
-    [TestCase('Docked', 'HitDocked|docked|Align = alLeft', '|')]
+    [TestCase('Docked', 'HitDocked|docked|Align = alCustom', '|')]
     [TestCase('TiedByAnchor', 'HitTied|tied-by-anchor|AnchorX', '|')]
     [TestCase('NotSolved', 'HitStart|not-solved|it starts on the other control', '|')]
     [TestCase('NewFinding', 'HitNew|new-finding|BtnTied and BtnStays would overlap more than before', '|')]

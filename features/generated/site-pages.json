@@ -628,8 +628,8 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "023e6ff0a1881e0fba3e1062cea598d6263d3262a3f9e477d86944cee87791be",
-    "version": "2.16.0"
+    "hash": "d0dab626cabd36828f446b3c9eeeab03dc2fb5242ad0c63880dae0aa8174cc52",
+    "version": "2.18.0"
   },
   "features/form-colours.md": {
     "hash": "a196bcd8defc0a77af3a1100b8a739dc170fc30a0a03f934e2aef7a7a94372b7",
@@ -640,8 +640,8 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "ba1c87b07384c62ab1b0bd385cb357a4f065baae4ec6e7194d36e4e56a2ab89f",
-    "version": "2.18.0"
+    "hash": "d1f1dbffa49f68099b41a786bc914dfb603093a89e8ac3b6a161b9a0654b6df4",
+    "version": "2.19.0"
   },
   "features/form-remove-container.md": {
     "hash": "96ca673e73e544c9efa963b01da3a01cbd50f36e924a21aa63890300238a6efa",
@@ -1308,7 +1308,7 @@
     "version": "2.18.0"
   },
   "features/repo-suggest-by-domain.md": {
-    "hash": "912a7c4dd62e891aa6a6f053f83d9f5a394178da81777346a205d82b59ceace3",
+    "hash": "df2fe166a084de4accdbd4a3625e8ed513a591a5a9d2b847eb8650972ddba208",
     "version": "2.18.0"
   },
   "features/repo-suggest-by-name.md": {
