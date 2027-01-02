@@ -1,0 +1,26 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV320DdlTest.AlterTableWithSeveralClauses
+TDLV320DdlTest.OtherClausesAreListed
+TDLV320DdlTest.RecreateTable
+@TDLV320DdlTest.Types
+	.blob head
+	.blob head 0
+	.blob own type
+	.blob segment
+	.blob text
+	.float
+	.float 24
+	.float 25
+	.float 53
+	.long float
+	.national char varying
+	.nchar
+	.nchar varying
+TDLV320HandTypes.ControlColumnChanged
+TDLV320HandTypes.ControlTypeThatCannotWork
+TDLV320HandTypes.DictionaryTypeStays
+TDLV320HandTypes.MissingFilesAreCounted
+@TDLV320HandTypes.UnitsWork
+	.current
+	.legacy

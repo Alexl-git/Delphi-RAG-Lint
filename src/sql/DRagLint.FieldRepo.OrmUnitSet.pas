@@ -21,6 +21,8 @@ uses
 const
   /// <summary>Start of a line of the run's messages that names hand-written code to change; no skipped or refused unit.</summary>
   ORM_HAND_CODE_PREFIX = 'hand code ';
+  /// <summary>How a line ends that names a unit of the repository's tables with no file (2.20: counted apart from what is skipped).</summary>
+  ORM_NO_FILE = ': file does not exist';
   /// <summary>End of such a line when the code may be right as it is: the member is still there, with another type.</summary>
   ORM_HAND_CODE_CHECK = ': check the use';
   /// <summary>Start of a line of the run's messages about a column whose property is new, gone or of another type; no skipped unit.</summary>

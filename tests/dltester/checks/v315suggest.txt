@@ -32,6 +32,7 @@ TDLV315SuggestRuleTest.R9_Decided
 TDLV315SuggestRuleTest.S1_All
 TDLV315SuggestRuleTest.S2_Refused
 TDLV318DomainCommandTest.A1_Select
+TDLV318DomainCommandTest.A2_IgnoredFlag
 TDLV318DomainCommandTest.P1_Plan
 TDLV318DomainCommandTest.P2_OfferedOnly
 TDLV318DomainCommandTest.U1_Undo

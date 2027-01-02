@@ -55,6 +55,24 @@ type
     class function Make(AKind: TFlowKind; AConfidence: TFlowConfidence): TFlowLink; static;
   end;
 
+  /// <summary>What starts a handler without a call in the project: an event of a component, or a message of Windows.</summary>
+  TFlowOrigin = record
+    /// <summary>fkTimer for an OnTimer event, fkMessage for a message method, else fkEvent.</summary>
+    Kind: TFlowKind;
+    /// <summary>`TfrmMain.tmrAuto.OnTimer`, or the message as the method declares it.</summary>
+    Name: string;
+    /// <summary>Symbol id of the handler.</summary>
+    HandlerId: Int64;
+    /// <summary>Form file or unit that assigns the handler; '' when the index has no rows for the form file.</summary>
+    Path: string;
+    /// <summary>Line there; 0 = not known.</summary>
+    Line: Integer;
+    /// <summary>Interval of a timer of a form file in milliseconds; -1 = no such timer.</summary>
+    DelayMs: Int64;
+    /// <summary>One short remark; '' when there is nothing to add.</summary>
+    Note: string;
+  end;
+
   /// <summary>What a routine starts outside the project; it has no link of its own.</summary>
   TFlowOutside = record
     /// <summary>Called names the project does not declare, as written, each once.</summary>

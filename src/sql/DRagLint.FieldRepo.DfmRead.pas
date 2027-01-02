@@ -227,6 +227,17 @@ type
 /// </remarks>
 function LoadDfmForm(const pFile: string): TDfmrForm;
 
+/// <summary>2.20: from now on LoadDfmForm reads a dataset as if its form stated this table (UpdateTableName). For a dataset whose
+/// form names none, when the user names the table. The file itself is not touched.</summary>
+/// <param name="pFile">The DFM file, as it is given to LoadDfmForm; the case of letters does not count.</param>
+/// <param name="pDataset">Name of the dataset component.</param>
+/// <param name="pTable">The table.</param>
+/// <remarks>Holds for the whole process until ForgetDfmTables. Not thread-safe: call it before the forms are read.</remarks>
+procedure StateDfmTable(const pFile, pDataset, pTable: string);
+
+/// <summary>Ends what StateDfmTable stated; every form is read as it is again.</summary>
+procedure ForgetDfmTables;
+
 /// <summary>Root object name of a DFM without reading all of it ('' when there is none).</summary>
 /// <param name="pFile">Path of an existing DFM.</param>
 /// <returns>The root object name.</returns>
@@ -877,6 +888,40 @@ begin
       AddPair(pForm.Charsets, pRows.Objects[pObject].Name, Trim(Trim(VLine).Substring(Length('CharacterSet='))));
 end;
 
+type
+  { A table the user named for a dataset. }
+  TStatedTable = record
+    FileName, Dataset, TableName: string;
+  end;
+
+var
+  GStatedTables: TArray<TStatedTable>;
+
+procedure StateDfmTable(const pFile, pDataset, pTable: string);
+var
+  VStated: TStatedTable;
+begin
+  VStated.FileName := pFile;
+  VStated.Dataset := pDataset;
+  VStated.TableName := pTable;
+  GStatedTables := GStatedTables + [VStated];
+end;
+
+procedure ForgetDfmTables;
+begin
+  GStatedTables := nil;
+end;
+
+{ Gives a dataset the table that was stated for it. }
+procedure TakeStatedTable(const pFile: string; var pDataset: TDfmrDataset);
+var
+  VStated: TStatedTable;
+begin
+  for VStated in GStatedTables do
+    if SameText(VStated.FileName, pFile) and SameText(VStated.Dataset, pDataset.Name) then
+      pDataset.UpdateTableName := VStated.TableName;
+end;
+
 function LoadDfmForm(const pFile: string): TDfmrForm;
 var
   VRows: TDfmRows;
@@ -894,6 +939,7 @@ begin
     Result.Components := Result.Components + [VRows.Objects[VI].Name];
     AddCharset(VRows, VI, Result);
     VDataset := ReadDataset(VRows, VI, VIsDataset);
+    TakeStatedTable(pFile, VDataset);
     if VIsDataset then
       Result.Datasets := Result.Datasets + [VDataset]
     else if EndsText(DATA_SOURCE_CLASS, VRows.Objects[VI].ClassName) then

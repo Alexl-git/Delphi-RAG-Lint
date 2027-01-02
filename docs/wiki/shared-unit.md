@@ -11,7 +11,7 @@ drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--js
 ```
 
 `--in` is the unit file. `--add-project <name>` adds a project name to the
-marker; it is repeatable (since 1.67): every name given is added, in order, and a
+marker; the path of a `.dproj`, `.dpr` or `.dpk` (`./App.dproj`) is taken as the name of that project (2.20). It is repeatable (since 1.67): every name given is added, in order, and a
 name the marker already holds is skipped. Per the usage banner, this is a dry run without `--apply`:
 "read/extend the dl:shared marker; dry-run without --apply".
 

@@ -172,6 +172,7 @@ uses
   DRagLint.FieldRepo.OrmLegacyForm,
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmPlanJson,
+  DRagLint.FieldRepo.OrmUnitSet,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmRun;
 
@@ -773,7 +774,7 @@ var
   begin
     if not TFile.Exists(pFile) then
     begin
-      pSkipped.Add(pFile + ': file does not exist');
+      pSkipped.Add(pFile + ORM_NO_FILE);
       Exit;
     end;
     VOld := ReadSourceFileText(pFile);

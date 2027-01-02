@@ -312,7 +312,8 @@ const
     (Name: T_FLOW; Verb: 'flow';
      Help: 'USE FOR "what can run after routine X", also when no direct call leads there: calls, PostMessage / SendMessage / Perform to message '
        + 'methods, timers to their OnTimer handler, event properties, painting (Invalidate to OnPaint), Application.OnMessage, form, thread and dataset events. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
-       + 'the condition around it and the timer delay; a target only known at run time is listed as unknown. With to: the shortest way there. '
+       + 'the condition around it and the timer delay; a target only known at run time is listed as unknown. With from and to: the shortest way there. '
+       + 'With to alone: USE FOR "what starts routine X" -- the chain backward, to the click, timer or message that begins it. '
        + 'Returns the JSON of drag-lint flow --json (schema flow/1).'),
     (Name: T_REPAIR_ORDER; Verb: 'metrics --repair-order';
      Help: 'USE FOR "there are many lint findings, where do I start". READ-ONLY. Orders the units and routines that have findings by '
@@ -376,8 +377,8 @@ const
     (Tool: T_REPAIR_ORDER; Name: 'in'; Switch: '--in'; Kind: akText; Help: 'Only the files under this path (optional)'),
     (Tool: T_REPAIR_ORDER; Name: 'since'; Switch: '--since'; Kind: akText; Help: 'Read the history from this day (YYYY-MM-DD) or after this revision (optional)'),
     (Tool: T_REPAIR_ORDER; Name: 'coverage_db'; Switch: '--coverage-db'; Kind: akText; Help: 'The index of the test project (optional)'),
-    (Tool: T_FLOW; Name: 'from'; Switch: '--from'; Kind: akText; Required: True; Help: 'The routine to start at (e.g. Unit.TClass.Method)'),
-    (Tool: T_FLOW; Name: 'to'; Switch: '--to'; Kind: akText; Help: 'Only the shortest way to this routine (optional)'),
+    (Tool: T_FLOW; Name: 'from'; Switch: '--from'; Kind: akText; Help: 'The routine to start at (e.g. Unit.TClass.Method), or a component or event (TfrmMain.Timer1). Give from, to, or both'),
+    (Tool: T_FLOW; Name: 'to'; Switch: '--to'; Kind: akText; Help: 'With from: only the shortest way to this routine. Alone: what starts this routine'),
     (Tool: T_FLOW; Name: 'depth'; Switch: '--depth'; Kind: akLine; Help: 'Steps to follow (optional, default 6; with to 20)'),
     (Tool: T_FLOW; Name: 'only_project'; Switch: '--only-project'; Kind: akFlag; Help: 'Leave out library calls and messages without a handler (optional)'),
     (Tool: T_FLOW; Name: 'min_confidence'; Switch: '--min-confidence'; Kind: akText; Choices: 'high,medium,low'; Help: 'Lowest confidence to list; medium leaves out the candidates (optional, default low)'),

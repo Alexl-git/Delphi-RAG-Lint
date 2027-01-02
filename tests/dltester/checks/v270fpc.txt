@@ -44,7 +44,6 @@ TDLV270RuleFaultsTest.FatalInAGroupStaysFatal
 @TDLV270RuleFaultsTest.FatalStaysFatal
 	.broken database
 	.cancel
-	.memory
 	.settings
 @TDLV270RuleFaultsTest.LintAllLosesOnlyThatRule
 	.checker

@@ -15,6 +15,13 @@ or more units are stale (otherwise it recompiles just the stale ones).
 This action runs the verb with `--full` set, forcing a full recompile
 every time. `--json` selects JSON output.
 
+## When it is stopped or the compile fails
+The old findings stay in the index until the new ones are complete, and then
+all of them are replaced at once (2.20). A run that is stopped or breaks in the
+middle changes nothing. When the compile fails, its messages are stored, units
+without a new message keep their old ones, and every unit stays stale, so the
+next run tries again.
+
 ## Reaching it in the IDE
 drag-lint > Full Compile Sweep
 

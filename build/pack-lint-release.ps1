@@ -38,6 +38,9 @@
   again on the packed file, and a mismatch refuses the pack. With -SkipBuild this is a releasable
   archive as far as the Win64 engine goes.
 
+  -EngineExe32 <file> -EngineSha25632 <hash> do the same for the Win32 engine of the win32 archive. Without them the pack
+  takes the one it builds itself, and two builds of one source do not have the same hash (2.19.0 had two).
+
   -BinRoot <checkout> reads the other build outputs (Win32 engine, ConvRulesEditor, drag-lint-switch,
   dl-field-repo*) from another checkout of identical sources. Default: this repo.
   -OutDir <folder> replaces C:\TEMP\rel-<Version>.
@@ -78,6 +81,8 @@ param([Parameter(Mandatory=$true)][string]$Version,
       [switch]$NoProfileInstall,
       [string]$EngineExe = "",
       [string]$EngineSha256 = "",
+      [string]$EngineExe32 = "",
+      [string]$EngineSha25632 = "",
       [string]$BinRoot = "",
       [string]$OutDir = "",
       [string]$VcRedistX64 = "",
@@ -90,10 +95,10 @@ $dproj = Join-Path $repo "src\cli\drag-lint.dproj"
 
 if ($BinRoot -eq "") { $BinRoot = $repo }
 
-function Assert-EngineHash([string]$File) {
+function Assert-EngineHash([string]$File, [string]$Sha = $EngineSha256) {
   $h = (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash
-  if ($h -ne $EngineSha256) {
-    Write-Host "PACK REFUSED: $File has SHA256 $h, expected $EngineSha256" -ForegroundColor Red
+  if ($h -ne $Sha) {
+    Write-Host "PACK REFUSED: $File has SHA256 $h, expected $Sha" -ForegroundColor Red
     exit 1
   }
 }
@@ -104,6 +109,14 @@ if (($EngineExe -eq "") -ne ($EngineSha256 -eq "")) {
 if ($EngineExe -ne "") {
   if (-not (Test-Path -LiteralPath $EngineExe -PathType Leaf)) { Write-Host "PACK REFUSED: engine not found: $EngineExe" -ForegroundColor Red; exit 1 }
   Assert-EngineHash $EngineExe
+}
+if (($EngineExe32 -eq "") -ne ($EngineSha25632 -eq "")) {
+  Write-Host "PACK REFUSED: -EngineExe32 and -EngineSha25632 go together" -ForegroundColor Red
+  exit 1
+}
+if ($EngineExe32 -ne "") {
+  if (-not (Test-Path -LiteralPath $EngineExe32 -PathType Leaf)) { Write-Host "PACK REFUSED: engine not found: $EngineExe32" -ForegroundColor Red; exit 1 }
+  Assert-EngineHash $EngineExe32 $EngineSha25632
 }
 
 # WWW is a separate local repo since 2026-11-20 (not tracked here): check its one input first.
@@ -336,6 +349,9 @@ foreach ($plat in 'win64','win32') {
   if (($plat -eq 'win64') -and ($EngineExe -ne "")) {
     Copy-Item -LiteralPath $EngineExe -Destination (Join-Path $stg "drag-lint.exe")
     Assert-EngineHash (Join-Path $stg "drag-lint.exe")
+  } elseif (($plat -eq 'win32') -and ($EngineExe32 -ne "")) {
+    Copy-Item -LiteralPath $EngineExe32 -Destination (Join-Path $stg "drag-lint.exe")
+    Assert-EngineHash (Join-Path $stg "drag-lint.exe") $EngineSha25632
   } else {
     Copy-Item (Join-Path $BinRoot $exe) $stg
   }

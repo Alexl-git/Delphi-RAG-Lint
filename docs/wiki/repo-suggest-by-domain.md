@@ -44,6 +44,13 @@ on; nothing stays linked to the domain. `DL_FIELD_PROVENANCE` stores the source 
 `--undo` write a text backup beside the repository first. `--undo` takes back the runs of this command only, and a value changed
 since then stays. Writing needs repository schema 10.
 
+## In RAD Studio
+
+Since 2.20: choose **drag-lint > Field Repository > Suggest Formats and Alignment by Domain...** and give the tables to fill. An
+empty answer means every table; then only the offered values are listed. With tables the values that are only shown are listed too.
+No box is checked at the start, and **Check all** takes the offered values only. **Apply** writes the checked values. To take them
+back, use the command above.
+
 Exit code 0: done, a dry run included. 1: the repository is missing or too old, or there is no run to take back. 2: a wrong command
 line or selection.
 

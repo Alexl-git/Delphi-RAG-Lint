@@ -173,6 +173,7 @@ uses
   DRagLint.FieldRepo.DbProviderFb,
   DRagLint.FieldRepo.FbImport,
   DRagLint.FieldRepo.OrmPlanJson,
+  DRagLint.FieldRepo.OrmUnitSet,
   DRagLint.FieldRepo.Reconcile,
   DRagLint.FieldRepo.ReconcileRun,
   DRagLint.FieldRepo.SchemaSeed;
@@ -184,8 +185,8 @@ const
   MAX_TEXT_VALUE = 160;
   { lines of an update-orm plan that say a unit was not compared }
   ORM_NOT_COMPARED: array[0..1] of string = ('no field row', 'left unchanged');
-  { and the end of the line for a file that is not there; most tables of a repository have no unit }
-  ORM_NO_FILE = ': file does not exist';
+
+
   INTERFACE_PREFIX = 'i';
   CLASS_PREFIX = 'u';
 

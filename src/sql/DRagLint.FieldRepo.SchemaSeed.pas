@@ -1139,7 +1139,8 @@ begin
   { 2.12: a type chosen by hand is no value of the schema: it stays while the column keeps its type }
   var HandType: string := if pEnumVar then '' else VarToStr(pOld[COL_VAR_TYPE]);
   if VarIsNull(pOld[COL_FIELD_TYPE]) or
-    not FbIsHandVarType(HandType, VarToStr(pOld[COL_FIELD_TYPE]).ToInteger, VarToStrDef(pOld[COL_FIELD_SUBTYPE], '0').ToInteger) then
+    not FbIsHandVarType(HandType, VarToStr(pOld[COL_FIELD_TYPE]).ToInteger, VarToStrDef(pOld[COL_FIELD_SUBTYPE], FB_SUBTYPE_UNKNOWN.ToString).ToInteger,
+    VarToStrDef(pOld[COL_FIELD_LENGTH], '0').ToInteger, VarToStr(pOld[COL_AS_TYPE])) then
     HandType := '';
   var KeepsType: Boolean := (HandType <> '') and (pOld[COL_FIELD_TYPE] = pIn.FbType) and
     (VarToStrDef(pOld[COL_FIELD_SUBTYPE], '0').ToInteger = pIn.FbSub);
@@ -1158,7 +1159,11 @@ begin
     Result[COL_VAR_TYPE] := HandType
   else if TryFbFieldVarType(pIn.FbType, pIn.FbSub, pIn.FbLen, VarType) then
     Result[COL_VAR_TYPE] := VarType;
-  if (HandType <> '') and not KeepsType then
+  { 2.20: a project type is seen in the unit, a type of the dictionary could also be a mistake: say that it stays }
+  if KeepsType and FbIsDictionaryVarType(HandType) and TryFbFieldVarType(pIn.FbType, pIn.FbSub, pIn.FbLen, VarType) then
+    FWarnings.Add(Format('%s.%s: VAR_TYPE %s was set by hand and stays; the column itself gives %s (clear VAR_TYPE to get that)',
+      [pIn.Table, pIn.Field, HandType, VarType]));
+  if (HandType <> '') and not KeepsType and not SameText(HandType, VarToStr(Result[COL_VAR_TYPE])) then
     FWarnings.Add(Format('%s.%s: the column has another type now, so VAR_TYPE %s, set by hand, gives way to %s: set it again if it still fits',
       [pIn.Table, pIn.Field, HandType, VarToStr(Result[COL_VAR_TYPE])]));
   if VarIsNull(Result[COL_DEFAULTVAL]) then

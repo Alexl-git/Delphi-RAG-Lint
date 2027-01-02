@@ -7426,22 +7426,22 @@
       "groupId": "search-navigation",
       "entry": "flow",
       "title": "flow",
-      "about": "Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets",
+      "about": "Shows what can run after a routine, and what starts it, through calls, messages, timers, events, painting, forms, threads and datasets",
       "wikiPage": "flow",
       "usage": "flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]",
-      "summary": "(what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it\n2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)",
+      "summary": "(what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it\n2.20: --to <routine> without --from = what starts it, backward over calls, timers, messages and events to the click, timer or message that begins the chain (exit 1 = nothing); a name can be a component or an event: TfrmMain.Timer1, TfrmMain.btnGo.OnClick\n2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)",
       "params": [
         {
           "name": "--from",
           "arg": "<routine>",
-          "help": "the routine to start at.",
+          "help": "the routine to start at, or a component or event: TfrmMain.Timer1.",
           "kind": "value",
           "required": true
         },
         {
           "name": "--to",
           "arg": "<routine>",
-          "help": "print only the shortest way to this routine.",
+          "help": "print only the shortest way to this routine; without --from: what starts it.",
           "kind": "value"
         },
         {
@@ -11311,7 +11311,7 @@
       "title": "Generate grid column event handlers from the field repository",
       "about": "Writes stored grid column event code and grid view event code into new handlers of a form and keeps the handlers it made up to date; dry run by default",
       "wikiPage": "repo-gen-events",
-      "usage": "repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "usage": "repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>] [--library-db <file>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
       "summary": "(for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView / FDGridProvider TFDGPGridTableView (1.64: macros in the provider dialect, table from DescribeKey TABLE=) bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a volatile DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint, 2.0: OnCustomDrawHeader, OnCustomDrawGroupSummaryCell and the editor's Properties.OnButtonClick / OnValidate / OnChange / OnEditValueChanged / OnCloseUp / OnPopup / OnInitPopup (handler named as the IDE does, COLUMN + the event path without dots and On: colNOTEPropertiesButtonClick; the dotted line in the DFM); a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; 1.69: an assigned event whose handler holds the region COLUMN.EVENT is an update -- the region is rewritten from the repository, hand edits inside it are lost (the dry run says so), an intact hashed region of 1.61 .. 1.68 becomes volatile, code outside the region stays; a handler without the region is reported, never touched; 1.69: also the stored events of the VIEW itself (DL_GRID_VIEW_EVENTS of repo read-grid, schema 11: OnCustomDrawCell for all columns, ...), whole, into a handler VIEW+Event under the same rules -- those of this form and view, or with --from <form.view> those of another one; a component, member or declaration its code uses and this form lacks blocks the change and is named, names that cannot be checked leave it unchecked (written by --select only), an inherited view gets none; 1.69.1: in an inherited form a column the DFM inherits gets no new handler either (the ancestor form may assign the event), a handler with the region is kept up to date, and the field, dataset and table the descendant DFM does not state are read from the ancestor DFMs; blocked: a hashed region edited by hand, no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)",
       "params": [
         {
@@ -11345,6 +11345,12 @@
           "arg": "<TABLE>",
           "help": "name of the database table the generator or check works on, as written in the repository.",
           "kind": "value"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file>",
+          "help": "the library index that tells which unit declares a name in event code; without it the one of the configuration (2.20).",
+          "kind": "db"
         },
         {
           "name": "--repo",
@@ -12290,8 +12296,8 @@
       "title": "Field repository: set up a dataset and its grid like another one",
       "about": "repo setup-like: gives one dataset and its grid the fields, captions, events, calculated fields and columns of another one, as one plan with undo",
       "wikiPage": "repo-setup-like",
-      "usage": "repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]",
-      "summary": "(2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; event code gets the names of the target for fields and, since 2.19, for the grid view and its columns; a name without one counterpart is BLOCKED, one of a unit the target does not use is unchecked (--library-db names the library index that knows units); what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)",
+      "usage": "repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> [--to-dataset <name>] [--to-view <grid view>] [--table <dataset>=<table>] [--repo <file> | --project <project file>] [--charset <name|none>] [--library-db <file>] [--apply | --select <id file>] [--dry-run] [--json]",
+      "summary": "(2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; --charset, or the CharacterSet of the connection in the form or its data module, decides between TStringField and TWideStringField; event code gets the names of the target for fields and, since 2.19, for the grid view and its columns; a name without one counterpart is BLOCKED, one of a unit the target does not use is unchecked (--library-db names the library index that knows units); what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; the match line says what the two datasets share: a table the forms state, one you name with --table (2.20, once for each dataset, for example for a TFDMemTable), or only field names, then nothing is checked and two equally good targets are refused; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; --charset since 2.16; exit 1 refused or failed, 2 usage)",
       "params": [
         {
           "name": "--from",
@@ -12323,14 +12329,19 @@
         {
           "name": "--to-dataset",
           "arg": "<name>",
-          "help": "the dataset to set up; it must be on the same table.",
-          "kind": "value",
-          "required": true
+          "help": "the dataset to set up, on the same table or with the same field names; without it the one dataset of the form that fits.",
+          "kind": "value"
         },
         {
           "name": "--to-view",
           "arg": "<grid view>",
           "help": "the grid to set up, needed when several grids show the dataset.",
+          "kind": "value"
+        },
+        {
+          "name": "--table",
+          "arg": "<dataset>=<table>",
+          "help": "the table whose rows a dataset holds when its form names none (TFDMemTable); once for each dataset (2.20).",
           "kind": "value"
         },
         {
@@ -12377,7 +12388,7 @@
         },
         {
           "name": "--json",
-          "help": "one JSON document: table, source, target, bde, changeSet, rows, plan, warnings, applied, written, backups.",
+          "help": "one JSON document: table, match, source, target, bde, changeSet, rows, plan, warnings, applied, written, backups.",
           "kind": "switch"
         }
       ],
@@ -15726,7 +15737,7 @@
       "about": "Gives cut texts, labels under a field and controls cut off by their panel the room they need: moves controls and enlarges the frame, with preview and undo",
       "wikiPage": "form-realign",
       "usage": "form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
-      "summary": "gives texts that are cut, labels that run under a field, and controls that their panel or window cuts off, the room they need: moves controls apart and widens the frame around them; a preview unless --apply is given\nMoves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. In a table made of panels the column gets wider in every row. A panel or group box that is too small for its controls grows when there is room around it. AnchorX and AnchorY of DevExpress labels are kept right. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.\nThe plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.\nRefused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.\nThe form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.\n--target-compiler 5: a form that Delphi 5 multiplies when it loads it (dfm-scaled-at-load) gets Scaled = False; then its texts are checked and repaired. A form that stays multiplied is not repaired where loading makes the room.\n--form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.\n--apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.\n--undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.\nExit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.",
+      "summary": "gives texts that are cut, labels that run under a field, and controls that their panel or window cuts off, the room they need: moves controls apart and widens the frame around them; a preview unless --apply is given\nMoves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. In a table made of panels the column gets wider in every row. A panel or group box that is too small for its controls grows when there is room around it. A control tied to the right or lower edge that it passes is pulled in. AnchorX and AnchorY of DevExpress labels are kept right. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.\nThe plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.\nRefused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.\nThe form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.\n--target-compiler 5: a form that Delphi 5 multiplies when it loads it (dfm-scaled-at-load) gets Scaled = False; then its texts are checked and repaired. A form that stays multiplied is not repaired where loading makes the room.\n--form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.\n--apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.\n--undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.\nExit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.",
       "params": [
         {
           "name": "--project",
@@ -18416,7 +18427,7 @@
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
       "usage": "index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]",
-      "summary": "^ --workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8.\nsee wiki page: index-workers",
+      "summary": "^ --workers N: 1 when left off; at most the logical processors - 2, in the 32-bit engine at most 8, and as many as the free memory carries.\nsee wiki page: index-workers",
       "writes": true,
       "params": [
         {
@@ -23036,6 +23047,14 @@
       "entry": "repo-setup-like",
       "title": "Field repository: set up a dataset and its grid like another one",
       "about": "repo setup-like: gives one dataset and its grid the fields, captions, events, calculated fields and columns of another one, as one plan with undo"
+    },
+    {
+      "path": "drag-lint > Field Repository > Suggest Formats and Alignment by Domain...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-suggest-by-domain",
+      "title": "Field repository: suggest formats and alignment from the domain",
+      "about": "repo suggest-by-domain: suggests format and alignment for fields that have none, from the fields of the same database domain"
     },
     {
       "path": "drag-lint > Field Repository > Suggest Captions and Widths by Column Name...",

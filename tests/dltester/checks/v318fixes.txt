@@ -30,6 +30,9 @@ TDLV318DeleteCheck.AsciiFieldWithNumbers
 TDLV318DeleteCheck.HardSpaceBehindTheName
 TDLV318DeleteCheck.NamedInTheForm
 TDLV318DeleteCheck.NotSureIsBlocked
+@TDLV318DeleteCheck.ThroughANameOutsideAscii
+	.ANSI unit
+	.UTF-8 unit
 TDLV318DeleteCheck.UnusedIsOffered
 @TDLV318DeleteCheck.UsesOfAName
 	.ANSI unit

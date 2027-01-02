@@ -3,6 +3,7 @@
 @TDLTV314RealignTest.Anchors
 	.Docked
 	.Down
+	.FilledByAnEdit
 	.MiddleStays
 	.PushesAnchors
 	.RightEdgeStays
@@ -17,7 +18,6 @@ TDLTV314RealignTest.PlaceComesFromTheAnchor
 	.CodeCounts
 	.CodeMakesItSmaller
 	.CutsTheMiddle
-	.FilledByAnEdit
 	.HeirHasItsOwnPoint
 	.OldPoint
 	.Repository

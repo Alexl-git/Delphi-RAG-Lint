@@ -48,6 +48,24 @@ type
     [TestCase('TheDesignSizeToo', 'Design|Sheet.DesignSize (height): 172 -> 215', '|')]
     [TestCase('BothNumbersOfIt', 'Corner|Sheet.DesignSize (width): 292 -> 305', '|')]
     [TestCase('ThatOfTheOtherPage', 'Corner|Other.DesignSize (height): 172 -> 215', '|')]
+    [TestCase('TiedToTheBottom', 'Tied|HitButton.Top: 90 -> 75', '|')]
+    [TestCase('TiedIsTheMoveInside', 'Tied|repaired: inside', '|')]
+    [TestCase('TiedToTheRight', 'Right|HitButton.Left: 145 -> 125', '|')]
+    [TestCase('TiedToBothEdges', 'Shrinks|HitPanel.Height: 100 -> 92', '|')]
+    [TestCase('WhatIsInItFollows', 'Shrinks|Foot.Top: 76 -> 68', '|')]
+    [TestCase('MoreThanAQuarter', 'Quarter|Box.Height: 100 -> 148', '|')]
+    [TestCase('NoRoomInside', 'Beside|Box.Height: 100 -> 115', '|')]
+    [TestCase('PanelWithDesignSize', 'Framed|Box.DesignSize (height): 100 -> 115', '|')]
+    [TestCase('TiedInsideFollows', 'Framed|Low.Top: 70 -> 85', '|')]
+    [TestCase('DockedText', 'Head|Title.Height: 13 -> ', '|')]
+    [TestCase('TheFillGives', 'Head|Memo.Top: 13 -> ', '|')]
+    [TestCase('TextInADockedPanel', 'Bar|Title.Height: 13 -> ', '|')]
+    [TestCase('FillWithAFillInIt', 'Filled|Inner.Height: 300 -> 280', '|')]
+    [TestCase('TheFillGivesAPart', 'Partly|Rest.Top: 100 -> 120', '|')]
+    [TestCase('AndBecomesSmallerByThatPart', 'Partly|Rest.Height: 40 -> 30', '|')]
+    [TestCase('TheParentGrowsForTheRest', 'Partly|Within.Height: 140 -> 150', '|')]
+    [TestCase('DockedIntoFreeRoom', 'Lone|Title.Width: 60 -> ', '|')]
+    [TestCase('CustomAlignOnAPage', 'Custom|Pages.Height: 200 -> 243', '|')]
     procedure Grows(const pForm, pSaid: string);
     /// <summary>What is not repaired, with the reason: a fill that would lose more than a quarter or whose own controls would be cut, a control that is tied to the side or starts
     /// before the left edge, a page whose tabs can change their rows, the form without a limit, and a stack with a control of unknown size whose stored places are not those of the stack.</summary>
@@ -56,7 +74,9 @@ type
     [TestCase('FillWouldCut', 'Cuts|not repaired: the change would make a new finding', '|')]
     [TestCase('PlacesOfAnOtherStack', 'Odd|not repaired: the size of a control of the stack is not known', '|')]
     [TestCase('CodeSetsThisAxis', 'Higher|not repaired: the code of uHigher.pas decides', '|')]
-    [TestCase('Tied', 'Tied|not repaired: it is tied to the bottom edge', '|')]
+    [TestCase('FormTooSmallForAll', 'Drawn|not repaired: the form would have to become 54 px higher, and no limit', '|')]
+    [TestCase('ALabelWithTheSizeOfItsTextFills', 'Words|Rest fills the rest of Within', '|')]
+    [TestCase('CustomAlignWithItsEvent', 'Event|how HitLow (TPanel) is docked is not known', '|')]
     [TestCase('Left', 'Left|not repaired: it is tied to the left edge', '|')]
     [TestCase('PageWithRowsOfTabs', 'Rows|can put its tabs in other rows', '|')]
     [TestCase('PageControlFillsTheForm', 'Whole|not repaired: the form would have to become', '|')]
@@ -66,6 +86,8 @@ type
     [Test] procedure SilentForms;
     /// <summary>With a limit the form grows.</summary>
     [Test] procedure FormGrowsUpToTheLimit;
+    /// <summary>A form that was drawn larger than it is: with a limit it grows to the last control, and no control moves.</summary>
+    [Test] procedure FormGrowsToWhatWasDrawn;
     /// <summary>--apply: the VCL shows every Hit control inside its parent; before it did not. --undo gives each form its old bytes.</summary>
     [Test] procedure WrittenFormsShowTheControls;
   end;
@@ -100,6 +122,7 @@ const
   NO_BEVEL = 'BevelOuter = bvNone' + EOL;
   { a dialog does not grow: what ends outside is never seen }
   DIALOG = '  BorderStyle = bsDialog' + EOL;
+  ALL_SIDES = 'Anchors = [akLeft, akTop, akRight, akBottom]' + EOL;
   SIZE = '  ClientWidth = 640' + EOL + '  ClientHeight = 400' + EOL;
 
 function Control(const pName, pClass: string; const pPlace: TArray<Integer>; const pMore: string = ''): string;
@@ -173,6 +196,7 @@ end;
 procedure TDLTV316RealignRoomTest.SetupFixture;
 const
   MEMO = 'Align = alClient';
+  LONG_TEXT = 'AutoSize = False' + EOL + 'WordWrap = True' + EOL + 'Caption = ''One two three four five six One two three four five six One two three four five six One two three four five six One two three four five six One two three four five six''' + EOL + 'Align = alTop';
   DESIGN = 'DesignSize = (' + EOL + '292' + EOL + '172)' + EOL;
 begin
   FWork:= TDLWorkDir.New(AREA);
@@ -193,6 +217,21 @@ begin
   AddForm('Small', DIALOG, Docked('Head', 'alTop', [0, 0, 640, 240]) + Docked('Table', 'alTop', [0, 240, 640, 100], Button('HitButton', 8, 125)) + Control('Memo', 'TMemo', [0, 340, 640, 60], MEMO));
   AddForm('Cuts', DIALOG, Table + Docked('Rest', 'alClient', [0, 100, 640, 300], Button('AtTheEnd', 8, 270)));
   AddForm('Tied', DIALOG, Box([0, 0, 300, 100], Button('HitButton', 8, 90, 'Anchors = [akLeft, akBottom]')));
+  AddForm('Right', DIALOG, Box([0, 0, 200, 100], Button('HitButton', 145, 8, 'Anchors = [akTop, akRight]')));
+  AddForm('Shrinks', DIALOG, Box([0, 0, 300, 100], Box([8, 8, 280, 100], ALL_SIDES + Docked('Foot', 'alBottom', [0, 76, 280, 24]), 'HitPanel')));
+  AddForm('Quarter', DIALOG, Box([0, 0, 300, 100], Box([8, 8, 280, 140], ALL_SIDES, 'HitPanel')));
+  AddForm('Beside', DIALOG, Box([0, 0, 300, 100], Button('Above', 8, 55) + Button('HitButton', 8, 90, 'Anchors = [akLeft, akBottom]')));
+  AddForm('Framed', DIALOG, Box([0, 0, 300, 100], 'DesignSize = (' + EOL + '300' + EOL + '100)' + EOL + Button('HitButton', 8, 90) + Button('Low', 100, 70, 'Anchors = [akLeft, akBottom]')));
+  AddForm('Head', DIALOG, Box([0, 0, 640, 200], Control('Title', 'TLabel', [0, 0, 640, 13], LONG_TEXT) + Control('Memo', 'TMemo', [0, 13, 640, 187], MEMO)));
+  AddForm('Bar', DIALOG, Box([0, 0, 640, 200], Docked('Head', 'alTop', [0, 0, 640, 13], Control('Title', 'TLabel', [0, 0, 640, 13], LONG_TEXT)) + Control('Memo', 'TMemo', [0, 13, 640, 187], MEMO)));
+  AddForm('Filled', DIALOG, Table + Docked('Rest', 'alClient', [0, 100, 640, 300], Control('Inner', 'TMemo', [0, 0, 640, 300], MEMO)));
+  AddForm('Partly', DIALOG, Box([0, 0, 640, 140], Table + Docked('Rest', 'alClient', [0, 100, 640, 40], ''), 'Within'));
+  AddForm('Words', DIALOG, Box([0, 0, 640, 140], Table + Control('Rest', 'TLabel', [0, 100, 640, 40], 'Align = alClient'), 'Within'));
+  AddForm('Lone', DIALOG, Box([0, 0, 300, 40], Control('Title', 'TLabel', [0, 0, 60, 40], 'AutoSize = False' + EOL + 'Caption = ''One two three four five six''' + EOL + 'Align = alLeft')));
+  AddForm('Custom', DIALOG, Pages([0, 0, 300, 200], Button('HitButton', 8, 190), Control('Notes', 'TMemo', [0, 24, 200, 140], 'Align = alCustom')));
+  AddForm('Event', DIALOG, Box([0, 0, 320, 110], 'OnAlignPosition = PanelAlign' + EOL + Box([0, 0, 100, 40], 'Align = alCustom' + EOL, 'HitLow') + Box([4, 0, 300, 100], Button('HitButton', 8, 90), 'Within'), 'Outer'));
+  AddForm('Drawn', DIALOG + '  DesignSize = (' + EOL + '    640' + EOL + '    400)' + EOL, Control('HitMemo', 'TMemo', [8, 8, 500, 412], 'Anchors = [akLeft, akTop, akBottom]') +
+    Button('HitAdd', 540, 429, 'Anchors = [akRight, akBottom]') + Button('HitSave', 8, 429, 'Anchors = [akLeft, akBottom]'));
   AddForm('Left', DIALOG, Box([0, 0, 300, 100], Button('HitButton', -20, 8)));
   AddForm('Page', DIALOG, Pages([0, 0, 300, 200], Button('HitButton', 8, 190), Control('Notes', 'TMemo', [0, 0, 200, 172], 'Align = alLeft') +
     Button('Last', 210, 140, 'Anchors = [akLeft, akBottom]')) + Button('After', 8, 204));
@@ -293,6 +332,26 @@ begin
   end;
 end;
 
+procedure TDLTV316RealignRoomTest.FormGrowsToWhatWasDrawn;
+const
+  DRAWN = 'drawn';
+  FILE_NAME = '\uDrawn.dfm';
+begin
+  if TDLOwnStation.Delegated('DLT.V316forms.RealignRoom.TDLTV316RealignRoomTest.FormGrowsToWhatWasDrawn') then
+    Exit;
+  TDirectory.CreateDirectory(TPath.Combine(FWork, DRAWN));
+  for var Ending in ['.dfm', '.pas'] do
+    TFile.Copy(TPath.Combine(FWork, APP + '\uDrawn' + Ending), TPath.Combine(FWork, DRAWN + '\uDrawn' + Ending));
+  Index(DRAWN);
+  var Plan:= Realign(DRAWN, ['--apply', '--max-client-height', '500']);
+  Assert.Contains(Plan, 'form.ClientHeight: 400 -> 454');
+  Assert.Contains(Plan, 'form.DesignSize (height): 400 -> 454');
+  for var Name in ['HitMemo.', 'HitAdd.', 'HitSave.'] do
+    Assert.DoesNotContain(Plan, Name, 'nothing moves');
+  Assert.AreEqual('', CutOff(FWork + '\' + DRAWN + FILE_NAME), Plan);
+  Assert.AreEqual('HitMemo HitAdd HitSave', CutOff(FWork + '\' + APP + FILE_NAME), 'control: the form before');
+end;
+
 procedure TDLTV316RealignRoomTest.WrittenFormsShowTheControls;
 begin
   if TDLOwnStation.Delegated('DLT.V316forms.RealignRoom.TDLTV316RealignRoomTest.WrittenFormsShowTheControls') then
@@ -308,9 +367,10 @@ begin
       Continue;
     Written:= Written + ' ' + TPath.GetFileNameWithoutExtension(Path);
     Assert.AreEqual('', CutOff(Path), Path);
-    Assert.AreNotEqual('', CutOff(Before), 'control: ' + Before);
+    if ContainsText(TFile.ReadAllText(Before), ': Hit') or ContainsText(TFile.ReadAllText(Before), ' Hit') then
+      Assert.AreNotEqual('', CutOff(Before), 'control: ' + Before);
   end;
-  Assert.AreEqual(' uBelow uBoth uCorner uDesign uFill uInner uLabel uNested uNext uOpen uPage uStack uTwo uUnder uWide uWider', Written, Plan);
+  Assert.AreEqual(' uBar uBelow uBeside uBoth uCorner uCustom uDesign uFill uFilled uFramed uHead uInner uLabel uLone uNested uNext uOpen uPage uPartly uQuarter uRight uShrinks uStack uTied uTwo uUnder uWide uWider', Written, Plan);
   Realign(LIVE, ['--undo']);
   for var Path in TDirectory.GetFiles(TPath.Combine(FWork, LIVE), '*.dfm') do
     Assert.AreEqual(TFile.ReadAllText(TPath.Combine(FWork, APP + '\' + ExtractFileName(Path))), TFile.ReadAllText(Path), Path);

@@ -478,6 +478,7 @@ begin
   var LCount: Integer:= ALinks.Count;
   for var LEffect: TEffect in EFFECTS do
     if LEffect.Cause = AAction.Cause then AddEffect(ARoutine, AReceiver, LEffect, LLink, ALinks, ATarget);
+  if AAction.Cause = C_CREATE then FEvents.AddFormTimers(AReceiver.ClassId, LLink, ALinks);
   { a parameter of a library type holds any dataset }
   if (ALinks.Count = LCount) and (AReceiver.Role = rlDataSet) and not AReceiver.Node.IsNull and
     (FEvents.AddEvent(ARoutine, AReceiver.Node, '', LLink, ALinks) = feUnknown) then AddUnknown(AReceiver, AAction.Cause, LLink, ALinks);

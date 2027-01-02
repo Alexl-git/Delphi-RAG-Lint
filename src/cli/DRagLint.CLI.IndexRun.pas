@@ -43,8 +43,26 @@ procedure Stage(const AIndent, ALabel: string; AProc: TProc);
 /// <param name="AIndexer">The indexer of the run.</param>
 procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const AIndexer: IIndexer);
 
-/// <summary>The threads that extract files, from DRAGLINT_INDEX_WORKERS.</summary>
+const
+  INDEX_WORKERS_ENV = 'DRAGLINT_INDEX_WORKERS'; { --workers sets it, for this process and the ones it starts }
+
+/// <summary>Why the number of workers cannot be used.</summary>
+/// <param name="AArgs">The parsed command line.</param>
+/// <returns>'' when --workers, or without it DRAGLINT_INDEX_WORKERS, is a whole number from 1, or neither is given; else the line for the user.</returns>
+function IndexWorkersRefusal(const AArgs: TArgs): string;
+
+/// <summary>How many of the asked workers this computer can carry.</summary>
+/// <param name="AAsked">The number that was asked for.</param>
+/// <param name="AProcessors">The logical processors.</param>
+/// <param name="AFreeMB">The free memory in megabytes.</param>
+/// <param name="ANote">'' when all of them run, else the line that says how many, and why.</param>
+/// <returns>1 or more, never more than AAsked (1 for less than 1).</returns>
+/// <remarks>Two processors stay free, 2048 MB of memory stay free, and each worker counts as WORKER_MB. The 32-bit engine takes at most 8.</remarks>
+function FittingIndexWorkers(AAsked, AProcessors: Integer; AFreeMB: Int64; out ANote: string): Integer;
+
+/// <summary>The threads that extract files, from DRAGLINT_INDEX_WORKERS, as many as processors and memory allow.</summary>
 /// <returns>1 when nothing is set.</returns>
+/// <remarks>Says on stderr when it takes fewer than were asked for.</remarks>
 function IndexWorkersSetting: Integer;
 
 /// <summary>Builds one `index --all` plan section (BuildPlanItemInScope) with the used-unit source scoped to it.</summary>
@@ -143,9 +161,10 @@ function DoIndexForDoc(const AArgs, AIndexArgs: TArgs): Integer;
 /// refresh-findings algorithm. Recompiles AProjectPath (full or incremental),
 /// normalizes the findings, resolves the covered file_id set (AFullBuild -> all
 /// indexed .pas/.dpr/.dpk; incremental -> AStale plus every finding's resolved
-/// file), then per covered file clears+reinserts its compiler_findings and --
-/// only when the compile did not fail with an Error -- stamps last_compiled_unix
-/// = now. Operates on the ALREADY-OPEN AStore (no second connection is opened on
+/// file), then puts their new compiler_findings in the place of the old ones, all
+/// or nothing (2.20), and -- only when the compile did not fail with an Error --
+/// stamps last_compiled_unix = now. After a failed compile only the files with a
+/// new finding are replaced. Operates on the ALREADY-OPEN AStore (no second connection is opened on
 /// the same DB file). AJson selects the JSON vs text summary shape.
 /// AEmitSummary=False silences ALL stdout (the 'Compiling:' line and the
 /// summary) so a caller that owns its own output stream -- e.g.
@@ -172,6 +191,7 @@ implementation
 uses
   DRagLint.CLI.RenewHint
   , DRagLint.CLI.CodePages
+  , DRagLint.CLI.MemoryWatch
   , DRagLint.Core.BackupFile
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
@@ -1325,6 +1345,7 @@ begin
 end;
 procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const AIndexer: IIndexer);
 begin
+  AStore.RelinkCompilerFindings; { 2.20: --rebuild took the file from each of them }
   Stage(AIndent, 'uses-targets',    procedure begin AStore.ResolveUnitUseTargets; end);
   Stage(AIndent, 'ancestry',        procedure begin AStore.ResolveAncestry; end); { v11 (M1): link class/interface heritage cross-unit }
   var Marker   := AStore.GetMetaValue(PROP_TYPES_META_KEY);
@@ -1372,7 +1393,47 @@ end;
   TIndexer.SetWorkers caps it to the logical processors - 2. }
 function IndexWorkersSetting: Integer;
 begin
-  Result:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_INDEX_WORKERS'), 1);
+  Result:= StrToIntDef(GetEnvironmentVariable(INDEX_WORKERS_ENV), 1);
+  if Result <= 1 then Exit(1);
+  var Note: string;
+  Result:= FittingIndexWorkers(Result, TThread.ProcessorCount, FreeMemoryMB, Note);
+  if Note <> '' then Writeln(ErrOutput, Note);
+end;
+
+function IndexWorkersRefusal(const AArgs: TArgs): string;
+begin
+  var Said: string:= GetEnvironmentVariable(INDEX_WORKERS_ENV); { --workers has set it }
+  var Count: Integer;
+  if (Said = '') or TryStrToInt(Said, Count) and (Count >= 1) then Exit('');
+  Result:= Format('ERROR: index: %s "%s": a whole number from 1 is expected (the number of threads that read files). Nothing was indexed.',
+    [if AArgs.WorkersText <> '' then '--workers' else INDEX_WORKERS_ENV, Said]);
+end;
+
+function FittingIndexWorkers(AAsked, AProcessors: Integer; AFreeMB: Int64; out ANote: string): Integer;
+const
+  FREE_PROCESSORS = 2;
+  RESERVE_MB      = 2048; { as lint-all --jobs: for the writer, its queue and the rest of the computer }
+  WORKER_MB       = 128;  { measured on 662 files: 20 to 50 MB each; a unit of some MB takes more }
+  MOST_32         = 8;    { 2.16: each thread takes 64 MB of addresses for its stack }
+begin
+  ANote := '';
+  var Why: string:= Format('this computer has %d logical processors, %d stay free', [AProcessors, FREE_PROCESSORS]);
+  Result:= Min(AAsked, AProcessors - FREE_PROCESSORS);
+  {$IFDEF CPU32BITS}
+  if Result > MOST_32 then
+  begin
+    Result:= MOST_32;
+    Why:= 'the 32-bit engine has no addresses for more';
+  end;
+  {$ENDIF}
+  var ByMemory: Int64:= (AFreeMB - RESERVE_MB) div WORKER_MB;
+  if Result > ByMemory then
+  begin
+    Result:= ByMemory;
+    Why:= Format('%d MB of memory are free, %d MB stay free and a worker needs about %d MB', [AFreeMB, RESERVE_MB, WORKER_MB]);
+  end;
+  Result:= Max(1, Result);
+  if Result < AAsked then ANote:= Format('NOTE: index: --workers %d: %d used: %s', [AAsked, Result, Why]);
 end;
 
 function IndexOneFileTolerant(const AIndexer: IIndexer; const APath: string): Boolean;
@@ -6282,23 +6343,18 @@ begin
       end;
 
       NowUnix:= NowUnixUtc;
-      StampedCount:= 0;
-      FindingCount:= 0;
-      for FileId in Covered.Keys do
+      { 2.20: a compile that failed stopped somewhere: of a file without a new finding it says nothing, so its old ones stay }
+      if CompileFailed then
       begin
-        AStore.ClearCompilerFindingsForFile(FileId);
-        if FindingsByFid.TryGetValue(FileId, FidList) then
-          for Rec in FidList do
-          begin
-            AStore.InsertCompilerFinding(Rec);
-            Inc(FindingCount);
-          end;
-        if not CompileFailed then
-        begin
-          AStore.SetFileCompiledAt(FileId, NowUnix);
-          Inc(StampedCount);
-        end;
+        Covered.Clear;
+        for FileId in FindingsByFid.Keys do Covered.Add(FileId, True);
       end;
+      var Fresh: TArray<TCompilerFinding>:= nil;
+      for FileId in Covered.Keys do
+        if FindingsByFid.TryGetValue(FileId, FidList) then Fresh:= Fresh + FidList.ToArray;
+      AStore.ReplaceCompilerFindings(Covered.Keys.ToArray, Fresh, if CompileFailed then 0 else NowUnix);
+      FindingCount:= Length(Fresh);
+      StampedCount:= if CompileFailed then 0 else Covered.Count;
     finally
       for Pair in FindingsByFid do Pair.Value.Free;
       FindingsByFid.Free;

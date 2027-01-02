@@ -63,6 +63,10 @@ type
     Parent: TVisualObject;
     /// <summary>The pixels the container is too narrow and too low; 0 = enough.</summary>
     Across, Down: Integer;
+    /// <summary>The pixels Obj passes the right and the bottom edge when it is tied to that edge; 0 = it is not, or does not pass it.</summary>
+    Tied: TPoint;
+    /// <summary>Obj lies wholly past an edge it is tied to.</summary>
+    Away: Boolean;
     /// <summary>What the rule says, without the full stop.</summary>
     Text: string;
     /// <summary>Why a larger container does not cure it, or the pixels are not sure; '' = it does.</summary>
@@ -144,6 +148,7 @@ type
     FFindings: TList<TVisualFinding>;
     FWanted: TList<TVisualRoomWanted>; { the same findings, for form-realign }
     procedure AddWanted(const pParent: TVisualObject; pAcross, pDown: Integer; const pWhy: string);
+    procedure AddTied(const pPixels: TPoint; pAway: Boolean);
     procedure AddUnsure(const pObj: TVisualObject; const pWhy: string);
     procedure AddSkipped(const pObj: TVisualObject);
     function SeenPart(const pForm: TVisualForm; const pObj: TVisualObject; out pWholeOnly: Boolean): TRect;
@@ -399,6 +404,15 @@ begin
   FWanted[FWanted.Count - 1]:= Room;
 end;
 
+{ The control of the last finding keeps its distance from the edge it passes. }
+procedure TOutsideCheck.AddTied(const pPixels: TPoint; pAway: Boolean);
+begin
+  var Room:= FWanted.Last;
+  Room.Tied:= pPixels;
+  Room.Away:= pAway;
+  FWanted[FWanted.Count - 1]:= Room;
+end;
+
 
 { The rule for a control that needs more room on one axis; '' and the reason when it cannot be said that the room is missing. }
 function TOutsideCheck.RuleForSide(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean; out pWhy: string): string;
@@ -552,7 +566,8 @@ end;
 procedure TOutsideCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
 var
   Sides, Opening: TArray<string>;
-  Wide, Tall, Wholly, Away, Open: Boolean;
+  Wide, Tall, Wholly, Away, Open, TiedAway: Boolean;
+  Tied: TPoint;
   Doubt: Integer;
   Missing: array[Boolean] of Integer; { True: in width }
   Unsure, Least, NoHelp: string;
@@ -566,10 +581,18 @@ var
     var Rule:= if pTied then RULE_OUTSIDE_PARENT else RuleForSide(pForm, pObj.Parent, pWide, Why);
     if Why <> '' then
       Unsure:= Why;
-    if pTied then
+    if not pTied then
+      Missing[pWide]:= Max(Missing[pWide], pLost)
+    else if MatchStr(pSide, ['left', 'top']) then
       NoHelp:= Format('it is tied to the %s edge, which it passes: more room does not show it, it has to be moved', [pSide])
     else
-      Missing[pWide]:= Max(Missing[pWide], pLost);
+    begin
+      if pWide then
+        Tied.X:= pLost
+      else
+        Tied.Y:= pLost;
+      TiedAway:= TiedAway or (pLost >= pSize);
+    end;
     if Rule = RULE_CUT_AT_OPEN then
     begin
       Open:= Open or ((if pWide then pObj.Parent.GrowsWide else pObj.Parent.GrowsHigh) = vaNotKnown);
@@ -600,6 +623,8 @@ begin
   Wholly:= False;
   Away:= False;
   Open:= False;
+  TiedAway:= False;
+  Tied:= TPoint.Zero;
   Unsure:= '';
   NoHelp:= '';
   Missing[True]:= 0;
@@ -638,6 +663,7 @@ begin
       [if Wide and Tall then 'wider or higher' else if Wide then 'wider' else 'higher']);
   AddFinding(pForm, pObj, Text + '.');
   AddWanted(Parent, Missing[True], Missing[False], NoHelp);
+  AddTied(Tied, TiedAway);
 end;
 
 { Why a control that the check does not look at can be cut all the same; '' when its place is no question. }

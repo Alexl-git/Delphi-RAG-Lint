@@ -98,9 +98,10 @@ type
     /// <summary>Is this error no fault of the rule, so that it must end the run (or the file) as it always did?</summary>
     /// <param name="AError">The exception.</param>
     /// <param name="AFile">The source file being checked.</param>
-    /// <returns>True for: out of memory, Ctrl+C and a cancelled run (EAbort), an index that is too old, damaged,
+    /// <returns>True for: Ctrl+C and a cancelled run (EAbort), an index that is too old, damaged,
     /// locked or unreadable, a settings file that cannot be read, and AFile itself when it cannot be read.</returns>
-    /// <remarks>2.15: never for a stack overflow. It costs the rule on this file; whoever asks here inside an except block calls MendStack behind it.</remarks>
+    /// <remarks>2.20: not for a lack of memory. What the rule had taken is free again behind the handler, so the other rules can go on; the command
+    /// line still ends with exit code 3 (DRagLint.CLI.MemoryWatch). 2.15: never for a stack overflow. It costs the rule on this file; whoever asks here inside an except block calls MendStack behind it.</remarks>
     class function MustPass(const AError: Exception; const AFile: string): Boolean; static;
     /// <summary>2.15: makes the stack of the calling thread usable again after a stack overflow that MustPass has seen.</summary>
     /// <remarks>Call it behind the except block, never in it: a handler of a 32-bit program runs on top of the full stack, where the guard page cannot
@@ -111,7 +112,7 @@ type
     /// <summary>Test seam: raises when the environment variable DRAGLINT_TEST_FAULT names one of the rules.</summary>
     /// <param name="ARules">The rules of a call that is about to be made.</param>
     /// <remarks>The variable is a comma list of rule ids, read when the program starts; 'id/EOutOfMemory' (or EAbort, ESettingsUnreadable, ESourceUnreadable,
-    /// EFDDBEngineException) chooses the class, else EInvalidOpException. EStackOverflow is a real one with large frames; EStackOverflow.Small has the frames
+    /// EFDDBEngineException, SQLITE_NOMEM) chooses the class, else EInvalidOpException. EStackOverflow is a real one with large frames; EStackOverflow.Small has the frames
     /// of a rule, about 2 KB (minutes in an engine with EurekaLog); EStackOverflow.Lost has a guard page that cannot be set again.</remarks>
     class procedure TestFault(const ARules: array of string); static;
   end;
@@ -202,12 +203,14 @@ const
   { SQLite results that say something about the index or the run, not about the statement. }
   SQLITE_BUSY = 5; SQLITE_LOCKED = 6; SQLITE_NOMEM = 7; SQLITE_INTERRUPT = 9; SQLITE_IOERR = 10; SQLITE_CORRUPT = 11;
   SQLITE_FULL = 13; SQLITE_CANTOPEN = 14; SQLITE_NOTADB = 26;
-  STORE_FAULTS = [SQLITE_BUSY, SQLITE_LOCKED, SQLITE_NOMEM, SQLITE_INTERRUPT, SQLITE_IOERR, SQLITE_CORRUPT, SQLITE_FULL,
+  SQLITE_IOERR_NOMEM = 3082; { a read that found no memory; its primary code is SQLITE_IOERR }
+  STORE_FAULTS = [SQLITE_BUSY, SQLITE_LOCKED, SQLITE_INTERRUPT, SQLITE_IOERR, SQLITE_CORRUPT, SQLITE_FULL,
     SQLITE_CANTOPEN, SQLITE_NOTADB];
   PRIMARY_CODE = $FF; { an extended result code holds the primary one in its low byte }
   { DRAGLINT_TEST_FAULT, beside the exception classes }
   FAULT_SMALL_FRAMES = 'EStackOverflow.Small';
   FAULT_STACK_LOST   = 'EStackOverflow.Lost';
+  FAULT_SQL_MEMORY   = 'SQLITE_NOMEM';
 
 threadvar
   GStackKept: Boolean; { KeepStackForHandlers has run on this thread }
@@ -562,12 +565,12 @@ begin
   MendStack;
 end;
 
-{ SQLite says the index cannot be read (or the run was interrupted); a wrong statement of a rule is not that. }
+{ SQLite says the index cannot be read (or the run was interrupted); a wrong statement of a rule is not that, and no memory for it neither. }
 function IsStoreFault(const AError: EFDDBEngineException): Boolean;
 begin
   Result:= AError.Kind = ekServerGone;
   for var I: Integer:= 0 to AError.ErrorCount - 1 do
-    if Byte(AError[I].ErrorCode and PRIMARY_CODE) in STORE_FAULTS then Exit(True);
+    if (AError[I].ErrorCode <> SQLITE_IOERR_NOMEM) and (Byte(AError[I].ErrorCode and PRIMARY_CODE) in STORE_FAULTS) then Exit(True);
 end;
 
 { 2.10 R6: sets the guard page of the stack again. Without it the next overflow of the thread ends the process at once.
@@ -595,7 +598,7 @@ begin
   if AError is EFDDBEngineException then Exit(IsStoreFault(EFDDBEngineException(AError)));
   { one rule on one file is lost, not the run; what the page needs beyond this is done in MendStack }
   if (AError is EStackOverflow) and not GuardPageIsBack then GStackSpent:= True;
-  Result:= (AError is EOutOfMemory) or (AError is EControlC) or (AError is EAbort) or (AError is EIndexTooOld);
+  Result:= (AError is EControlC) or (AError is EAbort) or (AError is EIndexTooOld);
 end;
 
 { Fills the stack: ADepth never gets to the end of it. Frames of 1 MB: EurekaLog traces every frame of an
@@ -630,9 +633,10 @@ begin
   if SameText(AClass, EAbort.ClassName) then Exit(EAbort.Create(Msg));
   if SameText(AClass, ESettingsUnreadable.ClassName) then Exit(ESettingsUnreadable.Create(Msg, 'planted.json'));
   if SameText(AClass, ESourceUnreadable.ClassName) then Exit(ESourceUnreadable.Create(Msg, 'planted.pas'));
-  if not SameText(AClass, EFDDBEngineException.ClassName) then Exit(EInvalidOpException.Create(Msg));
+  var NoMemory: Boolean:= SameText(AClass, FAULT_SQL_MEMORY);
+  if not NoMemory and not SameText(AClass, EFDDBEngineException.ClassName) then Exit(EInvalidOpException.Create(Msg));
   var Broken: EFDDBEngineException:= EFDDBEngineException.Create(0, Msg);
-  Broken.AppendError(0, SQLITE_CORRUPT, Msg, '', ekOther, -1, -1);
+  Broken.AppendError(0, if NoMemory then SQLITE_NOMEM else SQLITE_CORRUPT, Msg, '', ekOther, -1, -1);
   Result:= Broken;
 end;
 

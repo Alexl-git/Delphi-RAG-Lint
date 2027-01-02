@@ -746,11 +746,10 @@ begin
     Ext:= LowerCase(ExtractFileExt(ATarget));
     if (not HasError) and ((Ext = '.dproj') or (Ext = '.dpr') or (Ext = '.dpk')) then
       for FileId in AStore.FileIdsWithCompilerErrors do Covered.AddOrSetValue(FileId, True);
-    for FileId in Covered.Keys do AStore.ClearCompilerFindingsForFile(FileId);
+    AStore.ReplaceCompilerFindings(Covered.Keys.ToArray, Recs, 0);
   finally
     Covered.Free;
   end; // try
-  for F in Recs do AStore.InsertCompilerFinding(F);
 end;
 
 end.

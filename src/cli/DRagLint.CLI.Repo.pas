@@ -537,6 +537,28 @@ begin
   Result:= string.Join(',', Units);
 end;
 
+{ 2.20: every unit with a class or record helper that has the member pName; with pOnly '' when another type has such a member too }
+function HelperUnits(const pStores: TArray<ISymbolStore>; const pName: string; pOnly: Boolean): string;
+begin
+  var Units: TArray<string>:= nil;
+  for var St: ISymbolStore in pStores do
+    for var S: TSymbol in St.FindSymbolsByExactName(pName) do
+    begin
+      if S.ParentId = 0 then
+        Continue;
+      var Owner: TSymbol:= St.GetSymbolById(S.ParentId);
+      if Owner.IsHelper then
+      begin
+        var UnitName: string:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
+        if not MatchText(UnitName, Units) then
+          Units:= Units + [UnitName];
+      end
+      else if pOnly and (Owner.Kind in [skClass, skInterface, skRecord]) then
+        Exit('');
+    end;
+  Result:= string.Join(',', Units);
+end;
+
 { The unit the first index that can decide gives for pSymbol; '' = none can }
 function PickedUnit(const pStores: TArray<ISymbolStore>; const pSymbol: string): string;
 begin
@@ -593,7 +615,8 @@ end;
   v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
   a compiler intrinsic (Integer) is System, never a library enum value of that name.
   2.11: '@file:X' (ORM_UNIT_FILE_QUERY) = the file of unit X. 2.18: '@init:X' (ORM_UNIT_START_QUERY) = X when it runs code at start.
-  2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; each question reaches the index once. }
+  2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; 2.20: '@helpers:X' (ORM_HELPERS_QUERY) = every
+  unit with a helper that has the member X, '@onlyhelpers:X' (ORM_ONLY_HELPERS_QUERY) = those when no other type has it; each question reaches the index once. }
 function IndexUnitResolver(const pDbs: TArray<string>): TOrmUnitResolver;
 var
   Stores: TArray<ISymbolStore>;
@@ -622,6 +645,10 @@ begin
         Result:= UnitWithStartCode(Stores, pSymbol.Substring(Length(ORM_UNIT_START_QUERY)))
       else if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
         Result:= DeclaringUnits(Stores, pSymbol.Substring(Length(ORM_UNITS_QUERY)))
+      else if pSymbol.StartsWith(ORM_HELPERS_QUERY, True) then
+        Result:= HelperUnits(Stores, pSymbol.Substring(Length(ORM_HELPERS_QUERY)), False)
+      else if pSymbol.StartsWith(ORM_ONLY_HELPERS_QUERY, True) then
+        Result:= HelperUnits(Stores, pSymbol.Substring(Length(ORM_ONLY_HELPERS_QUERY)), True)
       else
         Result:= PickedUnit(Stores, pSymbol);
     end;
@@ -875,6 +902,9 @@ begin
     end);
 end;
 
+function UnitsOfName(const pProject: string): TFunc<string, string>; forward;
+function UnitsOfNameIfIndexed(const pProject: string): TFunc<string, string>; forward;
+
 function DispatchRepo(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile: string;  // dl:ok too-many-parameters@fd6f -- REVIEWED 2026-11-17 v152 TTE: same flag list as RunRepoVerb, split out only to keep the exception handler apart
   pReplace, pJson: Boolean): Integer;
 var
@@ -914,7 +944,7 @@ begin
   if IsRepoGridReadSub(pSub) then Exit(RunRepoGridReadVerb(pSub, Path, pJson)); // v160 FR-READ
   if IsRepoGridWriteSub(pSub) then Exit(RunRepoGridWriteVerb(pSub, Path, pJson)); // v160 FR-WRITE
   if IsRepoCalcGenSub(pSub) then Exit(RunRepoCalcGenVerb(pSub, Path, pJson)); // v161 FR2-CALC
-  if IsRepoEventGenSub(pSub) then Exit(RunRepoEventGenVerb(pSub, Path, pJson)); // v161 FR2-EVENTS
+  if IsRepoEventGenSub(pSub) then Exit(RunRepoEventGenVerb(pSub, Path, pJson, UnitsOfNameIfIndexed(pProject))); // v161 FR2-EVENTS
   if IsRepoLookupSub(pSub) then Exit(RunRepoLookupVerb(pSub, Path, pJson)); // v162 LOOKUP-RES
   if IsRepoLookupLayerSub(pSub) then Exit(RunRepoLookupLayerVerb(pSub, Path, pJson)); // v162 LOOKUP-LAYER
   if SameText(pSub, 'describe') then Exit(RunRepoDescribeVerb(Path, pJson)); // v162 FR3-CLI describe (literal here so featuregen's sub-verb harvest, which reads only src\cli, sees it)
@@ -957,8 +987,29 @@ begin
   Result:= Result or IsRepoImportFieldsSub(pSub) or IsRepoCheckAllSub(pSub) or IsRepoCompareDbSub(pSub) or IsRepoNameSuggestSub(pSub); { 2.4 FIELDIMP24; 2.14 REPOCHECK314; 2.14 SUGGEST315 }
 end;
 
-{ 2.19: the units that declare a name, from the index of the project (--project) and the library index (--library-db, else the one of the
+{ 2.19: the units that declare a name (2.20: '.Name' = that have a helper with this member), from the index of the project (--project) and the library index (--library-db, else the one of the
   configuration). The indexes are opened by the first question: most runs ask none. }
+function NameIndexes(const pProject: string): TArray<string>;
+begin
+  var Args: TArgs:= Default(TArgs);
+  Args.ProjectPath:= pProject;
+  var LibraryDb: string:= CommandLineValue('--library-db', '');
+  Result:= [LibraryDb];
+  if LibraryDb = '' then
+    Result:= ResolveLibraryDbs(Args);
+  if pProject <> '' then
+    Result:= [ResolveUsageDb(pProject)] + Result;
+end;
+
+{ 2.20: UnitsOfName, or nil when there is no index to ask: repo gen-events then writes as before }
+function UnitsOfNameIfIndexed(const pProject: string): TFunc<string, string>;
+begin
+  for var Db: string in NameIndexes(pProject) do
+    if (Db <> '') and TFile.Exists(Db) then
+      Exit(UnitsOfName(pProject));
+  Result:= nil;
+end;
+
 function UnitsOfName(const pProject: string): TFunc<string, string>;
 var
   IsOpen: Boolean;
@@ -971,17 +1022,12 @@ begin
       if not IsOpen then
       begin
         IsOpen:= True;
-        var Args: TArgs:= Default(TArgs);
-        Args.ProjectPath:= pProject;
-        var LibraryDb: string:= CommandLineValue('--library-db', '');
-        var Dbs: TArray<string>:= [LibraryDb];
-        if LibraryDb = '' then
-          Dbs:= ResolveLibraryDbs(Args);
-        if pProject <> '' then
-          Dbs:= [ResolveUsageDb(pProject)] + Dbs;
-        Resolver:= IndexUnitResolver(Dbs);
+        Resolver:= IndexUnitResolver(NameIndexes(pProject));
       end;
-      Result:= if Assigned(Resolver) then Resolver(ORM_UNITS_QUERY + pName) else '';
+      if not Assigned(Resolver) then
+        Exit('');
+      Result:= Resolver(if pName.StartsWith('..') then ORM_ONLY_HELPERS_QUERY + pName.Substring(Length('..'))
+        else if pName.StartsWith('.') then ORM_HELPERS_QUERY + pName.Substring(1) else ORM_UNITS_QUERY + pName);
     end;
 end;
 

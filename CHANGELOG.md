@@ -14,6 +14,74 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `source` and under `lib`); the one beside its unit stays. A translated form stays too. The run names the number left out.
 - An index made by an earlier version is named as old by every query and read again in full by the next index run.
 
+### Library index
+- **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The folder of the compiled units holds copies of many forms that the source folders hold too; such a copy is counted here but left out of the index (see above).
+- **Renew the library indexes after the update**, once for each platform (`index --all --only Library --platform win32`, likewise `win64`). It is the same single index renewal that 2.20 asks for; no extra one is needed.
+
+### Chains over timers, messages and events
+- **`flow --to <routine>` without `--from` prints what starts a routine**, backward over calls, timers, window messages and events, up to the click, the timer or the
+  message that begins the chain, with file and line of the event in the form file. `find-callers` and `callgraph` show calls only. JSON: `to`, `source`, `starts`.
+- `flow --from` and `--to` take a component or an event as well: `tmrAuto`, `TfrmMain.btnGo.OnClick`, `TfrmMain.OnShow`.
+- New links, also in `call-path --run-time`, the code map and the MCP tools: creating a form leads to its timers that are on in the form file; `SetTimer` with a callback leads to that
+  procedure, in one line instead of two; a message to a window held in a field or unit variable (`AllocateHWnd`, `FPeer:= frmMain.Handle`) or found with
+  `FindWindow('TfrmMain', nil)` leads to its receiver; so does a number held in a local variable. What is only known at run time stays `?`.
+- `flow` no longer says "the class of TfrmMain is only known at run time" for `TfrmMain.Create` of a form without a constructor of its own.
+- MCP tool `flow`: `from` is optional, `to` alone asks for what starts a routine.
+
+### Engine
+- **A rule that runs out of memory no longer costs the whole report** of `lint` and `lint-all`, which happened mostly with the 32-bit engine. The findings of the other rules are written, the report names the rule and the file (`rule-skipped-error`), and the exit code is 3, as for every command that ran out of memory.
+- **`index --workers` refuses a value that is no whole number from 1** with exit code 2; before, `0` and `many` meant one worker without a word. The same holds for `DRAGLINT_INDEX_WORKERS`.
+- `index --workers` also looks at the free memory: 2048 MB stay free, and each worker counts as 128 MB. When fewer workers run than were asked for, a line on stderr says how many, and why.
+- **`index --rebuild` no longer hides the compiler findings.** They lost their file, and the next `refresh-findings` could not store the same finding again, so the editor did not show it.
+- **Compiler findings in the index are replaced all at once.** A `refresh-findings`, `reconcile-project` or `compile-check` that is stopped or breaks while it writes leaves the old findings; before, a part of them was lost. After a compile that failed, units without a new message keep their old ones.
+
+### Repairs and writing commands
+- **The repair of `missing-begin-end` no longer puts its `end` into one branch of a conditional block** (setting `bodies: all`). For a body such as
+  `{$IFDEF CPUX64}AsmPause;{$ELSE}asm pause; end;{$ENDIF}` on one line, `begin` stood in front of the block and `end` in its first branch: the unit compiled for one platform
+  and no longer for the other, and the check by the compiler tries only one. Such a body is left alone now. 2.19.0 has this fault; it concerns only users of that setting.
+- **`repo write-dfm` no longer offers a field for deletion that the unit names through a name such as `ÄFELD`** (`const ÄFELD = 'QTY'`, `ÄTab['QTY']`). A constant or an indexed name that
+  begins with a letter outside ASCII was not seen.
+- `shared-unit --add-project` takes the path of a project file and writes the name of the project: `./App.dproj` gives `App`. Up to 2.19 the path went into the marker, and `lint-all` never
+  found that project. Markers with such a path are read as the name: nothing to do for them. The 2.19.0 section below praises the Windows path in the marker. That was wrong.
+
+### Rules
+- `collapsible-if` (off by default) sees two ifs in the last arm of a `case` with an `else` too. This shape has no automatic repair.
+
+### Field repository
+- **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
+  once for each dataset. When neither dataset names one, the names of the fields decide: then no change is checked, and two datasets that
+  fit equally well are refused and named. The line `match` (`match` in `--json`) always says what the two share. The dialog has a field **Table**
+  beside each dataset and shows the match above the changes.
+- `--to-dataset` can be left out when one dataset of the target form fits.
+- A calculated field whose `OnCalcFields` is blocked or unchecked is unchecked too, with a note that names the change; before, the field was written
+  and stayed empty.
+- **`repo setup-like` and `repo read-dfm` take over event code with `with Sender as TFloatField do`** (every field class of `Data.DB`). Code with another
+  `with` still stays where it is.
+- `repo setup-like` also replaces the name of the dataset in event code when no grid is part of the run.
+- `repo setup-like` is much faster on large forms.
+- **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
+  change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
+- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
+  before it was written and did not compile. This holds for `repo setup-like` and `repo gen-events`.
+- **`repo refresh-schema` keeps more types set by hand.** `VAR_TYPE` `Int64` for an `INTEGER` column, `double` with `AsFloat` for a `NUMERIC`, `TDateTime`
+  with `AsDateTime` for a `TIMESTAMP`, `string` or `TBytes` for a binary `BLOB` were set back at every refresh. They stay now while the column keeps its type,
+  and a line names each of them. A type that does not fit `FIELD_AS_TYPE` is set back as before. The generated Save takes these types: `TBytes` of a BLOB,
+  `TBcd` of a DOUBLE PRECISION and `TStringList` of a VARCHAR failed, and a number too large for the column is refused.
+- **`repo seed-fb --ddl` and `repo refresh-schema --ddl` read every clause of `ALTER TABLE T ADD A .., ADD B .., ADD CONSTRAINT ..`.** Only the first column
+  was stored, and with NOT NULL, default and key of the others, without a message. A clause that is no ADD is listed.
+- The DDL reader also reads `RECREATE TABLE`, `NCHAR VARYING(n)` (was a CHAR(1)), `BLOB(80, 1)` (was sub type 0), `BLOB SUB_TYPE -5`, `LONG FLOAT` and
+  `FLOAT(25)` to `FLOAT(53)` (a DOUBLE PRECISION in Firebird 4).
+- `repo update-orm` counts tables without a unit apart from what it skipped: `2 skipped, 46 without a file`; with `--json` `summary.missing_files`.
+
+### RAD Studio
+- **New menu item Field Repository > Suggest Formats and Alignment by Domain...** runs `repo suggest-by-domain`: give the tables, check the values you want, apply.
+- The Form Check page of the DL Console has two new fields: the Delphi version that loads the forms (`--target-compiler`, also for the repair) and fonts that stand in for missing ones (`--font-as`).
+
+### Forms
+- **`form-realign` repairs controls tied to the right or lower edge that they pass.** The control is pulled in (new step `inside`): it moves, or becomes smaller by at most a quarter when it is tied to both edges. When that does not fit, the container grows and the control stays where the file says. Before, each was refused.
+- `form-realign`: a cut text in a label or panel docked to an edge takes the room from the control that fills the rest, and a control with `alCustom` counts as free when its parent has no `OnAlignPosition`.
+- `form-realign`: `DesignSize` of a form or panel goes along when its size changes.
+
 ## v2.19.0 -- 2027-01-01
 
 ### Repairs: a file is never changed without a backup

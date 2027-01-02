@@ -2220,9 +2220,12 @@ begin
   UnitPath:= AArgs.InFile;
   { --add-project is repeatable (G3): every name is kept, in order; a repeat is skipped. }
   ProjNames:= [];
-  for ProjName in AArgs.AddProjectNames do
-    if (Trim(ProjName) <> '') and not MatchText(Trim(ProjName), ProjNames) then
-      ProjNames:= ProjNames + [Trim(ProjName)];
+  for var Given: string in AArgs.AddProjectNames do
+  begin
+    ProjName:= TSharedUnit.ProjectName(Given);
+    if (ProjName <> '') and not MatchText(ProjName, ProjNames) then
+      ProjNames:= ProjNames + [ProjName];
+  end;
   WasAdded:= False;
 
   if UnitPath = '' then
@@ -4135,9 +4138,10 @@ end; // function
 //   6. Covered set: FullBuild -> every indexed .pas/.dpr/.dpk file id;
 //      incremental -> the one stale file id + every finding's resolved file id.
 //   7. If the compile failed with an Error/Fatal finding, still store the
-//      findings (so the error is visible) but do NOT stamp last_compiled_unix
+//      findings (so the error is visible; files without a new one keep their
+//      old ones, 2.20) but do NOT stamp last_compiled_unix
 //      for the covered files -- leave them stale so the next call retries.
-//   8. Per covered file: clear its old findings, insert the fresh ones, and
+//   8. In one transaction: clear the old findings, insert the fresh ones, and
 //      (only on the non-failure path) stamp last_compiled_unix = now.
 //   9. Print/emit a summary; exit 1 iff an Error-severity finding survived.
 function DoRefreshFindings(const AArgs: TArgs): Integer;

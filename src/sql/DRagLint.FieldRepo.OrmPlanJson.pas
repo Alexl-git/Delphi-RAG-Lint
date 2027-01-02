@@ -20,7 +20,8 @@ uses
 /// <param name="pWritten">Files written (0 for a dry run).</param>
 /// <returns>A new object (the caller owns it): "verb", "apply", "units" (OrmUnitJson per planned file, same order as
 /// pPlan), "skipped" (one {"text", "refused"} per line) and "summary" {"new", "changed", "unchanged", "skipped",
-/// "refused", "unit_sets_not_written", "written"}. "hand_code" (2.6) lists the lines of hand-written code to change; they are not
+/// "missing_files", "refused", "unit_sets_not_written", "written"}; "missing_files" (2.20) says how many of the skipped are units without
+/// a file. "hand_code" (2.6) lists the lines of hand-written code to change; they are not
 /// in "skipped". "columns" (2.12) lists the properties that are new, gone or of another type, neither.</returns>
 /// <remarks>
 /// The document only describes the plan; it never writes a file. adopt-regions adds its own members to the
@@ -152,6 +153,7 @@ var
   VCounts: array [TOrmChangeKind] of Integer;
   VRefused: Integer;
   VSets   : Integer;
+  VNoFile : Integer;
 begin
   Result := TJSONObject.Create;
   Result.AddPair('verb', pSub);
@@ -174,6 +176,7 @@ begin
   var Columns: TJSONArray := TJSONArray.Create;
   Result.AddPair('columns', Columns);
   VSets := 0;
+  VNoFile := 0;
   for VLine in pSkipped do
   begin
     if VLine.StartsWith(ORM_HAND_CODE_PREFIX) then
@@ -188,6 +191,7 @@ begin
     end;
     if IsOrmSetRefusal(VLine) then
       Inc(VSets);
+    Inc(VNoFile, Ord(VLine.EndsWith(ORM_NO_FILE)));
     VSkip := TJSONObject.Create;
     VSkipped.AddElement(VSkip);
     VSkip.AddPair('text', VLine);
@@ -201,6 +205,7 @@ begin
   VSummary.AddPair('changed', TJSONNumber.Create(VCounts[ockChanged]));
   VSummary.AddPair('unchanged', TJSONNumber.Create(VCounts[ockUnchanged]));
   VSummary.AddPair('skipped', TJSONNumber.Create(VSkipped.Count));
+  VSummary.AddPair('missing_files', TJSONNumber.Create(VNoFile));
   VSummary.AddPair('refused', TJSONNumber.Create(VRefused));
   VSummary.AddPair('unit_sets_not_written', TJSONNumber.Create(VSets));
   VSummary.AddPair('written', TJSONNumber.Create(pWritten));
