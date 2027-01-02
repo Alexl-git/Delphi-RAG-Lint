@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV320FalseRulesTest.MarkedLinesOnly
+	.copy by hand
+	.counter step
+	.enum
+	.enum of the same name
+	.form named by its class
+	.form named in a caption
+	.form named in a list
+	.form named in a property
+	.form named outside the program
+	.form of another program
+	.generated copy
+	.option block

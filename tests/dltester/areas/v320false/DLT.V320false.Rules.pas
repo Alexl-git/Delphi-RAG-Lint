@@ -58,20 +58,20 @@ const
 { The marked lines of pRule in one file. }
 function MarksOf(const pFile, pRule: string): string;
 begin
-  Result:= '';
+  var Parts: TArray<string>:= nil;
   var Text: TArray<string>:= TFile.ReadAllLines(pFile);
   var Marker: TRegEx:= TRegEx.Create('// HIT(\+\d)? ([\w\-]+)$');
   for var I: Integer:= 0 to High(Text) do
   begin
     var Mark: TMatch:= Marker.Match(Text[I]);
-    if Mark.Success and (Mark.Groups[2].Value = pRule) then Result:= Result + Format('%d ', [I + 1 + StrToIntDef(Mark.Groups[1].Value, 0)]);
+    if Mark.Success and (Mark.Groups[2].Value = pRule) then Parts:= Parts + [(I + 1 + StrToIntDef(Mark.Groups[1].Value, 0)).ToString];
   end;
+  Result:= string.Join(' ', Parts);
 end;
 
 { The lines that pRule reports in the file whose path ends in pFile, each once, in order. }
 function FindingsIn(const pJson, pFile, pRule: string): string;
 begin
-  Result:= '';
   var Lines: TList<Integer>:= TList<Integer>.Create;
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   try
@@ -83,7 +83,9 @@ begin
       if not Lines.Contains(Line) then Lines.Add(Line);
     end;
     Lines.Sort;
-    for var Line: Integer in Lines do Result:= Result + Format('%d ', [Line]);
+    var Parts: TArray<string>:= nil;
+    for var Line: Integer in Lines do Parts:= Parts + [Line.ToString];
+    Result:= string.Join(' ', Parts);
   finally
     Doc.Free;
     Lines.Free;
