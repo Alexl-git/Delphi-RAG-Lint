@@ -53,7 +53,7 @@ When no way fits, the container is refused. That is so when
 - The new form file is read again: every other object and every other value must be as before.
 - `--apply` builds the project before and after. When it no longer compiles, both files get their old bytes back. `--no-compile-gate` writes without a build.
 
-`--undo` gives both files their old bytes, as long as neither was changed since.
+`--undo` gives both files their old bytes, as long as neither was changed since. In a copied or moved project folder (2.20) the files of that folder are meant: a line says where the undo file was written, and nothing is written in the first folder. When the run also changed a file outside of the project folder, the undo is refused there as a whole.
 
 ## What it refuses
 

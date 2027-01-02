@@ -10,6 +10,7 @@ Every file of that change gets its old bytes, or none. Call it again and the cha
 
 - When one of the files was changed since, nothing is written. The message names the copy of the old text, so you can compare and take what you need.
 - A copy has a name of its own and never overwrites an older one. They are in `%LOCALAPPDATA%\drag-lint\last-change`; the environment variable `DRAGLINT_LAST_CHANGE_DIR` names another folder, for example for tests. You may delete that folder; then older changes cannot be taken back.
+- A change belongs to the path of the file. In a copied or moved folder there is nothing to take back: the command says so and writes nothing.
 - It also works for a repair that ran with `--no-backup`. The `.bak` files that `lint --fix --apply` leaves beside the unit are not touched.
 - The index is not changed by it. Update the index after you took back a rename.
 - Two repairs write in another way and are not known here: `--fix-rule redundant-cast` and the repair of `with` statements. Use the copies beside the unit or your version control.

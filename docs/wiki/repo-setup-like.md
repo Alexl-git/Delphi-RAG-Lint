@@ -78,6 +78,8 @@ Code with a `with` statement is taken over when the `with` opens the field of th
 A **blocked** change stands in the plan with its reason and is not written; the others are.
 
 * The SQL of the target does not return the field. The calculated fields and grid columns that need it are blocked with it.
+* A new column has an editor that no item of the form uses yet, such as `TcxSpinEditProperties`. The column is made without it; put the editor
+  on one item in the designer first. Each setting of the editor is a change of its own, in this run and in the next one (2.20).
 * A handler in the target was written by hand, or a generated one was edited. It stays.
 * A lookup names a dataset the target form does not have.
 * The code of a grid event names a column without a counterpart, because no column of the target shows its field, or because several do
@@ -145,7 +147,11 @@ drag-lint repo setup-like --undo --to OrderPick.dfm
 ```
 
 The form and its unit get the bytes they had before the last run. When one of them was changed since, nothing is written and the
-message names it. The file `OrderPick.dfm.setup-like-undo.json` beside the form belongs to this; the backups stay.
+message names it. The file `OrderPick.dfm.setup-like-undo.json` beside the form belongs to this; the backups stay. `--dry-run` makes all the checks and names the files.
+
+In a copied or moved folder the files beside `--to` are taken back, and a line says where the undo file was written (2.20). The folder
+needs the form, its unit, their backups and the undo file. Nothing is written in the first folder. When the undo file belongs to a form of
+another name, or names a file outside of the first folder, the whole undo is refused.
 
 ## With a repository
 

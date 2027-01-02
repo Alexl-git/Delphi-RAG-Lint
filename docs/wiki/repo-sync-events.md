@@ -65,7 +65,8 @@ drag-lint repo sync-events --undo --to OrderPick.dfm --repo App.dlrepo
 
 The form and its unit get the bytes they had before the last run that wrote them, with `--from` or `--from-repository`. When you changed
 one of them since, nothing is written and the message names it. What went into the repository stays there. The file
-`OrderPick.dfm.sync-events-undo.json` beside the form belongs to this; the backups stay.
+`OrderPick.dfm.sync-events-undo.json` beside the form belongs to this; the backups stay. With several forms all are checked before the first
+is written. In a copied or moved folder the files beside `--to` are taken back, and nothing is written in the first folder (2.20).
 
 ## What goes where
 

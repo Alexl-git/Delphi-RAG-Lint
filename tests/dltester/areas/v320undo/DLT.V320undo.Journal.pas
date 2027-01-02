@@ -178,9 +178,11 @@ end;
 
 function TDLV320JournalTest.LikeUndo(const pTo: string; pExit: Integer; const pMore: TArray<string>): string;
 var
+  VArguments: TArray<string>;
   VRun: TDLRunResult;
 begin
-  VRun := TDLEngine.Run(['repo', 'setup-like', '--undo', '--to', pTo] + pMore, FDir);
+  VArguments := ['repo', 'setup-like', '--undo', '--to', pTo];
+  VRun := TDLEngine.Run(VArguments + pMore, FDir);
   Result := VRun.Both;
   Assert.AreEqual<Integer>(pExit, VRun.ExitCode, Result);
 end;
@@ -340,9 +342,11 @@ end;
 
 procedure TDLV320JournalTest.Realign(const pHome: string; const pMore: TArray<string>; pExit: Integer; const pSays: string);
 var
+  VArguments: TArray<string>;
   VRun: TDLRunResult;
 begin
-  VRun := TDLEngine.Run(['form-realign', '--db', Path(pHome + 'p.sqlite'), '--library-db', Path('lib.sqlite')] + pMore, FDir);
+  VArguments := ['form-realign', '--db', Path(pHome + 'p.sqlite'), '--library-db', Path('lib.sqlite')];
+  VRun := TDLEngine.Run(VArguments + pMore, FDir);
   Assert.AreEqual<Integer>(pExit, VRun.ExitCode, VRun.Both);
   Assert.Contains(VRun.Both, pSays);
 end;

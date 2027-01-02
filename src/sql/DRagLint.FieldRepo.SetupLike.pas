@@ -182,7 +182,6 @@ type
     function IsClassOfConnection(const pClass: string): Boolean;
     procedure TakeSourceClass(var pPlan: TDfmwPlan; pItem: Integer);
     procedure StepColumns;
-    procedure AddLeftOutEditors(const pRequest: TGridWriteRequest; const pAdded: TArray<string>);
     procedure RenameStored(pRepo: TFDConnection);
     procedure StepEvents;
     procedure StepGridEvents;
@@ -1326,15 +1325,51 @@ end;
 
 procedure TSetupLike.StepColumns;
 var
+  VRequest: TGridWriteRequest;
+  VAdded: TArray<string>; // the fields of the new columns
+
+  { An editor that a new column cannot get (no item of the form uses it) is a blocked change in this run too, as it is in the next one. }
+  procedure AddLeftOutEditors;
+  var
+    VPlan: TGridWritePlan;
+    VProp: TGridWritePropRow;
+    VChange: TFrChange;
+    VRow: TFslRow;
+    VIds: TDictionary<Integer, Integer>; // id in the plan of the grid -> id of this run
+    VNeeded, VId: Integer;
+  begin
+    if VAdded = nil then
+      Exit;
+    VRequest.Columns := VAdded;
+    VPlan := PlanGridWrite(WorkForm, VRequest);
+    VIds := TDictionary<Integer, Integer>.Create;
+    try
+      for VProp in VPlan.PropRows do
+        for VChange in VPlan.Changes do
+          if (VChange.Id = VProp.Id) and (VProp.Blocked <> '') then
+          begin
+            Add(VChange, fspColumnProperty, VProp.Column + KEY_BREAK + VProp.PropertyName, '');
+            VIds.Add(VProp.Id, FRows.Count);
+            for VRow in FRows.ToArray do
+              if (VRow.Part = fspColumn) and SameText(ComponentOf(VRow.Change.Target), VProp.Column) then
+                Require(VRow.Change.Id);
+            for VNeeded in VProp.Requires do
+              if VIds.TryGetValue(VNeeded, VId) then
+                Require(VId);
+          end;
+    finally
+      VIds.Free;
+    end;
+  end;
+
+var
   VRepo: TFDConnection;
   VForm: TGridCopyForm;
-  VRequest: TGridWriteRequest;
   VRow: TGridWriteRow;
   VPlan: TGridWritePlan;
   VProp: TGridWritePropRow;
   VColumn: TFrGridColumnInfo;
   VShown, VNote, VKey, VField: string;
-  VAdded: TArray<string>; // the fields of the new columns
   VIds: TArray<Integer>;
   VI, VNeeded, VStart: Integer;
   VPart: TFslPart;
@@ -1399,8 +1434,9 @@ begin
       if Add(VChange, VPart, VKey, VNote) then
       begin
         VIds := VIds + [VPlan.Changes[VI].Id];
-        if VField <> '' then
-          VAdded := VAdded + [VField];
+        for VRow in VRequest.Rows do
+          if (VField <> '') and SameText(VRow.FieldName, VField) then // not a column without a field
+            VAdded := VAdded + [VField];
       end;
       VStarts.Add(VPlan.Changes[VI].Id, FRows.Count);
       if VField <> '' then
@@ -1422,43 +1458,7 @@ begin
   if VIds = nil then
     Exit;
   Save(ApplyGridWrite(VPlan, VIds));
-  AddLeftOutEditors(VRequest, VAdded);
-end;
-
-{ An editor that a new column cannot get (no item of the form uses it) is a blocked change in this run too, as it is in the next one. }
-procedure TSetupLike.AddLeftOutEditors(const pRequest: TGridWriteRequest; const pAdded: TArray<string>);
-var
-  VRequest: TGridWriteRequest;
-  VPlan: TGridWritePlan;
-  VProp: TGridWritePropRow;
-  VChange: TFrChange;
-  VRow: TFslRow;
-  VIds: TDictionary<Integer, Integer>; // id in the plan of the grid -> id of this run
-  VNeeded, VId: Integer;
-begin
-  if pAdded = nil then
-    Exit;
-  VRequest := pRequest;
-  VRequest.Columns := pAdded;
-  VPlan := PlanGridWrite(WorkForm, VRequest);
-  VIds := TDictionary<Integer, Integer>.Create;
-  try
-    for VProp in VPlan.PropRows do
-      for VChange in VPlan.Changes do
-        if (VChange.Id = VProp.Id) and (VProp.Blocked <> '') then
-        begin
-          Add(VChange, fspColumnProperty, VProp.Column + KEY_BREAK + VProp.PropertyName, '');
-          VIds.Add(VProp.Id, FRows.Count);
-          for VRow in FRows.ToArray do
-            if (VRow.Part = fspColumn) and SameText(ComponentOf(VRow.Change.Target), VProp.Column) then
-              Require(VRow.Change.Id);
-          for VNeeded in VProp.Requires do
-            if VIds.TryGetValue(VNeeded, VId) then
-              Require(VId);
-        end;
-  finally
-    VIds.Free;
-  end;
+  AddLeftOutEditors;
 end;
 
 { ---- the code of the events ---- }
