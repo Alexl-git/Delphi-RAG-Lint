@@ -38,6 +38,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
   and others; their repairs and `extract-method` follow the case too.
 - `unused-unit-in-uses` no longer removes a unit whose inline `class operator` the code can need; the finding is "possible" with the reason `inline-operator`. `manual-min-max` leaves
   inline routines of the interface part alone (reason `inline-routine`). After both repairs the compiler said H2443.
+## v2.20.0 -- unreleased
+
+### Library index
+- **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The compiled-unit folder holds copies of some form files that the source folders hold too, so such a form can now be listed twice.
+- **Renew the library indexes after the update**, once for each platform (`index --all --only Library --platform win32`, likewise `win64`). It is the same single index renewal that 2.20 asks for; no extra one is needed.
+
+## v2.19.0 -- unreleased
 
 ### Field repository
 - **`repo setup-like` takes the names of grid columns over in event code.** Code with `tvOpenAMOUNT.Index` came to the other form as it was and did not compile there. Now a column is replaced by the one of the target that shows the same field, in the events of columns, of the view and of fields; the view, the fields and the dataset in a view event too. `Self.`, a cast or the form variable may stand in front; strings and comments stay.

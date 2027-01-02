@@ -987,6 +987,7 @@ var
 begin
   Result:= APath;
   Result:= StringReplace(Result, '$(BDS)', FBDS, [rfReplaceAll, rfIgnoreCase]);
+  if FBDS <> '' then Result:= StringReplace(Result, '$(BDSLIB)', FBDS + '\lib', [rfReplaceAll, rfIgnoreCase]);
   Result:= StringReplace(Result, '$(BDSCOMMONDIR)', StudioCommonDir, [rfReplaceAll, rfIgnoreCase]);
   Result:= StringReplace(Result, '$(Platform)', FCurrentPlatform, [rfReplaceAll, rfIgnoreCase]);
   Result:= StringReplace(Result, '$(Config)'  , 'Debug'         , [rfReplaceAll, rfIgnoreCase]);

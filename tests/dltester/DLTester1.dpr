@@ -1592,6 +1592,7 @@ uses
   DLT.V318fixes.CodeFixes in 'areas\v318fixes\DLT.V318fixes.CodeFixes.pas',
   DLT.Area.V317small in 'areas\v317small\DLT.Area.V317small.pas',
   DLT.V317small.Flags in 'areas\v317small\DLT.V317small.Flags.pas',
+  DLT.V317small.BdsLib in 'areas\v317small\DLT.V317small.BdsLib.pas',
   DLT.V317small.Callees in 'areas\v317small\DLT.V317small.Callees.pas',
   DLT.Area.V318false in 'areas\v318false\DLT.Area.V318false.pas',
   DLT.V318false.Rules in 'areas\v318false\DLT.V318false.Rules.pas',
