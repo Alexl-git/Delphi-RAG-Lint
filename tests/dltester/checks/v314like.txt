@@ -40,6 +40,7 @@ TDLV314LikeTest.A1_ApplyOnAnEmptyDataset
 TDLV314LikeTest.A2_SecondRunIsEmpty
 TDLV314LikeTest.A3_CalcOrder
 TDLV314LikeTest.A4_DryRunWins
+TDLV314LikeTest.A5_LeftOutEditorIsCountedTwice
 TDLV314LikeTest.B1_SqlReturnsLess
 TDLV314LikeTest.C1_Select
 TDLV314LikeTest.D1_RepositoryIsOnlyRead

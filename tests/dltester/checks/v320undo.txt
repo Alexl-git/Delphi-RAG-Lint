@@ -1,0 +1,51 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV320GhostTest.BadJournal_KeepsTheText
+	.cut off
+	.empty
+	.no saved text
+	.no unit
+	.two units
+TDLV320GhostTest.Control_IsRestored
+TDLV320GhostTest.CopiedFolder_LeavesTheFirstAlone
+TDLV320GhostTest.CrashBuffer_IsNotWrittenOver
+TDLV320GhostTest.MovedFolder_KeepsTheText
+TDLV320GhostTest.NewCheck_KeepsTheOldText
+TDLV320GhostTest.NoJournal_NamesTheText
+TDLV320GhostTest.NoText_LeavesTheUnit
+TDLV320GhostTest.Plugin_ShowsEachStateOnce
+TDLV320GhostTest.UnitRenamed_KeepsTheText
+@TDLV320JournalTest.Like_CopiedFolder
+	.2.19.0
+	.2.20
+TDLV320JournalTest.Like_DryRun
+TDLV320JournalTest.Like_EditedCopy
+TDLV320JournalTest.Like_EditedFirst
+TDLV320JournalTest.Like_FileOfAnotherFolder
+@TDLV320JournalTest.Like_MovedFolder
+	.2.19.0
+	.2.20
+TDLV320JournalTest.Like_OtherBackup
+@TDLV320JournalTest.Like_OtherName
+	.2.19.0
+	.2.20
+@TDLV320JournalTest.Like_OwnPlace
+	.2.19.0
+	.2.20
+TDLV320JournalTest.Like_PartOfTheFolder
+@TDLV320JournalTest.Like_WaysToWriteThePath
+	.case
+	.relative
+	.slash
+@TDLV320JournalTest.Realign_Folders
+	.2.19.0
+	.2.19.0 _D-RAG
+	.2.20
+	.2.20 _D-RAG
+TDLV320RecordsTest.Bookmarks_CopiedFolder
+TDLV320RecordsTest.Bookmarks_SidecarMoved
+@TDLV320RecordsTest.Run_CopiedFolder
+	.2.19.0
+	.2.19.0 beside
+	.2.20
+	.2.20 beside

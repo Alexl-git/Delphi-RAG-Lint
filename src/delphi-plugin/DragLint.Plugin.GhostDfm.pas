@@ -114,7 +114,7 @@ const
 /// <param name="pAlways">True = the user asked: the lines also when they were shown before. False = the start of the IDE: each state once.</param>
 /// <returns>The lines; nil = nothing to show.</returns>
 /// <remarks>Keeps the lines in GHOST_RECOVER_NOTE of the folder, so that they can be read again, and deletes that file when there
-/// are none any more. When it cannot be written the lines come again at the next start.</remarks>
+/// are none any more. When it cannot be written a last line says why, and the lines come again at the next start.</remarks>
 function GhostRecoverLines(const pOutput, pFolder: string; pAlways: Boolean): TArray<string>;
 
 implementation
@@ -154,8 +154,10 @@ begin
     end;
     TFile.WriteAllText(NoteFile, Text, TEncoding.UTF8);
   except
-    on E: EInOutError do; { the folder is not writable: shown again next time }
-    on E: EStreamError do;
+    on E: EInOutError do
+      Result:= Result + [NoteFile + ': ' + E.Message]; // shown again next time
+    on E: EStreamError do
+      Result:= Result + [NoteFile + ': ' + E.Message];
   end;
 end;
 

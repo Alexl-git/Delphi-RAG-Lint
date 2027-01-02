@@ -245,7 +245,7 @@ begin
   Assert.AreEqual(0, Integer(Length(GhostRecoverLines(OTHER, FDir, False))));
   Assert.IsFalse(TFile.Exists(Path(GHOST_RECOVER_NOTE)), 'nothing is left');
   Assert.AreEqual(FIRST, string.Join('|', GhostRecoverLines(FIRST, FDir, False)), 'it came back');
-  Assert.AreEqual(FIRST, string.Join('|', GhostRecoverLines(FIRST, Path('none'), False)), 'a folder that is not there');
+  Assert.StartsWith(FIRST + '|' + Path('none\ghost-recover.txt') + ': ', string.Join('|', GhostRecoverLines(FIRST, Path('none'), False)), 'the note cannot be written');
 end;
 
 initialization
