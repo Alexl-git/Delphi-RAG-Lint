@@ -3,14 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.19.0 -- 2027-01-01
-
-### Repairs: a file is never changed without a backup
-- **`lint <file> --fix --apply` with forward slashes in the path could overwrite the source (2.18.0 and before).** For a file of no project, written `C:/x/uS.pas`, the trial copy
-  for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
-  Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
-  unit, and `find-unit --apply` finds the project of a path with forward slashes.
-## v2.20.0 -- unreleased
+## v2.20.0 -- 2027-01-02
 
 ### Index (renewed once by this version)
 - **Fields of a record that stands inside an array** (`CTab: array[0..1] of record Name: string; end = (...)`, also `TTab = array of record ... end`, `file of record ... end`, in variables, fields and locals) belong to
@@ -21,7 +14,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `source` and under `lib`); the one beside its unit stays. A translated form stays too. The run names the number left out.
 - An index made by an earlier version is named as old by every query and read again in full by the next index run.
 
-## v2.19.0 -- unreleased
+## v2.19.0 -- 2027-01-01
+
+### Repairs: a file is never changed without a backup
+- **`lint <file> --fix --apply` with forward slashes in the path could overwrite the source (2.18.0 and before).** For a file of no project, written `C:/x/uS.pas`, the trial copy
+  for the compiler landed on the source itself: it was changed without a backup, and a repair that does not compile stayed in the file under the message "Nothing was written to it".
+  Now the source keeps every byte until the compiler has judged the repair. `./uS.pas` no longer fails with `write-failed`, `shared-unit` writes a Windows path into the
+  unit, and `find-unit --apply` finds the project of a path with forward slashes.
 
 ### Translation
 - **`export-texts` lists texts that can be a password at the end of its answer.** A password under a name that says nothing (`C_START = 'sommer2024'`) is not masked in the table. Such a
