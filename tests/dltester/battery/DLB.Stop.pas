@@ -199,7 +199,7 @@ begin
     for var D: string in TDirectory.GetDirectories(Base) do
     begin
       var Name: string:= ExtractFileName(D);
-      if not FSeen.ContainsKey(TDLTemp.PidOfRunName(Name)) or (CompareStr(Name, FFrom) < 0) or not TFile.Exists(TPath.Combine(D, DLT_RUN_MARKER)) then Continue;
+      if not FSeen.ContainsKey(TDLTemp.PidOfRunName(Name)) or (CompareStr(Name, FFrom) < 0) or not (TFile.Exists(TPath.Combine(D, DLT_RUN_MARKER)) or TFile.Exists(TPath.Combine(D, DLT_KEPT_MARKER))) then Continue;
       if not TDLTemp.DeleteTree(D) then pInto.Add('folder ' + D + ': ' + TDLTemp.Remnant(D));
     end;
   Put(FBlock.Left, pInto.Text.Trim);

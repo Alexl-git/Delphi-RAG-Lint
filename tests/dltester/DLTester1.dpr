@@ -11,8 +11,9 @@ program DLTester1;
   Exit code: 0 = every test passed, 1 = a failure or error, 4 = ended by a `stop` request.
 
   Hygiene (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md): every run gets ONE
-  temp root %DLTESTER_TEMP%\<runId> (default %TEMP%\dltester\<runId>) that TEMP/TMP of the
-  run and its children point into and that is deleted at run end; one line per test is
+  temp root %DLTESTER_TEMP%\<runId> (default %TEMP%\dltester\<runId>, never in the user temp
+  folder) that TEMP/TMP of the run and its children point into and that is deleted at run end,
+  except for the folders of red tests; one line per test is
   appended to %DLTESTER_RESULTS% (default <base>\results.tsv); progress.json + the pipe
   \\.\pipe\dltester-<pid> answer `status` / `stop`.
     DLTester1.exe --status [--pid N]     one JSON line per running tester; exit 1 = none }
@@ -1577,6 +1578,10 @@ uses
   DLT.V319fixes.Slashes in 'areas\v319fixes\DLT.V319fixes.Slashes.pas',
   DLT.V319fixes.CaseElse in 'areas\v319fixes\DLT.V319fixes.CaseElse.pas',
   DLT.V319fixes.InlineHints in 'areas\v319fixes\DLT.V319fixes.InlineHints.pas',
+  DLT.Area.V319space in 'areas\v319space\DLT.Area.V319space.pas',
+  DLT.V319space.Detached in 'areas\v319space\DLT.V319space.Detached.pas',
+  DLT.V319space.PruneBackups in 'areas\v319space\DLT.V319space.PruneBackups.pas',
+  DLT.Dlbattery.WorkFolders in 'areas\dlbattery\DLT.Dlbattery.WorkFolders.pas',
   DLT.Area.V318fixes in 'areas\v318fixes\DLT.Area.V318fixes.pas',
   DLT.V318fixes.DeleteCheck in 'areas\v318fixes\DLT.V318fixes.DeleteCheck.pas',
   DLT.V318fixes.EventWords in 'areas\v318fixes\DLT.V318fixes.EventWords.pas',

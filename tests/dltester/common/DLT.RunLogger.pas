@@ -93,7 +93,7 @@ type
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTest">The test.</param>
     procedure OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult); override;
-    /// <summary>Closes the fixture temp scope (kept on failure only with DLTESTER_KEEP_TEMP=1) and sets the system style again when a test left another
+    /// <summary>Closes the fixture temp scope (its folders stay when a test of it failed) and sets the system style again when a test left another
     /// VCL style behind: under a style a form gets no menu from Windows and other borders, so the sizes a later test measures would be wrong.</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pResults">The fixture results (failure + error counts).</param>
@@ -248,6 +248,12 @@ begin
   else
     Outcome:= doFail;
   end;
+  { first the folders: what could not be deleted stands in the result line of this test }
+  try
+    TDLTemp.Run.LeaveTest(Outcome = doFail);
+  except
+    on E: Exception do System.Writeln(ErrOutput, 'DLT.RunLogger: work folders of ', pTest.Test.FullName, ' -- ', E.Message);  // a failed clean-up is no failed test
+  end;
   try
     case Outcome of
       doPass: Inc(FPass);
@@ -261,12 +267,8 @@ begin
       BookedCount(TDLProcess.SpawnCount - FTestSpawns0, FSetupSpawns, FTestIsFirst),
       BookedCount(TDLEngine.InProcCount - FTestInProc0, FSetupInProc, FTestIsFirst));
   finally
-    try
-      TDLTemp.Run.LeaveTest(Outcome = doFail);
-    finally
-      FProgress.EndTest(Ord(Outcome), Ms);
-      WriteProgress;
-    end;
+    FProgress.EndTest(Ord(Outcome), Ms);
+    WriteProgress;
   end;
   if FProgress.StopRequested then StopNow;
 end;

@@ -64,7 +64,8 @@ uses
   System.Classes,
   System.Math,
   System.IOUtils,
-  DLT.Results;
+  DLT.Results,
+  DLT.Temp;
 
 const
   BANNER_WIDTH = 78;
@@ -131,9 +132,7 @@ begin
   var Path: string:= GetEnvironmentVariable('DLTESTER_RESULTS');
   if Path = '' then
   begin
-    var Base: string:= GetEnvironmentVariable('DLTESTER_TEMP');
-    if Base = '' then Base:= TPath.Combine(TPath.GetTempPath, 'dltester');
-    Path:= TPath.Combine(Base, 'results.tsv');
+    Path:= TPath.Combine(TDLTemp.DefaultBase, 'results.tsv');
   end;
   var RunId: string:= Format('battery-%s-%d', [FormatDateTime('yyyymmdd-hhnnss', pStart), GetCurrentProcessId]);
   var W: TDLResultsWriter:= TDLResultsWriter.Create(Path, RunId, 'DLBattery.exe');
