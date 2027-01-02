@@ -61,6 +61,8 @@ type
     [Test] procedure P1_Plan;
     /// <summary>--select writes the chosen values with their source; a typed value stays.</summary>
     [Test] procedure A1_Select;
+    /// <summary>A flag of a build beside --apply is refused as by suggest-by-name; nothing is written.</summary>
+    [Test] procedure A2_IgnoredFlag;
     /// <summary>Only offered rows are printed, with one line per reason for the rest; --all prints every row with the same ids and
     /// plan line; --offers-only is no flag of this command.</summary>
     [Test] procedure P2_OfferedOnly;
@@ -340,6 +342,15 @@ begin
     '"DL_FIELD_PROVENANCE" WHERE "PROPERTY" = ''DISPLAY_FORMAT'''));
   Exec('UPDATE "DL_FIELDS_INFO" SET "DISPLAY_FORMAT" = ''0.##'' WHERE "TABLE_NAME" = ''NEWTAB''');
   Assert.DoesNotContain(Run([]).StdOut, 'NEWTAB', 'a typed value gets no row');
+end;
+
+procedure TDLV318DomainCommandTest.A2_IgnoredFlag;
+begin
+  var Before: string := Dump;
+  var VR: TDLRunResult := Run(['--apply', '--no-compile']);
+  Assert.AreEqual<Integer>(2, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, 'repo suggest-by-domain cannot take --no-compile');
+  Assert.AreEqual(Before, Dump);
 end;
 
 procedure TDLV318DomainCommandTest.P2_OfferedOnly;
