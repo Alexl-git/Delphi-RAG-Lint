@@ -9,7 +9,7 @@ unit DRagLint.Fix.V166.AFA;
 
     missing-begin-end      F1: `begin` / `end` lines at the head's indent around the body. Comments stay where they are; an `else` behind the
                            body goes to the line of the `end`. DECLINED: a simple body of one line on the head line, a conditional
-                           directive that starts inside the body and ends outside, a comment that goes on below the head or the body.
+                           directive that starts inside the body and ends outside (2.20: on one line too), a comment that goes on below the head or the body.
     redundant-begin-end    F2: `begin` and `end`/`end;` each alone on a line round exactly ONE statement line -> both lines
                            go, the statement's `;` is fixed up to the terminator the removed `end` had. DECLINED: comments
                            on the lines, a statement of more than one line, a lone `if` before an `else` (dangling else).
@@ -133,20 +133,36 @@ begin
   end;
 end;
 
-{ begin and end may stand round the lines pFirst..pLast: no part of a conditional block starts inside and ends outside, or the other way round. }
-function DirectivesStayWhole(const pLines: TStrings; pFirst, pLast: Integer): Boolean;
+{ begin and end may stand round the text from column pFirstCol of line pFirst up to column pLastCol of line pLast: no part of a conditional block starts inside and
+  ends outside, or the other way round. }
+function DirectivesStayWhole(const pLines: TStrings; pFirst, pFirstCol, pLast, pLastCol: Integer): Boolean;
 begin
   var Directive: TNameRegEx:= TNameRegEx.Create(RX_DIRECTIVE, [roIgnoreCase]);
   var Depth: Integer:= 0;
   for var I: Integer:= pFirst - 1 to pLast - 1 do
     for var Hit: TMatch in Directive.Matches(pLines[I]) do
     begin
+      if ((I = pFirst - 1) and (Hit.Index < pFirstCol)) or ((I = pLast - 1) and (Hit.Index > pLastCol)) then Continue;
       var Word: string:= LowerCase(Hit.Groups[1].Value);
       if Word.StartsWith('if') then Inc(Depth)
       else if Depth = 0 then Exit(False)
       else if Word.StartsWith('end') or (Word = 'ifend') then Dec(Depth);
     end;
   Result:= Depth = 0;
+end;
+
+{ The first column behind a body pFinding and its `;`. }
+function BodyStop(const pFinding: TLintFinding; const pCode: TArray<string>): Integer;
+begin
+  Result:= pFinding.EndCol;
+  var Line: string:= pCode[pFinding.EndLine - 1];
+  if ((Result < 2) or (Copy(Line, Result - 1, 1) <> ';')) and Copy(Line, Result, MaxInt).TrimLeft.StartsWith(';') then Result:= Pos(';', Line, Result) + 1;
+end;
+
+{ Whether there is code behind a body on its last line; then the end stands in front of that code, else on a line of its own. }
+function CodeBehind(const pFinding: TLintFinding; const pCode: TArray<string>): Boolean;
+begin
+  Result:= Trim(Copy(pCode[pFinding.EndLine - 1], BodyStop(pFinding, pCode), MaxInt)) <> '';
 end;
 
 { The begin of a body pFinding on several lines, or of one that is itself a compound statement; False when the head is not understood. }
@@ -165,7 +181,9 @@ begin
     if Head = 0 then Exit(False);
     Before:= pCode[Head - 1];
   end;
-  if not TNameRegEx.IsMatch(Before, RX_HEAD_LAST, [roIgnoreCase]) or not DirectivesStayWhole(pLines, Head + 1, pFinding.EndLine) then Exit(False);
+  if not TNameRegEx.IsMatch(Before, RX_HEAD_LAST, [roIgnoreCase]) then Exit(False);
+  if not DirectivesStayWhole(pLines, if Shares then First else Head + 1, if Shares then pFinding.StartCol else 1, pFinding.EndLine,
+    if CodeBehind(pFinding, pCode) then BodyStop(pFinding, pCode) - 1 else MaxInt) then Exit(False);
   pIndent:= LeadingBlanks(pLines[Head - 1]);
   { the last line of a condition on several lines is indented further than its if }
   if not Shares and not TNameRegEx.IsMatch(Before, RX_HEAD_FIRST, [roIgnoreCase]) then
@@ -189,15 +207,9 @@ function CloseBody(const pFinding: TLintFinding; const pLines: TStrings; const p
 begin
   var Last: Integer:= pFinding.EndLine;
   var Line: string:= pLines[Last - 1];
-  var Stop: Integer:= pFinding.EndCol; { the first column behind the body }
-  var Semicolon: Boolean:= (Stop >= 2) and (Copy(Line, Stop - 1, 1) = ';');
-  if not Semicolon and Copy(pCode[Last - 1], Stop, MaxInt).TrimLeft.StartsWith(';') then
-  begin
-    Stop:= Pos(';', pCode[Last - 1], Stop) + 1;
-    Semicolon:= True;
-  end;
-  var Word: string:= pIndent + 'end' + (if Semicolon then ';' else '');
-  if Trim(Copy(pCode[Last - 1], Stop, MaxInt)) = '' then
+  var Stop: Integer:= BodyStop(pFinding, pCode);
+  var Word: string:= pIndent + 'end' + (if (Stop >= 2) and (Copy(Line, Stop - 1, 1) = ';') then ';' else '');
+  if not CodeBehind(pFinding, pCode) then
   begin
     Result:= NewEdit(pFinding, tekInsertLines, Last);
     { inserts after one line apply larger Col first and land lower: a shallower (outer) closing line must land BELOW a deeper one }
