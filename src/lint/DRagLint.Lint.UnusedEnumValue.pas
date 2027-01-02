@@ -263,6 +263,55 @@ begin
   Result:= (Ordinal <> NO_ORDINAL) and (StrToIntDef(Copy(AValue.Name, I + 1, MaxInt), NO_ORDINAL) = Ordinal);
 end;
 
+type
+  { A lower-case type name as a file writes it. }
+  TTypeNameUse = record
+    NameLc: string;
+    FileId: Int64;
+  end;
+
+{ 2.20 FALSE320: an enum in a variable, field or type `function(..): T; stdcall` mirrors a foreign header, as with an external
+  routine. The index keeps no calling convention of these, so the source is read where the signature names an enum or a set type. }
+function ForeignCallTypeNames(const AStore: ISymbolStore; const AEnums: TObjectDictionary<string, TList<TSymbol>>;
+  const ASets: TDictionary<string, Int64>): TArray<TTypeNameUse>;
+const
+  HOLDERS: array[0..3] of string = (KIND_TYPE, 'const', 'var', 'field');
+  LINES_READ = 20;
+  TYPE_NAME  = ':\s*(\w+)';
+  FOREIGN    = '^\w+\s*[:=]\s*(function|procedure)\s*(\([^()]*\))?\s*(:\s*[\w.]+)?\s*;?\s*(stdcall|cdecl)\b';
+begin
+  Result:= nil;
+  var Words: TRegEx:= TRegEx.Create(TYPE_NAME);
+  var Header: TRegEx:= TRegEx.Create(FOREIGN, [roIgnoreCase]);
+  var LinesOf: TDictionary<Int64, TArray<string>>:= TDictionary<Int64, TArray<string>>.Create;
+  try
+    for var K: string in HOLDERS do
+      for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
+      begin
+        var Sig: string:= LowerCase(Trim(S.Signature));
+        if not Sig.StartsWith('function') and not Sig.StartsWith('procedure') then Continue;
+        for var Word: TMatch in Words.Matches(Sig) do
+        begin
+          var Use: TTypeNameUse;
+          Use.NameLc:= Word.Groups[1].Value;
+          Use.FileId:= S.FileId;
+          if not AEnums.ContainsKey(Use.NameLc) and not ASets.ContainsKey(Use.NameLc) then Continue;
+          var Lines: TArray<string>;
+          if not LinesOf.TryGetValue(S.FileId, Lines) then
+          begin
+            var Path: string:= AStore.GetFilePath(S.FileId);
+            Lines:= if TFile.Exists(Path) then ReadSourceFileLines(Path) else nil;
+            LinesOf.Add(S.FileId, Lines);
+          end;
+          var Text: string:= string.Join(' ', Copy(Lines, S.StartLine - 1, LINES_READ));
+          if Header.IsMatch(Copy(Text, Pos(LowerCase(S.Name), LowerCase(Text)), MaxInt)) then Result:= Result + [Use];
+        end;
+      end;
+  finally
+    LinesOf.Free;
+  end;
+end;
+
 function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding>;
 var
   Enums      : TDictionary<Int64, TSymbol>;   { enum type id -> type }
@@ -382,44 +431,6 @@ var
           InRange.AddOrSetValue(V.Id, True);
         end;
       end;
-    finally
-      LinesOf.Free;
-    end;
-  end;
-
-  { 2.20 FALSE320: an enum in a variable, field or type `function(..): T; stdcall` mirrors a foreign header, as with an external
-    routine. The index keeps no calling convention of these, so the source is read where the signature names an enum. }
-  procedure NameForeignCallTypes;
-  const
-    HOLDERS: array[0..3] of string = (KIND_TYPE, 'const', 'var', 'field');
-    LINES_READ = 20;
-    TYPE_NAME  = ':\s*(\w+)';
-    FOREIGN    = '^\w+\s*[:=]\s*(function|procedure)\s*(\([^()]*\))?\s*(:\s*[\w.]+)?\s*;?\s*(stdcall|cdecl)\b';
-  begin
-    var Words: TRegEx:= TRegEx.Create(TYPE_NAME);
-    var Header: TRegEx:= TRegEx.Create(FOREIGN, [roIgnoreCase]);
-    var LinesOf: TDictionary<Int64, TArray<string>>:= TDictionary<Int64, TArray<string>>.Create;
-    try
-      for var K: string in HOLDERS do
-        for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
-        begin
-          var Sig: string:= LowerCase(Trim(S.Signature));
-          if not Sig.StartsWith('function') and not Sig.StartsWith('procedure') then Continue;
-          for var Word: TMatch in Words.Matches(Sig) do
-          begin
-            var E: Int64:= EnumOfTypeName(Word.Groups[1].Value, S.FileId);
-            if (E = 0) or Implicit.ContainsKey(E) then Continue;
-            var Lines: TArray<string>;
-            if not LinesOf.TryGetValue(S.FileId, Lines) then
-            begin
-              var Path: string:= AStore.GetFilePath(S.FileId);
-              Lines:= if TFile.Exists(Path) then ReadSourceFileLines(Path) else nil;
-              LinesOf.Add(S.FileId, Lines);
-            end;
-            var Text: string:= string.Join(' ', Copy(Lines, S.StartLine - 1, LINES_READ));
-            if Header.IsMatch(Copy(Text, Pos(LowerCase(S.Name), LowerCase(Text)), MaxInt)) then Implicit.AddOrSetValue(E, True);
-          end;
-        end;
     finally
       LinesOf.Free;
     end;
@@ -569,7 +580,11 @@ begin
         for var EnumPair in EnumByName do
           if ContainsWord(IndexText, EnumPair.Key) then Implicit.AddOrSetValue(EnumNamed(EnumPair.Key, S.FileId), True);
       end;
-    NameForeignCallTypes;
+    for var Use: TTypeNameUse in ForeignCallTypeNames(AStore, EnumByName, SetByName) do
+    begin
+      var Mirrored: Int64:= EnumOfTypeName(Use.NameLc, Use.FileId);
+      if Mirrored <> 0 then Implicit.AddOrSetValue(Mirrored, True);
+    end;
     for var N in IMPLICIT_USE do Implicits.AddOrSetValue(N, True);
     for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
 
