@@ -3,6 +3,17 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.20.0 -- unreleased
+
+### For contributors: tests and scripts
+- **Scripts in `tools` and `build` that are run by hand no longer write into the user temp folder.** When `TEMP` lies there they use `\TEMP\dlt` on the drive of the
+  checkout, as the test runner does; any other `TEMP` stays.
+- **The folders of red test runs are deleted 48 hours after their run** by the next run: only folders with the runner's own marker, never through a junction. One that cannot be
+  deleted is named. To keep a folder longer, delete the file `dltester-kept.marker` in it.
+- **A run of some areas builds the helper programs that their tests start** (LSP stub, data modules, rule editor, settings program) when they are missing; `--skip-prepare` leaves it out.
+  `DLBattery.exe prepare --only` takes these programs by file name too. The parity check P4 is skipped in such a run, no longer red.
+- The tests also run with a long `TEMP` path, and two timing checks no longer depend on the clock.
+
 ## v2.19.0 -- 2027-01-01
 
 ### Repairs: a file is never changed without a backup

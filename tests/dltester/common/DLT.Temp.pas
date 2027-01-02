@@ -23,6 +23,8 @@ const
   DLT_PLUGIN_LOG_ENV = 'DRAGLINT_PLUGIN_LOG_DIR';
   /// <summary>The store of undo-change: each repair a test writes lands in it, so it is never the one of the user (2.12).</summary>
   DLT_LAST_CHANGE_ENV = 'DRAGLINT_LAST_CHANGE_DIR';
+  /// <summary>1 = DLBattery runs only some areas, so what the whole battery stages before is not there; 0 = a whole run; not set = the tester was started by itself.</summary>
+  DLT_PARTIAL_ENV = 'DLTESTER_PARTIAL';
   /// <summary>Default delete attempts of DeleteTree (200 ms apart).</summary>
   DLT_DELETE_TRIES = 10;
   /// <summary>The file every run root carries (TDLTempRun.Create writes it); SweepStale deletes only a folder
@@ -229,6 +231,10 @@ type
     /// <remarks>Only a folder with DLT_KEPT_MARKER whose name is a run id or begins like a work folder of DLBattery (DLT_RUN_PREFIXES); never a junction, and never
     /// what a junction in it points to. One process at a time sweeps a folder, another one skips it. Never raises for a folder it cannot delete.</remarks>
     class function SweepKept(const pBase: string; pMinAgeHours: Integer; out pLeft: TArray<string>): Integer;
+    /// <summary>The form of a path for which Windows has no limit of 260 characters.</summary>
+    /// <param name="pPath">A file or folder; it need not exist.</param>
+    /// <returns>The full path behind \\?\ (a network path behind \\?\UNC\); a path that has that form already as it is.</returns>
+    class function LongPath(const pPath: string): string;
     /// <summary>Deletes a folder tree, retrying while a just-killed child releases a handle.</summary>
     /// <param name="pDir">The folder; '' or missing is a no-op.</param>
     /// <param name="pTries">Attempts, DELETE_RETRY_MS apart (a file the tester itself still holds
@@ -723,6 +729,13 @@ begin
   end;
 end;
 
+class function TDLTemp.LongPath(const pPath: string): string;
+begin
+  if pPath.StartsWith(LONG_PATH_PREFIX) then Exit(pPath);
+  Result:= TPath.GetFullPath(pPath);
+  Result:= if Result.StartsWith(UNC_PREFIX) then LONG_UNC_PREFIX + Result.Substring(Length(UNC_PREFIX)) else LONG_PATH_PREFIX + Result;
+end;
+
 procedure KeepMarker(const pMarker: string);
 begin
   try
@@ -738,9 +751,7 @@ begin
   var Marker: string:= TPath.Combine(pDir, DLT_RUN_MARKER);
   var IsRunRoot: Boolean:= TFile.Exists(Marker);
   var LastError: string:= '';
-  var Long: string:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(pDir));
-  if not Long.StartsWith(LONG_PATH_PREFIX) then
-    Long:= if Long.StartsWith(UNC_PREFIX) then LONG_UNC_PREFIX + Long.Substring(Length(UNC_PREFIX)) else LONG_PATH_PREFIX + Long;
+  var Long: string:= ExcludeTrailingPathDelimiter(LongPath(pDir));
   for var I: Integer:= 1 to pTries do
   begin
     { not TDirectory.Delete: nothing says that it stops at a junction }

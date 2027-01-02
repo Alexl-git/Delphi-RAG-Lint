@@ -355,7 +355,7 @@ var
 begin
   var Base: string:= TDLTemp.NewTestDir('HygTemp', 'oldred');
   var Old: TArray<string>:= [KeptFolder(Base, '20261201-000000-4242', DLT_KEPT_HOURS + 1), KeptFolder(Base, 'dltester-run-4242-0A1B2C3D', DLT_KEPT_HOURS + 1),
-    KeptFolder(Base, 'dltester-exe-4242-0A1B2C3D', DLT_KEPT_HOURS + 1)];
+    KeptFolder(Base, 'dltester-exe-4242-0A1B2C3D', DLT_KEPT_HOURS + 1), KeptFolder(Base, 'draglint_battery_20261201-000000', DLT_KEPT_HOURS + 1)];
   { the name holds the start of the run; what counts is its end }
   var Young: string:= KeptFolder(Base, '20261201-000001-4242', DLT_KEPT_HOURS - 1);
   var NoMarker: string:= KeptFolder(Base, '20261201-000002-4242', DLT_KEPT_HOURS + 1);

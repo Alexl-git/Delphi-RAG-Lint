@@ -9,7 +9,7 @@ and what a runner leaves running dies when it ends (reported as `left N process(
 | `run` | the tester alone: `--include <category>`, `--run <name>`, or every category |
 | `stop` | ends the runs of this checkout with their testers, engines and compilers; `--list` names all runs, `--pid N` means one |
 | `build` | builds `DLTester1.exe` and stages the engine files beside it |
-| `prepare` | builds the helper programs and indexes the tests need |
+| `prepare` | builds the helper programs and indexes the tests need; `--only` takes steps and file names, a wrong one lists them |
 | `tiers` | regenerates `tests\battery-tiers.tsv` (`--add-missing` for a new runner) |
 | `gen-dproj` | regenerates `DLTester1.dproj` from its `.dpr` |
 | `unit-lists [--apply]` | lists the repository units a program uses and does not name (guard `v280testprojects`); `--apply` writes the entries |

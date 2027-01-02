@@ -125,9 +125,11 @@ end;
 
 procedure TWorkCopy.Take(const pSource, pTarget: string);
 begin
-  for var F: string in TDirectory.GetFiles(pSource, '*', TSearchOption.soAllDirectories) do
+  { a lane's work folder is deep and the store adds to it: without the long form such files were lost }
+  var Source: string:= TDLTemp.LongPath(pSource);
+  for var F: string in TDirectory.GetFiles(Source, '*', TSearchOption.soAllDirectories) do
   begin
-    var Target: string:= pTarget + F.Substring(Length(pSource));
+    var Target: string:= TDLTemp.LongPath(pTarget) + F.Substring(Length(Source));
     try
       var Size: Int64:= TFile.GetSize(F);
       if Size > FLeft then

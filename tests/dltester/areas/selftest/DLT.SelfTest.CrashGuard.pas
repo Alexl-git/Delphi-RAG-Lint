@@ -38,6 +38,8 @@ type
     [Test] procedure AccessViolationIsKept;
     /// <summary>The same for an engine started with TDLAsyncProcess, also when nobody asks for its result.</summary>
     [Test] procedure AccessViolationIsKeptOfAnAsyncRun;
+    /// <summary>A work file whose path is longer than 260 characters is kept too: lanes work in deep folders, and the nested run of a test is deeper still.</summary>
+    [Test] procedure LongPathIsKept;
     /// <summary>The store holds at most its number of cases (the oldest goes), at most its share of one process, and no work file over the size limit; what was left out is named.</summary>
     [Test] procedure StoreIsLimited;
   end;
@@ -52,6 +54,7 @@ uses
   DLT.CrashKeep,
   DLT.Process,
   DLT.SelfTest.Harness,
+  DLT.Temp,
   DLT.WorkDir;
 
 procedure TDLCrashGuardCases.ReasonClassifiesRuns;
@@ -185,7 +188,7 @@ begin
   Assert.Contains(Info, 'TDLCrashGuardCases', 'the test');
   Assert.Contains(TFile.ReadAllText(TPath.Combine(Cases[0], 'stdout.txt')), 'marker-of-this-run', 'stdout');
   Assert.Contains(TFile.ReadAllText(TPath.Combine(Cases[0], 'stderr.txt')), 'second-marker', 'stderr');
-  Assert.AreEqual('unit input;', TFile.ReadAllText(TPath.Combine(Cases[0], 'work\' + ExtractFileName(pDir) + '\input.pas')), 'the work folder');
+  Assert.AreEqual('unit input;', TFile.ReadAllText(TDLTemp.LongPath(TPath.Combine(Cases[0], 'work\' + ExtractFileName(pDir) + '\input.pas'))), 'the work folder');
 end;
 
 procedure TDLCrashGuardCases.AccessViolationIsKept;
@@ -205,6 +208,28 @@ begin
     Assert.AreEqual(StrToInt(AV_EXIT), R.ExitCode, 'the exit code is not changed');
     Assert.Contains(R.StdErr, Dir + '-store', 'the run names the place');
     CheckKept(Dir);
+  finally
+    DropStub(Dir, Saved);
+  end;
+end;
+
+procedure TDLCrashGuardCases.LongPathIsKept;
+const
+  PART = 50;
+  DEEP_TEXT = 'unit deep;';
+begin
+  var Saved: string:= GetEnvironmentVariable('DL_CRASH_KEEP');
+  var Dir: string:= StubFolder;
+  try
+    var Below: string:= '\' + StringOfChar('a', PART) + '\' + StringOfChar('b', PART) + '\' + StringOfChar('c', PART) + '\' + StringOfChar('d', PART) + '\' + StringOfChar('e', PART);
+    Win32Check(ForceDirectories(TDLTemp.LongPath(Dir + Below)));
+    TFile.WriteAllText(TDLTemp.LongPath(Dir + Below + '\deep.pas'), DEEP_TEXT);
+    Assert.IsTrue(Length(Dir + Below) > MAX_PATH, 'premise: a long path');
+    TDLProcess.Run(TPath.Combine(Dir, 'drag-lint-stub.exe'), ['/c', 'echo', 'marker-of-this-run', '&', 'echo', 'second-marker', '1>&2', '&', 'exit', AV_EXIT], Dir);
+    CheckKept(Dir);
+    var Kept: string:= TDLTemp.LongPath(CasesIn(Dir + '-store')[0] + '\work\' + ExtractFileName(Dir) + Below + '\deep.pas');
+    Assert.IsTrue(FileExists(Kept), 'the deep file is kept: ' + Kept);
+    Assert.AreEqual(DEEP_TEXT, TFile.ReadAllText(Kept));
   finally
     DropStub(Dir, Saved);
   end;

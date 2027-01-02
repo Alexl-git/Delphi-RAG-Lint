@@ -602,8 +602,8 @@ procedure TDLBattery.Prepare;
 var
   O: TDLBPrepareOptions;
 begin
-  if FOpt.SkipPrepare or (GetEnvironmentVariable('DRAGLINT_BATTERY_PREPARED') <> '') then Exit;
-  SetEnv('DRAGLINT_BATTERY_PREPARED', '1');
+  if FOpt.SkipPrepare or (GetEnvironmentVariable(PREPARED_ENV) <> '') then Exit;
+  SetEnv(PREPARED_ENV, '1');
   O:= Default(TDLBPrepareOptions);
   O.Repo:= FRepo;
   var P: TDLBPrepare:= TDLBPrepare.Create(O);

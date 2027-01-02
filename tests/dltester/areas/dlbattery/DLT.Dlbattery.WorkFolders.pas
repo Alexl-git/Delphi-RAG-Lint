@@ -37,8 +37,11 @@ type
     [Test] procedure GreenRunLeavesNothing;
     /// <summary>A green test whose folder cannot be deleted (it is the current folder) stays green, and so does the run.</summary>
     [Test] procedure FailedDeleteIsNoRed;
-    /// <summary>With TEMP in the user temp folder and no DLTESTER_TEMP the run and the runners it starts work elsewhere.</summary>
+    /// <summary>With TEMP in the user temp folder and no DLTESTER_TEMP the run and the runners it starts work elsewhere. The log folder a battery
+    /// names itself gets the marker by which a later run deletes it.</summary>
     [Test] procedure UserTempIsNotUsed;
+    /// <summary>A log folder the caller names is his: it gets no marker, so no run deletes it.</summary>
+    [Test] procedure NamedLogFolderIsNotMarked;
   end;
 
 implementation
@@ -198,9 +201,21 @@ begin
     var Text: string:= TFile.ReadAllText(Runners[0]);
     Assert.Contains(Text, 'TEMP=', 'premise: the runner ran');
     Assert.DoesNotContain(Text, UserTemp, 'a runner gets another TEMP too');
+    Assert.IsTrue(TFile.Exists(TPath.Combine(Logs_, DLT_KEPT_MARKER)), 'the run has ended: a later one may delete its logs; ' + Res.Both);
   finally
     TDLTemp.DeleteTree(Logs_);
   end;
+end;
+
+procedure TDLTDlbatteryWorkFoldersTest.NamedLogFolderIsNotMarked;
+begin
+  var Tree: string:= TPath.Combine(FDir, 'tree');
+  TDLTemp.EnsureDir(TPath.Combine(Tree, 'tests\alpha'));
+  TFile.WriteAllText(TPath.Combine(Tree, 'tests\alpha\run_ok.ps1'), 'exit 0'#13#10, TEncoding.ASCII);
+  var Logs: string:= TPath.Combine(FDir, 'draglint_battery_mine');
+  var R: TDLProcResult:= RunDLBattery(['--repo', Tree, '--tier', 'all', '--skip-prepare', '--heartbeat-min', '0', '--log-dir', Logs], Tree, LIMIT_MS);
+  Assert.AreEqual(1, Integer(Length(TDirectory.GetFiles(Logs, '*run_ok.ps1.log'))), 'premise: the logs are there; ' + R.Both);
+  Assert.IsFalse(TFile.Exists(TPath.Combine(Logs, DLT_KEPT_MARKER)), 'no marker');
 end;
 
 initialization
