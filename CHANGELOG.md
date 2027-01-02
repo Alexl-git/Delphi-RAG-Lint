@@ -14,7 +14,36 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `source` and under `lib`); the one beside its unit stays. A translated form stays too. The run names the number left out.
 - An index made by an earlier version is named as old by every query and read again in full by the next index run.
 
-## v2.20.0 -- unreleased
+### Library index
+- **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The compiled-unit folder holds copies of some form files that the source folders hold too, so such a form can now be listed twice.
+- **Renew the library indexes after the update**, once for each platform (`index --all --only Library --platform win32`, likewise `win64`). It is the same single index renewal that 2.20 asks for; no extra one is needed.
+
+### Chains over timers, messages and events
+- **`flow --to <routine>` without `--from` prints what starts a routine**, backward over calls, timers, window messages and events, up to the click, the timer or the
+  message that begins the chain, with file and line of the event in the form file. `find-callers` and `callgraph` show calls only. JSON: `to`, `source`, `starts`.
+- `flow --from` and `--to` take a component or an event as well: `tmrAuto`, `TfrmMain.btnGo.OnClick`, `TfrmMain.OnShow`.
+- New links, also in `call-path --run-time`, the code map and the MCP tools: creating a form leads to its timers that are on in the form file; `SetTimer` with a callback leads to that
+  procedure, in one line instead of two; a message to a window held in a field or unit variable (`AllocateHWnd`, `FPeer:= frmMain.Handle`) or found with
+  `FindWindow('TfrmMain', nil)` leads to its receiver; so does a number held in a local variable. What is only known at run time stays `?`.
+- `flow` no longer says "the class of TfrmMain is only known at run time" for `TfrmMain.Create` of a form without a constructor of its own.
+- MCP tool `flow`: `from` is optional, `to` alone asks for what starts a routine.
+
+### Field repository
+- **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
+  once for each dataset. When neither dataset names one, the names of the fields decide: then no change is checked, and two datasets that
+  fit equally well are refused and named. The line `match` (`match` in `--json`) always says what the two share. The dialog has a field **Table**
+  beside each dataset and shows the match above the changes.
+- `--to-dataset` can be left out when one dataset of the target form fits.
+- A calculated field whose `OnCalcFields` is blocked or unchecked is unchecked too, with a note that names the change; before, the field was written
+  and stayed empty.
+- **`repo setup-like` and `repo read-dfm` take over event code with `with Sender as TFloatField do`** (every field class of `Data.DB`). Code with another
+  `with` still stays where it is.
+- `repo setup-like` also replaces the name of the dataset in event code when no grid is part of the run.
+- `repo setup-like` is much faster on large forms.
+- **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
+  change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
+- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
+  before it was written and did not compile.
 
 ### Engine
 - **A rule that runs out of memory no longer costs the whole report** of `lint` and `lint-all`, which happened mostly with the 32-bit engine. The findings of the other rules are written, the report names the rule and the file (`rule-skipped-error`), and the exit code is 3, as for every command that ran out of memory.
@@ -22,8 +51,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `index --workers` also looks at the free memory: 2048 MB stay free, and each worker counts as 128 MB. When fewer workers run than were asked for, a line on stderr says how many, and why.
 - **`index --rebuild` no longer hides the compiler findings.** They lost their file, and the next `refresh-findings` could not store the same finding again, so the editor did not show it.
 - **Compiler findings in the index are replaced all at once.** A `refresh-findings`, `reconcile-project` or `compile-check` that is stopped or breaks while it writes leaves the old findings; before, a part of them was lost. After a compile that failed, units without a new message keep their old ones.
-
-## v2.20.0 -- unreleased
 
 ### Repairs and writing commands
 - **The repair of `missing-begin-end` no longer puts its `end` into one branch of a conditional block** (setting `bodies: all`). For a body such as
@@ -61,44 +88,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
   and others; their repairs and `extract-method` follow the case too.
 - `unused-unit-in-uses` no longer removes a unit whose inline `class operator` the code can need; the finding is "possible" with the reason `inline-operator`. `manual-min-max` leaves
   inline routines of the interface part alone (reason `inline-routine`). After both repairs the compiler said H2443.
-## v2.20.0 -- unreleased
-
-### Library index
-- **Library paths written with `$(BDSLIB)` are followed.** The macro was not expanded, so such entries, for example `$(BDSLIB)\$(Platform)\release`, were dropped without their files. Measured on one machine: 134 more files in the Win32 library (126 of them .dfm) and 97 in the Win64 library (90 .dfm). The compiled-unit folder holds copies of some form files that the source folders hold too, so such a form can now be listed twice.
-- **Renew the library indexes after the update**, once for each platform (`index --all --only Library --platform win32`, likewise `win64`). It is the same single index renewal that 2.20 asks for; no extra one is needed.
-
-## v2.20.0 -- unreleased
-
-### Chains over timers, messages and events
-- **`flow --to <routine>` without `--from` prints what starts a routine**, backward over calls, timers, window messages and events, up to the click, the timer or the
-  message that begins the chain, with file and line of the event in the form file. `find-callers` and `callgraph` show calls only. JSON: `to`, `source`, `starts`.
-- `flow --from` and `--to` take a component or an event as well: `tmrAuto`, `TfrmMain.btnGo.OnClick`, `TfrmMain.OnShow`.
-- New links, also in `call-path --run-time`, the code map and the MCP tools: creating a form leads to its timers that are on in the form file; `SetTimer` with a callback leads to that
-  procedure, in one line instead of two; a message to a window held in a field or unit variable (`AllocateHWnd`, `FPeer:= frmMain.Handle`) or found with
-  `FindWindow('TfrmMain', nil)` leads to its receiver; so does a number held in a local variable. What is only known at run time stays `?`.
-- `flow` no longer says "the class of TfrmMain is only known at run time" for `TfrmMain.Create` of a form without a constructor of its own.
-- MCP tool `flow`: `from` is optional, `to` alone asks for what starts a routine.
-
-## v2.20.0 -- unreleased
-
-### Field repository
-- **`repo setup-like` works with datasets that name no table**, such as a `TFDMemTable` that the program fills. `--table <dataset>=<table>` names the table,
-  once for each dataset. When neither dataset names one, the names of the fields decide: then no change is checked, and two datasets that
-  fit equally well are refused and named. The line `match` (`match` in `--json`) always says what the two share. The dialog has a field **Table**
-  beside each dataset and shows the match above the changes.
-- `--to-dataset` can be left out when one dataset of the target form fits.
-- A calculated field whose `OnCalcFields` is blocked or unchecked is unchecked too, with a note that names the change; before, the field was written
-  and stayed empty.
-- **`repo setup-like` and `repo read-dfm` take over event code with `with Sender as TFloatField do`** (every field class of `Data.DB`). Code with another
-  `with` still stays where it is.
-- `repo setup-like` also replaces the name of the dataset in event code when no grid is part of the run.
-- `repo setup-like` is much faster on large forms.
-- **`repo gen-events` no longer writes code with unknown names by itself.** A name that neither the unit nor a unit it uses declares is named in the note, and the
-  change is unchecked; choose it with `--select`. An index has to be there: the library index of the configuration or of `--library-db <file>`.
-- Code that uses a member of a helper, such as `FText[1].IsDigit`, is unchecked when the target does not use the unit of the helper (`System.Character`);
-  before it was written and did not compile.
-
-## v2.19.0 -- unreleased
 
 ### Field repository
 - **`repo setup-like` takes the names of grid columns over in event code.** Code with `tvOpenAMOUNT.Index` came to the other form as it was and did not compile there. Now a column is replaced by the one of the target that shows the same field, in the events of columns, of the view and of fields; the view, the fields and the dataset in a view event too. `Self.`, a cast or the form variable may stand in front; strings and comments stay.
