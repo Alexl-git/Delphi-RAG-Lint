@@ -38,7 +38,7 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
 any other value raises `EDLEngineMode`. The release battery runs exe mode (owner Q5): `DLBattery.exe run` with no filter
 sets it itself, writes one fresh results file for the whole run and starts shard `parity` after every other shard, so parity rule
 P4 checks complete evidence of that build (before, nothing set the mode and P4 only SKIPped). `--engine-mode inproc` = the fast
-full run, without P4. Exe mode needs an engine built
+full run, without P4. In a run of some areas P4 is skipped, unless `DLTESTER_P4_RESULTS` names a results file to judge. Exe mode needs an engine built
 from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree.
 ## Temp, results, progress (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md)
 
@@ -51,8 +51,8 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   `[SetupFixture]` when the fixture ends) or `TDLWorkDir.New` (under `<root>\work`, deleted at the latest at run end; `TDLWorkDir.Drop` hands it back, and it
   goes when the test or fixture ends green). A test that needs a folder gone at once calls `TDLTemp.DeleteTree`.
   Never a bare TEMP path: `DLT.T4as5.V166DtestHygNoBareTemp` fails on one (`// dl-hyg:ok <why>` for fixture TEXT).
-* The folders of a FAILED test or fixture stay: the run prints `DLT.Temp: kept n work folder(s) of red tests under <root>`. No later run deletes them, so
-  delete them when you have read them (48 hours at most). `DLTESTER_KEEP_TEMP=0` deletes them like the green ones.
+* The folders of a FAILED test or fixture stay: the run prints `DLT.Temp: kept n work folder(s) of red tests under <root>`. The first run that starts
+  48 hours after the end of that run deletes them (`TDLTemp.SweepKept`): only folders with the runner's own marker `dltester-kept.marker`, never through a junction; one that cannot be deleted is named. `DLTESTER_KEEP_TEMP=0` deletes them like the green ones.
 * A delete never follows a junction or symbolic link, and a folder that cannot be deleted never makes a green test red.
 * Compiler gate (`TT4eDcc.Slot`, semaphore `Global\DLTester.T4e.DccSlots.2`): `DLTESTER_DCC_SLOTS` = slots (1..64; default
   Max(3, Min(cores/4, RAM GB/4)), 8 on a 32-core / 96 GB box); `DLTESTER_DCC_MAX_WAIT_S` = the gate budget (default 600 s,
@@ -175,7 +175,9 @@ A fixed limit that is missed on a full machine says nothing about the product. T
 - `TDLUnderLoad.WaitUntil`: a wait for an event. Its limit begins again while the machine is full, five times at most. `DLT.GuiDriver` waits with it.
 - `HoldUntilSeen`: for a test that looks at a running engine a number of times. The engine's test seam holds the step longer until there were enough looks.
 
-Better than both: wait for an event, not for a time (`DLT.T5cs3.ProcrunStanddown`: the child says that it is ready, then the cancel comes).
+- The lint phase budget (`DLT.T220psf22f.LintPhaseBudget`) compares with the frozen release 1.62 on the same file at the same moment when its seconds are over the limit.
+
+Better than all: wait for an event, not for a time (`DLT.T5cs3.ProcrunStanddown`: the child says that it is ready, then the cancel comes).
 
 ## Battery prerequisites, inputs, shard caps and `--include` (BATTERYPREREQ25)
 
@@ -192,6 +194,10 @@ Each row has a scope (the runners that need it): a run narrowed with `--include`
 `%DL_BATTERY_INPUTS%` (default `C:\TEMP\battery-inputs`): it copies the old `tree-sitter-dfm.dll` from beside
 `DRAGLINT_OLD_EXE`; the frozen CLIENT-Micronite2027 clone is owner-supplied (it is only reported). `DLBattery.exe` sets each twin's
 env var to the provided path when the caller set none. Order: `build\build_draglint_win64.bat`, then `tests\battery.bat` (prepares by itself; `--skip-prepare` leaves it out).
+
+A run of some areas (`--categories`, `--include`, `--run`) builds the helper programs these areas start when they are missing: `TDLBPrepare.NeededBy` finds them in the sources of
+the areas (constant `HELPERS`; add a line there when a test starts a new program). The line `NOTE: a run of some areas` names them, `--skip-prepare` leaves them out.
+In such a run `DLTESTER_PARTIAL` is 1, and a check that needs what only the whole battery stages is skipped with its reason.
 
 The old engine is `rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe` under `%ProgramData%\drag-lint-tests`, a folder no clean-up of `C:\TEMP` touches;
 `DL_FROZEN_RELEASES` names another folder. It is not in git. When it is missing, `prepare` says which path it looked for and what to copy there.

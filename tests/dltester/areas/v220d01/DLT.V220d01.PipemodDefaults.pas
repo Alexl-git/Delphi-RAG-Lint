@@ -44,7 +44,8 @@ uses
   System.IOUtils,
   System.JSON,
   DLT.Process,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.Temp;
 
 const
   HELP_IMPORT = 'import (later) only into a NEW or job-owned target';
@@ -83,6 +84,18 @@ begin
   finally
     Root.Free;
   end;
+end;
+/// <summary>The verdict of V1 for a run of a few areas: nobody staged the modules there, so their absence says nothing about the engine.</summary>
+/// <param name="pProblems">What ModuleProblems found.</param>
+/// <param name="pPartial">DLBattery runs only some areas.</param>
+/// <returns>A SKIP line when NO shipped module is staged in such a run, else pProblems: one that is missing among others is a fault everywhere.</returns>
+function StagedOrSkip(const pProblems: string; pPartial: Boolean): string;
+begin
+  var Missing: Integer:= 0;
+  for var K: string in SHIPPED_KINDS do
+    if pProblems.Contains(K + ' ' + NOT_STAGED) then Inc(Missing);
+  Result:= if pPartial and (Missing = Length(SHIPPED_KINDS)) then 'SKIP: a run of some areas and no data module is staged beside the engine (build\build_pipemod_all.bat <engine dir>); the whole battery checks it'
+    else pProblems;
 end;
 function StatusOf(const pJson, pKind: string): string;
 begin
@@ -123,12 +136,15 @@ begin
     { the staged modules sit beside the engine exe, so V1-V3 spawn that exe: the in-process engine would look beside the tester }
     var Spawned: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['data', 'modules', '--json'], Fx.Work);
     var Problems: string:= ModuleProblems(Spawned.StdOut);
-    FRec.Add('V1', not Problems.Contains(NOT_STAGED), Problems);
+    var Staged: string:= StagedOrSkip(Problems, GetEnvironmentVariable(DLT_PARTIAL_ENV) = '1');
+    FRec.Add('V1', Staged.StartsWith('SKIP') or not Staged.Contains(NOT_STAGED), Staged);
     FRec.Add('V2', not Problems.Contains('<> engine'), Problems);
     FRec.Add('V3', not Problems.Contains('E_MODULE_VERSION'), Problems);
     var Stale: string:= ModuleProblems(STALE_MODULES);
     FRec.Add('V4', Stale.Contains('excel version 1.70.0-alpha <> engine 2.0.1') and Stale.Contains('excel carries E_MODULE_VERSION') and
       Stale.Contains('firebird ' + NOT_STAGED) and not Stale.Contains('csv version'), Stale);
+    var Nothing: string:= ModuleProblems('{"engine_version":"2.0.1","modules":[]}');
+    FRec.Add('V5', StagedOrSkip(Nothing, True).StartsWith('SKIP') and (StagedOrSkip(Nothing, False) = Nothing) and (StagedOrSkip(Stale, True) = Stale), StagedOrSkip(Stale, True));
     FRec.Add('Q4', Pdx.Contains(PDX_T03), PDX_TESTS + ' lacks: ' + PDX_T03);
   finally
     Fx.Free;
@@ -146,7 +162,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('PipemodDefaultsCheck', ['H1', 'M1', 'M2', 'M3', 'X1', 'X2', 'X3', 'X4', 'V1', 'V2', 'V3', 'V4', 'Q4']);
+  TC4Registry.Add('PipemodDefaultsCheck', ['H1', 'M1', 'M2', 'M3', 'X1', 'X2', 'X3', 'X4', 'V1', 'V2', 'V3', 'V4', 'V5', 'Q4']);
   TDUnitX.RegisterTestFixture(TDLV220D01PipemodDefaultsTest);
 
 end.

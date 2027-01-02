@@ -39,6 +39,7 @@ param(
   [string[]] $BuildArgs = @()
 )
 $ErrorActionPreference = 'Stop'
+$null = & (Join-Path $PSScriptRoot '..\tools\lib\WorkTemp.ps1') # TEMP is never the user temp folder
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if ($EngineExe -eq '') { $EngineExe = Join-Path $repo 'src\cli\Win64\Release\drag-lint.exe' }
 function Stop-Stage([int]$pCode, [string]$pMsg) { Write-Host "STAGE-ENGINE: $pMsg" -ForegroundColor Red; exit $pCode }

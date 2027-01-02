@@ -39,7 +39,7 @@ function Get-FeatureGenExe {
   if ($NoBuild) { throw $reason }
   $bat = Join-Path $Repo 'build\_build_featuregen_local.bat'
   if (-not (Test-Path -LiteralPath $bat)) { throw "$reason; build script missing: $bat" }
-  $log = Join-Path $env:TEMP "featuregen-build-$PID-$([guid]::NewGuid().ToString('N')).log"
+  $log = Join-Path (& (Join-Path $PSScriptRoot 'lib\WorkTemp.ps1')) "featuregen-build-$PID-$([guid]::NewGuid().ToString('N')).log"
   Write-Host "featuregen: $reason -- rebuilding" -ForegroundColor Yellow
   Start-Process -FilePath cmd.exe -ArgumentList (('/c ' + [char]34 + [char]34 + $bat + [char]34 + ' > ' + [char]34 + $log + [char]34 + ' 2>&1' + [char]34)) -Wait -NoNewWindow
   $bl = if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Raw } else { '' }

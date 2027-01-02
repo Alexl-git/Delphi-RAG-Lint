@@ -23,6 +23,7 @@ param(
   [string]$OutFile = ''
 )
 $ErrorActionPreference = 'Stop'
+$null = & (Join-Path $PSScriptRoot 'lib\WorkTemp.ps1') # TEMP is never the user temp folder
 $CliPas = (Resolve-Path $CliPas).Path
 $lines = [IO.File]::ReadAllLines($CliPas)
 $P = [ordered]@{}

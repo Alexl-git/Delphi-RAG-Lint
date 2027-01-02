@@ -9,7 +9,7 @@ and what a runner leaves running dies when it ends (reported as `left N process(
 | `run` | the tester alone: `--include <category>`, `--run <name>`, or every category |
 | `stop` | ends the runs of this checkout with their testers, engines and compilers; `--list` names all runs, `--pid N` means one |
 | `build` | builds `DLTester1.exe` and stages the engine files beside it |
-| `prepare` | builds the helper programs and indexes the tests need |
+| `prepare` | builds the helper programs and indexes the tests need; `--only` takes steps and file names, a wrong one lists them |
 | `tiers` | regenerates `tests\battery-tiers.tsv` (`--add-missing` for a new runner) |
 | `gen-dproj` | regenerates `DLTester1.dproj` from its `.dpr` |
 | `unit-lists [--apply]` | lists the repository units a program uses and does not name (guard `v280testprojects`); `--apply` writes the entries |
@@ -53,7 +53,8 @@ the end all red tests stand once more under `=== RED: n ===`, and a file holds t
 ## What a run leaves on the disk
 
 The work folder of a green area (`dltester-run-<pid>-<tag>\sNN` below TEMP) is deleted as soon as the area ends. Of a red run the folders of its red areas
-stay, without the copy of the engine; the run prints their place as `work folders of the red areas:`. Delete them when you have read them, no run does it.
+stay, without the copy of the engine; the run prints their place as `work folders of the red areas:`. The first run that starts 48 hours later deletes
+them; to keep one longer, delete the file `dltester-kept.marker` in it. The log folder of a battery without `--log-dir` (`draglint_battery_<stamp>` below TEMP) goes the same way.
 Nothing goes to the user temp folder: with TEMP there the run works in `\TEMP\dlt` on the drive of the checkout. `DL_KEEP_WORKDIR=1` keeps everything.
 
 ## Rules it keeps

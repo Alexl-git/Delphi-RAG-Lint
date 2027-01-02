@@ -3,8 +3,8 @@ unit DLT.Parity.P4P5Gate;
 /// <summary>DUnitX checks for parity gate rules P4 (real exe) and P5 (PowerShell-free), DTEST-PARITY
 /// PLAN.md section 2.4: one repo check per rule, each with planted RED fixtures and a positive control.</summary>
 /// <remarks>Replaces no PowerShell runner (gate tooling, GATE-B 1.68). Category parity.
-/// P4 evidence: DLTESTER_P4_RESULTS, else this run's results.tsv (DLT.Results default path). With no
-/// exe-mode run in it the repo P4 check SKIPs (Assert.Pass 'SKIP ...'): P4 needs one exe-mode run per
+/// P4 evidence: DLTESTER_P4_RESULTS, which DLBattery.exe sets for a whole run in exe mode. Without it, or with no
+/// exe-mode run in it, the repo P4 check SKIPs (Assert.Pass 'SKIP ...'): P4 needs one exe-mode run per
 /// build (GATE-RUN), not every run. P5 scans every *.pas below tests\dltester against
 /// tests\dltester\parity\PWSH-ALLOW.tsv.</remarks>
 
@@ -67,8 +67,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
-  DLT.Temp,
-  DLT.Results,
   DLT.RunLogger,
   DLT.Parity.P4P5;  // dl:ok uses-global-census@73b0 -- REVIEWED 2026-12-09 GATE-B: the rule tests read the four mode / kind constants they plant
 
@@ -251,7 +249,12 @@ begin
     Exit;
   end;
   var Path: string:= GetEnvironmentVariable('DLTESTER_P4_RESULTS');
-  if Path = '' then Path:= TDLResultsWriter.DefaultPath(TDLTemp.Run.Base);
+  if Path = '' then
+  begin
+    { a whole battery in exe mode names its results file; the common one holds lines of other runs, in which most areas did not run }
+    Assert.Pass(Format('SKIP: P4 judges a whole battery in exe mode (%d exe row(s)); this run is of some tests. To judge a results file, name it in DLTESTER_P4_RESULTS', [ExeRows]));
+    Exit;
+  end;
   var Lines: TArray<string>:= [];
   if TFile.Exists(Path) then Lines:= TFile.ReadAllLines(Path);
   if not TDLParityP4P5.HasExeModeRun(Lines) then

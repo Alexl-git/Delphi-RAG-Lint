@@ -16,7 +16,7 @@ param(
   [Parameter(Mandatory)][string]$Exe,
   [Parameter(Mandatory)][string]$OutTsv,
   [string]$Manifest = "$PSScriptRoot\corpus-manifest-plus.txt",
-  [string]$Stage    = "$([IO.Path]::GetTempPath())dfm_corpus_stage_$PID"
+  [string]$Stage    = (Join-Path (& (Join-Path $PSScriptRoot '..\lib\WorkTemp.ps1')) "dfm_corpus_stage_$PID")
 )
 $ErrorActionPreference = 'Stop'
 $Exe = (Resolve-Path $Exe).Path

@@ -152,7 +152,7 @@ if ($RunExe -and $b.Ok) {
 $result['2-BUILD'] = $build
 
 # ---- criterion 1: the cycle ----------------------------------------------------
-$scratchDb = Join-Path ([IO.Path]::GetTempPath()) ("score-cycles-{0}.sqlite" -f $PID)
+$scratchDb = Join-Path (& (Join-Path $PSScriptRoot 'lib\WorkTemp.ps1')) ("score-cycles-{0}.sqlite" -f $PID)
 try {
   & $exePath index --project (Join-Path $Edited $Project) --db $scratchDb 2>&1 | Out-Null
   $actualRaw = ((& $exePath cycles --db $scratchDb 2>&1 | ForEach-Object { "$_" }) -join "`n")

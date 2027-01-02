@@ -4,6 +4,7 @@ REM The _build*.bat wrappers used to hard-code "...\Visual Studio\2022\BuildTool
 REM (Program Files, not x86), so every wrapper died with "system cannot find the path". vswhere ships with the
 REM VS installer at a fixed location and names the newest install that has the C++ x86/x64 tools.
 REM Fixed installer path (vswhere is always here); no for-block, a ")" in a path would end it early.
+call "%~dp0_worktemp.bat"
 set "VSINST="
 set "VSW=C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe"
 set "VSOUT=%TEMP%\_vsenv_%RANDOM%%RANDOM%.txt"

@@ -23,7 +23,7 @@ type
     SkipSelfIndex: Boolean;
     /// <summary>Never replace an engine in third_party\dll-win64.</summary>
     KeepDeployedExe: Boolean;
-    /// <summary>Only these steps (DLB_PREPARE_STEPS); empty = everything.</summary>
+    /// <summary>Only these steps (DLB_PREPARE_STEPS) or files (DLB_PREPARE_FILES); empty = everything.</summary>
     Only: TArray<string>;
   end;
 
@@ -35,7 +35,7 @@ type
     FLastLog: string;
     FMissing: TArray<string>;
     function Repo(const pRel: string): string;
-    function Wants(const pStep: string): Boolean;
+    function Wants(const pStep: string; const pFile: string = ''): Boolean;
     procedure Need(const pRel: string; const pMake: TProc);
     procedure Wrapped(const pName, pCmd: string);
     procedure Engine(const pArgs: array of string);
@@ -54,18 +54,33 @@ type
     /// <returns>0 = everything is there, 1 = something is missing (named), 2 = unknown Only value.</returns>
     /// <exception cref="EDLBEngine">The engine is there but cannot start: a DLL beside it is missing.</exception>
     function Run: Integer;
+    /// <summary>What the tests of some categories start and nobody has built: for a run of a few areas, which does not go through the prepare step of the battery.</summary>
+    /// <param name="pAreasDir">tests\dltester\areas.</param>
+    /// <param name="pCategories">The categories that run.</param>
+    /// <param name="pRun">Names given with --run ('' = none): the fixtures they name count too.</param>
+    /// <returns>Values for Only, sorted, each once; empty = the run needs nothing. Found in the sources: a folder that declares one of the categories, or holds a named
+    /// fixture, and mentions a helper program (HELPERS) gets it.</returns>
+    class function NeededBy(const pAreasDir: string; const pCategories: TArray<string>; const pRun: string): TArray<string>; static;
   end;
 
 const
+  /// <summary>Environment variable: the battery has prepared everything, so its tester run builds no helper program.</summary>
+  PREPARED_ENV = 'DRAGLINT_BATTERY_PREPARED';
   /// <summary>The step that makes the indexes of the engine and of the plugin.</summary>
   STEP_SELF_INDEX = 'selfindex';
+  /// <summary>The step that puts the engine of a worktree into its third_party\dll-win64.</summary>
+  STEP_DEPLOYED = 'deployed';
   /// <summary>The steps Only can name.</summary>
-  DLB_PREPARE_STEPS: array[0..7] of string = ('calls', 'stub', 'switch', 'console', 'viewhost', 'tools', 'glyph', STEP_SELF_INDEX);
+  DLB_PREPARE_STEPS: array[0..8] of string = ('calls', 'stub', 'switch', 'console', 'viewhost', 'tools', 'glyph', STEP_SELF_INDEX, STEP_DEPLOYED);
+  /// <summary>The single files Only can name besides the steps: the settings program, the rule editor, the programs of the repository tests and the data modules.</summary>
+  DLB_PREPARE_FILES: array[0..8] of string = ('drag-lint-config.exe', 'ConvRulesEditor.exe', 'V164RepoFactsTests.exe', 'V164RepoDfmTests.exe', 'V164RepoLookupTests.exe',
+    'V165RepoExtTests.exe', 'V165RepoExt2Tests.exe', 'dl-data-fake.exe', 'dl-data-firebird.exe');
 
 implementation
 
 uses
   Winapi.Windows,
+  System.Generics.Collections,
   System.IOUtils,
   System.RegularExpressions,
   System.StrUtils,
@@ -110,9 +125,9 @@ begin
   Result:= TPath.Combine(FOpt.Repo, pRel);
 end;
 
-function TDLBPrepare.Wants(const pStep: string): Boolean;
+function TDLBPrepare.Wants(const pStep, pFile: string): Boolean;
 begin
-  Result:= (Length(FOpt.Only) = 0) or MatchText(pStep, FOpt.Only);
+  Result:= (Length(FOpt.Only) = 0) or MatchText(pStep, FOpt.Only) or (pFile <> '') and MatchText(pFile, FOpt.Only);
 end;
 
 procedure TDLBPrepare.Need(const pRel: string; const pMake: TProc);
@@ -191,8 +206,8 @@ begin
       end);
   if Wants('console') then WindowProgram(TDLBProgram.Console);
   if Wants('viewhost') then WindowProgram(TDLBProgram.ViewHost);
-  if Wants('tools') then
-    for var Tool: TDLBProgram in TDLBProgram.Tools(TDirectory.Exists(DX_LIB)) do WindowProgram(Tool);
+  for var Tool: TDLBProgram in TDLBProgram.Tools(TDirectory.Exists(DX_LIB)) do
+    if Wants('tools', Tool.Name) then WindowProgram(Tool);
   if Wants('glyph') then GlyphChecker;
 end;
 
@@ -246,6 +261,7 @@ procedure TDLBPrepare.TestExes;
 begin
   for var Name: string in TEST_EXES do
   begin
+    if not Wants('', Name + 'Tests.exe') then Continue;
     var Bat: string:= Format('build\_build_%s_%s_tests_local.bat', [Copy(Name, 1, Length('V164')).ToLower, Name.Substring(Length('V164')).ToLower]);
     Need(Format('tests\%sTests.exe', [Name]),
       procedure
@@ -256,6 +272,7 @@ begin
   { the data modules the import-fields and ORM tests copy (v240fieldimp24, v260fieldimp26, v260intorm26) }
   for var Module: string in DATA_MODULES do
   begin
+    if not Wants('', Module) then Continue;
     var Kind: string:= ChangeFileExt(Module, '').Substring(Length(MODULE_PREFIX));
     var Dir: string:= 'src\tools\data-modules\' + Kind;
     var Built: string:= Repo(Dir + '\Win64\Debug\' + Module);
@@ -271,6 +288,7 @@ begin
         Wrapped(Kind, Format('call "%s\build_%s.bat"', [Repo(Dir), Kind]));
       end);
   end;
+  if Length(FOpt.Only) > 0 then Exit;
   for var Exe: string in ['DLTester1.exe', 'stub-engine.exe'] do { an older build can lack the second one }
     Need('tests\dltester\Win64\Debug\' + Exe,
       procedure
@@ -338,12 +356,45 @@ begin
     end;
 end;
 
+{ A folder of an area is read as one text: the program is often named in a common unit beside the tests. }
+class function TDLBPrepare.NeededBy(const pAreasDir: string; const pCategories: TArray<string>; const pRun: string): TArray<string>;
+type
+  THelper = record
+    Mention, Make: string;
+  end;
+const
+  HELPERS: array[0..13] of THelper = (
+    (Mention: 'LspStubServer'; Make: 'stub'), (Mention: 'DLT.LspProxy'; Make: 'stub'), (Mention: 'drag-lint-switch.exe'; Make: 'switch'), (Mention: 'calls.sqlite'; Make: 'calls'),
+    (Mention: 'GlyphDecodeCheck.exe'; Make: 'glyph'), (Mention: 'DLT.V290pszero29.PublishRelease'; Make: STEP_DEPLOYED),
+    (Mention: 'drag-lint-config.exe'; Make: 'drag-lint-config.exe'), (Mention: 'ConvRulesEditor.exe'; Make: 'ConvRulesEditor.exe'),
+    (Mention: 'V164RepoFactsTests.exe'; Make: 'V164RepoFactsTests.exe'), (Mention: 'V165RepoExtTests.exe'; Make: 'V165RepoExtTests.exe'),
+    (Mention: 'V165RepoExt2Tests.exe'; Make: 'V165RepoExt2Tests.exe'), (Mention: 'V164RepoLookupTests.exe'; Make: 'V164RepoLookupTests.exe'),
+    (Mention: 'dl-data-fake'; Make: 'dl-data-fake.exe'), (Mention: 'dl-data-firebird'; Make: 'dl-data-firebird.exe'));
+begin
+  Result:= nil;
+  var Fixtures: TArray<string>:= nil;
+  for var Item: string in pRun.Split([','], TStringSplitOptions.ExcludeEmpty) do Fixtures:= Fixtures + Item.Trim.Split(['.']);
+  for var Dir: string in TDirectory.GetDirectories(pAreasDir) do
+  begin
+    var Texts: TArray<string>:= nil;
+    for var F: string in TDirectory.GetFiles(Dir, '*.pas') do Texts:= Texts + [TFile.ReadAllText(F, TEncoding.ANSI)];
+    var Text: string:= string.Join(#10, Texts);
+    var Runs: Boolean:= False;
+    for var C: string in pCategories do Runs:= Runs or ContainsText(Text, Format('[Category(''%s'')]', [C]));
+    for var N: string in Fixtures do Runs:= Runs or ContainsText(Text, '  ' + N + ' = class');
+    if not Runs then Continue;
+    for var H: THelper in HELPERS do
+      if ContainsText(Text, H.Mention) and not MatchText(H.Make, Result) then Result:= Result + [H.Make];
+  end;
+  TArray.Sort<string>(Result);
+end;
+
 function TDLBPrepare.Run: Integer;
 begin
   for var S: string in FOpt.Only do
-    if not MatchText(S, DLB_PREPARE_STEPS) then
+    if not MatchText(S, DLB_PREPARE_STEPS) and not MatchText(S, DLB_PREPARE_FILES) then
     begin
-      Say('--only: unknown step ' + S + ' (' + string.Join(', ', DLB_PREPARE_STEPS) + ')');
+      Say('--only: unknown step ' + S + ' (' + string.Join(', ', DLB_PREPARE_STEPS) + ', ' + string.Join(', ', DLB_PREPARE_FILES) + ')');
       Exit(EXIT_USAGE);
     end;
   TDLBEngine.NoErrorPopup;
@@ -355,13 +406,10 @@ begin
       var Lacks: TArray<string>:= TDLBEngine.MissingCompanions(FOpt.Exe);
       if Length(Lacks) > 0 then raise EDLBEngine.CreateFmt('%s cannot start: missing beside it: %s', [FOpt.Exe, string.Join(', ', Lacks)]);
     end;
-    if TDLBEngine.StageDeployed(FOpt.Repo, FOpt.KeepDeployedExe) then Say('staged this tree''s engine into third_party\dll-win64');
+    if Wants(STEP_DEPLOYED) and TDLBEngine.StageDeployed(FOpt.Repo, FOpt.KeepDeployedExe) then Say('staged this tree''s engine into third_party\dll-win64');
     Artifacts;
-    if Length(FOpt.Only) = 0 then
-    begin
-      TestExes;
-      Inputs;
-    end;
+    TestExes;
+    if Length(FOpt.Only) = 0 then Inputs;
     if not FOpt.SkipSelfIndex then SelfIndex;
   finally
     if not TDLTemp.DeleteTree(FWork) then Say('left behind: ' + FWork);

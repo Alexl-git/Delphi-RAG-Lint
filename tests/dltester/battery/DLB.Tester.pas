@@ -39,6 +39,8 @@ type
     OwnStation: TArray<string>;
     /// <summary>Use the tester exe that is there.</summary>
     NoBuild: Boolean;
+    /// <summary>Do not build the helper programs that the chosen categories need.</summary>
+    SkipPrepare: Boolean;
     /// <summary>Print the plan and stop.</summary>
     PlanOnly: Boolean;
     /// <summary>Print no line for a passed test.</summary>
@@ -138,6 +140,9 @@ type
     function PlanSharded: Integer;
     function PlanNarrowed: Integer;
     function PrepareEngine: Integer;
+    function Partial: Boolean;
+    function Helpers: TArray<string>;
+    procedure PrepareHelpers;
     procedure PrepareEvidence;
     procedure JoinEvidence;
     function RunsAlone(const pShard: TDLBShard): Boolean;
@@ -158,6 +163,7 @@ type
     procedure StopHere(pRunning: TList<TDLBShard>);
     function Verdict: Integer;
     function OwnWork: Boolean;
+    class procedure SweepOldReds; static;
     class procedure DeleteWork(const pDir: string; pTries: Integer); static;
     function CleanUp(pExit: Integer): Integer;
   public
@@ -217,9 +223,11 @@ uses
   Winapi.Windows,
   System.StrUtils,
   System.Math,
+  System.Hash,
   System.IOUtils,
   System.Generics.Defaults,
   System.RegularExpressions,
+  System.SyncObjs,
   DLB.Build,
   DLB.Checks,
   DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
@@ -227,6 +235,7 @@ uses
   DLB.Engine,
   DLB.Inputs,
   DLB.Plan,
+  DLB.Prepare,
   DLB.Reds,
   DLB.Report,
   DLT.JobAtoms,
@@ -582,6 +591,50 @@ begin
   Say('NOTE: DRAGLINT_OLD_EXE unset: using ' + TDLPaths.FrozenEngine);
 end;
 
+{ Only some areas: what the whole battery prepares or judges is not there. }
+function TDLBTesterRun.Partial: Boolean;
+begin
+  Result:= not FSharded or (Length(FOpt.Categories) > 0);
+end;
+
+{ What the chosen areas start; nothing in a whole run, in which the battery has prepared everything. }
+function TDLBTesterRun.Helpers: TArray<string>;
+begin
+  Result:= nil;
+  if not Partial or FOpt.SkipPrepare or (GetEnvironmentVariable(PREPARED_ENV) <> '') then Exit;
+  var Cats: TArray<string>:= FOpt.Categories;
+  for var S: TDLBShard in FShards do
+    if FOpt.Run = '' then Cats:= Cats + S.Categories;
+  Result:= TDLBPrepare.NeededBy(AreasDir, Cats, FOpt.Run);
+end;
+
+{ One run at a time builds in a checkout. A program that does not build is named; the tests that need it then say so themselves. }
+procedure TDLBTesterRun.PrepareHelpers;
+const
+  LIMIT_MS = 30 * MS_PER_MIN;
+begin
+  var Only: TArray<string>:= Helpers;
+  if Length(Only) = 0 then Exit;
+  Say('NOTE: a run of some areas: their helper programs are built when they are missing: ' + string.Join(', ', Only));
+  var O: TDLBPrepareOptions:= Default(TDLBPrepareOptions);
+  O.Repo:= FOpt.Repo;
+  O.Exe:= FOpt.Exe;
+  O.Only:= Only;
+  var Turn: TMutex:= TMutex.Create(nil, False, 'Global\DLBattery.prepare.' + THashSHA2.GetHashString(FOpt.Repo.ToLower));
+  try
+    var Mine: Boolean:= Turn.WaitFor(LIMIT_MS) in [wrSignaled, wrAbandoned];
+    var P: TDLBPrepare:= TDLBPrepare.Create(O);
+    try
+      if P.Run <> EXIT_GREEN then Say('NOTE: a helper program is missing; the tests that need it are red');
+    finally
+      P.Free;
+      if Mine then Turn.Release;
+    end;
+  finally
+    Turn.Free;
+  end;
+end;
+
 { For a folder that no other run, also no dead one with this process id, can have. }
 function UniqueTag: string;
 const
@@ -856,6 +909,20 @@ begin
   Result:= (FOpt.WorkDir = '') and (GetEnvironmentVariable('DL_KEEP_WORKDIR') <> '1');
 end;
 
+{ The folders of red runs that ended two days ago, of the testers and of this program. }
+class procedure TDLBTesterRun.SweepOldReds;
+var
+  Left: TArray<string>;
+begin
+  var Gone: Integer:= 0;
+  for var Base: string in [ExcludeTrailingPathDelimiter(TPath.GetTempPath), TDLTemp.DefaultBase] do
+  begin
+    Inc(Gone, TDLTemp.SweepKept(Base, DLT_KEPT_HOURS, Left));
+    for var L: string in Left do Say('  (folder of an old red run not deleted: ' + L + ')');
+  end;
+  if Gone > 0 then Say(Format('NOTE: deleted %d folder(s) of red runs that ended more than %d hours ago', [Gone, DLT_KEPT_HOURS]));
+end;
+
 { A folder that cannot be deleted is named; it changes no result. }
 class procedure TDLBTesterRun.DeleteWork(const pDir: string; pTries: Integer);
 begin
@@ -1067,10 +1134,18 @@ begin
   { of a red run the folders of its red areas stay, without what can be made again }
   var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine'), TPath.Combine(FWork, SHARED_FOLDER), TPath.Combine(FWork, 'rule-cache')];
   if OwnWork and Green then Gone:= [FWork];
-  if OwnWork and not Green then Say('  work folders of the red areas: ' + FWork);
+  if OwnWork and not Green then
+  begin
+    TDLTemp.MarkKept(FWork, 'red areas'); { SweepKept goes by it }
+    Say(Format('  work folders of the red areas: %s (a run that starts %d hours from now deletes them)', [FWork, DLT_KEPT_HOURS]));
+  end;
   if FP4Dir <> '' then
     if (pExit = EXIT_GREEN) or TDLBChild.Closed then Gone:= Gone + [FP4Dir]
-    else Say('  results and failures.log of this run: ' + FP4Dir);
+    else
+    begin
+      if OwnWork then TDLTemp.MarkKept(FP4Dir, 'results of a red run');
+      Say('  results and failures.log of this run: ' + FP4Dir);
+    end;
   for var D: string in Gone do DeleteWork(D, DLT_DELETE_TRIES);
 end;
 
@@ -1086,7 +1161,10 @@ begin
   if FOpt.UpdateChecks then Exit(UpdateLists);
   Result:= PrepareEngine;
   if Result <> GO_ON then Exit;
+  SetEnv(DLT_PARTIAL_ENV, if Partial then '1' else '0');
+  PrepareHelpers;
   UseDevGraphviz;
+  SweepOldReds;
   { every child runs the flat v1 layout unless the caller chose one, so a test engine never touches the real %APPDATA%\drag-lint }
   if GetEnvironmentVariable('DRAGLINT_LAYOUT') = '' then SetEnv('DRAGLINT_LAYOUT', 'v1');
   FWork:= FOpt.WorkDir;
@@ -1131,6 +1209,7 @@ begin
   if Result <> GO_ON then Exit;
   if not FOpt.PlanOnly then Exit(Execute);
   Say(Format('DLTESTER %s plan shards=%d jobs=%d mode=%s', [FOpt.Tester, FShards.Count, if FSharded then FOpt.ShardJobs else 1, FMode]));
+  Say('PLAN helpers: ' + string.Join(', ', Helpers));
   for var S: TDLBShard in FShards do Say(Format('PLAN shard=%s cap=%d argv=%s', [S.Name, S.CapMin, string.Join(' ', S.Argv)]));
   Result:= EXIT_GREEN;
 end;

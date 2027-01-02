@@ -30,12 +30,18 @@ type
     [TestCase('Named', 'base')]
     [TestCase('Default', 'tmp\dltester')]
     procedure RedAreaStaysGreenAreaGoes(const pBase: string);
+    /// <summary>The folders of a red run, that of the run and that of its test, go with the first run that starts 48 hours later, and that run says so.
+    /// CONTROL: a run that starts before leaves them.</summary>
+    [Test] procedure RedFoldersGoAfterTwoDays;
     /// <summary>CONTROL: the same run without the planted fault leaves no folder at all.</summary>
     [Test] procedure GreenRunLeavesNothing;
     /// <summary>A green test whose folder cannot be deleted (it is the current folder) stays green, and so does the run.</summary>
     [Test] procedure FailedDeleteIsNoRed;
-    /// <summary>With TEMP in the user temp folder and no DLTESTER_TEMP the run and the runners it starts work elsewhere.</summary>
+    /// <summary>With TEMP in the user temp folder and no DLTESTER_TEMP the run and the runners it starts work elsewhere. The log folder a battery
+    /// names itself gets the marker by which a later run deletes it.</summary>
     [Test] procedure UserTempIsNotUsed;
+    /// <summary>A log folder the caller names is his: it gets no marker, so no run deletes it.</summary>
+    [Test] procedure NamedLogFolderIsNotMarked;
   end;
 
 implementation
@@ -125,6 +131,30 @@ begin
   Assert.AreEqual(0, Integer(Length(Folders(pBase, 'plant-green-*'))), 'nothing of a green test');
 end;
 
+procedure TDLTDlbatteryWorkFoldersTest.RedFoldersGoAfterTwoDays;
+const
+  A_DAY = 1.0;
+  TWO_DAYS = 2.1;
+begin
+  var Base: string:= TPath.Combine(FDir, NAMED_BASE);
+  var R: TDLProcResult:= Run(RED_CATEGORY, [PLANT_WORK, PLANT_RED], Base);
+  Assert.AreEqual(EXIT_RED, R.ExitCode, R.Both);
+  var Roots: TArray<string>:= TDirectory.GetDirectories(TPath.Combine(FDir, 'tmp'), RUN_MASK) + TDirectory.GetDirectories(Base);
+  Assert.AreEqual(2, Integer(Length(Roots)), 'premise: the folder of the run and the one of its tester; ' + string.Join(' ', Roots));
+  for var Age: Double in [A_DAY, TWO_DAYS] do
+  begin
+    for var D: string in Roots do
+    begin
+      Assert.IsTrue(TFile.Exists(TPath.Combine(D, DLT_KEPT_MARKER)), 'the marker of a red run: ' + D);
+      TFile.SetLastWriteTime(TPath.Combine(D, DLT_KEPT_MARKER), Now - Age);
+    end;
+    R:= Run(RED_CATEGORY, [PLANT_WORK], Base);
+    Assert.AreEqual(0, R.ExitCode, R.Both);
+    for var D: string in Roots do Assert.AreEqual(Age < TWO_DAYS, TDirectory.Exists(D), Format('%.1f days later: %s; %s', [Age, D, R.Both]));
+  end;
+  Assert.Contains(R.StdOut, 'deleted 2 folder(s) of red runs', 'the run says so');
+end;
+
 procedure TDLTDlbatteryWorkFoldersTest.GreenRunLeavesNothing;
 begin
   var R: TDLProcResult:= Run(RED_CATEGORY + ',' + GREEN_CATEGORY, [PLANT_WORK], TPath.Combine(FDir, NAMED_BASE));
@@ -171,9 +201,21 @@ begin
     var Text: string:= TFile.ReadAllText(Runners[0]);
     Assert.Contains(Text, 'TEMP=', 'premise: the runner ran');
     Assert.DoesNotContain(Text, UserTemp, 'a runner gets another TEMP too');
+    Assert.IsTrue(TFile.Exists(TPath.Combine(Logs_, DLT_KEPT_MARKER)), 'the run has ended: a later one may delete its logs; ' + Res.Both);
   finally
     TDLTemp.DeleteTree(Logs_);
   end;
+end;
+
+procedure TDLTDlbatteryWorkFoldersTest.NamedLogFolderIsNotMarked;
+begin
+  var Tree: string:= TPath.Combine(FDir, 'tree');
+  TDLTemp.EnsureDir(TPath.Combine(Tree, 'tests\alpha'));
+  TFile.WriteAllText(TPath.Combine(Tree, 'tests\alpha\run_ok.ps1'), 'exit 0'#13#10, TEncoding.ASCII);
+  var Logs: string:= TPath.Combine(FDir, 'draglint_battery_mine');
+  var R: TDLProcResult:= RunDLBattery(['--repo', Tree, '--tier', 'all', '--skip-prepare', '--heartbeat-min', '0', '--log-dir', Logs], Tree, LIMIT_MS);
+  Assert.AreEqual(1, Integer(Length(TDirectory.GetFiles(Logs, '*run_ok.ps1.log'))), 'premise: the logs are there; ' + R.Both);
+  Assert.IsFalse(TFile.Exists(TPath.Combine(Logs, DLT_KEPT_MARKER)), 'no marker');
 end;
 
 initialization
